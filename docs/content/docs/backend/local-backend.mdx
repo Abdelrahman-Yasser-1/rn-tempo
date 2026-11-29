@@ -1,10 +1,10 @@
 ---
 title: Local Backend
-description: A step-by-step guide to Tempo Local Backend, a desktop app that runs a real HTTPS API with a database from a folder, so your app has a backend before the real one exists.
+description: A step-by-step guide to Mockyard, a desktop app that runs a real HTTPS API with a database from a folder, so your app has a backend before the real one exists.
 ---
 
 <Callout title="Development only" type="warn">
-  Tempo Local Backend is a development tool. It answers on your own machine, and the data it keeps is test data. It is not a place to run production traffic or keep real user data.
+  Mockyard is a development tool. It answers on your own machine, and the data it keeps is test data. It is not a place to run production traffic or keep real user data.
 </Callout>
 
 A **backend** is a folder. The app serves that folder as a real API: HTTPS, a database, sign-in for app users, file uploads, a small CMS and a request log. Your app talks to it like a real server. You change it from a window with eight tabs.
@@ -16,7 +16,7 @@ This guide takes you from nothing to the template app logged in against your own
 You do not need Node.js, npm or Yarn to run the app. The engine is built into it.
 
 1. Get the `.dmg`. Open the **Local Backend** run in the repository's **Actions** tab, then download the `tempo-local-backend-dmg` artifact. If a release has a `.dmg`, you can download that instead. The artifact is a `.zip`: unzip it.
-2. Open the `.dmg` and drag **Tempo Local Backend** into **Applications**.
+2. Open the `.dmg` and drag **Mockyard** into **Applications**.
 3. The first time, right-click the app, choose **Open**, then choose **Open** again. The app is not signed with an Apple developer certificate, so macOS asks once. After that it opens normally.
 4. Optional: install [mkcert](https://github.com/FiloSottile/mkcert) with `brew install mkcert`. You need it only for HTTPS, and the next sections use HTTPS.
 
@@ -680,7 +680,7 @@ npx @rn-tempo/local-backend
 With no arguments this is the `web` command. It prints a one-time login code and opens `http://127.0.0.1:8555/login` (a free port is used when 8555 is taken):
 
 ```text
-Tempo Local Backend (web)
+Mockyard (web)
   Dashboard:   http://127.0.0.1:8555/login
   Login code:  ABCDE-FGHJK   (works once, valid for 10 minutes; paste it on the page)
   Backends in: ~/.tempo-local-backend/backends
@@ -703,7 +703,7 @@ Every folder of the backends directory with a `backend.json` is a backend. Each 
 These actions change files or trust stores outside the backends directory, so the browser does not offer them. The page says so where it hides them.
 
 - **Open folder / Show database file.** Use Export backup to get the files.
-- **Trust on this Mac, an iOS simulator or an Android emulator.** Run `tempo-local-backend trust mac` (or `trust ios`, `trust android`) in a terminal on the machine that runs the server. Creating the certificate is available in the browser; it never changes a trust store.
+- **Trust on this Mac, an iOS simulator or an Android emulator.** Run `mockyard trust mac` (or `trust ios`, `trust android`) in a terminal on the machine that runs the server. Creating the certificate is available in the browser; it never changes a trust store.
 - **Choose any folder.** Backends live in the backends directory.
 - **Drop files on the window.** Use Upload files.
 

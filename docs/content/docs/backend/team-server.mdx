@@ -1,6 +1,6 @@
 ---
 title: Team server
-description: Run Tempo Local Backend for a whole team with Docker and Caddy, with accounts, roles, two-step sign-in, API keys for CI and an audit log.
+description: Run the Mockyard team server for a whole team with Docker and Caddy, with accounts, roles, two-step sign-in, API keys for CI and an audit log.
 ---
 
 <Callout title="Shared test data" type="warn">
@@ -53,18 +53,18 @@ The container runs as an unprivileged user with a read-only root file system and
 The owner is created from the command line, on the machine, and never from the web. There is no default account or password.
 
 ```sh
-docker compose exec tempo tempo-local-backend server owner create --email you@example.com
+docker compose exec tempo mockyard server owner create --email you@example.com
 ```
 
 It asks for the password twice (at least 10 characters) on the terminal. In a script, pipe it in:
 
 ```sh
-printf '%s\n' "$OWNER_PASSWORD" | docker compose exec -T tempo tempo-local-backend server owner create --email you@example.com --password-stdin
+printf '%s\n' "$OWNER_PASSWORD" | docker compose exec -T tempo mockyard server owner create --email you@example.com --password-stdin
 ```
 
 Sign in on the dashboard with that email and password. Open **Account** in the sidebar to turn on **two-step sign-in**: scan the QR code with an authenticator app, type the six-digit code, and save the ten recovery codes. Each recovery code works once.
 
-If the owner loses the password: `docker compose exec tempo tempo-local-backend server owner reset-password --email you@example.com` (add `--reset-totp` to turn two-step sign-in off).
+If the owner loses the password: `docker compose exec tempo mockyard server owner reset-password --email you@example.com` (add `--reset-totp` to turn two-step sign-in off).
 
 The owner makes the backends (**New backend**). Open **Account** again whenever you want to change the password.
 

@@ -1,6 +1,6 @@
 {
   "title": "Backend",
-  "description": "The Tempo local backend for development and tests, and the team server.",
+  "description": "Mockyard for development and tests, and the team server.",
   "icon": "server",
   "pages": [
     "index",
