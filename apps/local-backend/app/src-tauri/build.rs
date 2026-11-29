@@ -1,3 +1,9 @@
+// The build script uses only the sidecar and engine package fields of the shared constants.
+#[allow(dead_code)]
+mod brand {
+    include!("src/brand.rs");
+}
+
 /// Tauri refuses to build when a `bundle.externalBin` file is missing. `yarn build:sea` makes the real engine; so
 /// that `cargo check`, `cargo test` and `tauri dev` work without that 140 MB build, a development profile gets an
 /// empty placeholder (the app treats an empty sidecar as missing and falls back to `node dist/cli.mjs`). A release
@@ -9,7 +15,8 @@ fn ensure_sidecar() {
     )
     .join("binaries");
     let file = dir.join(format!(
-        "tempo-engine-{target}{}",
+        "{}-{target}{}",
+        brand::TAURI_SIDECAR,
         if target.contains("windows") {
             ".exe"
         } else {
@@ -22,7 +29,8 @@ fn ensure_sidecar() {
     if release {
         assert!(
             file.is_file() && !empty,
-            "The bundled engine is missing. Run `yarn workspace @rn-tempo/local-backend build:sea` first ({}).",
+            "The bundled engine is missing. Run `yarn workspace {} build:sea` first ({}).",
+            brand::PACKAGES_ENGINE,
             file.display()
         );
     } else if !file.exists() {
@@ -32,6 +40,7 @@ fn ensure_sidecar() {
 }
 
 fn main() {
+    println!("cargo:rerun-if-changed=src/brand.rs");
     ensure_sidecar();
     // Only these commands exist for the webview; the capability file grants each one by name.
     const COMMANDS: &[&str] = &[

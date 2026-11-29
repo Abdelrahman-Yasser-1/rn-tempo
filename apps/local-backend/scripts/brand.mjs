@@ -116,18 +116,24 @@ function outputs(root, brand) {
   compose = replaceOne(compose, new RegExp(`^(    depends_on:\\n)      ${escape(service)}:$`, 'gm'), (_match, start) => `${start}      ${d.service}:`, 'compose dependency');
   compose = replaceOne(compose, /^(    image: \$\{TEMPO_IMAGE:-)[^}\n]+(\})$/gm, (_match, start, end) => `${start}${d.image}:local${end}`, 'compose image');
   result.set('docker/compose.yaml', compose);
+  result.set('app/src-tauri/src/main.rs', replaceOne(read(join(root, 'app/src-tauri/src/main.rs')),
+    /^(\s*)[a-z0-9_]+(::run\(\);)$/gm, (_match, indent, call) => `${indent}${pkg.cargoLib}${call}`, 'main.rs library call'));
+  result.set('docker/smoke.sh', replaceOne(read(join(root, 'docker/smoke.sh')),
+    /^(#\s+"docker exec -i )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
+    (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'smoke owner command example'));
   for (const file of ['docker/Caddyfile', 'docker/Caddyfile.lan']) {
     result.set(file, replaceOne(read(join(root, file)), /^(\s*reverse_proxy )[a-z0-9-]+(:8080)$/gm, (_match, start, port) => `${start}${d.service}${port}`, `${file} upstream`, 2));
   }
   return result;
 }
 
-const generated = new Set(['engine/src/brand.ts', 'app/src/brand.ts', 'app/src-tauri/src/brand.rs']);
 const ignoredDirs = new Set(['node_modules', 'target', 'dist', 'dist-web', 'dist-sea', 'dashboard', 'coverage', '.git', '.build', '.data', 'docs', 'specs', 'test', 'tests', '__tests__', '__snapshots__', 'fixtures', 'icons']);
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.rs', '.html', '.css', '.sh']);
 
 /** File-level transitional debt; generated/config drift is checked separately. */
 export function findLiterals(root, brand) {
+  // Apply-owned content is verified by output drift, including patched metadata.
+  const owned = new Set(outputs(root, brand).keys());
   const { product: p, packages: pkg, tauri: t, docker: d, ci } = brand;
   const names = [...new Set([p.name, p.shortName, p.docsTitle, p.webTitle, p.teamServerTitle, p.templateAppName, p.htmlTitle,
     t.productName, t.windowTitle, t.trayTooltip, t.sidecar, pkg.engine, pkg.app, pkg.cargoPackage, pkg.cargoLib, pkg.cliBin,
@@ -143,7 +149,7 @@ export function findLiterals(root, brand) {
       const local = relative(root, file).split(sep).join('/');
       if (entry.isDirectory()) {
         if (!ignoredDirs.has(entry.name) && !entry.name.startsWith('.')) walk(file);
-      } else if (entry.isFile() && sourceExtensions.has(extname(file)) && !generated.has(local)
+      } else if (entry.isFile() && sourceExtensions.has(extname(file)) && !owned.has(local)
         && !/\.(test|spec|stories)\./.test(entry.name) && !/changelog/i.test(entry.name)) {
         display.lastIndex = 0;
         if (display.test(read(file).replace(frozen, ''))) matches.push(local);

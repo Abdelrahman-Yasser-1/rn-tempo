@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useApi, useCapabilities } from '../api/context';
 import type { BackendStatus, ContractReport } from '../api/types';
+import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 
@@ -110,8 +111,11 @@ export function SettingsTools({ backend, onOpen }: { backend: BackendStatus; onO
       setFailure(null);
       if (output === null) return;
       const parsed = parseReport(output.stdout);
-      if (parsed === null) setFailure(output.stderr.replace(/^local-backend-engine: /, '').trim() || 'That file could not be checked.');
-      else setReport(parsed);
+      if (parsed === null) {
+        const prefix = `${BRAND.packages.cliUsageName}: `;
+        const message = output.stderr.startsWith(prefix) ? output.stderr.slice(prefix.length) : output.stderr;
+        setFailure(message.trim() || 'That file could not be checked.');
+      } else setReport(parsed);
     },
   });
   const reveal = useMutation({ mutationFn: () => api.reveal(backend.path, 'folder') });

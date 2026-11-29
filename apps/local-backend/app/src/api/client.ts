@@ -21,7 +21,7 @@ import type {
 
 /** What the current shell can do. The UI hides or explains what a shell cannot (see `useCapabilities`). */
 export interface Capabilities {
-  /** `desktop`: the Tauri app on the user's machine. `web`: a browser talking to `local-backend-engine web`. */
+  /** `desktop`: the Tauri app on the user's machine. `web`: a browser talking to the engine web command. */
   mode: 'desktop' | 'web';
   /** Open a backend's folder or database in the file manager. */
   reveal: boolean;

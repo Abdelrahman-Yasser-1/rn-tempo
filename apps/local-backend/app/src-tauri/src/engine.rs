@@ -19,7 +19,7 @@ const TAIL_LINES: usize = 200;
 const MAX_LINE: usize = 600;
 
 /// How to start the engine: a program and the arguments that come before the engine's own command.
-/// The program is the bundled single executable (`tempo-engine`); everything else (serve, create, trust...)
+/// The program is the bundled single executable; everything else (serve, create, trust...)
 /// goes through `engine_launch`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Launch {
@@ -29,17 +29,15 @@ pub struct Launch {
     pub path_env: Option<String>,
 }
 
-/// The file name of the bundled engine. Tauri strips the target triple from `binaries/tempo-engine-<triple>`
-/// when it puts the sidecar into the app (`Contents/MacOS` on macOS).
-const SIDECAR_NAME: &str = if cfg!(windows) {
-    "tempo-engine.exe"
-} else {
-    "tempo-engine"
-};
-
 /// Where the bundled engine is: next to this app's own executable. `tauri dev` copies it there too.
 pub fn sidecar_path() -> Option<PathBuf> {
-    Some(std::env::current_exe().ok()?.parent()?.join(SIDECAR_NAME))
+    // Tauri strips the target triple when copying the sidecar next to the app executable.
+    let name = format!(
+        "{}{}",
+        crate::brand::TAURI_SIDECAR,
+        if cfg!(windows) { ".exe" } else { "" }
+    );
+    Some(std::env::current_exe().ok()?.parent()?.join(name))
 }
 
 /// The empty file `build.rs` leaves in a development build counts as missing.
@@ -58,7 +56,10 @@ pub fn dev_engine_script() -> PathBuf {
 fn dev_fallback(script: &Path, login_path: Option<String>) -> Result<Launch, String> {
     let node = crate::node::find_node()?;
     if !script.is_file() {
-        return Err("The engine is not built. Run `yarn workspace @rn-tempo/local-backend build:sea` (or `build` to use Node).".to_string());
+        return Err(format!(
+            "The engine is not built. Run `yarn workspace {} build:sea` (or `build` to use Node).",
+            crate::brand::PACKAGES_ENGINE
+        ));
     }
     Ok(Launch {
         program: PathBuf::from(node),
@@ -85,10 +86,10 @@ pub(crate) fn launch_from(
     }
     #[cfg(not(debug_assertions))]
     {
-        Err(
-            "The bundled engine is missing from the app. Reinstall Tempo Local Backend."
-                .to_string(),
-        )
+        Err(format!(
+            "The bundled engine is missing from the app. Reinstall {}.",
+            crate::brand::PRODUCT_NAME
+        ))
     }
 }
 
@@ -417,7 +418,7 @@ mod tests {
     #[test]
     fn the_start_function_runs_the_sidecar_with_no_node() {
         let dir = tempdir().unwrap();
-        let sidecar = dir.path().join("tempo-engine");
+        let sidecar = dir.path().join(crate::brand::TAURI_SIDECAR);
         std::fs::write(&sidecar, "binary").unwrap();
         let launch = launch_from(Some(&sidecar), Some("/opt/bin:/usr/bin".into())).unwrap();
         assert_eq!(launch.program, sidecar);
@@ -438,7 +439,7 @@ mod tests {
     #[test]
     fn an_empty_or_missing_sidecar_is_not_used() {
         let dir = tempdir().unwrap();
-        let empty = dir.path().join("tempo-engine");
+        let empty = dir.path().join(crate::brand::TAURI_SIDECAR);
         std::fs::write(&empty, "").unwrap();
         assert!(!is_built(&empty));
         assert!(!is_built(&dir.path().join("nothing")));

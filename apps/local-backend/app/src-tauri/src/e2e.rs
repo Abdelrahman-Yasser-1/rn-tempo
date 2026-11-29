@@ -1,9 +1,9 @@
-//! An end-to-end run of the Rust side against the real engine: create a backend from the Tempo template, make a
+//! An end-to-end run of the Rust side against the real engine: create a backend from the template preset, make a
 //! certificate in a throwaway CA, serve it over HTTPS, and go through the same proxies the tabs use.
 //!
 //! It needs mkcert, an engine and free ports, so it is ignored by default. By default the engine is
-//! `node dist/cli.mjs` (Node 24 and `yarn workspace @rn-tempo/local-backend build`). With `E2E_SIDECAR` set to
-//! the bundled `tempo-engine` executable it runs that instead, and then Node must NOT be on `PATH`: the run proves the
+//! `node dist/cli.mjs` (Node 24 and an engine workspace build). With `E2E_SIDECAR` set to
+//! the bundled engine executable it runs that instead, and then Node must NOT be on `PATH`: the run proves the
 //! packaged engine needs no Node. Run it with `cargo test e2e -- --ignored --nocapture --test-threads=1`. Nothing is added to a trust store: the CA lives in a
 //! temporary folder, and the Rust client trusts only that CA.
 
@@ -98,7 +98,7 @@ fn the_app_side_runs_a_real_backend_end_to_end() {
         None => engine::launch_from(None, None).unwrap(),
     };
 
-    // 1. New backend from the Tempo template, on a free port.
+    // 1. New backend from the template preset, on a free port.
     let made = cli::run(
         &launch,
         &cli::create_args(&dir, "e2e shop", Preset::TempoTemplate, Some(port)),

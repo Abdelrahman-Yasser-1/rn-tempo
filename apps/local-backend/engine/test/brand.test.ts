@@ -9,7 +9,7 @@ import { BRAND, LEGACY } from '../src/brand.ts';
 const root = resolve(import.meta.dirname, '../..');
 const script = join(root, 'scripts/brand.mjs');
 const temps: string[] = [];
-const targets = ['engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/Cargo.toml', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
+const targets = ['engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/Cargo.toml', 'app/src-tauri/src/main.rs', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/smoke.sh', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
 const generated = ['engine/src/brand.ts', 'app/src/brand.ts', 'app/src-tauri/src/brand.rs'];
 const read = (dir: string, file: string): string => readFileSync(join(dir, file), 'utf8');
 const json = (dir: string, file: string): Record<string, unknown> => JSON.parse(read(dir, file)) as Record<string, unknown>;
@@ -23,7 +23,7 @@ function fixture(): string {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     cpSync(join(root, file), join(dir, file));
   }
-  writeFileSync(join(dir, 'brand.allowlist.json'), '["app/index.html"]\n');
+  writeFileSync(join(dir, 'brand.allowlist.json'), '[]\n');
   return dir;
 }
 function edit(dir: string, change: (brand: Record<string, Record<string, unknown>>) => void): void {
@@ -58,6 +58,7 @@ describe('T17.B0 branding infrastructure', () => {
     expect(json(dir, 'app/src-tauri/tauri.conf.json')).toMatchObject({ productName: 'Acme Stubs', identifier: 'dev.rntempo.localbackend', app: { windows: [{ label: 'main', title: 'Acme window' }] }, bundle: { externalBin: ['binaries/acme-engine'] } });
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme-app"');
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme_app_lib"');
+    expect(read(dir, 'app/src-tauri/src/main.rs')).toContain('acme_app_lib::run();');
     expect(read(dir, 'app/index.html')).toContain('<title>Acme Stubs</title>');
     for (const file of generated) expect(read(dir, file)).toContain('Acme Stubs');
     for (const file of generated.slice(0, 2)) {
@@ -69,6 +70,10 @@ describe('T17.B0 branding infrastructure', () => {
     expect(read(dir, 'docker/compose.yaml')).toContain('name: acme-team');
     expect(read(dir, 'docker/compose.yaml')).toContain('      acme:');
     expect(read(dir, 'docker/Caddyfile')).toContain('reverse_proxy acme:8080');
+    expect(read(dir, 'docker/smoke.sh')).toContain('docker exec -i acme acme-stubs server owner create');
+    const checked = run(dir, '--check', '--brand', 'dummy.json');
+    expect(checked.stderr).toBe('');
+    expect(checked.status).toBe(0);
     const files = [...targets, ...generated];
     const before = files.map((file) => [read(dir, file), statSync(join(dir, file)).mtimeMs]);
     expect(run(dir, '--apply', '--brand', 'dummy.json').status).toBe(0);
@@ -105,12 +110,26 @@ describe('T17.B0 branding infrastructure', () => {
     expect(run(dir, '--apply').status).toBe(0);
     writeFileSync(join(dir, 'engine/src/new.ts'), `export const title = ${JSON.stringify(BRAND.product.name)};`);
     expect(run(dir, '--check').stderr).toContain('engine/src/new.ts');
-    writeFileSync(join(dir, 'brand.allowlist.json'), '["app/index.html","engine/src/new.ts"]');
+    writeFileSync(join(dir, 'brand.allowlist.json'), '["engine/src/new.ts"]');
     expect(run(dir, '--check').status).toBe(0);
     writeFileSync(join(dir, 'engine/src/new.ts'), 'export const title = "Other";');
     expect(run(dir, '--check').stderr).toContain('stale allowlist: engine/src/new.ts');
     writeFileSync(join(dir, generated[0]!), 'outdated');
     expect(run(dir, '--check').stderr).toContain(generated[0]);
+  });
+
+  it('AC-4: exempts apply-owned files from literals but still checks their drift', () => {
+    const dir = fixture();
+    expect(run(dir, '--apply').status).toBe(0);
+    expect(run(dir, '--check').stderr).toBe('');
+    expect(run(dir, '--check').status).toBe(0);
+    for (const file of ['app/index.html', 'docker/smoke.sh']) {
+      const original = read(dir, file);
+      writeFileSync(join(dir, file), original.replace(BRAND.product.htmlTitle, 'Outdated title').replace(`docker exec -i ${BRAND.docker.service} `, 'docker exec -i outdated '));
+      expect(run(dir, '--check').stderr).toContain(`out of date: ${file}`);
+      expect(run(dir, '--apply').status).toBe(0);
+      expect(read(dir, file)).toBe(original);
+    }
   });
 
   it('AC-5: ignores frozen identifiers and documentation without ignoring new source files', () => {

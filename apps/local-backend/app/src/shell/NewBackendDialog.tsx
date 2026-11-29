@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { useApi, useCapabilities } from '../api/context';
 import { slugify } from '../api/web';
 import type { BackendStatus, FolderPick, Preset } from '../api/types';
+import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
 
 const PRESETS: { value: Preset; title: string; note: string; hint: string }[] = [
-  { value: 'tempo-template', title: 'Tempo template', hint: ' (ready for the template app)', note: "Login, profile, 100 products and the rest of the template's API, with a test user." },
+  { value: 'tempo-template', title: `${BRAND.product.templateAppShortName} template`, hint: ' (ready for the template app)', note: "Login, profile, 100 products and the rest of the template's API, with a test user." },
   { value: 'empty', title: 'Empty', hint: '', note: 'Nothing yet. Add your own endpoints and data.' },
 ];
 
@@ -161,7 +162,7 @@ function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; 
               }}
             />
             <span>
-              <strong>Tempo template</strong> (ready for the template app)
+              <strong>{BRAND.product.templateAppShortName} template</strong> (ready for the template app)
               <br />
               <span className="muted">Login, profile, 100 products and the rest of the template&apos;s API, with a test user.</span>
             </span>

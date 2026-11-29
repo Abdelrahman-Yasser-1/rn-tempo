@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { BRAND } from '../brand';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 
 import { App } from './App';
@@ -42,7 +43,7 @@ describe('App', () => {
     expect(within(dialog).getByRole('button', { name: 'Create backend' })).toBeDisabled();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
     expect(await within(dialog).findByText('/work/new')).toBeInTheDocument();
-    expect(within(dialog).getByRole('radio', { name: /Tempo template/ })).toBeChecked();
+    expect(within(dialog).getByRole('radio', { name: (name) => name.includes(`${BRAND.product.templateAppShortName} template`) })).toBeChecked();
     await userEvent.click(within(dialog).getByRole('radio', { name: /Empty/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
     await waitFor(() => {

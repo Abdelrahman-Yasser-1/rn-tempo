@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useApi, useCapabilities } from '../api/context';
 import type { BackendStatus } from '../api/types';
+import { BRAND } from '../brand';
 import { keys, useBackends } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -53,7 +54,7 @@ export function Sidebar({ selected, onSelect }: { selected: string | null; onSel
 
   return (
     <nav className="sidebar" aria-label="Backends">
-      <h1>Tempo Local Backend</h1>
+      <h1>{BRAND.product.name}</h1>
       {isOwner ? (
       <div className="actions">
         <button

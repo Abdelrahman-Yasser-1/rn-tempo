@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useApi, useCapabilities } from '../api/context';
 import type { BackendStatus, CertInfo, CliAction, CliOutput } from '../api/types';
+import { BRAND } from '../brand';
 import { keys } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -12,11 +13,12 @@ import { ErrorNote } from '../ui/bits';
 
 /** The first non-empty line of a command's answer, or its error. */
 function summary(output: CliOutput): string {
+  const prefix = `${BRAND.packages.cliUsageName}: `;
   const text = output.code === 0 ? `${output.stdout}\n${output.stderr}` : output.stderr || output.stdout;
   return (
     text
       .split('\n')
-      .map((line) => line.replace(/^local-backend-engine: /, '').trim())
+      .map((line) => (line.startsWith(prefix) ? line.slice(prefix.length) : line).trim())
       .find((line) => line !== '') ?? (output.code === 0 ? 'Done.' : 'It did not work.')
   );
 }
@@ -67,7 +69,7 @@ export function SettingsCertificates({ backend, certs }: { backend: BackendStatu
       </div>
       {trustLocalDevices ? null : (
         <p className="muted">
-          Trusting the certificate on this computer, a simulator or an emulator changes a trust store, so it is not done from the browser. Use the desktop app, or run <code>tempo-local-backend trust mac</code> (or <code>trust ios</code>, <code>trust android</code>) in a terminal on the machine
+          Trusting the certificate on this computer, a simulator or an emulator changes a trust store, so it is not done from the browser. Use the desktop app, or run <code>{BRAND.packages.cliBin} trust mac</code> (or <code>trust ios</code>, <code>trust android</code>) in a terminal on the machine
           that runs the server.
         </p>
       )}
