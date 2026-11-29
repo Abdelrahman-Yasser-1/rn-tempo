@@ -56,7 +56,7 @@ jobs:
         run: |
           docker run -d --name tempo --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -v tempo-data:/data -p 8080:8080 "$IMAGE_LC:ci"
           BASE_URL=http://127.0.0.1:8080 \
-          OWNER_CMD="docker exec -i tempo tempo-local-backend server owner create --email owner@example.com --password-stdin" \
+          OWNER_CMD="docker exec -i tempo mockyard server owner create --email owner@example.com --password-stdin" \
           apps/local-backend/docker/smoke.sh
           test "$(docker inspect --format '{{.State.Health.Status}}' tempo)" = healthy || (sleep 20; test "$(docker inspect --format '{{.State.Health.Status}}' tempo)" = healthy)
       - name: Container log (no secrets are logged)

@@ -10,7 +10,8 @@
     "packages",
     "docker",
     "ci",
-    "legacy"
+    "legacy",
+    "retired"
   ],
   "properties": {
     "_comment": {
@@ -390,6 +391,14 @@
         },
         "mmkvKey": "app.backend-url",
         "loggerName": "local-backend"
+      }
+    },
+    "retired": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     }
   }

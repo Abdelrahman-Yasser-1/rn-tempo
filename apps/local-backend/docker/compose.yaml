@@ -1,9 +1,9 @@
-# Tempo Local Backend team server behind Caddy (automatic HTTPS).
+# Local backend team server behind Caddy (automatic HTTPS).
 #
 #   1. Point two DNS names at this machine: one for the dashboard, one for the public APIs.
 #   2. cp .env.example .env   and fill in the two names .
 #   3. docker compose up -d
-#   4. docker compose exec tempo tempo-local-backend server owner create --email you@example.com
+#   4. docker compose exec tempo mockyard server owner create --email you@example.com
 #
 # For a LAN or a machine without public DNS use the internal CA instead:
 #   docker compose -f compose.yaml -f compose.lan.yaml up -d

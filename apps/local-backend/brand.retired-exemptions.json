@@ -1,0 +1,22 @@
+[
+  {
+    "file": "docker/Dockerfile",
+    "literal": "LABEL org.opencontainers.image.title=\"Tempo Local Backend (team server)\"",
+    "reason": "Docker OCI title stays frozen with brand.docker until T17.K0."
+  },
+  {
+    "file": "engine/src/webhooks.ts",
+    "literal": "tempo-local-backend-webhook",
+    "reason": "Frozen webhook user agent until T17.K0."
+  },
+  {
+    "file": "engine/src/import/fetch-url.ts",
+    "literal": "tempo-local-backend-import",
+    "reason": "Frozen import user agent until T17.K0."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "literal": "@rn-tempo/local-backend-app",
+    "reason": "Frozen npm workspace command, including during dummy display renames."
+  }
+]

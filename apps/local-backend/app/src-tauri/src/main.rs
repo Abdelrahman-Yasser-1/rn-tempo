@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    local_backend_app_lib::run();
+    mockyard_app_lib::run();
 }

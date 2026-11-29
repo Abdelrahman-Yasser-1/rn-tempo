@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Branding infrastructure only. Source consumers migrate in the next phase B task.
+// Generate display branding and keep retired names out of source/config files.
 import { isDeepStrictEqual } from 'node:util';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ function replaceOne(source, pattern, replacement, label, expected = 1) {
 
 function outputs(root, brand) {
   const result = new Map();
-  const { legacy, _comment, ...display } = brand;
+  const { legacy, retired, _comment, ...display } = brand;
   const ts = `${header}export const BRAND = ${JSON.stringify(display, null, 2)} as const;\n\nexport const LEGACY = ${JSON.stringify(legacy, null, 2)} as const;\n`;
   result.set('engine/src/brand.ts', ts);
   result.set('app/src/brand.ts', ts);
@@ -90,6 +90,7 @@ function outputs(root, brand) {
     value.bundle.shortDescription = t.shortDescription;
     value.bundle.category = t.category;
   });
+  patchJson('engine/schemas/backend.schema.json', (value) => { value.description = `A ${p.name} definition.`; });
   let cargo = read(join(root, 'app/src-tauri/Cargo.toml'));
   function toml(section, key, value) {
     const pattern = new RegExp(`(\\[${escape(section)}\\]\\n)([\\s\\S]*?)(?=\\n\\[|$)`, 'g');
@@ -107,6 +108,12 @@ function outputs(root, brand) {
   for (const [key, value] of [['title', d.ociTitle], ['source', d.sourceUrl]]) {
     dockerfile = replaceOne(dockerfile, new RegExp(`(\\borg\\.opencontainers\\.image\\.${key}=)"[^"\\n]*"`, 'g'), (_match, start) => `${start}${JSON.stringify(value)}`, `Dockerfile ${key}`);
   }
+  dockerfile = replaceOne(dockerfile, /^((?: && printf [^\n]* > | && chmod 0755 )\/usr\/local\/bin\/)[a-z0-9-]+( \\$)/gm,
+    (_match, prefix, end) => `${prefix}${pkg.cliBin}${end}`, 'Dockerfile CLI launcher', 2);
+  dockerfile = replaceOne(dockerfile, /^ENTRYPOINT \["[a-z0-9-]+"\]$/gm,
+    () => `ENTRYPOINT [${JSON.stringify(pkg.cliBin)}]`, 'Dockerfile entrypoint');
+  dockerfile = replaceOne(dockerfile, /^(# `docker exec <container> )[a-z0-9-]+( server owner create[^\n]*)$/gm,
+    (_match, start, end) => `${start}${pkg.cliBin}${end}`, 'Dockerfile CLI example');
   result.set('docker/Dockerfile', dockerfile);
   let compose = read(join(root, 'docker/compose.yaml'));
   const service = /^services:\n  ([a-z0-9-]+):$/m.exec(compose)?.[1];
@@ -115,12 +122,21 @@ function outputs(root, brand) {
   compose = replaceOne(compose, new RegExp(`^  ${escape(service)}:$`, 'gm'), () => `  ${d.service}:`, 'compose service');
   compose = replaceOne(compose, new RegExp(`^(    depends_on:\\n)      ${escape(service)}:$`, 'gm'), (_match, start) => `${start}      ${d.service}:`, 'compose dependency');
   compose = replaceOne(compose, /^(    image: \$\{TEMPO_IMAGE:-)[^}\n]+(\})$/gm, (_match, start, end) => `${start}${d.image}:local${end}`, 'compose image');
+  compose = replaceOne(compose, /^(#   4\. docker compose exec )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
+    (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'compose CLI example');
   result.set('docker/compose.yaml', compose);
   result.set('app/src-tauri/src/main.rs', replaceOne(read(join(root, 'app/src-tauri/src/main.rs')),
     /^(\s*)[a-z0-9_]+(::run\(\);)$/gm, (_match, indent, call) => `${indent}${pkg.cargoLib}${call}`, 'main.rs library call'));
   result.set('docker/smoke.sh', replaceOne(read(join(root, 'docker/smoke.sh')),
     /^(#\s+"docker exec -i )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
     (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'smoke owner command example'));
+  // The image workflow runs the CLI inside the container. It lives outside this folder, so a fixture root may not have it.
+  const imageWorkflow = '../../.github/workflows/team-server-image.yml';
+  if (existsSync(join(root, imageWorkflow))) {
+    result.set(imageWorkflow, replaceOne(read(join(root, imageWorkflow)),
+      /^(\s*OWNER_CMD="docker exec -i )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
+      (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'image workflow owner command'));
+  }
   for (const file of ['docker/Caddyfile', 'docker/Caddyfile.lan']) {
     result.set(file, replaceOne(read(join(root, file)), /^(\s*reverse_proxy )[a-z0-9-]+(:8080)$/gm, (_match, start, port) => `${start}${d.service}${port}`, `${file} upstream`, 2));
   }
@@ -140,7 +156,7 @@ export function findLiterals(root, brand) {
     ...pkg.cliBinAliases, pkg.cliUsageName, d.image, d.project, d.service, d.ociTitle, ci.workflowName, ci.dmgArtifactName, ci.commitScope])];
   const bounded = (values) => new RegExp(`(?<![\\w@./-])(?:${values.sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\w@./-])`, 'g');
   const strings = (value) => Object.entries(value).filter(([key]) => key !== '_comment').flatMap(([, item]) => typeof item === 'string' ? [item] : strings(item));
-  const frozen = bounded(strings(brand.legacy));
+  const frozen = bounded([...strings(brand.legacy), pkg.engine, pkg.app]);
   const display = bounded(names);
   const matches = [];
   function walk(dir) {
@@ -153,6 +169,45 @@ export function findLiterals(root, brand) {
         && !/\.(test|spec|stories)\./.test(entry.name) && !/changelog/i.test(entry.name)) {
         display.lastIndex = 0;
         if (display.test(read(file).replace(frozen, ''))) matches.push(local);
+      }
+    }
+  }
+  walk(root);
+  return matches.sort();
+}
+
+/** Retired names also cover suffixes such as sidecar target triples and config paths. */
+export function findRetired(root, brand, brandFile = 'brand.json') {
+  const generated = new Set(['engine/src/brand.ts', 'app/src/brand.ts', 'app/src-tauri/src/brand.rs']);
+  const configs = new Set(['.json', '.jsonc', '.toml', '.yaml', '.yml', '.lock', '.env', '.ini', '.cfg', '.conf', '.example']);
+  const exemptions = json(join(root, 'brand.retired-exemptions.json'));
+  if (!Array.isArray(exemptions) || exemptions.some((item) => !item ||
+    !['file', 'literal', 'reason'].every((key) => typeof item[key] === 'string' && item[key].length))) {
+    throw new Error('brand.retired-exemptions.json needs file, literal and reason for each exemption');
+  }
+  const strings = (value) => Object.entries(value).filter(([key]) => key !== '_comment')
+    .flatMap(([, item]) => typeof item === 'string' ? [item] : strings(item));
+  // Longest first: a scoped package/home path must be removed before a shorter retired slug.
+  const frozen = [...strings(brand.legacy), brand.packages.engine, brand.packages.app]
+    .sort((a, b) => b.length - a.length);
+  // Short words are case-sensitive so a product short name does not match a frozen lowercase service.
+  const patterns = brand.retired.map((name) => new RegExp(name.includes('-') || name.includes('_')
+    ? `(?<![\\w@-])${escape(name)}(?![a-z0-9])`
+    : `(?<![\\w@./-])${escape(name)}(?![\\w@./-])`, name.includes(' ') || name.includes('-') || name.includes('_') ? 'i' : ''));
+  const matches = [];
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const file = join(dir, entry.name);
+      const local = relative(root, file).split(sep).join('/');
+      if (entry.isDirectory()) {
+        if (!ignoredDirs.has(entry.name) && !entry.name.startsWith('.')) walk(file);
+      } else if (entry.isFile() && (sourceExtensions.has(extname(file)) || configs.has(extname(file)) || /^(Dockerfile|Caddyfile)(\.|$)/.test(entry.name))
+        && !generated.has(local) && file !== resolve(root, brandFile) && !['brand.json', 'brand.schema.json', 'brand.allowlist.json', 'brand.retired-exemptions.json'].includes(local)
+        && !/\.(test|spec|stories)\./.test(entry.name) && !/changelog/i.test(entry.name)) {
+        let content = read(file);
+        for (const item of exemptions.filter((item) => item.file === local)) content = content.replaceAll(item.literal, '');
+        for (const value of frozen) content = content.replace(new RegExp(`(?<![\\w@-])${escape(value)}(?![\\w-])`, 'g'), '');
+        if (patterns.some((pattern) => pattern.test(content))) matches.push(local);
       }
     }
   }
@@ -198,12 +253,13 @@ function main(args) {
   }
   const literals = findLiterals(root, brand);
   const errors = [
+    ...findRetired(root, brand, brandFile).map((file) => `retired display literal: ${file}`),
     ...stale.map(([file]) => `out of date: ${file}`),
     ...literals.filter((file) => !allowlist.includes(file)).map((file) => `new hardcoded display literal: ${file}`),
     ...allowlist.filter((file) => !literals.includes(file)).map((file) => `stale allowlist: ${file}`),
   ];
   if (errors.length) throw new Error(`brand:check failed:\n${errors.join('\n')}\nRun brand:apply for generated/config drift; migrate literals and remove stale allowlist entries.`);
-  process.stdout.write('brand:check: generated files, patched metadata and literal allowlist are current\n');
+  process.stdout.write('brand:check: generated files, patched metadata, literal allowlist and retired-name guard are current\n');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
