@@ -79,7 +79,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - every `TEMPO_*` environment variable, the `x-tempo-*` headers, the `tempo_session` and `tempo_app_*` cookies, the `tlb_` key prefix, and the `/__health` service id that the Docker smoke test checks
     - the HKDF label and the `tempo-test-snapshot` kind, which must **never** be derived from the brand
     - what the template imports: the `tempo-template` preset id, `setupTempoBackend`, the `@rn-tempo/local-backend` dependency key and import path, and the MMKV key `app.backend-url`
-- [ ] **T17.B2** Compatibility:
+- [x] **T17.B2** Compatibility:
   - Existing `backend.json` files open as they are.
   - The template keeps its `@rn-tempo/local-backend` dependency key and import path (the `link:` target is renamed, which yarn allows), so `yarn backend`, the test kit and the docs keep working. Update only the user-facing text and the docs.
   - CI is updated.
