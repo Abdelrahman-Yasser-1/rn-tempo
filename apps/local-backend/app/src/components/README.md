@@ -20,8 +20,8 @@ targets, disabled menu reasons and submenu focus, preview promotion on editing,
 and tab focus/drag order. Tests cover these cases and the required shortcuts.
 
 Each group imports its own CSS and the existing Studio tokens. All visible and
-accessible strings come from props. Import components directly from their group;
-there is deliberately no barrel that forces the other groups into a consumer.
+accessible strings come from props. Import components directly from their group to load only that group’s styles,
+or use the public `index.ts` exports when composing the Studio shell.
 
 ## Selection and rows
 
@@ -123,3 +123,108 @@ Proposed cumulative commits, with matching tests and docs in each:
 
 Menu precedes lists so the ListRow integration test imports an existing module;
 Tabs also depends on ContextMenu. Run lint, typecheck and tests after each group.
+
+
+## C2b feedback and data entry
+
+Implementation sequence: feedback (`Toast.tsx`, `ConfirmDialog.tsx`,
+`feedback.css`), overlays (`Popover.tsx`, `Tooltip.tsx`, `overlays.css`), display
+(`EmptyState.tsx`, `StatusChip.tsx`, `display.css`), key/value entry
+(`KeyValueTable.tsx`, `key-value.css`), then panes/editor (`SplitPane.tsx`,
+`split-pane.css`, `CodeEditor.tsx`, `codeEditorAdapter.ts`, `code-editor.css`).
+Each group has colocated interaction tests. Each proposed commit includes its
+exports and this section’s relevant documentation; no shell or old UI is wired.
+The supplied C2b brief authorizes this sequence and the Studio design fixes the
+visual choices. No dependencies, persistence services or additional agents.
+
+### Toast and confirmation
+
+Wrap the shell in `<ToastProvider label={labels.notifications}
+ dismissLabel={labels.dismiss} maxVisible={3}>`. `useToast()` returns
+`addToast({ message, tone?, duration?, undo?: { label, onClick } })` (a numeric
+ID) and `dismissToast(id)`. Visible messages keep FIFO order; excess messages
+wait without running their timers. Durations default to 5000 ms, zero disables
+auto-dismiss. Hover and focus independently pause the remaining time. Undo
+closes before calling its callback. Escape closes the focused toast, or the
+latest visible toast when focus is elsewhere. Errors announce assertively;
+other messages politely. Dismissal returns focus if the toast owned focus.
+`Toast` can also be rendered alone with `dismissLabel` and `onDismiss`.
+
+`ConfirmDialog` is controlled through `open`, `onConfirm` and `onCancel`.
+Supply `title`, `description`, `confirmLabel`, `cancelLabel`, and optionally
+`danger`. It portals to the body, initially focuses Cancel, traps focus,
+cancels on Escape, and restores the opening focus on close. The danger style
+supplements the explicit action label. Backdrop clicks do not confirm/cancel.
+Use a single modal at a time. No window-global command should consume Escape
+before the focused overlay has handled it.
+
+### Popover and Tooltip
+
+`Popover` takes `open`, `anchorRef`, `label`, `onClose` and children. It focuses
+the first interactive child (or its container), flips above if there is no
+room below, clamps to the viewport, and repositions on resize/scroll/content
+resize. Escape, outside pointer/click and focus leaving dismiss it. The opening
+anchor regains focus unless focus has moved elsewhere. Set the trigger’s
+`aria-expanded`, `aria-haspopup="dialog"` and toggle its controlled open state
+in the caller. It is a nonmodal dialog and does not trap Tab.
+
+`Tooltip` takes one control child, `text`, optional `delay` (500 ms), and
+`disabledReason`. Focus shows it immediately; hover waits for the delay.
+Escape hides it while keeping focus. Existing `aria-describedby` references
+are preserved. For disabled controls the wrapper itself is in the tab order,
+so the control’s name and reason remain reachable. Tooltips must contain explanatory text,
+not interactive actions; use a Popover for actions.
+
+### EmptyState and StatusChip
+
+`EmptyState` accepts a decorative `icon`, `title`, `text`, and optional
+`primaryAction`/`secondaryAction` objects (`label`, `onClick`). Actions remain
+visible and use native buttons. `StatusChip` requires `tone` (`ok`, `warn`,
+`bad`, `info`, `neutral`), an `icon` and meaningful `text`: status cannot be
+communicated by colour alone. The icon is decorative to assistive technology.
+
+### KeyValueTable
+
+`rows` and `onChange` are controlled. Every `KeyValueRow` has stable unique
+`id`, `enabled`, `key`, `value`, and `description`. `createRow()` must return a
+fresh unique ID on each call. `labels` supplies the table/field/action names;
+row numbers are appended to field labels. `renderValueHighlight(value, row)`
+is an optional supplementary slot next to the native value input, not a
+replacement for editing. Adding focuses the final row’s key. A persistent
+row menu supports keyboard Delete selection and Escape focus return. Deleting
+moves focus to Add. Duplicate keys are permitted; IDs identify rows.
+
+Bulk edit is a local draft of one `key: value` per line, committed through
+`onChange` when toggled back. The first colon separates fields, blank lines
+are ignored, missing colons mean an empty value, and extra colons are kept.
+Matching keys preserve IDs, enabled flags and descriptions in occurrence
+order. New keys use `createRow`; omitted keys are removed. Only use bulk mode
+for single-line keys/values. The owner must accept updates synchronously.
+
+### SplitPane and CodeEditor
+
+`SplitPane` takes controlled `size` (first pane percentage), `onChange`,
+`first`, `second`, `label`, optional `orientation` (horizontal means left/right),
+`minSize`, `maxSize` (100 minus the second pane minimum), `defaultSize` and
+`onPersist`. The parent gives it a definite height. Drag updates continuously;
+release calls `onPersist`. Arrow keys adjust 1%, Shift+arrow 10%, Home/End go
+to bounds. Enter or double click resets to `defaultSize` (50%). Keyboard/reset changes
+also persist. Pointer cancellation restores the initial size. The component
+never accesses storage. Its ARIA orientation describes the separator itself,
+perpendicular to the pane arrangement.
+
+`CodeEditor` takes `label`, `language`, controlled `value`, `onChange`, optional
+`readOnly` and `dark`. It loads the existing Monaco adapter lazily, with a
+native textarea while loading or if loading fails. The component-scoped
+adapter bridge applies language selection without changing `src/editor`. It
+lazily registers JavaScript, TypeScript, XML, HTML, CSS, SQL, GraphQL and YAML
+grammars; JSON keeps the existing language service. `plaintext` and unknown
+IDs use plain text. No extra language-service workers are introduced.
+Tests reuse `src/test/fakeEditor.ts` and mock only the lazy adapter boundary. Value changes do not emit edits;
+callbacks always use current props. Read-only changes remount because the
+existing adapter does not expose mutable options. All resources dispose on
+unmount, and late loads after unmount are ignored.
+
+Verification: app `lint`, `typecheck`, `test src/components`, full app `test`,
+then the repository’s brand and boundary scripts. Browser visual verification
+requires an existing reachable preview; the task sandbox cannot bind localhost.
