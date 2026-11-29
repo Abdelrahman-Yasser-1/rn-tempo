@@ -21,7 +21,7 @@ export interface RequestEntry {
   status: number;
   ms: number;
   scenario?: string;
-  /** Network simulation of the Tempo Local Backend: what was applied to this request (absent when nothing was). */
+  /** Network simulation of the engine: what was applied to this request (absent when nothing was). */
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
   operation?: string;
@@ -29,7 +29,7 @@ export interface RequestEntry {
   res: BodyView;
 }
 
-/** What the Tempo Local Backend's delay and throttle settings did to one request. */
+/** What the engine's delay and throttle settings did to one request. */
 export interface NetworkNote {
   /** Milliseconds the answer was held back before the endpoint ran (a timeout counts its whole wait). */
   delayMs?: number;

@@ -1,8 +1,8 @@
 import { defineConfig } from 'tsdown';
 
-// `cli` is the `local-backend-engine` command; `index` is the programmatic entry. The workspace packages are
+// `cli` is the engine command; `index` is the programmatic entry. The workspace packages are
 // bundled in because they ship TypeScript sources.
-// `test` is the Jest test kit (`@rn-tempo/local-backend/test`): CommonJS for Jest's `require`, ESM for Vitest, and types.
+// `test` is the Jest test kit: CommonJS for Jest's `require`, ESM for Vitest, and types.
 const shared = { platform: 'node' as const, target: 'node24', clean: false, deps: { alwaysBundle: [/^@rn-tempo\//], onlyBundle: false as const } };
 
 export default defineConfig([

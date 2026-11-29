@@ -29,6 +29,7 @@
         "webTitle",
         "teamServerTitle",
         "templateAppName",
+        "templateAppShortName",
         "htmlTitle",
         "appDescription",
         "cargoDescription"
@@ -63,6 +64,10 @@
           "minLength": 1
         },
         "templateAppName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templateAppShortName": {
           "type": "string",
           "minLength": 1
         },
@@ -282,7 +287,8 @@
         "snapshotKind",
         "presetId",
         "testKit",
-        "mmkvKey"
+        "mmkvKey",
+        "loggerName"
       ],
       "properties": {
         "_comment": {
@@ -358,6 +364,10 @@
         "mmkvKey": {
           "type": "string",
           "minLength": 1
+        },
+        "loggerName": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "const": {
@@ -378,7 +388,8 @@
           "setup": "setupTempoBackend",
           "importPath": "@rn-tempo/local-backend/test"
         },
-        "mmkvKey": "app.backend-url"
+        "mmkvKey": "app.backend-url",
+        "loggerName": "local-backend"
       }
     }
   }

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 
+import { BRAND } from '../brand.ts';
 import { startBackend, type RunningBackend } from '../app.ts';
 import { TEST_MODE_NOW } from '../constants.ts';
 import type { Row } from '../store.ts';
@@ -90,7 +91,7 @@ export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBacke
   let startMs: number | undefined;
 
   const engine = (): RunningBackend['engine'] => {
-    if (running === undefined) throw new Error('The Tempo backend is not started. Under Jest its beforeAll starts it; elsewhere call start() first.');
+    if (running === undefined) throw new Error(`The ${BRAND.product.shortName} backend is not started. Under Jest its beforeAll starts it; elsewhere call start() first.`);
     return running.engine;
   };
 

@@ -1,6 +1,7 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 
+import { BRAND } from './brand.ts';
 import { snapshotStream } from './snapshot.ts';
 import { buildTestSnapshot, testSnapshotReply } from './test-snapshot.ts';
 import { createAdminServer, errorReply } from './admin.ts';
@@ -99,7 +100,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   engineLog.logger.info({ backend: engine.definition.name }, 'engine started');
   const wantsHttps = options.https ?? engine.definition.https;
   const tls = wantsHttps ? readTls(certsDirOf(engine)) : undefined;
-  const notice = wantsHttps && tls === undefined ? 'No certificate in .data/certs: serving HTTP. Create one with `local-backend-engine certs <dir>`.' : undefined;
+  const notice = wantsHttps && tls === undefined ? `No certificate in .data/certs: serving HTTP. Create one with \`${BRAND.packages.cliUsageName} certs <dir>\`.` : undefined;
   const manager = new Manager(engine, {
     ...(options.watch === undefined ? {} : { watch: options.watch }),
     ...(options.debounceMs === undefined ? {} : { debounceMs: options.debounceMs }),

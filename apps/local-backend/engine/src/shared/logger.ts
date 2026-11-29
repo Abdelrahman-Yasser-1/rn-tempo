@@ -1,5 +1,7 @@
 import { pino, type DestinationStream, type Logger } from 'pino';
 
+import { LEGACY } from '../brand.ts';
+
 /**
  * Fixed paths that pino redacts itself. `redactDeep` covers bodies of any shape; these are the
  * second line of defence for the objects we log directly.
@@ -31,7 +33,7 @@ const REDACT_PATHS = [
 export function createLogger(options: { level?: string; destination?: DestinationStream } = {}): Logger {
   return pino(
     {
-      name: 'local-backend',
+      name: LEGACY.loggerName,
       level: options.level ?? 'info',
       redact: { paths: REDACT_PATHS, censor: '[REDACTED]' },
     },

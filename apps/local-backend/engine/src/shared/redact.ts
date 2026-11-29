@@ -33,7 +33,7 @@ const SENSITIVE_KEYS = new Set([
 
 export const REDACTED = '[REDACTED]';
 
-/** A Tempo API key (`tlb_...`) wherever it shows up in a text: a log line, a URL, a body value. */
+/** An API key (`tlb_...`) wherever it shows up in a text: a log line, a URL, a body value. */
 const KEY_IN_TEXT = /\btlb_[A-Za-z0-9_-]{8,}/g;
 
 /** Replaces any API key inside a text. */

@@ -1,12 +1,14 @@
 // Builds the engine as a Node single executable (SEA): one file with every dependency inlined, plus the Swagger UI
 // files as SEA assets. The result goes where Tauri's `bundle.externalBin` looks for it:
-//   apps/local-backend/app/src-tauri/binaries/tempo-engine-<target-triple>
+//   the app's src-tauri/binaries directory, named for the sidecar and target triple.
 // Needs Node 25.5 or newer (`node --build-sea`) and runs on the machine it builds for (no cross builds).
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { BRAND } from '../src/brand.ts';
 
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const binariesDir = resolve(engineDir, '../app/src-tauri/binaries');
@@ -30,7 +32,7 @@ run('npx', ['tsdown', '-c', 'tsdown.sea.config.ts']);
 const swagger = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
 // The web dashboard (`yarn build:dashboard` copies the Vite web build into `dashboard/`) goes in as `dashboard/<path>`.
 const dashboardDir = join(engineDir, 'dashboard');
-if (!existsSync(join(dashboardDir, 'index.html'))) throw new Error('The web dashboard is not built. Run `yarn workspace @rn-tempo/local-backend build:dashboard` first.');
+if (!existsSync(join(dashboardDir, 'index.html'))) throw new Error(`The web dashboard is not built. Run \`yarn workspace ${BRAND.packages.engine} build:dashboard\` first.`);
 const dashboardFiles = (dir: string, prefix = ''): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? dashboardFiles(join(dir, entry.name), `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`]));
 const assets = {
@@ -39,7 +41,7 @@ const assets = {
 };
 const triple = targetTriple();
 mkdirSync(binariesDir, { recursive: true });
-const output = join(binariesDir, `tempo-engine-${triple}`);
+const output = join(binariesDir, `${BRAND.tauri.sidecar}-${triple}`);
 const configPath = join(engineDir, 'dist-sea', 'sea-config.json');
 writeFileSync(
   configPath,

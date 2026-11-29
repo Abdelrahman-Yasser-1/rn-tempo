@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const engine = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
-/** Builds the kit and copies it, with the published `exports` map, to `<stage>/node_modules/@rn-tempo/local-backend`. */
+/** Builds the kit and copies it, with the published `exports` map, to the staged package directory in `node_modules`. */
 export function stageKit(stage: string): string {
   execFileSync(process.execPath, [require.resolve('tsdown/run'), '--no-clean'], { cwd: engine, stdio: 'pipe' });
   const pkg = JSON.parse(readFileSync(join(engine, 'package.json'), 'utf8')) as { name: string; version: string; publishConfig: { exports: unknown } };

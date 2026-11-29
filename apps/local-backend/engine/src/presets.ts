@@ -1,3 +1,4 @@
+import { BRAND } from './brand.ts';
 import type { BackendInput } from './schema.ts';
 
 /** A starting point for a new backend, as the desktop app lists it. */
@@ -12,9 +13,9 @@ export const presets: readonly PresetInfo[] = [
   { id: 'products', name: 'Products', description: 'A small products collection with list, search, get and create endpoints.' },
   {
     id: 'tempo-template',
-    name: 'Tempo template',
+    name: `${BRAND.product.templateAppShortName} template`,
     description:
-      'Everything the Tempo template app calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What\'s new). Sign in as emilys / emilyspass.',
+      `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
   },
 ];
 
@@ -24,7 +25,7 @@ export interface PresetFile {
   text: string;
 }
 
-// ---- Tempo template (data copied from template/api/endpoints; keep in step with it, a test checks the shapes)
+// ---- App template (data copied from template/api/endpoints; keep in step with it, a test checks the shapes)
 
 const CATALOG_SIZE = 100;
 const CATEGORIES = ['beauty', 'fragrances', 'furniture', 'groceries'] as const;
@@ -109,14 +110,14 @@ function tempoTemplate(name: string): { definition: BackendInput; files: PresetF
             status: 'published',
             values: {
               en: {
-                title: 'Welcome to Tempo',
-                body: 'This is a **local announcement** served by your Tempo Local Backend.\n\n- Edit it in the Content tab\n- Publish, schedule or unpublish it',
+                title: `Welcome to ${BRAND.product.templateAppShortName}`,
+                body: `This is a **local announcement** served by your ${BRAND.product.name}.\n\n- Edit it in the Content tab\n- Publish, schedule or unpublish it`,
                 ctaLabel: 'Learn more',
                 ctaUrl: 'https://example.com/whats-new',
               },
               ar: {
-                title: 'مرحبًا بك في Tempo',
-                body: 'هذا **إعلان محلي** يقدّمه Tempo Local Backend.\n\n- عدّله من تبويب المحتوى\n- انشره أو جدوِله أو ألغِ نشره',
+                title: `مرحبًا بك في ${BRAND.product.templateAppShortName}`,
+                body: `هذا **إعلان محلي** يقدّمه ${BRAND.product.name}.\n\n- عدّله من تبويب المحتوى\n- انشره أو جدوِله أو ألغِ نشره`,
                 ctaLabel: 'اعرف المزيد',
                 ctaUrl: 'https://example.com/whats-new',
               },
