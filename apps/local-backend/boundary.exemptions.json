@@ -1,0 +1,52 @@
+[
+  {
+    "file": "docker/Dockerfile",
+    "match": "docker build -f apps/local-backend/docker/Dockerfile",
+    "reason": "Phase L: change the documented repository-root build command to the extracted repository context."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "WORKDIR /repo",
+    "reason": "Phase L: replace the monorepo build working directory alongside COPY and output paths."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "# Root context supplies",
+    "reason": "Phase L: carry root package.json, .yarnrc.yml, pinned .yarn assets, yarn.lock and .dockerignore into the extracted repository."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "COPY . .",
+    "reason": "Phase L: this copies the repository root, including workspace metadata and the root Yarn files; narrow to the standalone context."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "yarn workspaces focus",
+    "reason": "Phase L: recreate root workspaces for the two packages and update the focused install."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "cd apps/local-backend/engine",
+    "reason": "Phase L: remove the monorepo prefix from the engine build directory."
+  },
+  {
+    "file": "docker/Dockerfile",
+    "match": "cp /repo/node_modules/swagger-ui-dist/",
+    "reason": "Phase L: adjust the root-hoisted Swagger UI asset path for the extracted install."
+  },
+  {
+    "file": "docker/compose.yaml",
+    "match": "context: ../..",
+    "reason": "Phase L: retarget Compose from the monorepo root to the extracted repository."
+  },
+  {
+    "file": "docker/compose.yaml",
+    "match": "dockerfile: apps/local-backend/docker/Dockerfile",
+    "reason": "Phase L: make the Dockerfile path relative to the extracted build context."
+  },
+  {
+    "file": "scripts/brand.mjs",
+    "match": "const imageWorkflow = '../../.github/workflows/team-server-image.yml';",
+    "reason": "Phase L: move the optional image-workflow CLI patch to the new repository workflow location; isolated roots already skip an absent workflow."
+  }
+]
