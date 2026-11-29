@@ -3495,8 +3495,6 @@ __metadata:
   resolution: "@rn-tempo/local-backend-app@workspace:apps/local-backend/app"
   dependencies:
     "@eslint/js": "npm:10.0.1"
-    "@rn-tempo/prettier-config": "workspace:*"
-    "@rn-tempo/tsconfig": "workspace:*"
     "@tanstack/react-query": "npm:5.107.1"
     "@tauri-apps/api": "npm:2.12.4"
     "@tauri-apps/cli": "npm:2.12.4"
@@ -3528,7 +3526,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@rn-tempo/local-backend@workspace:apps/local-backend/engine"
   dependencies:
-    "@rn-tempo/tsconfig": "workspace:*"
     "@types/busboy": "npm:1.5.5"
     "@types/node": "npm:24.19.2"
     "@types/ws": "npm:8.18.2"
@@ -3546,11 +3543,11 @@ __metadata:
     yaml: "npm:2.9.1"
     zod: "npm:4.6.7"
   bin:
-    tempo-local-backend: dist/cli.mjs
+    mockyard: dist/cli.mjs
   languageName: unknown
   linkType: soft
 
-"@rn-tempo/prettier-config@workspace:*, @rn-tempo/prettier-config@workspace:packages/prettier-config":
+"@rn-tempo/prettier-config@workspace:packages/prettier-config":
   version: 0.0.0-use.local
   resolution: "@rn-tempo/prettier-config@workspace:packages/prettier-config"
   dependencies:
@@ -3562,7 +3559,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@rn-tempo/tsconfig@workspace:*, @rn-tempo/tsconfig@workspace:packages/tsconfig":
+"@rn-tempo/tsconfig@workspace:packages/tsconfig":
   version: 0.0.0-use.local
   resolution: "@rn-tempo/tsconfig@workspace:packages/tsconfig"
   dependencies:

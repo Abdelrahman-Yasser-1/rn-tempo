@@ -62,7 +62,8 @@
     "prepack": "npm run build:dashboard && npm run build",
     "test:kit": "node scripts/run-kit-fixture.ts",
     "brand:apply": "node ../scripts/brand.mjs --apply",
-    "brand:check": "node ../scripts/brand.mjs --check"
+    "brand:check": "node ../scripts/brand.mjs --check",
+    "boundary:check": "node ../scripts/check-boundary.mjs"
   },
   "dependencies": {
     "busboy": "1.6.0",
@@ -74,7 +75,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@rn-tempo/tsconfig": "workspace:*",
     "@types/busboy": "1.5.5",
     "@types/node": "24.19.2",
     "@types/ws": "8.18.2",

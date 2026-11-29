@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsdown';
 
-// One file with every dependency inlined, the input of the single executable (see scripts/build-sea.mjs).
+// One file with every dependency inlined, the input of the single executable (see scripts/build-sea.ts).
 // Only Node's own modules stay outside it.
 export default defineConfig({
   entry: { cli: 'src/cli.ts' },

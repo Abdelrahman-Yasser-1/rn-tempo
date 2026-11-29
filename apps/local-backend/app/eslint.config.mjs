@@ -3,7 +3,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-// A small flat config for a React web app. `@rn-tempo/eslint-config` targets React Native.
+// A small, locally owned flat config for a React web app.
 export default tseslint.config(
   { ignores: ['dist', 'dist-web', 'src-tauri', 'node_modules'] },
   js.configs.recommended,

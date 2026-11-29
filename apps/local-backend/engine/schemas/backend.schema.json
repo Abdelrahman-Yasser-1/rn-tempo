@@ -4726,7 +4726,7 @@
             "en",
             "ar"
           ],
-          "description": "The languages of localized content. The default is the template's (`template/src/locales`).",
+          "description": "The languages of localized content. The default matches the vendored template locale set, refreshed by hand.",
           "minItems": 1,
           "type": "array",
           "items": {

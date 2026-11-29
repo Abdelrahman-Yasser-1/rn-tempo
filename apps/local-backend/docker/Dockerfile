@@ -11,6 +11,7 @@ FROM node:24.22.3-alpine3.24 AS build
 ENV CI=1 YARN_ENABLE_TELEMETRY=0
 RUN corepack enable
 WORKDIR /repo
+# Root context supplies package.json, .yarnrc.yml, .yarn, yarn.lock and .dockerignore until Phase L.
 COPY . .
 # Only the engine, the dashboard app and what they depend on (not the docs, the template or the CLI).
 RUN yarn workspaces focus @rn-tempo/local-backend @rn-tempo/local-backend-app
