@@ -48,6 +48,8 @@ describe('Studio integration', () => {
     expect(screen.getByRole('region', { name: 'Bottom drawer' })).toBeInTheDocument();
     key('k');
     expect(search).toHaveBeenCalledOnce();
+    expect(screen.getByRole('combobox', { name: /Search/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /Search/ }), { key: 'Escape' });
     key('1');
     expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true');
     key('2');
@@ -166,4 +168,84 @@ it('AC-7 Home opens focused tabs, keeps Running manager consistent and reopens p
     }),
   );
   expect(screen.getByRole('tab', { name: /shop/ })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('AC-8 Search opens projects and sections; commands-only changes the same theme as Header', async () => {
+  renderWithApi(<Studio />, makeApi({ listBackends: () => Promise.resolve(backends) }));
+  await userEvent.click(screen.getByRole('button', { name: /Search/ }));
+  const search = screen.getByRole('combobox', { name: /Search/ });
+  await userEvent.type(search, 'blog');
+  await userEvent.keyboard('{Enter}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'blog' })).toHaveAttribute('aria-selected', 'true');
+  fireEvent.keyDown(document, { key: 'p', metaKey: true, shiftKey: true });
+  const input = screen.getByRole('combobox', { name: 'Command palette' });
+  await userEvent.type(input, 'Dark');
+  await userEvent.keyboard('{Enter}');
+  expect(document.documentElement.dataset.tone).toBe('dark');
+  expect(screen.getByRole('button', { name: 'Toggle theme' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.keyDown(document, { key: 'k', metaKey: true });
+  await userEvent.type(screen.getByRole('combobox', { name: /Search/ }), 'Requests');
+  await userEvent.keyboard('{Enter}');
+  expect(screen.getByRole('heading', { name: 'Requests' })).toBeInTheDocument();
+});
+
+it('AC-9 native accelerators run once through menu events, use fresh state and yield to dialogs', async () => {
+  let event: ((id: string) => void) | undefined;
+  const setMenu = vi.fn(() => Promise.resolve());
+  const api = makeApi({
+    listBackends: () => Promise.resolve(backends),
+    setMenu,
+    onMenuCommand: (handler) => {
+      event = handler;
+      return Promise.resolve(vi.fn());
+    },
+  });
+  renderWithApi(<Studio />, api);
+  await waitFor(() => {
+    expect(setMenu).toHaveBeenCalled();
+  });
+  expect(screen.queryByRole('menubar')).toBeNull();
+  fireEvent.keyDown(document, { key: 'k', metaKey: true });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  act(() => {
+    event?.('search');
+  });
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  act(() => {
+    event?.('project.new');
+  });
+  expect(screen.queryByRole('dialog', { name: 'New backend' })).toBeNull();
+  await userEvent.keyboard('{Escape}');
+  await openShop();
+  act(() => {
+    event?.('project.start');
+  });
+  await waitFor(() => {
+    expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null);
+  });
+  fireEvent.keyDown(document, { key: 'w', metaKey: true });
+  expect(screen.getByRole('tab', { name: 'shop' })).toBeInTheDocument();
+  act(() => {
+    event?.('tab.close');
+  });
+  expect(screen.queryByRole('tab', { name: 'shop' })).toBeNull();
+});
+
+it('AC-10 web mode shows all eight menus and executes their commands through Studio', async () => {
+  const api = makeApi({ listBackends: () => Promise.resolve(backends) });
+  api.capabilities = { ...api.capabilities, mode: 'web', folderPicker: false };
+  renderWithApi(<Studio />, api);
+  expect(within(screen.getByRole('menubar')).getAllByRole('menuitem')).toHaveLength(8);
+  await userEvent.click(screen.getByRole('menuitem', { name: 'View' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Command palette' }));
+  expect(screen.getByRole('combobox', { name: 'Command palette' })).toHaveFocus();
+  await userEvent.type(screen.getByRole('combobox', { name: 'Command palette' }), 'Show shortcuts');
+  await userEvent.keyboard('{Enter}');
+  expect(
+    within(screen.getByRole('region', { name: 'Studio notices' })).getByRole('status'),
+  ).toHaveTextContent('keyboard shortcuts sheet');
 });

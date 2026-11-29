@@ -14,6 +14,7 @@ mod files;
 mod fleet;
 mod http;
 mod login_env;
+mod menu;
 #[cfg(debug_assertions)]
 mod node;
 mod proxy;
@@ -29,6 +30,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(state::AppState::default())
         .invoke_handler(tauri::generate_handler![
+            menu::set_menu,
             backends::list_backends,
             backends::backend_status,
             backends::pick_new_folder,
@@ -59,6 +61,7 @@ pub fn run() {
             backends::subscribe_requests,
             backends::unsubscribe_requests,
         ])
+        .on_menu_event(menu::on_command)
         .setup(|app| {
             tray::build(app.handle())?;
             // Ask the login shell for its PATH now, off the main thread, so the first start does not wait for it.

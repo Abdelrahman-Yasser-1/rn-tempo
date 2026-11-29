@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+
+type Theme = 'light' | 'dark' | 'system';
+function rememberedTheme(): Theme {
+  try {
+    const value = localStorage.getItem('studio.theme.v1');
+    if (value === 'light' || value === 'dark') return value;
+  } catch {
+    /* Storage is optional. */
+  }
+  return 'system';
+}
+export function useStudioTheme() {
+  const [theme, setTheme] = useState<Theme>(rememberedTheme);
+  const [systemDark, setSystemDark] = useState(
+    () =>
+      typeof window.matchMedia !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia === 'undefined') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const change = () => {
+      setSystemDark(media.matches);
+    };
+    media.addEventListener('change', change);
+    return () => {
+      media.removeEventListener('change', change);
+    };
+  }, []);
+  const tone = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
+  useEffect(() => {
+    document.documentElement.dataset.tone = tone;
+    try {
+      if (theme === 'system') localStorage.removeItem('studio.theme.v1');
+      else localStorage.setItem('studio.theme.v1', theme);
+    } catch {
+      /* Do not block the in-memory preference. */
+    }
+  }, [theme, tone]);
+  return {
+    tone,
+    setTheme,
+    toggleTheme: () => {
+      setTheme(tone === 'dark' ? 'light' : 'dark');
+    },
+  };
+}

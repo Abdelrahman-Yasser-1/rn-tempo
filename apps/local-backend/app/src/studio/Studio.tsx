@@ -18,7 +18,15 @@ import { HOME, createStoragePersistence, loadStudioState, projectReducer } from 
 import type { ProjectPersistence } from './projectStore';
 import { RightBar } from './RightBar';
 import { Sidebar } from './Sidebar';
-import { installStudioShortcuts } from './shortcuts';
+import { CommandPalette } from '../commands/CommandPalette';
+import { MenuBar } from '../commands/MenuBar';
+import { buildMenu, menuCommandIds } from '../commands/menu';
+import { createRegistry, executeCommand } from '../commands/registry';
+import type { CommandContext } from '../commands/registry';
+import { useShortcuts } from '../commands/useShortcuts';
+import { useNativeMenu } from '../commands/useNativeMenu';
+import { useStudioTheme } from '../commands/useStudioTheme';
+import { useEngineActions } from './useEngineActions';
 import { TitleBar } from './TitleBar';
 import { Workbench } from './Workbench';
 import './studio.css';
@@ -46,6 +54,9 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
     ...loadStudioState(adapter),
     activeProject: HOME,
   }));
+  const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
+  const theme = useStudioTheme();
+  const engine = useEngineActions();
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [compact, setCompact] = useState(
     () =>
@@ -107,7 +118,7 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
   };
   const search = () => {
     if (onSearch) onSearch();
-    else addToast({ message: text.searchSoon });
+    setPalette('search');
   };
   const close = (ids: readonly string[]) => {
     const next = projectReducer(state, { type: 'close', ids });
@@ -115,21 +126,6 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
     if (ids.includes(state.activeProject))
       document.getElementById(tabWiring('projects', next.activeProject).tabId)?.focus();
   };
-  useEffect(() =>
-    installStudioShortcuts({
-      projects: state.openProjects,
-      activeProject: state.activeProject,
-      activate: (path) => {
-        dispatch({ type: 'activate', path });
-        document.getElementById(tabWiring('projects', path).tabId)?.focus();
-      },
-      close: (path) => {
-        close([path]);
-      },
-      toggle,
-      search,
-    }),
-  );
   const opened = (value: BackendStatus) => {
     queryClient.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
       ...(previous ?? []).filter((item) => item.path !== value.path),
@@ -154,6 +150,77 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
         setOpenError(error instanceof Error ? error.message : String(error));
       });
   };
+  const commandContext: CommandContext = {
+    activeProject: state.activeProject,
+    projects: state.openProjects,
+    hasProject: Boolean(backend && project),
+    running: backend?.state === 'running',
+    starting: backend?.state === 'starting',
+    busy: engine.isPending,
+    canCreate,
+    canManage: backend ? canManage(backend.path) : false,
+    hasDocs: typeof api.openDocs === 'function',
+    desktop: api.capabilities.mode === 'desktop',
+    modalOpen: dialog !== null || palette !== null,
+    selectionCount: 0,
+    tabKind: project ? 'section' : 'home',
+  };
+  // Open-tab ordering is authoritative for Cmd+1..9; other projects remain searchable.
+  const commandProjects = [
+    ...state.openProjects.map((path) => ({
+      path,
+      name: path === HOME ? text.home : (list.find((item) => item.path === path)?.name ?? path),
+    })),
+    ...list.filter((item) => !state.openProjects.includes(item.path)),
+  ];
+  const commands = createRegistry(
+    {
+      create: () => {
+        setDialog('create');
+      },
+      open: openFolder,
+      close: () => {
+        close([state.activeProject]);
+      },
+      activate,
+      section: (section) => {
+        if (backend) dispatch({ type: 'section', path: backend.path, section });
+      },
+      toggle,
+      start: () => {
+        if (backend) engine.mutate({ kind: 'start', paths: [backend.path] });
+      },
+      stop: () => {
+        if (backend) engine.mutate({ kind: 'stop', paths: [backend.path] });
+      },
+      reload: () => queryClient.invalidateQueries(),
+      theme: theme.setTheme,
+      search,
+      palette: () => {
+        setPalette('commands');
+      },
+      shortcuts: () => {
+        addToast({ message: 'The keyboard shortcuts sheet is coming in the next release.' });
+      },
+      docs: () => {
+        if (backend) return api.openDocs(backend.path, 'swagger');
+      },
+    },
+    commandProjects,
+  );
+  const reportError = (error: unknown) => {
+    addToast({ message: error instanceof Error ? error.message : String(error) });
+  };
+  const runCommand = (id: string) => {
+    const focusedDialog = document.activeElement?.closest('[role="dialog"], [role="alertdialog"]');
+    void executeCommand(commands, id, {
+      ...commandContext,
+      modalOpen: commandContext.modalOpen || Boolean(focusedDialog),
+    }).catch(reportError);
+  };
+  const menu = buildMenu(commands, commandContext);
+  const nativeReady = useNativeMenu(api, menu, runCommand, reportError);
+  useShortcuts(commands, runCommand, nativeReady ? menuCommandIds(menu) : undefined);
   const body = (
     <>
       <main className="studio-main">
@@ -273,6 +340,7 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
   return (
     <div className="studio" data-compact={compact}>
       <header className="studio-banner" aria-label={text.banner}>
+        {api.capabilities.mode === 'web' && <MenuBar model={menu} onRun={runCommand} />}
         <TitleBar
           openProjects={state.openProjects}
           activeProject={state.activeProject}
@@ -294,6 +362,8 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
         />
         <Header
           backend={backend}
+          tone={theme.tone}
+          onToggleTheme={theme.toggleTheme}
           backends={list}
           onSelect={activate}
           onBack={() => {
@@ -352,6 +422,7 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
       </header>
       {backends.isError && <p role="alert">{backends.error.message}</p>}
       {openError && <p role="alert">{openError}</p>}
+      {engine.error && <p role="alert">{engine.error.message}</p>}
       {state.openProjects
         .filter((path) => path !== state.activeProject)
         .map((path) => {
@@ -402,6 +473,22 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
         }}
         onToggle={toggle}
       />
+      {palette && (
+        <CommandPalette
+          mode={palette}
+          commands={commands}
+          context={commandContext}
+          onClose={() => {
+            setPalette(null);
+          }}
+          onRun={(id) => {
+            void executeCommand(commands, id, {
+              ...commandContext,
+              modalOpen: dialog !== null,
+            }).catch(reportError);
+          }}
+        />
+      )}
       {dialog === 'create' && (
         <NewBackendDialog
           onClose={() => {

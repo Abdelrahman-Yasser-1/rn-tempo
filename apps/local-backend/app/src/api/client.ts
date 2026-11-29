@@ -1,3 +1,4 @@
+import type { MenuModel } from '../commands/menu';
 import type { TeamApi } from './team';
 import type {
   BackendStatus,
@@ -66,6 +67,9 @@ export interface WebSession {
  * directory on the web.
  */
 export interface Backend {
+  /** Desktop shell menu bridge; absent in web mode and non-native test adapters. */
+  setMenu?: (model: MenuModel) => Promise<void>;
+  onMenuCommand?: (handler: (id: string) => void) => Promise<() => void>;
   capabilities: Capabilities;
   /** `null` in the desktop shell. */
   session: WebSession | null;

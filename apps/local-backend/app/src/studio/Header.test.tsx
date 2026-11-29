@@ -3,13 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { Header } from './Header';
+import { useStudioTheme } from '../commands/useStudioTheme';
+
+function ThemedHeader(props: Omit<Parameters<typeof Header>[0], 'tone' | 'onToggleTheme'>) {
+  const theme = useStudioTheme();
+  return <Header {...props} tone={theme.tone} onToggleTheme={theme.toggleTheme} />;
+}
 
 describe('Studio header', () => {
   it('AC-1 calls search, shows a keyboard-accessible Share reason and remembers the root theme', async () => {
     const search = vi.fn();
     const api = makeApi();
     const mounted = renderWithApi(
-      <Header
+      <ThemedHeader
         backend={STOPPED}
         backends={[STOPPED]}
         onSelect={vi.fn()}
@@ -37,7 +43,7 @@ describe('Studio header', () => {
     });
     mounted.unmount();
     renderWithApi(
-      <Header
+      <ThemedHeader
         backend={STOPPED}
         backends={[STOPPED]}
         onSelect={vi.fn()}
