@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { HttpRequest } from '../api/types';
+import { BRAND } from '../brand';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 
 import { Settings } from './Settings';
@@ -130,7 +131,7 @@ describe('Settings', () => {
 
   it('shows the engine message when the file cannot be checked', async () => {
     const { api } = setup();
-    vi.mocked(api.checkOpenapi).mockResolvedValue({ code: 1, stdout: '', stderr: 'local-backend-engine: The OpenAPI file is not valid JSON.\n' });
+    vi.mocked(api.checkOpenapi).mockResolvedValue({ code: 1, stdout: '', stderr: `${BRAND.packages.cliUsageName}: The OpenAPI file is not valid JSON.\n` });
     await userEvent.click(await screen.findByRole('button', { name: 'Check against OpenAPI file…' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('The OpenAPI file is not valid JSON.');
   });

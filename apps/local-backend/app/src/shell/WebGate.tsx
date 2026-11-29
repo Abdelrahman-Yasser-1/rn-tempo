@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 import type { WebSession } from '../api/client';
+import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 
@@ -27,7 +28,7 @@ function Login({ session, onSignedIn, notice }: { session: WebSession; onSignedI
 
   return (
     <main className="centered login">
-      <h1>Tempo Local Backend</h1>
+      <h1>{BRAND.product.name}</h1>
       <p className="muted">Paste the login code that the server printed in its terminal. It works once and expires after 10 minutes.</p>
       {notice === null ? null : <p role="status">{notice}</p>}
       <form
@@ -99,7 +100,7 @@ function PasswordLogin({
 
   return (
     <main className="centered login">
-      <h1>Tempo Local Backend</h1>
+      <h1>{BRAND.product.name}</h1>
       <p className="muted">Sign in with your team account.</p>
       {notice === null ? null : <p role="status">{notice}</p>}
       <form
@@ -195,7 +196,7 @@ function SetupPassword({
 
   return (
     <main className="centered login">
-      <h1>Welcome to Tempo Local Backend</h1>
+      <h1>Welcome to {BRAND.product.name}</h1>
       <p className="muted">
         Choose a password for your account (at least 10 characters). You can add two-step sign-in
         later in your account settings.

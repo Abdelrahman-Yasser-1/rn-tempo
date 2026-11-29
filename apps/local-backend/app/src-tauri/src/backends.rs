@@ -1,4 +1,4 @@
-//! The commands of the Tempo Local Backend UI. Each one is listed in `build.rs` and in the capability file;
+//! The commands of the backend UI. Each one is listed in `build.rs` and in the capability file;
 //! anything else is refused. The UI never sends a program, an argument string, an admin token or (except for
 //! backends it already holds) a path: files and folders are chosen in dialogs opened from this side.
 
@@ -223,8 +223,9 @@ fn percent_encode(text: &str) -> String {
 }
 
 fn first_line(text: &str, fallback: &str) -> String {
+    let prefix = format!("{}: ", crate::brand::PACKAGES_CLI_USAGE_NAME);
     text.lines()
-        .map(|line| line.trim_start_matches("local-backend-engine: ").trim())
+        .map(|line| line.trim_start_matches(prefix.as_str()).trim())
         .find(|line| !line.is_empty())
         .map_or_else(|| fallback.to_string(), str::to_string)
 }
@@ -1014,7 +1015,13 @@ mod tests {
     #[test]
     fn first_line_reads_the_engines_message() {
         assert_eq!(
-            first_line("\nlocal-backend-engine: bad preset\nmore", "x"),
+            first_line(
+                &format!(
+                    "\n{}: bad preset\nmore",
+                    crate::brand::PACKAGES_CLI_USAGE_NAME
+                ),
+                "x",
+            ),
             "bad preset"
         );
         assert_eq!(first_line("", "fallback"), "fallback");

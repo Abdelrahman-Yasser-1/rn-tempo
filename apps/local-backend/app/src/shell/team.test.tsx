@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WEB_CAPABILITIES, type WebSession } from '../api/client';
 import type { Me, Member, MemberRole, TeamApi } from '../api/team';
+import { BRAND } from '../brand';
 import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
 
 import { BackendView } from './BackendView';
@@ -20,7 +21,7 @@ function makeTeam(over: Partial<TeamApi> = {}, me: Me = { publicOrigin: null, ac
   return {
     me: vi.fn(() => Promise.resolve(me)),
     changePassword: vi.fn(() => Promise.resolve()),
-    totpSetup: vi.fn(() => Promise.resolve({ secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Tempo:me@example.com?secret=JBSWY3DPEHPK3PXP' })),
+    totpSetup: vi.fn(() => Promise.resolve({ secret: 'JBSWY3DPEHPK3PXP', uri: `otpauth://totp/${BRAND.product.shortName}:me@example.com?secret=JBSWY3DPEHPK3PXP` })),
     totpEnable: vi.fn(() => Promise.resolve(Array.from({ length: 10 }, (_v, i) => `code${String(i)}-aaaaa`))),
     totpDisable: vi.fn(() => Promise.resolve()),
     newRecoveryCodes: vi.fn(() => Promise.resolve([])),

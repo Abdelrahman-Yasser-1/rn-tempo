@@ -578,7 +578,7 @@ button.bad {
   color: var(--bad);
 }
 
-/* ---- Tempo Local Backend */
+/* ---- Backend dashboard */
 .dot.running {
   background: var(--ok);
   opacity: 1;
