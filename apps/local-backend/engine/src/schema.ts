@@ -546,7 +546,7 @@ const ContentConfig = z.strictObject({
     .refine((path) => !path.startsWith('/__'), { message: 'Paths starting with "/__" are reserved for the engine.' })
     .default('/content')
     .meta({ description: 'Where the public content API lives, after `basePath`: `GET <mount>/<type>`.' }),
-  locales: z.array(locale).min(1).default(['en', 'ar']).meta({ description: 'The languages of localized content. The default is the template\'s (`template/src/locales`).' }),
+  locales: z.array(locale).min(1).default(['en', 'ar']).meta({ description: 'The languages of localized content. The default matches the vendored template locale set, refreshed by hand.' }),
   defaultLocale: locale.default('en').meta({ description: 'The language a missing translation falls back to. It must be one of `locales`.' }),
 });
 

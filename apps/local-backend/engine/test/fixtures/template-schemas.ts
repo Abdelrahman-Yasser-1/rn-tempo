@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 /**
- * Copies of the template's response schemas (contract C13): `template/src/features/auth/types`,
- * `.../auth/api/schemas.ts`, `.../items/types`, `template/src/services/remote-config/appConfig.ts`.
- * `preset.test.ts` checks them against `template/api/generated/openapi.json`, so a change in the template shows up.
+ * A vendored copy of the Tempo template's response schemas (contract C13), refreshed by hand.
+ * The preset tests compare these with the vendored OpenAPI fixture.
  */
 export const UserSchema = z.object({
   id: z.number(),

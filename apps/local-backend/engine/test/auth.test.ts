@@ -6,9 +6,7 @@ import type { BackendInput } from '../src/schema.ts';
 
 afterEach(stopAll);
 
-// Shapes of the template's contract C13 (template/src/features/auth/api/schemas.ts and types). They are copied
-// here because those files import the template's path aliases (@features, @shared), which this package
-// does not resolve; the schemas are tiny and a drift shows up in the template's own Jest run.
+// A vendored copy of the Tempo template's response schemas (contract C13), refreshed by hand.
 const UserSchema = z.object({ id: z.number(), username: z.string(), email: z.string(), firstName: z.string(), lastName: z.string(), gender: z.string(), image: z.string() });
 const LoginResponseSchema = UserSchema.extend({ accessToken: z.string(), refreshToken: z.string() });
 const TokensSchema = z.object({ accessToken: z.string(), refreshToken: z.string() });

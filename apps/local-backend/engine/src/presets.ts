@@ -25,7 +25,7 @@ export interface PresetFile {
   text: string;
 }
 
-// ---- App template (data copied from template/api/endpoints; keep in step with it, a test checks the shapes)
+// ---- App template (vendored template endpoint data, refreshed by hand; tests check the shapes)
 
 const CATALOG_SIZE = 100;
 const CATEGORIES = ['beauty', 'fragrances', 'furniture', 'groceries'] as const;

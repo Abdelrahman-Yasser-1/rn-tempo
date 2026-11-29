@@ -346,7 +346,7 @@ fn the_app_side_runs_a_real_backend_end_to_end() {
     assert_eq!(backup.code, 0, "{}", backup.stderr);
     assert!(std::fs::metadata(&zip).unwrap().len() > 1000);
     let contract = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../template/api/generated/openapi.json");
+        .join("../../engine/test/fixtures/template-openapi.json");
     let check = cli::run(
         &launch,
         &cli::check_args(&dir, &contract),
