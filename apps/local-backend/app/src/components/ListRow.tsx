@@ -11,9 +11,9 @@ const optionId = (group: string, id: string) => `${group}:${encodeURIComponent(i
 
 export type RowMenuRequest = Readonly<{ id: string; selected: readonly string[]; position: MenuPosition; returnFocus: HTMLElement }>;
 
-/** Use inside ListBox. The persistent menu button is a sibling of the option,
+/** Use inside ListBox. The menu button is a sibling of the option,
  * so its button semantics are not flattened by role=option. */
-export function ListRow({ id, title, subtitle, icon, status, selection, menuLabel, onMenu }: Readonly<{
+export function ListRow({ id, title, subtitle, icon, status, selection, menuLabel, onMenu, selectionMenu = false }: Readonly<{
   id: string;
   title: string;
   subtitle?: string;
@@ -21,6 +21,8 @@ export function ListRow({ id, title, subtitle, icon, status, selection, menuLabe
   status?: ReactNode;
   selection: SelectionModel;
   menuLabel: string;
+  /** Sidebar actions are available for the selected or keyboard-focused row. */
+  selectionMenu?: boolean;
   onMenu: (request: RowMenuRequest) => void;
 }>) {
   const group = useContext(ListId);
@@ -43,7 +45,7 @@ export function ListRow({ id, title, subtitle, icon, status, selection, menuLabe
       <span className="md-row-copy"><span id={titleId}>{title}</span>{subtitle && <small id={subtitleId}>{subtitle}</small>}</span>
       {status && <span className="md-row-status">{status}</span>}
     </div>
-    <button className="md-row-menu" type="button" aria-label={menuLabel} aria-haspopup="menu"
+    <button hidden={selectionMenu && !row['aria-selected'] && selection.focused !== id} className="md-row-menu" type="button" aria-label={menuLabel} aria-haspopup="menu"
       onClick={(event) => { open(event.currentTarget, menuPosition(event.currentTarget)); }}
       onContextMenu={(event) => { event.preventDefault(); open(event.currentTarget, { x: event.clientX, y: event.clientY }); }}
       onKeyDown={(event) => { if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') { event.preventDefault(); open(event.currentTarget, menuPosition(event.currentTarget)); } }}>

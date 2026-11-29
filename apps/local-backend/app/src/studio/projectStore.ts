@@ -10,6 +10,7 @@ export type Drawer = (typeof DRAWERS)[number];
 export type Sizes = Readonly<{ sidebar: number; workbench: number; drawer: number }>;
 export type ProjectUI = Readonly<{
   tabs: readonly SectionId[];
+  previews?: readonly SectionId[];
   section: SectionId | null;
   history: readonly SectionId[];
   historyIndex: number;
@@ -29,9 +30,10 @@ export type StudioState = Readonly<{
   projects: Readonly<Record<string, ProjectUI>>;
 }>;
 export const initialProjectState = (): ProjectUI => ({
-  tabs: ['endpoints'],
-  section: 'endpoints',
-  history: ['endpoints'],
+  tabs: ['overview'],
+  previews: [],
+  section: 'overview',
+  history: ['overview'],
   historyIndex: 0,
   environment: 'Local',
   rightPanel: 'Info',
@@ -54,6 +56,7 @@ export type ProjectAction =
   | { type: 'remove'; ids: readonly string[] }
   | { type: 'close'; ids: readonly string[] }
   | { type: 'reorderProjects'; ids: readonly string[] }
+  | { type: 'permanent'; path: string; section: SectionId }
   | { type: 'section'; path: string; section: SectionId }
   | { type: 'closeTabs'; path: string; ids: readonly string[] }
   | { type: 'reorderTabs'; path: string; ids: readonly string[] }
@@ -81,6 +84,9 @@ function visit(project: ProjectUI, section: SectionId): ProjectUI {
   return {
     ...project,
     tabs: [...new Set([...project.tabs, section])],
+    previews: project.tabs.includes(section)
+      ? project.previews
+      : [...(project.previews ?? []), section],
     section,
     history,
     historyIndex: history.length - 1,
@@ -94,6 +100,11 @@ function reduceProject(
   >,
 ): ProjectUI {
   switch (action.type) {
+    case 'permanent':
+      return {
+        ...project,
+        previews: (project.previews ?? []).filter((id) => id !== action.section),
+      };
     case 'section':
       return visit(project, action.section);
     case 'closeTabs': {
@@ -102,7 +113,12 @@ function reduceProject(
       const section =
         project.section && tabs.includes(project.section)
           ? project.section
-          : (remainingHistory.at(-1) ?? tabs.at(-1) ?? null);
+          : (project.history
+              .slice(0, project.historyIndex + 1)
+              .findLast((id) => tabs.includes(id)) ??
+            remainingHistory.at(-1) ??
+            tabs.at(-1) ??
+            null);
       const history =
         section && !remainingHistory.includes(section)
           ? [...remainingHistory, section]
@@ -110,6 +126,7 @@ function reduceProject(
       return {
         ...project,
         tabs,
+        previews: (project.previews ?? []).filter((id) => tabs.includes(id)),
         section,
         history,
         historyIndex: section ? history.lastIndexOf(section) : -1,
@@ -260,6 +277,11 @@ function record(value: unknown): value is Record<string, unknown> {
 function validProject(value: unknown): value is ProjectUI {
   if (!record(value) || !record(value.sizes)) return false;
   return (
+    (value.previews === undefined ||
+      (Array.isArray(value.previews) &&
+        value.previews.every(
+          (id: unknown) => isSectionId(id) && Array.isArray(value.tabs) && value.tabs.includes(id),
+        ))) &&
     Array.isArray(value.tabs) &&
     value.tabs.every(isSectionId) &&
     new Set(value.tabs).size === value.tabs.length &&

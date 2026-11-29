@@ -61,7 +61,10 @@ export const headerText = {
   notifications: 'Notifications',
   noNotifications: 'No notifications',
   notificationHint: 'Project notifications will appear here.',
-  theme: 'Toggle theme',
+  theme: 'Appearance',
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
 };
 export const sidebarText = {
   navigation: 'Project navigation',
@@ -86,6 +89,10 @@ export const footerText = {
 };
 export const rightBarText = {
   context: 'Project context',
+  state: 'State',
+  publicApi: 'Public API',
+  start: 'Start',
+  stop: 'Stop',
   panels: 'Context panels',
   project: 'Project',
   path: 'Path',

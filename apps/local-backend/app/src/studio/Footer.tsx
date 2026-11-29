@@ -1,6 +1,7 @@
 import type { BackendStatus } from '../api/types';
-import { EmptyState, StatusChip } from '../components';
+import { EmptyState } from '../components';
 import { copy, footerText as text } from './labels';
+import { Icon } from './Icon';
 import { DRAWERS } from './projectStore';
 import type { Drawer, ProjectUI } from './projectStore';
 
@@ -28,21 +29,34 @@ export function Footer({
               onDrawer(drawer);
             }}
           >
+            <Icon
+              name={
+                {
+                  Console: 'console',
+                  Runner: 'play',
+                  Cookies: 'cookie',
+                  Vault: 'lock',
+                  Trash: 'trash',
+                }[drawer]
+              }
+            />
             {drawer}
           </button>
         ))}
       </div>
       <div className="studio-statuses">
         {text.statuses.map((name) => (
-          <StatusChip key={name} tone="neutral" icon="○" text={text.notSetUp(name)} />
+          <span className="studio-status" key={name}>
+            <i aria-hidden="true" />
+            {text.notSetUp(name)}
+          </span>
         ))}
       </div>
       {backend && (
-        <StatusChip
-          tone={backend.state === 'running' ? 'ok' : backend.state === 'error' ? 'bad' : 'neutral'}
-          icon="●"
-          text={`${backend.state}${backend.port === null ? '' : ` · :${backend.port}`}`}
-        />
+        <span className="studio-status" data-state={backend.state}>
+          <i aria-hidden="true" />
+          {`${backend.state}${backend.port === null ? '' : ` · :${backend.port}`}`}
+        </span>
       )}
       <div role="group" aria-label={text.layout}>
         <button
@@ -54,7 +68,7 @@ export function Footer({
             onToggle('sidebar');
           }}
         >
-          {text.sidebar}
+          <Icon name="sidebar" />
         </button>
         <button
           type="button"
@@ -65,7 +79,7 @@ export function Footer({
             onToggle('drawer');
           }}
         >
-          {text.drawer}
+          <Icon name="drawer" />
         </button>
         <button
           type="button"
@@ -76,7 +90,7 @@ export function Footer({
             onToggle('right');
           }}
         >
-          {text.context}
+          <Icon name="sidebar" />
         </button>
       </div>
     </footer>

@@ -40,9 +40,10 @@ export function useStudioTheme() {
   }, [theme, tone]);
   return {
     tone,
+    theme,
     setTheme,
     toggleTheme: () => {
-      setTheme(tone === 'dark' ? 'light' : 'dark');
+      setTheme(theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system');
     },
   };
 }

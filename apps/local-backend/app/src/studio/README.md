@@ -12,11 +12,11 @@ Implementation plan and proposed cumulative commits (leave uncommitted):
 3. Header: history, project selector, engine start/stop, search callback, disabled
    Share reason, notifications and remembered root theme; slot tests.
 4. Sidebar: four collapsible bands, ListRows, single selection with roving focus,
-   persistent menus and soon chips; keyboard/selection tests.
+   selected/focused row menus and muted soon labels; keyboard/selection tests.
 5. Footer and right bar: per-project drawer and context placeholders, honest
    status chips, Info metadata; test toggles and context.
 6. Workbench, Studio and App: nested SplitPanes, responsive collapse,
-   BackendView host, project launcher and existing dialogs, web/account flows;
+   SectionPage host, project launcher and existing dialogs, web/account flows;
    integration and shortcut tests. Run app lint/typecheck/full tests, brand and
    boundary checks, and web build.
 
@@ -29,11 +29,28 @@ project state survives switching/reopening; history skips closed tabs; unavailab
 pages are honest placeholders; failures in storage never prevent use; engine
 ports are authoritative; team permissions and web sign-in remain intact.
 
-BackendView has no initial-tab prop. Equivalent Studio sections host the complete
-existing view without changing its internal navigation until phase D. Its child
-request subscriptions remain owned by the existing pages. No duplicate shell
-subscription is created. Right context bar starts closed. Under 900px side panes
-start collapsed; explicit layout controls can reopen them.
+C3c renders exactly one section through `SectionPage`, with shared renderers and
+`BackendOnly` in `shell/BackendView`. Overview hosts Dashboard; Traffic hosts Logs.
+Upcoming sections use their individual release descriptions in `sectionText.ts`.
+Settings and Team retain team-server role restrictions, including for restored tabs.
+Overview is the first unbanded sidebar row. Single clicks create preview section
+tabs; double clicks promote them. Closing returns to the previous open section.
+Right context bar starts closed. Under 900px side panes start collapsed; explicit
+layout controls can reopen them.
+
+Legacy CSS variables bridge to Studio tokens, including system appearance without
+`data-tone`. Monaco uses the same root tone, with OS fallback outside Studio. Header and command palette share System/Light/Dark state. Chrome uses
+39/42/35/27px title/header/workbench/footer heights, 1px separators, 6px project-tab
+corners, 4px controls, 27px sidebar rows, and quiet 10.5px band captions. RightBar
+Info has state, all available addresses, and role-gated Start/Stop controls.
+
+Proposed commits (changes deliberately left uncommitted):
+1. Legacy token bridge and appearance selector.
+2. Studio chrome fidelity and selection-based row actions.
+3. Section pages, Overview, preview tabs and routing/permission regressions.
+
+Visual verification requires the owner's screenshots: this sandbox cannot bind
+localhost or capture the app. CSS and markup were compared with the agreed HTML.
 
 C3b replaces the temporary launcher. `Home.tsx` owns selection and project actions;
 Studio owns the existing create/open dialogs and tab focus. All Home copy lives in

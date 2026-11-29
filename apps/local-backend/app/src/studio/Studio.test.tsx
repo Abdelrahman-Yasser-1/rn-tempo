@@ -18,11 +18,12 @@ async function openShop() {
   );
 }
 describe('Studio integration', () => {
-  it('AC-1 App opens a project tab and preserves the complete BackendView', async () => {
+  it('AC-1 App opens Overview as a section page without nested backend navigation', async () => {
     renderWithApi(<App />, makeApi({ listBackends: () => Promise.resolve(backends) }));
     await openShop();
     expect(screen.getByRole('tab', { name: 'shop' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tablist', { name: 'Backend sections' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('banner', { name: 'Studio' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Project navigation' })).toBeInTheDocument();
@@ -69,7 +70,8 @@ describe('Studio integration', () => {
       screen.getByRole('combobox', { name: 'Project switcher' }),
       '/work/blog',
     );
-    expect(screen.getByRole('tablist', { name: 'Backend sections' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     await userEvent.click(screen.getByRole('tab', { name: 'shop' }));
     expect(screen.getByRole('heading', { name: 'Requests' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Close shop' }));
@@ -133,7 +135,8 @@ describe('Studio integration', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: 'shop' })).toHaveAttribute('aria-selected', 'true');
     });
-    expect(screen.getByRole('tablist', { name: 'Backend sections' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
   });
 });
 
@@ -183,10 +186,7 @@ it('AC-8 Search opens projects and sections; commands-only changes the same them
   await userEvent.type(input, 'Dark');
   await userEvent.keyboard('{Enter}');
   expect(document.documentElement.dataset.tone).toBe('dark');
-  expect(screen.getByRole('button', { name: 'Toggle theme' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  expect(screen.getByRole('combobox', { name: 'Appearance' })).toHaveValue('dark');
   fireEvent.keyDown(document, { key: 'k', metaKey: true });
   await userEvent.type(screen.getByRole('combobox', { name: /Search/ }), 'Requests');
   await userEvent.keyboard('{Enter}');
@@ -248,4 +248,22 @@ it('AC-10 web mode shows all eight menus and executes their commands through Stu
   expect(
     within(screen.getByRole('region', { name: 'Studio notices' })).getByRole('status'),
   ).toHaveTextContent('keyboard shortcuts sheet');
+});
+
+it('AC-11 opens distinct section previews, promotes on double click, and returns on close', async () => {
+  renderWithApi(<Studio />, makeApi({ listBackends: () => Promise.resolve(backends) }));
+  await openShop();
+  await userEvent.click(screen.getByRole('option', { name: 'Requests' }));
+  const requests = screen.getByRole('tab', { name: 'Requests' });
+  expect(requests).toHaveAttribute('data-preview', 'true');
+  expect(screen.getByRole('heading', { name: 'Requests' })).toBeInTheDocument();
+  await userEvent.dblClick(requests);
+  expect(requests).toHaveAttribute('data-preview', 'false');
+  await userEvent.dblClick(screen.getByRole('option', { name: 'Data' }));
+  expect(screen.getByRole('tab', { name: 'Data' })).toHaveAttribute('data-preview', 'false');
+  expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Requests' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Close Data' }));
+  expect(requests).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('heading', { name: 'Requests' })).toBeInTheDocument();
 });

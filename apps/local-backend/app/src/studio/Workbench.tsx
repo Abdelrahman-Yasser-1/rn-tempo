@@ -1,7 +1,7 @@
 import type { BackendStatus } from '../api/types';
 import { EmptyState, Tabs, tabWiring } from '../components';
-import { BackendView } from '../shell/BackendView';
-import { copy, editorTabLabels, workbenchText as text } from './labels';
+import { SectionPage } from './SectionPage';
+import { editorTabLabels, workbenchText as text } from './labels';
 import type { ProjectUI } from './projectStore';
 import { sectionById, isSectionId } from './sections';
 import type { SectionId } from './sections';
@@ -14,6 +14,7 @@ export function Workbench({
   onReorder,
   onEnvironment,
   onOpen,
+  onPermanent,
 }: Readonly<{
   backend: BackendStatus;
   project: ProjectUI;
@@ -22,6 +23,7 @@ export function Workbench({
   onReorder: (ids: readonly string[]) => void;
   onEnvironment: (value: string) => void;
   onOpen: (path: string) => void;
+  onPermanent?: (id: SectionId) => void;
 }>) {
   const group = `workbench-${backend.path}`;
   const section = project.section ? sectionById(project.section) : null;
@@ -32,7 +34,11 @@ export function Workbench({
         <Tabs
           id={group}
           variant="editor"
-          tabs={project.tabs.map((id) => ({ id, title: sectionById(id).label }))}
+          tabs={project.tabs.map((id) => ({
+            id,
+            title: sectionById(id).label,
+            preview: project.previews?.includes(id),
+          }))}
           activeId={project.section}
           labels={editorTabLabels}
           onActivate={(id) => {
@@ -40,8 +46,12 @@ export function Workbench({
           }}
           onClose={onClose}
           onReorder={onReorder}
-          onPin={() => undefined}
-          onMakePermanent={() => undefined}
+          onPin={(id) => {
+            if (isSectionId(id)) onPermanent?.(id);
+          }}
+          onMakePermanent={(id) => {
+            if (isSectionId(id)) onPermanent?.(id);
+          }}
         />
         <label className="studio-environment">
           {text.environment}
@@ -73,11 +83,13 @@ export function Workbench({
       >
         {!section ? (
           <EmptyState title={text.emptyTitle} text={text.emptyText} />
-        ) : section.oldTab === null ? (
-          <EmptyState title={section.label} text={copy.later} />
         ) : (
-          // Phase D will select the closest old tab. BackendView currently owns that state and exposes no initial-tab prop.
-          <BackendView key={backend.path} backend={backend} onOpen={onOpen} />
+          <SectionPage
+            key={`${backend.path}:${section.id}`}
+            section={section.id}
+            backend={backend}
+            onOpen={onOpen}
+          />
         )}
       </div>
     </div>
