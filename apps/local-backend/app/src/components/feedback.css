@@ -1,0 +1,15 @@
+.md-toast, .md-confirm {
+  color: var(--md-ink); background: var(--md-bg); border: var(--md-separator-width) solid var(--md-border);
+  border-radius: var(--md-radius-6); box-shadow: var(--md-shadow); font: var(--md-type-body-size)/var(--md-type-body-line-height) var(--md-font);
+}
+.md-toasts { position: fixed; z-index: 40; bottom: var(--md-space-24); inset-inline: var(--md-space-16); display: grid; justify-items: center; gap: var(--md-space-8); pointer-events: none; }
+.md-toast { display: flex; align-items: center; flex-wrap: wrap; gap: var(--md-space-12); padding: var(--md-space-6) var(--md-space-10); pointer-events: auto; overflow-wrap: anywhere; }
+.md-toast button, .md-confirm button { font: inherit; color: var(--md-accent); background: var(--md-bg); border: var(--md-separator-width) solid var(--md-border); border-radius: var(--md-radius-4); padding: var(--md-space-4) var(--md-space-8); cursor: pointer; }
+.md-toast button:focus-visible, .md-confirm button:focus-visible { outline: var(--md-focus-ring); outline-offset: var(--md-focus-offset); }
+.md-confirm-backdrop { position: fixed; inset: var(--md-space-0); z-index: 30; display: grid; place-items: center; padding: var(--md-space-20); background: var(--md-inset); }
+.md-confirm { width: min(100%, calc(var(--md-space-24) * 21)); max-height: 90dvh; overflow: auto; padding: var(--md-space-16); }
+.md-confirm h2 { margin: var(--md-space-0); font-size: var(--md-type-title-size); }
+.md-confirm p { color: var(--md-sub); margin-block: var(--md-space-12); }
+.md-confirm-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--md-space-8); }
+.md-confirm .md-confirm-danger { color: var(--md-red); }
+.md-confirm .md-confirm-primary { background: var(--md-accent); color: var(--md-on-accent); }
