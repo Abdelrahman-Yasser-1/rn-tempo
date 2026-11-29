@@ -122,7 +122,7 @@ function keysVarOf(text: string | undefined, fallback: string): string {
   return (text === undefined ? undefined : /export const (\w+)\s*=\s*\{[^}]*\ball:/s.exec(text)?.[1]) ?? fallback;
 }
 
-// ---- the backend definition: `backend/backend.json` of the Tempo Local Backend
+// ---- the backend definition: `backend/backend.json` read by the local backend
 
 type BackendEntry = Record<string, unknown>;
 type BackendFile = Record<string, unknown>;

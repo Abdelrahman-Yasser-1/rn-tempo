@@ -3,7 +3,7 @@
     "apiSource": {
       "backend": "Backend de Tempo",
       "env": "Valor de compilación (archivo env)",
-      "hint": "Se aplica al reiniciar la app. El backend de Tempo es tu Tempo Local Backend: la app de Mac, `yarn backend` o un servidor de equipo en https://<host>/b/<name>. En un teléfono usa su URL de red local.",
+      "hint": "Se aplica al reiniciar la app. El backend de Tempo es un backend local: la app de backend local, `yarn backend` o un servidor de equipo en https://<host>/b/<name>. En un teléfono usa su URL de red local.",
       "reset": "Usar el valor predeterminado",
       "save": "Guardar URL",
       "saved": "Guardado. Reinicia la app para aplicarlo.",

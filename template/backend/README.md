@@ -1,12 +1,12 @@
-# Tempo local backend
+# Local backend
 
-This folder is the app's backend as a [Tempo Local Backend](https://github.com/Abdelrahman-Yasser-1/rn-tempo) folder: a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
+This folder is the app's backend as a folder for [a local backend app](https://github.com/Abdelrahman-Yasser-1/rn-tempo): a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
 
 Sign in as `emilys` / `emilyspass`.
 
 ## Open it
 
-- **Mac app:** open the Tempo Local Backend app and choose this folder (`backend/`).
+- **Mac app:** open the local backend app and choose this folder (`backend/`).
 - **Any OS, in the browser:** `npx @rn-tempo/local-backend` prints a one-time login code and opens the dashboard on `127.0.0.1`. Add this folder as a backend there.
 - **Just serve it:** `yarn backend --http --port 8555` serves it on that port (it uses HTTPS on 8443 when `.data/certs` exists).
 
