@@ -3,7 +3,7 @@ title: Add an endpoint
 description: Generate the schema, request function and hook for an API endpoint, and a matching endpoint in backend/backend.json.
 ---
 
-An endpoint has two sides: the app code (a Zod schema, a request function, a query key and a hook) and the endpoint in your backend that answers it. `tempo g endpoint` writes both. The backend side is an entry in `backend/backend.json`, which the [Tempo Local Backend](/docs/backend/local-backend) serves.
+An endpoint has two sides: the app code (a Zod schema, a request function, a query key and a hook) and the endpoint in your backend that answers it. `tempo g endpoint` writes both. The backend side is an entry in `backend/backend.json`, which the [Mockyard](/docs/backend/local-backend) serves.
 
 ```sh
 yarn tempo g endpoint items.getItem --path /items/:id
@@ -35,10 +35,10 @@ When the project has no `backend/backend.json`, the app code is still generated 
 ## The steps after generating
 
 1. **Replace the stubs.** The response schema holds only `id`. Describe the real fields in `schemas.ts`. The app parses responses with that schema, so a wrong answer from the backend fails loudly.
-2. **Replace the example body.** Edit the endpoint in the Tempo Local Backend app, or in `backend/backend.json`, so it answers what the schema describes. For `--resource`, replace the stub `title` field and the seed rows of the collection.
+2. **Replace the example body.** Edit the endpoint in the Mockyard app, or in `backend/backend.json`, so it answers what the schema describes. For `--resource`, replace the stub `title` field and the seed rows of the collection.
 3. **Run `yarn verify`.**
 
 ## Rules to remember
 
 - **Optional modules.** Endpoints of an optional module stay in `backend/backend.json` when the module is removed with `tempo feature remove`: delete the ones the app no longer calls.
-- **Scenarios** (`scenarios: { name: { status, body, delayMs } }`) are selected with the `x-tempo-scenario` header or in the Tempo Local Backend app.
+- **Scenarios** (`scenarios: { name: { status, body, delayMs } }`) are selected with the `x-tempo-scenario` header or in the Mockyard app.

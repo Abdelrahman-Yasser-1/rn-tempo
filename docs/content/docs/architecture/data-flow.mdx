@@ -55,7 +55,7 @@ On launch `useBootstrap` runs the steps in `app/bootstrap` in order: security ch
 
 ## Where the data comes from
 
-In development the app calls the Tempo local backend in `backend/` (see [Local Backend](/docs/backend/local-backend)). In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
+In development the app calls Mockyard in `backend/` (see [Local Backend](/docs/backend/local-backend)). In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
 
 ## Environment
 
