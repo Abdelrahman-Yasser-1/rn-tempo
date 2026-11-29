@@ -48,6 +48,8 @@ jobs:
           restore-keys: cargo-${{ runner.os }}-
       - name: Install mkcert (the HTTPS smoke test makes a certificate)
         run: brew install mkcert
+      - name: Check generated branding and literal allowlist
+        run: yarn workspace @rn-tempo/local-backend brand:check
       - name: Engine tests, types and build
         run: |
           yarn workspace @rn-tempo/local-backend lint
