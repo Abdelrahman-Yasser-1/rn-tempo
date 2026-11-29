@@ -8,6 +8,7 @@ import { browserDeps, createWebTransport } from './api/web';
 import { App } from './shell/App';
 import { WebGate } from './shell/WebGate';
 import './styles.css';
+import './design/tokens.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } },
