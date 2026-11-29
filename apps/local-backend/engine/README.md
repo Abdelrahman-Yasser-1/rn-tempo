@@ -12,6 +12,30 @@ my-backend/
   .data/              # db.sqlite, certs/, logs/  (gitignored by its own .gitignore)
 ```
 
+
+## Branding: one file
+
+Edit `apps/local-backend/brand.json`, then run
+`yarn workspace @rn-tempo/local-backend brand:apply` from the repo root. This
+writes the committed TypeScript `BRAND`/`LEGACY` and Rust constants and patches
+package, Tauri/Cargo, HTML and Docker/Compose/Caddy metadata. Current text stays
+the same; source consumers migrate in the next phase B task, not here. CI branding fields are
+recorded for the later rename; workflows and commitlint are not patched.
+
+`yarn workspace @rn-tempo/local-backend brand:check` checks output drift and
+hardcoded display names in source. `brand.allowlist.json` records existing
+files with literals: remove each entry once migrated. New files with literals
+and stale entries fail. This file-level guard excludes docs, Markdown, specs,
+tests, generated/build outputs and frozen identifiers; it does not catch extra
+literals inside an already-listed file. Metadata checks cover explicit patch
+targets, not arbitrary JSON/TOML/YAML. Apply never updates the allowlist.
+
+`legacy` is independently pinned in `brand.schema.json` until T17.K0. Never
+derive the HKDF label or snapshot kind from branding. An intentional migration
+requires `--allow-legacy-change` and a reviewed snapshot update. For isolated
+runs, pass `--root <local-backend-dir>` and `--brand <file>` (relative to that
+root, or absolute). Apply writes only changed files.
+
 ## Commands
 
 ```sh
