@@ -10,6 +10,7 @@ import { useMe } from '../hooks/team';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
+import { Icon } from './Icon';
 import { Home } from './Home';
 import { BottomDrawer, Footer } from './Footer';
 import { Header } from './Header';
@@ -260,6 +261,9 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
             onEnvironment={(value) => {
               dispatch({ type: 'environment', path: backend.path, value });
             }}
+            onPermanent={(section) => {
+              dispatch({ type: 'permanent', path: backend.path, section });
+            }}
             onOpen={activate}
           />
         ) : (
@@ -320,6 +324,11 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
           <div hidden={!backend || !sidebarVisible}>
             {backend && project && (
               <Sidebar
+                showTeam={api.team !== null && canManage(backend.path)}
+                showSettings={api.team === null || canManage(backend.path)}
+                onPermanent={(section) => {
+                  dispatch({ type: 'permanent', path: backend.path, section });
+                }}
                 selected={project.section}
                 collapsed={project.collapsedBands}
                 onSelect={(section) => {
@@ -362,8 +371,8 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
         />
         <Header
           backend={backend}
-          tone={theme.tone}
-          onToggleTheme={theme.toggleTheme}
+          theme={theme.theme}
+          onTheme={theme.setTheme}
           backends={list}
           onSelect={activate}
           onBack={() => {
@@ -386,7 +395,7 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
                   dispatch({ type: 'section', path: backend.path, section: 'settings' });
                 }}
               >
-                {text.settings}
+                <Icon name="gear" />
               </button>
             ) : undefined
           }

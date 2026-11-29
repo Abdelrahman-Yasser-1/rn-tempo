@@ -26,33 +26,24 @@ describe('App', () => {
     expect(within(sidebar).getByText('Error')).toBeInTheDocument();
   });
 
-  it('shows the nine tabs of a selected backend and moves between them with the arrow keys', async () => {
+  it('opens distinct backend sections from the keyboard without nested tabs', async () => {
     renderWithApi(<App />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
     await userEvent.dblClick(
       await within(screen.getByRole('region', { name: 'Projects' })).findByRole('option', {
         name: 'shop',
       }),
     );
-    const backendTabs = within(screen.getByRole('tablist', { name: 'Backend sections' }));
-    const tabs = backendTabs.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual([
-      'Dashboard',
-      'Endpoints',
-      'Data',
-      'Media',
-      'Users',
-      'Content',
-      'Logs',
-      'Inbox',
-      'Settings',
-    ]);
-    backendTabs.getByRole('tab', { name: 'Dashboard' }).focus();
-    await userEvent.keyboard('{ArrowRight}');
-    expect(backendTabs.getByRole('tab', { name: 'Endpoints' })).toHaveAttribute(
+    expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
+    const navigation = within(screen.getByRole('navigation', { name: 'Project navigation' }));
+    expect(navigation.getByRole('option', { name: 'Overview' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    expect(backendTabs.getByRole('tab', { name: 'Endpoints' })).toHaveFocus();
+    navigation.getByRole('option', { name: 'Overview' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(navigation.getByRole('option', { name: 'Endpoints' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Endpoints' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
   });
 
   it('New backend is two steps: the folder, then the starting point', async () => {

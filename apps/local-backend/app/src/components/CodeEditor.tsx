@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { useDark } from '../design/useDark';
 import type { EditorHandle } from '../editor/adapter';
 
 import { loadCodeAdapter } from './codeEditorAdapter';
@@ -9,7 +10,9 @@ export type CodeEditorProps = Readonly<{
   label: string; language: string; value: string; onChange: (value: string) => void; readOnly?: boolean; dark?: boolean;
 }>;
 /** A controlled editor; loading failures retain an accessible native text editor. */
-export function CodeEditor({ label, language, value, onChange, readOnly = false, dark = false }: CodeEditorProps) {
+export function CodeEditor({ label, language, value, onChange, readOnly = false, dark: preferredDark }: CodeEditorProps) {
+  const studioDark = useDark();
+  const dark = preferredDark ?? studioDark;
   const host = useRef<HTMLDivElement>(null); const handle = useRef<EditorHandle | null>(null);
   const fallback = useRef<HTMLTextAreaElement>(null);
   const restoreFocus = useRef(false);

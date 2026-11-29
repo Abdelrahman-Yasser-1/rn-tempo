@@ -8,6 +8,7 @@ import './tabs.css';
 export type TabItem = Readonly<{
   id: string;
   title: string;
+  icon?: ReactNode;
   preview?: boolean;
   dirty?: boolean;
   running?: boolean;
@@ -162,6 +163,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
             onDragStart={(event) => { drag.current = tab.id; event.dataTransfer.setData('text/plain', tab.id); event.dataTransfer.effectAllowed = 'move'; }}
             onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
             onDrop={(event) => { drop(event, tab.id); }} onDragEnd={() => { drag.current = null; }}>
+            {tab.icon}
             {variant === 'project' && tab.running && <span className="md-tab-running" role="img" aria-label={labels.running} />}
             <span className="md-tab-title">{tab.title}</span>
             {tab.dirty && <span className="md-tab-unsaved" role="img" aria-label={labels.unsaved} />}

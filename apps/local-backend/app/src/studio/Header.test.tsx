@@ -5,9 +5,9 @@ import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { Header } from './Header';
 import { useStudioTheme } from '../commands/useStudioTheme';
 
-function ThemedHeader(props: Omit<Parameters<typeof Header>[0], 'tone' | 'onToggleTheme'>) {
+function ThemedHeader(props: Omit<Parameters<typeof Header>[0], 'theme' | 'onTheme'>) {
   const theme = useStudioTheme();
-  return <Header {...props} tone={theme.tone} onToggleTheme={theme.toggleTheme} />;
+  return <Header {...props} theme={theme.theme} onTheme={theme.setTheme} />;
 }
 
 describe('Studio header', () => {
@@ -34,7 +34,8 @@ describe('Studio header', () => {
     expect(share).toBeDisabled();
     await userEvent.tab();
     expect(screen.getByRole('tooltip')).toHaveTextContent('coming in a later release');
-    await userEvent.click(screen.getByRole('button', { name: 'Toggle theme' }));
+    expect(screen.getByRole('combobox', { name: 'Appearance' })).toHaveValue('system');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Appearance' }), 'dark');
     expect(document.documentElement.dataset.tone).toBe('dark');
     expect(localStorage.getItem('studio.theme.v1')).toBe('dark');
     await userEvent.click(screen.getByRole('button', { name: 'Start project' }));
@@ -56,9 +57,71 @@ describe('Studio header', () => {
       />,
       api,
     );
-    expect(screen.getByRole('button', { name: 'Toggle theme' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('combobox', { name: 'Appearance' })).toHaveValue('dark');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Appearance' }), 'light');
+    expect(document.documentElement.dataset.tone).toBe('light');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Appearance' }), 'system');
+    expect(localStorage.getItem('studio.theme.v1')).toBeNull();
   });
+});
+
+it('AC-2 System follows OS changes while explicit appearance overrides them', async () => {
+  localStorage.clear();
+  const listeners = new Set<() => void>();
+  const media = {
+    matches: true,
+    addEventListener: (_: string, callback: () => void) => {
+      listeners.add(callback);
+    },
+    removeEventListener: (_: string, callback: () => void) => {
+      listeners.delete(callback);
+    },
+  };
+  vi.stubGlobal('matchMedia', () => media);
+  try {
+    const { act } = await import('@testing-library/react');
+    const view = renderWithApi(
+      <ThemedHeader
+        backends={[]}
+        onSelect={vi.fn()}
+        onBack={vi.fn()}
+        onForward={vi.fn()}
+        canBack={false}
+        canForward={false}
+        canManage={false}
+        onSearch={vi.fn()}
+      />,
+      makeApi(),
+    );
+    expect(screen.getByRole('combobox', { name: 'Appearance' })).toHaveValue('system');
+    expect(document.documentElement.dataset.tone).toBe('dark');
+    act(() => {
+      media.matches = false;
+      listeners.forEach((callback) => {
+        callback();
+      });
+    });
+    expect(document.documentElement.dataset.tone).toBe('light');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Appearance' }), 'dark');
+    act(() => {
+      media.matches = true;
+      listeners.forEach((callback) => {
+        callback();
+      });
+    });
+    act(() => {
+      media.matches = false;
+      listeners.forEach((callback) => {
+        callback();
+      });
+    });
+    expect(document.documentElement.dataset.tone).toBe('dark');
+    expect(screen.getByRole('combobox', { name: 'Appearance' })).toHaveValue('dark');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Appearance' }), 'system');
+    expect(document.documentElement.dataset.tone).toBe('light');
+    view.unmount();
+    expect(listeners.size).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

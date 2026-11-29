@@ -43,8 +43,10 @@ describe('Studio sidebar', () => {
       'true',
     );
   });
-  it('AC-2 exposes a persistent menu and supports Shift+F10', async () => {
+  it('AC-2 exposes selected and focused menus and supports Shift+F10', async () => {
     render(<Harness />);
+    expect(screen.queryByRole('button', { name: 'Actions for Data' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Actions for Endpoints' })).toBeInTheDocument();
     screen.getByRole('option', { name: 'Data' }).focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     expect(screen.getByRole('menu', { name: 'Section actions' })).toBeInTheDocument();

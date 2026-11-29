@@ -4,6 +4,7 @@ import { BRAND } from '../brand';
 import { ContextMenu, EmptyState, Popover, Tabs, menuPosition } from '../components';
 import type { MenuPosition } from '../components';
 import { projectTabLabels, titleBarText as text } from './labels';
+import { Icon } from './Icon';
 import { HOME } from './projectStore';
 import { useEngineActions } from './useEngineActions';
 
@@ -51,6 +52,11 @@ export function TitleBar({
           return {
             id: path,
             title: path === HOME ? text.home : (backend?.name ?? path),
+            icon: (
+              <span className="studio-project-icon">
+                <Icon name={path === HOME ? 'home' : 'box'} />
+              </span>
+            ),
             pinned: path === HOME,
             running: backend?.state === 'running',
           };
@@ -104,7 +110,7 @@ export function TitleBar({
           setRunningOpen(!runningOpen);
         }}
       >
-        {text.running(running.length)}
+        <Icon name="traffic" /> {text.running(running.length)}
       </button>
       <Popover
         open={runningOpen}

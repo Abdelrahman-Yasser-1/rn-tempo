@@ -1,25 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useDark } from '../design/useDark';
 import type { JsonSchema } from '../api/types';
 import type { EditorHandle } from '../editor/adapter';
 import { loadAdapter, peekAdapter } from '../editor/load';
-
-/** Whether the page is in dark mode (the editor theme follows it). */
-function useDark(): boolean {
-  const query = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : undefined;
-  const [dark, setDark] = useState(query?.matches ?? false);
-  useEffect(() => {
-    if (query === undefined) return;
-    const listener = (event: MediaQueryListEvent): void => {
-      setDark(event.matches);
-    };
-    query.addEventListener('change', listener);
-    return () => {
-      query.removeEventListener('change', listener);
-    };
-  }, [query]);
-  return dark;
-}
 
 interface Props {
   /** The accessible name of the editor. */

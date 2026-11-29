@@ -23,7 +23,7 @@ describe('Studio project store', () => {
     expect(state.openProjects).toEqual([HOME, '/b']);
     state = projectReducer(state, { type: 'open', path: '/a' });
     expect(state.projects['/a']?.section).toBe('data');
-    expect(state.projects['/b']?.section).toBe('endpoints');
+    expect(state.projects['/b']?.section).toBe('overview');
     state = projectReducer(state, { type: 'reorderProjects', ids: ['/a', HOME, '/b'] });
     expect(state.openProjects).toEqual([HOME, '/a', '/b']);
     state = projectReducer(state, { type: 'close', ids: ['/a', '/b'] });
@@ -37,10 +37,10 @@ describe('Studio project store', () => {
     state = projectReducer(state, { type: 'history', path: '/a', delta: -1 });
     expect(state.projects['/a']?.section).toBe('data');
     state = projectReducer(state, { type: 'section', path: '/a', section: 'media' });
-    expect(state.projects['/a']?.history).toEqual(['endpoints', 'data', 'media']);
+    expect(state.projects['/a']?.history).toEqual(['overview', 'data', 'media']);
     state = projectReducer(state, { type: 'closeTabs', path: '/a', ids: ['media', 'data'] });
-    expect(state.projects['/a']?.section).toBe('endpoints');
-    expect(state.projects['/a']?.history).toEqual(['endpoints']);
+    expect(state.projects['/a']?.section).toBe('overview');
+    expect(state.projects['/a']?.history).toEqual(['overview']);
   });
 
   it('AC-3 guards unavailable, corrupt and throwing persistence', () => {
@@ -105,4 +105,18 @@ it('AC-7 sanitizes persisted recents and rejects malformed entries', () => {
   ).toEqual(['/p0', '/p1', '/p2', '/p3', '/p4', '/p5', '/p6', '/p7']);
   for (const malformed of [null, 'invalid', [HOME], [42]])
     expect(load(malformed)).toEqual(initialStudioState());
+});
+
+it('AC-8 previews each newly opened section, promotes it and closes back through visited tabs', () => {
+  let state = projectReducer(initialStudioState(), { type: 'open', path: '/a' });
+  state = projectReducer(state, { type: 'section', path: '/a', section: 'data' });
+  state = projectReducer(state, { type: 'section', path: '/a', section: 'requests' });
+  expect(state.projects['/a']?.tabs).toEqual(['overview', 'data', 'requests']);
+  expect(state.projects['/a']?.previews).toEqual(['data', 'requests']);
+  state = projectReducer(state, { type: 'permanent', path: '/a', section: 'data' });
+  expect(state.projects['/a']?.previews).toEqual(['requests']);
+  state = projectReducer(state, { type: 'history', path: '/a', delta: -1 });
+  state = projectReducer(state, { type: 'closeTabs', path: '/a', ids: ['data'] });
+  expect(state.projects['/a']?.section).toBe('overview');
+  expect(state.projects['/a']?.tabs).toEqual(['overview', 'requests']);
 });

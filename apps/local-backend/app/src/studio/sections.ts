@@ -3,6 +3,7 @@ import type { TabName } from '../shell/BackendView';
 export const BANDS = ['Build', 'Test', 'Observe', 'System'] as const;
 export type Band = (typeof BANDS)[number];
 export const SECTIONS = [
+  { id: 'overview', label: 'Overview', band: null, oldTab: 'Dashboard', icon: 'layers' },
   { id: 'endpoints', label: 'Endpoints', band: 'Build', oldTab: 'Endpoints', icon: 'endpoints' },
   { id: 'data', label: 'Data', band: 'Build', oldTab: 'Data', icon: 'data' },
   { id: 'content', label: 'Content', band: 'Build', oldTab: 'Content', icon: 'file' },
@@ -22,10 +23,11 @@ export const SECTIONS = [
   { id: 'share', label: 'Share', band: 'System', oldTab: null, icon: 'share' },
   { id: 'ai-mcp', label: 'AI & MCP', band: 'System', oldTab: null, icon: 'agent' },
   { id: 'settings', label: 'Settings', band: 'System', oldTab: 'Settings', icon: 'sliders' },
+  { id: 'team', label: 'Team', band: 'System', oldTab: 'Team', icon: 'user' },
 ] as const satisfies readonly {
   id: string;
   label: string;
-  band: Band;
+  band: Band | null;
   oldTab: TabName | null;
   icon: string;
 }[];

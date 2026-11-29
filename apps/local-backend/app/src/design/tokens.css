@@ -1,5 +1,6 @@
 /* Studio values from specs/ws17-backend-app-v2/designs/2-studio.html. */
 :root {
+  color-scheme: light;
   --md-bg: #f8f8f5;
   --md-panel: #f0f1ef;
   --md-inset: #e8ebe9;
@@ -82,6 +83,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tone='light']) {
+    color-scheme: dark;
     --md-bg: #202226;
     --md-panel: #26292d;
     --md-inset: #2f3337;
@@ -164,6 +166,7 @@
 }
 
 :root[data-tone='dark'] {
+  color-scheme: dark;
   --md-bg: #202226;
   --md-panel: #26292d;
   --md-inset: #2f3337;

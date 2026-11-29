@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { ContextMenu, ListBox, ListRow, StatusChip, useSelection } from '../components';
+import { ContextMenu, ListBox, ListRow, useSelection } from '../components';
 import type { RowMenuRequest } from '../components';
 import { Icon } from './Icon';
 import { BANDS, SECTIONS, isSectionId, sectionById } from './sections';
@@ -11,7 +11,13 @@ export function Sidebar({
   collapsed,
   onSelect,
   onToggleBand,
+  onPermanent,
+  showTeam = false,
+  showSettings = true,
 }: Readonly<{
+  showTeam?: boolean;
+  showSettings?: boolean;
+  onPermanent?: (id: SectionId) => void;
   selected: SectionId | null;
   collapsed: readonly string[];
   onSelect: (id: SectionId) => void;
@@ -20,7 +26,12 @@ export function Sidebar({
   const prefix = useId();
   const [focused, setFocused] = useState<string | null>(selected);
   const [menu, setMenu] = useState<RowMenuRequest | null>(null);
-  const visible = SECTIONS.filter((section) => !collapsed.includes(section.band));
+  const permitted = SECTIONS.filter(
+    (section) => (section.id !== 'team' || showTeam) && (section.id !== 'settings' || showSettings),
+  );
+  const visible = permitted.filter(
+    (section) => section.band === null || !collapsed.includes(section.band),
+  );
   const ids = visible.map((section) => section.id);
   const selection = useSelection({
     ids,
@@ -33,8 +44,26 @@ export function Sidebar({
   });
   const target = menu && isSectionId(menu.id) ? sectionById(menu.id) : null;
   return (
-    <nav className="studio-sidebar" aria-label={text.navigation}>
+    <nav
+      className="studio-sidebar"
+      aria-label={text.navigation}
+      onDoubleClick={(event) => {
+        const id = (event.target as HTMLElement)
+          .closest('[data-selection-id]')
+          ?.getAttribute('data-selection-id');
+        if (isSectionId(id)) onPermanent?.(id);
+      }}
+    >
       <ListBox label={text.sections} ids={ids}>
+        <ListRow
+          selectionMenu
+          id="overview"
+          title={sectionById('overview').label}
+          icon={<Icon name="layers" />}
+          selection={selection}
+          menuLabel={text.actionsFor(sectionById('overview').label)}
+          onMenu={setMenu}
+        />
         {BANDS.map((band) => (
           <section key={band}>
             <button
@@ -51,22 +80,25 @@ export function Sidebar({
             </button>
             <div id={`${prefix}-${band}`} hidden={collapsed.includes(band)}>
               {!collapsed.includes(band) &&
-                SECTIONS.filter((section) => section.band === band).map((section) => (
-                  <ListRow
-                    key={section.id}
-                    id={section.id}
-                    title={section.label}
-                    icon={<Icon name={section.icon} />}
-                    status={
-                      section.oldTab === null ? (
-                        <StatusChip tone="neutral" icon="◷" text={copy.soon} />
-                      ) : undefined
-                    }
-                    selection={selection}
-                    menuLabel={text.actionsFor(section.label)}
-                    onMenu={setMenu}
-                  />
-                ))}
+                permitted
+                  .filter((section) => section.band === band)
+                  .map((section) => (
+                    <ListRow
+                      selectionMenu
+                      key={section.id}
+                      id={section.id}
+                      title={section.label}
+                      icon={<Icon name={section.icon} />}
+                      status={
+                        section.oldTab === null ? (
+                          <small className="studio-soon">{copy.soon}</small>
+                        ) : undefined
+                      }
+                      selection={selection}
+                      menuLabel={text.actionsFor(section.label)}
+                      onMenu={setMenu}
+                    />
+                  ))}
             </div>
           </section>
         ))}
