@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Backend branding (legacy.const is the pinned frozen snapshot)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_comment",
+    "product",
+    "tauri",
+    "packages",
+    "docker",
+    "ci",
+    "legacy"
+  ],
+  "properties": {
+    "_comment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "shortName",
+        "description",
+        "tagline",
+        "docsTitle",
+        "webTitle",
+        "teamServerTitle",
+        "templateAppName",
+        "htmlTitle",
+        "appDescription",
+        "cargoDescription"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "docsTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "webTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "teamServerTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templateAppName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "htmlTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cargoDescription": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tauri": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "productName",
+        "windowTitle",
+        "windowLabel",
+        "trayTooltip",
+        "sidecar",
+        "authors",
+        "category",
+        "shortDescription"
+      ],
+      "properties": {
+        "productName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "windowTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "windowLabel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "trayTooltip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sidecar": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "authors": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "app",
+        "cargoPackage",
+        "cargoLib",
+        "cliBin",
+        "cliBinAliases",
+        "cliUsageName",
+        "keywords",
+        "repositoryUrl",
+        "engineDirectory"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:@[a-z0-9][a-z0-9-]*/)?[a-z0-9][a-z0-9-]*$"
+        },
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:@[a-z0-9][a-z0-9-]*/)?[a-z0-9][a-z0-9-]*$"
+        },
+        "cargoPackage": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "cargoLib": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "cliBin": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "cliBinAliases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "cliUsageName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "keywords": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "repositoryUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engineDirectory": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "docker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "project",
+        "service",
+        "ociTitle",
+        "sourceUrl"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "ociTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflowName",
+        "dmgArtifactName",
+        "commitScope"
+      ],
+      "properties": {
+        "workflowName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dmgArtifactName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "commitScope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        }
+      }
+    },
+    "legacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "_comment",
+        "bundleIdentifier",
+        "homeDir",
+        "envPrefix",
+        "headerPrefix",
+        "sessionCookie",
+        "appSessionCookie",
+        "appCsrfCookie",
+        "apiKeyPrefix",
+        "serviceId",
+        "hkdfLabel",
+        "snapshotKind",
+        "presetId",
+        "testKit",
+        "mmkvKey"
+      ],
+      "properties": {
+        "_comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bundleIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "homeDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "envPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headerPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionCookie": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appSessionCookie": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appCsrfCookie": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apiKeyPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hkdfLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshotKind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "presetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "testKit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "setup",
+            "importPath"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "importPath": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "mmkvKey": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "const": {
+        "_comment": "Frozen until the final-name gate T17.K0. HKDF label and snapshot kind must never be derived from the brand. Changes require --allow-legacy-change and a reviewed update to the pinned schema snapshot.",
+        "bundleIdentifier": "dev.rntempo.localbackend",
+        "homeDir": ".tempo-local-backend",
+        "envPrefix": "TEMPO_",
+        "headerPrefix": "x-tempo-",
+        "sessionCookie": "tempo_session",
+        "appSessionCookie": "tempo_app_session",
+        "appCsrfCookie": "tempo_app_csrf",
+        "apiKeyPrefix": "tlb_",
+        "serviceId": "tempo-local-backend",
+        "hkdfLabel": "tempo-local-backend/{purpose}/v1",
+        "snapshotKind": "tempo-test-snapshot",
+        "presetId": "tempo-template",
+        "testKit": {
+          "setup": "setupTempoBackend",
+          "importPath": "@rn-tempo/local-backend/test"
+        },
+        "mmkvKey": "app.backend-url"
+      }
+    }
+  }
+}

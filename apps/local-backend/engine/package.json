@@ -60,7 +60,9 @@
     "build:sea": "node scripts/build-sea.ts",
     "smoke:sea": "node scripts/smoke-sea.ts",
     "prepack": "npm run build:dashboard && npm run build",
-    "test:kit": "node scripts/run-kit-fixture.ts"
+    "test:kit": "node scripts/run-kit-fixture.ts",
+    "brand:apply": "node ../scripts/brand.mjs --apply",
+    "brand:check": "node ../scripts/brand.mjs --check"
   },
   "dependencies": {
     "busboy": "1.6.0",
