@@ -1,0 +1,45 @@
+.md-listbox, .md-selection-bar {
+  color: var(--md-ink);
+  font-family: var(--md-font);
+  font-size: var(--md-type-body-size);
+  line-height: var(--md-type-body-line-height);
+  font-weight: var(--md-type-body-weight);
+}
+.md-list-row { display: flex; align-items: stretch; border-bottom: var(--md-separator); }
+.md-list-row[data-selected='true'] { background: var(--md-wash); }
+.md-list-row > [role='option'] {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--md-space-16) * 2);
+  gap: var(--md-space-8);
+  padding: var(--md-space-2) var(--md-space-8);
+  cursor: default;
+}
+.md-row-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.md-row-copy > span, .md-row-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-row-copy small { color: var(--md-sub); font-size: var(--md-type-small-size); line-height: var(--md-type-small-line-height); font-weight: var(--md-type-small-weight); }
+.md-row-icon, .md-row-status { flex: none; }
+.md-row-menu, .md-selection-bar button {
+  color: var(--md-ink);
+  background: transparent;
+  border: none;
+  border-radius: var(--md-radius-3);
+  padding: var(--md-space-4) var(--md-space-8);
+  font: inherit;
+  cursor: pointer;
+}
+.md-row-menu { min-width: calc(var(--md-space-16) * 2); }
+.md-row-menu:hover, .md-selection-bar button:hover { background: var(--md-inset); }
+.md-list-row :focus-visible, .md-selection-bar button:focus-visible { outline: var(--md-focus-ring); outline-offset: var(--md-focus-offset); }
+.md-selection-bar { display: flex; align-items: center; gap: var(--md-space-8); padding: var(--md-space-4) var(--md-space-8); background: var(--md-wash); border-bottom: var(--md-separator); }
+.md-selection-bar > [role='status'] { flex: 1; }
+.md-selection-bar > .md-selection-danger { color: var(--md-red); }
+.md-selection-bar > button[aria-disabled='true'] { color: var(--md-sub); cursor: default; }
+.md-selection-reason { display: none; }
+.md-selection-bar > button:is(:focus, :hover) .md-selection-reason {
+  display: block;
+  color: var(--md-sub);
+  font-size: var(--md-type-small-size);
+}
