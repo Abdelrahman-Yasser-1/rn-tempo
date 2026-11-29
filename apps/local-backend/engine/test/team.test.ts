@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { BRAND } from '../src/brand.ts';
 import { ADMIN_ROLE_TABLE, HUB_ROLE_TABLE } from '../src/roles.ts';
 import { TeamStore } from '../src/team-store.ts';
 import { hotp, base32Encode, base32Decode, verifyTotp, totp, otpauthUri } from '../src/totp.ts';
@@ -91,7 +92,7 @@ describe('AC-LP-2 TOTP', () => {
     expect(verifyTotp(secret, 'abcdef', now)).toBeUndefined();
     expect(base32Encode(secret)).toBe('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
     expect(base32Decode('gezd gnbv gy3t qojq gezd gnbv gy3t qojq')?.toString()).toBe('12345678901234567890');
-    expect(otpauthUri({ secret: 'ABC', account: 'a@b.co', issuer: 'Tempo Local Backend' })).toMatch(/^otpauth:\/\/totp\/Tempo%20Local%20Backend:a%40b\.co\?secret=ABC&issuer=/);
+    expect(otpauthUri({ secret: 'ABC', account: 'a@b.co', issuer: BRAND.product.name }).startsWith(`otpauth://totp/${encodeURIComponent(BRAND.product.name)}:a%40b.co?secret=ABC&issuer=`)).toBe(true);
   });
 
   it('AC-LP-2 turns TOTP on, asks for the code at sign-in, refuses a replay and uses recovery codes once', async () => {

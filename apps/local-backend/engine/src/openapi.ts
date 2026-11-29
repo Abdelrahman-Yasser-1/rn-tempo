@@ -1,3 +1,4 @@
+import { BRAND } from './brand.ts';
 import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
@@ -566,7 +567,7 @@ export function buildOpenApi(definition: Backend, options: { prefix?: string } =
     info: {
       title: definition.name,
       version: '1.0.0',
-      description: 'Generated from backend.json by Tempo Local Backend. A local development server: do not use its data or credentials anywhere else.',
+      description: `Generated from backend.json by ${BRAND.product.name}. A local development server: do not use its data or credentials anywhere else.`,
     },
     servers: [{ url: `${options.prefix ?? ''}${definition.basePath ?? ''}` || '/' }],
     tags: [...tags].sort().map((name) => ({ name })),

@@ -12,7 +12,7 @@ export interface RecordedRequest {
 }
 
 /**
- * The Tempo test kit: starts a backend in the Jest process, on `127.0.0.1` and a random port, from a downloaded or a
+ * The test kit: starts a backend in the Jest process, on `127.0.0.1` and a random port, from a downloaded or a
  * committed definition, with the database in memory and test mode on. Node only: nothing here touches React Native.
  */
 export interface TempoBackendOptions {

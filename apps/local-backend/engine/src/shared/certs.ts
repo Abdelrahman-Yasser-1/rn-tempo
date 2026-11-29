@@ -3,6 +3,8 @@ import { chmodSync, copyFileSync, mkdirSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 
+import { BRAND } from '../brand.ts';
+
 /** The leaf certificate and key mkcert writes, and the public CA certificate copied next to them. */
 export const CERT_FILE = 'cert.pem';
 export const KEY_FILE = 'key.pem';
@@ -90,8 +92,8 @@ export function createCerts(options: CertsOptions, run: Runner, say: (line?: str
   say(`  ${join(options.outDir, CA_FILE)} is the public half, safe to copy to a device.`);
   say();
   say('Next steps, so the app trusts the CA:');
-  say('  iOS simulator:    npx @rn-tempo/local-backend trust ios');
-  say('  Android emulator: npx @rn-tempo/local-backend trust android   (then install it from Settings)');
+  say(`  iOS simulator:    npx ${BRAND.packages.engine} trust ios`);
+  say(`  Android emulator: npx ${BRAND.packages.engine} trust android   (then install it from Settings)`);
   say('  Physical devices: see the "Local HTTPS" page in the docs');
   if (!options.install) say('  Browser on this machine (opt-in, asks for your password): mkcert -install');
   say('Then start the server with `yarn backend` (HTTPS is used when the certificate exists).');

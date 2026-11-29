@@ -1,5 +1,6 @@
 import { extname } from 'node:path';
 
+import { BRAND } from './brand.ts';
 import { readDashboardAsset, type AssetSources } from './assets.ts';
 import { problemReply, type Reply } from './http.ts';
 
@@ -60,7 +61,7 @@ const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9._-]*(\/[A-Za-z0-9_][A-Za-z0-9._-]*)*$
 /** The pages that show the app. The sign-in is a screen of the same app, so `/login` is the same file. */
 const PAGES = new Set(['/', '/login']);
 
-const MISSING = 'The dashboard is not part of this install. Build it with `yarn workspace @rn-tempo/local-backend build:dashboard`, or install the published package.';
+const MISSING = `The dashboard is not part of this install. Build it with \`yarn workspace ${BRAND.packages.engine} build:dashboard\`, or install the published package.`;
 
 /**
  * Answers a GET for the dashboard: the app page at `/` and `/login`, and its files by name. Files with a content

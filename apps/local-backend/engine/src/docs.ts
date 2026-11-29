@@ -2,6 +2,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import { join } from 'node:path';
 
+import { BRAND } from './brand.ts';
 import { readSwaggerAsset } from './assets.ts';
 import type { Engine } from './engine.ts';
 import type { RequestCtx } from './http.ts';
@@ -13,7 +14,7 @@ const page = (prefix: string): string => `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tempo Local Backend docs</title>
+    <title>${BRAND.product.docsTitle}</title>
     <link rel="stylesheet" href="${prefix}/__docs/swagger-ui.css" />
   </head>
   <body>

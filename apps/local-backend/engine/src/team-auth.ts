@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 
+import { BRAND } from './brand.ts';
 import { decryptText, encryptText, hashCode } from './team-secret.ts';
 import type { AccountRow, TeamStore } from './team-store.ts';
 import { base32Decode, newTotpSecret, otpauthUri, verifyTotp } from './totp.ts';
@@ -11,7 +12,7 @@ export const LOCKOUT_MS = 15 * 60_000;
 export const SETUP_LINK_TTL_MS = 24 * 60 * 60_000;
 export const MIN_PASSWORD_LENGTH = 10;
 export const RECOVERY_CODE_COUNT = 10;
-const ISSUER = 'Tempo Local Backend';
+const ISSUER = BRAND.product.name;
 /** No 0, O, 1, I, L: recovery codes are copied by hand. */
 const RECOVERY_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 

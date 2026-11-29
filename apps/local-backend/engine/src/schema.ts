@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { BRAND } from './brand.ts';
 import { FORBIDDEN_HEADERS, MAX_DELAY_MS, MAX_TIMEOUT_MS } from './constants.ts';
 import { isIdentifier } from './names.ts';
 import { buildGraphqlModel, GraphqlSchemaError } from './graphql-schema.ts';
@@ -779,7 +780,7 @@ export const BackendSchema = z
       }
     });
   })
-  .meta({ title: 'backend.json', description: 'A Tempo Local Backend definition.' });
+  .meta({ title: 'backend.json', description: `A ${BRAND.product.name} definition.` });
 
 export type ContentField = z.infer<typeof ContentFieldSchema>;
 export type ContentType = z.infer<typeof ContentTypeSchema>;

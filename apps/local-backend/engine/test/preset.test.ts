@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { BRAND } from '../src/brand.ts';
 import { startBackend, type RunningBackend } from '../src/app.ts';
 import { createBackend, PRESETS } from '../src/folder.ts';
 import { presets, templateProduct } from '../src/presets.ts';
@@ -39,7 +40,7 @@ describe('presets list', () => {
       expect(preset.name.length).toBeGreaterThan(0);
       expect(preset.description.length).toBeGreaterThan(0);
     }
-    expect(presets.find((preset) => preset.id === 'tempo-template')?.name).toBe('Tempo template');
+    expect(presets.find((preset) => preset.id === 'tempo-template')?.name).toBe(`${BRAND.product.templateAppShortName} template`);
   });
 });
 
@@ -85,10 +86,10 @@ describe('Tempo template preset', () => {
     const ar = (await (await send(`${url}/content/announcement?locale=ar`)).json()) as { items: { slug: string; locale: string; availableLocales: string[]; fallbackFields: string[]; fields: Record<string, unknown> }[]; total: number };
     expect(ar.total).toBe(1);
     expect(ar.items[0]).toMatchObject({ slug: 'welcome', locale: 'ar', availableLocales: ['en', 'ar'], fallbackFields: [] });
-    expect(ar.items[0]?.fields.title).toBe('مرحبًا بك في Tempo');
+    expect(ar.items[0]?.fields.title).toBe(`مرحبًا بك في ${BRAND.product.templateAppShortName}`);
     expect(Object.keys(ar.items[0]?.fields ?? {})).toEqual(['title', 'body', 'image', 'ctaLabel', 'ctaUrl']);
     const en = (await (await send(`${url}/content/announcement?locale=en`)).json()) as { items: { fields: Record<string, unknown> }[] };
-    expect(en.items[0]?.fields).toMatchObject({ title: 'Welcome to Tempo', ctaLabel: 'Learn more', image: null });
+    expect(en.items[0]?.fields).toMatchObject({ title: `Welcome to ${BRAND.product.templateAppShortName}`, ctaLabel: 'Learn more', image: null });
     expect(String(en.items[0]?.fields.body)).toContain('**local announcement**');
     // Content is not an endpoint of the template contract: it is only extra in the contract check.
     expect(backend.engine.definition.contentTypes.map((type) => [type.name, type.localized])).toEqual([['announcement', true]]);

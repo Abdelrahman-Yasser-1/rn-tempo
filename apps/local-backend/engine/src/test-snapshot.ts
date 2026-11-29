@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { z } from 'zod';
 
+import { BRAND } from './brand.ts';
 import pkg from '../package.json' with { type: 'json' };
 import { DATA_DIR, DEFINITION_FILE, ensureRealDir, prepareDataDir } from './folder.ts';
 import { problemReply, type Reply } from './http.ts';
@@ -40,7 +41,7 @@ export const TEST_SNAPSHOT_LIMITS = {
 /** The built-in tables a snapshot carries (their data is content and media records, not accounts). */
 const CONTENT_TABLES = ['_content_entries', '_content_values', '_content_versions'] as const;
 const MEDIA_TABLE = '_media';
-const PLACEHOLDER_TEXT = 'This file was too large for the test snapshot. Tempo replaced it with this text.\n';
+const PLACEHOLDER_TEXT = `This file was too large for the test snapshot. ${BRAND.product.shortName} replaced it with this text.\n`;
 
 const Cell = z.union([z.string(), z.number(), z.null()]);
 const SnapshotSchema = z.strictObject({

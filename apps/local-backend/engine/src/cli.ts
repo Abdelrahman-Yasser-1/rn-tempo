@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { BRAND } from './brand.ts';
 import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
 import { startBackend } from './app.ts';
@@ -17,23 +18,23 @@ import { BackendRegistry } from './hub-backends.ts';
 import { ownerCommand, serverCommand, type ServerArgs } from './team-cli.ts';
 import { defaultBackendsDir, startWeb } from './web.ts';
 
-const USAGE = `local-backend-engine: serve a Tempo Local Backend folder
+const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
-  local-backend-engine create <dir> [--name <name>] [--preset empty|products|tempo-template] [--port <n>]
-  local-backend-engine certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
-  local-backend-engine check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
-  local-backend-engine import <dir> --openapi <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML)
-  local-backend-engine snapshot export <dir> <file.zip>
-  local-backend-engine snapshot import <file.zip> <dir> [--no-certs]   into a new or empty folder
-  local-backend-engine trust  mac | ios [--device <udid>] | android [--serial <id>]   add the mkcert CA to a trust store (explicit)
-  local-backend-engine web    [--backends-dir <dir>] [--admin-port <n>] [--no-open]   the dashboard in a browser, for several backends
-  local-backend-engine server [--data-dir <dir>] [--backends-dir <dir>] [--port <n>] [--trust-proxy [private|<cidr,...>]] [--audit-days <n>] [--public-origin <origin>] [--allow-private-import-urls]
+  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|products|tempo-template] [--port <n>]
+  ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
+  ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
+  ${BRAND.packages.cliUsageName} import <dir> --openapi <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML)
+  ${BRAND.packages.cliUsageName} snapshot export <dir> <file.zip>
+  ${BRAND.packages.cliUsageName} snapshot import <file.zip> <dir> [--no-certs]   into a new or empty folder
+  ${BRAND.packages.cliUsageName} trust  mac | ios [--device <udid>] | android [--serial <id>]   add the mkcert CA to a trust store (explicit)
+  ${BRAND.packages.cliUsageName} web    [--backends-dir <dir>] [--admin-port <n>] [--no-open]   the dashboard in a browser, for several backends
+  ${BRAND.packages.cliUsageName} server [--data-dir <dir>] [--backends-dir <dir>] [--port <n>] [--trust-proxy [private|<cidr,...>]] [--audit-days <n>] [--public-origin <origin>] [--allow-private-import-urls]
                               the team server: accounts, roles, API keys and an audit log, for Docker behind Caddy
-  local-backend-engine server owner create --email <email> [--name <name>] [--password-stdin]
-  local-backend-engine server owner reset-password --email <email> [--password-stdin] [--reset-totp]
-  local-backend-engine serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode]
+  ${BRAND.packages.cliUsageName} server owner create --email <email> [--name <name>] [--password-stdin]
+  ${BRAND.packages.cliUsageName} server owner reset-password --email <email> [--password-stdin] [--reset-totp]
+  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode]
 
-With no command (for example \`npx @rn-tempo/local-backend\`) the engine runs \`web\`: it prints a one-time login code, opens
+With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
 http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backends live in --backends-dir
 (default ~/.tempo-local-backend/backends).
 
@@ -96,7 +97,7 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
   const registry = new BackendRegistry(backendsDir);
   const running = await startWeb({ host: registry, ...(adminPort === undefined ? {} : { adminPort }) });
   const say = (line = ''): void => void process.stdout.write(`${line}\n`);
-  say('Tempo Local Backend (web)');
+  say(BRAND.product.webTitle);
   say(`  Dashboard:   ${running.url}`);
   say(`  Login code:  ${running.loginCode}   (works once, valid for 10 minutes; paste it on the page)`);
   say(`  Backends in: ${backendsDir}`);
@@ -238,6 +239,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  err(`local-backend-engine: ${error instanceof Error ? error.message : String(error)}`);
+  err(`${BRAND.packages.cliUsageName}: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 });

@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { BRAND, LEGACY } from '../src/brand.ts';
+
 const root = resolve(import.meta.dirname, '../..');
 const script = join(root, 'scripts/brand.mjs');
 const temps: string[] = [];
@@ -87,10 +89,21 @@ describe('T17.B0 branding infrastructure', () => {
     if (kind === 'legacy') expect(run(dir, '--apply', '--brand', 'dummy.json', '--allow-legacy-change').status).toBe(0);
   });
 
+  it('AC-3: pins the frozen logger name and rejects changes before writing', () => {
+    expect(LEGACY.loggerName).toBe('local-backend');
+    expect(json(root, 'brand.json').legacy).toMatchObject({ loggerName: 'local-backend' });
+    const dir = fixture();
+    edit(dir, (brand) => { brand.legacy!.loggerName = 'changed-logger'; });
+    const result = run(dir, '--apply', '--brand', 'dummy.json');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('legacy is frozen');
+    expect(existsSync(join(dir, generated[0]!))).toBe(false);
+  });
+
   it('AC-4: flags new literals, stale allowlist entries, and output drift', () => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);
-    writeFileSync(join(dir, 'engine/src/new.ts'), 'export const title = "Tempo Local Backend";');
+    writeFileSync(join(dir, 'engine/src/new.ts'), `export const title = ${JSON.stringify(BRAND.product.name)};`);
     expect(run(dir, '--check').stderr).toContain('engine/src/new.ts');
     writeFileSync(join(dir, 'brand.allowlist.json'), '["app/index.html","engine/src/new.ts"]');
     expect(run(dir, '--check').status).toBe(0);
@@ -104,7 +117,7 @@ describe('T17.B0 branding infrastructure', () => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);
     writeFileSync(join(dir, 'engine/src/frozen.ts'), '"x-tempo-test TEMPO_DATA_DIR tempo_session tempo_app_csrf tempo-local-backend/{purpose}/v1 tempo-template @rn-tempo/local-backend/test"');
-    writeFileSync(join(dir, 'engine/src/notes.md'), 'Tempo Local Backend');
+    writeFileSync(join(dir, 'engine/src/notes.md'), BRAND.product.name);
     expect(run(dir, '--check').stderr).toBe('');
     expect(run(dir, '--check').status).toBe(0);
   });

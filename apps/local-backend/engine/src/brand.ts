@@ -9,6 +9,7 @@ export const BRAND = {
     "webTitle": "Tempo Local Backend (web)",
     "teamServerTitle": "Tempo Local Backend (team server)",
     "templateAppName": "Tempo template app",
+    "templateAppShortName": "Tempo",
     "htmlTitle": "Tempo Local Backend",
     "appDescription": "Tempo Local Backend: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
     "cargoDescription": "Tempo Local Backend: runs and manages local backends."
@@ -73,5 +74,6 @@ export const LEGACY = {
     "setup": "setupTempoBackend",
     "importPath": "@rn-tempo/local-backend/test"
   },
-  "mmkvKey": "app.backend-url"
+  "mmkvKey": "app.backend-url",
+  "loggerName": "local-backend"
 } as const;
