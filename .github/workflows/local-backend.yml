@@ -1,6 +1,6 @@
 name: Local Backend app
 
-# The Tempo Local Backend desktop app (Tauri 2). It runs on macOS only and only when the app or its engine change, so the main CI stays
+# The Mockyard desktop app (Tauri 2). It runs on macOS only and only when the app or its engine change, so the main CI stays
 # fast. The engine is bundled as a Node single executable (SEA) and the app is built into an unsigned .dmg, uploaded as an artifact. Apple silicon only: a
 # single executable is built on the machine it runs on, so an Intel build would need a `macos-15-intel` runner
 # and its own artifact; it is left out to keep this job cheap.
@@ -50,6 +50,8 @@ jobs:
         run: brew install mkcert
       - name: Check generated branding and literal allowlist
         run: yarn workspace @rn-tempo/local-backend brand:check
+      - name: Check the app does not depend on the rest of the monorepo
+        run: yarn workspace @rn-tempo/local-backend boundary:check
       - name: Engine tests, types and build
         run: |
           yarn workspace @rn-tempo/local-backend lint
