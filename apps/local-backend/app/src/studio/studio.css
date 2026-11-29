@@ -119,22 +119,6 @@
   padding: var(--md-space-0);
   overflow: auto;
 }
-.studio-home {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  height: 100%;
-}
-.studio-home > .sidebar {
-  width: auto;
-  min-width: var(--md-space-0);
-  background: var(--md-panel);
-  color: var(--md-ink);
-  border-right: var(--md-separator);
-  padding: var(--md-space-16);
-}
-.studio-home > .sidebar h1 {
-  font-size: var(--md-type-title-size);
-}
 .studio-sidebar {
   background: var(--md-panel);
   padding: var(--md-space-6);
@@ -268,9 +252,6 @@
 @media (max-width: 899px) {
   .studio-brand {
     display: none;
-  }
-  .studio-home {
-    grid-template-columns: minmax(0, 1fr);
   }
   .studio-environment {
     flex-direction: column;

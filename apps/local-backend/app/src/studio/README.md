@@ -1,7 +1,7 @@
-# Studio frame — T17.C3a
+# Studio frame — T17.C3a / T17.C3b
 
-The supplied C3a brief and Studio design define the approved scope. Home is a
-small project launcher until C3b. Native menus and command search belong to C4.
+The supplied C3a brief and Studio design define the approved scope. Home now hosts the real project library, simulator list, running backends,
+state-derived checklist and recent projects. Native menus and command search belong to C4.
 
 Implementation plan and proposed cumulative commits (leave uncommitted):
 
@@ -34,3 +34,21 @@ existing view without changing its internal navigation until phase D. Its child
 request subscriptions remain owned by the existing pages. No duplicate shell
 subscription is created. Right context bar starts closed. Under 900px side panes
 start collapsed; explicit layout controls can reopen them.
+
+
+C3b replaces the temporary launcher. `Home.tsx` owns selection and project actions;
+Studio owns the existing create/open dialogs and tab focus. All Home copy lives in
+`homeText.ts`; `home.css` uses the shared design tokens in a bounded single column.
+Home and Running use the same backend query cache and engine mutation hook.
+
+Recent paths are persisted by `projectStore`, deduplicated and capped at eight.
+Closing tabs retains them; successful Remove clears their tabs, UI state and recent
+entries. Existing version-1 storage without recents migrates to an empty list.
+Management actions preserve existing team admin checks; web mode opens only named
+server folders and never reveals local folders or discovers local simulators.
+
+The simulator API supplies name, runtime and ID, without a state field. Home labels
+state unavailable rather than guessing. Android/QR/CA flows remain phase F work.
+The three Get started steps derive completion from current backend state and
+opened paths. The source marks the T17.J4 extension point for grouped usage guides;
+no checklist click stores completion.

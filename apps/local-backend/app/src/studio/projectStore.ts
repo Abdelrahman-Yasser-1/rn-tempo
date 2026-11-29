@@ -23,6 +23,7 @@ export type ProjectUI = Readonly<{
 }>;
 export type StudioState = Readonly<{
   version: 1;
+  recentProjects: readonly string[];
   openProjects: readonly string[];
   activeProject: string;
   projects: Readonly<Record<string, ProjectUI>>;
@@ -42,6 +43,7 @@ export const initialProjectState = (): ProjectUI => ({
 });
 export const initialStudioState = (): StudioState => ({
   version: 1,
+  recentProjects: [],
   openProjects: [HOME],
   activeProject: HOME,
   projects: {},
@@ -49,6 +51,7 @@ export const initialStudioState = (): StudioState => ({
 export type ProjectAction =
   | { type: 'open'; path: string }
   | { type: 'activate'; path: string }
+  | { type: 'remove'; ids: readonly string[] }
   | { type: 'close'; ids: readonly string[] }
   | { type: 'reorderProjects'; ids: readonly string[] }
   | { type: 'section'; path: string; section: SectionId }
@@ -85,7 +88,10 @@ function visit(project: ProjectUI, section: SectionId): ProjectUI {
 }
 function reduceProject(
   project: ProjectUI,
-  action: Exclude<ProjectAction, { type: 'open' | 'activate' | 'close' | 'reorderProjects' }>,
+  action: Exclude<
+    ProjectAction,
+    { type: 'open' | 'activate' | 'close' | 'remove' | 'reorderProjects' }
+  >,
 ): ProjectUI {
   switch (action.type) {
     case 'section':
@@ -150,6 +156,10 @@ export function projectReducer(state: StudioState, action: ProjectAction): Studi
       return {
         ...state,
         activeProject: action.path,
+        recentProjects: [
+          action.path,
+          ...state.recentProjects.filter((path) => path !== action.path),
+        ].slice(0, 8),
         openProjects: [...new Set([...state.openProjects, action.path])],
         projects: {
           ...state.projects,
@@ -158,9 +168,29 @@ export function projectReducer(state: StudioState, action: ProjectAction): Studi
             : initialProjectState(),
         },
       };
+    case 'remove': {
+      const closed = projectReducer(state, { type: 'close', ids: action.ids });
+      return {
+        ...closed,
+        recentProjects: state.recentProjects.filter((path) => !action.ids.includes(path)),
+        projects: Object.fromEntries(
+          Object.entries(state.projects).filter(([path]) => !action.ids.includes(path)),
+        ),
+      };
+    }
     case 'activate':
       return state.openProjects.includes(action.path)
-        ? { ...state, activeProject: action.path }
+        ? {
+            ...state,
+            activeProject: action.path,
+            recentProjects:
+              action.path === HOME
+                ? state.recentProjects
+                : [
+                    action.path,
+                    ...state.recentProjects.filter((path) => path !== action.path),
+                  ].slice(0, 8),
+          }
         : state;
     case 'close': {
       const openProjects = state.openProjects.filter(
@@ -281,7 +311,17 @@ export function loadStudioState(persistence: ProjectPersistence): StudioState {
       !value.openProjects.includes(value.activeProject)
     )
       return initialStudioState();
-    return value as StudioState;
+    const recent = value.recentProjects;
+    if (
+      recent !== undefined &&
+      (!Array.isArray(recent) ||
+        recent.some((path: unknown) => typeof path !== 'string' || path === HOME))
+    )
+      return initialStudioState();
+    return {
+      ...(value as StudioState),
+      recentProjects: [...new Set((recent ?? []) as string[])].slice(0, 8),
+    };
   } catch {
     return initialStudioState();
   }

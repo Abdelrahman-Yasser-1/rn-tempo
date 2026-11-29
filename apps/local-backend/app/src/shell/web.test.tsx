@@ -10,12 +10,21 @@ import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/f
 import { App } from './App';
 import { WebGate } from './WebGate';
 
-const webApi = (overrides: Parameters<typeof makeApi>[0] = {}) => makeApi({ capabilities: WEB_CAPABILITIES, ...overrides });
+const webApi = (overrides: Parameters<typeof makeApi>[0] = {}) =>
+  makeApi({ capabilities: WEB_CAPABILITIES, ...overrides });
 
 describe('web mode rendering (AC-LP-1)', () => {
   it('hides the desktop-only trust actions and the folder button, and says why', async () => {
     const api = webApi({
-      admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', port: 8556, https: true, endpoints: [], collections: [] }) }),
+      admin: adminRoutes({
+        'GET /definition': () => ({
+          name: 'shop',
+          port: 8556,
+          https: true,
+          endpoints: [],
+          collections: [],
+        }),
+      }),
     });
     renderWithApi(<Settings backend={RUNNING} onOpen={vi.fn()} />, api);
     const certificates = await screen.findByRole('region', { name: 'Certificates' });
@@ -23,22 +32,44 @@ describe('web mode rendering (AC-LP-1)', () => {
     expect(within(certificates).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
     expect(within(certificates).queryByRole('button', { name: /Android/ })).toBeNull();
     expect(within(certificates).queryByText('iOS simulator')).toBeNull();
-    expect(within(certificates).getByText(/changes a trust store, so it is not done from the browser/)).toBeInTheDocument();
+    expect(
+      within(certificates).getByText(/changes a trust store, so it is not done from the browser/),
+    ).toBeInTheDocument();
     expect(api.listSimulators).not.toHaveBeenCalled();
     const folder = screen.getByRole('region', { name: 'Folder' });
     expect(within(folder).queryByRole('button', { name: 'Open folder' })).toBeNull();
-    expect(within(folder).getByText(/backends directory of the machine that runs the server/)).toBeInTheDocument();
+    expect(
+      within(folder).getByText(/backends directory of the machine that runs the server/),
+    ).toBeInTheDocument();
   });
 
   it('keeps the desktop actions in the desktop shell', async () => {
-    const api = makeApi({ admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', port: 8556, https: true, endpoints: [], collections: [] }) }) });
+    const api = makeApi({
+      admin: adminRoutes({
+        'GET /definition': () => ({
+          name: 'shop',
+          port: 8556,
+          https: true,
+          endpoints: [],
+          collections: [],
+        }),
+      }),
+    });
     renderWithApi(<Settings backend={RUNNING} onOpen={vi.fn()} />, api);
     expect(await screen.findByRole('button', { name: /Trust on this Mac/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open folder' })).toBeInTheDocument();
   });
 
   it('tells the browser user to pick files instead of dropping them', async () => {
-    renderWithApi(<Media backend={RUNNING} />, webApi({ admin: adminRoutes({ 'GET /media': () => ({ items: [], total: 0, skip: 0, limit: 60 }), 'GET /media/usage': () => ({ files: 0, bytes: 0, maxBytes: 1 }) }) }));
+    renderWithApi(
+      <Media backend={RUNNING} />,
+      webApi({
+        admin: adminRoutes({
+          'GET /media': () => ({ items: [], total: 0, skip: 0, limit: 60 }),
+          'GET /media/usage': () => ({ files: 0, bytes: 0, maxBytes: 1 }),
+        }),
+      }),
+    );
     expect(await screen.findByText(/Choose Upload files/)).toBeInTheDocument();
     expect(screen.queryByText(/Drop files anywhere/)).toBeNull();
   });
@@ -47,7 +78,11 @@ describe('web mode rendering (AC-LP-1)', () => {
     const created = { ...STOPPED, path: 'my-shop', name: 'My Shop' };
     const api = webApi({ createBackend: () => Promise.resolve(created) });
     renderWithApi(<App />, api);
-    await userEvent.click(await screen.findByRole('button', { name: 'New backend' }));
+    await userEvent.click(
+      within(await screen.findByRole('region', { name: 'Projects' })).getAllByRole('button', {
+        name: 'New project',
+      })[0] as HTMLButtonElement,
+    );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     expect(within(dialog).queryByRole('button', { name: /Choose folder/ })).toBeNull();
     expect(within(dialog).getByText(/backends directory/)).toBeInTheDocument();
@@ -63,9 +98,12 @@ describe('web mode rendering (AC-LP-1)', () => {
 
   it('opens a folder of the backends directory from a list, not from a folder dialog', async () => {
     const opened = { ...STOPPED, path: 'old', name: 'old' };
-    const api = webApi({ listUnlisted: () => Promise.resolve(['old']), openNamed: () => Promise.resolve(opened) });
+    const api = webApi({
+      listUnlisted: () => Promise.resolve(['old']),
+      openNamed: () => Promise.resolve(opened),
+    });
     renderWithApi(<App />, api);
-    await userEvent.click(await screen.findByRole('button', { name: 'Open backend…' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open project' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Open old' }));
     await waitFor(() => {
       expect(api.openNamed).toHaveBeenCalledWith('old');
@@ -117,7 +155,11 @@ describe('the sign-in (AC-LP-1)', () => {
 
   it('shows the server message for a wrong or used code', async () => {
     render(
-      <WebGate session={session({ login: () => Promise.reject(new Error('That code is wrong, used or expired.')) })}>
+      <WebGate
+        session={session({
+          login: () => Promise.reject(new Error('That code is wrong, used or expired.')),
+        })}
+      >
         <p>dashboard</p>
       </WebGate>,
     );
