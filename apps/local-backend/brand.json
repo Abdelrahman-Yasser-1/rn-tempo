@@ -1,0 +1,76 @@
+{
+  "_comment": "Display branding only. Edit this file and run yarn workspace @rn-tempo/local-backend brand:apply. Source consumers migrate in the next phase B task, not here.",
+  "product": {
+    "name": "Tempo Local Backend",
+    "shortName": "Tempo",
+    "description": "Run and manage local backends for the RN-TEMPO app.",
+    "tagline": "serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
+    "docsTitle": "Tempo Local Backend docs",
+    "webTitle": "Tempo Local Backend (web)",
+    "teamServerTitle": "Tempo Local Backend (team server)",
+    "templateAppName": "Tempo template app",
+    "htmlTitle": "Tempo Local Backend",
+    "appDescription": "Tempo Local Backend: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
+    "cargoDescription": "Tempo Local Backend: runs and manages local backends."
+  },
+  "tauri": {
+    "productName": "Tempo Local Backend",
+    "windowTitle": "Tempo Local Backend",
+    "windowLabel": "main",
+    "trayTooltip": "Tempo Local Backend",
+    "sidecar": "tempo-engine",
+    "authors": "RN-TEMPO",
+    "category": "DeveloperTool",
+    "shortDescription": "Run and manage local backends for the RN-TEMPO app."
+  },
+  "packages": {
+    "engine": "@rn-tempo/local-backend",
+    "app": "@rn-tempo/local-backend-app",
+    "cargoPackage": "local-backend-app",
+    "cargoLib": "local_backend_app_lib",
+    "cliBin": "tempo-local-backend",
+    "cliBinAliases": [],
+    "cliUsageName": "local-backend-engine",
+    "keywords": [
+      "mock-api",
+      "local-backend",
+      "react-native",
+      "sqlite",
+      "openapi"
+    ],
+    "repositoryUrl": "git+https://github.com/Abdelrahman-Yasser-1/rn-tempo.git",
+    "engineDirectory": "apps/local-backend/engine"
+  },
+  "docker": {
+    "image": "tempo-local-backend",
+    "project": "tempo-team",
+    "service": "tempo",
+    "ociTitle": "Tempo Local Backend (team server)",
+    "sourceUrl": "https://github.com/Abdelrahman-Yasser-1/rn-tempo"
+  },
+  "ci": {
+    "workflowName": "Local Backend app",
+    "dmgArtifactName": "tempo-local-backend-dmg",
+    "commitScope": "local-backend"
+  },
+  "legacy": {
+    "_comment": "Frozen until the final-name gate T17.K0. HKDF label and snapshot kind must never be derived from the brand. Changes require --allow-legacy-change and a reviewed update to the pinned schema snapshot.",
+    "bundleIdentifier": "dev.rntempo.localbackend",
+    "homeDir": ".tempo-local-backend",
+    "envPrefix": "TEMPO_",
+    "headerPrefix": "x-tempo-",
+    "sessionCookie": "tempo_session",
+    "appSessionCookie": "tempo_app_session",
+    "appCsrfCookie": "tempo_app_csrf",
+    "apiKeyPrefix": "tlb_",
+    "serviceId": "tempo-local-backend",
+    "hkdfLabel": "tempo-local-backend/{purpose}/v1",
+    "snapshotKind": "tempo-test-snapshot",
+    "presetId": "tempo-template",
+    "testKit": {
+      "setup": "setupTempoBackend",
+      "importPath": "@rn-tempo/local-backend/test"
+    },
+    "mmkvKey": "app.backend-url"
+  }
+}
