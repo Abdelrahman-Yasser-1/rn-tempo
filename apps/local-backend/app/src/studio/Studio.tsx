@@ -4,17 +4,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { BackendStatus } from '../api/types';
-import { BRAND } from '../brand';
 import { EmptyState, SplitPane, ToastProvider, tabWiring, useToast } from '../components';
 import { keys, useBackends } from '../hooks/lb';
 import { useMe } from '../hooks/team';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
-import { Sidebar as ProjectLauncher } from '../shell/Sidebar';
+import { Home } from './Home';
 import { BottomDrawer, Footer } from './Footer';
 import { Header } from './Header';
-import { copy, studioText as text } from './labels';
+import { studioText as text } from './labels';
 import { HOME, createStoragePersistence, loadStudioState, projectReducer } from './projectStore';
 import type { ProjectPersistence } from './projectStore';
 import { RightBar } from './RightBar';
@@ -90,6 +89,9 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
       false);
   const activate = (path: string) => {
     dispatch({ type: 'open', path });
+    requestAnimationFrame(() => {
+      document.getElementById(tabWiring('projects', path).tabId)?.focus();
+    });
   };
   const toggle = (panel: 'sidebar' | 'right' | 'drawer') => {
     if (!project) return;
@@ -156,16 +158,19 @@ function StudioFrame({ persistence = localPersistence, onSearch, qrSlot }: Studi
     <>
       <main className="studio-main">
         {state.activeProject === HOME ? (
-          <div className="studio-home">
-            {/* C3b replaces this launcher with Home. Reusing it preserves removal, web folders and account flows. */}
-            <ProjectLauncher
-              selected={null}
-              onSelect={(path) => {
-                if (path) activate(path);
-              }}
-            />
-            <EmptyState title={BRAND.product.name} text={copy.homeText} />
-          </div>
+          <Home
+            recent={state.recentProjects}
+            onOpen={activate}
+            onCreate={() => {
+              setDialog('create');
+            }}
+            onOpenFolder={openFolder}
+            onRemoved={(ids) => {
+              dispatch({ type: 'remove', ids });
+            }}
+            canCreate={canCreate}
+            canManage={canManage}
+          />
         ) : backend && project ? (
           <Workbench
             backend={backend}

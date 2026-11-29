@@ -79,3 +79,30 @@ describe('Studio project store', () => {
     expect(state.projects['/a']?.sizes.sidebar).toBe(40);
   });
 });
+
+it('AC-6 records eight recent projects, retains closed entries and migrates old persistence', () => {
+  let state = initialStudioState();
+  for (let i = 0; i < 10; i++) state = projectReducer(state, { type: 'open', path: `/p${i}` });
+  expect(state.recentProjects).toEqual(['/p9', '/p8', '/p7', '/p6', '/p5', '/p4', '/p3', '/p2']);
+  state = projectReducer(state, { type: 'close', ids: ['/p9'] });
+  expect(state.recentProjects[0]).toBe('/p9');
+  state = projectReducer(state, { type: 'open', path: '/p3' });
+  expect(state.recentProjects[0]).toBe('/p3');
+  state = projectReducer(state, { type: 'remove', ids: ['/p3'] });
+  expect(state.recentProjects).not.toContain('/p3');
+  expect(state.openProjects).not.toContain('/p3');
+  const old = { ...state, recentProjects: undefined };
+  expect(loadStudioState({ load: () => old, save: () => undefined }).recentProjects).toEqual([]);
+});
+
+it('AC-7 sanitizes persisted recents and rejects malformed entries', () => {
+  let state = initialStudioState();
+  for (let i = 0; i < 10; i++) state = projectReducer(state, { type: 'open', path: `/p${i}` });
+  const load = (recentProjects: unknown) =>
+    loadStudioState({ load: () => ({ ...state, recentProjects }), save: () => undefined });
+  expect(
+    load(['/p0', '/p0', ...Array.from({ length: 10 }, (_, i) => `/p${i}`)]).recentProjects,
+  ).toEqual(['/p0', '/p1', '/p2', '/p3', '/p4', '/p5', '/p6', '/p7']);
+  for (const malformed of [null, 'invalid', [HOME], [42]])
+    expect(load(malformed)).toEqual(initialStudioState());
+});

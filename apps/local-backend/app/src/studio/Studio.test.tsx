@@ -11,7 +11,11 @@ beforeEach(() => {
 });
 const backends = [STOPPED, { ...STOPPED, name: 'blog', path: '/work/blog' }];
 async function openShop() {
-  await userEvent.click(await screen.findByRole('button', { name: /^stopped\s*shop$/ }));
+  await userEvent.dblClick(
+    await within(screen.getByRole('region', { name: 'Projects' })).findByRole('option', {
+      name: 'shop',
+    }),
+  );
 }
 describe('Studio integration', () => {
   it('AC-1 App opens a project tab and preserves the complete BackendView', async () => {
@@ -129,4 +133,37 @@ describe('Studio integration', () => {
     });
     expect(screen.getByRole('tablist', { name: 'Backend sections' })).toBeInTheDocument();
   });
+});
+
+it('AC-7 Home opens focused tabs, keeps Running manager consistent and reopens persisted Recent', async () => {
+  let current = STOPPED;
+  const api = makeApi({
+    listBackends: () => Promise.resolve([current]),
+    startBackend: () =>
+      Promise.resolve((current = { ...STOPPED, state: 'running', port: 8556, scheme: 'https' })),
+  });
+  const view = renderWithApi(<Studio />, api);
+  await userEvent.click(
+    await within(screen.getByRole('region', { name: 'Projects' })).findByRole('option', {
+      name: 'shop',
+    }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }));
+  await screen.findByRole('button', { name: 'Running · 1' });
+  await openShop();
+  await waitFor(() => expect(screen.getByRole('tab', { name: /shop/ })).toHaveFocus());
+  await userEvent.click(screen.getByRole('button', { name: 'Close shop' }));
+  expect(
+    within(screen.getByRole('region', { name: 'Recent' })).getByRole('button', {
+      name: 'Open shop',
+    }),
+  ).toBeInTheDocument();
+  view.unmount();
+  renderWithApi(<Studio />, api);
+  await userEvent.click(
+    await within(screen.getByRole('region', { name: 'Recent' })).findByRole('button', {
+      name: 'Open shop',
+    }),
+  );
+  expect(screen.getByRole('tab', { name: /shop/ })).toHaveAttribute('aria-selected', 'true');
 });
