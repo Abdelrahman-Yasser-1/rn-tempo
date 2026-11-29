@@ -1,37 +1,37 @@
 {
-  "_comment": "Display branding only. Edit this file and run yarn workspace @rn-tempo/local-backend brand:apply. Source consumers migrate in the next phase B task, not here.",
+  "_comment": "Display branding only. Edit this file and run yarn workspace @rn-tempo/local-backend brand:apply. Mockyard is a working name; wire identifiers stay frozen until T17.K0.",
   "product": {
-    "name": "Tempo Local Backend",
-    "shortName": "Tempo",
-    "description": "Run and manage local backends for the RN-TEMPO app.",
+    "name": "Mockyard",
+    "shortName": "Mockyard",
+    "description": "Run and manage local backends and mocks for any app or framework.",
     "tagline": "serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
-    "docsTitle": "Tempo Local Backend docs",
-    "webTitle": "Tempo Local Backend (web)",
-    "teamServerTitle": "Tempo Local Backend (team server)",
+    "docsTitle": "Mockyard docs",
+    "webTitle": "Mockyard (web)",
+    "teamServerTitle": "Mockyard (team server)",
     "templateAppName": "Tempo template app",
     "templateAppShortName": "Tempo",
-    "htmlTitle": "Tempo Local Backend",
-    "appDescription": "Tempo Local Backend: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
-    "cargoDescription": "Tempo Local Backend: runs and manages local backends."
+    "htmlTitle": "Mockyard",
+    "appDescription": "Mockyard: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
+    "cargoDescription": "Mockyard: runs and manages local backends."
   },
   "tauri": {
-    "productName": "Tempo Local Backend",
-    "windowTitle": "Tempo Local Backend",
+    "productName": "Mockyard",
+    "windowTitle": "Mockyard",
     "windowLabel": "main",
-    "trayTooltip": "Tempo Local Backend",
-    "sidecar": "tempo-engine",
+    "trayTooltip": "Mockyard",
+    "sidecar": "mockyard-engine",
     "authors": "RN-TEMPO",
     "category": "DeveloperTool",
-    "shortDescription": "Run and manage local backends for the RN-TEMPO app."
+    "shortDescription": "Run and manage local backends and mocks for any app or framework."
   },
   "packages": {
     "engine": "@rn-tempo/local-backend",
     "app": "@rn-tempo/local-backend-app",
-    "cargoPackage": "local-backend-app",
-    "cargoLib": "local_backend_app_lib",
-    "cliBin": "tempo-local-backend",
+    "cargoPackage": "mockyard-app",
+    "cargoLib": "mockyard_app_lib",
+    "cliBin": "mockyard",
     "cliBinAliases": [],
-    "cliUsageName": "local-backend-engine",
+    "cliUsageName": "mockyard-engine",
     "keywords": [
       "mock-api",
       "local-backend",
@@ -74,5 +74,14 @@
     },
     "mmkvKey": "app.backend-url",
     "loggerName": "local-backend"
-  }
+  },
+  "retired": [
+    "Tempo Local Backend",
+    "tempo-engine",
+    "local-backend-engine",
+    "local_backend_app_lib",
+    "local-backend-app",
+    "tempo-local-backend",
+    "Tempo"
+  ]
 }

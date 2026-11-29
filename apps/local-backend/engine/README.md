@@ -1,6 +1,6 @@
-# Tempo Local Backend engine
+# Local backend engine
 
-The engine behind Tempo Local Backend (WS15 Phase Y). It serves a **backend folder** as a real API: a
+The engine behind the local backend app (WS15 Phase Y). It serves a **backend folder** as a real API: a
 `backend.json` definition, a SQLite database (`node:sqlite`, no native addon), HTTPS, a request log and
 generated OpenAPI docs. There is no UI here; the desktop app (Y4) spawns `serve` and talks to its admin port.
 The full user guide arrives in Y6.

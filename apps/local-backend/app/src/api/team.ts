@@ -1,5 +1,5 @@
 // The team server's account, key and audit routes (`/__hub/...`), as the dashboard uses them. Only the web transport
-// talking to `tempo-local-backend server` has these; the desktop app and the local web mode have none.
+// talking to the team server has these; the desktop app and the local web mode have none.
 
 export type MemberRole = 'viewer' | 'editor' | 'admin';
 /** `owner` is the server owner: every backend, plus the server's accounts. */

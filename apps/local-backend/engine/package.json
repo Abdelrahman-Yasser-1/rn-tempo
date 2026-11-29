@@ -1,7 +1,7 @@
 {
   "name": "@rn-tempo/local-backend",
   "version": "0.0.0",
-  "description": "Tempo Local Backend: serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
+  "description": "Mockyard: serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
   "keywords": [
     "mock-api",
     "local-backend",
@@ -17,7 +17,7 @@
   },
   "type": "module",
   "bin": {
-    "tempo-local-backend": "dist/cli.mjs"
+    "mockyard": "dist/cli.mjs"
   },
   "files": [
     "dist",

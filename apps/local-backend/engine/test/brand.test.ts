@@ -9,7 +9,7 @@ import { BRAND, LEGACY } from '../src/brand.ts';
 const root = resolve(import.meta.dirname, '../..');
 const script = join(root, 'scripts/brand.mjs');
 const temps: string[] = [];
-const targets = ['engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/Cargo.toml', 'app/src-tauri/src/main.rs', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/smoke.sh', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
+const targets = ['engine/schemas/backend.schema.json', 'engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/Cargo.toml', 'app/src-tauri/src/main.rs', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/smoke.sh', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
 const generated = ['engine/src/brand.ts', 'app/src/brand.ts', 'app/src-tauri/src/brand.rs'];
 const read = (dir: string, file: string): string => readFileSync(join(dir, file), 'utf8');
 const json = (dir: string, file: string): Record<string, unknown> => JSON.parse(read(dir, file)) as Record<string, unknown>;
@@ -19,7 +19,7 @@ function run(dir: string, ...args: string[]) {
 function fixture(): string {
   const dir = mkdtempSync(join(tmpdir(), 'brand-'));
   temps.push(dir);
-  for (const file of ['brand.json', 'brand.schema.json', ...targets]) {
+  for (const file of ['brand.json', 'brand.schema.json', 'brand.retired-exemptions.json', ...targets]) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     cpSync(join(root, file), join(dir, file));
   }
@@ -67,6 +67,10 @@ describe('T17.B0 branding infrastructure', () => {
     }
     expect(read(dir, generated[2]!).slice(read(dir, generated[2]!).indexOf('pub const LEGACY_'))).toBe(read(root, generated[2]!).slice(read(root, generated[2]!).indexOf('pub const LEGACY_')));
     expect(read(dir, 'docker/Dockerfile')).toContain('org.opencontainers.image.title="Acme server"');
+    expect(read(dir, 'docker/Dockerfile')).toContain('ENTRYPOINT ["acme-stubs"]');
+    expect(read(dir, 'docker/Dockerfile')).toContain('/usr/local/bin/acme-stubs');
+    expect(read(dir, 'docker/compose.yaml')).toContain('docker compose exec acme acme-stubs server owner create');
+    expect(json(dir, 'engine/schemas/backend.schema.json')).toMatchObject({ description: 'A Acme Stubs definition.' });
     expect(read(dir, 'docker/compose.yaml')).toContain('name: acme-team');
     expect(read(dir, 'docker/compose.yaml')).toContain('      acme:');
     expect(read(dir, 'docker/Caddyfile')).toContain('reverse_proxy acme:8080');
@@ -130,6 +134,45 @@ describe('T17.B0 branding infrastructure', () => {
       expect(run(dir, '--apply').status).toBe(0);
       expect(read(dir, file)).toBe(original);
     }
+  });
+
+  it.each([
+    ['engine/src/retired.ts', 'export const title = "Tempo Local Backend";'],
+    ['engine/src/lowercase.ts', 'export const title = "tempo local backend";'],
+    ['engine/src/sidecar.ts', 'export const binary = `tempo-engine-${triple}`;'],
+    ['app/config.json', '{"crate":"local-backend-app"}'],
+    ['app/other.toml', 'name = "local_backend_app_lib"'],
+    ['engine/src/short.ts', 'export const title = "Tempo";'],
+  ])('AC-6: rejects retired names in new source/config file %s', (file, content) => {
+    const dir = fixture();
+    expect(run(dir, '--apply').status).toBe(0);
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), content);
+    const result = run(dir, '--check');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`retired display literal: ${file}`);
+  });
+
+  it('AC-6: keeps frozen identifiers, scoped packages and intentional test/docs mentions', () => {
+    const dir = fixture();
+    expect(run(dir, '--apply').status).toBe(0);
+    writeFileSync(join(dir, 'engine/src/frozen.ts'), `"${LEGACY.envPrefix}DATA_DIR ${LEGACY.headerPrefix}token ${LEGACY.sessionCookie} ${LEGACY.serviceId} ${LEGACY.hkdfLabel} ${BRAND.packages.app} ${LEGACY.presetId}"`);
+    writeFileSync(join(dir, 'engine/src/history.test.ts'), '"Tempo Local Backend tempo-engine"');
+    writeFileSync(join(dir, 'engine/src/history.md'), 'Tempo Local Backend');
+    expect(run(dir, '--check').stderr).toBe('');
+    expect(run(dir, '--check').status).toBe(0);
+  });
+
+  it('AC-6: reads retired names from the brand and scans apply-owned files outside exact exemptions', () => {
+    const dir = fixture();
+    const brand = json(dir, 'brand.json');
+    brand.retired = ['Former Display'];
+    writeFileSync(join(dir, 'brand.json'), JSON.stringify(brand));
+    expect(run(dir, '--apply').status).toBe(0);
+    writeFileSync(join(dir, 'docker/Dockerfile'), `${read(dir, 'docker/Dockerfile')}\n# Former Display\n`);
+    const result = run(dir, '--check');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('retired display literal: docker/Dockerfile');
   });
 
   it('AC-5: ignores frozen identifiers and documentation without ignoring new source files', () => {

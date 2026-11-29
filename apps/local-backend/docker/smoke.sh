@@ -3,7 +3,7 @@
 #
 #   BASE_URL      where the server answers (default http://127.0.0.1:8080)
 #   OWNER_CMD     a command that creates the owner and reads the password on stdin, for example
-#                 "docker exec -i tempo tempo-local-backend server owner create --email owner@example.com --password-stdin"
+#                 "docker exec -i tempo mockyard server owner create --email owner@example.com --password-stdin"
 #
 # Steps: health, create the owner, sign in, create the demo backend, read its public API under /b/demo, invite a viewer and an
 # editor, the viewer gets 403 on a write and the editor 201, the audit shows the write, a read-definition API key reads the

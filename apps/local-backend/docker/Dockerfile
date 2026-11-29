@@ -1,4 +1,4 @@
-# Tempo Local Backend team server. Build from the repository root:
+# Local backend team server. Build from the repository root:
 #   docker build -f apps/local-backend/docker/Dockerfile -t tempo-local-backend .
 #
 # Stage 1 builds the web dashboard and bundles the engine into one file (every dependency inlined). Stage 2 is the
@@ -31,13 +31,13 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 COPY --from=build /out/ /app/
-# `docker exec <container> tempo-local-backend server owner create --email you@example.com --password-stdin`
+# `docker exec <container> mockyard server owner create --email you@example.com --password-stdin`
 # The server needs only the node binary. npm, npx, corepack and yarn ship with the base image but are never used at
 # runtime, and their bundled dependencies are what vulnerability scans flag, so they are removed.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
- && printf '#!/bin/sh\nexec node /app/dist/cli.mjs "$@"\n' > /usr/local/bin/tempo-local-backend \
- && chmod 0755 /usr/local/bin/tempo-local-backend \
+ && printf '#!/bin/sh\nexec node /app/dist/cli.mjs "$@"\n' > /usr/local/bin/mockyard \
+ && chmod 0755 /usr/local/bin/mockyard \
  && mkdir -p /data \
  && chown node:node /data
 USER node
@@ -47,5 +47,5 @@ VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/__health || exit 1
-ENTRYPOINT ["tempo-local-backend"]
+ENTRYPOINT ["mockyard"]
 CMD ["server"]

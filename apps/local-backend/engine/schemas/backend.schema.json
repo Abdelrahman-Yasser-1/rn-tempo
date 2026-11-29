@@ -5006,5 +5006,5 @@
   ],
   "additionalProperties": false,
   "title": "backend.json",
-  "description": "A Tempo Local Backend definition."
+  "description": "A Mockyard definition."
 }

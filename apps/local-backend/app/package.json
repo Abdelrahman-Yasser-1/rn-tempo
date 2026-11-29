@@ -2,7 +2,7 @@
   "name": "@rn-tempo/local-backend-app",
   "version": "0.0.0",
   "private": true,
-  "description": "Tempo Local Backend: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
+  "description": "Mockyard: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
   "license": "MIT",
   "type": "module",
   "prettier": "@rn-tempo/prettier-config",

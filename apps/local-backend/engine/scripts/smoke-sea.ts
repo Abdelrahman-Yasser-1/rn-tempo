@@ -12,10 +12,12 @@ import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
+import { BRAND } from '../src/brand.ts';
+
 const { values } = parseArgs({ options: { binary: { type: 'string' }, 'require-https': { type: 'boolean' } } });
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const triple = execFileSync('rustc', ['--print', 'host-tuple'], { encoding: 'utf8' }).trim();
-const binary = resolve(values.binary ?? join(engineDir, '../app/src-tauri/binaries', `tempo-engine-${triple}`));
+const binary = resolve(values.binary ?? join(engineDir, '../app/src-tauri/binaries', `${BRAND.tauri.sidecar}-${triple}`));
 
 const children: ChildProcess[] = [];
 const workDirs: string[] = [];
