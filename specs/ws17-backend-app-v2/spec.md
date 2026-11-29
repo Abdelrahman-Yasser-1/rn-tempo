@@ -22,6 +22,7 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
   - It also takes two parts of the other directions: Familiar's option to show the Mock pane full width on narrow windows, and Hub's right context bar (closed by default).
 - **2026-11-24 (owner): new name.** The app is not tied to Tempo, so Claude chose **Mockyard**.
   - **Availability:** the name `mockyard` and the `@mockyard` scope were both free on npm, and GitHub had only five small repos with the name.
+  - **Phase B scope (advisor-reviewed, 2026-11-29):** because the name is a placeholder, phase B renames only the display layer. Wire contracts and persisted identifiers stay frozen until the final-name gate (T17.K0). This changes the earlier T17.B1, which renamed the env vars and the bundle id now.
   - **Working name only (owner, 2026-11-29):** "any name for now, I will change it later". Mockyard is a placeholder. The owner still has to confirm the final name, the domain and the trademark check before the first public release (phase K), because they set the bundle id. Other candidates checked: Localyard, Stubyo, Stubzy, Mockhive, Mockpad, Stuntly, Pretendly.
 - **2026-11-24 (owner): new feature, share links.** A backend can be shared with people who are not on the same network, the way VS Code forwards ports (phase I).
 - **2026-11-24 (owner): the app moves to its own repository soon.** Phase L prepares the move. Until then, nothing in the app may import from `template/` or depend on Tempo-only packages.
@@ -60,22 +61,26 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
 Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follows dependencies. Codex implements each phase from a brief, and Claude reviews it and runs native builds and the full checks.
 
 ### Phase B: rename to Mockyard and set the boundary (`ws17/b-rename`)
-- [ ] **T17.B0** Make the name cheap to change later:
-  - Keep the product name, the CLI binary, the npm scope, the bundle id, the environment-variable prefix, the data-directory name and the URL scheme in **one file** (`apps/local-backend/brand.json`). Code, Tauri config, package metadata, docs and the guide read from it, and nothing else hardcodes the name.
-  - A script `yarn brand:apply` regenerates the derived files (Tauri config, package names, menu strings, About box) from `brand.json`. A CI check fails when a hardcoded copy of the name appears outside `brand.json`, the generated files and the changelog.
-  - User-facing strings use the product name through the i18n or guide kit, never as a literal.
-  - Done when changing `brand.json` and running `yarn brand:apply` renames the app end to end: a test renames it to a dummy name, builds, and checks the title, menus and CLI help.
-- [ ] **T17.B1** Rename the product:
-  - the app name, window title, menus and About box
-  - the Tauri `productName` and bundle id (the owner confirms the domain)
-  - the icon, as a new original app icon
-  - the package names: `@rn-tempo/local-backend*` become `mockyard` (the CLI and engine) and `@mockyard/*`
-  - the CLI binary `mockyard` (`serve`, `mcp`, `run`, `doctor`)
-  - environment variables: `TEMPO_*` becomes `MOCKYARD_*`, and the old names are read with a deprecation warning
-  - the config and data directories: on first launch, copy the old Tempo app-support data with a one-time notice
+- [ ] **T17.B0** Make the name cheap to change later (`brand.json` plus generated constants):
+  - `apps/local-backend/brand.json` is the single source for the **display layer**: product name, short name, description, package names, CLI binary, sidecar name, window and tray text, docs title.
+  - It also holds a separate `legacy` block for the **frozen layer** (see T17.B1). Those values are not derived from the product name.
+  - `yarn brand:apply` **generates** `brand.ts` (imported by the engine and the app) and `brand.rs` constants (read by the Rust side), and patches only files that cannot import a constant: `package.json` files, `tauri.conf.json`, `Cargo.toml`, `index.html`, Docker labels and workflow names. It never search-and-replaces source or test files.
+  - Source and tests use the constants instead of string literals for display text.
+  - **CI check:** it fails on a hardcoded display name or slug outside `brand.json`, the generated files, specs and the changelog. It does **not** flag the frozen `legacy` identifiers.
+  - Done when a test renames the app to a dummy name, runs `brand:apply`, builds, and checks the window title, tray, CLI help, docs title and package names.
+- [ ] **T17.B1** Rename the **display layer** to Mockyard (a working name):
+  - the app name, window title, tray tooltip, HTML title, menus text and About box, CLI help, UI headings, and docs prose
+  - the package names (`mockyard` for the engine and `@mockyard/app` for the desktop app, both unpublished) and the CLI binary `mockyard`, with `tempo-local-backend` kept as an alias
+  - the sidecar name (`mockyard-engine`), changed in all four places together: `tauri.conf.json`, `build.rs`, `engine.rs`, and the SEA scripts
+  - a new original app icon (generated by Codex, with alternates)
+  - **Frozen until the final-name gate (T17.K0):** the owner is still choosing the real name, so anything that is a contract or locates user data is not renamed now, to avoid breaking it twice:
+    - the bundle identifier `dev.rntempo.localbackend` (changing it orphans the app's `backends.json`) and the `~/.tempo-local-backend` folder
+    - every `TEMPO_*` environment variable, the `x-tempo-*` headers, the `tempo_session` and `tempo_app_*` cookies, the `tlb_` key prefix, and the `/__health` service id that the Docker smoke test checks
+    - the HKDF label and the `tempo-test-snapshot` kind, which must **never** be derived from the brand
+    - what the template imports: the `tempo-template` preset id, `setupTempoBackend`, the `@rn-tempo/local-backend` dependency key and import path, and the MMKV key `app.backend-url`
 - [ ] **T17.B2** Compatibility:
   - Existing `backend.json` files open as they are.
-  - The template's `yarn backend`, test kit and docs point at the new package names. The old names keep working as aliases until WS14.
+  - The template keeps its `@rn-tempo/local-backend` dependency key and import path (the `link:` target is renamed, which yarn allows), so `yarn backend`, the test kit and the docs keep working. Update only the user-facing text and the docs.
   - CI is updated.
 - [ ] **T17.B3** Boundary check: a lint rule and a CI check that fail if `apps/local-backend/**` imports from `template/`, `packages/cli` or any other `@rn-tempo/*` package except approved shared configs (eslint, tsconfig, prettier). List what Phase L must copy.
 - [ ] **T17.B4** ADR `017-mockyard`: the working name and the `brand.json` approach, the scope, the repo move plan, and the compatibility promises. Update the docs and README, and add the commitlint scope `mockyard` (also read from `brand.json`).
@@ -263,6 +268,7 @@ The goal is that a developer who opens Mockyard for the first time can connect t
 - [ ] **T17.J9** Usability check before release: five first-time users (the owner plus colleagues) do five tasks without help: connect an app, show an error state, send and save a request, connect an AI agent, and share a link. Record the time and where they got stuck, then fix the top issues. Done when four of five finish "connect your app" in under 5 minutes.
 
 ### Phase K: production readiness (`ws17/k-release`)
+- [ ] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `TEMPO_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `tlb_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
 - [ ] **T17.K1** Auto-update with the Tauri updater: signed updates, a release channel, and an "Update available, restart to install" notice.
 - [ ] **T17.K2** macOS signing and notarization, plus Windows and Linux builds if the engine sidecar supports them (ADR). A crash and error report that the user sends with one click (opt-in, no automatic telemetry).
 - [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
