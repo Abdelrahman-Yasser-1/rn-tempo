@@ -1,0 +1,34 @@
+const paths: Record<string, string> = {
+  endpoints: 'M3 3h4v4h6M7 7v6h6M2 2h2v2H2zM12 6h2v2h-2zM12 12h2v2h-2z',
+  data: 'M2 4q6-4 12 0v8q-6 4-12 0zM2 4q6 4 12 0M2 8q6 4 12 0',
+  file: 'M3 2h7l3 3v9H3zM9 2v4h4M5 9h6M5 11h4',
+  media: 'M2 2h12v12H2zm1 10 4-5 3 3 2-2 2 2',
+  user: 'M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 14q0-7 6-6 6-1 6 6',
+  sliders: 'M2 5h12M5 3v4M2 11h12M10 9v4',
+  play: 'm4 2 9 6-9 6z',
+  history: 'M2 7a6 6 0 1 1 1 5M2 3v4h4M8 4v4l3 2',
+  traffic: 'M1 8h3l2-5 3 10 2-5h4',
+  inbox: 'M2 10l2-7h8l2 7v3H2zM2 9h4l1 2h2l1-2h4',
+  agent: 'M3 5h10v8H3zM8 2v3M6 8h.1M10 8h.1M6 11h4M1 8v2M15 8v2',
+  device: 'M4 1h8v14H4zM7 12h2',
+  layers: 'm1 5 7-3 7 3-7 3zM2 8l6 3 6-3M2 11l6 3 6-3',
+  share: 'M8 10V2M5 5l3-3 3 3M3 8v6h10V8',
+  bell: 'M2 11h12l-2-3V6a4 4 0 0 0-8 0v2zM6 13q2 2 4 0',
+  theme: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0M8 2v12',
+};
+export function Icon({ name }: Readonly<{ name: string }>) {
+  return (
+    <svg
+      className="studio-icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name] ?? paths.file} />
+    </svg>
+  );
+}
