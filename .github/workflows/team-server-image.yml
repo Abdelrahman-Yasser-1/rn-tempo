@@ -1,6 +1,6 @@
 name: Team server image
 
-# Builds the Tempo Local Backend team server image, smoke tests a container (start, create the owner with
+# Builds the Mockyard team server image, smoke tests a container (start, create the owner with
 # `docker exec ... --password-stdin`, sign in with curl, create a backend, hit its public API, roles, audit, API key),
 # checks the compose and Caddy files and scans the image with Trivy. The image is pushed to GHCR only on main.
 # Pushing needs `packages: write` (below) and the repository's Actions setting "Read and write permissions" for the

@@ -3,7 +3,7 @@
     "apiSource": {
       "backend": "Tempo-Backend",
       "env": "Build-Standard (Env-Datei)",
-      "hint": "Wird nach einem Neustart der App wirksam. Das Tempo-Backend ist dein Tempo Local Backend: die Mac-App, `yarn backend` oder ein Team-Server unter https://<host>/b/<name>. Auf dem Smartphone nutze dessen LAN-URL.",
+      "hint": "Wird nach einem Neustart der App wirksam. Das Tempo-Backend ist ein lokales Backend: die Local-Backend-App, `yarn backend` oder ein Team-Server unter https://<host>/b/<name>. Auf dem Smartphone nutze dessen LAN-URL.",
       "reset": "Standard verwenden",
       "save": "URL speichern",
       "saved": "Gespeichert. Starte die App neu, um die Änderung anzuwenden.",

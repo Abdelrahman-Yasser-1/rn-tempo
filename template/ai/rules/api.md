@@ -1,5 +1,5 @@
 ---
-description: Typed, Zod-validated requests through @services/http, query key factories, mutations that invalidate, and the Tempo local backend in backend/.
+description: Typed, Zod-validated requests through @services/http, query key factories, mutations that invalidate, and the local backend in backend/.
 globs: src/**/api/**,src/services/http/**,backend/**
 ---
 
@@ -14,7 +14,7 @@ Every request goes through `request()` with a Zod schema; every query has a key 
 - Feature API layout (`src/features/<name>/api/`): `<name>.api.ts` (request functions), `schemas.ts` (Zod schemas and inferred types), `keys.ts` (key factory), `queries.ts` (`useQuery` hooks), `mutations.ts` (`useMutation` hooks).
 - Derive types from schemas with `z.infer`; do not hand-write DTO types.
 - 401 handling (single-flight refresh, retry once) is in the HTTP client. Do not reimplement it.
-- The API is dummyjson-compatible and served by the Tempo local backend in `backend/`. Endpoints: `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`, `POST /users/add`, `PUT /users/:id`, `GET /products?limit=&skip=`, `GET /products/search?q=`, `GET /products/:id`, `POST /products/add`, plus `/auth/forgot-password`, `/auth/otp/verify`, `/auth/otp/resend` and `/app-config`. They are defined once, in `backend/backend.json` (see below).
+- The API is dummyjson-compatible and served by the local backend in `backend/`. Endpoints: `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`, `POST /users/add`, `PUT /users/:id`, `GET /products?limit=&skip=`, `GET /products/search?q=`, `GET /products/:id`, `POST /products/add`, plus `/auth/forgot-password`, `/auth/otp/verify`, `/auth/otp/resend` and `/app-config`. They are defined once, in `backend/backend.json` (see below).
 
 ```ts
 // ✅ keys.ts
@@ -53,7 +53,7 @@ useQuery({ queryKey: ['item', itemId], queryFn: () => fetch(url).then((r) => r.j
 
 ## The backend (`backend/`)
 
-The app's API is a Tempo Local Backend: a real HTTP server run from the `backend/` folder (`backend/backend.json`, `seed/`, `handlers/`). Run it with `yarn backend`, or edit it in the Tempo Local Backend app. See `backend/README.md`. There are no mock files, no mock mode in the app and no generated mocks.
+The app's API is a local backend: a real HTTP server run from the `backend/` folder (`backend/backend.json`, `seed/`, `handlers/`). Run it with `yarn backend`, or edit it in the local backend app. See `backend/README.md`. There are no mock files, no mock mode in the app and no generated mocks.
 
 - Development and Jest read the same folder. Tests start it in memory, in test mode (see `ai/rules/testing.md`).
 - New endpoint: `yarn tempo g endpoint <feature>.<name>`. It writes the Zod schemas, the request function, the query key and the hook in `src/features/<feature>/api/`, and adds the endpoint (and a collection for `--resource`) to `backend/backend.json`. Edit the answer in the backend app or in the JSON; do not write a mock anywhere else.

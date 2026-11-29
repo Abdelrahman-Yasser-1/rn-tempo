@@ -65,29 +65,29 @@
           "values": {
             "en": {
               "title": "Welcome to Tempo",
-              "body": "This is a **local announcement** served by your Tempo Local Backend.\n\n- Edit it in the Content tab\n- Publish, schedule or unpublish it",
+              "body": "This is a **local announcement** served by your local backend.\n\n- Edit it in the Content tab\n- Publish, schedule or unpublish it",
               "ctaLabel": "Learn more",
               "ctaUrl": "https://example.com/whats-new"
             },
             "ar": {
               "title": "مرحبًا بك في Tempo",
-              "body": "هذا **إعلان محلي** يقدّمه Tempo Local Backend.\n\n- عدّله من تبويب المحتوى\n- انشره أو جدوِله أو ألغِ نشره",
+              "body": "هذا **إعلان محلي** يقدّمه الخادم الخلفي المحلي لديك.\n\n- عدّله من تبويب المحتوى\n- انشره أو جدوِله أو ألغِ نشره",
               "ctaLabel": "اعرف المزيد",
               "ctaUrl": "https://example.com/whats-new"
             },
             "es": {
               "title": "Te damos la bienvenida a Tempo",
-              "body": "Este es un **anuncio local** servido por tu Tempo Local Backend.\n\n- Edítalo en la pestaña Contenido\n- Publícalo, prográmalo o anula su publicación",
+              "body": "Este es un **anuncio local** servido por tu backend local.\n\n- Edítalo en la pestaña Contenido\n- Publícalo, prográmalo o anula su publicación",
               "ctaLabel": "Más información"
             },
             "de": {
               "title": "Willkommen bei Tempo",
-              "body": "Das ist eine **lokale Ankündigung** deines Tempo Local Backend.\n\n- Bearbeite sie im Tab „Inhalt“\n- Veröffentliche sie, plane sie oder nimm sie zurück",
+              "body": "Das ist eine **lokale Ankündigung** deines lokalen Backends.\n\n- Bearbeite sie im Tab „Inhalt“\n- Veröffentliche sie, plane sie oder nimm sie zurück",
               "ctaLabel": "Mehr erfahren"
             },
             "fr": {
               "title": "Bienvenue dans Tempo",
-              "body": "Voici une **annonce locale** fournie par votre Tempo Local Backend.\n\n- Modifiez-la dans l'onglet Contenu\n- Publiez-la, planifiez-la ou retirez-la",
+              "body": "Voici une **annonce locale** fournie par votre backend local.\n\n- Modifiez-la dans l'onglet Contenu\n- Publiez-la, planifiez-la ou retirez-la",
               "ctaLabel": "En savoir plus"
             }
           }
