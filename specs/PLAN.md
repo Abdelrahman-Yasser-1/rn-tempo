@@ -2411,4 +2411,5 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
       - J: guide and discoverability. First-run onboarding, a sample project, the Get started checklist, opt-in tours, an in-app guide panel and ⌘K help, per-framework quick starts and recipes, and a five-user usability check. Every phase also ships its own help through the "guide kit".
       - K: production readiness
       - L: prepare the repository move
+    - **Phase B scope (2026-11-29):** phase B renames only the display layer. Env vars, headers, cookies, the `tlb_` prefix, the bundle id and the data folder stay frozen until a final-name gate (T17.K0) before release, so they are renamed once, with migration.
     - **Order:** WS17 runs before WS11, WS13 and WS14. WS11's end-to-end flows target the Mockyard backend.
