@@ -1,27 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { BackendStatus } from '../api/types';
 import { Popover, EmptyState, Tooltip } from '../components';
+import { shortcutLabel } from '../commands/registry';
 import { Icon } from './Icon';
 import { copy, headerText as text } from './labels';
 import { HOME } from './projectStore';
 import { useEngineActions } from './useEngineActions';
 
-function rememberedTone(): 'light' | 'dark' {
-  try {
-    const tone = localStorage.getItem('studio.theme.v1');
-    if (tone === 'light' || tone === 'dark') return tone;
-  } catch {
-    /* Theme still works without storage. */
-  }
-  return document.documentElement.dataset.tone === 'dark' ||
-    (typeof window.matchMedia !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ? 'dark'
-    : 'light';
-}
 export function Header({
   backend,
+  tone,
+  onToggleTheme,
   backends,
   onSelect,
   onBack,
@@ -35,6 +25,8 @@ export function Header({
   accountSlot,
 }: Readonly<{
   backend?: BackendStatus;
+  tone: 'light' | 'dark';
+  onToggleTheme: () => void;
   backends: readonly BackendStatus[];
   onSelect: (path: string) => void;
   onBack: () => void;
@@ -47,18 +39,9 @@ export function Header({
   settingsSlot?: ReactNode;
   accountSlot?: ReactNode;
 }>) {
-  const [tone, setTone] = useState(rememberedTone);
   const [notifications, setNotifications] = useState(false);
   const notificationButton = useRef<HTMLButtonElement>(null);
   const engine = useEngineActions();
-  useEffect(() => {
-    document.documentElement.dataset.tone = tone;
-    try {
-      localStorage.setItem('studio.theme.v1', tone);
-    } catch {
-      /* Do not block the in-memory preference. */
-    }
-  }, [tone]);
   return (
     <div className="studio-header">
       <div className="studio-history" role="group" aria-label={text.history}>
@@ -102,10 +85,10 @@ export function Header({
       <button
         className="studio-search"
         type="button"
-        aria-label={text.searchLabel}
+        aria-label={`${text.search} (${shortcutLabel({ key: 'k' })})`}
         onClick={onSearch}
       >
-        {text.search} <kbd>{text.searchKey}</kbd>
+        {text.search} <kbd>{shortcutLabel({ key: 'k' })}</kbd>
       </button>
       <Tooltip text={copy.shareReason} disabledReason={copy.shareReason}>
         <button type="button" disabled>
@@ -139,7 +122,7 @@ export function Header({
         aria-label={text.theme}
         aria-pressed={tone === 'dark'}
         onClick={() => {
-          setTone(tone === 'light' ? 'dark' : 'light');
+          onToggleTheme();
         }}
       >
         <Icon name="theme" />

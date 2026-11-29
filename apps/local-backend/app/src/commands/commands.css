@@ -1,0 +1,97 @@
+.commands-menubar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-space-2);
+  padding: var(--md-space-3) var(--md-space-8);
+  border-bottom: var(--md-separator);
+}
+.commands-menubar > button {
+  border: 0;
+  background: transparent;
+  color: var(--md-ink);
+  font: inherit;
+  padding: var(--md-space-3) var(--md-space-8);
+  border-radius: var(--md-radius-3);
+}
+.commands-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh var(--md-space-20);
+  background: color-mix(in srgb, var(--md-ink) 20%, transparent);
+}
+.commands-palette {
+  width: min(100%, calc(var(--md-space-24) * 24));
+  max-height: 75dvh;
+  overflow: auto;
+  background: var(--md-bg);
+  color: var(--md-ink);
+  font: var(--md-type-body-size)/var(--md-type-body-line-height) var(--md-font);
+  border: var(--md-separator-width) solid var(--md-border);
+  border-radius: var(--md-radius-6);
+  box-shadow: var(--md-shadow);
+}
+.commands-palette h2 {
+  font-size: var(--md-type-small-size);
+  color: var(--md-sub);
+  margin: var(--md-space-10) var(--md-space-16);
+}
+.commands-palette input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--md-space-12) var(--md-space-16);
+  background: var(--md-bg);
+  color: var(--md-ink);
+  border: 0;
+  border-bottom: var(--md-separator);
+  border-radius: 0;
+  font: inherit;
+}
+.commands-results {
+  max-height: 46dvh;
+  overflow: auto;
+  padding: var(--md-space-5);
+}
+.commands-results [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-space-12);
+  min-height: calc(var(--md-space-14) * 2);
+  padding: var(--md-space-4) var(--md-space-10);
+  cursor: pointer;
+  border-radius: var(--md-radius-3);
+}
+.commands-results [aria-selected='true'] {
+  background: var(--md-wash);
+  outline: var(--md-focus-ring);
+  outline-offset: var(--md-focus-offset);
+}
+.commands-results [aria-disabled='true'] {
+  color: var(--md-sub);
+  cursor: default;
+}
+.commands-results small {
+  display: block;
+  color: var(--md-sub);
+  font-size: var(--md-type-label-size);
+}
+.commands-results kbd {
+  white-space: nowrap;
+  font-family: var(--md-mono);
+  font-size: var(--md-type-code-size);
+}
+.commands-palette :focus-visible,
+.commands-menubar :focus-visible {
+  outline: var(--md-focus-ring);
+  outline-offset: var(--md-focus-offset);
+}
+.commands-tip,
+.commands-palette > p {
+  margin: var(--md-space-10) var(--md-space-16);
+  color: var(--md-sub);
+  font-size: var(--md-type-small-size);
+}

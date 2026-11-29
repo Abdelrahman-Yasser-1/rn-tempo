@@ -57,8 +57,6 @@ export const headerText = {
   startProject: 'Start project',
   stopProject: 'Stop project',
   search: 'Search',
-  searchLabel: 'Search (⌘K)',
-  searchKey: '⌘K',
   share: 'Share',
   notifications: 'Notifications',
   noNotifications: 'No notifications',

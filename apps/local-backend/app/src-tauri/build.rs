@@ -44,6 +44,7 @@ fn main() {
     ensure_sidecar();
     // Only these commands exist for the webview; the capability file grants each one by name.
     const COMMANDS: &[&str] = &[
+        "set_menu",
         "list_backends",
         "backend_status",
         "pick_new_folder",

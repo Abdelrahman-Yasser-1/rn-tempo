@@ -1,7 +1,7 @@
 # Studio frame — T17.C3a / T17.C3b
 
 The supplied C3a brief and Studio design define the approved scope. Home now hosts the real project library, simulator list, running backends,
-state-derived checklist and recent projects. Native menus and command search belong to C4.
+state-derived checklist and recent projects. C4 adds native menus and command search through the shared registry.
 
 Implementation plan and proposed cumulative commits (leave uncommitted):
 
@@ -15,7 +15,7 @@ Implementation plan and proposed cumulative commits (leave uncommitted):
    persistent menus and soon chips; keyboard/selection tests.
 5. Footer and right bar: per-project drawer and context placeholders, honest
    status chips, Info metadata; test toggles and context.
-6. Workbench, Studio and App: nested SplitPanes, responsive collapse, temporary
+6. Workbench, Studio and App: nested SplitPanes, responsive collapse,
    BackendView host, project launcher and existing dialogs, web/account flows;
    integration and shortcut tests. Run app lint/typecheck/full tests, brand and
    boundary checks, and web build.
@@ -35,7 +35,6 @@ request subscriptions remain owned by the existing pages. No duplicate shell
 subscription is created. Right context bar starts closed. Under 900px side panes
 start collapsed; explicit layout controls can reopen them.
 
-
 C3b replaces the temporary launcher. `Home.tsx` owns selection and project actions;
 Studio owns the existing create/open dialogs and tab focus. All Home copy lives in
 `homeText.ts`; `home.css` uses the shared design tokens in a bounded single column.
@@ -52,3 +51,31 @@ state unavailable rather than guessing. Android/QR/CA flows remain phase F work.
 The three Get started steps derive completion from current backend state and
 opened paths. The source marks the T17.J4 extension point for grouped usage guides;
 no checklist click stores completion.
+
+## Commands and menus — T17.C4
+
+`commands/registry.ts` is the source of application commands, search destinations,
+keyboard shortcuts, enabled predicates and disabled reasons. Studio supplies
+current state and existing actions; menus and palettes do not mutate Studio
+state directly. Read `../commands/README.md` when adding an action.
+
+Search (Cmd/Ctrl+K) includes projects, sections and commands; Cmd/Ctrl+Shift+P
+shows commands only. The shared palette supports ranked matching, arrows,
+Enter, Escape, disabled explanations and focus return. Cmd/Ctrl+/ opens the C5
+shortcuts-sheet placeholder toast. Home remains pinned and closing a project
+never stops its engine. Reload refreshes the dashboard query cache.
+
+Web mode shows the registry-derived MenuBar above the project title tabs. In the
+desktop app, Rust installs that same model through `set_menu` and emits
+`menu://command`. The listener is registered before the first menu installation;
+updates are serialized and obsolete pending updates are skipped. Native menus
+own their accelerators once installation succeeds: the web handler consumes
+those keys without executing them, so local tab shortcuts cannot also run. If a
+later menu update fails, ownership stays native and execution still checks live
+context. Initial installation failures leave web shortcuts available and show a
+toast. Native predefined app, Edit and Window actions keep OS semantics.
+
+Header and palette share one theme state. System appearance follows OS changes;
+explicit light/dark choices persist. API documentation uses the existing
+`openDocs(path, 'swagger')`, requiring a running project. Later-phase commands
+are visible but disabled with a release explanation. The tray remains unchanged.

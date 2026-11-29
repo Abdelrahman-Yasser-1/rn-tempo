@@ -16,6 +16,8 @@ export interface TauriDeps {
 export function createTauriTransport({ invoke, listen }: TauriDeps): Backend {
   return {
     capabilities: DESKTOP_CAPABILITIES,
+    setMenu: (model) => invoke('set_menu', { model }),
+    onMenuCommand: (handler) => listen<string>('menu://command', (event) => { handler(event.payload); }),
     session: null,
     team: null,
     listUnlisted: () => Promise.resolve([]),
