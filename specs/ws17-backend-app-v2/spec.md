@@ -61,14 +61,15 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
 Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follows dependencies. Codex implements each phase from a brief, and Claude reviews it and runs native builds and the full checks.
 
 ### Phase B: rename to Mockyard and set the boundary (`ws17/b-rename`)
-- [ ] **T17.B0** Make the name cheap to change later (`brand.json` plus generated constants):
+- [x] **T17.B0** Make the name cheap to change later (`brand.json` plus generated constants):
   - `apps/local-backend/brand.json` is the single source for the **display layer**: product name, short name, description, package names, CLI binary, sidecar name, window and tray text, docs title.
   - It also holds a separate `legacy` block for the **frozen layer** (see T17.B1). Those values are not derived from the product name.
   - `yarn brand:apply` **generates** `brand.ts` (imported by the engine and the app) and `brand.rs` constants (read by the Rust side), and patches only files that cannot import a constant: `package.json` files, `tauri.conf.json`, `Cargo.toml`, `index.html`, Docker labels and workflow names. It never search-and-replaces source or test files.
   - Source and tests use the constants instead of string literals for display text.
   - **CI check:** it fails on a hardcoded display name or slug outside `brand.json`, the generated files, specs and the changelog. It does **not** flag the frozen `legacy` identifiers.
   - Done when a test renames the app to a dummy name, runs `brand:apply`, builds, and checks the window title, tray, CLI help, docs title and package names.
-- [ ] **T17.B1** Rename the **display layer** to Mockyard (a working name):
+- [x] **T17.B1** Rename the **display layer** to Mockyard (a working name; display layer part complete):
+  - Package names, Docker and CI names and sidecar-related binaries are renamed at T17.K0.
   - the app name, window title, tray tooltip, HTML title, menus text and About box, CLI help, UI headings, and docs prose
   - the package names (`mockyard` for the engine and `@mockyard/app` for the desktop app, both unpublished) and the CLI binary `mockyard`, with `tempo-local-backend` kept as an alias
   - the sidecar name (`mockyard-engine`), changed in all four places together: `tauri.conf.json`, `build.rs`, `engine.rs`, and the SEA scripts
@@ -82,8 +83,8 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - Existing `backend.json` files open as they are.
   - The template keeps its `@rn-tempo/local-backend` dependency key and import path (the `link:` target is renamed, which yarn allows), so `yarn backend`, the test kit and the docs keep working. Update only the user-facing text and the docs.
   - CI is updated.
-- [ ] **T17.B3** Boundary check: a lint rule and a CI check that fail if `apps/local-backend/**` imports from `template/`, `packages/cli` or any other `@rn-tempo/*` package except approved shared configs (eslint, tsconfig, prettier). List what Phase L must copy.
-- [ ] **T17.B4** ADR `017-mockyard`: the working name and the `brand.json` approach, the scope, the repo move plan, and the compatibility promises. Update the docs and README, and add the commitlint scope `mockyard` (also read from `brand.json`).
+- [x] **T17.B3** Boundary check: a lint rule and a CI check that fail if `apps/local-backend/**` imports from `template/`, `packages/cli` or any other `@rn-tempo/*` package except approved shared configs (eslint, tsconfig, prettier). List what Phase L must copy.
+- [x] **T17.B4** ADR `018-mockyard`: the working name and the `brand.json` approach, the scope, the repo move plan, and the compatibility promises. Update the docs and README, and add the commitlint scope `mockyard` (also read from `brand.json`).
 
 ### Phase C: design system and app shell (`ws17/c-shell`)
 - [ ] **T17.C1** Design tokens from `designs/2-studio.html`:
@@ -190,7 +191,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 
 ### Phase I: share links (`ws17/i-share`)
 Share a running backend with people outside the local network, like VS Code's port forwarding.
-- [ ] **T17.I1** Research and ADR `018-share-links`:
+- [ ] **T17.I1** Research and ADR `019-share-links`:
   - **Providers to compare from their current docs:**
     - a relay through the owner's own Mockyard team server (no third party; it already has accounts and HTTPS)
     - Cloudflare Tunnel's no-account quick tunnels through `cloudflared`
