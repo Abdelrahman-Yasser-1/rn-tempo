@@ -153,7 +153,7 @@ body:not(.show-ids) .idbadge.region { display: none; }
 .opt .meta { font-size: var(--t-sm); color: var(--muted); text-align: right; white-space: nowrap; }
 .opt.indent { padding-left: 24px; }
 .list-foot { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; }
-.detail { overflow: auto; padding: 20px 24px 32px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.detail { overflow: auto; padding: 20px 24px 32px; display: grid; gap: 18px; align-content: start; grid-auto-rows: max-content; min-width: 0; }
 .detail-head { display: flex; align-items: start; gap: 12px; flex-wrap: wrap; }
 .detail-head .title { flex: 1; min-width: 220px; }
 .detail-head h2.path { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
@@ -173,6 +173,23 @@ body:not(.show-ids) .idbadge.region { display: none; }
 .subtabs button { border: 0; border-radius: 0; background: none; padding: 0 10px; min-height: 32px; color: var(--muted); box-shadow: inset 0 -2px transparent; }
 .subtabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
 
+.hsec { display: grid; gap: 6px; }
+.hsec-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; min-height: 26px; }
+details.hsec > summary { cursor: pointer; list-style: none; }
+details.hsec > summary::-webkit-details-marker { display: none; }
+details.hsec .tog::after { content: "Show"; color: var(--accent); text-decoration: underline; }
+details.hsec[open] .tog::after { content: "Hide"; }
+.reqdef { display: grid; gap: 20px; }
+.scen-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.scen-when { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; align-content: start; background: color-mix(in srgb, var(--page) 60%, var(--surface)); }
+.scen-resp { padding: 12px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.exchange2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--r-sheet); overflow: hidden; background: var(--surface); }
+.pane { padding: 12px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-title { font-size: var(--t-md); }
+.chip[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+.chip .code { font-size: var(--t-sm); margin-left: 4px; }
+@media (max-width: 1100px) { .scen-grid, .exchange2 { grid-template-columns: 1fr; } .scen-when { border-right: 0; border-bottom: 1px solid var(--line); } .pane + .pane { border-left: 0; border-top: 1px solid var(--line); } }
 /* Panels, tables, code */
 .panel { border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--surface); overflow: hidden; }
 .panel-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -464,7 +481,7 @@ screen({ id: 'A5', group: 'A', title: 'First run, step 4 of 5: connect your app 
       <p class="state off">Waiting for your app's first request</p>
       <p class="small muted">Leave this open and run the app. Nothing yet after 2 minutes? <button class="link" data-go="A13">Troubleshoot</button></p>
     </div></div>
-    <div class="callout ok"><span class="state ok">Connected</span><p>Your app just called <code>GET /products</code> from iPhone 17 simulator. Mockyard answered 200 in 14 ms.</p></div>
+    <div class="callout ok"><span class="state ok">Connected</span><p>Your app just called <code>GET /products</code> from iPhone 17 simulator. Mockyard responded 200 in 14 ms.</p></div>
     <p class="small muted">Shown above: before and after the first request arrives.</p>
     <div class="row"><button data-go="A4">Back</button><span class="grow"></span><button class="primary" data-go="A6">Continue</button></div>
   </div>` });
@@ -505,9 +522,9 @@ function homeBody({ empty = false, update = true } = {}) {
     <section class="stack" style="position:relative">${region('A7.b')}
       <div class="row"><h2 class="grow">Get started</h2><span class="muted">9 of 17 done</span><div class="progress" aria-hidden="true"><span style="width:53%"></span></div><button class="quiet">Hide</button></div>
       <div class="levels">
-        ${[['Basics', [['Create or open a backend', 1], ['Connect your app', 1], ['Trust HTTPS on a device', 1], ['Switch an answer', 1], ['Send a request', 1]]],
+        ${[['Basics', [['Create or open a backend', 1], ['Connect your app', 1], ['Trust HTTPS on a device', 1], ['Switch a response scenario', 1], ['Send a request', 1]]],
           ['Testing', [['Save a request', 1], ['Add a test', 0], ['Run a collection', 0], ['Use a secret in an environment', 0]]],
-          ['Observe and simulate', [['Replay from Traffic', 1], ['Save an answer as a scenario', 1], ['Simulate offline', 1], ['Record with Forward', 0]]],
+          ['Observe and simulate', [['Replay from Traffic', 1], ['Save a response as a scenario', 1], ['Simulate offline', 1], ['Record with Forward', 0]]],
           ['Power', [['Take and restore a snapshot', 0], ['Connect an AI agent', 0], ['Share a link', 1], ['Export OpenAPI', 0]]]]
           .map(([lvl, items]) => `<div><h4 style="margin-bottom:4px">${lvl}</h4>${items.map(([t, d]) => `<div class="check-item ${d ? 'done' : ''}"><span class="box" aria-hidden="true">${d ? '✓' : ''}</span><span class="what grow">${t}</span>${d ? '<span class="sr-only">done</span>' : '<button class="quiet" data-go="A17">Show me</button>'}</div>`).join('')}</div>`).join('')}
       </div>
@@ -529,7 +546,7 @@ screen({ id: 'A9', group: 'A', title: 'New backend (templates, folder, port)', p
   <div class="layer"><aside class="sheet" aria-labelledby="nb"><div class="sheet-body">
     <div class="sheet-head"><h2 id="nb">New backend</h2><button class="icon-btn" data-go="A7" aria-label="Close">✕</button></div>
     <fieldset><legend>Start from</legend><div class="stack" style="gap:8px">
-      ${[['Shop API demo', 'The sample: every feature with realistic data. Reset demo restores it.'], ['Blank', 'No endpoints or tables.'], ['From an OpenAPI file', 'Endpoints and answers from your spec. You pick the file next.'], ['Mobile app preset', 'Sign-in, profile, push and media, as a mobile app expects.'], ['CRUD starter', 'One table with list, get, create, update and delete.']]
+      ${[['Shop API demo', 'The sample: every feature with realistic data. Reset demo restores it.'], ['Blank', 'No endpoints or tables.'], ['From an OpenAPI file', 'Endpoints and responses from your spec. You pick the file next.'], ['Mobile app preset', 'Sign-in, profile, push and media, as a mobile app expects.'], ['CRUD starter', 'One table with list, get, create, update and delete.']]
         .map(([t, h], i) => `<label class="choice"><input type="radio" name="tpl" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
     </div></fieldset>
     <label class="field">Name<input value="shop-demo"></label>
@@ -552,7 +569,7 @@ screen({ id: 'A11', group: 'A', title: 'Search and actions (⌘K): actions, endp
   <div class="layer"><div class="palette" role="dialog" aria-label="Search and actions">
     <input value="error" aria-label="Search">
     <div class="group">Actions</div>
-    <div class="item on"><span class="grow">Answer GET /products with Error 500</span><span class="kbd">↵</span></div>
+    <div class="item on"><span class="grow">Respond to GET /products with Server error</span><span class="kbd">↵</span></div>
     <div class="item"><span class="grow">Show only errors in Traffic</span></div>
     <div class="item"><span class="grow">Simulate a 10% failure rate</span><span class="muted small">Settings</span></div>
     <div class="group">Endpoints and records</div>
@@ -574,13 +591,13 @@ screen({ id: 'A12', group: 'A', title: 'Keyboard shortcuts (⌘/)', place: 'endp
         .map(([g, ks]) => `<div><h4 style="margin-bottom:6px">${g}</h4><dl class="kv" style="grid-template-columns:90px 1fr">${ks.map(([k, d]) => `<dt><span class="kbd">${k}</span></dt><dd class="plain">${d}</dd>`).join('')}</dl></div>`).join('')}
     </div></div></div></div>` });
 
-screen({ id: 'A13', group: 'A', title: 'Help panel for the current screen, with search; one-time tip', place: 'endpoints', render: () => endpointsBody('e1', 'answer', { tip: true }) + `
+screen({ id: 'A13', group: 'A', title: 'Help panel for the current screen, with search; one-time tip', place: 'endpoints', render: () => endpointsBody('e1', 'responses', { tip: true }) + `
   <div class="layer"><aside class="sheet" aria-labelledby="hp"><div class="sheet-body">
     <div class="sheet-head"><h2 id="hp">Help: Endpoints</h2><button class="icon-btn" data-go="E2" aria-label="Close">✕</button></div>
     <input type="search" placeholder="How do I…" aria-label="Search help">
     <div class="stack prose">
-      <h3>Answers and scenarios</h3>
-      <p>Each endpoint has a normal answer and any number of scenarios, like Empty list or Error 500. The one marked <strong>Your app gets this</strong> is what Mockyard sends until you switch back.</p>
+      <h3>Responses and scenarios</h3>
+      <p>Each endpoint has a Normal response and any number of scenarios, like Empty list or Server error. A scenario can have conditions on the request (a header, a query param, the body), so each request gets the right response. Choose <strong>Always one scenario</strong> to force one, for example to see your app's error state.</p>
       <p>Use scenarios to see how your app handles errors, empty states and slow networks without changing your app.</p>
       <h4>Recipes</h4>
       <ul style="margin:0;padding-left:18px;display:grid;gap:4px"><li><button class="link">Show an error or empty state in my app</button></li><li><button class="link">Test offline and slow networks</button></li><li><button class="link">Mock some routes and forward the rest</button></li></ul>
@@ -615,18 +632,18 @@ screen({ id: 'A16', group: 'A', title: "What's new after an update", place: 'hom
   <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="wn"><div class="body">
     <h2 id="wn">What's new in Mockyard 1.1</h2>
     <ul style="margin:0;padding-left:18px;display:grid;gap:8px">
-      <li><strong>Stateful scenarios.</strong> An answer can switch after a number of calls, for example login fails twice, then works. <button class="link" data-go="E2">See it</button></li>
+      <li><strong>Stateful scenarios.</strong> A response can switch after a number of calls, for example login fails twice, then works. <button class="link" data-go="E2">See it</button></li>
       <li><strong>Record with Forward.</strong> Turn real API traffic into endpoints. <button class="link" data-go="S7">See it</button></li>
       <li><strong>Share links expire.</strong> Choose 1 hour to 24 hours. <button class="link" data-go="C3">See it</button></li>
     </ul>
   </div><div class="actions"><button class="primary" data-go="A7">Done</button></div></div></div>` });
 
-screen({ id: 'A17', group: 'A', title: 'Feature tour, one step (started from Show me or Help, never by itself)', place: 'endpoints', render: () => endpointsBody('e1', 'answer') + `
-  <div class="coach-ring" style="top:160px;left:318px;width:670px;height:42px"></div>
-  <div class="coach" role="dialog" aria-labelledby="tour" style="top:214px;left:330px">
+screen({ id: 'A17', group: 'A', title: 'Feature tour, one step (started from Show me or Help, never by itself)', place: 'endpoints', render: () => endpointsBody('e1', 'responses') + `
+  <div class="coach-ring" style="top:134px;left:320px;width:940px;height:90px"></div>
+  <div class="coach" role="dialog" aria-labelledby="tour" style="top:236px;left:330px">
     <span class="small muted">Step 2 of 4</span>
     <h3 id="tour">Pick what your app gets</h3>
-    <p>Choose Error 500, then pull to refresh in your app. It shows its error state. Choose Normal to go back.</p>
+    <p>Choose <strong>Always one scenario</strong>, then <strong>Server error</strong>. Pull to refresh in your app to see its error state. Switch back to <strong>The matching scenario</strong> when you are done.</p>
     <div class="row"><button class="quiet" data-go="E2">End tour</button><span class="grow"></span><button>Back</button><button class="primary">Next</button></div>
   </div>` });
 
@@ -645,94 +662,169 @@ function epList(sel, { empty = false } = {}) {
     </div>
   </div>`;
 }
-const modes = [['answer', 'Answer', 'E2'], ['try', 'Try', 'E1'], ['rules', 'Rules and code', 'E3'], ['checks', 'Checks', 'E4']];
+const modes = [['request', 'Request', 'E13'], ['responses', 'Responses', 'E2'], ['try', 'Try it', 'E1'], ['checks', 'Checks', 'E4']];
 function epHead(e, mode) {
   return `<div class="detail-head"><div class="title"><h2 class="path"><span class="verb">${e.m}</span>${e.p}</h2><p>${e.does}</p></div>
     <button data-go="E12" aria-haspopup="menu">More</button></div>
     <div class="subtabs" role="tablist" aria-label="${e.m} ${e.p}">${modes.map(([k, l, g]) => `<button role="tab" aria-selected="${k === mode}" data-go="${g}">${l}</button>`).join('')}</div>`;
 }
-function tryPane(e, { stopped = false } = {}) {
-  const body = { products: D.products.slice(0, 2), total: 3, skip: 0, limit: 2 };
-  return `<div class="panel" style="position:relative">${region('E1.a')}
-    <div class="panel-body">
-      <div class="req-line"><span class="method">${e.m}</span><span class="base">localhost:8443</span><label class="sr-only" for="rp">Path</label><input id="rp" value="${e.p}?limit=2"><button class="primary" ${stopped ? 'disabled aria-describedby="why"' : ''}>Send</button></div>
-      <div class="row small muted">${stopped ? '<span id="why">Start shop to send requests.</span>' : '<span><span class="kbd">⌘</span> <span class="kbd">↵</span> sends</span>'}<span class="grow"></span><button class="link" data-go="R1">Open in Requests for headers, auth and tests</button></div>
+
+/* ---------- small building blocks ---------- */
+const sec = (title, count, inner, extra = '') => `<section class="hsec"><div class="hsec-head"><h4>${title}${count != null ? ` <span class="muted" style="font-weight:400">${count}</span>` : ''}</h4>${extra}</div>${inner}</section>`;
+function kv(rows, { add = 'Add', editable = true, toggles = true } = {}) {
+  return `<div class="table-wrap"><table class="kvt"><tbody>
+    ${rows.map(([k, v, on = true, note = '']) => `<tr>${toggles ? `<td style="width:1%"><input type="checkbox" ${on ? 'checked' : ''} aria-label="Send ${k}"></td>` : ''}
+      <td style="width:38%">${editable ? `<input class="mono" value="${esc(k)}" aria-label="Name">` : `<span class="mono">${esc(k)}</span>`}</td>
+      <td>${editable ? `<input class="mono" value="${esc(v)}" aria-label="Value">` : `<span class="mono">${esc(v)}</span>`}${note ? `<div class="small muted">${note}</div>` : ''}</td>
+      ${editable ? '<td style="width:1%"><button class="quiet" aria-label="Remove">✕</button></td>' : ''}</tr>`).join('')}
+    ${editable ? `<tr>${toggles ? '<td></td>' : ''}<td><input class="mono" placeholder="${add}" aria-label="${add}"></td><td><input class="mono" aria-label="Value"></td><td></td></tr>` : ''}
+  </tbody></table></div>`;
+}
+const bodyEditor = (v, { label = 'Body', type = 'JSON', editable = true, max = 260 } = {}) => `<div class="row small muted" style="justify-content:space-between"><span>${type}</span>${editable ? '<span><code>{{uuid}}</code>, <code>{{faker.*}}</code> and <code>{{request.body.title}}</code> work here</span>' : ''}</div>
+  <pre class="${editable ? 'codeblock' : 'json'}" ${editable ? 'contenteditable="true" spellcheck="false"' : ''} aria-label="${label}" style="max-height:${max}px;${editable ? '' : 'border-radius:var(--r-control)'}">${typeof v === 'string' ? v : json(v)}</pre>`;
+
+/* ---------- Request tab: what this endpoint accepts ---------- */
+function requestTab(e) {
+  return `<p class="muted prose">What <code>${e.m} ${e.p}</code> accepts. Try it fills in from here, and Checks compares real requests against it.</p>
+  <div class="reqdef" style="position:relative">${region('E13.a')}
+    ${sec('Path params', 'none', '<p class="muted small">This path has no <code>:params</code>.</p>')}
+    ${sec('Query params', 'none', '<p class="muted small">None expected. Extra query params are ignored.</p>', '<button class="quiet">Add</button>')}
+    ${sec('Headers', 3, `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Value or example</th><th>Required</th><th></th></tr></thead><tbody>
+      <tr><td class="mono">Content-Type</td><td class="mono">application/json</td><td><input type="checkbox" checked aria-label="Required"></td><td></td></tr>
+      <tr><td class="mono">Authorization</td><td class="mono">Bearer {{token}}</td><td><input type="checkbox" checked aria-label="Required"></td><td class="small muted wrap">Because "Needs sign-in" is on</td></tr>
+      <tr><td class="mono">Idempotency-Key</td><td class="mono">{{uuid}}</td><td><input type="checkbox" aria-label="Required"></td><td><button class="quiet" aria-label="Remove">✕</button></td></tr>
+      <tr><td><input class="mono" placeholder="Add a header" aria-label="New header"></td><td><input class="mono" aria-label="Value"></td><td></td><td></td></tr></tbody></table></div>
+      <label class="check"><input type="checkbox" checked> Needs sign-in (a valid app user token)</label>`)}
+    ${sec('Body', 'JSON', `<div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+      <div class="stack" style="gap:6px"><span class="small muted">Fields, from the products table</span><div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead><tbody>
+        ${[['title', 'text', 1], ['price', 'number', 1], ['description', 'text', 0], ['category', 'home or beauty', 0], ['stock', 'whole number', 0]].map(([f, t, r]) => `<tr><td class="mono">${f}</td><td>${t}</td><td>${r ? 'Yes' : 'No'}</td></tr>`).join('')}
+      </tbody></table></div><button class="link small" data-go="D3" style="justify-self:start">Change fields in Data</button></div>
+      <div class="stack" style="gap:6px">${bodyEditor({ title: 'Phone Stand', price: 15, category: 'home', stock: 40 }, { label: 'Example body', type: 'Example body, used by Try it', max: 220 })}</div></div>`,
+      '<select aria-label="Body type" style="width:auto"><option>JSON</option><option>Form data</option><option>URL-encoded</option><option>File</option><option>None</option></select>')}
+  </div>`;
+}
+
+/* ---------- Responses tab: scenarios, each a request condition and a response ---------- */
+const SCEN = [
+  { id: 'normal', name: 'Normal', status: 200, tag: 'Default' },
+  { id: 'empty', name: 'Empty list', status: 200 },
+  { id: 'unauth', name: 'Unauthorized', status: 401, cond: true },
+  { id: 'error', name: 'Server error', status: 500 },
+  { id: 'slow', name: 'Slow', status: 200, delay: '3 s' },
+];
+function respondingWith(forced) {
+  return `<div class="panel" style="position:relative">${region('E2.a')}<div class="panel-body" style="grid-template-columns:auto 1fr;align-items:center;gap:10px 16px">
+    <strong>Your app gets</strong>
+    <div class="row"><div class="seg" role="radiogroup" aria-label="Your app gets"><button role="radio" aria-pressed="${!forced}" data-go="E2">The matching scenario</button><button role="radio" aria-pressed="${!!forced}" data-go="E15">Always one scenario</button></div>
+      ${forced ? `<select aria-label="Scenario"><option>${forced}</option><option>Normal</option><option>Empty list</option></select>` : ''}</div>
+    <span></span><p class="small muted">${forced ? `Every request to this endpoint gets <strong>${forced}</strong>, whatever it sends. Switch back when you are done.` : 'Scenarios are checked from left to right. The first one whose conditions match the request responds. Normal responds when none match.'}</p>
+  </div></div>`;
+}
+function scenarioChips(sel, forced) {
+  return `<div class="chips" role="tablist" aria-label="Scenarios" style="position:relative">
+    ${SCEN.map((s) => {
+      const live = forced ? s.name === forced : s.id === 'normal';
+      return `<button class="chip" role="tab" aria-selected="${s.id === sel}" data-go="${{ normal: 'E16', unauth: 'E3', error: 'E2' }[s.id] || 'E2'}">${s.name} <span class="code ${sclass(s.status)}">${s.status}</span>${s.delay ? ` <span class="muted">${s.delay}</span>` : ''}${live ? `<span class="live">${forced ? 'Live' : 'Default'}</span>` : ''}</button>`;
+    }).join('')}
+    <button class="quiet">Add scenario</button><span class="small muted">Drag to change the order</span></div>`;
+}
+function scenarioPanel({ name, status, when, headers, body, source = 'write', then = 'Keep this response', delay = 'Same as Settings' }) {
+  const sources = [['table', 'From the products table'], ['write', 'Write it'], ['code', 'Run code']];
+  return `<section class="panel scen" style="position:relative">${region('E2.b')}
+    <div class="panel-head"><strong class="grow">${name}</strong><button class="quiet">Rename</button><button class="quiet">Duplicate</button>${name === 'Normal' ? '' : '<button class="quiet danger">Delete</button>'}</div>
+    <div class="scen-grid">
+      <div class="scen-when" style="position:relative">${region('E2.c')}
+        <h4>When the request…</h4>
+        ${when}
+      </div>
+      <div class="scen-resp" style="position:relative">${region('E2.d')}
+        <h4>Respond with</h4>
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+          <label class="field">Status<select><option>${status} ${reason[status]}</option><option>200 OK</option><option>201 Created</option><option>401 Unauthorized</option><option>404 Not found</option><option>500 Server error</option></select></label>
+          <label class="field">Delay<select><option>${delay}</option><option>None</option><option>300 ms</option><option>1 second</option><option>3 seconds</option></select></label>
+          <label class="field">Then<select><option>${then}</option><option>After 2 calls, switch to Normal</option></select></label>
+        </div>
+        ${sec('Headers', headers.length, kv(headers, { add: 'Add a header', toggles: false }))}
+        ${sec('Body', null, `<div class="seg" role="radiogroup" aria-label="Body comes from">${sources.map(([k, l]) => `<button role="radio" aria-pressed="${k === source}">${l}</button>`).join('')}</div>${body}`)}
+      </div>
     </div>
-    ${stopped ? '<p class="muted" style="padding:16px 12px">Send the request to see what your app would get.</p>' : `<div class="panel-head" style="border-top:1px solid var(--line)"><span class="code s2">200 OK</span><span class="muted">14 ms</span><span class="muted">0.4 kB</span><span class="grow"></span><span class="muted small">Answer: Normal</span><button class="quiet">Copy</button></div>
-    <pre class="json" style="max-height:300px">${json(body)}</pre>`}
-  </div>
-  <section class="stack" style="position:relative">${region('E1.b')}
-    <div class="row"><h4 class="grow">Recent hits</h4><button class="link" data-go="T1">All in Traffic</button></div>
-    <table class="panel" style="display:table"><tbody>
-      ${D.traffic.filter((t) => t.p.startsWith('/products') && t.m === 'GET').slice(0, 3).map((t) => `<tr data-go="T1"><td class="muted">${t.t}</td><td class="mono">${t.p}</td><td><span class="code ${sclass(t.s)}">${t.s}</span></td><td class="muted">${t.ms} ms</td><td class="wrap muted">${t.who}</td></tr>`).join('')}
-    </tbody></table>
   </section>`;
 }
-function answerPane(e, { tip = false } = {}) {
-  return `${tip ? '<div class="tip"><p>Tip: pick a scenario to see how your app handles errors and empty lists. Your app gets it until you switch back.</p><button class="quiet">Dismiss</button></div>' : ''}
-  <section class="stack" style="position:relative">${region('E2.a')}
-    <div class="row"><h4>Scenarios</h4><span class="muted small">The marked one is what your app gets now.</span></div>
-    <div class="chips" role="radiogroup" aria-label="Scenarios">
-      <button class="chip" role="radio" aria-checked="false">Normal</button>
-      <button class="chip" role="radio" aria-checked="false">Empty list</button>
-      <button class="chip" role="radio" aria-checked="true">Error 500<span class="live">Your app gets this</span></button>
-      <button class="chip" role="radio" aria-checked="false">Slow</button>
-      <button class="chip" role="radio" aria-checked="false">Unauthorized 401</button>
-      <button class="quiet">Add scenario</button>
-    </div>
-  </section>
-  <section class="panel" style="position:relative">${region('E2.b')}
-    <div class="panel-head"><strong class="grow">Error 500</strong><button class="quiet">Rename</button><button class="quiet">Duplicate</button><button class="quiet danger">Delete scenario</button></div>
-    <div class="panel-body">
-      <div class="form-grid">
-        <label class="field">Status<select><option>500 Server error</option><option>200 OK</option><option>401 Unauthorized</option><option>404 Not found</option><option>429 Too many requests</option></select></label>
-        <label class="field">Delay<select><option>Same as Settings</option><option>300 ms</option><option>1 second</option><option>3 seconds</option></select></label>
-        <label class="field">Then<span class="help">For stateful flows</span><select><option>Keep answering this</option><option>After 2 calls, switch to Normal</option><option>When the body matches, switch to…</option></select></label>
-      </div>
-      <h4>Headers</h4>
-      <table class="panel" style="display:table"><tbody>
-        <tr><td style="width:40%"><input aria-label="Header name" value="Retry-After" class="mono"></td><td><input aria-label="Header value" value="30" class="mono"></td><td style="width:1%"><button class="quiet" aria-label="Remove header">✕</button></td></tr>
-        <tr><td><input aria-label="New header name" placeholder="Add a header" class="mono"></td><td><input aria-label="New header value" class="mono"></td><td></td></tr>
-      </tbody></table>
-      <div class="row"><h4 class="grow">Body</h4><span class="small muted"><code>{{faker.commerce.price}}</code> and other dynamic values work here.</span><button class="link" data-go="A13">List</button></div>
-      <pre class="codeblock" contenteditable="true" aria-label="Body" spellcheck="false">${json({ error: 'Internal server error', detail: 'The products service is down.', requestId: '{{uuid}}' })}</pre>
-    </div>
-  </section>
-  <details class="more panel" style="position:relative">${region('E2.c')}<summary style="padding:10px 12px">How the normal answer is built <span class="muted" style="font-weight:400">From the products table</span></summary>
-    <div class="panel-body form-grid">
-      <label class="field">Table<select><option>products</option></select></label>
-      <label class="field">List shape<select><option>{ products: […], total, skip, limit }</option><option>Plain array</option></select></label>
-      <label class="field">Owner field<select><option>Everyone sees every record</option><option>userId: each user sees their own</option></select></label>
-      <label class="check"><input type="checkbox"> Needs sign-in</label>
-      <label class="field">Fail this share of requests<span class="help">percent, answered 500</span><input inputmode="numeric" value="0"></label>
-      <label class="field">Rate limit<select><option>Same as Settings</option><option>60 a minute</option></select></label>
-    </div></details>`;
+const noConditions = (name) => `<p class="muted">No conditions. ${name === 'Normal' ? 'Normal responds to any request that no other scenario matched.' : `Your app gets ${name} only when you choose it under <strong>Always one scenario</strong>.`}</p><button style="justify-self:start">Add a condition</button>`;
+function condTable(rows) {
+  return `<div class="table-wrap"><table><thead><tr><th>Part</th><th>Name</th><th>Test</th><th>Value</th><th></th></tr></thead><tbody>
+    ${rows.map(([part, name, test, val]) => `<tr><td><select aria-label="Part"><option>${part}</option><option>Query</option><option>Header</option><option>Body</option><option>Path param</option></select></td>
+      <td><input class="mono" value="${name}" aria-label="Name"></td><td><select aria-label="Test"><option>${test}</option><option>equals</option><option>contains</option><option>is present</option><option>is missing</option><option>matches pattern</option></select></td>
+      <td><input class="mono" value="${val}" aria-label="Value" ${val === '' ? 'placeholder="(no value)"' : ''}></td><td><button class="quiet" aria-label="Remove condition">✕</button></td></tr>`).join('')}
+  </tbody></table></div><div class="row"><button>Add a condition</button><span class="small muted">All conditions must match.</span></div>`;
+}
+function responsesTab(e, sel, forced) {
+  const p = {
+    error: { name: 'Server error', status: 500, when: noConditions('Server error'), headers: [['Content-Type', 'application/problem+json'], ['Retry-After', '30']],
+      body: bodyEditor({ type: 'about:blank', title: 'Internal server error', status: 500, detail: 'The products service is down.', requestId: '{{uuid}}' }) },
+    unauth: { name: 'Unauthorized', status: 401, when: condTable([['Header', 'Authorization', 'is missing', '']]) + '<p class="small muted">Or, add a second scenario with <code>Authorization</code> <em>equals</em> <code>Bearer expired</code> to test token refresh.</p>',
+      headers: [['Content-Type', 'application/json'], ['WWW-Authenticate', 'Bearer realm="shop"']], body: bodyEditor({ error: 'unauthorized', message: 'Sign in to see products.' }) },
+  }[sel];
+  return `${respondingWith(forced)}${scenarioChips(sel, forced)}${scenarioPanel(p)}`;
+}
+
+/* ---------- Try it: request on the left, response on the right ---------- */
+function tryTab(e, { stopped = false, post = false, headersOpen = false } = {}) {
+  const reqHeaders = post ? [['Content-Type', 'application/json'], ['Authorization', 'Bearer eyJhbGciOi…', true, 'Acting as Mona Ali'], ['Idempotency-Key', '{{uuid}}', false]] : [['Accept', 'application/json'], ['Authorization', 'Bearer eyJhbGciOi…', true, 'Acting as Mona Ali']];
+  const resHeaders = post ? [['Content-Type', 'application/json'], ['Location', '/products/4'], ['X-Request-Id', 'c1d9…'], ['Content-Length', '118']] : [['Content-Type', 'application/json'], ['X-Total-Count', '3'], ['X-Request-Id', 'a71e…'], ['Content-Length', '402']];
+  const resBody = post ? { id: 4, title: 'Phone Stand', price: 15, category: 'home', stock: 40, published: false } : { products: D.products.slice(0, 2), total: 3, skip: 0, limit: 2 };
+  return `<div class="req-line" style="position:relative">${region('E1.a')}
+      <span class="method">${e.m}</span><span class="base">localhost:8443</span><label class="sr-only" for="rp">Path</label><input id="rp" value="${post ? '/products' : '/products?limit=2'}">
+      <button class="primary" ${stopped ? 'disabled aria-describedby="why"' : ''}>Send</button></div>
+    <div class="row small muted">${stopped ? '<span id="why">Start shop to send requests.</span>' : '<span><span class="kbd">⌘</span> <span class="kbd">↵</span> sends</span>'}<span class="grow"></span><label class="check">Act as<select aria-label="Act as" style="min-height:24px"><option>Mona Ali</option><option>Nobody (no token)</option></select></label><button class="link" data-go="R1">Save to Requests</button><button class="link">Copy as cURL</button></div>
+    <div class="exchange2">
+      <section class="pane" style="position:relative">${region('E1.b')}
+        <h3 class="pane-title">Request</h3>
+        ${post ? '' : sec('Query params', 1, kv([['limit', '2']], { add: 'Add a param' }))}
+        ${sec('Headers', reqHeaders.length, kv(reqHeaders, { add: 'Add a header' }))}
+        ${post ? sec('Body', null, bodyEditor({ title: 'Phone Stand', price: 15, category: 'home', stock: 40 }, { max: 200 })) : sec('Body', null, '<p class="small muted">GET requests have no body.</p>')}
+      </section>
+      <section class="pane" style="position:relative" aria-live="polite">${region('E1.c')}
+        <h3 class="pane-title">Response</h3>
+        ${stopped ? '<p class="muted">Send the request to see the response your app would get.</p>' : `
+        <div class="row"><span class="code ${post ? 's2' : 's2'}">${post ? '201 Created' : '200 OK'}</span><span class="muted">${post ? 19 : 14} ms</span><span class="muted">${post ? '0.1' : '0.4'} kB</span><span class="grow"></span>
+          <span class="small">Scenario: <button class="link" data-go="E16">Normal</button></span></div>
+        <details class="hsec" ${headersOpen ? 'open' : ''}><summary class="hsec-head"><h4 style="display:inline">Headers <span class="muted" style="font-weight:400">${resHeaders.length}</span></h4><span class="tog small" aria-hidden="true"></span></summary>${kv(resHeaders, { editable: false, toggles: false })}</details>
+        ${sec('Body', null, bodyEditor(resBody, { editable: false, type: 'JSON', max: post ? 220 : 300 }))}
+        <div class="row"><button class="quiet">Copy body</button><button class="quiet" data-go="E2">Save as a scenario</button></div>`}
+      </section>
+    </div>`;
+}
+function recentHits() {
+  return `<section class="stack" style="position:relative">${region('E1.d')}
+    <div class="row"><h4 class="grow">Recent requests from your app</h4><button class="link" data-go="T1">All in Traffic</button></div>
+    <div class="table-wrap"><table><tbody>
+      ${D.traffic.filter((t) => t.p.startsWith('/products') && t.m === 'GET').slice(0, 3).map((t) => `<tr data-go="T1"><td class="muted">${t.t}</td><td class="mono">${t.p}</td><td><span class="code ${sclass(t.s)}">${t.s}</span></td><td class="muted">${t.ms} ms</td><td class="wrap muted">${t.who}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
 }
 function endpointsBody(sel, mode, opts = {}) {
   const e = ep(sel);
-  const pane = mode === 'try' ? tryPane(e, opts) : mode === 'answer' ? answerPane(e, opts) : '';
-  return `<div class="split">${epList(sel)}<div class="detail">${epHead(e, mode)}${pane}</div></div>`;
+  if (mode === 'answer') mode = 'responses';
+  const pane = mode === 'try' ? tryTab(e, opts) + (opts.stopped ? '' : recentHits()) : mode === 'responses' ? responsesTab(e, 'error', opts.forced) : mode === 'request' ? requestTab(e) : '';
+  return `<div class="split">${epList(sel)}<div class="detail">${opts.tip ? '<div class="tip"><p>Tip: pick a scenario to see how your app handles errors and empty lists.</p><button class="quiet">Dismiss</button></div>' : ''}${epHead(e, mode)}${pane}</div></div>`;
 }
-screen({ id: 'E1', group: 'E', title: 'Endpoint list and Try (send, see the answer, recent hits)', place: 'endpoints', render: () => endpointsBody('e1', 'try') });
-screen({ id: 'E2', group: 'E', title: 'Answer: scenarios, response editor, stateful switch, how the normal answer is built', place: 'endpoints', render: () => endpointsBody('e1', 'answer') });
-screen({ id: 'E3', group: 'E', title: 'Rules and code: match rules and a JS handler', place: 'endpoints', render: () => `<div class="split">${epList('e1')}<div class="detail">${epHead(ep('e1'), 'rules')}
-  <section class="stack" style="position:relative">${region('E3.a')}
-    <h4>Rules</h4><p class="muted prose">Checked from the top. The first rule that matches picks the scenario. No match uses the scenario chosen in Answer.</p>
-    <div class="table-wrap"><table><thead><tr><th>When</th><th>Is</th><th>Value</th><th>Answer with</th><th></th></tr></thead><tbody>
-      <tr><td><select aria-label="Field"><option>Header Authorization</option></select></td><td><select aria-label="Test"><option>is missing</option></select></td><td></td><td><select aria-label="Scenario"><option>Unauthorized 401</option></select></td><td><button class="quiet" aria-label="Remove rule">✕</button></td></tr>
-      <tr><td><select aria-label="Field"><option>Query q</option></select></td><td><select aria-label="Test"><option>equals</option></select></td><td><input aria-label="Value" value="zzz" class="mono"></td><td><select aria-label="Scenario"><option>Empty list</option></select></td><td><button class="quiet" aria-label="Remove rule">✕</button></td></tr>
-    </tbody></table></div>
-    <button style="justify-self:start">Add rule</button>
-  </section>
-  <section class="stack" style="position:relative">${region('E3.b')}
-    <div class="row"><h4 class="grow">Code</h4><label class="check"><input type="checkbox"> Use code instead of the table and rules</label></div>
-    <p class="muted prose">Runs in a sandbox with no file or network access. Saved as <code>handlers/products.list.js</code> next to backend.json.</p>
-    <pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Handler code"><span class="tok-k">export default</span> (req, db) =&gt; {
+screen({ id: 'E1', group: 'E', title: 'Try it: request (params, headers, body) beside the response (status, headers, body, scenario)', place: 'endpoints', render: () => endpointsBody('e1', 'try') });
+screen({ id: 'E2', group: 'E', title: 'Responses: scenarios; the selected one shows when the request matches and what it responds with', place: 'endpoints', render: () => endpointsBody('e1', 'responses') });
+screen({ id: 'E3', group: 'E', title: 'Responses: a scenario with request conditions (header Authorization is missing, respond 401)', place: 'endpoints', render: () => `<div class="split">${epList('e1')}<div class="detail">${epHead(ep('e1'), 'responses')}${responsesTab(ep('e1'), 'unauth')}</div></div>` });
+screen({ id: 'E13', group: 'E', title: 'Request: what the endpoint accepts (path and query params, headers, body fields and example)', place: 'endpoints', render: () => `<div class="split">${epList('e4')}<div class="detail">${epHead(ep('e4'), 'request')}${requestTab(ep('e4'))}</div></div>` });
+screen({ id: 'E14', group: 'E', title: 'Try it with a body: POST request headers and JSON body, 201 response with its headers open', place: 'endpoints', render: () => `<div class="split">${epList('e4')}<div class="detail">${epHead(ep('e4'), 'try')}${tryTab(ep('e4'), { post: true, headersOpen: true })}</div></div>` });
+screen({ id: 'E15', group: 'E', title: 'Always one scenario: every request gets Server error until you switch back', place: 'endpoints', render: () => `<div class="split">${epList('e1')}<div class="detail">${epHead(ep('e1'), 'responses')}${responsesTab(ep('e1'), 'error', 'Server error')}</div></div>` });
+screen({ id: 'E16', group: 'E', title: 'The Normal scenario: body from the table, written by hand, or from code', place: 'endpoints', render: () => `<div class="split">${epList('e1')}<div class="detail">${epHead(ep('e1'), 'responses')}${respondingWith()}${scenarioChips('normal')}
+  ${scenarioPanel({ name: 'Normal', status: 200, source: 'table', when: noConditions('Normal'), headers: [['Content-Type', 'application/json'], ['X-Total-Count', '{{total}}']],
+    body: `<div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"><label class="field">Table<select><option>products</option></select></label><label class="field">List shape<select><option>{ products, total, skip, limit }</option><option>Plain array</option></select></label><label class="field">Each user sees<select><option>Every record</option><option>Only their own (userId)</option></select></label></div>
+      <p class="small muted">Query params your app can send: <code>limit</code>, <code>skip</code>, <code>q</code> (searches title, description, category), <code>sort</code>, and any field, like <code>category=home</code>.</p>
+      ${bodyEditor({ products: ['…records from the table…'], total: 3, skip: 0, limit: 30 }, { editable: false, type: 'Preview with the current data', max: 140 })}
+      <details class="more"><summary>Run code instead</summary><p class="small muted" style="margin:6px 0">Runs in a sandbox with no file or network access. Saved as <code>handlers/products.list.js</code>.</p><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Handler code"><span class="tok-k">export default</span> (req, db) =&gt; {
   <span class="tok-k">const</span> items = db.products.where({ category: req.query.category });
-  <span class="tok-k">return</span> { status: <span class="tok-n">200</span>, body: { products: items, total: items.length } };
-};</pre>
-    <div class="row"><button>Run with the last request</button><span class="muted small">Last run: 200 in 3 ms</span></div>
-  </section></div></div>` });
+  <span class="tok-k">return</span> { status: <span class="tok-n">200</span>, headers: { <span class="tok-s">'X-Total-Count'</span>: items.length }, body: { products: items } };
+};</pre></details>` })}
+  </div></div>` });
+
 screen({ id: 'E4', group: 'E', title: 'Checks: expected requests and OpenAPI validation', place: 'endpoints', render: () => `<div class="split">${epList('e4')}<div class="detail">${epHead(ep('e4'), 'checks')}
   <section class="stack" style="position:relative">${region('E4.a')}
     <h4>Expected requests</h4><p class="muted prose">Say what your app should send. The result updates live and is also available from tests, the CLI and AI agents.</p>
@@ -744,7 +836,7 @@ screen({ id: 'E4', group: 'E', title: 'Checks: expected requests and OpenAPI val
   </section>
   <section class="stack" style="position:relative">${region('E4.b')}
     <div class="row"><h4 class="grow">Check requests against openapi.yaml</h4><label class="check"><input type="checkbox" checked> On</label></div>
-    <label class="check"><input type="checkbox"> Answer 400 when a request breaks the spec (strict)</label>
+    <label class="check"><input type="checkbox"> Respond 400 when a request breaks the spec (strict)</label>
     <div class="callout bad"><span class="state bad">1 request broke the spec</span><p>10:13:58 from Claude Code: <code>body.price</code> must be a number, got the string "15".</p><button data-go="T2">Open in Traffic</button></div>
   </section></div></div>` });
 screen({ id: 'E5', group: 'E', title: 'GraphQL endpoint: schema, query, variables, result', place: 'endpoints', render: () => `<div class="split">${epList('e9')}<div class="detail">${epHead(ep('e9'), 'try')}
@@ -771,13 +863,13 @@ screen({ id: 'E6', group: 'E', title: 'WebSocket and server events: connected cl
     </tbody></table></section></div></div>` });
 screen({ id: 'E7', group: 'E', title: 'Capture endpoint for incoming webhooks (was Inbox)', place: 'endpoints', render: () => `<div class="split">${epList('e12')}<div class="detail">
   <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/inbox/stripe</h2><p>Point Stripe's test webhooks at <code>https://shop-4f2a.mockyard.link/inbox/stripe</code> or your LAN address. Every call is kept and shown in Traffic.</p></div><button data-go="E12">More</button></div>
-  <div class="form-grid"><label class="field">Answer with<select><option>200 OK, empty body</option><option>500, to test retries</option></select></label><label class="field">Keep the last<select><option>100 calls</option><option>1,000 calls</option></select></label></div>
+  <div class="form-grid"><label class="field">Respond with<select><option>200 OK, empty body</option><option>500, to test retries</option></select></label><label class="field">Keep the last<select><option>100 calls</option><option>1,000 calls</option></select></label></div>
   <div class="row"><h4 class="grow">Last captured</h4><button data-go="T3">Open in Traffic</button></div>
   <pre class="json">${json({ id: 'evt_1Q2w', type: 'payment_intent.succeeded', data: { object: { amount: 2450, currency: 'usd' } } })}</pre></div></div>` });
 screen({ id: 'E8', group: 'E', title: 'Add endpoint (pick what it does, method, path)', place: 'endpoints', render: () => `<div class="split">${epList('')}<div class="detail" style="max-width:860px">
-  <div class="detail-head"><div class="title"><h2>Add an endpoint</h2><p>Pick what it should do. You can change the answer and scenarios after.</p></div></div>
+  <div class="detail-head"><div class="title"><h2>Add an endpoint</h2><p>Pick what it should do. You can change its responses and scenarios after.</p></div></div>
   <fieldset><legend>What should it do?</legend><div class="choices">
-    ${[['Serve a table', 'List, get, create, update and delete records.'], ['Fixed answer', 'Always the JSON you write, with scenarios.'], ['Sign in users', 'Login, refresh and sign-out with app users.'], ['Accept uploads', 'Files go to Media.'], ['Serve files', 'Downloads from Media.'], ['Run code', 'A JS handler decides the answer.'], ['GraphQL', 'Queries over your tables.'], ['WebSocket', 'Two-way messages with your app.'], ['Server events', 'A one-way stream (SSE).'], ['Capture webhooks', 'Keep what a service sends you.'], ['Use a shared answer', 'Reuse an answer from Settings, Responses.']]
+    ${[['Serve a table', 'List, get, create, update and delete records.'], ['Fixed response', 'Always the JSON you write, with scenarios.'], ['Sign in users', 'Login, refresh and sign-out with app users.'], ['Accept uploads', 'Files go to Media.'], ['Serve files', 'Downloads from Media.'], ['Run code', 'A JS handler decides the response.'], ['GraphQL', 'Queries over your tables.'], ['WebSocket', 'Two-way messages with your app.'], ['Server events', 'A one-way stream (SSE).'], ['Capture webhooks', 'Keep what a service sends you.'], ['Use a shared response', 'Reuse a response from Settings, Responses.']]
       .map(([t, h], i) => `<label class="choice"><input type="radio" name="kind" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
   </div></fieldset>
   <div class="form-grid"><label class="field">Table<select><option>products</option><option>New table…</option></select></label><label class="field">Path<input class="mono" value="/orders" aria-describedby="pe"><span class="help" id="pe">Creates GET, POST, PUT, PATCH and DELETE on /orders.</span></label></div>
@@ -790,7 +882,7 @@ screen({ id: 'E9', group: 'E', title: 'Import: OpenAPI, Postman, Mockoon, Insomn
     <p class="small muted">Reads OpenAPI 3 and Swagger 2, Postman, Mockoon, Insomnia, Bruno and HAR. The file type is detected for you: <strong>Postman collection v2.1</strong>.</p>
     <section class="stack"><h3>What changes</h3>
       <div class="table-wrap"><table><thead><tr><th></th><th>Change</th><th>Endpoint</th><th class="wrap">Note</th></tr></thead><tbody>
-        <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add</td><td class="mono">GET /pets</td><td class="wrap muted">With 2 example answers as scenarios</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add</td><td class="mono">GET /pets</td><td class="wrap muted">With 2 example responses as scenarios</td></tr>
         <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add</td><td class="mono">POST /pets</td><td class="wrap muted"></td></tr>
         <tr><td><input type="checkbox" aria-label="Include"></td><td>Replace</td><td class="mono">GET /products</td><td class="wrap muted">Your scenarios would be lost. Unticked.</td></tr>
         <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add request</td><td class="mono">Pets / Find by status</td><td class="wrap muted">Saved in Requests</td></tr>
@@ -802,14 +894,14 @@ screen({ id: 'E10', group: 'E', title: 'Export, generate TypeScript types, and c
   <div class="layer"><aside class="sheet wide" aria-labelledby="ex"><div class="sheet-body">
     <div class="sheet-head"><h2 id="ex">Export and check</h2><button class="icon-btn" data-go="E1" aria-label="Close">✕</button></div>
     <section class="stack"><h3>Export</h3><div class="choices">
-      ${[['OpenAPI 3.1', 'openapi.yaml with answers as examples'], ['Postman collection', 'Endpoints and saved requests'], ['Backend archive', 'backend.json, handlers, seed data and media as one .zip'], ['TypeScript types', 'From tables, content types and openapi.yaml']].map(([t, h], i) => `<label class="choice"><input type="radio" name="exp" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
+      ${[['OpenAPI 3.1', 'openapi.yaml with responses as examples'], ['Postman collection', 'Endpoints and saved requests'], ['Backend archive', 'backend.json, handlers, seed data and media as one .zip'], ['TypeScript types', 'From tables, content types and openapi.yaml']].map(([t, h], i) => `<label class="choice"><input type="radio" name="exp" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
     </div><div class="row end"><button class="primary">Export</button></div></section>
     <section class="stack"><div class="row"><h3 class="grow">Check against openapi.yaml</h3><button>Check now</button></div>
       <label class="check"><input type="checkbox" checked> Keep in sync: offer to update when the file changes</label>
       <div class="table-wrap"><table><thead><tr><th>Finding</th><th>Endpoint</th><th></th></tr></thead><tbody>
         <tr><td><span class="state warn">Missing here</span></td><td class="mono">GET /orders/:id</td><td><button>Add it</button></td></tr>
         <tr><td><span class="state warn">Different method</span></td><td class="mono">PUT /products/:id <span class="muted">(spec says PATCH)</span></td><td><button>Use PATCH</button></td></tr>
-        <tr><td><span class="state bad">Answer differs</span></td><td class="mono">GET /products <span class="muted">(spec has no skip)</span></td><td><button>Show diff</button></td></tr>
+        <tr><td><span class="state bad">Response differs</span></td><td class="mono">GET /products <span class="muted">(spec has no skip)</span></td><td><button>Show diff</button></td></tr>
       </tbody></table></div></section>
   </div></aside></div>` });
 screen({ id: 'E11', group: 'E', title: 'No endpoints yet', place: 'endpoints', render: () => `<div class="split">${epList('', { empty: true })}<div class="detail">
@@ -867,7 +959,7 @@ function responsePane(view = 'pretty', { timing = false } = {}) {
     <div class="panel-head"><span class="code s2">200 OK</span><button class="link" data-go="R4">31 ms</button><span class="muted">412 B</span><span class="grow"></span>
       <button class="quiet">Save as example</button><button class="quiet" data-go="E2">Save as scenario</button><button class="quiet">Copy</button></div>
     <div class="subtabs" role="tablist" style="padding:0 8px">${views.map(([k, l, g]) => `<button role="tab" aria-selected="${k === view}" data-go="${g}">${l}</button>`).join('')}</div>
-    ${timing ? `<div class="panel-body"><h4>Where the 31 ms went</h4><dl class="kv" style="grid-template-columns:160px 1fr"><dt>DNS and connect</dt><dd>2 ms</dd><dt>TLS handshake</dt><dd>9 ms</dd><dt>Waiting for the answer</dt><dd>18 ms</dd><dt>Download</dt><dd>2 ms</dd></dl></div>` : ''}
+    ${timing ? `<div class="panel-body"><h4>Where the 31 ms went</h4><dl class="kv" style="grid-template-columns:160px 1fr"><dt>DNS and connect</dt><dd>2 ms</dd><dt>TLS handshake</dt><dd>9 ms</dd><dt>Waiting for the response</dt><dd>18 ms</dd><dt>Download</dt><dd>2 ms</dd></dl></div>` : ''}
     <div class="row" style="padding:8px 12px"><label class="sr-only" for="jp">Filter with JSONPath</label><input id="jp" class="mono grow" placeholder="Filter with JSONPath, for example $.user.email" value="${timing ? '$.user' : ''}"><button class="quiet">Find in body</button></div>
     <pre class="json" style="max-height:260px">${json(timing ? { id: 3, name: 'Mona Ali', email: 'mona@shop.test' } : body)}</pre>
   </section>`;
@@ -900,11 +992,11 @@ screen({ id: 'R3', group: 'R', title: 'Body: JSON, form data, URL-encoded, text,
   <p class="small muted"><span class="var">{{userPassword}}</span> is a secret in the Local environment. It shows masked and is filled in when you send.</p>
   ${responsePane()}</div></div>` });
 screen({ id: 'R4', group: 'R', title: 'Response: pretty, raw, preview, headers, timing breakdown, JSONPath filter, save as scenario', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}${responsePane('pretty', { timing: true })}</div></div>` });
-screen({ id: 'R5', group: 'R', title: 'Scripts and tests: before sending, after the answer, test results, save a value to a variable', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('scripts')}
+screen({ id: 'R5', group: 'R', title: 'Scripts and tests: before sending, after the response, test results, save a value to a variable', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('scripts')}
   <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
     <div class="stack"><h4>Before sending</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Before sending"><span class="tok-c">// my.* is the only API. No files, no network.</span>
 my.request.headers.set(<span class="tok-s">'x-trace'</span>, my.uuid());</pre></div>
-    <div class="stack"><h4>After the answer</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="After the answer">my.test(<span class="tok-s">'status is 200'</span>, () =&gt; my.expect(my.response.status).toBe(<span class="tok-n">200</span>));
+    <div class="stack"><h4>After the response</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="After the response">my.test(<span class="tok-s">'status is 200'</span>, () =&gt; my.expect(my.response.status).toBe(<span class="tok-n">200</span>));
 my.test(<span class="tok-s">'has a token'</span>, () =&gt; my.expect(my.response.json().accessToken).toBeTruthy());
 my.env.set(<span class="tok-s">'token'</span>, my.response.json().accessToken);</pre></div>
   </div>
@@ -940,7 +1032,7 @@ screen({ id: 'R7', group: 'R', title: 'Environments and variables, with secrets 
 screen({ id: 'R8', group: 'R', title: 'Cookies: the jar for this backend, per domain', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}</div></div>
   <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="ck"><div class="body">
     <div class="sheet-head"><h2 id="ck">Cookies</h2><button class="icon-btn" data-go="R1" aria-label="Close">✕</button></div>
-    <p class="muted">Cookies the answers set. Requests send them back like a browser would.</p>
+    <p class="muted">Cookies the responses set. Requests send them back like a browser would.</p>
     <div class="table-wrap"><table><thead><tr><th>Domain</th><th>Name</th><th>Value</th><th>Expires</th><th></th></tr></thead><tbody>
       <tr><td>localhost</td><td class="mono">tempo_session</td><td class="mono">s%3Aa91f…</td><td>In 30 minutes</td><td><button class="quiet danger">Delete</button></td></tr>
       <tr><td>localhost</td><td class="mono">cart_id</td><td class="mono">c_2201</td><td>Session</td><td><button class="quiet danger">Delete</button></td></tr>
@@ -1074,7 +1166,7 @@ screen({ id: 'D9', group: 'D', title: 'Snapshots: save, restore, reset to seed, 
     </ul>
     <p class="small muted">Restoring replaces the current data. Mockyard saves the current state first, so you can undo.</p>
   </div></aside></div>` });
-screen({ id: 'D10', group: 'D', title: 'Data while the backend is stopped', place: 'data', backendState: 'stopped', runningCount: 0, render: () => `<div class="notice"><span class="state stopped">Stopped</span><p>shop is not answering requests. You can still edit endpoints, fields and settings.</p><button class="primary">Start shop</button></div>
+screen({ id: 'D10', group: 'D', title: 'Data while the backend is stopped', place: 'data', backendState: 'stopped', runningCount: 0, render: () => `<div class="notice"><span class="state stopped">Stopped</span><p>shop is not responding to requests. You can still edit endpoints, fields and settings.</p><button class="primary">Start shop</button></div>
   <div class="split">${dataNav('products')}<div class="detail"><div class="empty"><h2>Records live in the running backend</h2><p>Start shop to see and edit records. You can change the fields of a table now.</p><div class="row"><button class="primary">Start shop</button><button data-go="D3">Edit fields</button></div></div></div></div>` });
 
 /* ================= T: Traffic (every request, captured webhooks, agent activity, log, send to app) ================= */
@@ -1085,7 +1177,7 @@ function trList(sel, { filter = 'all', empty = false } = {}) {
       <div class="row" style="flex-wrap:nowrap"><label class="sr-only" for="trf">Filter by path</label><input id="trf" type="search" placeholder="Filter by path" class="grow"><button aria-pressed="false" title="Pause the live list (P)">Pause</button></div>
       <div class="row" style="flex-wrap:nowrap">
         <select aria-label="From" class="grow"><option ${filter === 'all' ? 'selected' : ''}>From anywhere</option><option>From your app</option><option ${filter === 'Agent' ? 'selected' : ''}>From AI agents</option><option>From the shared link</option><option ${filter === 'Captured' ? 'selected' : ''}>Captured webhooks</option><option>Sent from Mockyard</option></select>
-        <select aria-label="Answer" class="grow"><option ${filter !== 'flag' ? 'selected' : ''}>All answers</option><option>Errors (4xx and 5xx)</option><option ${filter === 'flag' ? 'selected' : ''}>Breaks openapi.yaml</option></select>
+        <select aria-label="Response" class="grow"><option ${filter !== 'flag' ? 'selected' : ''}>All responses</option><option>Errors (4xx and 5xx)</option><option ${filter === 'flag' ? 'selected' : ''}>Breaks openapi.yaml</option></select>
       </div>
     </div>
     <ul class="list" role="listbox" aria-label="Requests">${empty ? '' : rows.map((r, i) => `<li class="opt" role="option" aria-selected="${i === sel}" style="display:grid;grid-template-columns:62px 46px minmax(0,1fr) 34px;gap:0 8px">
@@ -1096,17 +1188,17 @@ function trList(sel, { filter = 'all', empty = false } = {}) {
 const trSummary = () => `<p class="small muted" style="position:relative">Last hour: 132 requests, 4 errors (3%), slowest <code>GET /products</code> at 210 ms. Records: products 3, orders 5, users 4.</p>`;
 screen({ id: 'T1', group: 'T', title: 'Traffic: live requests, detail, replay, open in Requests, save as scenario, last-hour summary', place: 'traffic', render: () => `<div class="split">${trList(0)}<div class="detail">${trSummary()}
   <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">GET</span>/products/7</h2><p><span class="code s4">404 Not found</span> in 6 ms at 10:14:22 from iPhone 17 simulator</p></div>
-    <button>Replay</button><button data-go="R1">Open in Requests</button><button data-go="E2">Save answer as scenario</button></div>
+    <button>Replay</button><button data-go="R1">Open in Requests</button><button data-go="E2">Save response as scenario</button></div>
   <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
     <section class="stack"><h4>Request</h4><dl class="kv"><dt>user-agent</dt><dd>ShopApp/1.4 CFNetwork/3826</dd><dt>accept</dt><dd>application/json</dd><dt>authorization</dt><dd>Bearer ••••••• (hidden)</dd><dt>Matched</dt><dd class="plain">GET /products/:id, Normal scenario</dd></dl></section>
-    <section class="stack"><h4>Answer</h4><dl class="kv"><dt>content-type</dt><dd>application/json</dd><dt>x-request-id</dt><dd>c1d9…</dd></dl><pre class="json">${json({ error: 'Not found', detail: 'No product has id 7.' })}</pre></section>
+    <section class="stack"><h4>Response</h4><dl class="kv"><dt>content-type</dt><dd>application/json</dd><dt>x-request-id</dt><dd>c1d9…</dd></dl><pre class="json">${json({ error: 'Not found', detail: 'No product has id 7.' })}</pre></section>
   </div></div></div>` });
 screen({ id: 'T2', group: 'T', title: 'Requests that break openapi.yaml', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'flag' })}<div class="detail">
   <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/products</h2><p><span class="code s2">201 Created</span> in 19 ms at 10:13:58 from Claude Code (MCP)</p></div><button>Replay</button><button data-go="E4">Checks for this endpoint</button></div>
-  <div class="callout bad"><span class="state bad">Breaks openapi.yaml</span><p><code>body.price</code> must be a number. It was the string "15". Mockyard answered anyway because strict mode is off.</p></div>
+  <div class="callout bad"><span class="state bad">Breaks openapi.yaml</span><p><code>body.price</code> must be a number. It was the string "15". Mockyard responded anyway because strict mode is off.</p></div>
   <section class="stack"><h4>Body sent</h4><pre class="json">${json({ title: 'Phone Stand', price: '15', category: 'home' })}</pre></section></div></div>` });
 screen({ id: 'T3', group: 'T', title: 'Captured webhook (was Inbox)', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'Captured' })}<div class="detail">
-  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/inbox/stripe</h2><p>Captured at 10:12:03 from Stripe. Answered 200.</p></div><button>Send it again to shop</button><button>Copy as cURL</button></div>
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/inbox/stripe</h2><p>Captured at 10:12:03 from Stripe. Responded 200.</p></div><button>Send it again to shop</button><button>Copy as cURL</button></div>
   <dl class="kv"><dt>stripe-signature</dt><dd>t=1796111523,v1=5257a8…</dd><dt>content-type</dt><dd>application/json</dd></dl>
   <pre class="json">${json({ id: 'evt_1Q2w', type: 'payment_intent.succeeded', data: { object: { id: 'pi_3Q', amount: 2450, currency: 'usd' } } })}</pre></div></div>` });
 screen({ id: 'T4', group: 'T', title: 'AI agent activity: tool calls with undo', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'Agent' })}<div class="detail">
@@ -1139,7 +1231,7 @@ screen({ id: 'T7', group: 'T', title: 'No traffic yet', place: 'traffic', render
   <div class="empty"><h2>No requests yet</h2><p>Run your app against shop and each request appears here as it arrives. Or send one from Endpoints.</p><div class="row"><button class="primary" data-go="C1">Connect your app</button><button data-go="E1">Go to Endpoints</button></div></div></div></div>` });
 
 /* ================= S: Settings (one page per backend, one save bar) ================= */
-const SET_SECTIONS = [['S1', 'Server and HTTPS'], ['S2', 'Answers'], ['S3', 'Simulate'], ['S4', 'Sign-in'], ['S5', 'Push'], ['S6', 'Webhooks'], ['S7', 'Forward and record'], ['S8', 'Automated tests'], ['S9', 'Team'], ['S10', 'Backup and remove']];
+const SET_SECTIONS = [['S1', 'Server and HTTPS'], ['S2', 'Responses'], ['S3', 'Simulate'], ['S4', 'Sign-in'], ['S5', 'Push'], ['S6', 'Webhooks'], ['S7', 'Forward and record'], ['S8', 'Automated tests'], ['S9', 'Team'], ['S10', 'Backup and remove']];
 function settingsPage(active, inner, { dirty = false, readonly = false } = {}) {
   return `<div class="split" style="grid-template-columns:220px minmax(0,1fr)">
     <nav class="list-pane" aria-label="Settings sections" style="position:relative">${region('S.nav')}<ul class="list" style="padding-top:12px">${SET_SECTIONS.map(([id, l]) => `<li class="opt" role="link" aria-current="${id === active ? 'page' : 'false'}" aria-selected="${id === active}" data-go="${id}">${l}</li>`).join('')}</ul></nav>
@@ -1152,23 +1244,23 @@ function settingsPage(active, inner, { dirty = false, readonly = false } = {}) {
 screen({ id: 'S1', group: 'S', title: 'Server and HTTPS: port, certificate, browsers (CORS)', place: 'settings', render: () => settingsPage('S1', `
   <h2>Server and HTTPS</h2>
   <div class="form-grid"><label class="field">Port<input value="8443" inputmode="numeric"></label><label class="field">Listen on<select><option>This Mac and the Wi-Fi network</option><option>This Mac only</option></select></label></div>
-  <div class="callout"><span class="state warn">HTTPS is off</span><p>There is no certificate yet, so shop answers over plain HTTP.</p><button class="primary">Create certificate</button></div>
+  <div class="callout"><span class="state warn">HTTPS is off</span><p>There is no certificate yet, so shop responds over plain HTTP.</p><button class="primary">Create certificate</button></div>
   <div class="callout ok"><span class="state ok">HTTPS is on</span><p>Certificate for localhost, 192.168.1.32 and 10.0.2.2. Valid until Nov 2027.</p><button>Show details</button><button>Make a new one</button></div>
   <p class="small muted">Both states are shown for review.</p>
   <h3>Browsers (CORS)</h3><p class="muted prose">Web apps on another port need permission to call shop.</p>
   <div class="form-grid"><label class="field">Allowed origins<input class="mono" value="http://localhost:5173, http://localhost:3000"></label><label class="check" style="align-self:end"><input type="checkbox" checked> Allow cookies and credentials</label></div>`, { dirty: true }) });
-screen({ id: 'S2', group: 'S', title: 'Answers: shared wrapper, error template, common headers, reusable answers', place: 'settings', render: () => settingsPage('S2', `
-  <h2>Answers</h2><p class="muted prose">Defaults for every endpoint. An endpoint can override them.</p>
-  <div class="form-grid"><label class="field">Wrap successful answers<select><option>No wrapper</option><option>{ "data": … }</option><option>{ "success": true, "data": … }</option></select></label><label class="field">Error shape<select><option>Problem details (RFC 9457)</option><option>{ "error": message }</option></select></label></div>
-  <h3>Headers on every answer</h3>
+screen({ id: 'S2', group: 'S', title: 'Responses: shared wrapper, error template, common headers, reusable responses', place: 'settings', render: () => settingsPage('S2', `
+  <h2>Responses</h2><p class="muted prose">Defaults for every endpoint. An endpoint can override them.</p>
+  <div class="form-grid"><label class="field">Wrap successful responses<select><option>No wrapper</option><option>{ "data": … }</option><option>{ "success": true, "data": … }</option></select></label><label class="field">Error shape<select><option>Problem details (RFC 9457)</option><option>{ "error": message }</option></select></label></div>
+  <h3>Headers on every response</h3>
   <div class="table-wrap"><table><tbody><tr><td class="mono">x-powered-by</td><td class="mono">Mockyard</td><td><button class="quiet" aria-label="Remove">✕</button></td></tr><tr><td><input class="mono" placeholder="Add a header" aria-label="New header"></td><td><input class="mono" aria-label="Value"></td><td></td></tr></tbody></table></div>
-  <h3>Reusable answers</h3><p class="muted">Endpoints can answer with one of these by name.</p>
-  <ul class="rows"><li><code class="grow">maintenance</code><span class="muted">503 with Retry-After</span><button>Edit</button></li><li><code class="grow">paginated-empty</code><span class="muted">200, empty page</span><button>Edit</button></li></ul><button style="justify-self:start">New reusable answer</button>`) });
+  <h3>Reusable responses</h3><p class="muted">Endpoints can respond with one of these by name.</p>
+  <ul class="rows"><li><code class="grow">maintenance</code><span class="muted">503 with Retry-After</span><button>Edit</button></li><li><code class="grow">paginated-empty</code><span class="muted">200, empty page</span><button>Edit</button></li></ul><button style="justify-self:start">New reusable response</button>`) });
 screen({ id: 'S3', group: 'S', title: 'Simulate: speed, network presets, failures, offline, rate limits, session mode', place: 'settings', render: () => settingsPage('S3', `
-  <h2>Simulate</h2><p class="muted prose">Make every endpoint behave like a bad day. Each endpoint can override this in its Answer.</p>
+  <h2>Simulate</h2><p class="muted prose">Make every endpoint behave like a bad day. Each endpoint can override this in a scenario.</p>
   <fieldset><legend>Network</legend><div class="seg" role="radiogroup">${['Unlimited', 'Fast 4G', 'Slow 3G', 'Flaky Wi-Fi', 'Offline'].map((n, i) => `<button aria-pressed="${i === 2}">${n}</button>`).join('')}</div>
     <div class="form-grid"><label class="field">Delay<select><option>From the preset: 400 to 1,200 ms</option><option>Custom</option></select></label><label class="field">Download<span class="help">kbps</span><input value="400"></label><label class="field">Upload<span class="help">kbps</span><input value="400"></label></div></fieldset>
-  <fieldset><legend>Failures</legend><div class="form-grid"><label class="field">Fail this share of requests<span class="help">percent</span><input value="10"></label><label class="field">Answer failures with<select><option>500 Server error</option><option>503 Unavailable</option></select></label><label class="field">Drop the connection<span class="help">percent</span><input value="0"></label><label class="field">Rate limit<select><option>None</option><option>60 a minute, then 429</option></select></label></div>
+  <fieldset><legend>Failures</legend><div class="form-grid"><label class="field">Fail this share of requests<span class="help">percent</span><input value="10"></label><label class="field">Respond to failures with<select><option>500 Server error</option><option>503 Unavailable</option></select></label><label class="field">Drop the connection<span class="help">percent</span><input value="0"></label><label class="field">Rate limit<select><option>None</option><option>60 a minute, then 429</option></select></label></div>
     <p class="muted">So far: 13 failed on purpose, 0 dropped.</p></fieldset>
   <fieldset><legend>Sessions</legend><label class="check"><input type="radio" name="sm" checked> Shared: everyone sees the same data</label><label class="check"><input type="radio" name="sm"> Separate per device: each device gets its own copy</label></fieldset>
   <div class="callout"><span class="state warn">Simulation is on</span><p>Your app sees Slow 3G and 10% failures. A notice shows this on every screen while it is on.</p><button>Turn off</button></div>`, { dirty: true }) });
@@ -1191,8 +1283,8 @@ screen({ id: 'S6', group: 'S', title: 'Webhooks: call your server when data chan
   <h3>Recent deliveries</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:13:58</td><td class="mono">orders.created</td><td><span class="code s2">200</span></td><td class="muted">84 ms</td><td><button>Resend</button></td></tr><tr><td class="muted">10:02:11</td><td class="mono">orders.updated</td><td><span class="code s5">502</span></td><td class="muted">Retried 3 times</td><td><button>Resend</button></td></tr></tbody></table></div>
   <button style="justify-self:start">New webhook</button>`) });
 screen({ id: 'S7', group: 'S', title: 'Forward and record: send unmatched requests to a real API, turn them into endpoints', place: 'settings', render: () => settingsPage('S7', `
-  <h2>Forward and record</h2><p class="muted prose">Mock only what you need. Requests that match no endpoint go to a real server instead of answering 404.</p>
-  <label class="field">Real server address<span class="help">Leave empty to answer 404.</span><input class="mono" type="url" value="https://api.shop.dev"></label>
+  <h2>Forward and record</h2><p class="muted prose">Mock only what you need. Requests that match no endpoint go to a real server instead of responding 404.</p>
+  <label class="field">Real server address<span class="help">Leave empty to respond 404.</span><input class="mono" type="url" value="https://api.shop.dev"></label>
   <label class="check"><input type="checkbox" checked> Record what comes back</label>
   <div class="callout"><span class="state warn">Recording</span><p>14 requests recorded. Secret headers (Authorization, Cookie) are removed before saving.</p><button class="primary">Review 6 new endpoints</button></div>`) });
 screen({ id: 'S8', group: 'S', title: 'Automated tests: test mode headers, CI sessions', place: 'settings', render: () => settingsPage('S8', `
@@ -1210,7 +1302,7 @@ screen({ id: 'S9', group: 'S', title: 'Team (team server only): members and role
     <tr><td>qa@acme.dev</td><td>Viewer</td><td><span class="state off">Invited</span></td><td><button>Copy invite link</button></td></tr></tbody></table></div>
   <button style="justify-self:start">Invite someone</button>
   <h3>API keys</h3><ul class="rows"><li><code class="grow">tlb_ci_••••3f1a</code><span class="muted">CI pipeline, Editor, used 09:40</span><button class="danger">Revoke</button></li></ul><button style="justify-self:start">New API key</button>
-  <h3>Audit log</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:13</td><td>Claude Code (key tlb_ci)</td><td class="wrap">Created products 3</td></tr><tr><td class="muted">09:51</td><td>Karim Saad</td><td class="wrap">Changed GET /products to Error 500</td></tr></tbody></table></div>`) });
+  <h3>Audit log</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:13</td><td>Claude Code (key tlb_ci)</td><td class="wrap">Created products 3</td></tr><tr><td class="muted">09:51</td><td>Karim Saad</td><td class="wrap">Changed GET /products to Server error</td></tr></tbody></table></div>`) });
 screen({ id: 'S10', group: 'S', title: 'Backup and remove', place: 'settings', render: () => settingsPage('S10', `
   <h2>Backup and remove</h2>
   <section class="stack"><h3>Backup</h3><p class="muted prose">Saves backend.json, handlers, seed data, records and media as one .zip you can open on another Mac.</p><div class="row"><button>Save backup</button><button>Restore from backup</button></div></section>
@@ -1261,7 +1353,7 @@ screen({ id: 'C4', group: 'C', title: 'AI agents (MCP): on/off, how they connect
 /* ================= X: states ================= */
 const notice = (cls, html) => `<div class="notice ${cls}">${html}</div>`;
 screen({ id: 'X1', group: 'X', title: 'Backend stopped: editing still works, sending waits', place: 'endpoints', backendState: 'stopped', runningCount: 0,
-  notice: () => notice('', '<span class="state stopped">Stopped</span><p>shop is not answering requests. You can still edit endpoints and settings.</p><button class="primary">Start shop</button>'),
+  notice: () => notice('', '<span class="state stopped">Stopped</span><p>shop is not responding to requests. You can still edit endpoints and settings.</p><button class="primary">Start shop</button>'),
   render: () => endpointsBody('e1', 'try', { stopped: true }) });
 screen({ id: 'X2', group: 'X', title: 'Could not start: port in use, fixed in place', place: 'settings', backend: 'tempo', backendState: 'error',
   notice: () => notice('bad', '<span class="state error">Could not start</span><p>Port 8444 is in use by another app (node, pid 51022). Pick a free port, then start tempo.</p><button>Use 8446 instead</button>'),
@@ -1314,7 +1406,7 @@ const COVERAGE = [
   { ref: 'T17.C5', what: 'Shortcuts sheet and keyboard map', screens: ['A12'] },
   { ref: 'T17.C6', what: 'Guide kit: help panel, tips, help in ⌘K', screens: ['A13', 'A11'] },
   // phase D
-  { ref: 'T17.D1', what: 'Endpoints: scenarios, answer editor, rules, code handler, per-endpoint delay and faults, try, recent hits, GraphQL, WebSocket, SSE, OpenAPI, shared answers', screens: ['E1', 'E2', 'E3', 'E5', 'E6', 'E10', 'S2'] },
+  { ref: 'T17.D1', what: 'Endpoints: accepted request (params, headers, body), response scenarios as chips, request conditions per scenario, response status, headers and body, code handler, per-endpoint delay and faults, try it, recent requests, GraphQL, WebSocket, SSE, OpenAPI, shared responses', screens: ['E13', 'E2', 'E3', 'E15', 'E16', 'E1', 'E14', 'E5', 'E6', 'E10', 'S2'] },
   { ref: 'T17.D2', what: 'Data grid with inline edit, Users with issue token, Media, Content with languages, right to left, draft and publish', screens: ['D1', 'D2', 'D3', 'D5', 'D6', 'D7', 'D8'] },
   { ref: 'T17.D3', what: 'Traffic with detail, replay and open in runner; Inbox; Push tester', screens: ['T1', 'T3', 'E7', 'T6'] },
   { ref: 'T17.D4', what: 'Simulate, network presets, OAuth 2 mock; Settings: server, certificates, team sign-in, roles, API keys, audit, CI sessions', screens: ['S3', 'S4', 'S1', 'A15', 'S9', 'S8'] },
@@ -1342,7 +1434,7 @@ const COVERAGE = [
   { ref: 'T17.H3', what: 'Expected requests', screens: ['E4'] },
   { ref: 'T17.H4', what: 'OpenAPI request checks, strict 400, TypeScript types', screens: ['E4', 'T2', 'E10'] },
   { ref: 'T17.H5', what: 'Import Postman, Mockoon, Insomnia, Bruno, HAR, cURL; export OpenAPI, Postman, archive', screens: ['E9', 'E10'] },
-  { ref: 'T17.H6', what: 'Stateful scenarios', screens: ['E2'] },
+  { ref: 'T17.H6', what: 'Stateful scenarios', screens: ['E2', 'E3'] },
   // phase I
   { ref: 'T17.I1', what: 'Share provider research and ADR', screens: [], kind: 'n', note: 'Research, no screen.' },
   { ref: 'T17.I2–I3', what: 'Share link: visibility, expiry, read only, rate limit, URL, QR, revoke, shown in switcher and Home', screens: ['C3', 'A10', 'A7'] },
@@ -1370,7 +1462,7 @@ const COVERAGE = [
   { ref: 'Current app', what: 'Overview: addresses, QR, start/stop, requests per minute, error rate, slowest, records', screens: ['C1', 'T1'] },
   { ref: 'Current app', what: 'Settings, Tools: check against OpenAPI, backup', screens: ['E10', 'S10'] },
   { ref: 'Current app', what: 'Settings, Faults: CORS and session mode', screens: ['S1', 'S3'] },
-  { ref: 'Current app', what: 'Settings, Responses: wrapper, error template, common headers, reusable answers', screens: ['S2'] },
+  { ref: 'Current app', what: 'Settings, Responses: wrapper, error template, common headers, reusable responses', screens: ['S2'] },
   { ref: 'Current app', what: 'Settings, Push: FCM, APNs, test, history', screens: ['S5', 'T6'] },
   { ref: 'Current app', what: 'Settings, Webhooks: secret, deliveries', screens: ['S6'] },
   { ref: 'Current app', what: 'Settings, OAuth: addresses to paste into your app', screens: ['S4'] },
@@ -1383,8 +1475,8 @@ const COVERAGE = [
   { ref: 'Current app', what: 'Notifications bell', screens: ['A7', 'X6'], kind: 's' },
   // research.md features not planned in spec.md
   { ref: 'Research only', what: 'gRPC, MQTT and Socket.IO clients and mocks', screens: [], kind: 'q', note: 'Not in the spec. If wanted: new kinds in Add endpoint (E8).' },
-  { ref: 'Research only', what: 'Breakpoints: pause and edit a request or answer', screens: [], kind: 'q', note: 'Not in the spec. If wanted: a Pause on match option in Traffic.' },
-  { ref: 'Research only', what: 'Compare two requests or answers', screens: [], kind: 'q', note: 'Not in the spec. If wanted: select two in Traffic, Compare.' },
+  { ref: 'Research only', what: 'Breakpoints: pause and edit a request or response', screens: [], kind: 'q', note: 'Not in the spec. If wanted: a Pause on match option in Traffic.' },
+  { ref: 'Research only', what: 'Compare two requests or responses', screens: [], kind: 'q', note: 'Not in the spec. If wanted: select two in Traffic, Compare.' },
   { ref: 'Research only', what: 'AI writes mocks from a prompt or URL', screens: [], kind: 'q', note: 'Not in the spec. Agents can already do it through MCP (C4).' },
   { ref: 'Research only', what: 'WireMock and Hoppscotch import and export', screens: [], kind: 'q', note: 'Not in the spec. Would be more formats in E9.' },
   { ref: 'Research only', what: 'Black theme, accent colour, zen mode', screens: [], kind: 'q', note: 'Not in the spec. Appearance is System, Light, Dark (A14).' },
@@ -1393,13 +1485,15 @@ const COVERAGE = [
 
 ];
 const DECISIONS = [
-  { q: 'Five places: Endpoints, Requests, Data, Traffic, Settings. Is Requests its own place?', why: 'Saved requests, environments, history and the runner are about what you send; Endpoints is about what Mockyard answers. Folding them together made Endpoints crowded. The alternative is a Saved and History switch inside Endpoints.', see: ['R1', 'E1'] },
+  { q: 'Five places: Endpoints, Requests, Data, Traffic, Settings. Is Requests its own place?', why: 'Saved requests, environments, history and the runner are about what you send; Endpoints is about what Mockyard responds. Folding them together made Endpoints crowded. The alternative is a Saved and History switch inside Endpoints.', see: ['R1', 'E1'] },
   { q: 'Is the sidebar gone for good?', why: 'Each place has one list on the left that shows only its own things. There is no global sidebar, no footer and no right bar. Their contents moved into the places (see Coverage).', see: ['E1', 'D1', 'T1'] },
   { q: 'Where did Overview go?', why: 'Addresses and the QR moved to Connect, start and stop to the bar, and the numbers (requests, error rate, slowest, records) to one summary line at the top of Traffic.', see: ['C1', 'T1'] },
   { q: 'AI agents (MCP) as a tab in Connect, not its own page?', why: 'Setup is a one-time job, and agent activity lives in Traffic. If you expect to change agent settings often, it can move to Settings.', see: ['C4', 'T4'] },
   { q: 'No notification bell?', why: 'Updates show as a line on Home, problems show where they happen (the bar, the screen, a toast with an action). A bell would be one more place to check.', see: ['A7', 'X6'] },
-  { q: 'Scenarios as chips, with "Your app gets this" on the active one?', why: 'The spec asks for chips. The label makes it clear which one is live, since that is the thing people most often get wrong.', see: ['E2'] },
-  { q: 'Endpoint detail as four tabs: Answer, Try, Rules and code, Checks?', why: 'Showing all four at once was the crowding problem. Try opens by default after you send; Answer opens by default otherwise.', see: ['E1', 'E2', 'E3', 'E4'] },
+  { q: 'Scenarios as chips showing name and status code, with Default or Live on the one your app gets?', why: 'The spec asks for chips. The status code on each chip tells you what it returns without opening it.', see: ['E2', 'E15'] },
+  { q: 'Endpoint tabs: Request, Responses, Try it, Checks?', why: 'Request says what the endpoint accepts (params, headers, body). Responses holds the scenarios; each one pairs request conditions with a response (status, headers, body). Try it sends a real request and shows request and response side by side. The old Rules tab is gone: rules are now conditions inside a scenario.', see: ['E13', 'E2', 'E3', 'E1'] },
+  { q: 'Who decides which scenario responds: the request or you?', why: 'Default: the first scenario (left to right) whose conditions match the request, with Normal as the fallback. "Always one scenario" overrides that for every request, which is how you show an error state in your app. Both are visible at the top of Responses.', see: ['E2', 'E15'] },
+  { q: 'In Try it, response headers start folded and request headers start open. Keep that?', why: 'Request headers are what you change most. Response headers are usually only checked, so they fold to keep the body in view. E14 shows them open.', see: ['E1', 'E14'] },
   { q: 'Frozen names stay as they are until the final name (T17.K0).', why: 'x-tempo-* headers, TEMPO_* variables, ~/.tempo-local-backend and tlb_ keys appear unchanged. Rename them only at the K0 gate, with migration.', see: ['S8', 'A14'] },
   { q: 'Fonts: bundle Atkinson Hyperlegible (about 200 kB) in the desktop app?', why: 'The app runs offline, so the fonts must ship inside it. The alternative is the system font, which is safe but less distinct.' },
   { q: 'Research features not in the spec: add any?', why: 'gRPC and MQTT, breakpoints, compare two requests, AI writes mocks from a prompt, WireMock and Hoppscotch formats, a black theme. Each has a proposed home in Coverage but no screen.' },
