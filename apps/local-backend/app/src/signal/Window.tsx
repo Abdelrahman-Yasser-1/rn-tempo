@@ -1,3 +1,6 @@
+import { GuideContext } from '../guide/context';
+import { HelpSheet } from '../guide/HelpSheet';
+import { pageFor, type GuideScreen } from '../guide';
 import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
@@ -47,6 +50,7 @@ function SignalWindow() {
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
+  const [helpPage, setHelpPage] = useState<string | null>(null);
   const [shortcuts, setShortcuts] = useState(false);
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
   const [narrow, setNarrow] = useState(
@@ -108,6 +112,7 @@ function SignalWindow() {
       })
       .catch(report);
   };
+  const helpScreen: GuideScreen = connecting ? 'connect' : route.kind === 'home' || !backend ? 'home' : route.place === 'requests' || !available(route.place, backend, roleFor(backend.path)) ? 'endpoints' : route.place;
   const context: CommandContext = {
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
@@ -124,7 +129,8 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || removing !== null || shortcuts,
+    modalOpen: dialog !== null || connecting !== null || removing !== null || shortcuts || helpPage !== null,
+    helpAvailable: connecting !== null && helpPage === null,
   };
   const commands = createRegistry(
     {
@@ -175,6 +181,7 @@ function SignalWindow() {
       search: () => {
         setPalette('search');
       },
+      help: () => { setHelpPage(pageFor(helpScreen)?.id ?? helpScreen); },
       shortcuts: () => {
         setShortcuts(true);
       },
@@ -216,6 +223,7 @@ function SignalWindow() {
     }
   }
   return (
+    <GuideContext value={setHelpPage}>
     <div className="signal-app">
       <div className="signal-window" data-sidebar={sidebarVisible}>
         <Sidebar
@@ -247,6 +255,7 @@ function SignalWindow() {
             onConnect={() => {
               if (backend) setConnecting(backend);
             }}
+            onHelp={() => { setHelpPage(pageFor(helpScreen)?.id ?? helpScreen); }}
             onSearch={() => {
               setPalette('search');
             }}
@@ -367,6 +376,7 @@ function SignalWindow() {
             </div>
           )}
         </div>
+        {helpPage !== null && !connectBackend && <HelpSheet key={helpPage} screen={helpScreen} pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
         {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
         {palette && (
           <CommandPalette
@@ -377,6 +387,7 @@ function SignalWindow() {
               setPalette(null);
             }}
             onRun={run}
+            onGuide={setHelpPage}
           />
         )}
         {dialog === 'create' && (
@@ -408,7 +419,9 @@ function SignalWindow() {
             onClose={() => {
               setConnecting(null);
             }}
-          />
+          >
+            {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
+          </ConnectSheet>
         )}
         <ConfirmDialog
           open={removing !== null}
@@ -425,5 +438,6 @@ function SignalWindow() {
         />
       </div>
     </div>
+    </GuideContext>
   );
 }

@@ -27,12 +27,14 @@ export type CommandContext = Readonly<{
   desktop: boolean;
   modalOpen: boolean;
   anyRunning: boolean;
+  helpAvailable?: boolean;
   availablePlaces: readonly Place[];
 }>;
 export type Command = Readonly<{
   id: string;
   title: string;
   group: string;
+  summary?: string;
   kind?: 'project';
   menu?: MenuGroup;
   submenu?: string;
@@ -61,6 +63,7 @@ export type CommandActions = Readonly<{
   search: () => void;
   docs: () => void | Promise<void>;
   shortcuts: () => void;
+  help: () => void;
 }>;
 const always = () => true;
 const project = (context: CommandContext) => context.hasProject;
@@ -82,7 +85,7 @@ export function accelerator(shortcut: Shortcut): string {
 export function disabledReason(command: Command, context: CommandContext): string | undefined {
   if (command.nativeRole)
     return context.desktop ? undefined : 'Use the operating system or text field shortcut';
-  if (context.modalOpen) return 'Close the current dialog first';
+  if (context.modalOpen && !(command.id === 'app:help' && context.helpAvailable)) return 'Close the current dialog first';
   if (command.when(context)) return undefined;
   return typeof command.disabledReason === 'function'
     ? command.disabledReason(context)
@@ -255,6 +258,7 @@ export function createRegistry(
       }),
       kind: 'project' as const,
     })),
+    command('app:help', 'Help for this screen', 'Help', actions.help, always, { key: '/', shift: true }),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts, always, { key: '/' }),
     command(
       'docs',

@@ -4,28 +4,14 @@ import { BRAND } from '../brand';
 import { disabledReason, shortcutLabel } from './registry';
 import type { Command, CommandContext } from './registry';
 import './commands.css';
+import { matchScore } from '../guide/matching';
+import { searchGuide } from '../guide';
 
 /** Exact prefixes, then substrings, then ordered character matches. Stable ties preserve registry order. */
 export function rankCommands(commands: readonly Command[], query: string): readonly Command[] {
-  const needle = query.trim().toLocaleLowerCase();
-  const score = (command: Command) => {
-    const title = command.title.toLocaleLowerCase();
-    if (!needle) return 0;
-    if (title.startsWith(needle)) return 1000 - title.length;
-    if (title.includes(needle)) return 500 - title.indexOf(needle);
-    const haystack = `${title} ${command.group.toLocaleLowerCase()}`;
-    let cursor = 0;
-    let gaps = 0;
-    for (const character of needle) {
-      const found = haystack.indexOf(character, cursor);
-      if (found < 0) return -1;
-      gaps += found - cursor;
-      cursor = found + 1;
-    }
-    return 100 - gaps;
-  };
+
   return commands
-    .map((command) => ({ command, score: score(command) }))
+    .map((command) => ({ command, score: matchScore(command.title, command.group, query) }))
     .filter((entry) => entry.score >= 0)
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.command);
@@ -36,12 +22,14 @@ export function CommandPalette({
   context,
   onClose,
   onRun,
+  onGuide,
 }: Readonly<{
   mode: 'search' | 'commands';
   commands: readonly Command[];
   context: CommandContext;
   onClose: () => void;
   onRun: (id: string) => void;
+  onGuide?: (id: string) => void;
 }>) {
   const prefix = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -51,10 +39,12 @@ export function CommandPalette({
   );
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const results = rankCommands(
-    commands.filter((command) => !command.nativeRole),
-    query,
-  );
+  const actions = rankCommands(commands.filter(command => !command.nativeRole), query);
+  const guides: readonly Command[] = onGuide ? searchGuide(query).map(page => ({
+    id: `guide:${page.id}`, title: page.title, summary: page.summary, group: 'Guide', when: () => true,
+    run: () => { onGuide(page.id); },
+  })) : [];
+  const results = [...actions, ...guides];
   const index = Math.min(active, Math.max(0, results.length - 1));
   const selected = results[index];
   // The palette itself is a dialog; commands are evaluated for the underlying window.
@@ -95,7 +85,8 @@ export function CommandPalette({
     onClose();
     // Restore focus before an action opens another dialog or a new destination.
     previous?.focus();
-    onRun(command.id);
+    if (command.id.startsWith('guide:')) onGuide?.(command.id.slice(6));
+    else onRun(command.id);
   };
   const title = mode === 'commands' ? 'Command palette' : `Search ${BRAND.product.name}`;
   return createPortal(
@@ -145,7 +136,7 @@ export function CommandPalette({
           aria-controls={`${prefix}-results`}
           aria-activedescendant={selected ? `${prefix}-option-${index}` : undefined}
           value={query}
-          placeholder={mode === 'commands' ? 'Type a command…' : 'Search backends and actions…'}
+          placeholder={mode === 'commands' ? 'Type a command…' : 'Search backends, actions and help…'}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
@@ -157,7 +148,11 @@ export function CommandPalette({
           aria-label="Results"
           className="commands-results"
         >
-          {results.map((command, position) => {
+          {[{ label: 'Actions', entries: actions, offset: 0 }, { label: 'Guide', entries: guides, offset: actions.length }].filter(group => group.entries.length > 0).map(group => (
+            <div key={group.label} role="group" aria-label={group.label}>
+              {group.label === 'Guide' && <div className="commands-guide-heading">Guide</div>}
+              {group.entries.map((command, localPosition) => {
+            const position = group.offset + localPosition;
             const reason = disabledReason(command, availableContext);
             return (
               <div
@@ -180,15 +175,17 @@ export function CommandPalette({
               >
                 <span>
                   <span>{command.title}</span>
-                  <small>{command.group}</small>
+                  <small>{command.summary ?? command.group}</small>
                   {reason && <small id={`${prefix}-reason-${position}`}>{reason}</small>}
                 </span>
                 {command.shortcut && <kbd>{shortcutLabel(command.shortcut)}</kbd>}
               </div>
             );
           })}
+            </div>
+          ))}
         </div>
-        {results.length === 0 && <p role="status">No matching backends or actions.</p>}
+        {results.length === 0 && <p role="status">No matching backends, actions or guide pages.</p>}
         <p className="commands-tip">↑ ↓ to navigate · Enter to run · Esc to close</p>
       </div>
     </div>,

@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { HelpIcon } from './HelpIcon';
 import { HelpLink } from './HelpLink';
 import { GuideContext } from './context';
+import { Modal } from '../ui/Modal';
 import { Tip, useTips } from './Tip';
 
 beforeEach(() => { localStorage.clear(); });
@@ -56,4 +57,11 @@ it('AC-6: help inside an implicit label preserves the field name and Space opens
   expect(screen.getByRole('dialog', { name: 'Help' })).toHaveTextContent('Select a mode.');
   await userEvent.keyboard('{Escape}');
   expect(screen.getByRole('button', { name: 'Select a mode.' })).toHaveFocus();
+});
+
+it('AC-6: a help popover remains keyboard reachable inside a form dialog', async () => {
+  render(<Modal title="Edit" onClose={vi.fn()}><HelpIcon text="Field help" /></Modal>);
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  expect(screen.getByRole('dialog', { name: 'Help' })).toHaveFocus();
 });

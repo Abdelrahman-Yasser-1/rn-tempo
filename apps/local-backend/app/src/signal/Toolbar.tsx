@@ -14,6 +14,7 @@ export function Toolbar({
   onCreate,
   onOpenFolder,
   onSearch,
+  onHelp,
   canCreate,
   canManage,
 }: Readonly<{
@@ -26,6 +27,7 @@ export function Toolbar({
   onCreate: () => void;
   onOpenFolder: () => void;
   onSearch: () => void;
+  onHelp: () => void;
   canCreate: boolean;
   canManage: boolean;
 }>) {
@@ -87,6 +89,7 @@ export function Toolbar({
         <span>Search</span>
         <kbd>⌘K</kbd>
       </button>
+      <button type="button" className="signal-quiet" aria-label="Help for this screen" title="Help (⌘?)" onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}
     </header>
   );

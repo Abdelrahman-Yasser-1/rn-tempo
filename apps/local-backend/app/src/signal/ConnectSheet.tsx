@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { HelpLink } from '../guide/HelpLink';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
@@ -10,9 +12,11 @@ import { QrCode } from '../ui/QrCode';
 export function ConnectSheet({
   backend,
   onClose,
+  children,
 }: {
   backend: BackendStatus;
   onClose: () => void;
+  children?: ReactNode;
 }) {
   const api = useApi();
   const me = useMe();
@@ -71,7 +75,9 @@ export function ConnectSheet({
             )}
           </>
         )}
+        <HelpLink page="connect">Learn more</HelpLink>
       </div>
+      {children}
     </Modal>
   );
 }

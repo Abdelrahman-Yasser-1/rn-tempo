@@ -6,7 +6,7 @@ const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:n
  * A dialog over the page: it takes focus, keeps Tab inside, closes on Escape and gives focus back.
  * Not the `<dialog>` element, so it behaves the same in the webview and in tests.
  */
-export function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, wide = false, sheet = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; sheet?: boolean }) {
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
 
@@ -51,8 +51,8 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
   };
 
   return (
-    <div className="overlay">
-      <div ref={box} className={wide ? 'modal wide' : 'modal'} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className={sheet ? 'overlay guide-overlay' : 'overlay'}>
+      <div ref={box} className={sheet ? 'modal guide-sheet' : wide ? 'modal wide' : 'modal'} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown}>
         <div className="modal-heading"><h2 id={titleId}>{title}</h2><button type="button" className="modal-close" onClick={onClose} aria-label="Close">✕</button></div>
         {children}
       </div>

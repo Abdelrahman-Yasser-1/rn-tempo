@@ -4,7 +4,7 @@ import './guide.css';
 type Tips = Readonly<{ enabled: boolean; dismissed: readonly string[] }>;
 const DISMISSED = 'mockyard.tips.dismissed';
 const ENABLED = 'mockyard.tips.enabled';
-const EVENT = 'mockyard:tips';
+const EVENT = 'mockyard.tips.changed';
 function readTips(): Tips {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(DISMISSED) ?? '[]');
