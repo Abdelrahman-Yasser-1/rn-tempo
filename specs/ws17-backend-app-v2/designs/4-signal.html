@@ -5,11 +5,11 @@
   IDs never change once assigned, so review comments can point at them (for example "E2: ...").
   The dark strip at the top is the review tool, not part of the app.
 
-  Tokens (light / dark):
-    page #EEF1EE / #1A201E, surface #FAFBF9 / #212826, ink #1E2623 / #E2E8E5, muted #56625D / #A0ACA7
-    accent (brand, primary actions) #6B3A6E / #D1A9D3
-    status ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #A8372B / #F0948A (always with a word and a shape)
-  Type: the macOS system font (SF Pro) and SF Mono for paths, ports, JSON and keys. 13px base. Palettes: Nebula, Abyss, Harbor, Slate (switch in the review strip).
+  Approved 2026-12-01: this design (native Mac shell) with the Harbor palette.
+  Tokens (light / dark): page #F2F5F8 / #151B22, surface #F9FBFC / #1B232C, ink #1B2733 / #E2E8EE, muted #526070 / #9CAAB8
+    accent and selection #2D5F8E (dark: accent #8EB8E2, selection #2F5F8E with white text)
+    status ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #B03A2E / #F0948A (always with a word and a shape)
+  Type: the macOS system font (SF Pro) and SF Mono for paths, ports, JSON and keys. 13px base.
 -->
 <html lang="en">
 <head>
@@ -19,32 +19,26 @@
 <style>
 :root {
   color-scheme: light;
-  --page: #EEF1EE; --surface: #FAFBF9; --raised: #FFFFFF; --code-bg: #F1F4F2;
-  --ink: #1E2623; --muted: #56625D; --line: #D6DDD9; --control: #84918B;
-  --accent: #6B3A6E; --accent-ink: #FFFFFF; --accent-soft: #F0E7F0;
-  --ok: #2B7049; --ok-soft: #E2EFE6; --warn: #8A5E0B; --warn-soft: #F5ECD8; --bad: #A8372B; --bad-soft: #F7E2DE;
-  --shadow: 0 12px 32px rgba(30, 38, 35, 0.16); --scrim: rgba(20, 26, 24, 0.35);
-  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --page: #F2F5F8; --surface: #F9FBFC; --raised: #FFFFFF; --code-bg: #EDF1F5; --ink: #1B2733; --muted: #526070; --line: #D8E0E8; --control: #8593A3; --accent: #2D5F8E; --accent-ink: #FFFFFF; --accent-soft: #E2EBF4; --sel: #2D5F8E; --sel-ink: #FFFFFF; --accent-2: #2D5F8E; --ok: #2B7049; --ok-soft: #E1F0E7; --warn: #8A5E0B; --warn-soft: #F6EDD8; --bad: #B03A2E; --bad-soft: #F8E3E0; --sidebar: rgba(232,238,245,0.72);
+  --wall: radial-gradient(1000px 600px at 15% 20%, #B9CDE3 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #D3DFEC 0%, transparent 60%), #DCE4EE;
+  --shadow: 0 12px 32px rgba(27, 39, 51, 0.16); --scrim: rgba(16, 24, 32, 0.35);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --t-sm: 12px; --t-base: 13px; --t-md: 15px; --t-lg: 19px; --t-xl: 24px;
   --r-control: 6px; --r-sheet: 10px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
-    --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
-    --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B;
-    --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
+    --page: #151B22; --surface: #1B232C; --raised: #222C37; --code-bg: #18202A; --ink: #E2E8EE; --muted: #9CAAB8; --line: #2F3A46; --control: #6A7888; --accent: #8EB8E2; --accent-ink: #12202E; --accent-soft: #23344A; --sel: #2F5F8E; --sel-ink: #FFFFFF; --accent-2: #8EB8E2; --ok: #7FCB9C; --ok-soft: #1D3326; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624; --sidebar: rgba(28,40,56,0.62);
+    --wall: radial-gradient(1000px 600px at 15% 20%, #284A70 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #1B3350 0%, transparent 60%), #101820;
     --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --scrim: rgba(0, 0, 0, 0.5);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
-  --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
-  --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B;
-  --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
+  --page: #151B22; --surface: #1B232C; --raised: #222C37; --code-bg: #18202A; --ink: #E2E8EE; --muted: #9CAAB8; --line: #2F3A46; --control: #6A7888; --accent: #8EB8E2; --accent-ink: #12202E; --accent-soft: #23344A; --sel: #2F5F8E; --sel-ink: #FFFFFF; --accent-2: #8EB8E2; --ok: #7FCB9C; --ok-soft: #1D3326; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624; --sidebar: rgba(28,40,56,0.62);
+  --wall: radial-gradient(1000px 600px at 15% 20%, #284A70 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #1B3350 0%, transparent 60%), #101820;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --scrim: rgba(0, 0, 0, 0.5);
 }
 
@@ -406,7 +400,6 @@ input, select, textarea { border: 0; box-shadow: 0 0 0 1px var(--control), inset
   <button id="r-cov" class="hide-sm">Coverage</button>
   <button id="r-dec" class="hide-sm">Decisions</button>
   <button id="r-ids" aria-pressed="false" class="hide-sm">Show IDs</button>
-  <label class="hide-sm" style="display:flex;align-items:center;gap:6px">Colours<select id="r-pal" aria-label="Colour palette"><option value="nebula">Nebula (indigo, magenta)</option><option value="abyss">Abyss (charcoal teal, cyan)</option><option value="harbor">Harbor (calm blue)</option><option value="slate">Slate (your round 2 pick)</option></select></label>
   <button id="r-theme" aria-label="Appearance: System">Theme: System</button>
 </div>
 <div id="app"></div>
@@ -479,16 +472,14 @@ const screen = (o) => SCREENS.push(o);
 const GROUPS = { A: 'App and Home', E: 'Endpoints', R: 'Requests', D: 'Data', T: 'Traffic', S: 'Settings', C: 'Connect', X: 'States' };
 
 /* ---------- shell ---------- */
-// unslop-anything-ignore slop-gradient: the gradients are the review desktop wallpaper behind the window (from the owner's reference), not app surfaces
-const PALETTES = {"nebula":{"name":"Nebula (indigo, magenta)","light":{"page":"#F6F6FB","surface":"#FBFBFE","raised":"#FFFFFF","code-bg":"#EFF0F8","ink":"#1D1F33","muted":"#545978","line":"#DFE0EE","control":"#8A8DAD","accent":"#B02F77","accent-ink":"#FFFFFF","accent-soft":"#F7E4EF","sel":"#B02F77","sel-ink":"#FFFFFF","accent-2":"#1C7FA0","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B4401C","bad-soft":"#F9E5DD","sidebar":"rgba(236,234,248,0.72)","wall":"radial-gradient(900px 520px at 12% 18%, #C9C2F2 0%, transparent 60%), radial-gradient(800px 480px at 88% 85%, #F0C2DD 0%, transparent 60%), radial-gradient(700px 400px at 75% 8%, #BFE3F2 0%, transparent 60%), #E4E2F3"},"dark":{"page":"#16182B","surface":"#1C1F37","raised":"#252949","code-bg":"#13152A","ink":"#E7E8F6","muted":"#A4A7C8","line":"#2E3255","control":"#646A99","accent":"#E35AA3","accent-ink":"#1C0B17","accent-soft":"#34203C","sel":"#A33377","sel-ink":"#FFFFFF","accent-2":"#5CCFEE","ok":"#7FD8A0","ok-soft":"#1C3329","warn":"#F2C46B","warn-soft":"#3A3121","bad":"#FF9466","bad-soft":"#41261E","sidebar":"rgba(30,30,62,0.62)","wall":"radial-gradient(900px 520px at 12% 18%, #3B2C8E 0%, transparent 60%), radial-gradient(800px 480px at 88% 85%, #8E2C6E 0%, transparent 60%), radial-gradient(700px 400px at 75% 8%, #1E5F86 0%, transparent 60%), #120F2A"}},"abyss":{"name":"Abyss (charcoal teal, cyan)","light":{"page":"#F1F5F5","surface":"#F9FBFB","raised":"#FFFFFF","code-bg":"#EAF1F1","ink":"#182326","muted":"#4E5F63","line":"#D4E0E1","control":"#7E9194","accent":"#117477","accent-ink":"#FFFFFF","accent-soft":"#DCEFEF","sel":"#117477","sel-ink":"#FFFFFF","accent-2":"#B0561B","ok":"#3D7425","ok-soft":"#E4F0DD","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(228,238,238,0.72)","wall":"radial-gradient(1000px 600px at 20% 15%, #A9D8D6 0%, transparent 60%), radial-gradient(800px 500px at 85% 90%, #C8E6E4 0%, transparent 60%), #D6E6E5"},"dark":{"page":"#171C20","surface":"#1D2328","raised":"#262E34","code-bg":"#14191C","ink":"#E3EBEC","muted":"#9EADB1","line":"#2E383E","control":"#617076","accent":"#45D0D0","accent-ink":"#0E1D1E","accent-soft":"#1B3A3C","sel":"#1C7F82","sel-ink":"#FFFFFF","accent-2":"#F0894A","ok":"#A5D97F","ok-soft":"#22321B","warn":"#F2C46B","warn-soft":"#3A3121","bad":"#FF8178","bad-soft":"#40221F","sidebar":"rgba(24,48,52,0.6)","wall":"radial-gradient(1000px 600px at 20% 15%, #1E6E70 0%, transparent 60%), radial-gradient(800px 500px at 85% 90%, #0F4A4D 0%, transparent 60%), #0C2A2C"}},"harbor":{"name":"Harbor (calm blue)","light":{"page":"#F2F5F8","surface":"#F9FBFC","raised":"#FFFFFF","code-bg":"#EDF1F5","ink":"#1B2733","muted":"#526070","line":"#D8E0E8","control":"#8593A3","accent":"#2D5F8E","accent-ink":"#FFFFFF","accent-soft":"#E2EBF4","sel":"#2D5F8E","sel-ink":"#FFFFFF","accent-2":"#2D5F8E","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(232,238,245,0.72)","wall":"radial-gradient(1000px 600px at 15% 20%, #B9CDE3 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #D3DFEC 0%, transparent 60%), #DCE4EE"},"dark":{"page":"#151B22","surface":"#1B232C","raised":"#222C37","code-bg":"#18202A","ink":"#E2E8EE","muted":"#9CAAB8","line":"#2F3A46","control":"#6A7888","accent":"#8EB8E2","accent-ink":"#12202E","accent-soft":"#23344A","sel":"#2F5F8E","sel-ink":"#FFFFFF","accent-2":"#8EB8E2","ok":"#7FCB9C","ok-soft":"#1D3326","warn":"#E3B866","warn-soft":"#3A3020","bad":"#F0948A","bad-soft":"#3E2624","sidebar":"rgba(28,40,56,0.62)","wall":"radial-gradient(1000px 600px at 15% 20%, #284A70 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #1B3350 0%, transparent 60%), #101820"}},"slate":{"name":"Slate (your round 2 pick)","light":{"page":"#F4F5F7","surface":"#FAFBFC","raised":"#FFFFFF","code-bg":"#EFF1F4","ink":"#232A31","muted":"#545D67","line":"#DADEE3","control":"#86909A","accent":"#485E78","accent-ink":"#FFFFFF","accent-soft":"#E5EAF0","sel":"#485E78","sel-ink":"#FFFFFF","accent-2":"#485E78","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(236,238,241,0.72)","wall":"radial-gradient(1000px 600px at 15% 20%, #C9D2DD 0%, transparent 60%), #E1E4E8"},"dark":{"page":"#1B1E22","surface":"#212529","raised":"#282D32","code-bg":"#1E2226","ink":"#E4E6E8","muted":"#A2A9B0","line":"#363C43","control":"#707981","accent":"#ADBED4","accent-ink":"#1B1E22","accent-soft":"#2C3542","sel":"#485E78","sel-ink":"#FFFFFF","accent-2":"#ADBED4","ok":"#7FCB9C","ok-soft":"#1D3326","warn":"#E3B866","warn-soft":"#3A3020","bad":"#F0948A","bad-soft":"#3E2624","sidebar":"rgba(40,44,50,0.62)","wall":"radial-gradient(1000px 600px at 15% 20%, #3A4452 0%, transparent 60%), #15181C"}}};
-const ui = { theme: 'system', ids: false, sid: 'A7', palette: 'nebula', side: null };
-try { ui.palette = localStorage.getItem('signal-palette') || 'nebula'; if (!PALETTES[ui.palette]) ui.palette = 'nebula'; } catch {}
+// The wallpaper is the review desktop behind the window, not an app surface.
+const PALETTES = {"harbor":{"name":"Harbor (calm blue)","light":{"page":"#F2F5F8","surface":"#F9FBFC","raised":"#FFFFFF","code-bg":"#EDF1F5","ink":"#1B2733","muted":"#526070","line":"#D8E0E8","control":"#8593A3","accent":"#2D5F8E","accent-ink":"#FFFFFF","accent-soft":"#E2EBF4","sel":"#2D5F8E","sel-ink":"#FFFFFF","accent-2":"#2D5F8E","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(232,238,245,0.72)","wall":"radial-gradient(1000px 600px at 15% 20%, #B9CDE3 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #D3DFEC 0%, transparent 60%), #DCE4EE"},"dark":{"page":"#151B22","surface":"#1B232C","raised":"#222C37","code-bg":"#18202A","ink":"#E2E8EE","muted":"#9CAAB8","line":"#2F3A46","control":"#6A7888","accent":"#8EB8E2","accent-ink":"#12202E","accent-soft":"#23344A","sel":"#2F5F8E","sel-ink":"#FFFFFF","accent-2":"#8EB8E2","ok":"#7FCB9C","ok-soft":"#1D3326","warn":"#E3B866","warn-soft":"#3A3020","bad":"#F0948A","bad-soft":"#3E2624","sidebar":"rgba(28,40,56,0.62)","wall":"radial-gradient(1000px 600px at 15% 20%, #284A70 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #1B3350 0%, transparent 60%), #101820"}}};
+const ui = { theme: 'system', ids: false, sid: 'A7', palette: 'harbor', side: null };
 function applyPalette() {
-  const p = PALETTES[ui.palette] || PALETTES.nebula;
+  const p = PALETTES.harbor;
   const v = (o) => Object.entries(o).map(([k, x]) => `--${k}: ${x};`).join(' ');
   document.getElementById('palette-style').textContent =
     `:root { ${v(p.light)} } :root[data-theme="light"] { ${v(p.light)} } :root[data-theme="dark"] { ${v(p.dark)} } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${v(p.dark)} } }`;
-  const sel = document.getElementById('r-pal'); if (sel) sel.value = ui.palette;
 }
 try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
 
@@ -576,7 +567,7 @@ function homeBody({ empty = false, update = true } = {}) {
   return `${update ? '<div class="notice info"><p><strong>Mockyard 1.1 is ready.</strong> Restart to install. Your running backends start again on their ports.</p><button data-go="A16">What\'s new</button><button class="primary">Restart</button></div>' : ''}
   <div class="page">
     <section class="stack" style="position:relative">${region('A7.a')}
-      <div class="page-head"><h1>Your backends</h1><button data-go="A9">New backend</button><button>Open folder</button></div>
+      <div class="page-head"><h1>Your backends</h1></div>
       <ul class="rows" role="listbox" aria-label="Backends">
         ${D.backends.map((b, i) => `<li role="option" aria-selected="${i === 0}" style="display:block">
           <div class="backend-row"><div style="min-width:0"><div class="name">${b.id}</div><div class="path">${b.path}</div></div>
@@ -1555,7 +1546,7 @@ const COVERAGE = [
 
 ];
 const DECISIONS = [
-  { q: 'A sidebar is back. Is this one all right?', why: 'You asked for a native Mac app, and Mac apps (Finder, Mail, Xcode) use a source-list sidebar. It is not the old one: Home, your backends with their state, and five places under the open backend, instead of 21 sections in 4 bands. It hides with ⌃⌘S or the toolbar button, and it closes by itself in narrow windows. Version 3 of this page (commit ec53b618) has the top-bar layout for comparison.', see: ['E1', 'A7', 'A10'] },
+  { q: 'Decided: the native Mac design with its source-list sidebar.', why: 'Confirmed by you on 2026-12-01. The sidebar holds Home, the backends with their state and the five places of the open backend, and it collapses.', see: ['E1', 'A7'] },
   { q: 'Is the native Mac window possible in the app?', why: 'Yes, according to the Tauri docs: titleBarStyle "overlay" with trafficLightPosition (Tauri 2.4 and later; the app uses 2.12) puts the traffic lights in our toolbar, and the "sidebar" window effect gives the real macOS sidebar material (it needs a transparent window). Whether transparent windows need macOSPrivateApi is to be confirmed in the build phase. The web dashboard (npx mockyard web) has no traffic lights and a solid sidebar.' },
   { q: 'Windows and Linux builds (T17.K2) would show this Mac-style window. Is that fine?', why: 'The usual choice is to keep the same layout and draw that system\'s window buttons instead of the traffic lights. Say if those builds matter for 1.0.' },
   { q: 'Five places: Endpoints, Requests, Data, Traffic, Settings. Is Requests its own place?', why: 'Saved requests, environments, history and the runner are about what you send; Endpoints is about what Mockyard responds. Folding them together made Endpoints crowded. The alternative is a Saved and History switch inside Endpoints.', see: ['R1', 'E1'] },
@@ -1568,9 +1559,9 @@ const DECISIONS = [
   { q: 'Who decides which scenario responds: the request or you?', why: 'Default: the first scenario (left to right) whose conditions match the request, with Normal as the fallback. "Always one scenario" overrides that for every request, which is how you show an error state in your app. Both are visible at the top of Responses.', see: ['E2', 'E15'] },
   { q: 'In Try it, response headers start folded and request headers start open. Keep that?', why: 'Request headers are what you change most. Response headers are usually only checked, so they fold to keep the body in view. E14 shows them open.', see: ['E1', 'E14'] },
   { q: 'Frozen names stay as they are until the final name (T17.K0).', why: 'x-tempo-* headers, TEMPO_* variables, ~/.tempo-local-backend and tlb_ keys appear unchanged. Rename them only at the K0 gate, with migration.', see: ['S8', 'A14'] },
-  { q: 'Font: the Mac system font (SF Pro), nothing to bundle.', why: 'Native Mac apps use the system font, so the app ships no font files and works offline. The previous Atkinson Hyperlegible question is closed.' },
+  { q: 'Decided: the Mac system font (SF Pro), nothing to bundle.', why: 'Native Mac apps use the system font, so the app ships no font files and works offline. The previous Atkinson Hyperlegible question is closed.' },
   { q: 'Research features not in the spec: add any?', why: 'gRPC and MQTT, breakpoints, compare two requests, AI writes mocks from a prompt, WireMock and Hoppscotch formats, a black theme. Each has a proposed home in Coverage but no screen.' },
-  { q: 'Colours: which palette?', why: 'Nebula (indigo and magenta) and Abyss (charcoal teal and cyan, with an orange highlight) come from your two reference images; Harbor and Slate are calmer. All pass contrast checks, including white text on selected rows. Your references are dark only, so the light versions are my guess. The desktop picture behind the window is only for review: it is what the see-through sidebar shows.' },
+  { q: 'Decided: Harbor (calm blue).', why: 'Confirmed by you on 2026-12-01. Light and dark both pass contrast checks, including white text on selected rows.' },
 
 ];
 
@@ -1726,10 +1717,8 @@ $('#r-cov').onclick = () => {
 };
 $('#r-dec').onclick = () => reviewSheet('Decisions for you', `<ol style="margin:0;padding-left:18px;display:grid;gap:14px">${DECISIONS.map((d) => `<li><strong>${d.q}</strong><p class="muted" style="margin-top:4px">${d.why}</p>${d.see ? `<p style="margin-top:4px">See ${d.see.map((s) => `<button class="link" data-sid="${s}">${s}</button>`).join(' ')}</p>` : ''}</li>`).join('')}</ol>`);
 
-if (new URLSearchParams(location.search).get('palette')) ui.palette = new URLSearchParams(location.search).get('palette');
 applyPalette();
 let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => go(ui.sid, false), 150); });
-$('#r-pal').onchange = (e) => { ui.palette = e.target.value; try { localStorage.setItem('signal-palette', ui.palette); } catch {} applyPalette(); };
 applyTheme();
 const start = (location.hash || '').slice(1);
 const q = new URLSearchParams(location.search);
