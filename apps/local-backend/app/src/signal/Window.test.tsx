@@ -49,7 +49,7 @@ it('AC-2 toggles the sidebar with Control Command S and opens Connect', async ()
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
   expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Close Connect' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
   expect(document.querySelector('.signal-window')).toHaveAttribute('data-sidebar', 'false');
 });
@@ -128,7 +128,7 @@ it.each([{ metaKey: true }, { ctrlKey: true }])(
     fireEvent.keyDown(document, { key: '/', ...modifier });
     const sheet = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' });
     expect(sheet).toHaveAttribute('aria-modal', 'true');
-    const close = within(sheet).getByRole('button', { name: 'Close keyboard shortcuts' });
+    const close = within(sheet).getByRole('button', { name: 'Close' });
     expect(close).toHaveFocus();
     fireEvent.keyDown(close, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -40,11 +40,6 @@ export function OpenExistingDialog({ onClose, onOpened }: { onClose: () => void;
           </ul>
         )}
         <ErrorNote error={open.error === null ? null : errorMessage(open.error)} />
-        <div className="row end">
-          <button type="button" onClick={onClose}>
-            Close
-          </button>
-        </div>
       </div>
     </Modal>
   );

@@ -24,7 +24,9 @@ it('AC-5 lists every registry shortcut in its group, including menu aliases', ()
 it('AC-5 wraps focus in the sheet and supports the close button', async () => {
   const close = vi.fn();
   render(<ShortcutsSheet commands={createRegistry(makeActions(), projects, context)} onClose={close} />);
-  const button = screen.getByRole('button', { name: 'Close keyboard shortcuts' });
+  const button = screen.getByRole('button', { name: 'Close' });
+  expect(button).toHaveTextContent('✕');
+  expect(button.parentElement).toContainElement(screen.getByRole('heading', { name: 'Keyboard shortcuts' }));
   await userEvent.tab();
   expect(button).toHaveFocus();
   await userEvent.tab({ shift: true });

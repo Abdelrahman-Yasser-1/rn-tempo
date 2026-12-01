@@ -53,7 +53,7 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
   return (
     <div className="overlay">
       <div ref={box} className={wide ? 'modal wide' : 'modal'} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown}>
-        <h2 id={titleId}>{title}</h2>
+        <div className="modal-heading"><h2 id={titleId}>{title}</h2><button type="button" className="modal-close" onClick={onClose} aria-label="Close">✕</button></div>
         {children}
       </div>
     </div>
