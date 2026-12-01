@@ -5,7 +5,7 @@ import { createTauriTransport, type TauriDeps } from './tauri';
 import type { BackendStatus, RequestEntry } from './types';
 import { adminUrl, checkAdminRoute, CSRF_HEADER, createWebTransport, type WebDeps } from './web';
 
-const STATUS: BackendStatus = { path: 'shop', name: 'shop', state: 'running', scheme: 'http', port: 8556, notice: null, error: null, logTail: [] };
+const STATUS: BackendStatus = { path: 'shop', name: 'shop', state: 'running', scheme: 'http', port: 8556, configuredPort: 8556, notice: null, error: null, logTail: [] };
 const ENTRY: RequestEntry = { id: 1, at: '2026-01-01T00:00:00.000Z', method: 'GET', url: '/products', status: 200, ms: 3, req: {}, res: {} };
 
 interface Harness {

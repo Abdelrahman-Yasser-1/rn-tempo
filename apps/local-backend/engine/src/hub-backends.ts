@@ -30,6 +30,7 @@ export interface BackendStatusJson {
   state: 'stopped' | 'starting' | 'running' | 'error';
   scheme: 'http' | 'https' | null;
   port: number | null;
+  configuredPort: number | null;
   notice: string | null;
   error: string | null;
   logTail: string[];
@@ -159,9 +160,12 @@ export class BackendRegistry implements BackendHost {
   status(id: string): BackendStatusJson {
     const entry = this.entries.get(id);
     let name = id;
+    let configuredPort: number | null = null;
     let broken: string | undefined;
     try {
-      name = readDefinitionText(join(this.folder(id), DEFINITION_FILE)).definition.name;
+      const definition = readDefinitionText(join(this.folder(id), DEFINITION_FILE)).definition;
+      name = definition.name;
+      configuredPort = definition.port;
     } catch (error) {
       broken = firstLine(error, 'The definition cannot be read.');
     }
@@ -173,6 +177,7 @@ export class BackendRegistry implements BackendHost {
       state: running !== undefined ? 'running' : entry?.starting !== undefined ? 'starting' : error !== null ? 'error' : 'stopped',
       scheme: running?.scheme ?? null,
       port: running?.port ?? null,
+      configuredPort,
       notice: running?.notice ?? null,
       error: running === undefined ? error : null,
       logTail: [],
