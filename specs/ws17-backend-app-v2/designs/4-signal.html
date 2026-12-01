@@ -161,7 +161,7 @@ body:not(.show-ids) .idbadge.region { display: none; }
 .detail-head p { color: var(--muted); margin-top: 4px; max-width: 70ch; }
 
 /* Segmented control and chips */
-.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--r-control); overflow: hidden; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--r-control); overflow: hidden; flex-wrap: wrap; justify-self: start; width: max-content; max-width: 100%; }
 .seg button { border: 0; border-radius: 0; background: var(--raised); min-height: 28px; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
@@ -290,6 +290,8 @@ details.more summary { cursor: pointer; font-weight: 600; }
   .backend-row .port { display: none; }
   .server .port, .bar-sep { display: none; }
   .kv { grid-template-columns: 1fr; }
+  .req-line, .panel-head { flex-wrap: wrap; }
+  .req-line .url, .req-line input { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -961,7 +963,6 @@ screen({ id: 'R11', group: 'R', title: 'No saved requests yet', place: 'requests
   <div class="empty"><h2>No saved requests yet</h2><p>Saved requests live as files in <code>requests/</code>, so you can commit and review them. Start a new one, paste a cURL command, or import a Postman, Insomnia, Bruno or HAR file.</p>
   <div class="row"><button class="primary">New request</button><button data-go="E9">Import</button></div></div></div></div>` });
 
-/* @@REQUESTS@@ */
 /* ================= D: Data (tables, users, media, content, snapshots) ================= */
 function dataNav(sel) {
   const g = [['Tables', [['products', '3', 'D1'], ['orders', '5', 'D1']]], ['People', [['Users', '4', 'D5']]], ['Files', [['Media', '6', 'D6']]], ['Content', [['FAQ', '3 entries', 'D7'], ['Promo banner', '1 entry', 'D7']]]];
@@ -1076,20 +1077,337 @@ screen({ id: 'D9', group: 'D', title: 'Snapshots: save, restore, reset to seed, 
 screen({ id: 'D10', group: 'D', title: 'Data while the backend is stopped', place: 'data', backendState: 'stopped', runningCount: 0, render: () => `<div class="notice"><span class="state stopped">Stopped</span><p>shop is not answering requests. You can still edit endpoints, fields and settings.</p><button class="primary">Start shop</button></div>
   <div class="split">${dataNav('products')}<div class="detail"><div class="empty"><h2>Records live in the running backend</h2><p>Start shop to see and edit records. You can change the fields of a table now.</p><div class="row"><button class="primary">Start shop</button><button data-go="D3">Edit fields</button></div></div></div></div>` });
 
-/* @@DATA@@ */
-/* @@TRAFFIC@@ */
-/* @@SETTINGS@@ */
-/* @@CONNECT@@ */
-/* @@STATES@@ */
+/* ================= T: Traffic (every request, captured webhooks, agent activity, log, send to app) ================= */
+function trList(sel, { filter = 'all', empty = false } = {}) {
+  const rows = D.traffic.filter((t) => filter === 'all' || (filter === 'flag' ? t.flag : filter === 'Agent' ? t.src === 'Agent' : t.src === filter));
+  return `<div class="list-pane" style="position:relative">${region('T.list')}
+    <div class="list-tools">
+      <div class="row" style="flex-wrap:nowrap"><label class="sr-only" for="trf">Filter by path</label><input id="trf" type="search" placeholder="Filter by path" class="grow"><button aria-pressed="false" title="Pause the live list (P)">Pause</button></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <select aria-label="From" class="grow"><option ${filter === 'all' ? 'selected' : ''}>From anywhere</option><option>From your app</option><option ${filter === 'Agent' ? 'selected' : ''}>From AI agents</option><option>From the shared link</option><option ${filter === 'Captured' ? 'selected' : ''}>Captured webhooks</option><option>Sent from Mockyard</option></select>
+        <select aria-label="Answer" class="grow"><option ${filter !== 'flag' ? 'selected' : ''}>All answers</option><option>Errors (4xx and 5xx)</option><option ${filter === 'flag' ? 'selected' : ''}>Breaks openapi.yaml</option></select>
+      </div>
+    </div>
+    <ul class="list" role="listbox" aria-label="Requests">${empty ? '' : rows.map((r, i) => `<li class="opt" role="option" aria-selected="${i === sel}" style="display:grid;grid-template-columns:62px 46px minmax(0,1fr) 34px;gap:0 8px">
+      <span class="small muted">${r.t}</span><span class="method">${r.m}</span><span class="path">${r.p}</span><span class="code ${sclass(r.s)}">${r.s}</span>
+      <span class="small muted" style="grid-column:3/5">${r.who}${r.flag ? ', <span style="color:var(--warn)">breaks spec</span>' : ''}</span></li>`).join('')}</ul>
+    <div class="list-foot"><button data-go="T5">Server log</button><button data-go="T6">Send to app</button><button>Clear</button></div></div>`;
+}
+const trSummary = () => `<p class="small muted" style="position:relative">Last hour: 132 requests, 4 errors (3%), slowest <code>GET /products</code> at 210 ms. Records: products 3, orders 5, users 4.</p>`;
+screen({ id: 'T1', group: 'T', title: 'Traffic: live requests, detail, replay, open in Requests, save as scenario, last-hour summary', place: 'traffic', render: () => `<div class="split">${trList(0)}<div class="detail">${trSummary()}
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">GET</span>/products/7</h2><p><span class="code s4">404 Not found</span> in 6 ms at 10:14:22 from iPhone 17 simulator</p></div>
+    <button>Replay</button><button data-go="R1">Open in Requests</button><button data-go="E2">Save answer as scenario</button></div>
+  <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <section class="stack"><h4>Request</h4><dl class="kv"><dt>user-agent</dt><dd>ShopApp/1.4 CFNetwork/3826</dd><dt>accept</dt><dd>application/json</dd><dt>authorization</dt><dd>Bearer ••••••• (hidden)</dd><dt>Matched</dt><dd class="plain">GET /products/:id, Normal scenario</dd></dl></section>
+    <section class="stack"><h4>Answer</h4><dl class="kv"><dt>content-type</dt><dd>application/json</dd><dt>x-request-id</dt><dd>c1d9…</dd></dl><pre class="json">${json({ error: 'Not found', detail: 'No product has id 7.' })}</pre></section>
+  </div></div></div>` });
+screen({ id: 'T2', group: 'T', title: 'Requests that break openapi.yaml', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'flag' })}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/products</h2><p><span class="code s2">201 Created</span> in 19 ms at 10:13:58 from Claude Code (MCP)</p></div><button>Replay</button><button data-go="E4">Checks for this endpoint</button></div>
+  <div class="callout bad"><span class="state bad">Breaks openapi.yaml</span><p><code>body.price</code> must be a number. It was the string "15". Mockyard answered anyway because strict mode is off.</p></div>
+  <section class="stack"><h4>Body sent</h4><pre class="json">${json({ title: 'Phone Stand', price: '15', category: 'home' })}</pre></section></div></div>` });
+screen({ id: 'T3', group: 'T', title: 'Captured webhook (was Inbox)', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'Captured' })}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/inbox/stripe</h2><p>Captured at 10:12:03 from Stripe. Answered 200.</p></div><button>Send it again to shop</button><button>Copy as cURL</button></div>
+  <dl class="kv"><dt>stripe-signature</dt><dd>t=1796111523,v1=5257a8…</dd><dt>content-type</dt><dd>application/json</dd></dl>
+  <pre class="json">${json({ id: 'evt_1Q2w', type: 'payment_intent.succeeded', data: { object: { id: 'pi_3Q', amount: 2450, currency: 'usd' } } })}</pre></div></div>` });
+screen({ id: 'T4', group: 'T', title: 'AI agent activity: tool calls with undo', place: 'traffic', render: () => `<div class="split">${trList(0, { filter: 'Agent' })}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>Claude Code changed shop</h2><p>3 tool calls at 10:13. A snapshot was taken first.</p></div><button class="primary">Undo these changes</button></div>
+  <ul class="rows">
+    <li><span class="state ok">Done</span><code class="grow">create_record products {"title":"Phone Stand"}</code><span class="muted small">write</span></li>
+    <li><span class="state ok">Done</span><code class="grow">set_scenario GET /products/:id "Not found"</code><span class="muted small">write</span></li>
+    <li><span class="state bad">Blocked</span><code class="grow">delete_table orders</code><span class="muted small">Profile Standard does not allow destructive tools</span></li>
+  </ul>
+  <p class="small muted">Change what agents may do in <button class="link" data-go="C4">Connect, AI agents</button>.</p></div></div>` });
+screen({ id: 'T5', group: 'T', title: 'Server log (readable, not raw JSON)', place: 'traffic', render: () => `<div class="split">${trList(-1)}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>Server log</h2><p>What shop reported since it started at 10:11:47.</p></div><select aria-label="Level"><option>All levels</option><option>Warnings and errors</option></select><button>Copy raw log</button></div>
+  <div class="table-wrap"><table><tbody>
+    ${[['10:11:47', 'Info', 'shop started on https://localhost:8443'], ['10:11:47', 'Info', 'Loaded 12 endpoints, 2 tables and 2 content types from backend.json'], ['10:12:30', 'Warning', 'backend.json changed on disk. Reloaded.'], ['10:13:58', 'Info', 'Claude Code created products 3 through MCP'], ['10:14:05', 'Warning', 'Port 8444 is in use, so tempo could not start']]
+      .map(([t, l, m]) => `<tr><td class="muted">${t}</td><td>${l === 'Warning' ? '<span class="state warn">Warning</span>' : '<span class="muted">Info</span>'}</td><td class="wrap">${m}</td></tr>`).join('')}
+  </tbody></table></div></div></div>` });
+screen({ id: 'T6', group: 'T', title: 'Send to app: test push notification, webhook, realtime message', place: 'traffic', render: () => `<div class="split">${trList(0)}<div class="detail"></div></div>
+  <div class="layer"><aside class="sheet" aria-labelledby="sa"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="sa">Send to your app</h2><button class="icon-btn" data-go="T1" aria-label="Close">✕</button></div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true">Push notification</button><button role="tab" aria-selected="false">Webhook</button><button role="tab" aria-selected="false">Realtime message</button></div>
+    <label class="field">Send to<select><option>Mona Ali's devices (2 tokens)</option><option>A device token…</option></select></label>
+    <label class="field">Title<input value="Your order shipped"></label>
+    <label class="field">Text<input value="Order A-1042 is on its way."></label>
+    <label class="field">Data<span class="help">JSON your app receives</span><textarea rows="3">{ "orderId": "A-1042" }</textarea></label>
+    <div class="callout ok"><span class="state ok">Sent</span><p>FCM accepted it for 2 devices at 10:16.</p></div>
+    <p class="small muted">Needs FCM or APNs set up in <button class="link" data-go="S5">Settings, Push</button>. History of sends is in Settings too.</p>
+    <div class="row end"><button class="primary">Send push</button></div>
+  </div></aside></div>` });
+screen({ id: 'T7', group: 'T', title: 'No traffic yet', place: 'traffic', render: () => `<div class="split">${trList(0, { empty: true })}<div class="detail">
+  <div class="empty"><h2>No requests yet</h2><p>Run your app against shop and each request appears here as it arrives. Or send one from Endpoints.</p><div class="row"><button class="primary" data-go="C1">Connect your app</button><button data-go="E1">Go to Endpoints</button></div></div></div></div>` });
+
+/* ================= S: Settings (one page per backend, one save bar) ================= */
+const SET_SECTIONS = [['S1', 'Server and HTTPS'], ['S2', 'Answers'], ['S3', 'Simulate'], ['S4', 'Sign-in'], ['S5', 'Push'], ['S6', 'Webhooks'], ['S7', 'Forward and record'], ['S8', 'Automated tests'], ['S9', 'Team'], ['S10', 'Backup and remove']];
+function settingsPage(active, inner, { dirty = false, readonly = false } = {}) {
+  return `<div class="split" style="grid-template-columns:220px minmax(0,1fr)">
+    <nav class="list-pane" aria-label="Settings sections" style="position:relative">${region('S.nav')}<ul class="list" style="padding-top:12px">${SET_SECTIONS.map(([id, l]) => `<li class="opt" role="link" aria-current="${id === active ? 'page' : 'false'}" aria-selected="${id === active}" data-go="${id}">${l}</li>`).join('')}</ul></nav>
+    <div style="display:flex;flex-direction:column;min-height:0;min-width:0"><div class="detail" style="flex:1;max-width:820px">
+      ${readonly ? '<div class="callout"><span class="state off">View only</span><p>You are a viewer on this team server. Ask an admin to change settings.</p></div>' : ''}
+      <fieldset ${readonly ? 'disabled' : ''} style="display:grid;gap:18px">${inner}</fieldset></div>
+      ${dirty ? '<div class="row" style="padding:10px 24px;border-top:1px solid var(--line);background:var(--raised)"><strong class="grow">Unsaved changes</strong><button>Discard</button><button class="primary">Save changes</button></div>' : ''}
+    </div></div>`;
+}
+screen({ id: 'S1', group: 'S', title: 'Server and HTTPS: port, certificate, browsers (CORS)', place: 'settings', render: () => settingsPage('S1', `
+  <h2>Server and HTTPS</h2>
+  <div class="form-grid"><label class="field">Port<input value="8443" inputmode="numeric"></label><label class="field">Listen on<select><option>This Mac and the Wi-Fi network</option><option>This Mac only</option></select></label></div>
+  <div class="callout"><span class="state warn">HTTPS is off</span><p>There is no certificate yet, so shop answers over plain HTTP.</p><button class="primary">Create certificate</button></div>
+  <div class="callout ok"><span class="state ok">HTTPS is on</span><p>Certificate for localhost, 192.168.1.32 and 10.0.2.2. Valid until Nov 2027.</p><button>Show details</button><button>Make a new one</button></div>
+  <p class="small muted">Both states are shown for review.</p>
+  <h3>Browsers (CORS)</h3><p class="muted prose">Web apps on another port need permission to call shop.</p>
+  <div class="form-grid"><label class="field">Allowed origins<input class="mono" value="http://localhost:5173, http://localhost:3000"></label><label class="check" style="align-self:end"><input type="checkbox" checked> Allow cookies and credentials</label></div>`, { dirty: true }) });
+screen({ id: 'S2', group: 'S', title: 'Answers: shared wrapper, error template, common headers, reusable answers', place: 'settings', render: () => settingsPage('S2', `
+  <h2>Answers</h2><p class="muted prose">Defaults for every endpoint. An endpoint can override them.</p>
+  <div class="form-grid"><label class="field">Wrap successful answers<select><option>No wrapper</option><option>{ "data": … }</option><option>{ "success": true, "data": … }</option></select></label><label class="field">Error shape<select><option>Problem details (RFC 9457)</option><option>{ "error": message }</option></select></label></div>
+  <h3>Headers on every answer</h3>
+  <div class="table-wrap"><table><tbody><tr><td class="mono">x-powered-by</td><td class="mono">Mockyard</td><td><button class="quiet" aria-label="Remove">✕</button></td></tr><tr><td><input class="mono" placeholder="Add a header" aria-label="New header"></td><td><input class="mono" aria-label="Value"></td><td></td></tr></tbody></table></div>
+  <h3>Reusable answers</h3><p class="muted">Endpoints can answer with one of these by name.</p>
+  <ul class="rows"><li><code class="grow">maintenance</code><span class="muted">503 with Retry-After</span><button>Edit</button></li><li><code class="grow">paginated-empty</code><span class="muted">200, empty page</span><button>Edit</button></li></ul><button style="justify-self:start">New reusable answer</button>`) });
+screen({ id: 'S3', group: 'S', title: 'Simulate: speed, network presets, failures, offline, rate limits, session mode', place: 'settings', render: () => settingsPage('S3', `
+  <h2>Simulate</h2><p class="muted prose">Make every endpoint behave like a bad day. Each endpoint can override this in its Answer.</p>
+  <fieldset><legend>Network</legend><div class="seg" role="radiogroup">${['Unlimited', 'Fast 4G', 'Slow 3G', 'Flaky Wi-Fi', 'Offline'].map((n, i) => `<button aria-pressed="${i === 2}">${n}</button>`).join('')}</div>
+    <div class="form-grid"><label class="field">Delay<select><option>From the preset: 400 to 1,200 ms</option><option>Custom</option></select></label><label class="field">Download<span class="help">kbps</span><input value="400"></label><label class="field">Upload<span class="help">kbps</span><input value="400"></label></div></fieldset>
+  <fieldset><legend>Failures</legend><div class="form-grid"><label class="field">Fail this share of requests<span class="help">percent</span><input value="10"></label><label class="field">Answer failures with<select><option>500 Server error</option><option>503 Unavailable</option></select></label><label class="field">Drop the connection<span class="help">percent</span><input value="0"></label><label class="field">Rate limit<select><option>None</option><option>60 a minute, then 429</option></select></label></div>
+    <p class="muted">So far: 13 failed on purpose, 0 dropped.</p></fieldset>
+  <fieldset><legend>Sessions</legend><label class="check"><input type="radio" name="sm" checked> Shared: everyone sees the same data</label><label class="check"><input type="radio" name="sm"> Separate per device: each device gets its own copy</label></fieldset>
+  <div class="callout"><span class="state warn">Simulation is on</span><p>Your app sees Slow 3G and 10% failures. A notice shows this on every screen while it is on.</p><button>Turn off</button></div>`, { dirty: true }) });
+screen({ id: 'S4', group: 'S', title: 'Sign-in: token lifetimes and the OAuth 2 sign-in mock', place: 'settings', render: () => settingsPage('S4', `
+  <h2>Sign-in</h2>
+  <div class="form-grid"><label class="field">Access token lasts<span class="help">minutes</span><input value="30"></label><label class="field">Refresh token lasts<span class="help">days</span><input value="30"></label><label class="field">Largest upload<span class="help">MB</span><input value="100"></label></div>
+  <h3>OAuth 2 sign-in mock</h3><p class="muted prose">A fake "Sign in with…" provider, so you can test OAuth flows without Google or Apple.</p>
+  <label class="check"><input type="checkbox" checked> On</label>
+  <div class="form-grid"><label class="field">Client ID<input class="mono" value="shop-ios"></label><label class="field">Client secret<div class="row"><input class="mono grow" type="password" value="sec_8812" aria-label="Client secret"><button>Copy</button></div></label><label class="field">Redirect addresses<input class="mono" value="shopapp://callback"></label></div>
+  <h4>Addresses to paste into your app</h4><dl class="kv"><dt>Authorize</dt><dd>https://localhost:8443/oauth/authorize</dd><dt>Token</dt><dd>https://localhost:8443/oauth/token</dd><dt>User info</dt><dd>https://localhost:8443/oauth/userinfo</dd></dl>`) });
+screen({ id: 'S5', group: 'S', title: 'Push: FCM and APNs setup, send history', place: 'settings', render: () => settingsPage('S5', `
+  <h2>Push</h2><p class="muted prose">Lets Mockyard send real test notifications to your app. Send one from Traffic, Send to app.</p>
+  <h3>Firebase (Android, and iOS through Firebase)</h3><div class="row"><span class="state ok">Set up</span><span class="file grow">shop-firebase-adminsdk.json</span><button>Replace</button><button class="danger">Remove</button></div>
+  <h3>Apple (APNs)</h3><div class="form-grid"><label class="field">Key file (.p8)<div class="row"><span class="file grow">Not set</span><button>Choose</button></div></label><label class="field">Key ID<input class="mono"></label><label class="field">Team ID<input class="mono"></label><label class="field">Bundle ID<input class="mono" value="com.shop.app"></label><label class="field">Server<select><option>Sandbox</option><option>Production</option></select></label></div>
+  <h3>Sent</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:16</td><td>Your order shipped</td><td>2 devices</td><td><span class="state ok">Delivered</span></td></tr><tr><td class="muted">09:58</td><td>Test</td><td>1 device</td><td><span class="state bad">Token not registered</span></td></tr></tbody></table></div>`) });
+screen({ id: 'S6', group: 'S', title: 'Webhooks: call your server when data changes, with a signing secret and deliveries', place: 'settings', render: () => settingsPage('S6', `
+  <h2>Webhooks</h2><p class="muted prose">Call another server when records change, the way a real backend would.</p>
+  <ul class="rows"><li aria-selected="true"><div class="grow"><strong>Order changes</strong><div class="small muted mono">https://staging.shop.dev/hooks/orders</div></div><span class="muted">orders.created, orders.updated</span><span class="state ok">On</span></li></ul>
+  <div class="form-grid"><label class="field">Address<input class="mono" value="https://staging.shop.dev/hooks/orders"></label><label class="field">Send when<input class="mono" value="orders.created, orders.updated"></label><label class="field">Signing secret<div class="row"><input class="mono grow" type="password" value="whsec_77" aria-label="Signing secret"><button>Copy</button></div></label></div>
+  <h3>Recent deliveries</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:13:58</td><td class="mono">orders.created</td><td><span class="code s2">200</span></td><td class="muted">84 ms</td><td><button>Resend</button></td></tr><tr><td class="muted">10:02:11</td><td class="mono">orders.updated</td><td><span class="code s5">502</span></td><td class="muted">Retried 3 times</td><td><button>Resend</button></td></tr></tbody></table></div>
+  <button style="justify-self:start">New webhook</button>`) });
+screen({ id: 'S7', group: 'S', title: 'Forward and record: send unmatched requests to a real API, turn them into endpoints', place: 'settings', render: () => settingsPage('S7', `
+  <h2>Forward and record</h2><p class="muted prose">Mock only what you need. Requests that match no endpoint go to a real server instead of answering 404.</p>
+  <label class="field">Real server address<span class="help">Leave empty to answer 404.</span><input class="mono" type="url" value="https://api.shop.dev"></label>
+  <label class="check"><input type="checkbox" checked> Record what comes back</label>
+  <div class="callout"><span class="state warn">Recording</span><p>14 requests recorded. Secret headers (Authorization, Cookie) are removed before saving.</p><button class="primary">Review 6 new endpoints</button></div>`) });
+screen({ id: 'S8', group: 'S', title: 'Automated tests: test mode headers, CI sessions', place: 'settings', render: () => settingsPage('S8', `
+  <h2>Automated tests</h2>
+  <p class="prose">Send <code>x-tempo-test-mode: 1</code> with a request to skip delays and use a fixed clock and seeded random values. Add <code>x-tempo-test-delays: 1</code> to keep the delays.</p>
+  <p class="small muted">These header names stay until the final product name is chosen (T17.K0). After that, both old and new names will work.</p>
+  <h3>CI sessions</h3><p class="muted prose">Each CI run gets its own copy of the data that is thrown away after the run. Needs a team server.</p>
+  <div class="table-wrap"><table><tbody><tr><td class="mono">ci-4821</td><td>main, e2e-ios</td><td class="muted">Started 09:40</td><td><span class="state ok">Running</span></td><td><button class="danger">End</button></td></tr></tbody></table></div>
+  <pre class="codeblock">TEMPO_BACKEND_URL=https://mock.acme.dev  TEMPO_SESSIONS_KEY=•••• yarn e2e</pre>`) });
+screen({ id: 'S9', group: 'S', title: 'Team (team server only): members and roles, invites, two-step reset, API keys, audit log', place: 'settings', render: () => settingsPage('S9', `
+  <h2>Team</h2><p class="muted">shop on mock.acme.dev. You are an admin.</p>
+  <div class="table-wrap"><table><thead><tr><th>Member</th><th>Role</th><th>Two-step sign-in</th><th></th></tr></thead><tbody>
+    <tr><td>Mona Ali</td><td><select aria-label="Role"><option>Admin</option></select></td><td><span class="state ok">On</span></td><td></td></tr>
+    <tr aria-selected="true"><td>Karim Saad</td><td><select aria-label="Role"><option>Editor</option><option>Viewer</option><option>Admin</option></select></td><td><span class="state ok">On</span></td><td><button>Reset two-step</button><button class="danger">Remove</button></td></tr>
+    <tr><td>qa@acme.dev</td><td>Viewer</td><td><span class="state off">Invited</span></td><td><button>Copy invite link</button></td></tr></tbody></table></div>
+  <button style="justify-self:start">Invite someone</button>
+  <h3>API keys</h3><ul class="rows"><li><code class="grow">tlb_ci_••••3f1a</code><span class="muted">CI pipeline, Editor, used 09:40</span><button class="danger">Revoke</button></li></ul><button style="justify-self:start">New API key</button>
+  <h3>Audit log</h3><div class="table-wrap"><table><tbody><tr><td class="muted">10:13</td><td>Claude Code (key tlb_ci)</td><td class="wrap">Created products 3</td></tr><tr><td class="muted">09:51</td><td>Karim Saad</td><td class="wrap">Changed GET /products to Error 500</td></tr></tbody></table></div>`) });
+screen({ id: 'S10', group: 'S', title: 'Backup and remove', place: 'settings', render: () => settingsPage('S10', `
+  <h2>Backup and remove</h2>
+  <section class="stack"><h3>Backup</h3><p class="muted prose">Saves backend.json, handlers, seed data, records and media as one .zip you can open on another Mac.</p><div class="row"><button>Save backup</button><button>Restore from backup</button></div></section>
+  <section class="stack"><h3>Remove shop from Mockyard</h3><p class="muted prose">Stops shop and removes it from your list. The folder and its files stay on disk.</p><button class="danger" style="justify-self:start">Remove from Mockyard</button></section>`) });
+
+/* ================= C: Connect (your app, devices, share link, AI agents) ================= */
+function connectSheet(tab, inner) {
+  const tabs = [['C1', 'Your app'], ['C2', 'Devices'], ['C3', 'Share a link'], ['C4', 'AI agents']];
+  return endpointsBody('e1', 'try') + `<div class="layer"><aside class="sheet wide" aria-labelledby="cn"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="cn">Connect to shop</h2><button class="icon-btn" data-go="E1" aria-label="Close">✕</button></div>
+    <div class="subtabs" role="tablist">${tabs.map(([id, l]) => `<button role="tab" aria-selected="${id === tab}" data-go="${id}">${l}</button>`).join('')}</div>${inner}</div></aside></div>`;
+}
+screen({ id: 'C1', group: 'C', title: 'Connect your app: framework, snippet, addresses, QR', place: 'endpoints', render: () => connectSheet('C1', `
+  <div class="form-grid"><label class="field">Your app uses<select><option>React Native or Expo</option><option>Web (Vite, Next.js, fetch)</option><option>Flutter</option><option>iOS (Swift)</option><option>Android (Kotlin)</option><option>Node</option><option>curl</option></select></label>
+  <label class="field">Running on<select><option>All of them</option><option>iOS simulator</option><option>Android emulator</option><option>Phone on Wi-Fi</option></select></label></div>
+  <pre class="codeblock"><span class="tok-k">export const</span> API_URL = Platform.select({
+  ios: <span class="tok-s">'https://localhost:8443'</span>,
+  android: <span class="tok-s">'https://10.0.2.2:8443'</span>,
+});</pre><button style="justify-self:start">Copy snippet</button>
+  <section class="stack"><h3>Addresses</h3><dl class="kv">${[['This Mac', 'https://localhost:8443'], ['iOS simulator', 'https://localhost:8443'], ['Android emulator', 'https://10.0.2.2:8443'], ['Phone on Wi-Fi', 'https://192.168.1.32:8443']].map(([a, u]) => `<dt>${a}</dt><dd>${u} <button class="link">Copy</button></dd>`).join('')}</dl></section>
+  <div class="row" style="align-items:start;gap:16px"><div role="img" aria-label="QR code for https://192.168.1.32:8443" style="width:120px;height:120px;border:1px dashed var(--control);border-radius:var(--r-control);display:grid;place-items:center;text-align:center" class="small muted">QR code<br>(drawn in the app)</div>
+  <p class="muted grow">Scan with a phone on the same Wi-Fi. It opens the address and offers the certificate to install.</p></div>`) });
+screen({ id: 'C2', group: 'C', title: 'Devices: each device, its address, certificate state and the honest next step', place: 'endpoints', render: () => connectSheet('C2', `
+  <ul class="rows">${D.devices.map((d, i) => `<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px" aria-selected="${i === 1}">
+    <div><strong>${d.name}</strong> <span class="muted">${d.kind}</span><div class="small mono muted">${d.url}</div></div><span class="state ${caLabel[d.ca][0]}">${caLabel[d.ca][1]}</span>
+    ${i === 1 ? `<div style="grid-column:1/-1" class="stack"><p>Mockyard installed the certificate on the emulator. <strong>One step is left for you:</strong> open Settings, Security, Encryption and credentials, then turn it on.</p><p class="small muted">Only debug builds of your app trust it. Release builds need a network security config.</p><div class="row"><button class="primary">Open the emulator's security settings</button><button class="quiet">Check again</button></div></div>` : ''}
+    ${d.ca === 'missing' ? `<div style="grid-column:1/-1" class="row"><button>Show QR to install</button><span class="small muted">Then: Settings, General, About, Certificate Trust Settings.</span></div>` : ''}
+  </li>`).join('')}</ul>
+  <p class="small muted">Simulators and emulators are found automatically. Phones appear after they send a request. Not seeing one? <button class="link" data-go="A13">Troubleshoot</button></p>`) });
+screen({ id: 'C3', group: 'C', title: 'Share a link: visibility, expiry, read-only, QR, revoke', place: 'endpoints', render: () => connectSheet('C3', `
+  <p class="muted prose">Let a teammate or a phone off this Wi-Fi reach shop through a temporary public address. Only your API is shared. Mockyard's own settings and AI access never are.</p>
+  <fieldset><legend>Who can use the link</legend>
+    <label class="choice"><input type="radio" name="vis" checked><strong>People with the key</strong><span class="help">The link includes a key. Recommended.</span></label>
+    <label class="choice"><input type="radio" name="vis"><strong>My team</strong><span class="help">Needs a team server sign-in.</span></label>
+    <label class="choice"><input type="radio" name="vis"><strong>Anyone</strong><span class="help">No key. Anyone who finds the address can call shop.</span></label></fieldset>
+  <div class="form-grid"><label class="field">Stops after<select><option>8 hours</option><option>1 hour</option><option>24 hours</option><option>Until I stop it</option></select></label><label class="check" style="align-self:end"><input type="checkbox"> Read only (GET and HEAD)</label><label class="field">Rate limit<select><option>120 a minute</option><option>None</option></select></label></div>
+  <div class="callout ok"><span class="state ok">Shared until 18:00</span><p class="mono">https://shop-4f2a.mockyard.link/?key=k_91c2</p><button>Copy</button><button>QR</button><button class="danger">Stop sharing</button></div>
+  <p class="small muted">The link also stops when shop stops or Mockyard quits. Requests through it show in Traffic as "Shared link". Provider: decided in ADR 019.</p>`) });
+screen({ id: 'C4', group: 'C', title: 'AI agents (MCP): on/off, how they connect, what they may do, setup snippets', place: 'endpoints', render: () => connectSheet('C4', `
+  <div class="row"><span class="state ok">On</span><span class="grow muted">Claude Code used it 3 minutes ago.</span><button>Turn off</button></div>
+  <fieldset><legend>What agents may do</legend>
+    ${[['Read only', 'Look at endpoints, data and traffic.'], ['Standard', 'Also add and change endpoints, records and scenarios. Recommended.'], ['Full', 'Also delete, run code handlers and call outside addresses.']].map(([t, h], i) => `<label class="choice"><input type="radio" name="prof" ${i === 1 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
+    <p class="small muted">Before each batch of changes Mockyard saves a snapshot, so every change can be undone from Traffic.</p></fieldset>
+  <fieldset><legend>Set up your agent</legend><div class="seg" role="tablist"><button role="tab" aria-selected="true">Claude Code</button><button role="tab" aria-selected="false">Codex</button><button role="tab" aria-selected="false">Cursor</button><button role="tab" aria-selected="false">Other (HTTP)</button></div>
+    <pre class="codeblock">claude mcp add mockyard -- npx mockyard mcp --backend shop</pre><div class="row"><button>Copy</button><button>Copy AGENTS.md snippet</button></div></fieldset>
+  <details class="more"><summary>Connection details</summary><dl class="kv" style="margin-top:8px"><dt>Local command</dt><dd>npx mockyard mcp</dd><dt>HTTP address</dt><dd>http://127.0.0.1:8443/mcp</dd><dt>Token</dt><dd>•••••••• <button class="link">Show</button> <button class="link">Make a new one</button></dd></dl></details>`) });
+
+/* ================= X: states ================= */
+const notice = (cls, html) => `<div class="notice ${cls}">${html}</div>`;
+screen({ id: 'X1', group: 'X', title: 'Backend stopped: editing still works, sending waits', place: 'endpoints', backendState: 'stopped', runningCount: 0,
+  notice: () => notice('', '<span class="state stopped">Stopped</span><p>shop is not answering requests. You can still edit endpoints and settings.</p><button class="primary">Start shop</button>'),
+  render: () => endpointsBody('e1', 'try', { stopped: true }) });
+screen({ id: 'X2', group: 'X', title: 'Could not start: port in use, fixed in place', place: 'settings', backend: 'tempo', backendState: 'error',
+  notice: () => notice('bad', '<span class="state error">Could not start</span><p>Port 8444 is in use by another app (node, pid 51022). Pick a free port, then start tempo.</p><button>Use 8446 instead</button>'),
+  render: () => settingsPage('S1', '<h2>Server and HTTPS</h2><div class="form-grid"><label class="field">Port<input value="8446" inputmode="numeric" aria-describedby="pf"><span class="help" id="pf">8446 is free.</span></label></div>', { dirty: true }) });
+screen({ id: 'X3', group: 'X', title: 'Starting and loading', place: 'endpoints', backendState: 'starting', render: () => `<div class="split">${epList('e1')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">GET</span>/products</h2><p>Lists records from the products table.</p></div></div>
+  <div class="panel" aria-busy="true"><div class="panel-body"><p class="muted">Starting shop on :8443. This usually takes a second.</p>${[70, 50, 85].map((w) => `<div style="height:10px;width:${w}%;border-radius:5px;background:var(--line)"></div>`).join('')}</div></div></div></div>` });
+screen({ id: 'X4', group: 'X', title: 'Viewer on a team server: read only', place: 'settings', render: () => settingsPage('S1', `<h2>Server and HTTPS</h2><div class="form-grid"><label class="field">Port<input value="8443"></label></div>`, { readonly: true }) });
+screen({ id: 'X5', group: 'X', title: 'Simulation on: visible on every screen', place: 'endpoints',
+  notice: () => notice('', '<span class="state warn">Simulating</span><p>Slow 3G and 10% failures. Your app sees this on every request.</p><button data-go="S3">Change</button><button>Turn off</button>'),
+  render: () => endpointsBody('e1', 'try') });
+screen({ id: 'X6', group: 'X', title: 'Errors say what happened and what to do', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="toast-demo" role="alert" style="bottom:72px">Could not save backend.json: the disk is full. Free some space and try again. <button>Try again</button></div>
+  <div class="layer clear" style="pointer-events:none"><div class="callout bad" style="position:absolute;top:12px;left:340px;right:24px;pointer-events:auto"><span class="state bad">Could not reach shop</span><p>The engine stopped unexpectedly. Your files are safe. The last 20 log lines are in the server log.</p><button>Start again</button><button data-go="T5">Open server log</button><button>Send report</button></div></div>` });
+
+/* ---------- added in pass 3: native menu, tray, multi-select ---------- */
+screen({ id: 'A18', group: 'A', title: 'Native macOS menu bar (Backend menu open); same actions as ⌘K', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer clear"><div style="position:absolute;top:0;left:0;right:0;height:26px;background:var(--raised);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;padding:0 14px;font-size:var(--t-sm)" aria-label="macOS menu bar, drawn by macOS">
+    <strong>Mockyard</strong><span>File</span><span>Edit</span><span>View</span><strong style="background:var(--accent-soft);padding:2px 6px;border-radius:4px">Backend</strong><span>Request</span><span>Window</span><span>Help</span></div>
+  <div class="menu" role="menu" style="top:26px;left:205px">
+    ${[['Stop shop', '⌘⇧S'], ['Restart shop', ''], null, ['Connect a device…', ''], ['Share a link…', ''], ['Show QR code', ''], null, ['Import…', '⌘I'], ['Export…', ''], ['Snapshots…', ''], null, ['Simulate', '›'], ['Open folder in Finder', ''], ['Settings', '⌘,']].map((m) => m ? `<button role="menuitem"><span>${m[0]}</span><span class="kbd">${m[1]}</span></button>` : '<hr>').join('').replace(/<span class="kbd"><\/span>/g, '')}
+  </div></div>
+  <p class="small muted" style="position:absolute;bottom:12px;right:24px;max-width:340px">macOS draws this bar. The web dashboard has no menu bar; the same actions are in ⌘K.</p>` });
+screen({ id: 'A19', group: 'A', title: 'Menu bar icon (tray): status and quick toggles when the window is closed', place: 'home', render: () => homeBody({ update: false }) + `
+  <div class="layer clear"><div class="menu" role="menu" style="top:8px;right:16px;min-width:280px">
+    <div style="padding:6px 12px" class="small muted">Mockyard, 1 of 3 running</div>
+    <button role="menuitem"><span class="state running">shop</span><span class="kbd">:8443</span></button>
+    <button role="menuitem"><span class="state error">tempo</span><span class="small muted">Could not start</span></button>
+    <button role="menuitem"><span class="state stopped">admin-portal</span><span class="small muted">Start</span></button>
+    <hr><button role="menuitem"><span>Copy shop address</span></button><button role="menuitem"><span>Stop all</span></button><hr>
+    <button role="menuitem"><span>Open Mockyard</span></button><button role="menuitem"><span>Quit</span><span class="kbd">⌘Q</span></button>
+  </div></div>` });
+screen({ id: 'D11', group: 'D', title: 'Several records selected (⌘-click or ⇧-click): one bar for all of them', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>products</h2><p>3 records.</p></div></div>
+  <div class="row" style="padding:6px 10px;border-radius:var(--r-control);background:var(--accent-soft)"><strong class="grow">2 records selected</strong><button>Duplicate</button><button>Export</button><button class="danger">Delete 2</button><button class="quiet">Clear selection</button></div>
+  <div class="table-wrap"><table><thead><tr><th class="num">id</th><th>title</th><th class="num">price</th><th>category</th></tr></thead><tbody>
+    ${D.products.map((p) => `<tr aria-selected="${p.id !== 1}"><td class="num mono">${p.id}</td><td>${p.title}</td><td class="num">${p.price}</td><td>${p.category}</td></tr>`).join('')}</tbody></table></div></div></div>` });
+
 
 /* ================= Coverage: every spec task, research feature and current-app feature ================= */
 const COVERAGE = [
-  /* @@COVERAGE@@ */
+  /* kind: s = has screens, n = no UI, q = question for the owner. ref: where the feature comes from. */
+  // spec.md: phases A to C
+  { ref: 'T17.A1–A4', what: 'Design rounds and choosing a design', screens: [], kind: 'n', note: 'Process, no screen. This file is round 4.' },
+  { ref: 'T17.B0–B4', what: 'Rename, brand.json, compatibility, boundary check, ADR', screens: [], kind: 'n', note: 'Build and docs work, no screen. Frozen names shown as they are: A14, S8.' },
+  { ref: 'T17.C1', what: 'Design tokens, light and dark', screens: ['A7', 'E1'], kind: 's' },
+  { ref: 'T17.C2', what: 'Core parts: selection, context menu, toast with undo, confirm, popover, empty state, key-value table, code editor', screens: ['E12', 'D11', 'A10', 'E11', 'E2', 'E3'] },
+  { ref: 'T17.C3', what: 'Shell: switcher and running manager, bar, per-backend state, Home', screens: ['A10', 'A7', 'E1'] },
+  { ref: 'T17.C4', what: 'Native menu bar and tray', screens: ['A18', 'A19'] },
+  { ref: 'T17.C5', what: 'Shortcuts sheet and keyboard map', screens: ['A12'] },
+  { ref: 'T17.C6', what: 'Guide kit: help panel, tips, help in ⌘K', screens: ['A13', 'A11'] },
+  // phase D
+  { ref: 'T17.D1', what: 'Endpoints: scenarios, answer editor, rules, code handler, per-endpoint delay and faults, try, recent hits, GraphQL, WebSocket, SSE, OpenAPI, shared answers', screens: ['E1', 'E2', 'E3', 'E5', 'E6', 'E10', 'S2'] },
+  { ref: 'T17.D2', what: 'Data grid with inline edit, Users with issue token, Media, Content with languages, right to left, draft and publish', screens: ['D1', 'D2', 'D3', 'D5', 'D6', 'D7', 'D8'] },
+  { ref: 'T17.D3', what: 'Traffic with detail, replay and open in runner; Inbox; Push tester', screens: ['T1', 'T3', 'E7', 'T6'] },
+  { ref: 'T17.D4', what: 'Simulate, network presets, OAuth 2 mock; Settings: server, certificates, team sign-in, roles, API keys, audit, CI sessions', screens: ['S3', 'S4', 'S1', 'A15', 'S9', 'S8'] },
+  { ref: 'T17.D5', what: 'Every old tab has a new home', screens: [], kind: 'n', note: 'This table is the map. Old tabs: see the "Current app" rows below.' },
+  // phase E
+  { ref: 'T17.E1', what: 'Saved requests as files, history, environments, keychain secrets, automatic Local environment', screens: ['R1', 'R9', 'R7'] },
+  { ref: 'T17.E2', what: 'Builder: method, URL with variables, params, auth, headers, body types, settings, cookies', screens: ['R1', 'R2', 'R3', 'R8'] },
+  { ref: 'T17.E3', what: 'Response: pretty, raw, preview, headers, cookies, tests, timing, JSONPath, save as example or scenario', screens: ['R4', 'R5'] },
+  { ref: 'T17.E4', what: 'cURL paste and copy, code for 7 languages', screens: ['R1', 'R6'] },
+  { ref: 'T17.E5', what: 'Scripts and tests, save a value to a variable', screens: ['R5'] },
+  { ref: 'T17.E6', what: 'Collection runner, JSON and JUnit, CLI for CI', screens: ['R10'] },
+  { ref: 'T17.E7', what: 'GraphQL, WebSocket and SSE clients', screens: ['E5', 'E6'] },
+  // phase F
+  { ref: 'T17.F1', what: 'Device discovery: simulators, emulators, USB, phones on Wi-Fi, browsers', screens: ['C2', 'A7'] },
+  { ref: 'T17.F2', what: 'Certificate state per device, install, honest next steps, status everywhere', screens: ['C2', 'A4', 'A7'] },
+  { ref: 'T17.F3', what: 'Connect your app: framework, snippet, CORS', screens: ['C1', 'S1'] },
+  { ref: 'T17.F4', what: 'QR in the bar, menu and Home; new backend templates', screens: ['C1', 'A18', 'A9'] },
+  // phase G
+  { ref: 'T17.G1–G3', what: 'MCP server, tools and permission profiles', screens: ['C4'], kind: 's' },
+  { ref: 'T17.G4', what: 'AI page and agent activity with undo', screens: ['C4', 'T4'] },
+  { ref: 'T17.G5', what: 'MCP contract tests', screens: [], kind: 'n', note: 'Tests, no screen.' },
+  // phase H
+  { ref: 'T17.H1', what: 'Snapshots, restore, reset to seed', screens: ['D9'] },
+  { ref: 'T17.H2', what: 'Forward unmatched requests and record them', screens: ['S7'] },
+  { ref: 'T17.H3', what: 'Expected requests', screens: ['E4'] },
+  { ref: 'T17.H4', what: 'OpenAPI request checks, strict 400, TypeScript types', screens: ['E4', 'T2', 'E10'] },
+  { ref: 'T17.H5', what: 'Import Postman, Mockoon, Insomnia, Bruno, HAR, cURL; export OpenAPI, Postman, archive', screens: ['E9', 'E10'] },
+  { ref: 'T17.H6', what: 'Stateful scenarios', screens: ['E2'] },
+  // phase I
+  { ref: 'T17.I1', what: 'Share provider research and ADR', screens: [], kind: 'n', note: 'Research, no screen.' },
+  { ref: 'T17.I2–I3', what: 'Share link: visibility, expiry, read only, rate limit, URL, QR, revoke, shown in switcher and Home', screens: ['C3', 'A10', 'A7'] },
+  { ref: 'T17.I4', what: 'Share tests and docs', screens: [], kind: 'n', note: 'Tests and docs, no screen.' },
+  // phase J
+  { ref: 'T17.J1', what: 'Guide kit, help search, show tips, reset tips', screens: ['A13', 'A11', 'A14'] },
+  { ref: 'T17.J2', what: 'First run: welcome, framework, HTTPS, connect and wait for first request, next steps', screens: ['A2', 'A3', 'A4', 'A5', 'A6'] },
+  { ref: 'T17.J3', what: 'Sample project Shop API demo', screens: ['A2', 'A9'] },
+  { ref: 'T17.J4', what: 'Get started checklist by level with Show me', screens: ['A7'] },
+  { ref: 'T17.J5', what: 'Feature tours', screens: ['A17'] },
+  { ref: 'T17.J6', what: "Did you know, What's new, shortcuts", screens: ['A7', 'A16', 'A12'] },
+  { ref: 'T17.J7–J8', what: 'Guide content and docs site', screens: ['A13'], kind: 's' },
+  { ref: 'T17.J9', what: 'Usability check with five people', screens: [], kind: 'n', note: 'A test with people, no screen.' },
+  // phase K and L
+  { ref: 'T17.K0', what: 'Final name gate: rename frozen names with migration', screens: [], kind: 'q', note: 'Your decision. Frozen names stay in the design: A14, S8.' },
+  { ref: 'T17.K1', what: 'Auto-update notice', screens: ['A7', 'A14', 'A16'] },
+  { ref: 'T17.K2', what: 'Signing, other platforms, one-click crash report', screens: ['A14', 'X6'] },
+  { ref: 'T17.K3–K4', what: 'Performance budgets, audit, release notes', screens: ['A16'], kind: 's' },
+  { ref: 'T17.L1–L3', what: 'Move to its own repository', screens: [], kind: 'n', note: 'Repository work, no screen.' },
+  { ref: 'All places', what: 'Empty states: no backends, endpoints, saved requests or traffic', screens: ['A8', 'E11', 'R11', 'T7'] },
+  { ref: 'All places', what: 'States: stopped, could not start, starting, view only, simulating, errors', screens: ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'D10'] },
+  { ref: 'Current app', what: 'Add endpoint dialog and record import or export', screens: ['E8', 'D4'] },
+  // current app features (apps/local-backend/app/src)
+  { ref: 'Current app', what: 'Web dashboard sign-in code', screens: ['A1'] },
+  { ref: 'Current app', what: 'Overview: addresses, QR, start/stop, requests per minute, error rate, slowest, records', screens: ['C1', 'T1'] },
+  { ref: 'Current app', what: 'Settings, Tools: check against OpenAPI, backup', screens: ['E10', 'S10'] },
+  { ref: 'Current app', what: 'Settings, Faults: CORS and session mode', screens: ['S1', 'S3'] },
+  { ref: 'Current app', what: 'Settings, Responses: wrapper, error template, common headers, reusable answers', screens: ['S2'] },
+  { ref: 'Current app', what: 'Settings, Push: FCM, APNs, test, history', screens: ['S5', 'T6'] },
+  { ref: 'Current app', what: 'Settings, Webhooks: secret, deliveries', screens: ['S6'] },
+  { ref: 'Current app', what: 'Settings, OAuth: addresses to paste into your app', screens: ['S4'] },
+  { ref: 'Current app', what: 'Settings, Network: delay, speed, test mode', screens: ['S3', 'S8'] },
+  { ref: 'Current app', what: 'Live panel: connected clients, send a message', screens: ['E6'] },
+  { ref: 'Current app', what: 'Team: members, invite, reset two-step, API keys', screens: ['S9'] },
+  { ref: 'Current app', what: 'Profile and sign out (web and team)', screens: ['A14', 'X4'] },
+  { ref: 'Current app', what: 'Studio right bar: Info, Code, Variables, Docs, Agent', screens: ['E1', 'R6', 'R7', 'A13', 'T4'] },
+  { ref: 'Current app', what: 'Studio footer drawers: Console, Runner, Cookies, Vault, Trash', screens: ['T5', 'R10', 'R8', 'R7', 'E12'] },
+  { ref: 'Current app', what: 'Notifications bell', screens: ['A7', 'X6'], kind: 's' },
+  // research.md features not planned in spec.md
+  { ref: 'Research only', what: 'gRPC, MQTT and Socket.IO clients and mocks', screens: [], kind: 'q', note: 'Not in the spec. If wanted: new kinds in Add endpoint (E8).' },
+  { ref: 'Research only', what: 'Breakpoints: pause and edit a request or answer', screens: [], kind: 'q', note: 'Not in the spec. If wanted: a Pause on match option in Traffic.' },
+  { ref: 'Research only', what: 'Compare two requests or answers', screens: [], kind: 'q', note: 'Not in the spec. If wanted: select two in Traffic, Compare.' },
+  { ref: 'Research only', what: 'AI writes mocks from a prompt or URL', screens: [], kind: 'q', note: 'Not in the spec. Agents can already do it through MCP (C4).' },
+  { ref: 'Research only', what: 'WireMock and Hoppscotch import and export', screens: [], kind: 'q', note: 'Not in the spec. Would be more formats in E9.' },
+  { ref: 'Research only', what: 'Black theme, accent colour, zen mode', screens: [], kind: 'q', note: 'Not in the spec. Appearance is System, Light, Dark (A14).' },
+  { ref: 'Research only', what: 'Docker image and Maestro/Detox helpers', screens: ['S8'], kind: 's' },
+  { ref: 'Research only', what: 'Dynamic values like {{uuid}} and faker', screens: ['E2', 'R3'] },
+
 ];
 const DECISIONS = [
-  /* @@DECISIONS@@ */
+  { q: 'Five places: Endpoints, Requests, Data, Traffic, Settings. Is Requests its own place?', why: 'Saved requests, environments, history and the runner are about what you send; Endpoints is about what Mockyard answers. Folding them together made Endpoints crowded. The alternative is a Saved and History switch inside Endpoints.', see: ['R1', 'E1'] },
+  { q: 'Is the sidebar gone for good?', why: 'Each place has one list on the left that shows only its own things. There is no global sidebar, no footer and no right bar. Their contents moved into the places (see Coverage).', see: ['E1', 'D1', 'T1'] },
+  { q: 'Where did Overview go?', why: 'Addresses and the QR moved to Connect, start and stop to the bar, and the numbers (requests, error rate, slowest, records) to one summary line at the top of Traffic.', see: ['C1', 'T1'] },
+  { q: 'AI agents (MCP) as a tab in Connect, not its own page?', why: 'Setup is a one-time job, and agent activity lives in Traffic. If you expect to change agent settings often, it can move to Settings.', see: ['C4', 'T4'] },
+  { q: 'No notification bell?', why: 'Updates show as a line on Home, problems show where they happen (the bar, the screen, a toast with an action). A bell would be one more place to check.', see: ['A7', 'X6'] },
+  { q: 'Scenarios as chips, with "Your app gets this" on the active one?', why: 'The spec asks for chips. The label makes it clear which one is live, since that is the thing people most often get wrong.', see: ['E2'] },
+  { q: 'Endpoint detail as four tabs: Answer, Try, Rules and code, Checks?', why: 'Showing all four at once was the crowding problem. Try opens by default after you send; Answer opens by default otherwise.', see: ['E1', 'E2', 'E3', 'E4'] },
+  { q: 'Frozen names stay as they are until the final name (T17.K0).', why: 'x-tempo-* headers, TEMPO_* variables, ~/.tempo-local-backend and tlb_ keys appear unchanged. Rename them only at the K0 gate, with migration.', see: ['S8', 'A14'] },
+  { q: 'Fonts: bundle Atkinson Hyperlegible (about 200 kB) in the desktop app?', why: 'The app runs offline, so the fonts must ship inside it. The alternative is the system font, which is safe but less distinct.' },
+  { q: 'Research features not in the spec: add any?', why: 'gRPC and MQTT, breakpoints, compare two requests, AI writes mocks from a prompt, WireMock and Hoppscotch formats, a black theme. Each has a proposed home in Coverage but no screen.' },
+  { q: 'Colours: dusty plum accent on green-grey neutrals.', why: 'Chosen to look like no other API tool and to stay clear of the status colours (green, amber, red). Say if you want a different accent; only the accent tokens change.', see: ['A7', 'E2'] },
+
 ];
 
+SCREENS.sort((a, b) => 'AERDTSCX'.indexOf(a.group) - 'AERDTSCX'.indexOf(b.group) || +a.id.slice(1) - +b.id.slice(1));
 /* ================= Router and review tools ================= */
 function applyTheme() {
   if (ui.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = ui.theme;
