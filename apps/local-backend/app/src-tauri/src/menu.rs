@@ -182,8 +182,8 @@ mod tests {
     fn commands_preserve_state_accelerators_and_disabled_explanations() {
         let specs = menu_specs(&model(serde_json::json!([{
             "id": "Backend", "title": "Backend", "enabled": true, "children": [
-                { "id": "project.start", "title": "Start project", "enabled": true, "accelerator": "CmdOrCtrl+r" },
-                { "id": "request.send", "title": "Send", "enabled": false, "disabledReason": "Available in a later release" }
+                { "id": "backend:start-stop", "title": "Start shop", "enabled": true, "accelerator": "CmdOrCtrl+Shift+s" },
+                { "id": "backend:restart", "title": "Restart shop", "enabled": false, "disabledReason": "Start a backend you can manage" }
             ]
         }])));
         assert_eq!(
@@ -192,14 +192,14 @@ mod tests {
                 title: "Backend".into(),
                 children: vec![
                     MenuSpec::Item {
-                        id: "command:project.start".into(),
-                        title: "Start project".into(),
+                        id: "command:backend:start-stop".into(),
+                        title: "Start shop".into(),
                         enabled: true,
-                        accelerator: Some("CmdOrCtrl+r".into())
+                        accelerator: Some("CmdOrCtrl+Shift+s".into())
                     },
                     MenuSpec::Item {
-                        id: "command:request.send".into(),
-                        title: "Send — Available in a later release".into(),
+                        id: "command:backend:restart".into(),
+                        title: "Restart shop — Start a backend you can manage".into(),
                         enabled: false,
                         accelerator: None
                     },
@@ -255,7 +255,7 @@ mod tests {
         }, {
             "id": "View", "title": "View", "enabled": true, "children": [{
                 "id": "appearance", "title": "Appearance", "enabled": true, "children": [
-                    { "id": "theme.system", "title": "System", "enabled": true }
+                    { "id": "app:appearance:system", "title": "System", "enabled": true }
                 ]
             }]
         }])));
