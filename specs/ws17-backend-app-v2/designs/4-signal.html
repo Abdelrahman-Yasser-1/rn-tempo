@@ -113,6 +113,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 .review .rtitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review .tag { color: #B8C2BD; }
 .review :focus-visible { outline-color: #EEF1EE; }
+.review select { min-height: 26px; background: #2A2F2D; color: #EEF1EE; border-color: #6F7C77; }
 #app { height: calc(100% - 40px); display: flex; flex-direction: column; position: relative; }
 .idbadge { position: absolute; top: 6px; right: 6px; z-index: 45; font: 600 11px/1 var(--mono); background: #2A2F2D; color: #EEF1EE; padding: 3px 6px; border-radius: 4px; pointer-events: none; }
 body:not(.show-ids) .idbadge.region { display: none; }
@@ -312,6 +313,7 @@ details.more summary { cursor: pointer; font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
+<style id="palette-style"></style>
 </head>
 <body>
 <div class="review" role="region" aria-label="Review tools (not part of the app)">
@@ -324,6 +326,7 @@ details.more summary { cursor: pointer; font-weight: 600; }
   <button id="r-cov" class="hide-sm">Coverage</button>
   <button id="r-dec" class="hide-sm">Decisions</button>
   <button id="r-ids" aria-pressed="false" class="hide-sm">Show IDs</button>
+  <label class="hide-sm" style="display:flex;align-items:center;gap:6px">Colours<select id="r-pal" aria-label="Colour palette"><option value="harbor">Harbor (calm blue)</option><option value="lagoon">Lagoon (soft teal)</option><option value="dune">Dune (warm sand, indigo)</option><option value="slate">Slate (your round 2 pick, #485E78)</option><option value="plum">Plum (current)</option></select></label>
   <button id="r-theme" aria-label="Appearance: System">Theme: System</button>
 </div>
 <div id="app"></div>
@@ -396,7 +399,16 @@ const screen = (o) => SCREENS.push(o);
 const GROUPS = { A: 'App and Home', E: 'Endpoints', R: 'Requests', D: 'Data', T: 'Traffic', S: 'Settings', C: 'Connect', X: 'States' };
 
 /* ---------- shell ---------- */
-const ui = { theme: 'system', ids: false, sid: 'A7' };
+const PALETTES = {"harbor": {"name": "Harbor (calm blue)","light": {"page": "#F2F5F8","surface": "#F9FBFC","raised": "#FFFFFF","code-bg": "#EDF1F5","ink": "#1B2733","muted": "#526070","line": "#D8E0E8","control": "#8593A3","accent": "#2D5F8E","accent-ink": "#FFFFFF","accent-soft": "#E2EBF4","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#151B22","surface": "#1B232C","raised": "#222C37","code-bg": "#18202A","ink": "#E2E8EE","muted": "#9CAAB8","line": "#2F3A46","control": "#6A7888","accent": "#8EB8E2","accent-ink": "#12202E","accent-soft": "#23344A","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"lagoon": {"name": "Lagoon (soft teal)","light": {"page": "#F0F6F5","surface": "#F8FBFA","raised": "#FFFFFF","code-bg": "#EAF2F1","ink": "#17292A","muted": "#4D6261","line": "#D3E1DF","control": "#7F9492","accent": "#13706B","accent-ink": "#FFFFFF","accent-soft": "#DCEEEB","ok": "#2A7135","ok-soft": "#E2F0E2","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#131C1C","surface": "#192424","raised": "#1F2C2C","code-bg": "#162020","ink": "#DFEBEA","muted": "#98ADAB","line": "#2C3B3B","control": "#667A79","accent": "#72CFC5","accent-ink": "#0F2120","accent-soft": "#1E3A38","ok": "#A3D88F","ok-soft": "#20331E","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"dune": {"name": "Dune (warm sand, indigo)","light": {"page": "#F3F1ED","surface": "#FAF9F6","raised": "#FFFFFF","code-bg": "#EFECE6","ink": "#2A2620","muted": "#5F574D","line": "#E0DAD0","control": "#968B7D","accent": "#3F51A3","accent-ink": "#FFFFFF","accent-soft": "#E6E9F6","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#1C1A17","surface": "#24211D","raised": "#2C2823","code-bg": "#201E1A","ink": "#ECE6DD","muted": "#ADA496","line": "#3A352E","control": "#7B7266","accent": "#AAB6EE","accent-ink": "#1A1E33","accent-soft": "#2E3352","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"slate": {"name": "Slate (your round 2 pick, #485E78)","light": {"page": "#F4F5F7","surface": "#FAFBFC","raised": "#FFFFFF","code-bg": "#EFF1F4","ink": "#232A31","muted": "#545D67","line": "#DADEE3","control": "#86909A","accent": "#485E78","accent-ink": "#FFFFFF","accent-soft": "#E5EAF0","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#1B1E22","surface": "#212529","raised": "#282D32","code-bg": "#1E2226","ink": "#E4E6E8","muted": "#A2A9B0","line": "#363C43","control": "#707981","accent": "#ADBED4","accent-ink": "#1B1E22","accent-soft": "#2C3542","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"plum": {"name": "Plum (current)","light": {"page": "#EEF1EE","surface": "#FAFBF9","raised": "#FFFFFF","code-bg": "#F1F4F2","ink": "#1E2623","muted": "#56625D","line": "#D6DDD9","control": "#84918B","accent": "#6B3A6E","accent-ink": "#FFFFFF","accent-soft": "#F0E7F0","ok": "#2B7049","ok-soft": "#E2EFE6","warn": "#8A5E0B","warn-soft": "#F5ECD8","bad": "#A8372B","bad-soft": "#F7E2DE"},"dark": {"page": "#1A201E","surface": "#212826","raised": "#283130","code-bg": "#1D2422","ink": "#E2E8E5","muted": "#A0ACA7","line": "#34403B","control": "#6F7C77","accent": "#D1A9D3","accent-ink": "#1A201E","accent-soft": "#3A2E3B","ok": "#7FCB9C","ok-soft": "#1F3428","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}}};
+const ui = { theme: 'system', ids: false, sid: 'A7', palette: 'harbor' };
+try { ui.palette = localStorage.getItem('signal-palette') || 'harbor'; } catch {}
+function applyPalette() {
+  const p = PALETTES[ui.palette] || PALETTES.harbor;
+  const v = (o) => Object.entries(o).map(([k, x]) => `--${k}: ${x};`).join(' ');
+  document.getElementById('palette-style').textContent =
+    `:root { ${v(p.light)} } :root[data-theme="light"] { ${v(p.light)} } :root[data-theme="dark"] { ${v(p.dark)} } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${v(p.dark)} } }`;
+  const sel = document.getElementById('r-pal'); if (sel) sel.value = ui.palette;
+}
 try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
 
 function bar(s) {
@@ -1497,7 +1509,7 @@ const DECISIONS = [
   { q: 'Frozen names stay as they are until the final name (T17.K0).', why: 'x-tempo-* headers, TEMPO_* variables, ~/.tempo-local-backend and tlb_ keys appear unchanged. Rename them only at the K0 gate, with migration.', see: ['S8', 'A14'] },
   { q: 'Fonts: bundle Atkinson Hyperlegible (about 200 kB) in the desktop app?', why: 'The app runs offline, so the fonts must ship inside it. The alternative is the system font, which is safe but less distinct.' },
   { q: 'Research features not in the spec: add any?', why: 'gRPC and MQTT, breakpoints, compare two requests, AI writes mocks from a prompt, WireMock and Hoppscotch formats, a black theme. Each has a proposed home in Coverage but no screen.' },
-  { q: 'Colours: dusty plum accent on green-grey neutrals.', why: 'Chosen to look like no other API tool and to stay clear of the status colours (green, amber, red). Say if you want a different accent; only the accent tokens change.', see: ['A7', 'E2'] },
+  { q: 'Colours: which palette?', why: 'Use Colours in the review strip to switch every screen between Harbor (calm blue), Lagoon (soft teal), Dune (warm sand with indigo), Slate (your round 2 pick, #485E78) and Plum (the first version). All pass contrast checks in light and dark. Status colours (green, amber, red) stay the same in each, so only the accent and neutrals change. Tell me which one, or which one to adjust.' },
 
 ];
 
@@ -1557,6 +1569,9 @@ $('#r-cov').onclick = () => {
 };
 $('#r-dec').onclick = () => reviewSheet('Decisions for you', `<ol style="margin:0;padding-left:18px;display:grid;gap:14px">${DECISIONS.map((d) => `<li><strong>${d.q}</strong><p class="muted" style="margin-top:4px">${d.why}</p>${d.see ? `<p style="margin-top:4px">See ${d.see.map((s) => `<button class="link" data-sid="${s}">${s}</button>`).join(' ')}</p>` : ''}</li>`).join('')}</ol>`);
 
+if (new URLSearchParams(location.search).get('palette')) ui.palette = new URLSearchParams(location.search).get('palette');
+applyPalette();
+$('#r-pal').onchange = (e) => { ui.palette = e.target.value; try { localStorage.setItem('signal-palette', ui.palette); } catch {} applyPalette(); };
 applyTheme();
 const start = (location.hash || '').slice(1);
 const q = new URLSearchParams(location.search);
