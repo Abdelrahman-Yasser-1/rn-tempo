@@ -20,6 +20,7 @@ import { Profile } from '../shell/Profile';
 import { TeamTab } from '../tabs/Team';
 import { Home } from './Home';
 import { ConnectSheet } from './ConnectSheet';
+import { ShortcutsSheet } from './ShortcutsSheet';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import { available, PLACE_RENDERERS } from './places';
@@ -46,6 +47,7 @@ function SignalWindow() {
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
   const [narrow, setNarrow] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959px)').matches,
@@ -120,7 +122,7 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || removing !== null,
+    modalOpen: dialog !== null || connecting !== null || removing !== null || shortcuts,
   };
   const commands = createRegistry(
     {
@@ -170,6 +172,9 @@ function SignalWindow() {
       theme: theme.setTheme,
       search: () => {
         setPalette('search');
+      },
+      shortcuts: () => {
+        setShortcuts(true);
       },
       docs: () => {
         if (backend) return api.openDocs(backend.path, 'swagger');
@@ -356,6 +361,7 @@ function SignalWindow() {
             </div>
           )}
         </div>
+        {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
         {palette && (
           <CommandPalette
             mode={palette}

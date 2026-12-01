@@ -60,6 +60,7 @@ export type CommandActions = Readonly<{
   theme: (value: 'light' | 'dark' | 'system') => void;
   search: () => void;
   docs: () => void | Promise<void>;
+  shortcuts: () => void;
 }>;
 const always = () => true;
 const project = (context: CommandContext) => context.hasProject;
@@ -254,6 +255,7 @@ export function createRegistry(
       }),
       kind: 'project' as const,
     })),
+    command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts, always, { key: '/' }),
     command(
       'docs',
       'Documentation',

@@ -117,3 +117,20 @@ it.each(['viewer', 'admin'] as const)(
     expect(screen.getByRole('dialog', { name: /your account/i })).toBeInTheDocument();
   },
 );
+
+it.each([{ metaKey: true }, { ctrlKey: true }])(
+  'AC-5 opens the shortcuts with platform modifier %j and restores focus',
+  async (modifier) => {
+    renderWithApi(<Window />, makeApi());
+    const opener = screen.getByRole('button', { name: /^Search/ });
+    opener.focus();
+    fireEvent.keyDown(document, { key: '/', ...modifier });
+    const sheet = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' });
+    expect(sheet).toHaveAttribute('aria-modal', 'true');
+    const close = within(sheet).getByRole('button', { name: 'Close keyboard shortcuts' });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  },
+);

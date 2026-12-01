@@ -24,6 +24,7 @@ describe('Signal commands', () => {
         'backend:new',
         'backend:open-folder',
         'app:search',
+        'app:shortcuts',
         'docs',
         'app:appearance:system',
         'app:appearance:light',
