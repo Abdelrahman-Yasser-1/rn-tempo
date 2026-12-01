@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { editedTab, TabPanel, Tabs, tabWiring } from './Tabs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { TabItem, TabLabels } from './Tabs';
 
 const initial: readonly TabItem[] = [
   { id: 'home', title: 'Home', pinned: true },
-  { id: 'a', title: 'Alpha', preview: true, running: true },
+  { id: 'a', title: 'Alpha', running: true },
   { id: 'b', title: 'Beta', dirty: true },
 ];
 const labels: TabLabels = {
@@ -18,13 +20,12 @@ const labels: TabLabels = {
 };
 const closed = vi.fn();
 const reordered = vi.fn();
-function Harness({ variant = 'editor' }: Readonly<{ variant?: 'project' | 'editor' }>) {
+function Harness({ variant = 'underline' }: Readonly<{ variant?: 'underline' | 'segmented' }>) {
   const [tabs, setTabs] = useState(initial);
   const [activeId, setActive] = useState<string | null>('a');
   return <><Tabs id="test" variant={variant} tabs={tabs} activeId={activeId} labels={labels}
     onActivate={setActive} onClose={(ids) => { closed(ids); setTabs((previous) => previous.filter((tab) => !ids.includes(tab.id))); }}
     onPin={(id, pinned) => { setTabs((previous) => previous.map((tab) => tab.id === id ? { ...tab, pinned } : tab)); }}
-    onMakePermanent={(id) => { setTabs((previous) => previous.map((tab) => tab.id === id ? { ...tab, preview: false } : tab)); }}
     onReorder={(order) => { reordered(order); setTabs((previous) => order.flatMap((id) => previous.filter((tab) => tab.id === id))); }} />
     {tabs.map((tab) => <TabPanel key={tab.id} groupId="test" tabId={tab.id} active={tab.id === activeId}
       onEdit={() => { setTabs((previous) => previous.map((item) => item.id === tab.id ? editedTab(item) : item)); }}>
@@ -37,8 +38,8 @@ const tab = (title: string) => screen.getByRole('tab', { name: new RegExp(title)
 
 describe('Tabs', () => {
   it('AC-1: wires tab/panel roles, exposes state, and distinguishes variants', async () => {
-    const { container } = render(<Harness variant="project" />);
-    expect(container.querySelector('.md-tabs-project')).toBeInTheDocument();
+    const { container } = render(<Harness variant="underline" />);
+    expect(container.querySelector('.md-tabs-underline')).toBeInTheDocument();
     expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveAttribute('id', tabWiring('test', 'a').panelId);
     expect(tab('Alpha')).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id);
@@ -52,18 +53,30 @@ describe('Tabs', () => {
     expect(tab('Beta')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Close Home' })).toBeNull();
   });
-  it('AC-2: promotes previews on double click and edit and keeps the unsaved marker', async () => {
+  it('AC-2: editing marks the tab as unsaved', async () => {
     render(<Harness />);
-    expect(tab('Alpha')).toHaveAttribute('data-preview', 'true');
     await userEvent.type(screen.getByRole('textbox', { name: 'Edit Alpha' }), 'x');
-    expect(tab('Alpha')).toHaveAttribute('data-preview', 'false');
-    expect(tab('Alpha')).toHaveTextContent('Alpha');
     expect(tab('Alpha').querySelector('.md-tab-unsaved')).toBeInTheDocument();
   });
-  it('AC-3: double-click permanently opens a preview', async () => {
-    render(<Harness />);
-    await userEvent.dblClick(tab('Alpha'));
-    expect(tab('Alpha')).toHaveAttribute('data-preview', 'false');
+  it('AC-3: segmented tabs preserve selection, roving focus and panel relationships', async () => {
+    const { container } = render(<Harness variant="segmented" />);
+    expect(container.querySelector('.md-tabs-segmented')).toBeInTheDocument();
+    const tabStyles = readFileSync(resolve(import.meta.dirname, 'tabs.css'), 'utf8');
+    expect(tabStyles).toMatch(/\.md-tabs-segmented\s*\{[^}]*background: var\(--md-track\)/);
+    expect(tabStyles).toMatch(/\.md-tabs-segmented \.md-tab-wrap\[data-active='true'\]\s*\{[^}]*background: var\(--md-raised\)/);
+    expect(tabStyles).not.toContain('font-style: italic');
+    expect(screen.getByRole('tablist', { name: 'Editors' })).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(tab('Alpha')).toHaveAttribute('tabindex', '0');
+    expect(tab('Home')).toHaveAttribute('tabindex', '-1');
+    await userEvent.click(tab('Alpha'));
+    await userEvent.keyboard('[ArrowRight]');
+    expect(tab('Beta')).toHaveFocus();
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tab('Beta').id);
+    await userEvent.keyboard('[ArrowRight]');
+    expect(tab('Home')).toHaveFocus();
+    await userEvent.keyboard('[End][Home]');
+    expect(tab('Home')).toHaveAttribute('aria-selected', 'true');
   });
   it('AC-4: middle click, close buttons and scoped command-W call close', async () => {
     closed.mockClear();
@@ -120,12 +133,5 @@ describe('Tabs', () => {
       expect(tab('Beta')).toHaveFocus();
     } finally { width.mockRestore(); client.mockRestore(); }
   });
-  it('AC-8: external dirty state requests preview promotion once', () => {
-    const onMakePermanent = vi.fn();
-    const props = { id: 'external', variant: 'editor' as const, tabs: [{ id: 'x', title: 'X', preview: true, dirty: true }], activeId: 'x', labels,
-      onMakePermanent, onActivate: vi.fn(), onClose: vi.fn(), onPin: vi.fn(), onReorder: vi.fn() };
-    const { rerender } = render(<Tabs {...props} />);
-    rerender(<Tabs {...props} tabs={[...props.tabs]} />);
-    expect(onMakePermanent).toHaveBeenCalledExactlyOnceWith('x');
-  });
+
 });

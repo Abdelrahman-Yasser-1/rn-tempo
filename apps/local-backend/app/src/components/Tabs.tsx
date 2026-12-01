@@ -9,7 +9,6 @@ export type TabItem = Readonly<{
   id: string;
   title: string;
   icon?: ReactNode;
-  preview?: boolean;
   dirty?: boolean;
   running?: boolean;
   pinned?: boolean;
@@ -31,14 +30,13 @@ export type TabLabels = Readonly<{
 }>;
 export type TabsProps = Readonly<{
   id: string;
-  variant: 'project' | 'editor';
+  variant: 'underline' | 'segmented';
   tabs: readonly TabItem[];
   activeId: string | null;
   labels: TabLabels;
   onActivate: (id: string) => void;
   onClose: (ids: readonly string[]) => void;
   onPin: (id: string, pinned: boolean) => void;
-  onMakePermanent: (id: string) => void;
   onReorder: (ids: readonly string[]) => void;
 }>;
 
@@ -47,7 +45,7 @@ export function tabWiring(group: string, id: string) {
   return { tabId: `md-tab-${suffix}`, panelId: `md-panel-${suffix}` };
 }
 /** Apply to the controlled tab model when the editor reports an edit. */
-export function editedTab(tab: TabItem): TabItem { return { ...tab, dirty: true, preview: false }; }
+export function editedTab(tab: TabItem): TabItem { return { ...tab, dirty: true }; }
 
 export function TabPanel({ groupId, tabId, active, children, onEdit }: Readonly<{
   groupId: string;
@@ -63,11 +61,10 @@ export function TabPanel({ groupId, tabId, active, children, onEdit }: Readonly<
 
 type OpenMenu = Readonly<{ target: string; overflow?: boolean; position: MenuPosition; trigger: HTMLElement }>;
 
-export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose, onPin, onMakePermanent, onReorder }: TabsProps) {
+export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose, onPin, onReorder }: TabsProps) {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<string | null>(null);
-  const promoted = useRef(new Set<string>());
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [overflow, setOverflow] = useState(false);
   const active = tabs.find((tab) => tab.id === activeId);
@@ -88,13 +85,6 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     const element = document.getElementById(tabWiring(id, activeId).tabId);
     if (typeof element?.scrollIntoView === 'function') element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [id, activeId, tabs]);
-  useEffect(() => {
-    const current = new Set(tabs.filter((tab) => tab.preview && tab.dirty).map((tab) => tab.id));
-    for (const tab of tabs) {
-      if (current.has(tab.id) && !promoted.current.has(tab.id)) onMakePermanent(tab.id);
-    }
-    promoted.current = current;
-  }, [tabs, onMakePermanent]);
   useEffect(() => {
     const close = (event: globalThis.KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'w' || event.altKey || !active) return;
@@ -138,7 +128,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     { id: 'others', label: labels.closeOthers, onSelect: () => { onClose(closable.filter((key) => key !== target.id)); } },
     { id: 'all', label: labels.closeAll, onSelect: () => { onClose(closable); } },
     { id: 'separator', separator: true },
-    { id: 'pin', label: target.pinned ? labels.unpin : labels.pin, onSelect: () => { onPin(target.id, !target.pinned); if (target.preview) onMakePermanent(target.id); } },
+    { id: 'pin', label: target.pinned ? labels.unpin : labels.pin, onSelect: () => { onPin(target.id, !target.pinned); } },
   ] : tabs.map((tab) => ({ id: tab.id, label: tab.title, onSelect: () => { activate(tab.id); } }));
   return <div ref={root} className={`md-tabs md-tabs-${variant}`}>
     <div role="tablist" aria-label={labels.list} aria-orientation="horizontal" aria-owns={tabs.map((tab) => tabWiring(id, tab.id).tabId).join(' ')} />
@@ -148,8 +138,8 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
         return <div className="md-tab-wrap" role="presentation" key={tab.id} data-active={tab.id === activeId}>
           <button type="button" role="tab" id={wiring.tabId} aria-controls={wiring.panelId}
             aria-selected={tab.id === activeId} tabIndex={tab.id === focusId ? 0 : -1}
-            className="md-tab" data-preview={Boolean(tab.preview && !tab.dirty)} draggable
-            onClick={() => { onActivate(tab.id); }} onDoubleClick={() => { if (tab.preview) onMakePermanent(tab.id); }}
+            className="md-tab" draggable
+            onClick={() => { onActivate(tab.id); }}
             onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); if (!tab.pinned) onClose([tab.id]); } }}
             onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }}
             onContextMenu={(event) => { event.preventDefault(); open(tab.id, event.currentTarget, { x: event.clientX, y: event.clientY }); }}
@@ -164,7 +154,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
             onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
             onDrop={(event) => { drop(event, tab.id); }} onDragEnd={() => { drag.current = null; }}>
             {tab.icon}
-            {variant === 'project' && tab.running && <span className="md-tab-running" role="img" aria-label={labels.running} />}
+            {tab.running && <span className="md-tab-running" role="img" aria-label={labels.running} />}
             <span className="md-tab-title">{tab.title}</span>
             {tab.dirty && <span className="md-tab-unsaved" role="img" aria-label={labels.unsaved} />}
           </button>

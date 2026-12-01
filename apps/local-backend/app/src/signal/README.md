@@ -15,7 +15,7 @@ Signal replaces the Studio window with the approved round 4 source list and unif
 
 Until phase D, the four places reuse `backendRenderers` and `BackendOnly`: Endpoints, Data, Logs and Settings. Those pages still require a running admin API and show one plain running-required sentence while stopped. The notice explains this with its own Start action. Places use 20px 24px 32px padding, or 16px below 960px. The stopped/error notices and Change port navigation are present; editing a stopped backend and an offline port editor require the subsequent page work. No engine behavior is changed to circumvent that boundary.
 
-Studio files and their tests remain for C10. Studio integration tests render Studio directly; App and web tests exercise Signal. The Studio engine-action module re-exports the shared hook so old consumers continue working. The command registry's legacy Studio imports remain for C11.
+C10 removes the Studio shell and its tests. The v1 storage key and parsing remain in `signalStore.ts`, covered by migration tests. The shared engine-action hook stays in `hooks/`. `legacyCommands.ts` retains only the existing command destinations and Home sentinel until C11 replaces the registry; command behavior is unchanged. Tabs now offers underline and segmented variants without preview state.
 
 ## Verification
 

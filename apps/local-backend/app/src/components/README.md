@@ -12,11 +12,11 @@ design and `src/design` define all visual values.
   selection when opening its menu; an unselected row becomes the selection.
 - `context-menu/`: controlled anchor/open state with incidental keyboard and
   submenu focus state. Item callbacks close the menu and restore trigger focus.
-- `tabs/`: controlled items, active ID, preview and dirty flags. Callbacks own
+- `tabs/`: controlled items, active ID and dirty flags. Callbacks own
   closing, pinning, promotion and reordering; the component never discards edits.
 
 Review focus: deleted selection anchors, selected versus unselected context
-targets, disabled menu reasons and submenu focus, preview promotion on editing,
+targets, disabled menu reasons and submenu focus, unsaved markers on editing,
 and tab focus/drag order. Tests cover these cases and the required shortcuts.
 
 Each group imports its own CSS and the existing Studio tokens. All visible and
@@ -78,9 +78,9 @@ one level by type. All action labels and shortcut hints come from props.
 ## Tabs
 
 `Tabs` receives `id` (unique group ID), `variant`, controlled `tabs`, `activeId`,
-`labels`, and callbacks for activate, close, pin, permanence and reorder. The
-project variant uses raised title-bar tabs and an optional running dot; editor
-tabs have an active underline. Close buttons are persistent siblings of tabs;
+`labels`, and callbacks for activate, close, pin and reorder. The
+`underline` variant marks the active tab with an accent line. The `segmented`
+variant uses a track background and a raised selected segment. Close buttons are persistent siblings of tabs;
 `aria-owns` keeps them outside the tablist's accessibility ownership.
 
 Render a `TabPanel groupId={id} tabId={tab.id} active={...}` per tab. It supplies
@@ -89,17 +89,16 @@ same IDs for custom panels. Tab IDs may contain punctuation and remain unique
 across groups. Arrow keys activate and focus, Home/End jump, Alt+Left/Right
 reorder, and HTML drag/drop sends the entire new ID order to `onReorder`.
 
-Preview titles are italic. Double-click calls `onMakePermanent`. For editor
-changes, update the controlled model with `editedTab(tab)` (dirty, permanent),
-or wire TabPanel's `onEdit` to your editor state. Externally dirty previews also
-request promotion once. Editors such as Monaco should report edits explicitly.
+For editor changes, update the controlled model with `editedTab(tab)` (dirty),
+or wire TabPanel's `onEdit` to your editor state. Tabs have no preview state
+or double-click promotion.
 Unsaved and running markers have caller-supplied accessible labels.
 
 Middle-click, close buttons and Ctrl/Meta+W request `onClose(ids)`. The shortcut
 is scoped to this group's tabs and active panel, avoiding duplicate closes in
 project/editor groups. The owner handles unsaved confirmation, removal and the
 next active ID. Pinned tabs cannot close until unpinned; bulk close preserves
-them. Pinning promotes a preview. Pinning does not change order automatically.
+them. Pinning does not change order automatically.
 Right-click or Shift+F10/ContextMenu activates the target before showing Close,
 Close others, Close all and Pin/Unpin. On overflow, the More button lists every
 tab (including offscreen tabs); choosing one activates, focuses and scrolls it

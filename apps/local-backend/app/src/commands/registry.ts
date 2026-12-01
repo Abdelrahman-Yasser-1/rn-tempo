@@ -1,7 +1,5 @@
 import { BRAND } from '../brand';
-import { HOME } from '../studio/projectStore';
-import { SECTIONS } from '../studio/sections';
-import type { SectionId } from '../studio/sections';
+import { HOME, SECTIONS, type SectionId } from '../signal/legacyCommands';
 
 export type MenuGroup =
   'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Request' | 'Window' | 'Help';
