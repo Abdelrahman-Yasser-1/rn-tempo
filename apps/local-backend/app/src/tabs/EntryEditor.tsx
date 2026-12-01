@@ -360,11 +360,6 @@ function EntryForm({ backend, type, config, initial, onClose }: { backend: strin
           )}
         </section>
       )}
-      <div className="row end">
-        <button type="button" onClick={close}>
-          Close
-        </button>
-      </div>
 
       {pending?.kind === 'unpublish' ? (
         <ConfirmDialog title={status === 'scheduled' ? 'Cancel the schedule?' : 'Unpublish this entry?'} confirmLabel={status === 'scheduled' ? 'Cancel schedule' : 'Unpublish'} onCancel={() => { setPending(null); }} onConfirm={confirmPending}>
@@ -398,11 +393,6 @@ export function EntryEditor({ backend, type, config, entryId, onClose }: { backe
     return (
       <Modal title="Loading the entry" onClose={onClose}>
         {loaded.isError ? <ErrorNote error={loaded.error} /> : <p className="muted">Loading…</p>}
-        <div className="row end">
-          <button type="button" onClick={onClose}>
-            Close
-          </button>
-        </div>
       </Modal>
     );
   }

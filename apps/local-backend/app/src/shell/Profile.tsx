@@ -283,11 +283,6 @@ export function Profile({ onClose }: { onClose: () => void }) {
         <Password team={team} />
         <TwoStep team={team} />
       </div>
-      <div className="row end">
-        <button type="button" onClick={onClose}>
-          Close
-        </button>
-      </div>
     </Modal>
   );
 }

@@ -22,11 +22,6 @@ export function ShortcutsSheet({ commands, onClose }: Readonly<{
   }
   return (
     <Modal title={title ?? ''} onClose={onClose} wide>
-      <div className="signal-section-heading">
-        <button type="button" onClick={onClose} aria-label={`Close ${title?.toLowerCase()}`}>
-          Close
-        </button>
-      </div>
       <div className="signal-shortcut-groups">
         {[...groups].map(([group, entries]) => (
           <section key={group} aria-label={group}>

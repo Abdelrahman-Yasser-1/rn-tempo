@@ -38,9 +38,7 @@ export function ConnectSheet({
       <div className="signal-connect">
         <div className="signal-section-heading">
           <h3>Your app</h3>
-          <button type="button" onClick={onClose} aria-label="Close Connect">
-            Close
-          </button>
+
         </div>
         {backend.state !== 'running' ? (
           <p>Start {backend.name} to connect your app.</p>

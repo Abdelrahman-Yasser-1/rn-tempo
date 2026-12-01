@@ -1011,3 +1011,7 @@ fieldset.plain-fieldset legend {
     scroll-behavior: auto !important;
   }
 }
+
+.modal-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--md-space-12); }
+.modal-heading h2 { margin: 0; }
+.modal-close { flex: none; padding: var(--md-space-4) var(--md-space-8); background: transparent; border-color: transparent; }
