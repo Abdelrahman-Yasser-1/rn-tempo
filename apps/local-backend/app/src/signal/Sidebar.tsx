@@ -9,9 +9,10 @@ import {
   type MenuItem,
   type MenuPosition,
 } from '../components/ContextMenu';
+import { useMe } from '../hooks/team';
 import { useAdminQuery } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
-import { BackendState } from './BackendState';
+import { BackendState, STATE_WORD } from './BackendState';
 import { Icon } from './Icon';
 import { available, PLACE_NAMES } from './places';
 import { PLACES, type SignalAction, type SignalState } from './signalStore';
@@ -45,6 +46,7 @@ export function Sidebar({
   roleFor,
 }: SidebarProps) {
   const api = useApi();
+  const me = useMe();
   const engine = useEngineActions();
   const root = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState<{
@@ -96,9 +98,13 @@ export function Sidebar({
         ? 'An admin role is required'
         : undefined;
     const url =
-      backend.state === 'running' && backend.scheme && backend.port !== null
-        ? `${backend.scheme}://localhost:${backend.port}`
-        : null;
+      backend.state !== 'running'
+        ? null
+        : api.team !== null
+          ? `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`
+          : backend.scheme && backend.port !== null
+            ? `${backend.scheme}://localhost:${backend.port}`
+            : null;
     return [
       {
         id: 'open',
@@ -217,6 +223,7 @@ export function Sidebar({
               <button
                 type="button"
                 className="signal-side-item"
+                aria-label={`${backend.name}, ${STATE_WORD[backend.state]}`}
                 aria-expanded={expanded}
                 onClick={() => {
                   dispatch({ type: 'open', backend: backend.path });
@@ -249,11 +256,7 @@ export function Sidebar({
                       key={place}
                       type="button"
                       className="signal-side-item signal-sub"
-                      aria-current={
-                        selected && state.route.place === place
-                          ? 'page'
-                          : undefined
-                      }
+                      aria-current={selected && state.route.place === place ? 'page' : undefined}
                       onClick={() => {
                         dispatch({ type: 'open', backend: backend.path, place });
                       }}

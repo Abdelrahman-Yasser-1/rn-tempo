@@ -1,37 +1,8 @@
-/* T17.C8: these selectors move to the Signal shell in T17.C9. */
 html[data-platform='desktop'],
 html[data-platform='desktop'] body,
 html[data-platform='desktop'] #root,
-html[data-platform='desktop'] .studio {
+html[data-platform='desktop'] .signal-window {
   background: transparent;
-}
-
-/* Keep every content pane opaque; only the sidebar reveals the native material. */
-html[data-platform] .studio-header,
-html[data-platform] .studio-main,
-html[data-platform] .studio-home-page,
-html[data-platform] .studio-sidebar-split > .md-split-pane > :last-child {
-  background: var(--md-bg);
-}
-
-html[data-platform] .studio-sidebar {
-  background: var(--md-panel);
-}
-
-html[data-platform='desktop'] .studio-sidebar {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-/* The sidebar effect is macOS-only. Other systems keep a solid surface. */
-html[data-platform='desktop'][data-os='macos'] .studio-sidebar,
-html[data-platform='desktop'][data-os='macos'] .studio-titlebar {
-  background: var(--md-sidebar);
-}
-
-html[data-platform='desktop'][data-os='macos'] .studio-titlebar {
-  height: 52px;
-  padding-left: 78px;
 }
 
 .signal-window {
@@ -418,4 +389,70 @@ html[data-platform='desktop'][data-os='macos']
     flex-wrap: wrap;
     padding: 8px 0;
   }
+}
+
+.signal-notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--md-line);
+  background: var(--md-wash);
+}
+.signal-notice p {
+  margin: 0;
+  flex: 1;
+}
+.signal-notice.error {
+  color: var(--md-red);
+}
+.signal-notice.starting {
+  color: var(--md-amber);
+}
+.signal-notice button {
+  flex: none;
+}
+.signal-place {
+  min-height: 100%;
+}
+.signal-account {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-top: 1px solid var(--md-line);
+}
+/* A port is plain metadata, including on the filled selected row. */
+.signal-backend-row > code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.signal-backend-row > code.signal-muted {
+  color: var(--md-sub);
+}
+.signal-backend-rows > li[aria-selected='true'] .signal-backend-row > code {
+  color: inherit;
+}
+.signal-toolbar button {
+  white-space: nowrap;
+}
+.signal-app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.signal-app > .signal-window {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.signal-toolbar > button:not(.signal-quiet),
+.signal-actions > button {
+  min-height: 26px;
+  padding: 0 11px;
+}
+.signal-place h3 {
+  text-transform: none;
+  letter-spacing: normal;
 }

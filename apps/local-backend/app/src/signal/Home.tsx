@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { BRAND } from '../brand';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { useBackends } from '../hooks/lb';
@@ -90,7 +91,7 @@ export function Home({
           <div className="signal-empty">
             <h2>No backends yet</h2>
             <p>
-              A backend is a folder with a backend.json file. Mockyard serves it on this{' '}
+              A backend is a folder with a backend.json file. {BRAND.product.name} serves it on this{' '}
               {api.capabilities.mode === 'desktop' ? 'Mac' : 'server'}.
             </p>
             {canCreate && (
@@ -137,9 +138,9 @@ export function Home({
                         const next = list[index];
                         if (next) {
                           setSelected(next.path);
-                          rows.current
-                            ?.querySelectorAll<HTMLElement>('[role="option"]')
-                            [index]?.focus();
+                          const options =
+                            rows.current?.querySelectorAll<HTMLElement>('[role="option"]');
+                          options?.[index]?.focus();
                         }
                       }
                     }}
@@ -234,7 +235,8 @@ export function Home({
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
         <p className="signal-muted">
-          Simulators and phones that can reach this Mac, and whether they trust the Mockyard
+          Simulators and phones that can reach this Mac, and whether they trust the{' '}
+          {BRAND.product.name}
           certificate.
         </p>
         {devices.isError && <p role="alert">{devices.error.message}</p>}

@@ -201,7 +201,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - What Windows and Linux show: the same layout with the system's own window buttons, and no effect on Linux.
   - **Done when:** on macOS the traffic lights sit in the sidebar strip, the sidebar shows the desktop through it, and the window drags by the toolbar. The owner confirms this with a screenshot, because agents cannot capture the Tauri window.
   - **Commit:** `feat(mockyard): give the window a native Mac title bar and sidebar material`.
-- [ ] **T17.C9** Signal shell: sidebar, toolbar and places (screens A7, A10, E1 chrome, X1, X2 and X3).
+- [x] **T17.C9** Signal shell: sidebar, toolbar and places (screens A7, A10, E1 chrome, X1, X2 and X3).
   - **Files:** new `app/src/signal/` (`Window.tsx`, `Sidebar.tsx`, `Toolbar.tsx`, `places.ts`, `signalStore.ts`, `signal.css`, `README.md`), plus `app/src/shell/App.tsx`.
   - **Contract:**
     ```ts
