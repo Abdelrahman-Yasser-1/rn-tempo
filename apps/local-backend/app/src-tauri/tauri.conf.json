@@ -16,8 +16,14 @@
         "title": "Mockyard",
         "width": 1180,
         "height": 760,
-        "minWidth": 900,
-        "minHeight": 560
+        "minWidth": 800,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 18, "y": 20 },
+        "transparent": true,
+        "decorations": true,
+        "windowEffects": { "effects": ["sidebar"] }
       }
     ],
     "security": {
@@ -51,14 +57,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "app",
-      "dmg"
-    ],
+    "targets": ["app", "dmg"],
     "category": "DeveloperTool",
-    "externalBin": [
-      "binaries/mockyard-engine"
-    ],
+    "externalBin": ["binaries/mockyard-engine"],
     "shortDescription": "Run and manage local backends and mocks for any app or framework.",
     "icon": [
       "icons/32x32.png",

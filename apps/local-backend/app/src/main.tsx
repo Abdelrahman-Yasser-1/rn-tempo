@@ -9,6 +9,11 @@ import { App } from './shell/App';
 import { WebGate } from './shell/WebGate';
 import './styles.css';
 import './design/tokens.css';
+import './signal/signal.css';
+
+// Match the existing transport selection before the first render.
+document.documentElement.dataset.platform = import.meta.env.MODE === 'web' ? 'web' : 'desktop';
+document.documentElement.dataset.os = /Mac/.test(navigator.platform) ? 'macos' : 'other';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } },

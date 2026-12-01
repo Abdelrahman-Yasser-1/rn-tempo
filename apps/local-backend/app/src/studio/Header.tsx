@@ -43,7 +43,7 @@ export function Header({
   const notificationButton = useRef<HTMLButtonElement>(null);
   const engine = useEngineActions();
   return (
-    <div className="studio-header">
+    <div className="studio-header" data-tauri-drag-region="deep">
       <div className="studio-header-start">
         <div className="studio-history" role="group" aria-label={text.history}>
           <button type="button" aria-label={text.back} disabled={!canBack} onClick={onBack}>

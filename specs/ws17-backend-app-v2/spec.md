@@ -183,7 +183,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - The contrast tests pass AA in light and dark for these pairs: ink/bg, sub/bg, sub/panel, accent/panel, on-accent/accent, on-sel/sel, accent/wash, the status colours on panel and on their soft tints, and border/panel at 3:1.
     - `tokens.ts` and `tokens.css` agree, checked by the existing parity test.
   - **Commit:** `feat(mockyard): switch the design tokens to the Harbor palette`.
-- [ ] **T17.C8** Native Mac window (screens A7 and E1, the window chrome).
+- [x] **T17.C8** Native Mac window (screens A7 and E1, the window chrome).
   - **Files:** `src-tauri/tauri.conf.json`, `src-tauri/capabilities/*` (only if a runtime call needs a permission), `app/src/signal/signal.css`, and an ADR `020-native-mac-window`.
   - **Contract:**
     - Window `main` settings:
