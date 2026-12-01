@@ -12,9 +12,16 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
 
   useEffect(() => {
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const first = box.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? box.current)?.focus();
+    const focusFirst = () => {
+      (box.current?.querySelector<HTMLElement>(FOCUSABLE) ?? box.current)?.focus();
+    };
+    focusFirst();
+    const contain = (event: FocusEvent) => {
+      if (event.target instanceof Node && !box.current?.contains(event.target)) focusFirst();
+    };
+    document.addEventListener('focusin', contain);
     return () => {
+      document.removeEventListener('focusin', contain);
       before?.focus();
     };
   }, []);
@@ -29,7 +36,11 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
     const items = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
     const first = items[0];
     const last = items[items.length - 1];
-    if (first === undefined || last === undefined) return;
+    if (first === undefined || last === undefined) {
+      event.preventDefault();
+      box.current.focus();
+      return;
+    }
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();

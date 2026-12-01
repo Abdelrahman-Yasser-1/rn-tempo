@@ -20,3 +20,20 @@ C10 removes the Studio shell and its tests. The v1 storage key and parsing remai
 ## Verification
 
 Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo check` and fleet tests; and `node apps/local-backend/scripts/{brand.mjs --check,check-boundary.mjs}` from the root. Signal tests cover navigation/persistence/migration, place roles, source-list keyboard/context access, toolbar state copy, Home row actions, Connect addresses and window notices/account permissions.
+
+## Accessibility
+
+The source list is a `nav` named Backends; the current place uses `aria-current="page"`.
+Focus order follows sidebar → toolbar (`header`) → page (`main`), with one `h1` per page.
+A closed sidebar uses `hidden`, removing its controls from keyboard navigation and assistive technology.
+State shapes have names; notices use `status`, and errors use `alert`.
+Icon buttons and inputs require accessible labels; placeholders alone are insufficient.
+Every interactive control uses the token `:focus-visible` ring in both themes, including portalled overlays.
+Connect, the palette, Shortcuts and context menus contain focus, close on Escape and restore the opener.
+Reduced motion disables transitions and animations app-wide. Muted text uses the contrast-tested tokens
+without opacity fading (disabled controls remain visually disabled).
+
+`ShortcutsSheet` (A12) reads command titles, menu groups and shortcut labels from the registry,
+including menu aliases. Only the four general Lists hints are static. Open it with Command+/ on Mac
+or Control+/ elsewhere, or choose Keyboard shortcuts in the palette or native Help menu.
+Tests use Testing Library roles, names and keyboard interactions; no axe dependency is installed.

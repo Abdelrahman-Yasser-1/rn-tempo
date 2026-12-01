@@ -38,7 +38,7 @@ describe('App', () => {
       }),
     );
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
-    const navigation = within(screen.getByRole('navigation', { name: 'Backend navigation' }));
+    const navigation = within(screen.getByRole('navigation', { name: 'Backends' }));
     expect(navigation.getByRole('button', { name: 'Endpoints' })).toHaveAttribute(
       'aria-current',
       'page',

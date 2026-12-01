@@ -70,3 +70,13 @@ it('AC-5 keeps Home selection washed with an accent bar and normal inline contro
   expect(selection).toContain('box-shadow: inset 3px 0 var(--md-accent)');
   expect(selection).not.toMatch(/--md-sel|color:/);
 });
+
+it('AC-5 names its heading, list, states and progress for assistive technology', async () => {
+  renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([RUNNING, { ...STOPPED, path: '/work/other', name: 'other' }]) }));
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  const list = await screen.findByRole('listbox', { name: 'Backends' });
+  expect(within(list).getByRole('option', { name: 'shop' })).toBeInTheDocument();
+  expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
+  expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '3');
+});

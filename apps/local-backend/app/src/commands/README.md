@@ -21,6 +21,7 @@ Start/Stop and Restart titles include the selected backend's name.
 | `backend:stop-all`       | Stop all backends          | —                           |
 | `backend:new`            | New backend…               | ⌘N                          |
 | `backend:open-folder`    | Open folder…               | ⌘O                          |
+| `app:shortcuts`          | Keyboard shortcuts         | ⌘/                          |
 | `app:search`             | Search and actions         | ⌘K                          |
 | `app:appearance:system`  | System                     | —                           |
 | `app:appearance:light`   | Light                      | —                           |
@@ -39,10 +40,9 @@ Start/Stop and Restart titles include the selected backend's name.
 | `native.minimize`        | Minimize                   | ⌘M (native)                 |
 | `native.maximize`        | Zoom                       | —                           |
 
-⌘2 is reserved for Requests in phase E. Help and Shortcuts commands are added
-when their C6 and C5 targets exist. Import and Export are absent until Endpoints
+⌘2 is reserved for Requests in phase E. The Help command remains reserved for C6. Import and Export are absent until Endpoints
 exposes command actions. The Help menu currently contains the working API
-documentation link, using `openDocs(path, 'swagger')` on a running backend.
+documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
 Home, sidebar visibility, Search, Appearance and backend destinations are always
 available. Places require an open backend and `available()` access. Start/Stop

@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it } from 'vitest';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { Window } from './Window';
@@ -134,3 +135,44 @@ it.each([{ metaKey: true }, { ctrlKey: true }])(
     expect(opener).toHaveFocus();
   },
 );
+
+it('AC-5 exposes ordered landmarks and removes a closed sidebar from keyboard navigation', async () => {
+  const user = userEvent.setup();
+  renderWithApi(<Window />, makeApi());
+  const navigation = screen.getByRole('navigation', { name: 'Backends' });
+  const toolbar = screen.getByRole('banner');
+  const main = screen.getByRole('main');
+  expect(navigation.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(toolbar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  const home = within(navigation).getByRole('button', { name: 'Home' });
+  expect(home).toHaveAttribute('aria-current', 'page');
+  const toggle = within(toolbar).getByRole('button', { name: 'Show or hide the sidebar' });
+  await user.click(toggle);
+  expect(screen.queryByRole('navigation', { name: 'Backends' })).not.toBeInTheDocument();
+  expect(navigation).toHaveAttribute('hidden');
+  await user.tab({ shift: true });
+  expect(home).not.toHaveFocus();
+  await user.click(toggle);
+  expect(navigation).not.toHaveAttribute('hidden');
+});
+
+it.each(['endpoints', 'data', 'traffic', 'settings'] as const)(
+  'AC-5 gives the hosted %s page one primary heading',
+  async (place) => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+    await screen.findByRole('button', { name: 'Connect' });
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      { endpoints: 'Endpoints', data: 'Data', traffic: 'Traffic', settings: 'Settings' }[place],
+    );
+  },
+);
+
+it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row', () => {
+  renderWithApi(<Window />, makeApi());
+  screen.getByRole('button', { name: 'Home' }).focus();
+  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
+  expect(screen.getByRole('button', { name: 'Show or hide the sidebar' })).toHaveFocus();
+});

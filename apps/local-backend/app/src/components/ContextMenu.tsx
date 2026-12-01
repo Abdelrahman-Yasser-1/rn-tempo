@@ -62,7 +62,7 @@ function MenuLevel({ label, items, position, onClose, onBack, onChoose }: Readon
       case 'Home': next = 0; break;
       case 'End': next = entries.length - 1; break;
       case 'Escape': event.preventDefault(); event.stopPropagation(); onClose(); return;
-      case 'Tab': event.preventDefault(); onClose(); return;
+      case 'Tab': next = (index + (event.shiftKey ? entries.length - 1 : 1)) % entries.length; break;
       case 'ArrowLeft': if (onBack) { event.preventDefault(); onBack(); } return;
       case 'ArrowRight': {
         const item = items.find((entry) => entry.id === entries[index]?.dataset.item);
