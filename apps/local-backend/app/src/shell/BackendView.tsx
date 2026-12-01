@@ -17,7 +17,7 @@ import { TeamTab } from '../tabs/Team';
 import { Users } from '../tabs/Users';
 import { EmptyState } from '../components';
 import { Write } from '../hooks/team';
-import { useEngineActions } from '../studio/useEngineActions';
+import { useEngineActions } from '../hooks/useEngineActions';
 import { sectionText } from '../studio/sectionText';
 import { StatusDot } from '../ui/bits';
 

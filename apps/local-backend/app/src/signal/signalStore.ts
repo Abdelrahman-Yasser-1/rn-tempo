@@ -63,8 +63,7 @@ export function signalReducer(state: SignalState, action: SignalAction): SignalS
           : state.expanded.filter((path) => path !== action.backend),
       };
     case 'forget': {
-      const lastPlace = { ...state.lastPlace };
-      delete lastPlace[action.backend];
+      const lastPlace = Object.fromEntries(Object.entries(state.lastPlace).filter(([path]) => path !== action.backend));
       return {
         ...state,
         route:
