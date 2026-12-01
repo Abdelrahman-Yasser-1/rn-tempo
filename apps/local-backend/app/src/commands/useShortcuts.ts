@@ -2,13 +2,15 @@ import { useEffect } from 'react';
 import type { Command, Shortcut } from './registry';
 
 export function matchesShortcut(event: KeyboardEvent, shortcut: Shortcut): boolean {
-  // Accept either platform modifier, as do the existing tabs/editors.
+  // Ordinary shortcuts accept either platform modifier; Control+Command is explicit.
   // Option can change event.key on macOS (Option+B becomes ∫); code retains the physical key.
   const keyMatches =
     event.key.toLowerCase() === shortcut.key.toLowerCase() ||
     (shortcut.alt && event.code === `Key${shortcut.key.toUpperCase()}`);
   return (
-    (event.metaKey || event.ctrlKey) &&
+    (shortcut.control
+      ? event.metaKey && event.ctrlKey
+      : (event.metaKey || event.ctrlKey) && !(event.metaKey && event.ctrlKey)) &&
     event.shiftKey === Boolean(shortcut.shift) &&
     event.altKey === Boolean(shortcut.alt) &&
     Boolean(keyMatches)
@@ -25,7 +27,7 @@ export function installShortcuts(
       (entry) => entry.shortcut && matchesShortcut(event, entry.shortcut),
     );
     if (!command) return;
-    // Consume native-owned keys without invoking: stops Tabs from also closing on Cmd+W.
+    // Consume native-owned keys without invoking the command twice.
     // Native accelerators still reach the OS menu; preventDefault only cancels web defaults.
     if (nativeOwned.has(command.id)) {
       event.preventDefault();

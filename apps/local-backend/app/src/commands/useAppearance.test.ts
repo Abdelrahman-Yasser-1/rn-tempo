@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useStudioTheme } from './useStudioTheme';
+import { useAppearance } from './useAppearance';
 
 beforeEach(() => {
   localStorage.clear();
@@ -19,7 +19,7 @@ it('AC-1 explicit themes persist, System clears the override and follows OS chan
     removeEventListener: vi.fn(),
   };
   vi.stubGlobal('matchMedia', () => media);
-  const view = renderHook(useStudioTheme);
+  const view = renderHook(useAppearance);
   act(() => {
     view.result.current.setTheme('dark');
   });

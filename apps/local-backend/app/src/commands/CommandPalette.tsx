@@ -52,12 +52,12 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const results = rankCommands(
-    commands.filter((command) => !command.nativeRole && (mode === 'search' || !command.kind)),
+    commands.filter((command) => !command.nativeRole),
     query,
   );
   const index = Math.min(active, Math.max(0, results.length - 1));
   const selected = results[index];
-  // The palette itself is a dialog; commands are evaluated for the underlying Studio.
+  // The palette itself is a dialog; commands are evaluated for the underlying window.
   const availableContext = { ...context, modalOpen: false };
   const close = useRef(onClose);
   useEffect(() => {
@@ -145,9 +145,7 @@ export function CommandPalette({
           aria-controls={`${prefix}-results`}
           aria-activedescendant={selected ? `${prefix}-option-${index}` : undefined}
           value={query}
-          placeholder={
-            mode === 'commands' ? 'Type a command…' : 'Search projects, sections and commands…'
-          }
+          placeholder={mode === 'commands' ? 'Type a command…' : 'Search backends and actions…'}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
@@ -190,7 +188,7 @@ export function CommandPalette({
             );
           })}
         </div>
-        {results.length === 0 && <p role="status">No matching commands, projects or sections.</p>}
+        {results.length === 0 && <p role="status">No matching backends or actions.</p>}
         <p className="commands-tip">↑ ↓ to navigate · Enter to run · Esc to close</p>
       </div>
     </div>,

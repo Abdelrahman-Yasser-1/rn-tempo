@@ -5,12 +5,11 @@ import { atLeast, type Role } from '../api/team';
 import type { BackendStatus } from '../api/types';
 import { ConfirmDialog, ToastProvider, useToast } from '../components';
 import { CommandPalette } from '../commands/CommandPalette';
-import { MenuBar } from '../commands/MenuBar';
 import { buildMenu, menuCommandIds } from '../commands/menu';
-import { createRegistry, executeCommand, LATER, type CommandContext } from '../commands/registry';
+import { createRegistry, executeCommand, type CommandContext } from '../commands/registry';
 import { useNativeMenu } from '../commands/useNativeMenu';
 import { useShortcuts } from '../commands/useShortcuts';
-import { useStudioTheme } from '../commands/useStudioTheme';
+import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { RoleProvider, useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
@@ -24,7 +23,7 @@ import { ConnectSheet } from './ConnectSheet';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import { available, PLACE_RENDERERS } from './places';
-import { isPlace, loadSignalState, saveSignalState, signalReducer } from './signalStore';
+import { loadSignalState, saveSignalState, signalReducer } from './signalStore';
 import './signal.css';
 
 export function Window() {
@@ -41,7 +40,7 @@ function SignalWindow() {
   const me = useMe();
   const engine = useEngineActions();
   const { addToast } = useToast();
-  const theme = useStudioTheme();
+  const theme = useAppearance();
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
@@ -81,25 +80,6 @@ function SignalWindow() {
       media.removeEventListener('change', change);
     };
   }, []);
-  useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')
-      )
-        return;
-      if (event.ctrlKey && event.metaKey && !event.shiftKey && event.key.toLowerCase() === 's') {
-        event.preventDefault();
-        dispatch({ type: 'toggleSidebar', automaticVisible: !narrow });
-      }
-    };
-    document.addEventListener('keydown', shortcut, true);
-    return () => {
-      document.removeEventListener('keydown', shortcut, true);
-    };
-  }, [narrow]);
   const open = (path: string) => {
     dispatch({ type: 'open', backend: path });
   };
@@ -125,8 +105,13 @@ function SignalWindow() {
       .catch(report);
   };
   const context: CommandContext = {
-    activeProject: backend?.path ?? 'studio://home',
-    projects: list.map((b) => b.path),
+    name: backend?.name ?? '',
+    anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
+    availablePlaces: backend
+      ? (['endpoints', 'data', 'traffic', 'settings'] as const).filter((p) =>
+          available(p, backend, roleFor(backend.path)),
+        )
+      : [],
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
     busy: engine.isPending,
@@ -136,17 +121,14 @@ function SignalWindow() {
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
     modalOpen: dialog !== null || connecting !== null || removing !== null,
-    selectionCount: 0,
-    tabKind: backend ? 'section' : 'home',
   };
-  // C11 replaces the legacy registry; expose only actions supported by this shell.
   const commands = createRegistry(
     {
       create: () => {
         setDialog('create');
       },
       open: openFolder,
-      close: () => {
+      home: () => {
         dispatch({ type: 'home' });
       },
       start: () => {
@@ -155,54 +137,53 @@ function SignalWindow() {
       stop: () => {
         if (backend) engine.mutate({ kind: 'stop', paths: [backend.path] });
       },
-      reload: () => queries.invalidateQueries(),
-      activate: (path) => {
-        if (path === 'studio://home') dispatch({ type: 'home' });
-        else open(path);
+      restart: async () => {
+        if (!backend) return;
+        await engine.mutateAsync({ kind: 'stop', paths: [backend.path] });
+        await engine.mutateAsync({ kind: 'start', paths: [backend.path] });
       },
-      section: (section) => {
-        if (isPlace(section)) dispatch({ type: 'place', place: section });
+      connect: () => {
+        if (backend) setConnecting(backend);
       },
-      toggle: (panel) => {
-        if (panel === 'sidebar') toggle();
+      copyAddress: async () => {
+        if (backend)
+          await navigator.clipboard.writeText(
+            api.team !== null
+              ? `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`
+              : `${backend.scheme}://localhost:${backend.port}`,
+          );
       },
+      reveal: async () => {
+        if (backend) await api.reveal(backend.path, 'folder');
+      },
+      stopAll: () => {
+        engine.mutate({
+          kind: 'stop',
+          paths: list.filter((b) => b.state === 'running' && canManage(b.path)).map((b) => b.path),
+        });
+      },
+      activate: open,
+      place: (place) => {
+        dispatch({ type: 'place', place });
+      },
+      toggleSidebar: toggle,
       theme: theme.setTheme,
       search: () => {
         setPalette('search');
       },
-      palette: () => {
-        setPalette('commands');
-      },
-      shortcuts: () => undefined,
       docs: () => {
         if (backend) return api.openDocs(backend.path, 'swagger');
       },
     },
     list,
-  ).filter((command) => {
-    if (
-      command.disabledReason === LATER ||
-      ['layout.right', 'layout.drawer', 'tab.close', 'shortcuts'].includes(command.id)
-    )
-      return false;
-    if (
-      command.id === 'project.settings' &&
-      backend &&
-      !available('settings', backend, roleFor(backend.path))
-    )
-      return false;
-    if (!command.id.startsWith('section:')) return true;
-    const destination = command.id.slice(8);
-    return (
-      backend && isPlace(destination) && available(destination, backend, roleFor(backend.path))
-    );
-  });
+    context,
+  );
   const run = (id: string) => {
     void executeCommand(commands, id, context).catch(report);
   };
   const menu = buildMenu(commands, context);
   const nativeReady = useNativeMenu(api, menu, run, report);
-  useShortcuts(commands, run, nativeReady ? menuCommandIds(menu) : undefined);
+  useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
   const place =
     route.kind === 'place' && backend && available(route.place, backend, roleFor(backend.path))
       ? route.place
@@ -229,7 +210,6 @@ function SignalWindow() {
   }
   return (
     <div className="signal-app">
-      {api.capabilities.mode === 'web' && <MenuBar model={menu} onRun={run} />}
       <div className="signal-window" data-sidebar={sidebarVisible}>
         <Sidebar
           state={{ ...state, route: route.kind === 'place' ? { ...route, place } : route }}
@@ -271,7 +251,8 @@ function SignalWindow() {
               {backend.state === 'stopped' ? (
                 <>
                   <p>
-                    {backend.name} is stopped. Start it to see and edit its endpoints, data and settings.
+                    {backend.name} is stopped. Start it to see and edit its endpoints, data and
+                    settings.
                   </p>
                   <button
                     type="button"
