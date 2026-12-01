@@ -1,5 +1,5 @@
-import { Studio } from '../studio/Studio';
+import { Window } from '../signal/Window';
 
 export function App() {
-  return <Studio />;
+  return <Window />;
 }

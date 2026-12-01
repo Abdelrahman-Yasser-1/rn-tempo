@@ -1,7 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from '../shell/App';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { Studio } from './Studio';
 
@@ -19,7 +18,7 @@ async function openShop() {
 }
 describe('Studio integration', () => {
   it('AC-1 App opens Overview as a section page without nested backend navigation', async () => {
-    renderWithApi(<App />, makeApi({ listBackends: () => Promise.resolve(backends) }));
+    renderWithApi(<Studio />, makeApi({ listBackends: () => Promise.resolve(backends) }));
     await openShop();
     expect(screen.getByRole('tab', { name: 'shop' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();

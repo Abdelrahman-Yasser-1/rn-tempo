@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WEB_CAPABILITIES, type WebSession } from '../api/client';
 import { Media } from '../tabs/Media';
@@ -12,6 +12,10 @@ import { WebGate } from './WebGate';
 
 const webApi = (overrides: Parameters<typeof makeApi>[0] = {}) =>
   makeApi({ capabilities: WEB_CAPABILITIES, ...overrides });
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 describe('web mode rendering (AC-LP-1)', () => {
   it('hides the desktop-only trust actions and the folder button, and says why', async () => {
@@ -79,8 +83,8 @@ describe('web mode rendering (AC-LP-1)', () => {
     const api = webApi({ createBackend: () => Promise.resolve(created) });
     renderWithApi(<App />, api);
     await userEvent.click(
-      within(await screen.findByRole('region', { name: 'Projects' })).getAllByRole('button', {
-        name: 'New project',
+      screen.getAllByRole('button', {
+        name: 'New backend',
       })[0] as HTMLButtonElement,
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
@@ -103,7 +107,9 @@ describe('web mode rendering (AC-LP-1)', () => {
       openNamed: () => Promise.resolve(opened),
     });
     renderWithApi(<App />, api);
-    await userEvent.click(await screen.findByRole('button', { name: 'Open project' }));
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Open folder' })[0] as HTMLButtonElement,
+    );
     await userEvent.click(await screen.findByRole('button', { name: 'Open old' }));
     await waitFor(() => {
       expect(api.openNamed).toHaveBeenCalledWith('old');
