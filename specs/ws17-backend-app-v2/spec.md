@@ -253,7 +253,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - `grep -r "studio/" app/src` is empty.
     - Lint, typecheck, the full tests, the brand and boundary checks, and the web build all pass.
   - **Commit:** `refactor(mockyard): remove the Studio shell`.
-- [ ] **T17.C11** Commands and menus for Signal (A11, A12, A18 and A19).
+- [x] **T17.C11** Commands and menus for Signal (A11, A12, A18 and A19).
   - **Registry commands:**
     - Home (⌘0) and the places (⌘1–⌘5)
     - toggle the sidebar (⌃⌘S)

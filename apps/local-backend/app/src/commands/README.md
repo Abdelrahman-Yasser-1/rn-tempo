@@ -1,26 +1,81 @@
-# Studio commands — T17.C4
+# Signal commands — T17.C11
 
-Implementation sequence: registry and ranked modal palette; registry keyboard
-handler and web menu; native menu model mapping, IPC and capability. Each stage
-includes behavior tests. Final checks are app lint, typecheck, full tests, brand
-and boundary checks. Rust is reviewed as source only in this task.
+`registry.ts` defines the commands used by Search and actions (⌘K), keyboard
+handling and the native macOS menu. Each command supplies its stable id, title,
+menu position, action, availability predicate and disabled explanation. Dynamic
+Start/Stop and Restart titles include the selected backend's name.
 
-Keep the existing slate tokens, compact rows and system typography. The palette
-uses a single input with an active descendant; disabled results remain readable.
+| Id                       | Title                      | Shortcut on macOS           |
+| ------------------------ | -------------------------- | --------------------------- |
+| `go:home`                | Home                       | ⌘0                          |
+| `go:endpoints`           | Endpoints                  | ⌘1                          |
+| `go:data`                | Data                       | ⌘3                          |
+| `go:traffic`             | Traffic                    | ⌘4                          |
+| `go:settings`            | Settings                   | ⌘5; native Backend menu: ⌘, |
+| `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         |
+| `backend:start-stop`     | Start {name} / Stop {name} | ⌘⇧S                         |
+| `backend:restart`        | Restart {name}             | —                           |
+| `backend:connect`        | Connect a device…          | —                           |
+| `backend:copy-address`   | Copy address               | —                           |
+| `backend:show-in-finder` | Show in Finder             | —                           |
+| `backend:stop-all`       | Stop all backends          | —                           |
+| `backend:new`            | New backend…               | ⌘N                          |
+| `backend:open-folder`    | Open folder…               | ⌘O                          |
+| `app:search`             | Search and actions         | ⌘K                          |
+| `app:appearance:system`  | System                     | —                           |
+| `app:appearance:light`   | Light                      | —                           |
+| `app:appearance:dark`    | Dark                       | —                           |
+| `open:{path}`            | Open {name}                | —                           |
+| `docs`                   | Documentation              | —                           |
+| `native.about`           | About Mockyard             | —                           |
+| `native.hide`            | Hide Mockyard              | ⌘H (native)                 |
+| `native.quit`            | Quit Mockyard              | ⌘Q (native)                 |
+| `native.undo`            | Undo                       | ⌘Z (native)                 |
+| `native.redo`            | Redo                       | ⇧⌘Z (native)                |
+| `native.cut`             | Cut                        | ⌘X (native)                 |
+| `native.copy`            | Copy                       | ⌘C (native)                 |
+| `native.paste`           | Paste                      | ⌘V (native)                 |
+| `native.selectAll`       | Select all                 | ⌘A (native)                 |
+| `native.minimize`        | Minimize                   | ⌘M (native)                 |
+| `native.maximize`        | Zoom                       | —                           |
 
-Add a command in `registry.ts`, with a stable ID, title, group, `when`, disabled
-reason and action. Set `menu` (and optionally `submenu`) to include it in both
-menus; set `shortcut` once to include it in keyboard handling and native
-accelerators. Project and section entries participate in Search; commands also
-appear in the commands-only palette. `executeCommand` always rechecks context.
+⌘2 is reserved for Requests in phase E. Help and Shortcuts commands are added
+when their C6 and C5 targets exist. Import and Export are absent until Endpoints
+exposes command actions. The Help menu currently contains the working API
+documentation link, using `openDocs(path, 'swagger')` on a running backend.
 
-Desktop native menus own every accelerator present in the menu model. The web
-handler consumes those keys without running them, preventing local tab handlers
-from also acting. Web mode runs registry shortcuts directly. Native standard
-editing/app/window items use predefined Tauri roles, outside the palette; they
-remain native so text fields retain OS editing behavior. Other shortcuts and
-commands yield while a dialog owns focus. Native model sync disables application
-commands while a modal is open. Failures are reported through Studio toasts.
+Home, sidebar visibility, Search, Appearance and backend destinations are always
+available. Places require an open backend and `available()` access. Start/Stop
+requires management permission and no pending engine operation; Restart also
+requires a running backend. Connect requires an open backend, Copy address a
+running backend, and Show in Finder the desktop app. Stop all stops running
+backends the user can manage, including from Home. Desktop creation/opening is
+always available; web creation keeps the owner rule and opening uses the existing
+web dialog.
 
-Docs uses the existing backend `openDocs(path, 'swagger')` API, so it requires a
-running project. Request-runner and other later-phase mutations are disabled.
+`executeCommand` rechecks availability and modal ownership. Disabled results stay
+visible with their reason in the palette and native menu. Backend addresses use
+the local scheme/port or the team server's public origin. Failures reach Signal
+toasts. Standard Edit, Window and app operations use native Tauri roles and stay
+outside the palette, preserving operating-system editing behavior.
+
+`menu.ts` builds Mockyard, File, Edit, View, Backend, Window and Help, omitting
+empty groups. Appearance is a View submenu; all non-role ids also appear in the
+palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
+menu alias in the registry. Once native accelerators are installed, the keyboard
+handler yields only matching accelerators to the OS, leaving ⌘5 handled locally.
+Ordinary shortcuts accept Command or Control; the sidebar chord explicitly uses
+Control and Command. Dialogs, IME composition and key repeats yield to their owner.
+
+`useAppearance` preserves the existing `studio.theme.v1` preference key and its
+system/light/dark behavior.
+
+The Rust tray shows a disabled fleet count and every backend's state and port,
+with Start/Stop on its row. Starting rows cannot be toggled. Stop all, Open
+Mockyard and Quit (⌘Q) follow. The existing toggle events and three-second refresh
+remain; per-backend Copy address is omitted from the tray, while the palette and
+Backend menu provide it for the selected backend.
+
+Verification covers exact ids, unique shortcuts, live permission checks, disabled
+explanations, menu/palette parity, native accelerator ownership, keyboard routing,
+appearance persistence, native menu mapping and tray state/count labels.
