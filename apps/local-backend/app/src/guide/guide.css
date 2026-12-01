@@ -11,3 +11,4 @@
 .guide-pages { padding-left: var(--md-space-16); display: grid; gap: var(--md-space-8); }
 .guide-pages p { color: var(--md-sub); font-size: var(--md-type-small-size); }
 .guide-footer { display: flex; flex-wrap: wrap; gap: var(--md-space-8); border-top: var(--md-separator); padding-top: var(--md-space-12); }
+.guide-sheet .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; }

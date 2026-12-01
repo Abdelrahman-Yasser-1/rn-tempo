@@ -21,6 +21,7 @@ Start/Stop and Restart titles include the selected backend's name.
 | `backend:stop-all`       | Stop all backends          | —                           |
 | `backend:new`            | New backend…               | ⌘N                          |
 | `backend:open-folder`    | Open folder…               | ⌘O                          |
+| `app:help`               | Help for this screen       | ⌘? (⌘⇧/); Ctrl+Shift+/ elsewhere |
 | `app:shortcuts`          | Keyboard shortcuts         | ⌘/                          |
 | `app:search`             | Search and actions         | ⌘K                          |
 | `app:appearance:system`  | System                     | —                           |
@@ -40,9 +41,8 @@ Start/Stop and Restart titles include the selected backend's name.
 | `native.minimize`        | Minimize                   | ⌘M (native)                 |
 | `native.maximize`        | Zoom                       | —                           |
 
-⌘2 is reserved for Requests in phase E. The Help command remains reserved for C6. Import and Export are absent until Endpoints
-exposes command actions. The Help menu currently contains the working API
-documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
+⌘2 is reserved for Requests in phase E. Import and Export are absent until Endpoints exposes command actions. The Help
+menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
 Home, sidebar visibility, Search, Appearance and backend destinations are always
 available. Places require an open backend and `available()` access. Start/Stop
@@ -64,6 +64,10 @@ empty groups. Appearance is a View submenu; all non-role ids also appear in the
 palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
 menu alias in the registry. Once native accelerators are installed, the keyboard
 handler yields only matching accelerators to the OS, leaving ⌘5 handled locally.
+Help uses the current Signal route, or Connect while its sheet is open. ⌘K
+keeps action ranking and appends a Guide group with page summaries; choosing a
+page opens Help. Help can open above Connect and yields to other dialogs.
+
 Ordinary shortcuts accept Command or Control; the sidebar chord explicitly uses
 Control and Command. Dialogs, IME composition and key repeats yield to their owner.
 

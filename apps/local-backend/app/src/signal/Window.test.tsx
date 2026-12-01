@@ -176,3 +176,47 @@ it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row
   fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
   expect(screen.getByRole('button', { name: 'Show or hide the sidebar' })).toHaveFocus();
 });
+
+it('AC-6 opens contextual help from the toolbar, traps focus and returns to the opener', async () => {
+  renderWithApi(<Window />, makeApi());
+  const help = screen.getByRole('button', { name: 'Help for this screen' });
+  await userEvent.click(help);
+  const sheet = screen.getByRole('dialog', { name: 'Help: Home' });
+  expect(within(sheet).getByRole('region', { name: 'Home' })).toBeInTheDocument();
+  const reset = within(sheet).getByRole('button', { name: 'Reset tips' });
+  reset.focus();
+  await userEvent.tab();
+  expect(within(sheet).getByRole('button', { name: 'Close' })).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(help).toHaveFocus();
+});
+it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Connect' }));
+  const link = screen.getByRole('button', { name: 'Learn more' });
+  await userEvent.click(link);
+  const sheet = screen.getByRole('dialog', { name: 'Help: Connect' });
+  expect(within(sheet).getByRole('region', { name: 'Connect' })).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toBeInTheDocument();
+  expect(link).toHaveFocus();
+});
+it('AC-6 supports Command Shift / with the actual shifted key and finds guide pages in the palette', async () => {
+  renderWithApi(<Window />, makeApi());
+  fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
+  expect(screen.getByRole('dialog', { name: 'Help: Home' })).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  const input = screen.getByRole('combobox');
+  await userEvent.type(input, 'Port already');
+  const result = screen.getByRole('option', { name: 'Port already in use' });
+  expect(result).toHaveTextContent('Recover when a backend');
+  await userEvent.click(result);
+  const sheet = screen.getByRole('dialog', { name: 'Help: Home' });
+  expect(within(sheet).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
+  await userEvent.type(within(sheet).getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Trust HTTPS on a device' }));
+  expect(within(sheet).getByRole('region', { name: 'Trust HTTPS on a device' })).toBeInTheDocument();
+});
