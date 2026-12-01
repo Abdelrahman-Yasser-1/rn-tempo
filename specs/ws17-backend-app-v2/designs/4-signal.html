@@ -824,7 +824,258 @@ screen({ id: 'E12', group: 'E', title: 'Actions menu on an endpoint (right-click
   </div>
   <div class="toast-demo" role="status">Deleted DELETE /products/:id <button>Undo</button></div></div>` });
 
+/* ================= R: Requests (saved requests, environments, runner) ================= */
+function reqList(sel, { empty = false, history = false } = {}) {
+  const tree = [
+    ['folder', 'Shop app', null], ['req', 'Log in as Mona', 'POST', 'r1'], ['req', 'List products', 'GET', 'r2'], ['req', 'Create product', 'POST', 'r3'],
+    ['folder', 'Smoke tests', null], ['req', 'Health check', 'GET', 'r4'], ['req', 'Order flow', 'POST', 'r5'],
+  ];
+  return `<div class="list-pane" style="position:relative">${region('R.list')}
+    <div class="list-tools">
+      <div class="seg" role="tablist" aria-label="Show"><button role="tab" aria-selected="${!history}" data-go="R1">Saved</button><button role="tab" aria-selected="${history}" data-go="R9">History</button></div>
+      <label class="sr-only" for="rqf">Find a request</label><input id="rqf" type="search" placeholder="${history ? 'Filter history' : 'Find a request'}">
+    </div>
+    <ul class="list" role="${history ? 'listbox' : 'tree'}" aria-label="${history ? 'History' : 'Collections'}">
+      ${empty ? '' : history
+        ? [['10:15:02', 'POST', '/auth/login', 200], ['10:14:48', 'GET', '/products?limit=2', 200], ['10:14:31', 'GET', '/products/7', 404], ['Yesterday 18:02', 'GET', 'https://api.stripe.com/v1/charges', 401]]
+          .map(([t, m, p, s], i) => `<li class="opt" role="option" aria-selected="${i === 0}" style="display:grid;grid-template-columns:52px 1fr auto;gap:0 8px"><span class="method">${m}</span><span class="path">${p}</span><span class="code ${sclass(s)}">${s}</span><span class="small muted" style="grid-column:2/4">${t}</span></li>`).join('')
+        : tree.map(([k, name, m, id]) => k === 'folder' ? `<li class="opt" role="treeitem" aria-expanded="true"><strong>${name}</strong><span class="grow"></span><span class="meta">${name === 'Shop app' ? '3' : '2'}</span></li>`
+          : `<li class="opt indent" role="treeitem" aria-selected="${id === sel}"><span class="method">${m}</span><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</span></li>`).join('')}
+    </ul>
+    <div class="list-foot"><button class="primary">New request</button><button>New collection</button><button data-go="R10">Run</button></div>
+  </div>`;
+}
+function reqHead(tab, { env = 'Local' } = {}) {
+  const tabs = [['params', 'Params', 'R1'], ['auth', 'Auth', 'R2'], ['headers', 'Headers 2', 'R1'], ['body', 'Body', 'R3'], ['scripts', 'Scripts and tests', 'R5'], ['settings', 'Settings', 'R1']];
+  return `<div class="detail-head"><div class="title"><h2>Log in as Mona</h2><p>Shop app collection. Saved in <code>requests/shop-app/log-in-as-mona.json</code>.</p></div>
+      <label class="field" style="font-weight:400">Environment<select aria-label="Environment" style="min-width:140px"><option ${env === 'Local' ? 'selected' : ''}>Local</option><option>Staging</option></select></label>
+      <button data-go="R7" style="align-self:end">Environments</button><button data-go="R6" style="align-self:end">Code</button><button style="align-self:end">Save</button></div>
+    <div class="req-line" style="position:relative">${region('R1.a')}
+      <select aria-label="Method" style="width:88px" class="mono"><option>POST</option><option>GET</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+      <span class="url" title="{{baseUrl}} is https://localhost:8443 in Local"><span class="var">{{baseUrl}}</span>/auth/login</span>
+      <button class="primary">Send</button>
+    </div>
+    <p class="small muted">Paste a cURL command into the address to fill in the whole request. Hover a variable to see its value.</p>
+    <div class="subtabs" role="tablist">${tabs.map(([k, l, g]) => `<button role="tab" aria-selected="${k === tab}" data-go="${g}">${l}</button>`).join('')}</div>`;
+}
+function responsePane(view = 'pretty', { timing = false } = {}) {
+  const views = [['pretty', 'Pretty', 'R4'], ['raw', 'Raw', 'R4'], ['preview', 'Preview', 'R4'], ['headers', 'Headers 7', 'R4'], ['cookies', 'Cookies 1', 'R8'], ['tests', 'Tests 3 of 3', 'R5']];
+  const body = { accessToken: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzIn0.k3…', refreshToken: 'r_9f2c…', user: { id: 3, name: 'Mona Ali', email: 'mona@shop.test' } };
+  return `<section class="panel" style="position:relative">${region('R4.a')}
+    <div class="panel-head"><span class="code s2">200 OK</span><button class="link" data-go="R4">31 ms</button><span class="muted">412 B</span><span class="grow"></span>
+      <button class="quiet">Save as example</button><button class="quiet" data-go="E2">Save as scenario</button><button class="quiet">Copy</button></div>
+    <div class="subtabs" role="tablist" style="padding:0 8px">${views.map(([k, l, g]) => `<button role="tab" aria-selected="${k === view}" data-go="${g}">${l}</button>`).join('')}</div>
+    ${timing ? `<div class="panel-body"><h4>Where the 31 ms went</h4><dl class="kv" style="grid-template-columns:160px 1fr"><dt>DNS and connect</dt><dd>2 ms</dd><dt>TLS handshake</dt><dd>9 ms</dd><dt>Waiting for the answer</dt><dd>18 ms</dd><dt>Download</dt><dd>2 ms</dd></dl></div>` : ''}
+    <div class="row" style="padding:8px 12px"><label class="sr-only" for="jp">Filter with JSONPath</label><input id="jp" class="mono grow" placeholder="Filter with JSONPath, for example $.user.email" value="${timing ? '$.user' : ''}"><button class="quiet">Find in body</button></div>
+    <pre class="json" style="max-height:260px">${json(timing ? { id: 3, name: 'Mona Ali', email: 'mona@shop.test' } : body)}</pre>
+  </section>`;
+}
+screen({ id: 'R1', group: 'R', title: 'Request builder: collections, environment, {{variables}}, params, send, response', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}
+  <div class="table-wrap"><table><thead><tr><th></th><th>Query param</th><th>Value</th><th class="wrap">Description</th></tr></thead><tbody>
+    <tr><td><input type="checkbox" checked aria-label="Send this param"></td><td class="mono">remember</td><td class="mono">true</td><td class="muted wrap">Long-lived refresh token</td></tr>
+    <tr><td></td><td><input class="mono" placeholder="Add a param" aria-label="New param"></td><td><input class="mono" aria-label="New value"></td><td></td></tr></tbody></table></div>
+  ${responsePane()}</div></div>` });
+screen({ id: 'R2', group: 'R', title: 'Auth: bearer, basic, API key, OAuth 2 against the mock, act as an app user', place: 'requests', render: () => `<div class="split">${reqList('r2')}<div class="detail">${reqHead('auth')}
+  <div class="form-grid" style="grid-template-columns:220px minmax(0,1fr)">
+    <fieldset><legend>Type</legend>${['None', 'Inherit from collection', 'Bearer token', 'Basic', 'API key', 'OAuth 2.0', 'Act as an app user'].map((t, i) => `<label class="check"><input type="radio" name="auth" ${i === 6 ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>
+    <div class="stack">
+      <p class="muted prose">Mockyard signs in as this user on shop and adds a fresh <code>Authorization: Bearer</code> header to each send. No token to copy.</p>
+      <label class="field">App user<select><option>Mona Ali (mona@shop.test)</option><option>Admin (admin@shop.test)</option></select></label>
+      <details class="more"><summary>OAuth 2.0 against the mock</summary><div class="form-grid" style="margin-top:10px">
+        <label class="field">Grant<select><option>Authorization code with PKCE</option><option>Client credentials</option></select></label>
+        <label class="field">Client ID<input class="mono" value="shop-ios"></label><label class="field">Scope<input class="mono" value="profile orders"></label>
+        <button style="align-self:end">Get token</button></div></details>
+      <p class="small muted">Secrets you type here are kept in the macOS keychain, not in the request file.</p>
+    </div>
+  </div></div></div>` });
+screen({ id: 'R3', group: 'R', title: 'Body: JSON, form data, URL-encoded, text, XML, binary file, GraphQL', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('body')}
+  <div class="seg" role="radiogroup" aria-label="Body type">${['None', 'JSON', 'Form data', 'URL-encoded', 'Text', 'XML', 'File', 'GraphQL'].map((t) => `<button aria-pressed="${t === 'JSON'}">${t}</button>`).join('')}</div>
+  <pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="JSON body">{
+  <span class="tok-k">"email"</span>: <span class="tok-s">"{{userEmail}}"</span>,
+  <span class="tok-k">"password"</span>: <span class="tok-s">"{{userPassword}}"</span>,
+  <span class="tok-k">"device"</span>: <span class="tok-s">"{{$randomUUID}}"</span>
+}</pre>
+  <p class="small muted"><span class="var">{{userPassword}}</span> is a secret in the Local environment. It shows masked and is filled in when you send.</p>
+  ${responsePane()}</div></div>` });
+screen({ id: 'R4', group: 'R', title: 'Response: pretty, raw, preview, headers, timing breakdown, JSONPath filter, save as scenario', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}${responsePane('pretty', { timing: true })}</div></div>` });
+screen({ id: 'R5', group: 'R', title: 'Scripts and tests: before sending, after the answer, test results, save a value to a variable', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('scripts')}
+  <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="stack"><h4>Before sending</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Before sending"><span class="tok-c">// my.* is the only API. No files, no network.</span>
+my.request.headers.set(<span class="tok-s">'x-trace'</span>, my.uuid());</pre></div>
+    <div class="stack"><h4>After the answer</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="After the answer">my.test(<span class="tok-s">'status is 200'</span>, () =&gt; my.expect(my.response.status).toBe(<span class="tok-n">200</span>));
+my.test(<span class="tok-s">'has a token'</span>, () =&gt; my.expect(my.response.json().accessToken).toBeTruthy());
+my.env.set(<span class="tok-s">'token'</span>, my.response.json().accessToken);</pre></div>
+  </div>
+  <section class="panel"><div class="panel-head"><strong class="grow">Test results</strong><span class="state ok">3 passed</span></div>
+    <ul class="rows" style="border:0">${['status is 200', 'has a token', 'user email matches'].map((t) => `<li><span class="state ok">Passed</span><span>${t}</span></li>`).join('')}</ul></section>
+  <div class="callout"><p>Saved <code>token</code> to the Local environment. The next requests in this collection use it.</p></div></div></div>` });
+screen({ id: 'R6', group: 'R', title: 'Code: copy as cURL, fetch, axios, Python, Swift, Kotlin, Dart', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}</div></div>
+  <div class="layer"><aside class="sheet wide" aria-labelledby="cd"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="cd">Code for this request</h2><button class="icon-btn" data-go="R1" aria-label="Close">✕</button></div>
+    <div class="seg" role="tablist">${['cURL', 'fetch', 'axios', 'Python', 'Swift', 'Kotlin', 'Dart'].map((l, i) => `<button role="tab" aria-selected="${i === 4}">${l}</button>`).join('')}</div>
+    <pre class="codeblock"><span class="tok-k">var</span> request = URLRequest(url: URL(string: <span class="tok-s">"https://localhost:8443/auth/login?remember=true"</span>)!)
+request.httpMethod = <span class="tok-s">"POST"</span>
+request.setValue(<span class="tok-s">"application/json"</span>, forHTTPHeaderField: <span class="tok-s">"Content-Type"</span>)
+request.httpBody = <span class="tok-k">try</span> JSONEncoder().encode([<span class="tok-s">"email"</span>: <span class="tok-s">"mona@shop.test"</span>, <span class="tok-s">"password"</span>: <span class="tok-s">"••••••"</span>])
+<span class="tok-k">let</span> (data, response) = <span class="tok-k">try await</span> URLSession.shared.data(for: request)</pre>
+    <label class="check"><input type="checkbox"> Include secret values</label>
+    <div class="row end"><button class="primary">Copy</button></div>
+  </div></aside></div>` });
+screen({ id: 'R7', group: 'R', title: 'Environments and variables, with secrets kept in the keychain', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}</div></div>
+  <div class="layer"><aside class="sheet wide" aria-labelledby="en"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="en">Environments</h2><button class="icon-btn" data-go="R1" aria-label="Close">✕</button></div>
+    <div class="row"><div class="seg" role="tablist"><button role="tab" aria-selected="true">Local</button><button role="tab" aria-selected="false">Staging</button></div><button class="quiet">New environment</button></div>
+    <p class="muted">Local was made for you and follows shop's port. Values marked secret stay in the macOS keychain and never go into the project files.</p>
+    <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Value</th><th>Secret</th><th></th></tr></thead><tbody>
+      <tr><td class="mono">baseUrl</td><td class="mono">https://localhost:8443</td><td></td><td class="muted small">Set by Mockyard</td></tr>
+      <tr><td class="mono">userEmail</td><td><input class="mono" value="mona@shop.test" aria-label="userEmail value"></td><td><input type="checkbox" aria-label="Secret"></td><td></td></tr>
+      <tr><td class="mono">userPassword</td><td><input class="mono" type="password" value="hunter22" aria-label="userPassword value"></td><td><input type="checkbox" checked aria-label="Secret"></td><td><button class="quiet">Show</button></td></tr>
+      <tr><td class="mono">token</td><td class="mono muted">eyJhbGci… (saved by a test at 10:15)</td><td><input type="checkbox" checked aria-label="Secret"></td><td></td></tr>
+      <tr><td><input class="mono" placeholder="Add a variable" aria-label="New variable"></td><td><input class="mono" aria-label="New value"></td><td></td><td></td></tr>
+    </tbody></table></div>
+    <div class="row end"><button data-go="R1">Close</button></div>
+  </div></aside></div>` });
+screen({ id: 'R8', group: 'R', title: 'Cookies: the jar for this backend, per domain', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">${reqHead('params')}</div></div>
+  <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="ck"><div class="body">
+    <div class="sheet-head"><h2 id="ck">Cookies</h2><button class="icon-btn" data-go="R1" aria-label="Close">✕</button></div>
+    <p class="muted">Cookies the answers set. Requests send them back like a browser would.</p>
+    <div class="table-wrap"><table><thead><tr><th>Domain</th><th>Name</th><th>Value</th><th>Expires</th><th></th></tr></thead><tbody>
+      <tr><td>localhost</td><td class="mono">tempo_session</td><td class="mono">s%3Aa91f…</td><td>In 30 minutes</td><td><button class="quiet danger">Delete</button></td></tr>
+      <tr><td>localhost</td><td class="mono">cart_id</td><td class="mono">c_2201</td><td>Session</td><td><button class="quiet danger">Delete</button></td></tr>
+    </tbody></table></div>
+  </div><div class="actions"><button class="danger">Clear all</button><span class="grow"></span><button data-go="R1">Close</button></div></div></div>` });
+screen({ id: 'R9', group: 'R', title: 'History of sent requests', place: 'requests', render: () => `<div class="split">${reqList('', { history: true })}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/auth/login</h2><p>Sent at 10:15:02 with Local. Not saved in a collection.</p></div><button>Open as new request</button><button class="primary">Save to a collection</button></div>
+  ${responsePane()}<p class="small muted">History keeps the last 500 sends on this Mac only. <button class="link">Clear history</button></p></div></div>` });
+screen({ id: 'R10', group: 'R', title: 'Collection runner: pass/fail report, JSON and JUnit, CLI command for CI', place: 'requests', render: () => `<div class="split">${reqList('r1')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>Run Smoke tests</h2><p>2 requests, run in order with Local. Finished at 10:16:40 in 0.3 s.</p></div><button>Run again</button></div>
+  <div class="form-grid"><label class="field">Environment<select><option>Local</option><option>Staging</option></select></label><label class="field">Repeat<input inputmode="numeric" value="1"></label><label class="field">Delay between requests<select><option>None</option><option>100 ms</option></select></label><label class="check" style="align-self:end"><input type="checkbox" checked> Stop at the first failure</label></div>
+  <section class="panel"><div class="panel-head"><strong class="grow">Results</strong><span class="state ok">4 passed</span><span class="state bad">1 failed</span><button class="quiet">Export JSON</button><button class="quiet">Export JUnit</button></div>
+    <ul class="rows" style="border:0">
+      <li><span class="state ok">Passed</span><span class="method">GET</span><span class="grow">Health check</span><span class="muted">2 tests, 6 ms</span></li>
+      <li><span class="state bad">Failed</span><span class="method">POST</span><span class="grow">Order flow: "total equals the cart sum". Expected 34.49, got 34.5.</span><span class="muted">3 tests, 21 ms</span><button>Open</button></li>
+    </ul></section>
+  <section class="stack"><h4>Run it in CI</h4><pre class="codeblock">npx mockyard run "Smoke tests" --env Local --reporter junit</pre><button style="justify-self:start">Copy</button></section>
+  </div></div>` });
+screen({ id: 'R11', group: 'R', title: 'No saved requests yet', place: 'requests', render: () => `<div class="split">${reqList('', { empty: true })}<div class="detail">
+  <div class="empty"><h2>No saved requests yet</h2><p>Saved requests live as files in <code>requests/</code>, so you can commit and review them. Start a new one, paste a cURL command, or import a Postman, Insomnia, Bruno or HAR file.</p>
+  <div class="row"><button class="primary">New request</button><button data-go="E9">Import</button></div></div></div></div>` });
+
 /* @@REQUESTS@@ */
+/* ================= D: Data (tables, users, media, content, snapshots) ================= */
+function dataNav(sel) {
+  const g = [['Tables', [['products', '3', 'D1'], ['orders', '5', 'D1']]], ['People', [['Users', '4', 'D5']]], ['Files', [['Media', '6', 'D6']]], ['Content', [['FAQ', '3 entries', 'D7'], ['Promo banner', '1 entry', 'D7']]]];
+  return `<div class="list-pane" style="position:relative">${region('D.list')}
+    <ul class="list" role="listbox" aria-label="Data">${g.map(([h, items]) => `<li class="group" role="presentation">${h}</li>${items.map(([n, c, go]) => `<li class="opt" role="option" aria-selected="${n === sel}" data-go="${go}"><span class="grow">${n}</span><span class="meta">${c}</span></li>`).join('')}`).join('')}</ul>
+    <div class="list-foot"><button>New table</button><button data-go="D8">New content type</button><button data-go="D9">Snapshots</button></div></div>`;
+}
+function productsTable({ sel = null, editing = false } = {}) {
+  return `<div class="table-wrap" style="position:relative">${region('D1.b')}<table><thead><tr><th class="num">id</th><th>title</th><th>description</th><th class="num">price</th><th>category</th><th class="num">stock</th><th>published</th></tr></thead><tbody>
+    ${D.products.map((p) => `<tr aria-selected="${p.id === sel}" tabindex="${p.id === (sel || 1) ? 0 : -1}">
+      <td class="num mono">${p.id}</td>
+      <td>${editing && p.id === sel ? `<input value="${p.title}" aria-label="title">` : p.title}</td><td>${p.description}</td>
+      <td class="num">${editing && p.id === sel ? `<input value="${p.price}" inputmode="decimal" aria-label="price" style="width:80px;text-align:right">` : p.price}</td>
+      <td>${p.category}</td><td class="num">${p.stock}</td><td>${p.published ? 'Yes' : 'No'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function tableHead(sel) {
+  return `<div class="detail-head" style="position:relative">${region('D1.a')}<div class="title"><h2>products</h2><p>3 records. Your app reads them from <code>/products</code>. Seeded from <code>seed/products.json</code>.</p></div>
+    <button data-go="D3">Edit fields</button><button data-go="D4">Import or export</button><button class="primary" data-go="D2">Add record</button></div>
+    <div class="row"><label class="sr-only" for="tf">Search records</label><input id="tf" type="search" placeholder="Search title, description, category" style="flex:1;max-width:340px">
+      <select aria-label="Filter"><option>All records</option><option>published is Yes</option><option>stock is less than 20</option></select>
+      <span class="grow muted" style="text-align:right">${sel ? 'Desk Lamp selected' : 'Select a record. Double-click a cell to edit it.'}</span>
+      ${sel ? '<button data-go="D2">Edit</button><button>Duplicate</button><button class="danger">Delete</button>' : ''}</div>`;
+}
+screen({ id: 'D1', group: 'D', title: 'Table grid: search, filter, select a record, inline edit a cell', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">${tableHead(2)}${productsTable({ sel: 2, editing: true })}
+  <p class="small muted">Editing Desk Lamp in place. Enter saves, Esc cancels. Changes go to the running backend right away.</p></div></div>` });
+screen({ id: 'D2', group: 'D', title: 'Record editor beside the table (every field type)', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">${tableHead(2)}${productsTable({ sel: 2 })}</div></div>
+  <div class="layer"><aside class="sheet" aria-labelledby="re"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="re">Desk Lamp</h2><button class="icon-btn" data-go="D1" aria-label="Close">✕</button></div>
+    <label class="field">title<span class="help">Text, required</span><input value="Desk Lamp"></label>
+    <label class="field">description<span class="help">Long text</span><textarea rows="3" style="font-family:var(--sans)">A small desk lamp.</textarea></label>
+    <div class="form-grid"><label class="field">price<span class="help">Number</span><input value="24.5" inputmode="decimal"></label><label class="field">stock<span class="help">Whole number</span><input value="12" inputmode="numeric"></label></div>
+    <label class="field">category<span class="help">One of a list</span><select><option>home</option><option>beauty</option></select></label>
+    <label class="field">releasedAt<span class="help">Date</span><input type="date" value="2026-10-02"></label>
+    <label class="field">supplier<span class="help">Link to a record in suppliers</span><select><option>3: Lumen Co.</option></select></label>
+    <label class="field">photo<span class="help">File from Media</span><div class="row"><span class="file grow">lamp.jpg, 84 kB</span><button data-go="D6">Change</button></div></label>
+    <label class="check"><input type="checkbox" checked> published</label>
+    <div class="row end"><button data-go="D1">Cancel</button><button class="primary" data-go="D1">Save record</button></div>
+  </div></aside></div>` });
+screen({ id: 'D3', group: 'D', title: 'Fields of a table (schema), with who can read and write', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">${tableHead()}${productsTable()}</div></div>
+  <div class="layer"><aside class="sheet wide" aria-labelledby="fe"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="fe">Fields of products</h2><button class="icon-btn" data-go="D1" aria-label="Close">✕</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Searchable</th><th></th></tr></thead><tbody>
+      ${[['title', 'Text', 1, 1], ['description', 'Long text', 0, 1], ['price', 'Number', 1, 0], ['category', 'One of a list', 0, 1], ['stock', 'Whole number', 0, 0], ['supplier', 'Link to suppliers', 0, 0], ['photo', 'File from Media', 0, 0], ['published', 'Yes or no', 0, 0]]
+        .map(([n, t, r, s]) => `<tr><td><input class="mono" value="${n}" aria-label="Field name"></td><td><select aria-label="Type"><option>${t}</option></select></td><td><input type="checkbox" ${r ? 'checked' : ''} aria-label="Required"></td><td><input type="checkbox" ${s ? 'checked' : ''} aria-label="Searchable"></td><td><button class="quiet" aria-label="Remove field">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <button style="justify-self:start">Add field</button>
+    <fieldset><legend>Who can use this table</legend><div class="form-grid">
+      <label class="field">Read<select><option>Anyone</option><option>Signed-in users</option><option>Only the owner</option></select></label>
+      <label class="field">Create and change<select><option>Signed-in users</option><option>Anyone</option><option>Only the owner</option></select></label></div></fieldset>
+    <div class="row end"><button data-go="D1">Cancel</button><button class="primary" data-go="D1">Save fields</button></div>
+  </div></aside></div>` });
+screen({ id: 'D4', group: 'D', title: 'Import or export records (JSON, CSV)', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">${tableHead()}${productsTable()}</div></div>
+  <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="ie"><div class="body">
+    <h2 id="ie">Import or export products</h2>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true">Import</button><button role="tab" aria-selected="false">Export</button></div>
+    <div class="row"><span class="url grow">~/Downloads/products.csv</span><button>Choose file</button></div>
+    <p class="muted">48 rows. Columns match title, price, category and stock. <strong>sku</strong> has no field: it will be skipped.</p>
+    <fieldset><legend>Existing records</legend><label class="check"><input type="radio" name="m" checked> Add these, keep the 3 that are there</label><label class="check"><input type="radio" name="m"> Replace all records</label></fieldset>
+  </div><div class="actions"><button data-go="D1">Cancel</button><button class="primary" data-go="D1">Import 48 records</button></div></div></div>` });
+screen({ id: 'D5', group: 'D', title: 'Users: app users, add user, issue a token, signed in now', place: 'data', render: () => `<div class="split">${dataNav('Users')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>Users</h2><p>People who can sign in to your app through <code>/auth/login</code>. Passwords are stored hashed.</p></div><button class="primary">Add user</button></div>
+  <div class="row"><input type="search" placeholder="Search name or email" aria-label="Search users" style="flex:1;max-width:340px"><span class="grow muted" style="text-align:right">Mona Ali selected</span><button>Edit</button><button>Issue token</button><button>Reset password</button><button class="danger">Delete</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th></tr></thead><tbody>
+    ${[['Mona Ali', 'mona@shop.test', 'customer', '10:15 today', 1], ['Omar Hassan', 'omar@shop.test', 'customer', 'Yesterday', 0], ['Store admin', 'admin@shop.test', 'admin', 'Never', 0], ['QA bot', 'qa@shop.test', 'customer', '2 days ago', 0]].map(([n, e, r, l, s]) => `<tr aria-selected="${!!s}"><td>${n}</td><td>${e}</td><td>${r}</td><td class="muted">${l}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="callout ok"><p>Token for Mona Ali, valid 30 minutes: <code>eyJhbGciOiJIUzI1NiJ9…</code></p><button>Copy</button></div>
+  <section class="stack"><h4>Signed in now</h4><ul class="rows"><li><span class="grow">Mona Ali on iPhone 17 simulator</span><span class="muted">since 10:15</span><button class="danger">Sign out</button></li></ul></section></div></div>` });
+screen({ id: 'D6', group: 'D', title: 'Media: files, upload, preview, where each file is used', place: 'data', render: () => `<div class="split">${dataNav('Media')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>Media</h2><p>6 files, 2.1 MB. Your app loads them from <code>/media/:id/file</code>. Largest upload: 100 MB.</p></div><button class="primary">Upload files</button></div>
+  <div class="row"><input type="search" placeholder="Search by name" aria-label="Search media" style="flex:1;max-width:340px"><select aria-label="Type"><option>All types</option><option>Images</option><option>Documents</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th class="num">Size</th><th>Used by</th></tr></thead><tbody>
+    ${[['lamp.jpg', 'Image, 1200×900', '84 kB', 'products 2', 1], ['mascara.jpg', 'Image, 1200×900', '91 kB', 'products 1', 0], ['promo-winter.png', 'Image, 1600×600', '410 kB', 'Promo banner', 0], ['terms.pdf', 'PDF, 4 pages', '1.2 MB', 'Not used', 0]].map(([n, t, sz, u, s]) => `<tr aria-selected="${!!s}"><td class="mono">${n}</td><td>${t}</td><td class="num">${sz}</td><td>${u}</td></tr>`).join('')}
+  </tbody></table></div>
+  <section class="panel"><div class="panel-head"><strong class="grow">lamp.jpg</strong><button>Copy URL</button><button>Replace</button><button class="danger">Delete</button></div>
+    <div class="panel-body" style="grid-template-columns:200px 1fr"><div style="height:140px;border-radius:var(--r-control);background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px);display:grid;place-items:center" class="muted small">Image preview</div>
+    <dl class="kv"><dt>id</dt><dd>m_4c1e</dd><dt>URL</dt><dd>/media/m_4c1e/file</dd><dt>Uploaded</dt><dd class="plain">Nov 28 by Mona Ali</dd></dl></div></section>
+  <p class="small muted">Drop files anywhere on this page to upload. SVG files are never shown as previews.</p></div></div>` });
+screen({ id: 'D7', group: 'D', title: 'Content: entries per language (English and Arabic, right to left), draft and publish', place: 'data', render: () => `<div class="split">${dataNav('FAQ')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2>FAQ</h2><p>Your app loads it from <code>/content/faq?locale=ar</code>. 3 entries.</p></div><button data-go="D8">Edit content type</button><button class="primary">Add entry</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Entry</th><th>English</th><th>Arabic</th><th>Order</th></tr></thead><tbody>
+    <tr aria-selected="true"><td>How long does delivery take?</td><td><span class="state ok">Published</span></td><td><span class="state warn">Draft changes</span></td><td class="num">1</td></tr>
+    <tr><td>Can I return an item?</td><td><span class="state ok">Published</span></td><td><span class="state ok">Published</span></td><td class="num">2</td></tr>
+    <tr><td>Which payment methods work?</td><td><span class="state warn">Draft</span></td><td><span class="state off">Not translated</span></td><td class="num">3</td></tr></tbody></table></div>
+  <div class="row"><div class="seg" role="tablist" aria-label="Language"><button role="tab" aria-selected="false">English</button><button role="tab" aria-selected="true">العربية</button></div><span class="grow"></span><span class="state warn">Draft changes</span><button>Discard</button><button class="primary">Publish</button></div>
+  <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <section class="stack"><h4>English (published)</h4><label class="field">Question<input value="How long does delivery take?" readonly></label><label class="field">Answer<textarea rows="4" readonly style="font-family:var(--sans)">Orders arrive in 2 to 4 working days.</textarea></label></section>
+    <section class="stack" dir="rtl" lang="ar"><h4>العربية (مسودة)</h4><label class="field">السؤال<input value="كم يستغرق التوصيل؟"></label><label class="field">الإجابة<textarea rows="4" style="font-family:var(--sans)">تصل الطلبات خلال ٢ إلى ٤ أيام عمل.</textarea></label></section>
+  </div>
+  <p class="small muted">Your app gets the published version. Drafts are visible to requests that send <code>?preview=true</code>.</p></div></div>` });
+screen({ id: 'D8', group: 'D', title: 'Content type editor (fields, languages)', place: 'data', render: () => `<div class="split">${dataNav('FAQ')}<div class="detail"></div></div>
+  <div class="layer"><aside class="sheet wide" aria-labelledby="ct"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="ct">Content type: FAQ</h2><button class="icon-btn" data-go="D7" aria-label="Close">✕</button></div>
+    <div class="form-grid"><label class="field">Name<input value="FAQ"></label><label class="field">Address<input class="mono" value="/content/faq"></label><label class="field">Kind<select><option>A list of entries</option><option>One entry (like a banner)</option></select></label></div>
+    <fieldset><legend>Languages</legend><div class="row"><label class="check"><input type="checkbox" checked> English (default)</label><label class="check"><input type="checkbox" checked> Arabic, right to left</label><button class="quiet">Add language</button></div></fieldset>
+    <div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Translated</th></tr></thead><tbody>
+      <tr><td class="mono">question</td><td>Text</td><td><input type="checkbox" checked aria-label="Translated"></td></tr><tr><td class="mono">answer</td><td>Rich text</td><td><input type="checkbox" checked aria-label="Translated"></td></tr><tr><td class="mono">order</td><td>Whole number</td><td><input type="checkbox" aria-label="Translated"></td></tr></tbody></table></div>
+    <div class="row end"><button data-go="D7">Cancel</button><button class="primary" data-go="D7">Save content type</button></div>
+  </div></aside></div>` });
+screen({ id: 'D9', group: 'D', title: 'Snapshots: save, restore, reset to seed, automatic ones before AI changes', place: 'data', render: () => `<div class="split">${dataNav('products')}<div class="detail">${tableHead()}${productsTable()}</div></div>
+  <div class="layer"><aside class="sheet" aria-labelledby="sn"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="sn">Snapshots of shop</h2><button class="icon-btn" data-go="D1" aria-label="Close">✕</button></div>
+    <p class="muted">A snapshot keeps every table, user, file and content entry. Restore one to get back to a known state before a demo or a test.</p>
+    <div class="row"><input value="Before checkout demo" aria-label="Snapshot name" class="grow"><button class="primary">Save snapshot</button></div>
+    <ul class="rows">
+      <li><div class="grow"><strong>Before checkout demo</strong><div class="small muted">Today 09:40, 1.8 MB</div></div><button>Restore</button></li>
+      <li><div class="grow"><strong>Before Claude Code changed 3 records</strong><div class="small muted">Automatic, today 10:13</div></div><button>Restore</button></li>
+      <li><div class="grow"><strong>Seed data</strong><div class="small muted">From the seed/ folder</div></div><button>Reset to seed</button></li>
+    </ul>
+    <p class="small muted">Restoring replaces the current data. Mockyard saves the current state first, so you can undo.</p>
+  </div></aside></div>` });
+screen({ id: 'D10', group: 'D', title: 'Data while the backend is stopped', place: 'data', backendState: 'stopped', runningCount: 0, render: () => `<div class="notice"><span class="state stopped">Stopped</span><p>shop is not answering requests. You can still edit endpoints, fields and settings.</p><button class="primary">Start shop</button></div>
+  <div class="split">${dataNav('products')}<div class="detail"><div class="empty"><h2>Records live in the running backend</h2><p>Start shop to see and edit records. You can change the fields of a table now.</p><div class="row"><button class="primary">Start shop</button><button data-go="D3">Edit fields</button></div></div></div></div>` });
+
 /* @@DATA@@ */
 /* @@TRAFFIC@@ */
 /* @@SETTINGS@@ */
