@@ -137,7 +137,7 @@ impl Fleet {
                 state: RunState::Error,
                 scheme: None,
                 port: None,
-            configured_port: configured_port(path),
+                configured_port: configured_port(path),
                 notice: None,
                 error: Some(message.clone()),
                 log_tail: message.lines().map(str::to_string).collect(),
@@ -182,11 +182,18 @@ mod tests {
     #[test]
     fn stopped_status_reads_configured_port() {
         let dir = tempdir().unwrap();
-        std::fs::write(dir.path().join("backend.json"), r#"{"name":"shop","port":8443}"#).unwrap();
+        std::fs::write(
+            dir.path().join("backend.json"),
+            r#"{"name":"shop","port":8443}"#,
+        )
+        .unwrap();
         let status = Fleet::default().status(dir.path());
         assert_eq!(status.configured_port, Some(8443));
         assert_eq!(status.port, None);
-        assert_eq!(serde_json::to_value(status).unwrap()["configuredPort"], 8443);
+        assert_eq!(
+            serde_json::to_value(status).unwrap()["configuredPort"],
+            8443
+        );
     }
 
     #[test]
