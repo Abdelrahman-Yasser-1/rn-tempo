@@ -26,6 +26,7 @@ pub struct BackendStatus {
     pub state: RunState,
     pub scheme: Option<String>,
     pub port: Option<u16>,
+    pub configured_port: Option<u16>,
     pub notice: Option<String>,
     /// The engine's last words when it stopped on its own.
     pub error: Option<String>,
@@ -44,6 +45,12 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+fn configured_port(path: &Path) -> Option<u16> {
+    let text = std::fs::read_to_string(path.join("backend.json")).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    u16::try_from(value.get("port")?.as_u64()?).ok()
+}
+
 impl Fleet {
     fn engine(&self, path: &Path) -> Option<Arc<Engine>> {
         lock(&self.engines).get(path).cloned()
@@ -56,6 +63,7 @@ impl Fleet {
             state,
             scheme: None,
             port: None,
+            configured_port: configured_port(path),
             notice: None,
             error: None,
             log_tail: Vec::new(),
@@ -129,6 +137,7 @@ impl Fleet {
                 state: RunState::Error,
                 scheme: None,
                 port: None,
+            configured_port: configured_port(path),
                 notice: None,
                 error: Some(message.clone()),
                 log_tail: message.lines().map(str::to_string).collect(),
@@ -168,6 +177,16 @@ mod tests {
             args: vec!["-c".into(), script.into()],
             path_env: None,
         }
+    }
+
+    #[test]
+    fn stopped_status_reads_configured_port() {
+        let dir = tempdir().unwrap();
+        std::fs::write(dir.path().join("backend.json"), r#"{"name":"shop","port":8443}"#).unwrap();
+        let status = Fleet::default().status(dir.path());
+        assert_eq!(status.configured_port, Some(8443));
+        assert_eq!(status.port, None);
+        assert_eq!(serde_json::to_value(status).unwrap()["configuredPort"], 8443);
     }
 
     #[test]

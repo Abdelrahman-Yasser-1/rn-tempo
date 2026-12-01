@@ -9,7 +9,7 @@ import { ApiProvider } from '../api/context';
 import type { BackendStatus, HttpReply, HttpRequest } from '../api/types';
 
 
-export const STOPPED: BackendStatus = { path: '/work/shop', name: 'shop', state: 'stopped', scheme: null, port: null, notice: null, error: null, logTail: [] };
+export const STOPPED: BackendStatus = { path: '/work/shop', name: 'shop', state: 'stopped', scheme: null, port: null, configuredPort: 8556, notice: null, error: null, logTail: [] };
 export const RUNNING: BackendStatus = { ...STOPPED, state: 'running', scheme: 'https', port: 8556 };
 
 export const reply = (body: unknown, status = 200): HttpReply => ({ status, body: typeof body === 'string' ? body : JSON.stringify(body), ms: 2, contentType: 'application/json' });

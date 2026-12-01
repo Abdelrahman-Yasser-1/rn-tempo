@@ -8,6 +8,7 @@ export interface BackendStatus {
   state: RunState;
   scheme: 'http' | 'https' | null;
   port: number | null;
+  configuredPort: number | null;
   notice: string | null;
   /** The engine's last words when it stopped on its own. */
   error: string | null;

@@ -128,6 +128,7 @@ pub async fn list_backends(app: AppHandle, state: State<'_, AppState>) -> Res<Ve
                 state: RunState::Error,
                 scheme: None,
                 port: None,
+                configured_port: None,
                 notice: None,
                 error: Some(
                     "This folder was moved or deleted. Remove it from the list.".to_string(),

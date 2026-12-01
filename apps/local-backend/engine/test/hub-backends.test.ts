@@ -250,3 +250,10 @@ describe('several backends in one process (AC-LP-1)', () => {
     expect(leftovers()).toEqual(before);
   });
 });
+
+it('AC-9 reports the configured port while stopped', async () => {
+  const site = await open();
+  const status = await site.registry.create({ id: 'configured', name: 'configured', preset: 'empty', port: 18443 });
+  expect(status).toMatchObject({ state: 'stopped', port: null, configuredPort: 18443 });
+  expect(site.registry.status('configured')).toMatchObject({ configuredPort: 18443 });
+});
