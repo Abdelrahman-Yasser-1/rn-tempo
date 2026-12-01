@@ -956,8 +956,8 @@ fieldset.plain-fieldset legend {
   width: 100%;
 }
 .tempo-placeholder {
-  color: var(--md-purple);
-  background: color-mix(in srgb, var(--md-purple) 14%, transparent);
+  color: var(--md-accent);
+  background: color-mix(in srgb, var(--md-accent) 14%, transparent);
   border-radius: 3px;
 }
 .json-form {

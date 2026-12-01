@@ -1,5 +1,12 @@
 /** Keys omit the --md- CSS prefix; values use the same CSS syntax. */
 export interface StudioTokens {
+  readonly raised: string;
+  readonly sel: string;
+  readonly 'on-sel': string;
+  readonly sidebar: string;
+  readonly track: string;
+  readonly 'type-large-title-size': string;
+  readonly 'type-headline-size': string;
   readonly bg: string;
   readonly panel: string;
   readonly inset: string;
@@ -11,8 +18,6 @@ export interface StudioTokens {
   readonly wash: string;
   readonly green: string;
   readonly amber: string;
-  readonly blue: string;
-  readonly purple: string;
   readonly red: string;
   readonly shadow: string;
   readonly 'on-accent': string;
@@ -81,29 +86,27 @@ export interface StudioTokens {
 }
 
 export const lightTokens = {
-  bg: '#f8f8f5',
-  panel: '#f0f1ef',
-  inset: '#e8ebe9',
-  line: '#d5d9d7',
-  border: '#798381',
-  ink: '#292e33',
-  sub: '#505b61',
-  accent: '#485e78',
-  wash: '#dfe7ef',
-  green: '#42634c',
-  amber: '#715923',
-  blue: '#436181',
-  purple: '#715578',
-  red: '#954f55',
-  shadow: '0 4px 14px #20252415',
-  'on-accent': '#fafaf8',
-  'method-get': '#42634c',
-  'method-post': '#715923',
-  'method-put': '#436181',
-  'method-patch': '#715578',
-  'method-delete': '#954f55',
-  'method-other': '#292e33',
-  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif",
+  bg: '#f2f5f8',
+  panel: '#f9fbfc',
+  inset: '#edf1f5',
+  line: '#d8e0e8',
+  border: '#8593a3',
+  ink: '#1b2733',
+  sub: '#526070',
+  accent: '#2d5f8e',
+  wash: '#e2ebf4',
+  green: '#2b7049',
+  amber: '#8a5e0b',
+  red: '#b03a2e',
+  shadow: '0 4px 14px rgba(27, 39, 51, 0.12)',
+  'on-accent': '#ffffff',
+  'method-get': '#526070',
+  'method-post': '#526070',
+  'method-put': '#526070',
+  'method-patch': '#526070',
+  'method-delete': '#b03a2e',
+  'method-other': '#526070',
+  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif",
   mono: "ui-monospace, 'SF Mono', Menlo, monospace",
   'separator-width': '1px',
   separator: '1px solid var(--md-line)',
@@ -159,32 +162,37 @@ export const lightTokens = {
   'weight-620': '620',
   'weight-650': '650',
   'weight-700': '700',
+  raised: '#ffffff',
+  sel: '#2d5f8e',
+  track: 'color-mix(in srgb, var(--md-ink) 9%, transparent)',
+  'on-sel': '#ffffff',
+  'type-large-title-size': '26px',
+  'type-headline-size': '14px',
+  sidebar: 'rgba(232, 238, 245, 0.72)',
 } as const satisfies StudioTokens;
 
 export const darkTokens = {
-  bg: '#202226',
-  panel: '#26292d',
-  inset: '#2f3337',
-  line: '#3d4246',
-  border: '#828b91',
-  ink: '#e4e4e0',
-  sub: '#b3b8ba',
-  accent: '#adbed4',
-  wash: '#343f4e',
-  green: '#aac6ae',
-  amber: '#d8c295',
-  blue: '#a9c2db',
-  purple: '#ceb7d4',
-  red: '#dfafb2',
-  shadow: '0 4px 16px #14141435',
-  'on-accent': '#20262b',
-  'method-get': '#aac6ae',
-  'method-post': '#d8c295',
-  'method-put': '#a9c2db',
-  'method-patch': '#ceb7d4',
-  'method-delete': '#dfafb2',
-  'method-other': '#e4e4e0',
-  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif",
+  bg: '#151b22',
+  panel: '#1b232c',
+  inset: '#18202a',
+  line: '#2f3a46',
+  border: '#6a7888',
+  ink: '#e2e8ee',
+  sub: '#9caab8',
+  accent: '#8eb8e2',
+  wash: '#23344a',
+  green: '#7fcb9c',
+  amber: '#e3b866',
+  red: '#f0948a',
+  shadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
+  'on-accent': '#12202e',
+  'method-get': '#9caab8',
+  'method-post': '#9caab8',
+  'method-put': '#9caab8',
+  'method-patch': '#9caab8',
+  'method-delete': '#f0948a',
+  'method-other': '#9caab8',
+  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif",
   mono: "ui-monospace, 'SF Mono', Menlo, monospace",
   'separator-width': '1px',
   separator: '1px solid var(--md-line)',
@@ -240,4 +248,11 @@ export const darkTokens = {
   'weight-620': '620',
   'weight-650': '650',
   'weight-700': '700',
+  raised: '#222c37',
+  sel: '#2f5f8e',
+  track: 'color-mix(in srgb, var(--md-ink) 9%, transparent)',
+  'on-sel': '#ffffff',
+  'type-large-title-size': '26px',
+  'type-headline-size': '14px',
+  sidebar: 'rgba(28, 40, 56, 0.62)',
 } as const satisfies StudioTokens;

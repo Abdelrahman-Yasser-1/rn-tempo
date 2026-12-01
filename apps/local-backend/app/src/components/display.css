@@ -9,4 +9,4 @@
 .md-status-chip[data-tone='ok'] { color: var(--md-green); }
 .md-status-chip[data-tone='warn'] { color: var(--md-amber); }
 .md-status-chip[data-tone='bad'] { color: var(--md-red); }
-.md-status-chip[data-tone='info'] { color: var(--md-blue); }
+.md-status-chip[data-tone='info'] { color: var(--md-accent); }
