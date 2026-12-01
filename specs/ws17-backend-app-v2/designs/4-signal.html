@@ -1,15 +1,15 @@
 <!doctype html>
 <!--
-  Round 4 · Signal. Redesign after the unslop review of 2026-12-01.
+  Round 4 · Signal, full screen inventory for review.
+  Every feature from spec.md (T17.*), research.md and the current app has a drawn screen with a stable ID.
+  IDs never change once assigned, so review comments can point at them (for example "E2: ...").
+  The dark strip at the top is the review tool, not part of the app.
+
   Tokens (light / dark):
-    page     #EEF1EE / #1A201E   concrete green-grey
-    surface  #FAFBF9 / #212826
-    ink      #1E2623 / #E2E8E5
-    muted    #56625D / #A0ACA7
-    accent   #6B3A6E / #D1A9D3   dusty plum: brand and primary actions only
-    status   ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #A8372B / #F0948A (always with a text label and a shape)
-  Type: Atkinson Hyperlegible Next (UI), Atkinson Hyperlegible Mono (paths, JSON, ports only). 13px base.
-  The real app must bundle these fonts (Tauri runs offline).
+    page #EEF1EE / #1A201E, surface #FAFBF9 / #212826, ink #1E2623 / #E2E8E5, muted #56625D / #A0ACA7
+    accent (brand, primary actions) #6B3A6E / #D1A9D3
+    status ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #A8372B / #F0948A (always with a word and a shape)
+  Type: Atkinson Hyperlegible Next (UI) and Atkinson Hyperlegible Mono (paths, ports, JSON, keys). 13px base.
 -->
 <html lang="en">
 <head>
@@ -24,9 +24,9 @@
   color-scheme: light;
   --page: #EEF1EE; --surface: #FAFBF9; --raised: #FFFFFF; --code-bg: #F1F4F2;
   --ink: #1E2623; --muted: #56625D; --line: #D6DDD9; --control: #84918B;
-  --accent: #6B3A6E; --accent-ink: #FFFFFF; --accent-soft: #F0E7F0; --accent-line: #B58DB7;
+  --accent: #6B3A6E; --accent-ink: #FFFFFF; --accent-soft: #F0E7F0;
   --ok: #2B7049; --ok-soft: #E2EFE6; --warn: #8A5E0B; --warn-soft: #F5ECD8; --bad: #A8372B; --bad-soft: #F7E2DE;
-  --shadow: 0 12px 32px rgba(30, 38, 35, 0.16);
+  --shadow: 0 12px 32px rgba(30, 38, 35, 0.16); --scrim: rgba(20, 26, 24, 0.35);
   --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --t-sm: 12px; --t-base: 13px; --t-md: 15px; --t-lg: 19px; --t-xl: 24px;
@@ -37,1056 +37,868 @@
     color-scheme: dark;
     --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
     --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
-    --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B; --accent-line: #8E6A90;
+    --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B;
     --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --scrim: rgba(0, 0, 0, 0.5);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
   --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
-  --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B; --accent-line: #8E6A90;
+  --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B;
   --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --scrim: rgba(0, 0, 0, 0.5);
 }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font: var(--t-base)/1.5 var(--sans); -webkit-font-smoothing: antialiased;
-}
-h1, h2, h3, p { margin: 0; }
+body { margin: 0; background: var(--page); color: var(--ink); font: var(--t-base)/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+h1, h2, h3, h4, p { margin: 0; }
 h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
 h2 { font-size: var(--t-lg); font-weight: 700; line-height: 1.25; }
 h3 { font-size: var(--t-md); font-weight: 600; }
+h4 { font-size: var(--t-base); font-weight: 600; }
 code, .mono { font-family: var(--mono); font-size: 0.95em; }
 [hidden] { display: none !important; }
 .muted { color: var(--muted); }
+.small { font-size: var(--t-sm); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stack { display: grid; gap: 12px; align-content: start; }
+.stack-lg { display: grid; gap: 28px; align-content: start; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.grow { flex: 1; min-width: 0; }
+.prose { max-width: 66ch; }
 
 /* Controls */
 button, input, select, textarea { font: inherit; color: inherit; }
-button {
-  min-height: 28px; padding: 0 12px; border-radius: var(--r-control);
-  border: 1px solid var(--control); background: var(--raised); cursor: pointer;
-}
+button { min-height: 28px; padding: 0 12px; border-radius: var(--r-control); border: 1px solid var(--control); background: var(--raised); cursor: pointer; white-space: nowrap; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 button.quiet { border-color: transparent; background: transparent; }
+button.link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 button.danger { color: var(--bad); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button:not(:disabled):active { transform: translateY(1px); }
-input, select, textarea {
-  min-height: 28px; padding: 3px 8px; border-radius: var(--r-control);
-  border: 1px solid var(--control); background: var(--raised);
-}
+input, select, textarea { min-height: 28px; padding: 3px 8px; border-radius: var(--r-control); border: 1px solid var(--control); background: var(--raised); min-width: 0; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--accent); }
 textarea { font-family: var(--mono); resize: vertical; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-label.field { display: grid; gap: 4px; font-weight: 600; }
-label.field > span.help { font-weight: 400; color: var(--muted); }
+label.field { display: grid; gap: 4px; font-weight: 600; align-content: start; }
+label.field .help, .help { font-weight: 400; color: var(--muted); }
 label.check { display: inline-flex; align-items: center; gap: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 20px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 
-/* Status: hue + shape + text, never colour alone */
+/* Status: hue + shape + word */
 .state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.state.running { color: var(--ok); } .state.running::before { background: var(--ok); }
-.state.stopped { color: var(--muted); } .state.stopped::before { border: 1.5px solid var(--muted); }
-.state.error { color: var(--bad); } .state.error::before { border-radius: 1px; transform: rotate(45deg); background: var(--bad); }
+.state.running, .state.ok { color: var(--ok); } .state.running::before, .state.ok::before { background: var(--ok); }
+.state.stopped, .state.off { color: var(--muted); } .state.stopped::before, .state.off::before { border: 1.5px solid var(--muted); }
+.state.error, .state.bad { color: var(--bad); } .state.error::before, .state.bad::before { border-radius: 1px; transform: rotate(45deg); background: var(--bad); }
+.state.warn { color: var(--warn); } .state.warn::before { border-radius: 0; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--warn); }
 .code { font-family: var(--mono); font-weight: 600; }
 .code.s2 { color: var(--ok); } .code.s4 { color: var(--warn); } .code.s5 { color: var(--bad); }
 .method { font-family: var(--mono); font-size: var(--t-sm); font-weight: 600; width: 52px; flex: none; color: var(--muted); }
 .method.del { color: var(--bad); }
+.kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--muted); white-space: nowrap; }
+.var { color: var(--accent); font-weight: 600; }
 
-/* App bar: one row, no menubar, no second tab strip */
-.bar {
-  height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 12px;
-  background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 5;
-}
+/* Review strip: not part of the app */
+.review { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2A2F2D; color: #EEF1EE; font-size: var(--t-sm); position: relative; z-index: 50; }
+.review button { background: transparent; color: #EEF1EE; border-color: #6F7C77; min-height: 26px; padding: 0 10px; }
+.review button[aria-pressed="true"] { background: #EEF1EE; color: #2A2F2D; }
+.review .rid { font-family: var(--mono); font-weight: 600; background: #EEF1EE; color: #2A2F2D; padding: 1px 6px; border-radius: 4px; }
+.review .rtitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review .tag { color: #B8C2BD; }
+.review :focus-visible { outline-color: #EEF1EE; }
+#app { height: calc(100% - 40px); display: flex; flex-direction: column; position: relative; }
+.idbadge { position: absolute; top: 6px; right: 6px; z-index: 45; font: 600 11px/1 var(--mono); background: #2A2F2D; color: #EEF1EE; padding: 3px 6px; border-radius: 4px; pointer-events: none; }
+body:not(.show-ids) .idbadge.region { display: none; }
+.region-host { position: relative; }
+
+/* App bar */
+.bar { min-height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
 .wordmark { font-weight: 700; font-size: var(--t-md); padding: 0 8px 0 4px; letter-spacing: -0.01em; border: 0; background: none; min-height: 32px; }
 .switcher { display: inline-flex; align-items: center; gap: 8px; border-color: transparent; background: transparent; font-weight: 600; min-height: 32px; }
 .switcher .count { font-weight: 400; color: var(--muted); }
-.switcher svg { width: 12px; height: 12px; }
-.places { display: flex; gap: 2px; margin-left: 12px; height: 100%; }
-.places button {
-  border: 0; border-radius: 0; background: none; height: 100%; padding: 0 12px; color: var(--muted);
-  box-shadow: inset 0 -2px transparent; font-weight: 600;
-}
+.places { display: flex; gap: 2px; margin-left: 8px; align-self: stretch; }
+.places button { border: 0; border-radius: 0; background: none; height: 100%; padding: 0 11px; color: var(--muted); box-shadow: inset 0 -2px transparent; font-weight: 600; }
 .places button[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px var(--accent); }
 .bar .spacer { flex: 1; }
-.server { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.search-btn { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); min-width: 150px; justify-content: space-between; }
+.server { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .server .port { font-family: var(--mono); color: var(--muted); }
-.bar-sep { width: 1px; height: 24px; background: var(--line); margin: 0 6px; }
+.bar-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
 .icon-btn { width: 32px; padding: 0; display: inline-grid; place-items: center; border-color: transparent; background: transparent; }
 .icon-btn svg { width: 16px; height: 16px; }
 
-/* Popover for backend switcher */
-.popover {
-  position: absolute; top: 44px; left: 92px; width: 320px; background: var(--raised);
-  border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); padding: 6px;
-}
-.popover [role="option"] { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 10px; border-radius: var(--r-control); cursor: pointer; }
-.popover [role="option"][aria-selected="true"] { background: var(--accent-soft); }
-.popover .pop-foot { border-top: 1px solid var(--line); margin-top: 6px; padding: 6px 4px 2px; display: flex; gap: 6px; }
-
-main { height: calc(100% - 48px); overflow: auto; }
-
-/* Notices (stopped / error) */
-.notice { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--warn-soft); }
+.body { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.notice { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--warn-soft); flex-wrap: wrap; }
 .notice.bad { background: var(--bad-soft); }
-.notice p { flex: 1; }
+.notice.info { background: var(--accent-soft); }
+.notice p { flex: 1; min-width: 200px; }
 
-/* Home */
-.home { max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; }
-.home-head { display: flex; align-items: end; gap: 8px; margin-bottom: 16px; }
-.home-head h1 { flex: 1; }
-.home .home-devices { margin-top: 48px; }
-.home h2 { margin-bottom: 4px; }
-.home .lede { color: var(--muted); margin-bottom: 12px; max-width: 60ch; }
-.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.rows > li { border-bottom: 1px solid var(--line); }
-.backend-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 150px; align-items: center; gap: 16px; padding: 12px 12px; cursor: default; }
-.backend-row .name { font-weight: 700; font-size: var(--t-md); }
-.backend-row .path { font-family: var(--mono); font-size: var(--t-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.backend-row .port { font-family: var(--mono); }
-.backend-row .port.idle { color: var(--muted); }
-.rows > li:has(> .backend-row[aria-selected="true"]) { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
-.row-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
-.row-error { color: var(--bad); padding: 0 12px 12px; display: flex; align-items: center; gap: 12px; }
-.device-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 10px 12px; }
-.trust.ok { color: var(--ok); font-weight: 600; } .trust.no { color: var(--warn); font-weight: 600; }
-
-/* Endpoints */
+/* Lists and split panes */
 .split { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100%; min-height: 0; }
 .list-pane { border-right: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
 .list-tools { padding: 12px; display: grid; gap: 8px; }
-.list-tools input { width: 100%; }
-.ep-list { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1; }
-.ep {
-  display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--r-control);
-  cursor: default; position: relative;
-}
-.ep .path { font-family: var(--mono); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ep .hits { font-size: var(--t-sm); color: var(--muted); text-align: right; white-space: nowrap; }
-.ep[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
-.ep.hit { animation: hit 1.4s ease-out; }
-@keyframes hit { 0% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: transparent; } }
-.ep[aria-selected="true"].hit { animation-name: hit-sel; }
-@keyframes hit-sel { 0% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: var(--accent-soft); } }
-.list-foot { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 6px; }
-
+.list-tools input, .list-tools select { width: 100%; }
+.list { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1; }
+.list .group { padding: 14px 8px 4px; color: var(--muted); font-weight: 600; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--r-control); cursor: default; min-width: 0; }
+.opt[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.opt .path { font-family: var(--mono); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt .meta { font-size: var(--t-sm); color: var(--muted); text-align: right; white-space: nowrap; }
+.opt.indent { padding-left: 24px; }
+.list-foot { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex-wrap: wrap; }
 .detail { overflow: auto; padding: 20px 24px 32px; display: grid; gap: 18px; align-content: start; min-width: 0; }
-.detail-head { display: flex; align-items: start; gap: 12px; }
-.detail-head .title { flex: 1; min-width: 0; }
-.detail-head h2 { font-family: var(--mono); font-size: var(--t-lg); font-weight: 600; overflow-wrap: anywhere; }
+.detail-head { display: flex; align-items: start; gap: 12px; flex-wrap: wrap; }
+.detail-head .title { flex: 1; min-width: 220px; }
+.detail-head h2.path { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
 .detail-head h2 .verb { color: var(--muted); margin-right: 10px; }
 .detail-head p { color: var(--muted); margin-top: 4px; max-width: 70ch; }
-.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--r-control); overflow: hidden; }
+
+/* Segmented control and chips */
+.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--r-control); overflow: hidden; flex-wrap: wrap; }
 .seg button { border: 0; border-radius: 0; background: var(--raised); min-height: 28px; }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.answer-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.answer-row .label { font-weight: 600; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { border-radius: 14px; padding: 0 12px; min-height: 28px; }
+.chip[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.chip .live { color: var(--ok); font-weight: 600; margin-left: 6px; }
+.subtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.subtabs button { border: 0; border-radius: 0; background: none; padding: 0 10px; min-height: 32px; color: var(--muted); box-shadow: inset 0 -2px transparent; }
+.subtabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
 
-.exchange { display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--surface); overflow: hidden; min-height: 320px; }
-.request { display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+/* Panels, tables, code */
+.panel { border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--surface); overflow: hidden; }
+.panel-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.panel-body { padding: 12px; display: grid; gap: 10px; }
 .req-line { display: flex; gap: 8px; align-items: center; }
 .req-line .base { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
 .req-line input { flex: 1; min-width: 0; font-family: var(--mono); }
-.req-more { display: flex; gap: 16px; align-items: center; color: var(--muted); font-size: var(--t-sm); }
-.kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--muted); }
-.response { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.resp-head { display: flex; align-items: center; gap: 16px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-.resp-head .meta { color: var(--muted); }
-pre.json { margin: 0; padding: 12px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--code-bg); min-height: 0; }
-.json .k { color: var(--accent); } .json .s { color: var(--ok); } .json .n { color: var(--warn); }
-.resp-empty { padding: 24px 12px; color: var(--muted); }
-
-details.behaviour { border-top: 1px solid var(--line); padding-top: 12px; }
-details.behaviour summary { cursor: pointer; font-weight: 600; font-size: var(--t-md); }
-details.behaviour summary span { font-weight: 400; color: var(--muted); font-size: var(--t-base); margin-left: 8px; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; margin-top: 14px; }
-
-/* Data */
-.data-nav { list-style: none; margin: 0; padding: 0 6px 12px; overflow: auto; flex: 1; }
-.data-nav .group { padding: 14px 8px 4px; color: var(--muted); font-weight: 600; }
-.data-nav [role="option"] { display: flex; justify-content: space-between; padding: 7px 8px; border-radius: var(--r-control); }
-.data-nav [role="option"][aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.url { flex: 1; min-width: 0; font-family: var(--mono); border: 1px solid var(--control); border-radius: var(--r-control); background: var(--raised); padding: 4px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+pre.json, pre.codeblock { margin: 0; padding: 12px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--code-bg); }
+pre.codeblock { border-radius: var(--r-control); border: 1px solid var(--line); counter-reset: ln; }
+.json .k, .tok-k { color: var(--accent); } .json .s, .tok-s { color: var(--ok); } .json .n, .tok-n { color: var(--warn); } .tok-c { color: var(--muted); }
 .table-wrap { border: 1px solid var(--line); border-radius: var(--r-sheet); overflow: auto; background: var(--surface); }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; }
-td.num { text-align: right; font-variant-numeric: tabular-nums; }
-th.num { text-align: right; }
-tbody tr { cursor: default; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td { white-space: nowrap; }
+td.wrap, th.wrap { white-space: normal; }
+th { font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
 tbody tr:last-child td { border-bottom: 0; }
-.selbar { display: flex; align-items: center; gap: 8px; min-height: 36px; }
-.selbar .what { flex: 1; color: var(--muted); }
-.empty { padding: 40px 16px; text-align: left; max-width: 52ch; }
-.empty h3 { margin-bottom: 4px; }
-.empty p { color: var(--muted); margin-bottom: 14px; }
-
-/* Traffic */
-.traffic-list { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1; }
-.tr-row { display: grid; grid-template-columns: 62px 46px minmax(0, 1fr) 36px; gap: 8px; align-items: center; padding: 7px 8px; border-radius: var(--r-control); }
-.tr-row .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--t-sm); }
-.tr-row .p { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tr-row .src { grid-column: 3 / 5; font-size: var(--t-sm); color: var(--muted); margin-top: -4px; }
-.tr-row[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
-.log { display: grid; grid-template-columns: 70px 52px minmax(0, 1fr); gap: 4px 12px; font-size: var(--t-sm); padding: 12px; background: var(--code-bg); border-radius: var(--r-sheet); }
-.log .lvl-info { color: var(--muted); } .log .lvl-warn { color: var(--warn); font-weight: 600; }
-.kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px 16px; }
+td input, td select { width: 100%; }
+.kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 16px; margin: 0; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.kv dd.plain { font-family: var(--sans); }
+.empty { padding: 40px 16px; max-width: 56ch; display: grid; gap: 8px; justify-items: start; }
+.empty p { color: var(--muted); }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rows > li { border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rows > li[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.tip { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-radius: var(--r-control); background: var(--accent-soft); }
+.tip p { flex: 1; }
+.callout { padding: 10px 12px; border-radius: var(--r-control); background: var(--warn-soft); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.callout.ok { background: var(--ok-soft); } .callout.bad { background: var(--bad-soft); }
+.callout p { flex: 1; min-width: 200px; }
+details.more summary { cursor: pointer; font-weight: 600; }
+.choice { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--raised); cursor: pointer; }
+.choice input { grid-row: span 2; margin-top: 3px; }
+.choice .help { grid-column: 2; }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
 
-/* Settings */
-.settings { max-width: 720px; margin: 0 auto; padding: 32px 24px 96px; display: grid; gap: 32px; }
-.settings section { display: grid; gap: 14px; }
-.settings section > p { color: var(--muted); max-width: 64ch; }
-.settings .pair { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 20px; }
-.https-state { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-control); background: var(--warn-soft); }
-.https-state p { flex: 1; }
-.https-state.ok { background: var(--ok-soft); }
-.savebar {
-  position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 10px 24px;
-  background: var(--raised); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,0.06);
-}
-.savebar p { flex: 1; font-weight: 600; }
+/* Home and centered pages */
+.page { max-width: 860px; margin: 0 auto; padding: 36px 24px 64px; display: grid; gap: 40px; }
+.page-head { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+.page-head h1 { flex: 1; }
+.backend-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 150px; align-items: center; gap: 16px; width: 100%; }
+.backend-row .name { font-weight: 700; font-size: var(--t-md); }
+.backend-row .path, .file { font-family: var(--mono); font-size: var(--t-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; width: 120px; }
+.progress span { display: block; height: 100%; background: var(--accent); }
+.check-item { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.check-item .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--control); flex: none; display: grid; place-items: center; font-size: 11px; }
+.check-item.done .box { background: var(--ok); border-color: var(--ok); color: var(--page); }
+.check-item.done .what { color: var(--muted); text-decoration: line-through; }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 32px; }
 
-/* Connect sheet, dialogs, menus */
-dialog { border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--raised); color: var(--ink); box-shadow: var(--shadow); padding: 0; }
-dialog::backdrop { background: rgba(20, 26, 24, 0.35); }
-dialog.sheet { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(480px, 100%); border-radius: var(--r-sheet) 0 0 var(--r-sheet); }
-.sheet-body { padding: 20px 24px 32px; display: grid; gap: 28px; }
+/* Onboarding */
+.onboard { max-width: 640px; margin: 0 auto; padding: 48px 24px; display: grid; gap: 24px; }
+.steps { display: flex; gap: 6px; }
+.steps span { height: 4px; flex: 1; border-radius: 2px; background: var(--line); }
+.steps span.on { background: var(--accent); }
+
+/* Overlays drawn in place (sheets, dialogs, popovers, menus) */
+.layer { position: absolute; inset: 0; background: var(--scrim); z-index: 30; display: flex; }
+.layer.clear { background: transparent; }
+.sheet { margin-left: auto; height: 100%; width: min(500px, 100%); background: var(--raised); border-left: 1px solid var(--line); box-shadow: var(--shadow); overflow: auto; }
+.sheet.wide { width: min(720px, 100%); }
+.sheet-body { padding: 20px 24px 32px; display: grid; gap: 24px; }
 .sheet-head { display: flex; align-items: start; gap: 12px; }
 .sheet-head h2 { flex: 1; }
-.addr { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
-.addr code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qr { width: 120px; height: 120px; border: 1px dashed var(--control); border-radius: var(--r-control); display: grid; place-items: center; color: var(--muted); font-size: var(--t-sm); text-align: center; padding: 8px; }
-.small-dialog { width: min(420px, calc(100% - 32px)); }
-.small-dialog .body { padding: 20px; display: grid; gap: 12px; }
-.small-dialog .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
-.menu { position: fixed; z-index: 30; min-width: 200px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-control); box-shadow: var(--shadow); padding: 4px; }
-.menu button { display: flex; width: 100%; justify-content: space-between; border: 0; background: none; text-align: left; }
-.menu button:focus-visible, .menu button:hover { background: var(--accent-soft); outline: none; }
+.dialog { margin: auto; width: min(460px, calc(100% - 32px)); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); }
+.dialog.wide { width: min(640px, calc(100% - 32px)); }
+.dialog .body { padding: 20px; display: grid; gap: 12px; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.popover { position: absolute; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); padding: 6px; z-index: 31; }
+.menu { position: absolute; z-index: 31; min-width: 210px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-control); box-shadow: var(--shadow); padding: 4px; }
+.menu button { display: flex; width: 100%; justify-content: space-between; gap: 16px; border: 0; background: none; text-align: left; }
+.menu button.on, .menu button:hover { background: var(--accent-soft); }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
-.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: var(--r-control); z-index: 40; }
+.palette { margin: 80px auto auto; width: min(620px, calc(100% - 32px)); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); overflow: hidden; }
+.palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 16px; font-size: var(--t-md); min-height: 44px; }
+.palette .group { padding: 10px 16px 4px; color: var(--muted); font-weight: 600; }
+.palette .item { display: flex; gap: 12px; padding: 7px 16px; align-items: center; }
+.palette .item.on { background: var(--accent-soft); }
+.palette .item .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coach { position: absolute; z-index: 32; width: 300px; background: var(--raised); border: 2px solid var(--accent); border-radius: var(--r-sheet); box-shadow: var(--shadow); padding: 14px; display: grid; gap: 10px; }
+.coach-ring { position: absolute; z-index: 31; border: 2px solid var(--accent); border-radius: var(--r-control); box-shadow: 0 0 0 4000px var(--scrim); pointer-events: none; }
+.toast-demo { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: var(--r-control); z-index: 33; display: flex; gap: 12px; align-items: center; }
+.toast-demo button { color: inherit; border-color: transparent; background: transparent; text-decoration: underline; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: var(--r-control); z-index: 60; }
 
-/* Review notes (not part of the product) */
-.review-btn { border-style: dashed; margin-right: 4px; }
-#review { width: min(860px, calc(100% - 32px)); max-height: calc(100% - 48px); }
-#review .body { padding: 24px; display: grid; gap: 20px; overflow: auto; }
-#review table td, #review table th { white-space: normal; vertical-align: top; }
-#review ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+/* Review panels */
+.review-sheet .sheet-body { gap: 16px; }
+.review-sheet table td { white-space: normal; }
+.screen-index { columns: 2 260px; column-gap: 32px; }
+.screen-index .grp { break-inside: avoid; margin-bottom: 16px; }
+.screen-index .grp h4 { margin-bottom: 4px; }
+.screen-index button { display: flex; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 3px 4px; min-height: 0; white-space: normal; }
+.screen-index button[aria-current="true"] { background: var(--accent-soft); }
+.screen-index button code { flex: none; width: 34px; font-weight: 600; }
+.cov-ok { color: var(--ok); font-weight: 600; } .cov-none { color: var(--muted); } .cov-q { color: var(--warn); font-weight: 600; }
 
+@media (max-width: 1100px) { .search-btn .label { display: none; } .search-btn { min-width: 0; } }
 @media (max-width: 960px) {
-  .bar { height: auto; flex-wrap: wrap; padding: 6px 12px 0; }
-  .places { order: 10; width: 100%; margin-left: 0; height: 40px; }
-  .server .label-long { display: none; }
-  main { height: calc(100% - 88px); }
-  .split { grid-template-columns: 250px minmax(0, 1fr); }
+  .bar { flex-wrap: wrap; padding-top: 6px; }
+  .places { order: 10; width: 100%; margin-left: 0; height: 40px; overflow-x: auto; }
+  .split { grid-template-columns: 240px minmax(0, 1fr); }
   .detail { padding: 16px; }
 }
 @media (max-width: 680px) {
+  .review .tag, .review .hide-sm { display: none; }
   .split { grid-template-columns: 1fr; height: auto; }
-  .list-pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 280px; }
+  .list-pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 300px; }
   .backend-row { grid-template-columns: minmax(0, 1fr) auto; }
   .backend-row .port { display: none; }
+  .server .port, .bar-sep { display: none; }
+  .kv { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .ep.hit { box-shadow: inset 3px 0 var(--accent); }
-}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-
-<header class="bar">
-  <button class="wordmark" id="go-home" title="All backends (⌘0)">Mockyard</button>
-  <button class="switcher" id="switcher" aria-haspopup="listbox" aria-expanded="false">
-    <span id="switcher-name">All backends</span>
-    <span class="count" id="running-count">1 running</span>
-    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
-  </button>
-  <nav class="places" id="places" aria-label="Backend" hidden>
-    <button data-place="endpoints" aria-current="page">Endpoints</button>
-    <button data-place="data">Data</button>
-    <button data-place="traffic">Traffic</button>
-    <button data-place="settings">Settings</button>
-  </nav>
-  <span class="spacer"></span>
-  <div class="server" id="server" hidden>
-    <span class="state running" id="server-state">Running</span>
-    <span class="port" id="server-port">:8443</span>
-    <button id="server-toggle">Stop</button>
-  </div>
-  <button id="open-connect" hidden>Connect a device</button>
-  <span class="bar-sep" aria-hidden="true"></span>
-  <button class="review-btn" id="open-review" title="Review notes, not part of the app">Review notes</button>
-  <button class="icon-btn" id="theme" aria-label="Appearance: System" title="Appearance: System">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
-  </button>
-</header>
-
-<div class="popover" id="switch-pop" role="listbox" aria-label="Backends" hidden></div>
-
-<main id="main">
-  <div id="notice-slot"></div>
-
-  <!-- HOME -->
-  <section id="v-home" class="home" aria-labelledby="home-title">
-    <div class="home-head">
-      <h1 id="home-title">Your backends</h1>
-      <button id="new-backend">New backend</button>
-      <button id="open-folder">Open folder</button>
-    </div>
-    <ul class="rows" role="listbox" aria-label="Backends" id="backend-list"></ul>
-
-    <section class="home-devices" aria-labelledby="dev-title">
-      <h2 id="dev-title">Devices</h2>
-      <p class="lede">Simulators and phones that can reach this Mac. A device must trust the Mockyard certificate before it can use HTTPS.</p>
-      <ul class="rows" id="device-list"></ul>
-    </section>
-  </section>
-
-  <!-- ENDPOINTS -->
-  <section id="v-endpoints" class="split" hidden aria-label="Endpoints">
-    <div class="list-pane">
-      <div class="list-tools">
-        <label class="sr-only" for="ep-filter">Find an endpoint</label>
-        <input id="ep-filter" type="search" placeholder="Find by path">
-      </div>
-      <ul class="ep-list" id="ep-list" role="listbox" aria-label="Endpoints"></ul>
-      <div class="list-foot">
-        <button class="primary" id="add-ep">Add endpoint</button>
-        <button id="import-ep">Import API file</button>
-      </div>
-    </div>
-    <div class="detail" id="ep-detail"></div>
-  </section>
-
-  <!-- DATA -->
-  <section id="v-data" class="split" hidden aria-label="Data">
-    <div class="list-pane">
-      <ul class="data-nav" role="listbox" aria-label="Data sets" id="data-nav"></ul>
-      <div class="list-foot"><button id="new-table">New table</button></div>
-    </div>
-    <div class="detail" id="data-detail"></div>
-  </section>
-
-  <!-- TRAFFIC -->
-  <section id="v-traffic" class="split" hidden aria-label="Traffic">
-    <div class="list-pane">
-      <div class="list-tools">
-        <label class="sr-only" for="tr-filter">Filter requests</label>
-        <input id="tr-filter" type="search" placeholder="Filter by path">
-        <label class="sr-only" for="tr-status">Status</label>
-        <select id="tr-status">
-          <option value="all">All answers</option>
-          <option value="ok">Successful (2xx)</option>
-          <option value="client">Client errors (4xx)</option>
-          <option value="server">Server errors (5xx)</option>
-        </select>
-      </div>
-      <ul class="traffic-list" id="tr-list" role="listbox" aria-label="Requests"></ul>
-      <div class="list-foot">
-        <button id="show-log" aria-pressed="false">Server log</button>
-        <button id="clear-traffic">Clear</button>
-      </div>
-    </div>
-    <div class="detail" id="tr-detail"></div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section id="v-settings" hidden aria-labelledby="set-title">
-    <form class="settings" id="settings-form">
-      <h1 id="set-title">Settings for shop</h1>
-
-      <section aria-labelledby="s-server">
-        <h2 id="s-server">Server</h2>
-        <div class="pair">
-          <label class="field">Port<input name="port" inputmode="numeric" value="8443"></label>
-        </div>
-        <div class="https-state" id="https-state">
-          <p><strong>HTTPS is off.</strong> There is no certificate yet, so <span class="bk-name">shop</span> answers over plain HTTP.</p>
-          <button type="button" class="primary" id="make-cert">Create certificate</button>
-        </div>
-      </section>
-
-      <section aria-labelledby="s-speed">
-        <h2 id="s-speed">Speed</h2>
-        <p>Make every endpoint as slow as a real connection. An endpoint can override this in its own behaviour.</p>
-        <div class="pair">
-          <label class="field">Delay
-            <select name="delay"><option>No delay</option><option>300 ms</option><option>1 second</option><option>3 seconds</option><option>Random, 200 ms to 2 s</option></select>
-          </label>
-          <label class="field">Network
-            <select name="network"><option>Unlimited</option><option>Fast 4G</option><option>Slow 3G</option><option>Offline</option></select>
-          </label>
-        </div>
-      </section>
-
-      <section aria-labelledby="s-signin">
-        <h2 id="s-signin">Sign-in</h2>
-        <div class="pair">
-          <label class="field">Access token lasts<span class="help">minutes</span><input name="access" inputmode="numeric" value="30"></label>
-          <label class="field">Refresh token lasts<span class="help">days</span><input name="refresh" inputmode="numeric" value="30"></label>
-          <label class="field">Largest upload<span class="help">MB</span><input name="upload" inputmode="numeric" value="100"></label>
-        </div>
-      </section>
-
-      <section aria-labelledby="s-tests">
-        <h2 id="s-tests">Automated tests</h2>
-        <p>Send <code>x-mockyard-test-mode: 1</code> with a request to skip delays and use a fixed clock and seeded values. Add <code>x-mockyard-test-delays: 1</code> to keep the delays.</p>
-      </section>
-
-      <section aria-labelledby="s-forward">
-        <h2 id="s-forward">Forward unknown requests</h2>
-        <p>Requests that match no endpoint can go to a real server instead of answering 404.</p>
-        <label class="field">Real server address<span class="help">Leave empty to answer 404.</span><input name="proxy" type="url" placeholder="https://api.example.com"></label>
-      </section>
-    </form>
-    <div class="savebar" id="savebar" hidden>
-      <p>Unsaved changes</p>
-      <button type="button" id="discard">Discard</button>
-      <button type="button" class="primary" id="save">Save changes</button>
-    </div>
-  </section>
-</main>
-
-<!-- Connect sheet: addresses, devices, share link, AI agents -->
-<dialog class="sheet" id="connect" aria-labelledby="connect-title">
-  <div class="sheet-body">
-    <div class="sheet-head">
-      <h2 id="connect-title">Connect to shop</h2>
-      <button class="icon-btn" id="close-connect" aria-label="Close">
-        <svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-      </button>
-    </div>
-    <section>
-      <h3>Use one of these as the API address in your app</h3>
-      <div class="addr" style="margin-top:12px">
-        <span>This Mac</span><code>http://localhost:8443</code><button data-copy="http://localhost:8443">Copy</button>
-        <span>iOS simulator</span><code>http://localhost:8443</code><button data-copy="http://localhost:8443">Copy</button>
-        <span>Android emulator</span><code>http://10.0.2.2:8443</code><button data-copy="http://10.0.2.2:8443">Copy</button>
-        <span>Phone on Wi-Fi</span><code>http://192.168.1.32:8443</code><button data-copy="http://192.168.1.32:8443">Copy</button>
-      </div>
-      <div style="display:flex;gap:16px;align-items:center;margin-top:16px">
-        <div class="qr" role="img" aria-label="QR code for http://192.168.1.32:8443">QR code<br>(placeholder)</div>
-        <p class="muted">Scan with a phone on the same Wi-Fi to open the address.</p>
-      </div>
-    </section>
-    <section>
-      <h3>Devices</h3>
-      <ul class="rows" id="sheet-devices" style="margin-top:8px"></ul>
-    </section>
-    <section>
-      <h3>Share a public link</h3>
-      <p class="muted" style="margin:4px 0 10px">A teammate or a device off this Wi-Fi can reach shop through a temporary link. It stops when you stop shop.</p>
-      <button id="share-link">Create link</button>
-    </section>
-    <section>
-      <h3>AI agents</h3>
-      <p class="muted" style="margin:4px 0 10px">Let a coding agent read and edit shop's endpoints and data. Its requests show in Traffic as Agent.</p>
-      <button data-copy="npx mockyard mcp --backend shop">Copy setup command</button>
-    </section>
-  </div>
-</dialog>
-
-<dialog class="small-dialog" id="confirm" aria-labelledby="confirm-title">
-  <form method="dialog">
-    <div class="body"><h2 id="confirm-title">Delete endpoint?</h2><p id="confirm-text"></p></div>
-    <div class="actions"><button value="cancel" autofocus>Cancel</button><button value="ok" class="primary" id="confirm-ok">Delete</button></div>
-  </form>
-</dialog>
-
-<div class="menu" id="ctx" role="menu" hidden></div>
+<div class="review" role="region" aria-label="Review tools (not part of the app)">
+  <button id="r-prev" aria-label="Previous screen" title="Previous screen ([)">‹</button>
+  <span class="rid" id="r-id">E1</span>
+  <span class="rtitle" id="r-title"></span>
+  <button id="r-next" aria-label="Next screen" title="Next screen (])">›</button>
+  <span class="tag hide-sm" id="r-count"></span>
+  <button id="r-index">All screens</button>
+  <button id="r-cov" class="hide-sm">Coverage</button>
+  <button id="r-dec" class="hide-sm">Decisions</button>
+  <button id="r-ids" aria-pressed="false" class="hide-sm">Show IDs</button>
+  <button id="r-theme" aria-label="Appearance: System">Theme: System</button>
+</div>
+<div id="app"></div>
 <div class="toast" id="toast" role="status" hidden></div>
-
-<dialog id="review" aria-labelledby="review-title">
-  <div class="body">
-    <div class="sheet-head"><h2 id="review-title">Round 4: Signal</h2><button class="icon-btn" id="close-review" aria-label="Close"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
-    <p>This panel is for review only and is not part of the app. The sample data is the shop preset; hit counts and traffic are a made-up session.</p>
-    <section>
-      <h3>What changed from the review</h3>
-      <ul>
-        <li>Try a request and read the answer in one view. The response sits under the request line, no scrolling.</li>
-        <li>No tab strip at all, so tabs cannot pile up. Four places, one at a time.</li>
-        <li>HTTPS tells the truth: "HTTPS is off" with a Create certificate button. No CLI command.</li>
-        <li>No one-option selects. The Environment control is gone until environments exist.</li>
-        <li>Headings are sentence case. No caps, no tracked labels.</li>
-        <li>The server log is readable: time, level and message in columns.</li>
-        <li>Row actions appear for the selected row, on right-click and on keys (Enter, ⌘D, Delete). Never on hover.</li>
-        <li>A stopped backend shows its configured port, muted.</li>
-        <li>No plan jargon. Features that are not built are not shown.</li>
-        <li>Backend rows show the folder, not the name twice.</li>
-        <li>One Save bar for Settings, shown only when something changed.</li>
-        <li>Monospace only for paths, ports, headers and JSON.</li>
-        <li>Endpoints and Settings stay editable while the backend is stopped. Only live data (records, traffic) needs it running.</li>
-        <li>Test headers renamed to <code>x-mockyard-*</code> (framework-agnostic).</li>
-      </ul>
-    </section>
-    <section>
-      <h3>Where things went</h3>
-      <div class="table-wrap" style="margin-top:8px"><table>
-        <thead><tr><th>Before</th><th>Now</th></tr></thead>
-        <tbody>
-          <tr><td>Overview</td><td>Connect a device (addresses, QR) and the server control in the bar</td></tr>
-          <tr><td>Endpoints, Requests, Runner, History</td><td>Endpoints: try any endpoint in place; later, saved tries per endpoint and Run all</td></tr>
-          <tr><td>Environments</td><td>A selector on the request line, shown only when there are two or more</td></tr>
-          <tr><td>Data, Users, Media, Content</td><td>Data: tables, people, files and pages in one list</td></tr>
-          <tr><td>Snapshots</td><td>Data: Save snapshot and Restore on each table</td></tr>
-          <tr><td>Traffic, Inbox, Agent activity, Console</td><td>Traffic: every request, marked App, Try, Agent or Captured; Server log toggle</td></tr>
-          <tr><td>Simulate</td><td>Answer switch on each endpoint; Speed in Settings</td></tr>
-          <tr><td>Proxy</td><td>Settings: Forward unknown requests</td></tr>
-          <tr><td>Devices, Share, AI &amp; MCP</td><td>Connect sheet (devices also on Home)</td></tr>
-          <tr><td>Settings, Cookies, Vault</td><td>Settings (cookies and secrets join it when built)</td></tr>
-          <tr><td>Team</td><td>Settings: People, on a team server only</td></tr>
-          <tr><td>Trash</td><td>Undo in the toast after each delete</td></tr>
-          <tr><td>Menu bar, title tabs, footer, right bar</td><td>Native macOS menu only; one 48px bar; no footer</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-    <section>
-      <h3>Kept on purpose</h3>
-      <ul>
-        <li>Home is the start screen. The running count stays in the bar on every screen.</li>
-        <li>Request above response, method labels and ⌘↵ to send, so API-client users feel at home even though the look is new.</li>
-        <li>Desktop density: 13px base, 28px controls.</li>
-      </ul>
-    </section>
-  </div>
-</dialog>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-/* ---------- sample data: shop preset ---------- */
-const backends = [
-  { id: 'shop', path: '~/Projects/shop-app/backend', port: 8443, state: 'running' },
-  { id: 'tempo', path: '~/Projects/tempo/backend', port: 8444, state: 'error', error: 'Port 8444 is in use by another app.' },
-];
-const devices = [
-  { name: 'iPhone 17 simulator', kind: 'iOS 26', trusted: true },
-  { name: 'Pixel 9 emulator', kind: 'Android 16', trusted: false },
-];
-const products = [
-  { id: 1, title: 'Essence Mascara', description: 'A popular mascara.', price: 9.99, category: 'beauty', stock: 99 },
-  { id: 2, title: 'Desk Lamp', description: 'A small desk lamp.', price: 24.5, category: 'home', stock: 12 },
-];
-const endpoints = [
-  { id: 'e1', m: 'GET', p: '/products', does: 'Lists records from the products table. Search looks in every text field.', hits: 12, last: 200 },
-  { id: 'e2', m: 'GET', p: '/products/search', does: 'Searches products by the q query.', hits: 4, last: 200 },
-  { id: 'e3', m: 'GET', p: '/products/:id', does: 'Returns one product, or 404 when the id does not exist.', hits: 3, last: 404 },
-  { id: 'e4', m: 'POST', p: '/products', does: 'Creates a product from the JSON body.', hits: 1, last: 201 },
-  { id: 'e5', m: 'PUT', p: '/products/:id', does: 'Replaces a product.', hits: 0, last: null },
-  { id: 'e6', m: 'PATCH', p: '/products/:id', does: 'Updates the fields sent in the body.', hits: 0, last: null },
-  { id: 'e7', m: 'DELETE', p: '/products/:id', does: 'Deletes a product.', hits: 0, last: null },
-];
-let traffic = [
-  { t: '10:14:22', m: 'GET', p: '/products/7', s: 404, ms: 6, src: 'App' },
-  { t: '10:14:20', m: 'GET', p: '/products', s: 200, ms: 14, src: 'App' },
-  { t: '10:13:58', m: 'POST', p: '/products', s: 201, ms: 19, src: 'Agent' },
-  { t: '10:13:41', m: 'GET', p: '/products/search?q=lamp', s: 200, ms: 11, src: 'App' },
-  { t: '10:12:03', m: 'POST', p: '/inbox/stripe', s: 200, ms: 3, src: 'Captured' },
-];
-const logLines = [
-  ['10:11:47', 'info', 'shop started on http://localhost:8443'],
-  ['10:11:47', 'warn', 'No certificate, so HTTPS is off. Create one in Settings.'],
-  ['10:11:47', 'info', 'Loaded 7 endpoints and 1 table from backend.json'],
-  ['10:13:58', 'info', 'Agent created product 3 through POST /products'],
-];
-
-const ui = { backend: null, place: 'endpoints', ep: 'e1', scenario: 'Normal', tr: 0, data: 'products', row: null, home: 'shop', log: false, theme: 'system', resp: null };
-try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
-
-/* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sclass = (s) => (s >= 500 ? 's5' : s >= 400 ? 's4' : 's2');
-const reason = { 200: 'OK', 201: 'Created', 204: 'No content', 404: 'Not found', 500: 'Server error' };
-const current = () => backends.find((b) => b.id === ui.backend);
-function toast(msg, action) {
-  const t = $('#toast');
-  t.innerHTML = esc(msg) + (action ? ` <button class="quiet" style="color:inherit;text-decoration:underline">${esc(action.label)}</button>` : '');
-  t.hidden = false;
-  if (action) t.querySelector('button').onclick = () => { action.run(); t.hidden = true; };
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (t.hidden = true), 4000);
-}
+const reason = { 101: 'Switching protocols', 200: 'OK', 201: 'Created', 204: 'No content', 400: 'Bad request', 401: 'Unauthorized', 404: 'Not found', 429: 'Too many requests', 500: 'Server error' };
 function json(v) {
   return esc(JSON.stringify(v, null, 2))
     .replace(/&quot;([^&]+)&quot;:/g, '<span class="k">&quot;$1&quot;</span>:')
     .replace(/: &quot;([^&]*)&quot;/g, ': <span class="s">&quot;$1&quot;</span>')
     .replace(/: (-?\d+(\.\d+)?)/g, ': <span class="n">$1</span>');
 }
-/* roving focus + arrow keys for a listbox; onPick(index) */
-function listbox(el, onPick) {
-  el.onkeydown = (e) => {
-    const opts = $$('[role="option"]', el);
-    const i = opts.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const n = opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
-      n.focus(); onPick(opts.indexOf(n), false);
-    }
-  };
-}
-function setRoving(el) {
-  const opts = $$('[role="option"]', el);
-  const sel = opts.find((o) => o.getAttribute('aria-selected') === 'true') || opts[0];
-  opts.forEach((o) => (o.tabIndex = o === sel ? 0 : -1));
-}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+const region = (id) => `<span class="idbadge region" aria-hidden="true">${id}</span>`;
 
-/* ---------- theme ---------- */
-function applyTheme() {
-  if (ui.theme === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = ui.theme;
-  const label = 'Appearance: ' + ui.theme[0].toUpperCase() + ui.theme.slice(1);
-  $('#theme').setAttribute('aria-label', label); $('#theme').title = label;
-}
-$('#theme').onclick = () => {
-  ui.theme = { system: 'light', light: 'dark', dark: 'system' }[ui.theme];
-  try { localStorage.setItem('signal-theme', ui.theme); } catch {}
-  applyTheme(); toast(ui.theme === 'system' ? 'Appearance follows the system' : `Appearance: ${ui.theme}`);
+/* ================= Sample data: the "Shop API demo" project (T17.J3) ================= */
+const D = {
+  backends: [
+    { id: 'shop', path: '~/Projects/shop-app/backend', port: 8443, state: 'running', share: 'Shared until 18:00' },
+    { id: 'tempo', path: '~/Projects/tempo/backend', port: 8444, state: 'error', error: 'Port 8444 is in use by another app.' },
+    { id: 'admin-portal', path: '~/Work/admin-portal/mock', port: 8450, state: 'stopped' },
+  ],
+  devices: [
+    { name: 'iPhone 17 simulator', kind: 'iOS 26.1, booted', url: 'https://localhost:8443', ca: 'trusted' },
+    { name: 'Pixel 9 emulator', kind: 'Android 16, API 36', url: 'https://10.0.2.2:8443', ca: 'installed' },
+    { name: "Mona's iPhone", kind: 'Seen on Wi-Fi at 10:02', url: 'https://192.168.1.32:8443', ca: 'missing' },
+    { name: 'Galaxy S25 over USB', kind: 'Android 15', url: 'https://192.168.1.32:8443', ca: 'unknown' },
+    { name: 'Browsers on this Mac', kind: 'Safari, Chrome (Mac trust store)', url: 'https://localhost:8443', ca: 'trusted' },
+  ],
+  endpoints: [
+    { id: 'e1', m: 'GET', p: '/products', kind: 'Table', does: 'Lists records from the products table. Search looks in title, description and category.', hits: 12, last: 200 },
+    { id: 'e2', m: 'GET', p: '/products/search', kind: 'Table', does: 'Searches products by the q query.', hits: 4, last: 200 },
+    { id: 'e3', m: 'GET', p: '/products/:id', kind: 'Table', does: 'Returns one product, or 404 when the id does not exist.', hits: 3, last: 404 },
+    { id: 'e4', m: 'POST', p: '/products', kind: 'Table', does: 'Creates a product from the JSON body.', hits: 1, last: 201 },
+    { id: 'e5', m: 'PUT', p: '/products/:id', kind: 'Table', does: 'Replaces a product.', hits: 0, last: null },
+    { id: 'e7', m: 'DELETE', p: '/products/:id', kind: 'Table', does: 'Deletes a product.', hits: 0, last: null },
+    { id: 'e8', m: 'POST', p: '/auth/login', kind: 'Sign-in', does: 'Signs in an app user and returns access and refresh tokens.', hits: 6, last: 200 },
+    { id: 'e9', m: 'POST', p: '/graphql', kind: 'GraphQL', does: 'GraphQL over the products and orders tables.', hits: 2, last: 200 },
+    { id: 'e10', m: 'WS', p: '/ws/orders', kind: 'WebSocket', does: 'Pushes order updates to connected apps.', hits: 1, last: 101, live: '1 connected' },
+    { id: 'e11', m: 'SSE', p: '/events/stock', kind: 'Server events', does: 'Streams stock changes as server-sent events.', hits: 0, last: null, live: '0 listening' },
+    { id: 'e12', m: 'POST', p: '/inbox/stripe', kind: 'Capture', does: 'Captures webhooks that Stripe sends. Each one shows in Traffic.', hits: 1, last: 200 },
+    { id: 'e13', m: 'POST', p: '/media', kind: 'Upload', does: 'Uploads a file to Media and returns its id.', hits: 0, last: null },
+  ],
+  products: [
+    { id: 1, title: 'Essence Mascara', description: 'A popular mascara.', price: 9.99, category: 'beauty', stock: 99, published: true },
+    { id: 2, title: 'Desk Lamp', description: 'A small desk lamp.', price: 24.5, category: 'home', stock: 12, published: true },
+    { id: 3, title: 'Phone Stand', description: 'Aluminium stand for phones.', price: 15, category: 'home', stock: 40, published: false },
+  ],
+  traffic: [
+    { t: '10:14:22', m: 'GET', p: '/products/7', s: 404, ms: 6, src: 'App', who: 'iPhone 17 simulator' },
+    { t: '10:14:20', m: 'GET', p: '/products', s: 200, ms: 14, src: 'App', who: 'iPhone 17 simulator' },
+    { t: '10:13:58', m: 'POST', p: '/products', s: 201, ms: 19, src: 'Agent', who: 'Claude Code (MCP)', flag: 'Body breaks openapi.yaml: price must be a number' },
+    { t: '10:13:41', m: 'GET', p: '/products/search?q=lamp', s: 200, ms: 11, src: 'App', who: 'Pixel 9 emulator' },
+    { t: '10:13:02', m: 'GET', p: '/products', s: 200, ms: 22, src: 'Shared', who: 'Shared link, 41.66.12.8' },
+    { t: '10:12:03', m: 'POST', p: '/inbox/stripe', s: 200, ms: 3, src: 'Captured', who: 'Stripe webhook' },
+    { t: '10:11:52', m: 'POST', p: '/auth/login', s: 401, ms: 9, src: 'App', who: 'iPhone 17 simulator' },
+  ],
 };
+const ep = (id) => D.endpoints.find((e) => e.id === id);
 
-/* ---------- bar + switcher ---------- */
-function renderBar() {
-  const b = current();
-  const running = backends.filter((x) => x.state === 'running').length;
-  $('#running-count').textContent = `${running} running`;
-  $('#switcher-name').textContent = b ? b.id : 'All backends';
-  $('#places').hidden = !b; $('#server').hidden = !b; $('#open-connect').hidden = !b;
-  if (b) {
-    $$('#places button').forEach((x) => (x.getAttribute('data-place') === ui.place ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-    const st = $('#server-state');
-    st.className = 'state ' + b.state;
-    st.textContent = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
-    $('#server-port').textContent = ':' + b.port;
-    $('#server-toggle').textContent = b.state === 'running' ? 'Stop' : 'Start';
-  }
-}
-$('#switcher').onclick = (e) => {
-  const pop = $('#switch-pop');
-  const open = pop.hidden;
-  pop.hidden = !open; $('#switcher').setAttribute('aria-expanded', String(open));
-  if (!open) return;
-  pop.innerHTML = [{ id: null }, ...backends].map((b) => {
-    const sel = (b.id ?? null) === ui.backend;
-    if (!b.id) return `<div role="option" tabindex="-1" aria-selected="${sel}" data-id=""><strong>All backends</strong><span class="muted">Home</span></div>`;
-    const label = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
-    return `<div role="option" tabindex="-1" aria-selected="${sel}" data-id="${b.id}"><strong>${b.id}</strong><span class="state ${b.state}">${label}</span><span class="mono muted">:${b.port}</span></div>`;
-  }).join('') + `<div class="pop-foot"><button id="pop-new">New backend</button><button id="pop-open">Open folder</button></div>`;
-  const opts = $$('[role="option"]', pop);
-  (opts.find((o) => o.getAttribute('aria-selected') === 'true') || opts[0]).focus();
-  opts.forEach((o) => {
-    const pick = () => { closePop(); open_(o.dataset.id || null); };
-    o.onclick = pick;
-    o.onkeydown = (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const i = opts.indexOf(o); opts[(i + (ev.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus(); }
-    };
-  });
-  $('#pop-new').onclick = () => { closePop(); toast('Choose a folder for the new backend'); };
-  $('#pop-open').onclick = () => { closePop(); toast('Choose a folder that has a backend.json'); };
-};
-function closePop() { $('#switch-pop').hidden = true; $('#switcher').setAttribute('aria-expanded', 'false'); }
-document.addEventListener('click', (e) => { if (!e.target.closest('#switch-pop, #switcher')) closePop(); if (!e.target.closest('#ctx')) $('#ctx').hidden = true; });
-$('#go-home').onclick = () => open_(null);
-$$('#places button').forEach((b) => (b.onclick = () => { ui.place = b.dataset.place; render(); }));
-$('#server-toggle').onclick = () => toggleServer(current());
-function toggleServer(b) {
-  if (b.state === 'running') { b.state = 'stopped'; toast(`Stopped ${b.id}`); }
-  else if (b.id === 'tempo' && b.error) { b.state = 'error'; toast('Port 8444 is still in use. Change the port in Settings.'); }
-  else { b.state = 'running'; toast(`Started ${b.id} on :${b.port}`); }
-  render();
-}
-function open_(id) { ui.backend = id; if (id) ui.place = id === 'tempo' ? 'settings' : 'endpoints'; render(); }
+/* ================= Screen registry ================= */
+/* Each screen: id, group, title, place (null = no app bar, 'home', or a place), render() -> html, optional backend state. */
+const SCREENS = [];
+const screen = (o) => SCREENS.push(o);
+const GROUPS = { A: 'App and Home', E: 'Endpoints', R: 'Requests', D: 'Data', T: 'Traffic', S: 'Settings', C: 'Connect', X: 'States' };
 
-/* ---------- notices ---------- */
-function renderNotice() {
-  const b = current(); const slot = $('#notice-slot');
-  slot.innerHTML = '';
-  if (!b || b.state === 'running') return;
-  if (b.state === 'error') {
-    slot.innerHTML = `<div class="notice bad" role="alert"><span class="state error">Could not start</span><p>${esc(b.error)} Pick a free port below, then start ${b.id}.</p>${ui.place !== 'settings' ? '<button id="n-fix">Change port</button>' : ''}</div>`;
-    $('#n-fix')?.addEventListener('click', () => { ui.place = 'settings'; render(); });
-  } else {
-    slot.innerHTML = `<div class="notice" role="status"><span class="state stopped">Stopped</span><p>${b.id} is not answering requests. You can still edit endpoints and settings.</p><button class="primary" id="n-start">Start ${b.id}</button></div>`;
-    $('#n-start').onclick = () => toggleServer(b);
-  }
+/* ---------- shell ---------- */
+const ui = { theme: 'system', ids: false, sid: 'A7' };
+try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
+
+function bar(s) {
+  const b = D.backends.find((x) => x.id === (s.backend || 'shop'));
+  const state = s.backendState || (b ? b.state : 'running');
+  const label = { running: 'Running', stopped: 'Stopped', error: 'Could not start', starting: 'Starting' }[state];
+  const inProject = s.place && s.place !== 'home';
+  const places = ['endpoints', 'requests', 'data', 'traffic', 'settings'];
+  const first = { endpoints: 'E1', requests: 'R1', data: 'D1', traffic: 'T1', settings: 'S1' };
+  return `<header class="bar">
+    <button class="wordmark" data-go="A14" title="Mockyard menu: app settings, team server, shortcuts, about">Mockyard</button>
+    <button class="switcher" data-go="A10" aria-haspopup="listbox">
+      <span>${inProject ? b.id : 'All backends'}</span><span class="count">${s.runningCount ?? 1} running</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+    </button>
+    ${inProject ? `<nav class="places" aria-label="${b.id}">${places.map((p) => `<button data-go="${first[p]}" ${s.place === p ? 'aria-current="page"' : ''}>${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</nav>` : ''}
+    <span class="spacer"></span>
+    <button class="search-btn" data-go="A11"><span class="label">Search and actions</span><span class="kbd">⌘K</span></button>
+    ${inProject ? `<div class="server"><span class="state ${state}">${label}</span><span class="port">:${b.port}</span><button data-go="${state === 'running' ? 'X1' : 'E1'}">${state === 'running' ? 'Stop' : 'Start'}</button></div>
+    <button data-go="C1">Connect</button>` : ''}
+    <span class="bar-sep" aria-hidden="true"></span>
+    <button class="icon-btn" data-go="A13" aria-label="Help for this screen" title="Help (⌘?)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4"/><circle cx="8" cy="11.4" r=".5" fill="currentColor"/></svg></button>
+  </header>`;
 }
 
-/* ---------- home ---------- */
-function renderHome() {
-  const list = $('#backend-list');
-  list.innerHTML = backends.map((b) => {
-    const sel = ui.home === b.id;
-    const label = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
-    return `<li>
-      <div class="backend-row" role="option" aria-selected="${sel}" data-id="${b.id}">
-        <div style="min-width:0"><div class="name">${b.id}</div><div class="path">${esc(b.path)}</div></div>
-        <span class="port ${b.state === 'running' ? '' : 'idle'}">:${b.port}</span>
-        <span class="state ${b.state}">${label}</span>
-      </div>
-      ${b.state === 'error' ? `<p class="row-error">${esc(b.error)} <button data-fix="${b.id}">Change port</button></p>` : ''}
-      ${sel ? `<div class="row-actions"><button class="primary" data-act="open">Open</button><button data-act="toggle">${b.state === 'running' ? 'Stop' : 'Start'}</button><button data-act="remove">Remove from list</button></div>` : ''}
-    </li>`;
-  }).join('');
-  $$('.backend-row', list).forEach((r) => {
-    r.onclick = () => { ui.home = r.dataset.id; renderHome(); $(`.backend-row[data-id="${r.dataset.id}"]`).focus(); };
-    r.ondblclick = () => open_(r.dataset.id);
-    r.onkeydown = (e) => { if (e.key === 'Enter') open_(r.dataset.id); };
-    r.oncontextmenu = (e) => { e.preventDefault(); ui.home = r.dataset.id; renderHome(); homeMenu(e.clientX, e.clientY); };
-  });
-  $$('[data-act]', list).forEach((btn) => (btn.onclick = () => {
-    const b = backends.find((x) => x.id === ui.home);
-    if (btn.dataset.act === 'open') open_(b.id);
-    if (btn.dataset.act === 'toggle') { toggleServer(b); }
-    if (btn.dataset.act === 'remove') toast(`${b.id} was removed from the list. Its folder is untouched.`, { label: 'Undo', run: () => {} });
-  }));
-  $$('[data-fix]', list).forEach((btn) => (btn.onclick = (e) => { e.stopPropagation(); ui.backend = btn.dataset.fix; ui.place = 'settings'; render(); $('input[name=port]').focus(); }));
-  setRoving(list);
-  listbox(list, (i) => { ui.home = backends[i].id; renderHome(); $$('.backend-row', list)[i].focus(); });
-  const dev = (d) => `<li class="device-row"><div><strong>${d.name}</strong> <span class="muted">${d.kind}</span></div>
-    <span class="trust ${d.trusted ? 'ok' : 'no'}">${d.trusted ? 'Trusts the certificate' : 'Does not trust it yet'}</span>
-    ${d.trusted ? '<span></span>' : '<button data-trust>Trust certificate</button>'}</li>`;
-  $('#device-list').innerHTML = devices.map(dev).join('');
-  $('#sheet-devices').innerHTML = devices.map(dev).join('');
-  $$('[data-trust]').forEach((b) => (b.onclick = () => { devices[1].trusted = true; renderHome(); toast('Pixel 9 emulator now trusts the certificate'); }));
-}
-function homeMenu(x, y) {
-  const b = backends.find((v) => v.id === ui.home);
-  menu(x, y, [
-    ['Open', 'Enter', () => open_(b.id)],
-    [b.state === 'running' ? 'Stop' : 'Start', '', () => toggleServer(b)],
-    ['Show folder in Finder', '', () => toast('Opened ' + b.path)],
-    null,
-    ['Remove from list', '', () => toast(`${b.id} was removed from the list. Its folder is untouched.`)],
-  ]);
-}
-$('#new-backend').onclick = () => toast('Choose a folder for the new backend');
-$('#open-folder').onclick = () => toast('Choose a folder that has a backend.json');
+/* ================= A: app level ================= */
+screen({ id: 'A1', group: 'A', title: 'Web dashboard sign-in (only when served by npx mockyard web)', place: null, render: () => `
+  <div class="onboard" style="max-width:420px;padding-top:96px">
+    <h1>Mockyard</h1>
+    <p class="muted">Paste the sign-in code that <code>npx mockyard web</code> printed in your terminal. It works once and expires after 10 minutes.</p>
+    <label class="field">Sign-in code<input value="4MUEY-3TE6C" autocomplete="one-time-code"></label>
+    <div class="row end"><button class="primary" data-go="A7">Sign in</button></div>
+    <p class="small muted">The dashboard only listens on this computer (127.0.0.1).</p>
+  </div>` });
 
-/* ---------- context menu ---------- */
-function menu(x, y, items) {
-  const m = $('#ctx');
-  m.innerHTML = items.map((it, i) => (it ? `<button role="menuitem" data-i="${i}" class="${/Delete/.test(it[0]) ? 'danger' : ''}"><span>${it[0]}</span><span class="kbd">${it[1] || ''}</span></button>` : '<hr>')).join('').replace(/<span class="kbd"><\/span>/g, '');
-  m.hidden = false;
-  m.style.left = Math.min(x, innerWidth - 220) + 'px';
-  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
-  const btns = $$('button', m);
-  btns.forEach((b) => (b.onclick = () => {
-    m.hidden = true; items[b.dataset.i][2]();
-    if (!document.querySelector('dialog[open]')) document.querySelector('main [aria-selected="true"]')?.focus();
-  }));
-  btns[0].focus();
-  m.onkeydown = (e) => {
-    const i = btns.indexOf(document.activeElement);
-    if (e.key === 'Escape') { m.hidden = true; document.querySelector('main [aria-selected="true"]')?.focus(); }
-    if (e.key === 'ArrowDown') { e.preventDefault(); btns[(i + 1) % btns.length].focus(); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
-  };
-}
-
-/* ---------- endpoints ---------- */
-function renderEndpoints() {
-  const q = $('#ep-filter').value.trim().toLowerCase();
-  const list = $('#ep-list');
-  const shown = endpoints.filter((e) => !q || e.p.toLowerCase().includes(q) || e.m.toLowerCase().includes(q));
-  list.innerHTML = shown.map((e) => `<li class="ep" role="option" aria-selected="${e.id === ui.ep}" data-id="${e.id}">
-      <span class="method ${e.m === 'DELETE' ? 'del' : ''}">${e.m}</span>
-      <span class="path" title="${esc(e.p)}">${esc(e.p)}</span>
-      <span class="hits">${e.hits ? `${e.hits} ${e.hits === 1 ? 'hit' : 'hits'}` : 'No hits'}${e.last ? `, <span class="code ${sclass(e.last)}">${e.last}</span>` : ''}</span>
-    </li>`).join('') || '<li class="muted" style="padding:8px">No endpoint matches. Clear the search to see all 7.</li>';
-  $$('.ep', list).forEach((row) => {
-    row.onclick = () => selectEp(row.dataset.id);
-    row.oncontextmenu = (ev) => { ev.preventDefault(); selectEp(row.dataset.id); epMenu(ev.clientX, ev.clientY); };
-    row.onkeydown = (ev) => {
-      if (ev.key === 'Enter') { ev.preventDefault(); send(); }
-      if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); askDelete(); }
-      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'd') { ev.preventDefault(); duplicate(); }
-      if (ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10')) { ev.preventDefault(); const r = row.getBoundingClientRect(); epMenu(r.left + 40, r.bottom); }
-    };
-  });
-  setRoving(list);
-  listbox(list, (i) => selectEp(shown[i].id, true));
-  renderEpDetail();
-}
-function selectEp(id, keepFocus) {
-  if (ui.ep !== id) { ui.ep = id; ui.resp = null; ui.scenario = 'Normal'; }
-  renderEndpoints();
-  $(`.ep[data-id="${id}"]`)?.focus();
-}
-function epMenu(x, y) {
-  menu(x, y, [
-    ['Send request', 'Enter', send],
-    ['Duplicate', '⌘D', duplicate],
-    ['Copy URL', '', () => toast('Copied http://localhost:8443' + endpoints.find((e) => e.id === ui.ep).p)],
-    null,
-    ['Delete', 'Delete', askDelete],
-  ]);
-}
-function duplicate() {
-  const e = endpoints.find((x) => x.id === ui.ep);
-  const copy = { ...e, id: 'e' + Date.now(), p: e.p + '-copy', hits: 0, last: null };
-  endpoints.splice(endpoints.indexOf(e) + 1, 0, copy);
-  ui.ep = copy.id; renderEndpoints(); toast(`Duplicated ${e.m} ${e.p}`);
-}
-function askDelete() {
-  const e = endpoints.find((x) => x.id === ui.ep);
-  $('#confirm-title').textContent = 'Delete endpoint?';
-  $('#confirm-text').innerHTML = `<code>${e.m} ${esc(e.p)}</code> stops answering. Your app gets 404 from it. Records in the products table stay.`;
-  const d = $('#confirm');
-  d.onclose = () => {
-    if (d.returnValue !== 'ok') return;
-    const i = endpoints.indexOf(e); endpoints.splice(i, 1);
-    ui.ep = (endpoints[i] || endpoints[i - 1] || {}).id; renderEndpoints();
-    toast(`Deleted ${e.m} ${e.p}`, { label: 'Undo', run: () => { endpoints.splice(i, 0, e); ui.ep = e.id; renderEndpoints(); } });
-  };
-  d.returnValue = ''; d.showModal();
-}
-function renderEpDetail() {
-  const e = endpoints.find((x) => x.id === ui.ep);
-  const box = $('#ep-detail');
-  if (!e) { box.innerHTML = '<div class="empty"><h3>No endpoints</h3><p>Add one, or import an OpenAPI or Swagger file.</p></div>'; return; }
-  const b = current(); const running = b.state === 'running';
-  const path = e.p.replace(':id', e.m === 'POST' ? '' : '1');
-  const scenarios = e.m === 'GET' && !e.p.includes(':id') ? ['Normal', 'Empty list', 'Error 500', 'Slow'] : ['Normal', 'Not found', 'Error 500', 'Slow'];
-  box.innerHTML = `
-    <div class="detail-head">
-      <div class="title"><h2><span class="verb">${e.m}</span>${esc(e.p)}</h2><p>${esc(e.does)}</p></div>
-      <button id="ep-more" aria-label="More actions for ${e.m} ${esc(e.p)}" aria-haspopup="menu">More</button>
+const steps = (n) => `<div class="steps" aria-label="Step ${n} of 5">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'on' : ''}"></span>`).join('')}</div>`;
+screen({ id: 'A2', group: 'A', title: 'First run, step 1 of 5: welcome', place: null, render: () => `
+  <div class="onboard">${steps(1)}
+    <h1>Welcome to Mockyard</h1>
+    <p class="prose">Mockyard runs a fake backend on this Mac so your app has something real to talk to: endpoints, data, sign-in and files. Let's get your app talking to it.</p>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="w" checked><strong>Start with the sample project</strong><span class="help">Shop API demo with products, sign-in, webhooks and more. Recommended.</span></label>
+      <label class="choice"><input type="radio" name="w"><strong>Create or open my own</strong><span class="help">Pick a folder. Mockyard keeps everything in backend.json.</span></label>
     </div>
-    <div class="answer-row">
-      <span class="label" id="ans-label">Answer with</span>
-      <div class="seg" role="group" aria-labelledby="ans-label">
-        ${scenarios.map((s) => `<button aria-pressed="${s === ui.scenario}" data-sc="${s}">${s}</button>`).join('')}
-      </div>
-      <span class="muted">Your app gets this answer until you switch back.</span>
+    <div class="row"><button class="quiet" data-go="A7">Skip setup</button><span class="grow"></span><button class="primary" data-go="A3">Continue</button></div>
+    <p class="small muted">You can finish setup later from Home.</p>
+  </div>` });
+
+screen({ id: 'A3', group: 'A', title: 'First run, step 2 of 5: what are you building?', place: null, render: () => `
+  <div class="onboard">${steps(2)}
+    <h1>What does your app use?</h1>
+    <p class="prose muted">This picks the code snippets and browser settings (CORS) for you. You can change it any time in Connect.</p>
+    <div class="choices">
+      ${['Web (Vite, Next.js, fetch)', 'React Native or Expo', 'Flutter', 'iOS (Swift)', 'Android (Kotlin)', 'Something else'].map((f, i) => `<label class="choice"><input type="radio" name="fw" ${i === 1 ? 'checked' : ''}><strong>${f}</strong><span class="help">${['Allows your dev server origin, localhost:5173.', 'Simulators, emulators and phones.', 'Simulators, emulators and phones.', 'Simulators and iPhones.', 'Emulators and phones. 10.0.2.2 for the emulator.', 'Shows a curl example.'][i]}</span></label>`).join('')}
     </div>
-    <div class="exchange">
-      <div class="request">
-        <div class="req-line">
-          <span class="method">${e.m}</span>
-          <span class="base">localhost:${b.port}</span>
-          <label class="sr-only" for="req-path">Path</label>
-          <input id="req-path" value="${esc(path)}">
-          <button class="primary" id="send" ${running ? '' : 'disabled aria-describedby="send-why"'}>Send</button>
-        </div>
-        <div class="req-more">
-          ${running ? '<span><span class="kbd">⌘</span> <span class="kbd">↵</span> sends from anywhere on this page</span>' : `<span id="send-why">Start ${b.id} to send requests.</span>`}
-          ${['POST', 'PUT', 'PATCH'].includes(e.m) ? '<button class="quiet" id="edit-body">Edit body</button>' : ''}
-        </div>
+    <div class="row"><button data-go="A2">Back</button><span class="grow"></span><button class="primary" data-go="A4">Continue</button></div>
+  </div>` });
+
+const caLabel = { trusted: ['ok', 'Trusts HTTPS'], installed: ['warn', 'Installed, not trusted yet'], missing: ['bad', 'Certificate not installed'], unknown: ['off', 'Unknown'] };
+const caAction = { trusted: '', installed: '<button>Open trust settings</button>', missing: '<button>Show QR to install</button>', unknown: '<button>Check again</button>' };
+screen({ id: 'A4', group: 'A', title: 'First run, step 3 of 5: HTTPS on this Mac and your devices', place: null, render: () => `
+  <div class="onboard" style="max-width:760px">${steps(3)}
+    <h1>Make HTTPS work</h1>
+    <p class="prose muted">Mockyard makes its own certificate. This Mac and each device must trust it once. Phones and emulators that skip this step can only use plain HTTP.</p>
+    <div class="callout ok"><span class="state ok">Trusted</span><p>This Mac trusts the Mockyard certificate.</p></div>
+    <ul class="rows">${D.devices.slice(0, 3).map((d) => `<li><div class="grow"><strong>${d.name}</strong> <span class="muted">${d.kind}</span></div><span class="state ${caLabel[d.ca][0]}">${caLabel[d.ca][1]}</span>${caAction[d.ca]}</li>`).join('')}</ul>
+    <p class="small muted">Android only trusts your certificate in debug builds. Release builds need a network security config.</p>
+    <div class="row"><button data-go="A3">Back</button><span class="grow"></span><button class="quiet" data-go="A5">Skip, use HTTP for now</button><button class="primary" data-go="A5">Continue</button></div>
+  </div>` });
+
+screen({ id: 'A5', group: 'A', title: 'First run, step 4 of 5: connect your app and wait for its first request', place: null, render: () => `
+  <div class="onboard" style="max-width:760px">${steps(4)}
+    <h1>Point your app at Mockyard</h1>
+    <p class="muted">Use this as the API address in your React Native app, then run it.</p>
+    <pre class="codeblock"><span class="tok-c">// src/config.ts</span>
+<span class="tok-k">export const</span> API_URL = Platform.select({
+  ios: <span class="tok-s">'https://localhost:8443'</span>,
+  android: <span class="tok-s">'https://10.0.2.2:8443'</span>,
+});</pre>
+    <div class="row"><button>Copy snippet</button><button data-go="C1">Phone on Wi-Fi? Show QR</button></div>
+    <div class="panel"><div class="panel-body">
+      <p class="state off">Waiting for your app's first request</p>
+      <p class="small muted">Leave this open and run the app. Nothing yet after 2 minutes? <button class="link" data-go="A13">Troubleshoot</button></p>
+    </div></div>
+    <div class="callout ok"><span class="state ok">Connected</span><p>Your app just called <code>GET /products</code> from iPhone 17 simulator. Mockyard answered 200 in 14 ms.</p></div>
+    <p class="small muted">Shown above: before and after the first request arrives.</p>
+    <div class="row"><button data-go="A4">Back</button><span class="grow"></span><button class="primary" data-go="A6">Continue</button></div>
+  </div>` });
+
+screen({ id: 'A6', group: 'A', title: 'First run, step 5 of 5: next steps', place: null, render: () => `
+  <div class="onboard">${steps(5)}
+    <h1>You're set up</h1>
+    <p class="prose">Your app talks to shop. A few things people try next. Each one opens the right screen and shows you around in a few steps.</p>
+    <ul class="rows">
+      <li><span class="grow">Show an error state in your app</span><button data-go="A17">Show me</button></li>
+      <li><span class="grow">Send and save a request</span><button data-go="R1">Show me</button></li>
+      <li><span class="grow">Let an AI agent edit your mocks</span><button data-go="C4">Show me</button></li>
+    </ul>
+    <div class="row end"><button class="primary" data-go="E1">Open shop</button></div>
+  </div>` });
+
+function homeBody({ empty = false, update = true } = {}) {
+  if (empty) return `<div class="page"><div class="page-head"><h1>Your backends</h1></div>
+    <div class="empty" style="padding:0"><h2>No backends yet</h2><p>A backend is a folder with a backend.json file. Mockyard serves it on this Mac.</p>
+    <div class="row"><button class="primary" data-go="A9">Try the sample project</button><button data-go="A9">New backend</button><button>Open folder</button></div>
+    <p class="small">Open folder shows the macOS folder picker.</p></div></div>`;
+  return `${update ? '<div class="notice info"><p><strong>Mockyard 1.1 is ready.</strong> Restart to install. Your running backends start again on their ports.</p><button data-go="A16">What\'s new</button><button class="primary">Restart</button></div>' : ''}
+  <div class="page">
+    <section class="stack" style="position:relative">${region('A7.a')}
+      <div class="page-head"><h1>Your backends</h1><button data-go="A9">New backend</button><button>Open folder</button></div>
+      <ul class="rows" role="listbox" aria-label="Backends">
+        ${D.backends.map((b, i) => `<li role="option" aria-selected="${i === 0}" style="display:block">
+          <div class="backend-row"><div style="min-width:0"><div class="name">${b.id}</div><div class="path">${b.path}</div></div>
+          <span class="mono ${b.state === 'running' ? '' : 'muted'}">:${b.port}</span>
+          <span class="state ${b.state}">${{ running: 'Running', stopped: 'Stopped', error: 'Could not start' }[b.state]}</span></div>
+          ${b.share ? `<p class="small muted" style="margin-top:4px">${b.share}. <button class="link" data-go="C3">Manage link</button></p>` : ''}
+          ${b.error ? `<p class="small" style="color:var(--bad);margin-top:6px">${b.error} <button data-go="X2">Change port</button></p>` : ''}
+          ${i === 0 ? '<div class="row" style="margin-top:10px"><button class="primary" data-go="E1">Open</button><button data-go="X1">Stop</button><button>Show in Finder</button><button>Remove from list</button></div>' : ''}
+        </li>`).join('')}
+      </ul>
+      <p class="small muted">Select a backend for its actions, or right-click it. Enter opens it.</p>
+    </section>
+    <section class="stack" style="position:relative">${region('A7.b')}
+      <div class="row"><h2 class="grow">Get started</h2><span class="muted">9 of 17 done</span><div class="progress" aria-hidden="true"><span style="width:53%"></span></div><button class="quiet">Hide</button></div>
+      <div class="levels">
+        ${[['Basics', [['Create or open a backend', 1], ['Connect your app', 1], ['Trust HTTPS on a device', 1], ['Switch an answer', 1], ['Send a request', 1]]],
+          ['Testing', [['Save a request', 1], ['Add a test', 0], ['Run a collection', 0], ['Use a secret in an environment', 0]]],
+          ['Observe and simulate', [['Replay from Traffic', 1], ['Save an answer as a scenario', 1], ['Simulate offline', 1], ['Record with Forward', 0]]],
+          ['Power', [['Take and restore a snapshot', 0], ['Connect an AI agent', 0], ['Share a link', 1], ['Export OpenAPI', 0]]]]
+          .map(([lvl, items]) => `<div><h4 style="margin-bottom:4px">${lvl}</h4>${items.map(([t, d]) => `<div class="check-item ${d ? 'done' : ''}"><span class="box" aria-hidden="true">${d ? '✓' : ''}</span><span class="what grow">${t}</span>${d ? '<span class="sr-only">done</span>' : '<button class="quiet" data-go="A17">Show me</button>'}</div>`).join('')}</div>`).join('')}
       </div>
-      <div class="response" aria-live="polite">${respHtml()}</div>
+      <p class="small muted">Ticks come from what you actually do in the app, not from clicking this list.</p>
+    </section>
+    <div class="tip" style="position:relative">${region('A7.c')}<p><strong>Did you know?</strong> You can let a coding agent edit shop's endpoints, with an undo for every change.</p><button data-go="C4">Show me</button><button class="quiet" aria-label="Dismiss">Dismiss</button></div>
+    <section class="stack" style="position:relative">${region('A7.d')}
+      <h2>Devices</h2>
+      <p class="muted prose">Simulators, emulators and phones that can reach this Mac, and whether each trusts the Mockyard certificate.</p>
+      <ul class="rows">${D.devices.map((d) => `<li><div class="grow"><strong>${d.name}</strong> <span class="muted">${d.kind}</span></div><span class="state ${caLabel[d.ca][0]}">${caLabel[d.ca][1]}</span>${caAction[d.ca]}</li>`).join('')}</ul>
+      <button class="link" data-go="C2" style="justify-self:start">Device details and install steps</button>
+    </section>
+  </div>`;
+}
+screen({ id: 'A7', group: 'A', title: 'Home: backends, get started, did you know, devices, update notice', place: 'home', runningCount: 1, render: () => homeBody() });
+screen({ id: 'A8', group: 'A', title: 'Home with no backends yet', place: 'home', runningCount: 0, render: () => homeBody({ empty: true }) });
+
+screen({ id: 'A9', group: 'A', title: 'New backend (templates, folder, port)', place: 'home', render: () => homeBody({ update: false }) + `
+  <div class="layer"><aside class="sheet" aria-labelledby="nb"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="nb">New backend</h2><button class="icon-btn" data-go="A7" aria-label="Close">✕</button></div>
+    <fieldset><legend>Start from</legend><div class="stack" style="gap:8px">
+      ${[['Shop API demo', 'The sample: every feature with realistic data. Reset demo restores it.'], ['Blank', 'No endpoints or tables.'], ['From an OpenAPI file', 'Endpoints and answers from your spec. You pick the file next.'], ['Mobile app preset', 'Sign-in, profile, push and media, as a mobile app expects.'], ['CRUD starter', 'One table with list, get, create, update and delete.']]
+        .map(([t, h], i) => `<label class="choice"><input type="radio" name="tpl" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
+    </div></fieldset>
+    <label class="field">Name<input value="shop-demo"></label>
+    <label class="field">Folder<span class="help">backend.json and seed data go here. Commit them; Mockyard ignores .data/.</span><div class="row"><span class="url grow">~/Projects/shop-app/backend</span><button>Choose</button></div></label>
+    <label class="field">Port<span class="help">8445 is free.</span><input value="8445" inputmode="numeric" style="max-width:120px"></label>
+    <label class="check"><input type="checkbox" checked> Use HTTPS (creates a certificate)</label>
+    <div class="row end"><button data-go="A7">Cancel</button><button class="primary" data-go="E1">Create and start</button></div>
+  </div></aside></div>` });
+
+screen({ id: 'A10', group: 'A', title: 'Backend switcher and running manager (switch, stop, active shares)', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer clear"><div class="popover" role="listbox" aria-label="Backends" style="top:4px;left:92px;width:400px">
+    ${D.backends.map((b) => `<div class="opt" role="option" aria-selected="${b.id === 'shop'}" style="display:grid;grid-template-columns:1fr auto auto;gap:2px 12px">
+      <strong>${b.id}</strong><span class="mono muted">:${b.port}</span><span class="state ${b.state}">${{ running: 'Running', stopped: 'Stopped', error: 'Could not start' }[b.state]}</span>
+      ${b.share ? `<span class="small muted" style="grid-column:1/-1">${b.share}. <button class="link" data-go="C3">Revoke</button></span>` : ''}</div>`).join('')}
+    <div class="opt" role="option" aria-selected="false" data-go="A7"><strong>All backends</strong><span class="muted">Home</span></div>
+    <div class="row" style="border-top:1px solid var(--line);padding:8px 4px 2px;margin-top:6px"><button data-go="A9">New backend</button><button>Open folder</button><span class="grow"></span><button class="danger">Stop all</button></div>
+  </div></div>` });
+
+screen({ id: 'A11', group: 'A', title: 'Search and actions (⌘K): actions, endpoints, records, guide pages', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer"><div class="palette" role="dialog" aria-label="Search and actions">
+    <input value="error" aria-label="Search">
+    <div class="group">Actions</div>
+    <div class="item on"><span class="grow">Answer GET /products with Error 500</span><span class="kbd">↵</span></div>
+    <div class="item"><span class="grow">Show only errors in Traffic</span></div>
+    <div class="item"><span class="grow">Simulate a 10% failure rate</span><span class="muted small">Settings</span></div>
+    <div class="group">Endpoints and records</div>
+    <div class="item"><span class="method">GET</span><span class="grow mono">/products/:id</span><span class="muted small">Not found scenario</span></div>
+    <div class="group">Guide</div>
+    <div class="item"><span class="grow">Show an error or empty state in my app</span><span class="muted small">Recipe</span></div>
+    <div class="item"><span class="grow">Port conflicts</span><span class="muted small">Troubleshooting</span></div>
+    <div class="row muted small" style="padding:8px 16px;border-top:1px solid var(--line)"><span class="kbd">↑</span><span class="kbd">↓</span> move <span class="kbd">↵</span> run <span class="kbd">esc</span> close</div>
+  </div></div>` });
+
+screen({ id: 'A12', group: 'A', title: 'Keyboard shortcuts (⌘/)', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="ks"><div class="body">
+    <div class="sheet-head"><h2 id="ks">Keyboard shortcuts</h2><button class="icon-btn" data-go="E1" aria-label="Close">✕</button></div>
+    <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+      ${[['Everywhere', [['⌘K', 'Search and actions'], ['⌘1 to ⌘5', 'Endpoints, Requests, Data, Traffic, Settings'], ['⌘0', 'Home'], ['⌘⇧S', 'Start or stop this backend'], ['⌘/', 'This list'], ['⌘?', 'Help for this screen']]],
+        ['Lists', [['↑ ↓', 'Move selection'], ['↵', 'Open or send'], ['⌘D', 'Duplicate'], ['⌫', 'Delete (asks first)'], ['⇧F10', 'Actions menu'], ['⌘F', 'Find in list']]],
+        ['Requests', [['⌘↵', 'Send'], ['⌘S', 'Save request'], ['⌘E', 'Switch environment'], ['⌘⇧C', 'Copy as cURL']]],
+        ['Traffic', [['R', 'Replay selected'], ['P', 'Pause the live list'], ['⌘⌫', 'Clear']]]]
+        .map(([g, ks]) => `<div><h4 style="margin-bottom:6px">${g}</h4><dl class="kv" style="grid-template-columns:90px 1fr">${ks.map(([k, d]) => `<dt><span class="kbd">${k}</span></dt><dd class="plain">${d}</dd>`).join('')}</dl></div>`).join('')}
+    </div></div></div></div>` });
+
+screen({ id: 'A13', group: 'A', title: 'Help panel for the current screen, with search; one-time tip', place: 'endpoints', render: () => endpointsBody('e1', 'answer', { tip: true }) + `
+  <div class="layer"><aside class="sheet" aria-labelledby="hp"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="hp">Help: Endpoints</h2><button class="icon-btn" data-go="E2" aria-label="Close">✕</button></div>
+    <input type="search" placeholder="How do I…" aria-label="Search help">
+    <div class="stack prose">
+      <h3>Answers and scenarios</h3>
+      <p>Each endpoint has a normal answer and any number of scenarios, like Empty list or Error 500. The one marked <strong>Your app gets this</strong> is what Mockyard sends until you switch back.</p>
+      <p>Use scenarios to see how your app handles errors, empty states and slow networks without changing your app.</p>
+      <h4>Recipes</h4>
+      <ul style="margin:0;padding-left:18px;display:grid;gap:4px"><li><button class="link">Show an error or empty state in my app</button></li><li><button class="link">Test offline and slow networks</button></li><li><button class="link">Mock some routes and forward the rest</button></li></ul>
     </div>
-    <details class="behaviour">
-      <summary>Behaviour<span>Sign-in, delay, failures</span></summary>
+    <div class="row"><button data-go="A17">Take the tour</button><button class="quiet">Open on the docs site</button></div>
+    <p class="small muted">Help works offline. The same pages are on the docs site and available to AI agents.</p>
+  </div></aside></div>` });
+
+screen({ id: 'A14', group: 'A', title: 'App settings (Mockyard menu): appearance, tips, updates, reports, team server, about', place: 'home', render: () => homeBody({ update: false }) + `
+  <div class="layer"><aside class="sheet" aria-labelledby="as"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="as">Mockyard settings</h2><button class="icon-btn" data-go="A7" aria-label="Close">✕</button></div>
+    <fieldset><legend>Appearance</legend><div class="seg" role="radiogroup"><button aria-pressed="true">System</button><button aria-pressed="false">Light</button><button aria-pressed="false">Dark</button></div></fieldset>
+    <fieldset><legend>Help</legend><label class="check"><input type="checkbox" checked> Show tips the first time a screen opens</label><button style="justify-self:start">Reset tips and tours</button></fieldset>
+    <fieldset><legend>Updates</legend><label class="field">Channel<select><option>Stable</option><option>Beta</option></select></label><div class="row"><span class="muted">Mockyard 1.0.3. Version 1.1 is ready.</span><button>Restart to update</button></div></fieldset>
+    <fieldset><legend>Error reports</legend><p class="muted">Mockyard never sends anything by itself. After a crash you can review the report and send it with one click.</p><label class="check"><input type="checkbox"> Ask me to send a report after a crash</label></fieldset>
+    <fieldset><legend>Team server</legend><p class="muted">Not signed in. Sign in to open backends your team shares.</p><button style="justify-self:start" data-go="A15">Sign in to a team server</button></fieldset>
+    <fieldset><legend>Where Mockyard keeps things</legend><dl class="kv"><dt>Backend list</dt><dd>~/.tempo-local-backend/backends.json</dd><dt>Certificates</dt><dd>~/.tempo-local-backend/ca</dd></dl><p class="small muted">These folder names stay until the final product name is chosen (T17.K0).</p></fieldset>
+    <div class="row"><button class="quiet" data-go="A12">Keyboard shortcuts</button><button class="quiet" data-go="A16">What's new</button><button class="quiet">About Mockyard</button></div>
+  </div></aside></div>` });
+
+screen({ id: 'A15', group: 'A', title: 'Team server sign-in', place: 'home', render: () => homeBody({ update: false }) + `
+  <div class="layer"><div class="dialog" role="dialog" aria-labelledby="ts"><div class="body">
+    <h2 id="ts">Sign in to a team server</h2>
+    <label class="field">Server address<input value="https://mock.acme.dev"></label>
+    <label class="field">Email<input type="email" autocomplete="username" value="mona@acme.dev"></label>
+    <label class="field">Password<input type="password" autocomplete="current-password" value="••••••••••"></label>
+    <label class="field">Code from your authenticator app<input inputmode="numeric" autocomplete="one-time-code" placeholder="6 digits"></label>
+    <p class="callout bad" style="display:block">That code is not right. Codes change every 30 seconds; use the newest one.</p>
+  </div><div class="actions"><button data-go="A14">Cancel</button><button class="primary">Sign in</button></div></div></div>` });
+
+screen({ id: 'A16', group: 'A', title: "What's new after an update", place: 'home', render: () => homeBody({ update: false }) + `
+  <div class="layer"><div class="dialog wide" role="dialog" aria-labelledby="wn"><div class="body">
+    <h2 id="wn">What's new in Mockyard 1.1</h2>
+    <ul style="margin:0;padding-left:18px;display:grid;gap:8px">
+      <li><strong>Stateful scenarios.</strong> An answer can switch after a number of calls, for example login fails twice, then works. <button class="link" data-go="E2">See it</button></li>
+      <li><strong>Record with Forward.</strong> Turn real API traffic into endpoints. <button class="link" data-go="S7">See it</button></li>
+      <li><strong>Share links expire.</strong> Choose 1 hour to 24 hours. <button class="link" data-go="C3">See it</button></li>
+    </ul>
+  </div><div class="actions"><button class="primary" data-go="A7">Done</button></div></div></div>` });
+
+screen({ id: 'A17', group: 'A', title: 'Feature tour, one step (started from Show me or Help, never by itself)', place: 'endpoints', render: () => endpointsBody('e1', 'answer') + `
+  <div class="coach-ring" style="top:160px;left:318px;width:670px;height:42px"></div>
+  <div class="coach" role="dialog" aria-labelledby="tour" style="top:214px;left:330px">
+    <span class="small muted">Step 2 of 4</span>
+    <h3 id="tour">Pick what your app gets</h3>
+    <p>Choose Error 500, then pull to refresh in your app. It shows its error state. Choose Normal to go back.</p>
+    <div class="row"><button class="quiet" data-go="E2">End tour</button><span class="grow"></span><button>Back</button><button class="primary">Next</button></div>
+  </div>` });
+
+/* ================= E: Endpoints ================= */
+function epList(sel, { empty = false } = {}) {
+  return `<div class="list-pane" style="position:relative">${region('E.list')}
+    <div class="list-tools"><label class="sr-only" for="epf">Find an endpoint</label><input id="epf" type="search" placeholder="Find by path or kind"></div>
+    <ul class="list" role="listbox" aria-label="Endpoints">
+      ${empty ? '' : D.endpoints.map((e) => `<li class="opt" role="option" aria-selected="${e.id === sel}" data-go="${{ e9: 'E5', e10: 'E6', e12: 'E7' }[e.id] || 'E1'}">
+        <span class="method ${e.m === 'DELETE' ? 'del' : ''}">${e.m}</span><span class="path" title="${e.p}">${e.p}</span>
+        <span class="meta">${e.live ? e.live : e.hits ? `${e.hits} ${e.hits === 1 ? 'hit' : 'hits'}${e.last ? `, <span class="code ${sclass(e.last)}">${e.last}</span>` : ''}` : 'No hits'}</span></li>`).join('')}
+    </ul>
+    <div class="list-foot" style="display:grid;gap:8px">
+      ${empty ? '' : '<button class="link small" data-go="E10" style="justify-self:start">openapi.yaml linked, in sync 2 hours ago</button>'}
+      <div class="row"><button class="primary" data-go="E8">Add endpoint</button><button data-go="E9">Import</button><button data-go="E10">Export</button></div>
+    </div>
+  </div>`;
+}
+const modes = [['answer', 'Answer', 'E2'], ['try', 'Try', 'E1'], ['rules', 'Rules and code', 'E3'], ['checks', 'Checks', 'E4']];
+function epHead(e, mode) {
+  return `<div class="detail-head"><div class="title"><h2 class="path"><span class="verb">${e.m}</span>${e.p}</h2><p>${e.does}</p></div>
+    <button data-go="E12" aria-haspopup="menu">More</button></div>
+    <div class="subtabs" role="tablist" aria-label="${e.m} ${e.p}">${modes.map(([k, l, g]) => `<button role="tab" aria-selected="${k === mode}" data-go="${g}">${l}</button>`).join('')}</div>`;
+}
+function tryPane(e, { stopped = false } = {}) {
+  const body = { products: D.products.slice(0, 2), total: 3, skip: 0, limit: 2 };
+  return `<div class="panel" style="position:relative">${region('E1.a')}
+    <div class="panel-body">
+      <div class="req-line"><span class="method">${e.m}</span><span class="base">localhost:8443</span><label class="sr-only" for="rp">Path</label><input id="rp" value="${e.p}?limit=2"><button class="primary" ${stopped ? 'disabled aria-describedby="why"' : ''}>Send</button></div>
+      <div class="row small muted">${stopped ? '<span id="why">Start shop to send requests.</span>' : '<span><span class="kbd">⌘</span> <span class="kbd">↵</span> sends</span>'}<span class="grow"></span><button class="link" data-go="R1">Open in Requests for headers, auth and tests</button></div>
+    </div>
+    ${stopped ? '<p class="muted" style="padding:16px 12px">Send the request to see what your app would get.</p>' : `<div class="panel-head" style="border-top:1px solid var(--line)"><span class="code s2">200 OK</span><span class="muted">14 ms</span><span class="muted">0.4 kB</span><span class="grow"></span><span class="muted small">Answer: Normal</span><button class="quiet">Copy</button></div>
+    <pre class="json" style="max-height:300px">${json(body)}</pre>`}
+  </div>
+  <section class="stack" style="position:relative">${region('E1.b')}
+    <div class="row"><h4 class="grow">Recent hits</h4><button class="link" data-go="T1">All in Traffic</button></div>
+    <table class="panel" style="display:table"><tbody>
+      ${D.traffic.filter((t) => t.p.startsWith('/products') && t.m === 'GET').slice(0, 3).map((t) => `<tr data-go="T1"><td class="muted">${t.t}</td><td class="mono">${t.p}</td><td><span class="code ${sclass(t.s)}">${t.s}</span></td><td class="muted">${t.ms} ms</td><td class="wrap muted">${t.who}</td></tr>`).join('')}
+    </tbody></table>
+  </section>`;
+}
+function answerPane(e, { tip = false } = {}) {
+  return `${tip ? '<div class="tip"><p>Tip: pick a scenario to see how your app handles errors and empty lists. Your app gets it until you switch back.</p><button class="quiet">Dismiss</button></div>' : ''}
+  <section class="stack" style="position:relative">${region('E2.a')}
+    <div class="row"><h4>Scenarios</h4><span class="muted small">The marked one is what your app gets now.</span></div>
+    <div class="chips" role="radiogroup" aria-label="Scenarios">
+      <button class="chip" role="radio" aria-checked="false">Normal</button>
+      <button class="chip" role="radio" aria-checked="false">Empty list</button>
+      <button class="chip" role="radio" aria-checked="true">Error 500<span class="live">Your app gets this</span></button>
+      <button class="chip" role="radio" aria-checked="false">Slow</button>
+      <button class="chip" role="radio" aria-checked="false">Unauthorized 401</button>
+      <button class="quiet">Add scenario</button>
+    </div>
+  </section>
+  <section class="panel" style="position:relative">${region('E2.b')}
+    <div class="panel-head"><strong class="grow">Error 500</strong><button class="quiet">Rename</button><button class="quiet">Duplicate</button><button class="quiet danger">Delete scenario</button></div>
+    <div class="panel-body">
       <div class="form-grid">
-        <label class="check"><input type="checkbox"> Needs sign-in</label>
+        <label class="field">Status<select><option>500 Server error</option><option>200 OK</option><option>401 Unauthorized</option><option>404 Not found</option><option>429 Too many requests</option></select></label>
         <label class="field">Delay<select><option>Same as Settings</option><option>300 ms</option><option>1 second</option><option>3 seconds</option></select></label>
-        <label class="field">Fail this share of requests<span class="help">percent, answered with 500</span><input inputmode="numeric" placeholder="0"></label>
-        <label class="field">Note for your team<input></label>
+        <label class="field">Then<span class="help">For stateful flows</span><select><option>Keep answering this</option><option>After 2 calls, switch to Normal</option><option>When the body matches, switch to…</option></select></label>
       </div>
-    </details>`;
-  $$('[data-sc]', box).forEach((btn) => (btn.onclick = () => { ui.scenario = btn.dataset.sc; renderEpDetail(); toast(`${e.m} ${e.p} now answers: ${ui.scenario}`); }));
-  $('#send', box).onclick = send;
-  $('#ep-more', box).onclick = (ev) => { const r = ev.target.getBoundingClientRect(); epMenu(r.left - 120, r.bottom + 4); };
-  $('#edit-body', box)?.addEventListener('click', () => toast('Opens the JSON body editor'));
-}
-function respHtml() {
-  const r = ui.resp;
-  if (!r) return '<p class="resp-empty">Send the request to see what your app would get.</p>';
-  return `<div class="resp-head"><span class="code ${sclass(r.s)}">${r.s} ${reason[r.s] || ''}</span><span class="meta">${r.ms} ms</span><span class="meta">${r.size}</span></div>
-    <pre class="json">${json(r.body)}</pre>`;
-}
-function send() {
-  const b = current(); if (b.state !== 'running') { toast(`Start ${b.id} to send requests`); return; }
-  const e = endpoints.find((x) => x.id === ui.ep); if (!e) return;
-  const path = $('#req-path')?.value || e.p;
-  let s = 200, body;
-  if (ui.scenario === 'Error 500') { s = 500; body = { error: 'Internal server error', detail: 'Mockyard answered with the Error 500 scenario.' }; }
-  else if (ui.scenario === 'Not found' || (e.p.includes(':id') && !/\/[12]$/.test(path) && e.m !== 'POST')) { s = 404; body = { error: 'Not found', detail: `No product has id ${path.split('/').pop()}.` }; }
-  else if (ui.scenario === 'Empty list') body = { products: [], total: 0, skip: 0, limit: 30 };
-  else if (e.m === 'GET' && !e.p.includes(':id')) body = { products, total: products.length, skip: 0, limit: 30 };
-  else if (e.m === 'POST') { s = 201; body = { id: 3, title: 'New product', price: 0 }; }
-  else if (e.m === 'DELETE') { s = 200; body = { ...products[0], isDeleted: true }; }
-  else body = products[0];
-  const ms = ui.scenario === 'Slow' ? 2010 : 8 + Math.round(Math.random() * 10);
-  ui.resp = { s, ms, body, size: (JSON.stringify(body).length / 1024).toFixed(1) + ' kB' };
-  e.hits += 1; e.last = s;
-  const now = new Date();
-  traffic.unshift({ t: now.toTimeString().slice(0, 8), m: e.m, p: path, s, ms, src: 'Try' });
-  const from = document.activeElement;
-  const fromRow = from?.classList.contains('ep');
-  const fromPath = from?.id === 'req-path';
-  renderEndpoints();
-  const row = $(`.ep[data-id="${e.id}"]`);
-  (fromRow ? row : fromPath ? $('#req-path') : $('#send'))?.focus();
-  row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit');
-}
-$('#ep-filter').oninput = renderEndpoints;
-$('#add-ep').onclick = () => toast('Opens a new endpoint in this pane');
-$('#import-ep').onclick = () => toast('Choose an OpenAPI or Swagger file');
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && ui.backend && ui.place === 'endpoints') { e.preventDefault(); send(); }
-  if (e.key === 'Escape') { closePop(); $('#ctx').hidden = true; }
-});
-
-/* ---------- data ---------- */
-const dataSets = [
-  { group: 'Tables', items: [{ id: 'products', label: 'products', n: () => products.length }] },
-  { group: 'People', items: [{ id: 'users', label: 'Users', n: () => 0 }] },
-  { group: 'Files', items: [{ id: 'media', label: 'Media', n: () => 0 }] },
-  { group: 'Pages', items: [{ id: 'content', label: 'Content types', n: () => 0 }] },
-];
-function renderData() {
-  const nav = $('#data-nav');
-  nav.innerHTML = dataSets.map((g) => `<li class="group" role="presentation">${g.group}</li>` + g.items.map((it) => `<li role="option" aria-selected="${it.id === ui.data}" data-id="${it.id}"><span>${it.label}</span><span class="muted">${it.n()}</span></li>`).join('')).join('');
-  const opts = $$('[role="option"]', nav);
-  opts.forEach((o) => (o.onclick = () => { ui.data = o.dataset.id; ui.row = null; renderData(); $(`#data-nav [data-id="${o.dataset.id}"]`).focus(); }));
-  setRoving(nav);
-  listbox(nav, (i) => { ui.data = opts[i].dataset.id; ui.row = null; renderData(); $$('#data-nav [role="option"]')[i].focus(); });
-  const box = $('#data-detail');
-  const b = current();
-  if (b.state !== 'running') {
-    box.innerHTML = `<div class="empty"><h3>Records live in the running backend</h3><p>Start ${b.id} to see and edit its records. Table fields can be edited now.</p><button class="primary" id="d-start">Start ${b.id}</button></div>`;
-    $('#d-start').onclick = () => toggleServer(b); return;
-  }
-  if (ui.data !== 'products') {
-    const copy = { users: ['No users yet', 'Add one here, or let your app register one through the sign-up endpoint.', 'Add user'],
-      media: ['No files yet', 'Upload images or documents, or drop them here. Your app reads them from /media.', 'Upload files'],
-      content: ['No content types yet', 'A content type is a page your app loads by name, like an FAQ or a promo banner.', 'Add content type'] }[ui.data];
-    box.innerHTML = `<div class="empty"><h3>${copy[0]}</h3><p>${copy[1]}</p><button class="primary">${copy[2]}</button></div>`; return;
-  }
-  const sel = products.find((p) => p.id === ui.row);
-  box.innerHTML = `
-    <div class="detail-head"><div class="title"><h2 style="font-family:var(--sans)">products</h2><p>${products.length} records. Your app reads them from <code>/products</code>.</p></div>
-      <button id="snap">Save snapshot</button><button id="fields">Edit fields</button><button class="primary" id="add-row">Add record</button></div>
-    <div class="selbar">
-      <label class="sr-only" for="row-filter">Search records</label>
-      <input id="row-filter" type="search" placeholder="Search title, description, category" style="flex:1;max-width:360px">
-      <span class="what">${sel ? `${esc(sel.title)} selected` : 'Select a record to edit it'}</span>
-      ${sel ? '<button id="r-edit">Edit</button><button id="r-dup">Duplicate</button><button class="danger" id="r-del">Delete</button>' : '<button id="export">Export</button>'}
+      <h4>Headers</h4>
+      <table class="panel" style="display:table"><tbody>
+        <tr><td style="width:40%"><input aria-label="Header name" value="Retry-After" class="mono"></td><td><input aria-label="Header value" value="30" class="mono"></td><td style="width:1%"><button class="quiet" aria-label="Remove header">✕</button></td></tr>
+        <tr><td><input aria-label="New header name" placeholder="Add a header" class="mono"></td><td><input aria-label="New header value" class="mono"></td><td></td></tr>
+      </tbody></table>
+      <div class="row"><h4 class="grow">Body</h4><span class="small muted"><code>{{faker.commerce.price}}</code> and other dynamic values work here.</span><button class="link" data-go="A13">List</button></div>
+      <pre class="codeblock" contenteditable="true" aria-label="Body" spellcheck="false">${json({ error: 'Internal server error', detail: 'The products service is down.', requestId: '{{uuid}}' })}</pre>
     </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th class="num">id</th><th>title</th><th>description</th><th class="num">price</th><th>category</th><th class="num">stock</th></tr></thead>
-      <tbody>${products.map((p) => `<tr tabindex="${p.id === (ui.row ?? products[0].id) ? 0 : -1}" aria-selected="${p.id === ui.row}" data-id="${p.id}"><td class="num mono">${p.id}</td><td>${esc(p.title)}</td><td>${esc(p.description)}</td><td class="num">${p.price}</td><td>${p.category}</td><td class="num">${p.stock}</td></tr>`).join('')}</tbody>
-    </table></div>`;
-  $$('tbody tr', box).forEach((tr) => {
-    tr.onclick = () => { ui.row = +tr.dataset.id; renderData(); $(`tbody tr[data-id="${tr.dataset.id}"]`).focus(); };
-    tr.onkeydown = (e) => {
-      if (e.key === ' ' ) { e.preventDefault(); tr.click(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = e.key === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling; if (n) { ui.row = +n.dataset.id; renderData(); $(`tbody tr[data-id="${n.dataset.id}"]`).focus(); } }
-      if (e.key === 'Enter') toast('Opens the record editor beside the table');
-    };
-    tr.oncontextmenu = (e) => { e.preventDefault(); ui.row = +tr.dataset.id; renderData(); menu(e.clientX, e.clientY, [['Edit', 'Enter', () => toast('Opens the record editor beside the table')], ['Duplicate', '⌘D', () => toast('Duplicated record')], null, ['Delete', 'Delete', () => toast('Deleted record', { label: 'Undo', run: () => {} })]]); };
-  });
-  $('#r-edit')?.addEventListener('click', () => toast('Opens the record editor beside the table'));
-  $('#r-dup')?.addEventListener('click', () => toast(`Duplicated ${sel.title}`));
-  $('#r-del')?.addEventListener('click', () => toast(`Deleted ${sel.title}`, { label: 'Undo', run: () => {} }));
-  $('#snap').onclick = () => toast('Saved a snapshot of products. Restore it from this button\'s menu.');
-  $('#fields').onclick = () => toast('Opens the field editor');
-  $('#add-row').onclick = () => toast('Opens an empty record beside the table');
-  $('#export')?.addEventListener('click', () => toast('Export as JSON or CSV'));
+  </section>
+  <details class="more panel" style="position:relative">${region('E2.c')}<summary style="padding:10px 12px">How the normal answer is built <span class="muted" style="font-weight:400">From the products table</span></summary>
+    <div class="panel-body form-grid">
+      <label class="field">Table<select><option>products</option></select></label>
+      <label class="field">List shape<select><option>{ products: […], total, skip, limit }</option><option>Plain array</option></select></label>
+      <label class="field">Owner field<select><option>Everyone sees every record</option><option>userId: each user sees their own</option></select></label>
+      <label class="check"><input type="checkbox"> Needs sign-in</label>
+      <label class="field">Fail this share of requests<span class="help">percent, answered 500</span><input inputmode="numeric" value="0"></label>
+      <label class="field">Rate limit<select><option>Same as Settings</option><option>60 a minute</option></select></label>
+    </div></details>`;
 }
-$('#new-table').onclick = () => toast('Opens a new table form');
-
-/* ---------- traffic ---------- */
-function renderTraffic() {
-  const q = $('#tr-filter').value.trim().toLowerCase();
-  const st = $('#tr-status').value;
-  const ok = (s) => st === 'all' || (st === 'ok' && s < 400) || (st === 'client' && s >= 400 && s < 500) || (st === 'server' && s >= 500);
-  const shown = traffic.map((r, i) => ({ ...r, i })).filter((r) => (!q || r.p.toLowerCase().includes(q)) && ok(r.s));
-  const list = $('#tr-list');
-  list.innerHTML = shown.map((r) => `<li class="tr-row" role="option" aria-selected="${r.i === ui.tr && !ui.log}" data-i="${r.i}">
-      <span class="t">${r.t}</span><span class="method">${r.m}</span><span class="p">${esc(r.p)}</span><span class="code ${sclass(r.s)}">${r.s}</span>
-      <span class="src">${r.src === 'Try' ? 'Sent from Endpoints' : r.src === 'Captured' ? 'Captured webhook' : 'From ' + r.src.toLowerCase()}, ${r.ms} ms</span></li>`).join('')
-    || '<li class="muted" style="padding:8px">No requests match. Clear the filter to see all.</li>';
-  $$('.tr-row', list).forEach((row) => (row.onclick = () => { ui.tr = +row.dataset.i; ui.log = false; renderTraffic(); $(`.tr-row[data-i="${row.dataset.i}"]`)?.focus(); }));
-  setRoving(list);
-  listbox(list, (i) => { ui.tr = shown[i].i; ui.log = false; renderTraffic(); $$('.tr-row')[i].focus(); });
-  $('#show-log').setAttribute('aria-pressed', String(ui.log));
-  const box = $('#tr-detail');
-  if (ui.log) {
-    box.innerHTML = `<div class="detail-head"><div class="title"><h2 style="font-family:var(--sans)">Server log</h2><p>What shop reported since it started.</p></div></div>
-      <div class="log" role="log">${logLines.map(([t, l, m]) => `<span class="muted">${t}</span><span class="lvl-${l}">${l === 'warn' ? 'Warning' : 'Info'}</span><span>${esc(m)}</span>`).join('')}</div>`;
-    return;
-  }
-  const r = traffic[ui.tr];
-  if (!r) { box.innerHTML = '<div class="empty"><h3>No requests yet</h3><p>Run your app against shop, or send a request from Endpoints. Each request shows here as it arrives.</p></div>'; return; }
-  const answer = r.s === 404 ? { error: 'Not found', detail: 'No product has id 7.' } : r.s === 201 ? { id: 3, title: 'Phone Stand', price: 15 } : { products: products.slice(0, 1), total: 1, skip: 0, limit: 30 };
-  box.innerHTML = `
-    <div class="detail-head"><div class="title"><h2><span class="verb">${r.m}</span>${esc(r.p)}</h2>
-      <p><span class="code ${sclass(r.s)}">${r.s} ${reason[r.s]}</span> in ${r.ms} ms at ${r.t}</p></div>
-      <button id="tr-replay">Send again</button></div>
-    <section><h3>Request</h3><dl class="kv" style="margin-top:8px">
-      <dt>From</dt><dd>${r.src === 'Agent' ? 'Claude Code (MCP)' : r.src === 'Captured' ? 'Stripe webhook' : r.src === 'Try' ? 'Endpoints in Mockyard' : 'iPhone 17 simulator'}</dd>
-      <dt>user-agent</dt><dd>${r.src === 'App' ? 'ShopApp/1.4 CFNetwork/3826' : r.src === 'Captured' ? 'Stripe/1.0' : 'mockyard'}</dd>
-      <dt>accept</dt><dd>application/json</dd></dl></section>
-    <section><h3>Answer</h3><pre class="json" style="margin-top:8px;border-radius:var(--r-sheet)">${json(answer)}</pre></section>`;
-  $('#tr-replay').onclick = () => toast(`Sent ${r.m} ${r.p} again`);
+function endpointsBody(sel, mode, opts = {}) {
+  const e = ep(sel);
+  const pane = mode === 'try' ? tryPane(e, opts) : mode === 'answer' ? answerPane(e, opts) : '';
+  return `<div class="split">${epList(sel)}<div class="detail">${epHead(e, mode)}${pane}</div></div>`;
 }
-$('#tr-filter').oninput = renderTraffic;
-$('#tr-status').onchange = renderTraffic;
-$('#show-log').onclick = () => { ui.log = !ui.log; renderTraffic(); };
-$('#clear-traffic').onclick = () => { const old = traffic; traffic = []; renderTraffic(); toast('Cleared traffic', { label: 'Undo', run: () => { traffic = old; renderTraffic(); } }); };
+screen({ id: 'E1', group: 'E', title: 'Endpoint list and Try (send, see the answer, recent hits)', place: 'endpoints', render: () => endpointsBody('e1', 'try') });
+screen({ id: 'E2', group: 'E', title: 'Answer: scenarios, response editor, stateful switch, how the normal answer is built', place: 'endpoints', render: () => endpointsBody('e1', 'answer') });
+screen({ id: 'E3', group: 'E', title: 'Rules and code: match rules and a JS handler', place: 'endpoints', render: () => `<div class="split">${epList('e1')}<div class="detail">${epHead(ep('e1'), 'rules')}
+  <section class="stack" style="position:relative">${region('E3.a')}
+    <h4>Rules</h4><p class="muted prose">Checked from the top. The first rule that matches picks the scenario. No match uses the scenario chosen in Answer.</p>
+    <div class="table-wrap"><table><thead><tr><th>When</th><th>Is</th><th>Value</th><th>Answer with</th><th></th></tr></thead><tbody>
+      <tr><td><select aria-label="Field"><option>Header Authorization</option></select></td><td><select aria-label="Test"><option>is missing</option></select></td><td></td><td><select aria-label="Scenario"><option>Unauthorized 401</option></select></td><td><button class="quiet" aria-label="Remove rule">✕</button></td></tr>
+      <tr><td><select aria-label="Field"><option>Query q</option></select></td><td><select aria-label="Test"><option>equals</option></select></td><td><input aria-label="Value" value="zzz" class="mono"></td><td><select aria-label="Scenario"><option>Empty list</option></select></td><td><button class="quiet" aria-label="Remove rule">✕</button></td></tr>
+    </tbody></table></div>
+    <button style="justify-self:start">Add rule</button>
+  </section>
+  <section class="stack" style="position:relative">${region('E3.b')}
+    <div class="row"><h4 class="grow">Code</h4><label class="check"><input type="checkbox"> Use code instead of the table and rules</label></div>
+    <p class="muted prose">Runs in a sandbox with no file or network access. Saved as <code>handlers/products.list.js</code> next to backend.json.</p>
+    <pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Handler code"><span class="tok-k">export default</span> (req, db) =&gt; {
+  <span class="tok-k">const</span> items = db.products.where({ category: req.query.category });
+  <span class="tok-k">return</span> { status: <span class="tok-n">200</span>, body: { products: items, total: items.length } };
+};</pre>
+    <div class="row"><button>Run with the last request</button><span class="muted small">Last run: 200 in 3 ms</span></div>
+  </section></div></div>` });
+screen({ id: 'E4', group: 'E', title: 'Checks: expected requests and OpenAPI validation', place: 'endpoints', render: () => `<div class="split">${epList('e4')}<div class="detail">${epHead(ep('e4'), 'checks')}
+  <section class="stack" style="position:relative">${region('E4.a')}
+    <h4>Expected requests</h4><p class="muted prose">Say what your app should send. The result updates live and is also available from tests, the CLI and AI agents.</p>
+    <ul class="rows">
+      <li><span class="state ok">Passed</span><span class="grow">Body has <code>title</code> and <code>price</code>, at least once in the last 5 minutes</span><span class="muted">1 match</span></li>
+      <li><span class="state bad">Failing</span><span class="grow">Header <code>Idempotency-Key</code> is present, every time</span><span class="muted">0 of 1</span><button data-go="T1">See request</button></li>
+    </ul>
+    <button style="justify-self:start">Add expectation</button>
+  </section>
+  <section class="stack" style="position:relative">${region('E4.b')}
+    <div class="row"><h4 class="grow">Check requests against openapi.yaml</h4><label class="check"><input type="checkbox" checked> On</label></div>
+    <label class="check"><input type="checkbox"> Answer 400 when a request breaks the spec (strict)</label>
+    <div class="callout bad"><span class="state bad">1 request broke the spec</span><p>10:13:58 from Claude Code: <code>body.price</code> must be a number, got the string "15".</p><button data-go="T2">Open in Traffic</button></div>
+  </section></div></div>` });
+screen({ id: 'E5', group: 'E', title: 'GraphQL endpoint: schema, query, variables, result', place: 'endpoints', render: () => `<div class="split">${epList('e9')}<div class="detail">${epHead(ep('e9'), 'try')}
+  <div class="form-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative">${region('E5.a')}
+    <div class="stack"><h4>Query</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Query"><span class="tok-k">query</span> Products($limit: Int) {
+  products(limit: $limit) { id title price }
+}</pre><h4>Variables</h4><pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Variables">${json({ limit: 2 })}</pre><div class="row"><button class="primary">Run</button><button>Load schema</button></div></div>
+    <div class="stack"><div class="row"><h4 class="grow">Result</h4><span class="code s2">200 OK</span><span class="muted">9 ms</span></div><pre class="json">${json({ data: { products: [{ id: 1, title: 'Essence Mascara', price: 9.99 }, { id: 2, title: 'Desk Lamp', price: 24.5 }] } })}</pre></div>
+  </div>
+  <details class="more"><summary>Schema <span class="muted" style="font-weight:400">Built from the products and orders tables</span></summary><pre class="codeblock" style="margin-top:8px"><span class="tok-k">type</span> Product { id: ID! title: String! price: Float! category: String stock: Int }
+<span class="tok-k">type</span> Query { products(limit: Int, skip: Int): [Product!]! product(id: ID!): Product }</pre></details>
+  </div></div>` });
+screen({ id: 'E6', group: 'E', title: 'WebSocket and server events: connected clients, send a message, recent messages', place: 'endpoints', render: () => `<div class="split">${epList('e10')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">WS</span>/ws/orders</h2><p>Pushes order updates to connected apps. Server events (<code>/events/stock</code>) work the same way.</p></div><button data-go="E12">More</button></div>
+  <section class="stack" style="position:relative">${region('E6.a')}<h4>Connected now</h4>
+    <ul class="rows"><li><span class="state ok">Connected</span><span class="grow">iPhone 17 simulator</span><span class="muted">since 10:12:40</span><label class="check"><input type="checkbox" checked> Send to this one</label></li></ul></section>
+  <section class="stack" style="position:relative">${region('E6.b')}<h4>Send a message</h4>
+    <pre class="codeblock" contenteditable="true" spellcheck="false" aria-label="Message">${json({ type: 'order.updated', orderId: 'A-1042', status: 'shipped' })}</pre>
+    <div class="row"><button class="primary">Send to 1 client</button><button>Send when a record changes…</button></div></section>
+  <section class="stack" style="position:relative">${region('E6.c')}<h4>Recent messages</h4>
+    <table class="panel" style="display:table"><tbody>
+      <tr><td class="muted">10:13:05</td><td>Sent</td><td class="mono wrap">{"type":"order.updated","orderId":"A-1041","status":"packed"}</td></tr>
+      <tr><td class="muted">10:12:41</td><td>Received</td><td class="mono wrap">{"type":"subscribe","orders":"mine"}</td></tr>
+    </tbody></table></section></div></div>` });
+screen({ id: 'E7', group: 'E', title: 'Capture endpoint for incoming webhooks (was Inbox)', place: 'endpoints', render: () => `<div class="split">${epList('e12')}<div class="detail">
+  <div class="detail-head"><div class="title"><h2 class="path"><span class="verb">POST</span>/inbox/stripe</h2><p>Point Stripe's test webhooks at <code>https://shop-4f2a.mockyard.link/inbox/stripe</code> or your LAN address. Every call is kept and shown in Traffic.</p></div><button data-go="E12">More</button></div>
+  <div class="form-grid"><label class="field">Answer with<select><option>200 OK, empty body</option><option>500, to test retries</option></select></label><label class="field">Keep the last<select><option>100 calls</option><option>1,000 calls</option></select></label></div>
+  <div class="row"><h4 class="grow">Last captured</h4><button data-go="T3">Open in Traffic</button></div>
+  <pre class="json">${json({ id: 'evt_1Q2w', type: 'payment_intent.succeeded', data: { object: { amount: 2450, currency: 'usd' } } })}</pre></div></div>` });
+screen({ id: 'E8', group: 'E', title: 'Add endpoint (pick what it does, method, path)', place: 'endpoints', render: () => `<div class="split">${epList('')}<div class="detail" style="max-width:860px">
+  <div class="detail-head"><div class="title"><h2>Add an endpoint</h2><p>Pick what it should do. You can change the answer and scenarios after.</p></div></div>
+  <fieldset><legend>What should it do?</legend><div class="choices">
+    ${[['Serve a table', 'List, get, create, update and delete records.'], ['Fixed answer', 'Always the JSON you write, with scenarios.'], ['Sign in users', 'Login, refresh and sign-out with app users.'], ['Accept uploads', 'Files go to Media.'], ['Serve files', 'Downloads from Media.'], ['Run code', 'A JS handler decides the answer.'], ['GraphQL', 'Queries over your tables.'], ['WebSocket', 'Two-way messages with your app.'], ['Server events', 'A one-way stream (SSE).'], ['Capture webhooks', 'Keep what a service sends you.'], ['Use a shared answer', 'Reuse an answer from Settings, Responses.']]
+      .map(([t, h], i) => `<label class="choice"><input type="radio" name="kind" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
+  </div></fieldset>
+  <div class="form-grid"><label class="field">Table<select><option>products</option><option>New table…</option></select></label><label class="field">Path<input class="mono" value="/orders" aria-describedby="pe"><span class="help" id="pe">Creates GET, POST, PUT, PATCH and DELETE on /orders.</span></label></div>
+  <div class="row"><button data-go="E1">Cancel</button><button class="primary" data-go="E1">Add endpoints</button></div></div></div>` });
+screen({ id: 'E9', group: 'E', title: 'Import: OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR, cURL, with a preview', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer"><aside class="sheet wide" aria-labelledby="im"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="im">Import into shop</h2><button class="icon-btn" data-go="E1" aria-label="Close">✕</button></div>
+    <div class="seg" role="tablist"><button aria-selected="true">File</button><button aria-selected="false">Address</button><button aria-selected="false">Paste cURL</button></div>
+    <div class="row"><span class="url grow">~/Downloads/petstore.postman_collection.json</span><button>Choose file</button></div>
+    <p class="small muted">Reads OpenAPI 3 and Swagger 2, Postman, Mockoon, Insomnia, Bruno and HAR. The file type is detected for you: <strong>Postman collection v2.1</strong>.</p>
+    <section class="stack"><h3>What changes</h3>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Change</th><th>Endpoint</th><th class="wrap">Note</th></tr></thead><tbody>
+        <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add</td><td class="mono">GET /pets</td><td class="wrap muted">With 2 example answers as scenarios</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add</td><td class="mono">POST /pets</td><td class="wrap muted"></td></tr>
+        <tr><td><input type="checkbox" aria-label="Include"></td><td>Replace</td><td class="mono">GET /products</td><td class="wrap muted">Your scenarios would be lost. Unticked.</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Include"></td><td>Add request</td><td class="mono">Pets / Find by status</td><td class="wrap muted">Saved in Requests</td></tr>
+      </tbody></table></div>
+      <p class="muted">Adds 2 endpoints and 1 saved request. Keeps 12 endpoints. A snapshot is taken first.</p></section>
+    <div class="row end"><button data-go="E1">Cancel</button><button class="primary" data-go="E1">Import 3 items</button></div>
+  </div></aside></div>` });
+screen({ id: 'E10', group: 'E', title: 'Export, generate TypeScript types, and check against an OpenAPI file', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer"><aside class="sheet wide" aria-labelledby="ex"><div class="sheet-body">
+    <div class="sheet-head"><h2 id="ex">Export and check</h2><button class="icon-btn" data-go="E1" aria-label="Close">✕</button></div>
+    <section class="stack"><h3>Export</h3><div class="choices">
+      ${[['OpenAPI 3.1', 'openapi.yaml with answers as examples'], ['Postman collection', 'Endpoints and saved requests'], ['Backend archive', 'backend.json, handlers, seed data and media as one .zip'], ['TypeScript types', 'From tables, content types and openapi.yaml']].map(([t, h], i) => `<label class="choice"><input type="radio" name="exp" ${i === 0 ? 'checked' : ''}><strong>${t}</strong><span class="help">${h}</span></label>`).join('')}
+    </div><div class="row end"><button class="primary">Export</button></div></section>
+    <section class="stack"><div class="row"><h3 class="grow">Check against openapi.yaml</h3><button>Check now</button></div>
+      <label class="check"><input type="checkbox" checked> Keep in sync: offer to update when the file changes</label>
+      <div class="table-wrap"><table><thead><tr><th>Finding</th><th>Endpoint</th><th></th></tr></thead><tbody>
+        <tr><td><span class="state warn">Missing here</span></td><td class="mono">GET /orders/:id</td><td><button>Add it</button></td></tr>
+        <tr><td><span class="state warn">Different method</span></td><td class="mono">PUT /products/:id <span class="muted">(spec says PATCH)</span></td><td><button>Use PATCH</button></td></tr>
+        <tr><td><span class="state bad">Answer differs</span></td><td class="mono">GET /products <span class="muted">(spec has no skip)</span></td><td><button>Show diff</button></td></tr>
+      </tbody></table></div></section>
+  </div></aside></div>` });
+screen({ id: 'E11', group: 'E', title: 'No endpoints yet', place: 'endpoints', render: () => `<div class="split">${epList('', { empty: true })}<div class="detail">
+  <div class="empty"><h2>No endpoints yet</h2><p>An endpoint is an address your app calls, like <code>GET /products</code>. Add one, or import an OpenAPI, Postman or HAR file.</p>
+  <div class="row"><button class="primary" data-go="E8">Add endpoint</button><button data-go="E9">Import</button></div></div></div></div>` });
+screen({ id: 'E12', group: 'E', title: 'Actions menu on an endpoint (right-click, ⇧F10 or More) and delete with undo', place: 'endpoints', render: () => endpointsBody('e1', 'try') + `
+  <div class="layer clear"><div class="menu" role="menu" style="top:100px;left:150px">
+    <button role="menuitem" class="on"><span>Send</span><span class="kbd">↵</span></button>
+    <button role="menuitem"><span>Duplicate</span><span class="kbd">⌘D</span></button>
+    <button role="menuitem"><span>Copy URL</span></button>
+    <button role="menuitem"><span>Copy as cURL</span><span class="kbd">⌘⇧C</span></button>
+    <button role="menuitem"><span>Save to a collection</span></button>
+    <hr><button role="menuitem" class="danger"><span>Delete</span><span class="kbd">⌫</span></button>
+  </div>
+  <div class="toast-demo" role="status">Deleted DELETE /products/:id <button>Undo</button></div></div>` });
 
-/* ---------- settings ---------- */
-const form = $('#settings-form');
-let saved = new FormData(form);
-form.oninput = () => { $('#savebar').hidden = [...new FormData(form)].every(([k, v]) => saved.get(k) === v); };
-$('#discard').onclick = () => { for (const [k, v] of saved) form.elements[k].value = v; $('#savebar').hidden = true; };
-$('#save').onclick = () => {
-  saved = new FormData(form); $('#savebar').hidden = true;
-  const b = current();
-  const port = +saved.get('port');
-  if (b && port && port !== b.port) { b.port = port; if (b.state === 'error') { b.state = 'stopped'; b.error = null; } }
-  toast('Saved changes'); render();
-};
-$('#make-cert').onclick = () => {
-  const box = $('#https-state'); box.classList.add('ok');
-  box.innerHTML = '<p><strong>HTTPS is on.</strong> shop answers on https://localhost:8443. Devices must trust the certificate once; see Connect a device.</p>';
-  toast('Created a certificate. shop restarts with HTTPS.');
-};
+/* @@REQUESTS@@ */
+/* @@DATA@@ */
+/* @@TRAFFIC@@ */
+/* @@SETTINGS@@ */
+/* @@CONNECT@@ */
+/* @@STATES@@ */
 
-/* ---------- connect + review ---------- */
-$('#open-connect').onclick = () => { renderHome(); $('#connect-title').textContent = 'Connect to ' + current().id; $('#connect').showModal(); };
-$('#close-connect').onclick = () => $('#connect').close();
-$('#share-link').onclick = (e) => { e.target.outerHTML = '<p><code>https://shop-4f2a.mockyard.link</code> <button data-copy="https://shop-4f2a.mockyard.link">Copy</button> <button class="danger" id="stop-share">Stop sharing</button></p>'; };
+/* ================= Coverage: every spec task, research feature and current-app feature ================= */
+const COVERAGE = [
+  /* @@COVERAGE@@ */
+];
+const DECISIONS = [
+  /* @@DECISIONS@@ */
+];
+
+/* ================= Router and review tools ================= */
+function applyTheme() {
+  if (ui.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = ui.theme;
+  const l = ui.theme[0].toUpperCase() + ui.theme.slice(1);
+  $('#r-theme').textContent = 'Theme: ' + l; $('#r-theme').setAttribute('aria-label', 'Appearance: ' + l);
+}
+function go(id, push = true) {
+  const s = SCREENS.find((x) => x.id === id) || SCREENS[0];
+  ui.sid = s.id;
+  const app = $('#app');
+  app.innerHTML = (s.place ? bar(s) : '') + (s.notice ? s.notice() : '') + `<div class="body">${s.render()}</div><span class="idbadge region" style="top:auto;bottom:8px;right:8px" aria-hidden="true">${s.id}</span>`;
+  $('#r-id').textContent = s.id; $('#r-title').textContent = s.title;
+  const i = SCREENS.indexOf(s); $('#r-count').textContent = `${i + 1} of ${SCREENS.length}`;
+  if (push) { try { history.replaceState(null, '', '#' + s.id); } catch {} }
+  document.title = `${s.id} · Mockyard Signal`;
+}
 document.addEventListener('click', (e) => {
-  const c = e.target.closest('[data-copy]');
-  if (c) { navigator.clipboard?.writeText(c.dataset.copy).catch(() => {}); toast('Copied ' + c.dataset.copy); }
-  if (e.target.id === 'stop-share') { e.target.parentElement.outerHTML = '<button id="share-link2">Create link</button>'; toast('The public link stopped working'); }
+  const g = e.target.closest('[data-go]');
+  if (g && !e.target.closest('.review-sheet .screen-index')) { e.preventDefault(); go(g.dataset.go); return; }
 });
-$('#open-review').onclick = () => $('#review').showModal();
-$('#close-review').onclick = () => $('#review').close();
-for (const d of $$('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-
-/* ---------- render ---------- */
-function render() {
-  renderBar(); renderNotice();
-  const b = current();
-  const views = { home: !b, endpoints: b && ui.place === 'endpoints', data: b && ui.place === 'data', traffic: b && ui.place === 'traffic', settings: b && ui.place === 'settings' };
-  for (const [k, on] of Object.entries(views)) $('#v-' + k).hidden = !on;
-  if (!b) renderHome();
-  else if (ui.place === 'endpoints') renderEndpoints();
-  else if (ui.place === 'data') renderData();
-  else if (ui.place === 'traffic') renderTraffic();
-  else if (ui.place === 'settings') {
-    $('#set-title').textContent = 'Settings for ' + b.id; $$('.bk-name').forEach((n) => (n.textContent = b.id));
-    form.elements.port.value = b.port; saved = new FormData(form);
-  }
-  document.title = b ? `${b.id}: ${ui.place[0].toUpperCase() + ui.place.slice(1)}` : 'Mockyard';
+$('#r-prev').onclick = () => { const i = SCREENS.findIndex((s) => s.id === ui.sid); go(SCREENS[(i - 1 + SCREENS.length) % SCREENS.length].id); };
+$('#r-next').onclick = () => { const i = SCREENS.findIndex((s) => s.id === ui.sid); go(SCREENS[(i + 1) % SCREENS.length].id); };
+$('#r-theme').onclick = () => { ui.theme = { system: 'light', light: 'dark', dark: 'system' }[ui.theme]; try { localStorage.setItem('signal-theme', ui.theme); } catch {} applyTheme(); };
+$('#r-ids').onclick = (e) => { ui.ids = !ui.ids; document.body.classList.toggle('show-ids', ui.ids); e.currentTarget.setAttribute('aria-pressed', String(ui.ids)); };
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.key === ']') $('#r-next').click();
+  if (e.key === '[') $('#r-prev').click();
+  if (e.key === 'Escape') $('.review-layer')?.remove();
+});
+function reviewSheet(title, html) {
+  $('.review-layer')?.remove();
+  const l = document.createElement('div');
+  l.className = 'layer review-layer'; l.style.position = 'fixed'; l.style.top = '40px'; l.style.zIndex = '55';
+  l.innerHTML = `<aside class="sheet wide review-sheet" role="dialog" aria-label="${title}"><div class="sheet-body"><div class="sheet-head"><h2>${title}</h2><button class="icon-btn" aria-label="Close" id="rs-close">✕</button></div>${html}</div></aside>`;
+  document.body.appendChild(l);
+  $('#rs-close').onclick = () => l.remove();
+  l.onclick = (e) => { if (e.target === l) l.remove(); const b = e.target.closest('[data-sid]'); if (b) { go(b.dataset.sid); l.remove(); } };
+  $('#rs-close').focus();
 }
+$('#r-index').onclick = () => {
+  const groups = Object.entries(GROUPS).map(([k, n]) => {
+    const list = SCREENS.filter((s) => s.group === k);
+    if (!list.length) return '';
+    return `<div class="grp"><h4>${n}</h4>${list.map((s) => `<button data-sid="${s.id}" aria-current="${s.id === ui.sid}"><code>${s.id}</code><span>${s.title}</span></button>`).join('')}</div>`;
+  }).join('');
+  reviewSheet(`All screens (${SCREENS.length})`, `<p class="muted">The dark strip at the top is only for review. Use [ and ] to step through. Comment using the ID, for example "E2: …". Region IDs like E2.b appear with Show IDs.</p><div class="screen-index">${groups}</div>`);
+};
+$('#r-cov').onclick = () => {
+  const rows = COVERAGE.map((c) => `<tr><td class="mono">${c.ref}</td><td class="wrap">${c.what}</td><td class="wrap">${c.screens.length ? c.screens.map((s) => `<button class="link" data-sid="${s}">${s}</button>`).join(' ') : `<span class="${c.kind === 'q' ? 'cov-q' : 'cov-none'}">${c.note}</span>`}</td></tr>`).join('');
+  const drawn = COVERAGE.filter((c) => c.screens.length).length;
+  reviewSheet('Coverage', `<p class="muted">Every task in spec.md, every feature in research.md and every feature in the current app, with the screen that shows it. ${drawn} of ${COVERAGE.length} rows have a screen. The rest have no UI or are questions for you.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Feature</th><th>Screen</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+};
+$('#r-dec').onclick = () => reviewSheet('Decisions for you', `<ol style="margin:0;padding-left:18px;display:grid;gap:14px">${DECISIONS.map((d) => `<li><strong>${d.q}</strong><p class="muted" style="margin-top:4px">${d.why}</p>${d.see ? `<p style="margin-top:4px">See ${d.see.map((s) => `<button class="link" data-sid="${s}">${s}</button>`).join(' ')}</p>` : ''}</li>`).join('')}</ol>`);
+
 applyTheme();
-const start = new URLSearchParams(location.search);
-if (start.get('backend')) { ui.backend = start.get('backend'); ui.place = start.get('place') || 'endpoints'; }
-if (start.get('theme')) { ui.theme = start.get('theme'); applyTheme(); }
-render();
+const start = (location.hash || '').slice(1);
+const q = new URLSearchParams(location.search);
+if (q.get('theme')) { ui.theme = q.get('theme'); applyTheme(); }
+go(SCREENS.some((s) => s.id === start) ? start : 'A7');
 </script>
 </body>
 </html>
