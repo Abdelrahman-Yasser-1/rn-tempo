@@ -9,16 +9,13 @@
     page #EEF1EE / #1A201E, surface #FAFBF9 / #212826, ink #1E2623 / #E2E8E5, muted #56625D / #A0ACA7
     accent (brand, primary actions) #6B3A6E / #D1A9D3
     status ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #A8372B / #F0948A (always with a word and a shape)
-  Type: Atkinson Hyperlegible Next (UI) and Atkinson Hyperlegible Mono (paths, ports, JSON, keys). 13px base.
+  Type: the macOS system font (SF Pro) and SF Mono for paths, ports, JSON and keys. 13px base. Palettes: Nebula, Abyss, Harbor, Slate (switch in the review strip).
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mockyard Signal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light;
@@ -114,7 +111,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 .review .tag { color: #B8C2BD; }
 .review :focus-visible { outline-color: #EEF1EE; }
 .review select { min-height: 26px; background: #2A2F2D; color: #EEF1EE; border-color: #6F7C77; }
-#app { height: calc(100% - 40px); display: flex; flex-direction: column; position: relative; }
+#app { height: calc(100% - 40px); position: relative; }
 .idbadge { position: absolute; top: 6px; right: 6px; z-index: 45; font: 600 11px/1 var(--mono); background: #2A2F2D; color: #EEF1EE; padding: 3px 6px; border-radius: 4px; pointer-events: none; }
 body:not(.show-ids) .idbadge.region { display: none; }
 .region-host { position: relative; }
@@ -190,7 +187,6 @@ details.hsec[open] .tog::after { content: "Hide"; }
 .pane-title { font-size: var(--t-md); }
 .chip[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
 .chip .code { font-size: var(--t-sm); margin-left: 4px; }
-@media (max-width: 1100px) { .scen-grid, .exchange2 { grid-template-columns: 1fr; } .scen-when { border-right: 0; border-bottom: 1px solid var(--line); } .pane + .pane { border-left: 0; border-top: 1px solid var(--line); } }
 /* Panels, tables, code */
 .panel { border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--surface); overflow: hidden; }
 .panel-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -312,6 +308,90 @@ details.more summary { cursor: pointer; font-weight: 600; }
   .req-line .url, .req-line input { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== macOS shell and controls (round 4, Mac pass) ===== */
+:root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --track: color-mix(in srgb, var(--ink) 9%, transparent); --seg-on: var(--raised); }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 14px; font-weight: 600; }
+body { background: var(--wall, var(--page)); background-attachment: fixed; }
+#app { padding: 14px 18px 18px; }
+#app.has-desktop { padding-top: 40px; }
+.window { position: relative; height: 100%; display: grid; grid-template-columns: 232px minmax(0, 1fr); border-radius: 12px; overflow: hidden; background: transparent;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 22px 60px rgba(0, 0, 0, 0.42); }
+.window.no-side, .window.side-closed { grid-template-columns: minmax(0, 1fr); }
+.window.side-closed .sidebar { display: none; }
+/* unslop-anything-ignore glass-everywhere: only the sidebar and the drawn macOS menu bar, which are native macOS materials */
+.sidebar { background: var(--sidebar); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.lights { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 18px; flex: none; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25); }
+.lights i:nth-child(2) { background: #FEBC2E; } .lights i:nth-child(3) { background: #28C840; }
+.side-list { padding: 0 10px 10px; overflow: auto; flex: 1; display: grid; align-content: start; gap: 1px; }
+.side-h { padding: 14px 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.side-item { display: flex; align-items: center; gap: 8px; padding: 0 8px; height: 28px; min-height: 28px; border-radius: 6px; color: var(--ink); width: 100%; border: 0; background: none; box-shadow: none; text-align: left; font-weight: 400; }
+.side-item.sub { padding-left: 28px; }
+.side-item svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+.side-item .n { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.side-item .dis { width: 10px; color: var(--muted); font-size: 9px; flex: none; }
+.side-item[aria-current="page"] { background: var(--sel); color: var(--sel-ink); }
+.side-item[aria-current="page"] svg, .side-item[aria-current="page"] .n { color: inherit; }
+.sdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.sdot.running { background: var(--ok); } .sdot.stopped { box-shadow: inset 0 0 0 1.5px var(--muted); } .sdot.starting { background: var(--warn); }
+.sdot.error { background: var(--bad); border-radius: 1px; transform: rotate(45deg); width: 7px; height: 7px; }
+.side-foot { padding: 8px 10px; border-top: 1px solid var(--line); display: flex; }
+.side-foot button { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.side-foot svg { width: 14px; height: 14px; }
+.main { background: var(--page); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.toolbar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 10px; border-bottom: 1px solid var(--line); flex: none; background: var(--page); }
+.toolbar .ttl { display: grid; line-height: 1.2; min-width: 0; margin-right: auto; padding-left: 4px; }
+.toolbar .ttl strong { font-size: 15px; font-weight: 700; }
+.toolbar .ttl span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.searchfield { display: inline-flex; align-items: center; gap: 6px; height: 28px; width: 210px; padding: 0 8px; border-radius: 7px; background: var(--track); color: var(--muted); box-shadow: none; }
+.searchfield svg, .icon-btn svg { width: 15px; height: 15px; }
+.toolbar .icon-btn { color: var(--muted); }
+
+/* Mac controls */
+button { border: 0; box-shadow: 0 0 0 1px var(--control), 0 1px 1.5px rgba(0, 0, 0, 0.08); min-height: 26px; padding: 0 11px; font-weight: 500; }
+button.primary { box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.18); }
+button.quiet, button.link, .icon-btn, .side-item, .chip.quiet { box-shadow: none; }
+input, select, textarea { border: 0; box-shadow: 0 0 0 1px var(--control), inset 0 1px 1px rgba(0, 0, 0, 0.05); color: var(--ink); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+.seg, .subtabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--track); border: 0; box-shadow: none; width: max-content; max-width: 100%; flex-wrap: wrap; justify-self: start; overflow: visible; }
+.seg button, .subtabs button { box-shadow: none; background: transparent; border-radius: 6px; min-height: 24px; padding: 0 12px; color: var(--ink); font-weight: 500; border: 0; }
+.seg button + button { border-left: 0; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"], .subtabs button[aria-selected="true"] { background: var(--seg-on); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.18); }
+.chip { box-shadow: 0 0 0 1px var(--control); }
+/* unslop-anything-ignore glow-shadow: a solid 2px selection ring, not a glow */
+.chip[aria-selected="true"], .chip[aria-checked="true"] { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+.chip .live { color: var(--accent-2); }
+
+/* Mac selection: filled accent, white text */
+.opt[aria-selected="true"], tbody tr[aria-selected="true"], .menu button.on, .palette .item.on { background: var(--sel); color: var(--sel-ink); box-shadow: none; }
+:is(.opt, tbody tr)[aria-selected="true"] :is(.code, .method, .muted, .meta, .state, .path, .small, .file, .mono, strong, span):not(button *) { color: inherit !important; }
+:is(.opt, tbody tr)[aria-selected="true"] .state::before { background: currentColor !important; box-shadow: none !important; }
+:is(.opt, tbody tr)[aria-selected="true"] button:not(.primary):not(.link) { color: var(--ink); }
+.menu, .popover, .palette { border-radius: 8px; }
+.menu button { border-radius: 4px; min-height: 24px; box-shadow: none; background: none; }
+.menu button.on { background: var(--sel); }
+.menu button:hover { background: var(--sel); color: var(--sel-ink); }
+
+:root[data-theme="dark"] { --seg-on: color-mix(in srgb, var(--ink) 20%, var(--raised)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --seg-on: color-mix(in srgb, var(--ink) 20%, var(--raised)); } }
+@media (max-width: 960px) { .review #r-count, .review label.hide-sm { display: none; } }
+/* Panels pick up the window's depth */
+.panel, .table-wrap, .exchange2 { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+/* The macOS menu bar, drawn on the desktop for A18 and A19 */
+.macbar { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 40; }
+.macbar .on { background: color-mix(in srgb, var(--ink) 14%, transparent); padding: 1px 7px; border-radius: 4px; }
+
+/* Try it and scenario panels respond to the space they get, not the window */
+.detail { container-type: inline-size; container-name: detail; }
+@container detail (max-width: 720px) { .exchange2 { grid-template-columns: 1fr; } .pane + .pane { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 960px) { #app { padding: 0; } .window { border-radius: 0; box-shadow: none; } .split { grid-template-columns: 240px minmax(0, 1fr); } }
+@media (max-width: 680px) { .split { grid-template-columns: 1fr; } .searchfield { width: auto; } .searchfield span:not(.kbd) { display: none; } }
 </style>
 <style id="palette-style"></style>
 </head>
@@ -326,7 +406,7 @@ details.more summary { cursor: pointer; font-weight: 600; }
   <button id="r-cov" class="hide-sm">Coverage</button>
   <button id="r-dec" class="hide-sm">Decisions</button>
   <button id="r-ids" aria-pressed="false" class="hide-sm">Show IDs</button>
-  <label class="hide-sm" style="display:flex;align-items:center;gap:6px">Colours<select id="r-pal" aria-label="Colour palette"><option value="harbor">Harbor (calm blue)</option><option value="lagoon">Lagoon (soft teal)</option><option value="dune">Dune (warm sand, indigo)</option><option value="slate">Slate (your round 2 pick, #485E78)</option><option value="plum">Plum (current)</option></select></label>
+  <label class="hide-sm" style="display:flex;align-items:center;gap:6px">Colours<select id="r-pal" aria-label="Colour palette"><option value="nebula">Nebula (indigo, magenta)</option><option value="abyss">Abyss (charcoal teal, cyan)</option><option value="harbor">Harbor (calm blue)</option><option value="slate">Slate (your round 2 pick)</option></select></label>
   <button id="r-theme" aria-label="Appearance: System">Theme: System</button>
 </div>
 <div id="app"></div>
@@ -399,40 +479,18 @@ const screen = (o) => SCREENS.push(o);
 const GROUPS = { A: 'App and Home', E: 'Endpoints', R: 'Requests', D: 'Data', T: 'Traffic', S: 'Settings', C: 'Connect', X: 'States' };
 
 /* ---------- shell ---------- */
-const PALETTES = {"harbor": {"name": "Harbor (calm blue)","light": {"page": "#F2F5F8","surface": "#F9FBFC","raised": "#FFFFFF","code-bg": "#EDF1F5","ink": "#1B2733","muted": "#526070","line": "#D8E0E8","control": "#8593A3","accent": "#2D5F8E","accent-ink": "#FFFFFF","accent-soft": "#E2EBF4","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#151B22","surface": "#1B232C","raised": "#222C37","code-bg": "#18202A","ink": "#E2E8EE","muted": "#9CAAB8","line": "#2F3A46","control": "#6A7888","accent": "#8EB8E2","accent-ink": "#12202E","accent-soft": "#23344A","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"lagoon": {"name": "Lagoon (soft teal)","light": {"page": "#F0F6F5","surface": "#F8FBFA","raised": "#FFFFFF","code-bg": "#EAF2F1","ink": "#17292A","muted": "#4D6261","line": "#D3E1DF","control": "#7F9492","accent": "#13706B","accent-ink": "#FFFFFF","accent-soft": "#DCEEEB","ok": "#2A7135","ok-soft": "#E2F0E2","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#131C1C","surface": "#192424","raised": "#1F2C2C","code-bg": "#162020","ink": "#DFEBEA","muted": "#98ADAB","line": "#2C3B3B","control": "#667A79","accent": "#72CFC5","accent-ink": "#0F2120","accent-soft": "#1E3A38","ok": "#A3D88F","ok-soft": "#20331E","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"dune": {"name": "Dune (warm sand, indigo)","light": {"page": "#F3F1ED","surface": "#FAF9F6","raised": "#FFFFFF","code-bg": "#EFECE6","ink": "#2A2620","muted": "#5F574D","line": "#E0DAD0","control": "#968B7D","accent": "#3F51A3","accent-ink": "#FFFFFF","accent-soft": "#E6E9F6","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#1C1A17","surface": "#24211D","raised": "#2C2823","code-bg": "#201E1A","ink": "#ECE6DD","muted": "#ADA496","line": "#3A352E","control": "#7B7266","accent": "#AAB6EE","accent-ink": "#1A1E33","accent-soft": "#2E3352","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"slate": {"name": "Slate (your round 2 pick, #485E78)","light": {"page": "#F4F5F7","surface": "#FAFBFC","raised": "#FFFFFF","code-bg": "#EFF1F4","ink": "#232A31","muted": "#545D67","line": "#DADEE3","control": "#86909A","accent": "#485E78","accent-ink": "#FFFFFF","accent-soft": "#E5EAF0","ok": "#2B7049","ok-soft": "#E1F0E7","warn": "#8A5E0B","warn-soft": "#F6EDD8","bad": "#B03A2E","bad-soft": "#F8E3E0"},"dark": {"page": "#1B1E22","surface": "#212529","raised": "#282D32","code-bg": "#1E2226","ink": "#E4E6E8","muted": "#A2A9B0","line": "#363C43","control": "#707981","accent": "#ADBED4","accent-ink": "#1B1E22","accent-soft": "#2C3542","ok": "#7FCB9C","ok-soft": "#1D3326","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}},"plum": {"name": "Plum (current)","light": {"page": "#EEF1EE","surface": "#FAFBF9","raised": "#FFFFFF","code-bg": "#F1F4F2","ink": "#1E2623","muted": "#56625D","line": "#D6DDD9","control": "#84918B","accent": "#6B3A6E","accent-ink": "#FFFFFF","accent-soft": "#F0E7F0","ok": "#2B7049","ok-soft": "#E2EFE6","warn": "#8A5E0B","warn-soft": "#F5ECD8","bad": "#A8372B","bad-soft": "#F7E2DE"},"dark": {"page": "#1A201E","surface": "#212826","raised": "#283130","code-bg": "#1D2422","ink": "#E2E8E5","muted": "#A0ACA7","line": "#34403B","control": "#6F7C77","accent": "#D1A9D3","accent-ink": "#1A201E","accent-soft": "#3A2E3B","ok": "#7FCB9C","ok-soft": "#1F3428","warn": "#E3B866","warn-soft": "#3A3020","bad": "#F0948A","bad-soft": "#3E2624"}}};
-const ui = { theme: 'system', ids: false, sid: 'A7', palette: 'harbor' };
-try { ui.palette = localStorage.getItem('signal-palette') || 'harbor'; } catch {}
+// unslop-anything-ignore slop-gradient: the gradients are the review desktop wallpaper behind the window (from the owner's reference), not app surfaces
+const PALETTES = {"nebula":{"name":"Nebula (indigo, magenta)","light":{"page":"#F6F6FB","surface":"#FBFBFE","raised":"#FFFFFF","code-bg":"#EFF0F8","ink":"#1D1F33","muted":"#545978","line":"#DFE0EE","control":"#8A8DAD","accent":"#B02F77","accent-ink":"#FFFFFF","accent-soft":"#F7E4EF","sel":"#B02F77","sel-ink":"#FFFFFF","accent-2":"#1C7FA0","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B4401C","bad-soft":"#F9E5DD","sidebar":"rgba(236,234,248,0.72)","wall":"radial-gradient(900px 520px at 12% 18%, #C9C2F2 0%, transparent 60%), radial-gradient(800px 480px at 88% 85%, #F0C2DD 0%, transparent 60%), radial-gradient(700px 400px at 75% 8%, #BFE3F2 0%, transparent 60%), #E4E2F3"},"dark":{"page":"#16182B","surface":"#1C1F37","raised":"#252949","code-bg":"#13152A","ink":"#E7E8F6","muted":"#A4A7C8","line":"#2E3255","control":"#646A99","accent":"#E35AA3","accent-ink":"#1C0B17","accent-soft":"#34203C","sel":"#A33377","sel-ink":"#FFFFFF","accent-2":"#5CCFEE","ok":"#7FD8A0","ok-soft":"#1C3329","warn":"#F2C46B","warn-soft":"#3A3121","bad":"#FF9466","bad-soft":"#41261E","sidebar":"rgba(30,30,62,0.62)","wall":"radial-gradient(900px 520px at 12% 18%, #3B2C8E 0%, transparent 60%), radial-gradient(800px 480px at 88% 85%, #8E2C6E 0%, transparent 60%), radial-gradient(700px 400px at 75% 8%, #1E5F86 0%, transparent 60%), #120F2A"}},"abyss":{"name":"Abyss (charcoal teal, cyan)","light":{"page":"#F1F5F5","surface":"#F9FBFB","raised":"#FFFFFF","code-bg":"#EAF1F1","ink":"#182326","muted":"#4E5F63","line":"#D4E0E1","control":"#7E9194","accent":"#117477","accent-ink":"#FFFFFF","accent-soft":"#DCEFEF","sel":"#117477","sel-ink":"#FFFFFF","accent-2":"#B0561B","ok":"#3D7425","ok-soft":"#E4F0DD","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(228,238,238,0.72)","wall":"radial-gradient(1000px 600px at 20% 15%, #A9D8D6 0%, transparent 60%), radial-gradient(800px 500px at 85% 90%, #C8E6E4 0%, transparent 60%), #D6E6E5"},"dark":{"page":"#171C20","surface":"#1D2328","raised":"#262E34","code-bg":"#14191C","ink":"#E3EBEC","muted":"#9EADB1","line":"#2E383E","control":"#617076","accent":"#45D0D0","accent-ink":"#0E1D1E","accent-soft":"#1B3A3C","sel":"#1C7F82","sel-ink":"#FFFFFF","accent-2":"#F0894A","ok":"#A5D97F","ok-soft":"#22321B","warn":"#F2C46B","warn-soft":"#3A3121","bad":"#FF8178","bad-soft":"#40221F","sidebar":"rgba(24,48,52,0.6)","wall":"radial-gradient(1000px 600px at 20% 15%, #1E6E70 0%, transparent 60%), radial-gradient(800px 500px at 85% 90%, #0F4A4D 0%, transparent 60%), #0C2A2C"}},"harbor":{"name":"Harbor (calm blue)","light":{"page":"#F2F5F8","surface":"#F9FBFC","raised":"#FFFFFF","code-bg":"#EDF1F5","ink":"#1B2733","muted":"#526070","line":"#D8E0E8","control":"#8593A3","accent":"#2D5F8E","accent-ink":"#FFFFFF","accent-soft":"#E2EBF4","sel":"#2D5F8E","sel-ink":"#FFFFFF","accent-2":"#2D5F8E","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(232,238,245,0.72)","wall":"radial-gradient(1000px 600px at 15% 20%, #B9CDE3 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #D3DFEC 0%, transparent 60%), #DCE4EE"},"dark":{"page":"#151B22","surface":"#1B232C","raised":"#222C37","code-bg":"#18202A","ink":"#E2E8EE","muted":"#9CAAB8","line":"#2F3A46","control":"#6A7888","accent":"#8EB8E2","accent-ink":"#12202E","accent-soft":"#23344A","sel":"#2F5F8E","sel-ink":"#FFFFFF","accent-2":"#8EB8E2","ok":"#7FCB9C","ok-soft":"#1D3326","warn":"#E3B866","warn-soft":"#3A3020","bad":"#F0948A","bad-soft":"#3E2624","sidebar":"rgba(28,40,56,0.62)","wall":"radial-gradient(1000px 600px at 15% 20%, #284A70 0%, transparent 60%), radial-gradient(800px 500px at 85% 85%, #1B3350 0%, transparent 60%), #101820"}},"slate":{"name":"Slate (your round 2 pick)","light":{"page":"#F4F5F7","surface":"#FAFBFC","raised":"#FFFFFF","code-bg":"#EFF1F4","ink":"#232A31","muted":"#545D67","line":"#DADEE3","control":"#86909A","accent":"#485E78","accent-ink":"#FFFFFF","accent-soft":"#E5EAF0","sel":"#485E78","sel-ink":"#FFFFFF","accent-2":"#485E78","ok":"#2B7049","ok-soft":"#E1F0E7","warn":"#8A5E0B","warn-soft":"#F6EDD8","bad":"#B03A2E","bad-soft":"#F8E3E0","sidebar":"rgba(236,238,241,0.72)","wall":"radial-gradient(1000px 600px at 15% 20%, #C9D2DD 0%, transparent 60%), #E1E4E8"},"dark":{"page":"#1B1E22","surface":"#212529","raised":"#282D32","code-bg":"#1E2226","ink":"#E4E6E8","muted":"#A2A9B0","line":"#363C43","control":"#707981","accent":"#ADBED4","accent-ink":"#1B1E22","accent-soft":"#2C3542","sel":"#485E78","sel-ink":"#FFFFFF","accent-2":"#ADBED4","ok":"#7FCB9C","ok-soft":"#1D3326","warn":"#E3B866","warn-soft":"#3A3020","bad":"#F0948A","bad-soft":"#3E2624","sidebar":"rgba(40,44,50,0.62)","wall":"radial-gradient(1000px 600px at 15% 20%, #3A4452 0%, transparent 60%), #15181C"}}};
+const ui = { theme: 'system', ids: false, sid: 'A7', palette: 'nebula', side: null };
+try { ui.palette = localStorage.getItem('signal-palette') || 'nebula'; if (!PALETTES[ui.palette]) ui.palette = 'nebula'; } catch {}
 function applyPalette() {
-  const p = PALETTES[ui.palette] || PALETTES.harbor;
+  const p = PALETTES[ui.palette] || PALETTES.nebula;
   const v = (o) => Object.entries(o).map(([k, x]) => `--${k}: ${x};`).join(' ');
   document.getElementById('palette-style').textContent =
     `:root { ${v(p.light)} } :root[data-theme="light"] { ${v(p.light)} } :root[data-theme="dark"] { ${v(p.dark)} } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${v(p.dark)} } }`;
   const sel = document.getElementById('r-pal'); if (sel) sel.value = ui.palette;
 }
 try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
-
-function bar(s) {
-  const b = D.backends.find((x) => x.id === (s.backend || 'shop'));
-  const state = s.backendState || (b ? b.state : 'running');
-  const label = { running: 'Running', stopped: 'Stopped', error: 'Could not start', starting: 'Starting' }[state];
-  const inProject = s.place && s.place !== 'home';
-  const places = ['endpoints', 'requests', 'data', 'traffic', 'settings'];
-  const first = { endpoints: 'E1', requests: 'R1', data: 'D1', traffic: 'T1', settings: 'S1' };
-  return `<header class="bar">
-    <button class="wordmark" data-go="A14" title="Mockyard menu: app settings, team server, shortcuts, about">Mockyard</button>
-    <button class="switcher" data-go="A10" aria-haspopup="listbox">
-      <span>${inProject ? b.id : 'All backends'}</span><span class="count">${s.runningCount ?? 1} running</span>
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
-    </button>
-    ${inProject ? `<nav class="places" aria-label="${b.id}">${places.map((p) => `<button data-go="${first[p]}" ${s.place === p ? 'aria-current="page"' : ''}>${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</nav>` : ''}
-    <span class="spacer"></span>
-    <button class="search-btn" data-go="A11"><span class="label">Search and actions</span><span class="kbd">⌘K</span></button>
-    ${inProject ? `<div class="server"><span class="state ${state}">${label}</span><span class="port">:${b.port}</span><button data-go="${state === 'running' ? 'X1' : 'E1'}">${state === 'running' ? 'Stop' : 'Start'}</button></div>
-    <button data-go="C1">Connect</button>` : ''}
-    <span class="bar-sep" aria-hidden="true"></span>
-    <button class="icon-btn" data-go="A13" aria-label="Help for this screen" title="Help (⌘?)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4"/><circle cx="8" cy="11.4" r=".5" fill="currentColor"/></svg></button>
-  </header>`;
-}
 
 /* ================= A: app level ================= */
 screen({ id: 'A1', group: 'A', title: 'Web dashboard sign-in (only when served by npx mockyard web)', place: null, render: () => `
@@ -1497,6 +1555,9 @@ const COVERAGE = [
 
 ];
 const DECISIONS = [
+  { q: 'A sidebar is back. Is this one all right?', why: 'You asked for a native Mac app, and Mac apps (Finder, Mail, Xcode) use a source-list sidebar. It is not the old one: Home, your backends with their state, and five places under the open backend, instead of 21 sections in 4 bands. It hides with ⌃⌘S or the toolbar button, and it closes by itself in narrow windows. Version 3 of this page (commit ec53b618) has the top-bar layout for comparison.', see: ['E1', 'A7', 'A10'] },
+  { q: 'Is the native Mac window possible in the app?', why: 'Yes, according to the Tauri docs: titleBarStyle "overlay" with trafficLightPosition (Tauri 2.4 and later; the app uses 2.12) puts the traffic lights in our toolbar, and the "sidebar" window effect gives the real macOS sidebar material (it needs a transparent window). Whether transparent windows need macOSPrivateApi is to be confirmed in the build phase. The web dashboard (npx mockyard web) has no traffic lights and a solid sidebar.' },
+  { q: 'Windows and Linux builds (T17.K2) would show this Mac-style window. Is that fine?', why: 'The usual choice is to keep the same layout and draw that system\'s window buttons instead of the traffic lights. Say if those builds matter for 1.0.' },
   { q: 'Five places: Endpoints, Requests, Data, Traffic, Settings. Is Requests its own place?', why: 'Saved requests, environments, history and the runner are about what you send; Endpoints is about what Mockyard responds. Folding them together made Endpoints crowded. The alternative is a Saved and History switch inside Endpoints.', see: ['R1', 'E1'] },
   { q: 'Is the sidebar gone for good?', why: 'Each place has one list on the left that shows only its own things. There is no global sidebar, no footer and no right bar. Their contents moved into the places (see Coverage).', see: ['E1', 'D1', 'T1'] },
   { q: 'Where did Overview go?', why: 'Addresses and the QR moved to Connect, start and stop to the bar, and the numbers (requests, error rate, slowest, records) to one summary line at the top of Traffic.', see: ['C1', 'T1'] },
@@ -1507,11 +1568,103 @@ const DECISIONS = [
   { q: 'Who decides which scenario responds: the request or you?', why: 'Default: the first scenario (left to right) whose conditions match the request, with Normal as the fallback. "Always one scenario" overrides that for every request, which is how you show an error state in your app. Both are visible at the top of Responses.', see: ['E2', 'E15'] },
   { q: 'In Try it, response headers start folded and request headers start open. Keep that?', why: 'Request headers are what you change most. Response headers are usually only checked, so they fold to keep the body in view. E14 shows them open.', see: ['E1', 'E14'] },
   { q: 'Frozen names stay as they are until the final name (T17.K0).', why: 'x-tempo-* headers, TEMPO_* variables, ~/.tempo-local-backend and tlb_ keys appear unchanged. Rename them only at the K0 gate, with migration.', see: ['S8', 'A14'] },
-  { q: 'Fonts: bundle Atkinson Hyperlegible (about 200 kB) in the desktop app?', why: 'The app runs offline, so the fonts must ship inside it. The alternative is the system font, which is safe but less distinct.' },
+  { q: 'Font: the Mac system font (SF Pro), nothing to bundle.', why: 'Native Mac apps use the system font, so the app ships no font files and works offline. The previous Atkinson Hyperlegible question is closed.' },
   { q: 'Research features not in the spec: add any?', why: 'gRPC and MQTT, breakpoints, compare two requests, AI writes mocks from a prompt, WireMock and Hoppscotch formats, a black theme. Each has a proposed home in Coverage but no screen.' },
-  { q: 'Colours: which palette?', why: 'Use Colours in the review strip to switch every screen between Harbor (calm blue), Lagoon (soft teal), Dune (warm sand with indigo), Slate (your round 2 pick, #485E78) and Plum (the first version). All pass contrast checks in light and dark. Status colours (green, amber, red) stay the same in each, so only the accent and neutrals change. Tell me which one, or which one to adjust.' },
+  { q: 'Colours: which palette?', why: 'Nebula (indigo and magenta) and Abyss (charcoal teal and cyan, with an orange highlight) come from your two reference images; Harbor and Slate are calmer. All pass contrast checks, including white text on selected rows. Your references are dark only, so the light versions are my guess. The desktop picture behind the window is only for review: it is what the see-through sidebar shows.' },
 
 ];
+
+/* ---------- macOS shell: sidebar (source list) and unified toolbar ---------- */
+const ICONS = {
+  home: '<path d="M2.5 7.5 8 3l5.5 4.5V13h-3.5V9.5h-4V13H2.5z"/>',
+  endpoints: '<path d="M3 5h8M9 3l2 2-2 2M13 11H5M7 9l-2 2 2 2"/>',
+  requests: '<path d="M2.5 8 13.5 3 10 13.5 7.5 9z"/><path d="M7.5 9 13.5 3"/>',
+  data: '<ellipse cx="8" cy="4" rx="5" ry="1.8"/><path d="M3 4v8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V4M3 8c0 1 2.2 1.8 5 1.8S13 9 13 8"/>',
+  traffic: '<path d="M1.5 8h3l1.5-4 3 8 1.5-4h4"/>',
+  settings: '<path d="M3 4h6M12 4h1M3 12h1M7 12h6M3 8h2M8 8h5"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="12" r="1.5"/><circle cx="6.5" cy="8" r="1.5"/>',
+  sidebar: '<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/>',
+  search: '<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3 3"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  help: '<circle cx="8" cy="8" r="6.2"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4"/><circle cx="8" cy="11.4" r=".5" fill="currentColor"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+const PLACE_FIRST = { endpoints: 'E1', requests: 'R1', data: 'D1', traffic: 'T1', settings: 'S1' };
+const STATE_WORD = { running: 'Running', stopped: 'Stopped', error: 'Could not start', starting: 'Starting' };
+function sidebar(s) {
+  const cur = s.place;
+  const bk = s.backend || 'shop';
+  const counts = { endpoints: '12', requests: '5', data: '4', traffic: '7' };
+  return `<aside class="sidebar" aria-label="Backends">
+    <div class="lights" aria-hidden="true" data-tauri-drag-region><i></i><i></i><i></i></div>
+    <nav class="side-list" style="position:relative">${region('Sidebar')}
+      <button class="side-item" data-go="A7" ${cur === 'home' ? 'aria-current="page"' : ''}>${icon('home')}Home</button>
+      <div class="side-h">Backends</div>
+      ${D.backends.map((b) => {
+        const open = cur !== 'home' && b.id === bk;
+        const state = b.id === bk && s.backendState ? s.backendState : b.state;
+        return `<button class="side-item" data-go="${b.id === 'tempo' ? 'X2' : b.id === 'shop' ? 'E1' : 'A7'}" aria-expanded="${open}"><span class="dis" aria-hidden="true">${open ? '▼' : '▶'}</span><span class="grow">${b.id}</span><span class="sdot ${state}" role="img" aria-label="${STATE_WORD[state]}" title="${STATE_WORD[state]}, port ${b.port}"></span></button>
+        ${open ? Object.keys(PLACE_FIRST).map((p) => `<button class="side-item sub" data-go="${PLACE_FIRST[p]}" ${cur === p ? 'aria-current="page"' : ''}>${icon(p)}${cap(p)}${counts[p] ? `<span class="n">${counts[p]}</span>` : ''}</button>`).join('') : ''}`;
+      }).join('')}
+    </nav>
+    <div class="side-foot"><button class="quiet" data-go="A9">${icon('plus')}New backend</button></div>
+  </aside>`;
+}
+function toolbar(s) {
+  const b = D.backends.find((x) => x.id === (s.backend || 'shop'));
+  const state = s.backendState || b.state;
+  const inProject = s.place && s.place !== 'home';
+  const sub = { running: `${b.id}, running on :${b.port}`, stopped: `${b.id}, stopped (port ${b.port})`, error: `${b.id}, could not start`, starting: `${b.id}, starting on :${b.port}` }[state];
+  return `<header class="toolbar" data-tauri-drag-region style="position:relative">${region('Toolbar')}
+    ${s.place ? `<button class="icon-btn" data-toggle-side aria-label="Show or hide the sidebar" title="Sidebar (⌃⌘S)">${icon('sidebar')}</button>` : '<div class="lights" aria-hidden="true" style="padding:0 8px 0 6px"><i></i><i></i><i></i></div>'}
+    <div class="ttl">${!s.place ? '<strong>Mockyard</strong>' : inProject ? `<strong>${cap(s.place)}</strong><span>${sub}</span>` : `<strong>All backends</strong><span>${s.runningCount ?? 1} of ${D.backends.length} running</span>`}</div>
+    ${inProject ? `<button data-go="${state === 'running' ? 'X1' : 'X3'}">${state === 'running' ? 'Stop' : 'Start'}</button><button data-go="C1">Connect</button>` : s.place === 'home' ? '<button data-go="A9">New backend</button><button>Open folder</button>' : ''}
+    ${s.place ? `<button class="searchfield" data-go="A11">${icon('search')}<span>Search</span><span class="kbd" style="margin-left:auto">⌘K</span></button>
+    <button class="icon-btn" data-go="A13" aria-label="Help for this screen" title="Help (⌘?)">${icon('help')}</button>` : ''}
+  </header>`;
+}
+
+/* ---------- screens that change meaning in the Mac shell (IDs kept) ---------- */
+const byId = (id) => SCREENS.find((x) => x.id === id);
+Object.assign(byId('A10'), {
+  title: 'Backend actions: right-click a backend in the sidebar (open, start, stop, connect, share, stop all)',
+  render: () => endpointsBody('e1', 'try'),
+  winOverlay: () => `<div class="menu" role="menu" aria-label="shop" style="top:112px;left:130px">
+    <button role="menuitem"><span>Open</span><span class="kbd">↵</span></button>
+    <button role="menuitem" class="on"><span>Stop shop</span><span class="kbd">⌘⇧S</span></button>
+    <button role="menuitem"><span>Restart</span></button><hr>
+    <button role="menuitem"><span>Connect a device…</span></button><button role="menuitem"><span>Share a link…</span></button><button role="menuitem"><span>Copy address</span><span class="kbd">https://localhost:8443</span></button><hr>
+    <button role="menuitem"><span>Show in Finder</span></button><button role="menuitem"><span>Remove from list</span></button><hr>
+    <button role="menuitem"><span>Stop all backends</span></button>
+  </div>`,
+});
+Object.assign(byId('A17'), {
+  after: () => {
+    const t = $('.detail .panel'); const ring = $('.coach-ring'); const coach = $('.coach'); const body = $('.body');
+    if (!t || !ring || !coach) return;
+    const r = t.getBoundingClientRect(); const b = body.getBoundingClientRect();
+    Object.assign(ring.style, { top: `${r.top - b.top + body.scrollTop - 4}px`, left: `${r.left - b.left - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
+    Object.assign(coach.style, { top: `${r.bottom - b.top + body.scrollTop + 12}px`, left: `${r.left - b.left}px` });
+  },
+});
+Object.assign(byId('A18'), {
+  title: 'Native macOS menu bar (Backend menu open), the same actions as ⌘K',
+  render: () => endpointsBody('e1', 'try'),
+  desktop: () => `<div class="macbar" aria-label="macOS menu bar, drawn by macOS"><strong>Mockyard</strong><span>File</span><span>Edit</span><span>View</span><span class="on">Backend</span><span>Request</span><span>Window</span><span>Help</span></div>
+    <div class="menu" role="menu" style="top:26px;left:206px;z-index:41">${[['Stop shop', '⌘⇧S'], ['Restart shop', ''], null, ['Connect a device…', ''], ['Share a link…', ''], ['Show QR code', ''], null, ['Import…', '⌘I'], ['Export…', ''], ['Snapshots…', ''], null, ['Simulate', '›'], ['Show in Finder', ''], ['Settings', '⌘,']].map((m) => m ? `<button role="menuitem"><span>${m[0]}</span>${m[1] ? `<span class="kbd">${m[1]}</span>` : ''}</button>` : '<hr>').join('')}</div>`,
+});
+Object.assign(byId('A19'), {
+  title: 'Menu bar icon: status and quick actions while the window is closed',
+  render: () => homeBody({ update: false }),
+  desktop: () => `<div class="macbar" aria-label="macOS menu bar, drawn by macOS"><strong>Mockyard</strong><span class="grow"></span><span class="on" aria-label="Mockyard menu bar icon">◇ 1</span><span>Wi-Fi</span><span>Tue 11:58</span></div>
+    <div class="menu" role="menu" style="top:26px;right:120px;min-width:280px;z-index:41">
+      <div style="padding:6px 12px" class="small muted">1 of 3 backends running</div>
+      <button role="menuitem"><span class="state running">shop</span><span class="kbd">:8443</span></button>
+      <button role="menuitem"><span class="state error">tempo</span><span class="small muted">Could not start</span></button>
+      <button role="menuitem"><span class="state stopped">admin-portal</span><span class="small muted">Start</span></button>
+      <hr><button role="menuitem"><span>Copy shop address</span></button><button role="menuitem"><span>Stop all</span></button><hr>
+      <button role="menuitem"><span>Open Mockyard</span></button><button role="menuitem"><span>Quit</span><span class="kbd">⌘Q</span></button></div>`,
+});
 
 SCREENS.sort((a, b) => 'AERDTSCX'.indexOf(a.group) - 'AERDTSCX'.indexOf(b.group) || +a.id.slice(1) - +b.id.slice(1));
 /* ================= Router and review tools ================= */
@@ -1524,13 +1677,17 @@ function go(id, push = true) {
   const s = SCREENS.find((x) => x.id === id) || SCREENS[0];
   ui.sid = s.id;
   const app = $('#app');
-  app.innerHTML = (s.place ? bar(s) : '') + (s.notice ? s.notice() : '') + `<div class="body">${s.render()}</div><span class="idbadge region" style="top:auto;bottom:8px;right:8px" aria-hidden="true">${s.id}</span>`;
+  const closed = ui.side === null ? innerWidth < 960 : !ui.side;
+  app.className = s.desktop ? 'has-desktop' : '';
+  app.innerHTML = (s.desktop ? s.desktop() : '') + `<div class="window ${s.place ? '' : 'no-side'} ${s.place && closed ? 'side-closed' : ''}">${s.place ? sidebar(s) : ''}<div class="main">${toolbar(s)}${s.notice ? s.notice() : ''}<div class="body">${s.render()}</div></div>${s.winOverlay ? s.winOverlay() : ''}<span class="idbadge region" style="top:auto;bottom:8px;right:8px" aria-hidden="true">${s.id}</span></div>`;
+  if (s.after) s.after();
   $('#r-id').textContent = s.id; $('#r-title').textContent = s.title;
   const i = SCREENS.indexOf(s); $('#r-count').textContent = `${i + 1} of ${SCREENS.length}`;
   if (push) { try { history.replaceState(null, '', '#' + s.id); } catch {} }
   document.title = `${s.id} · Mockyard Signal`;
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-toggle-side]')) { ui.side = !!$('.window.side-closed'); go(ui.sid, false); return; }
   const g = e.target.closest('[data-go]');
   if (g && !e.target.closest('.review-sheet .screen-index')) { e.preventDefault(); go(g.dataset.go); return; }
 });
@@ -1571,6 +1728,7 @@ $('#r-dec').onclick = () => reviewSheet('Decisions for you', `<ol style="margin:
 
 if (new URLSearchParams(location.search).get('palette')) ui.palette = new URLSearchParams(location.search).get('palette');
 applyPalette();
+let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => go(ui.sid, false), 150); });
 $('#r-pal').onchange = (e) => { ui.palette = e.target.value; try { localStorage.setItem('signal-palette', ui.palette); } catch {} applyPalette(); };
 applyTheme();
 const start = (location.hash || '').slice(1);
