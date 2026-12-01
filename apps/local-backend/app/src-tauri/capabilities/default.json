@@ -2,12 +2,11 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-capability",
   "description": "The main window: events from Rust and the app's own commands. File and folder dialogs are opened from Rust, so the webview has no dialog permission.",
-  "windows": [
-    "main"
-  ],
+  "windows": ["main"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
     "allow-set-menu",
     "allow-list-backends",
     "allow-backend-status",

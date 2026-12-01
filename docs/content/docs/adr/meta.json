@@ -21,6 +21,7 @@
     "015-dynamic-forms",
     "016-removable-app-icons",
     "017-optional-cms",
-    "018-mockyard"
+    "018-mockyard",
+    "020-native-mac-window"
   ]
 }

@@ -40,7 +40,7 @@ export function TitleBar({
   const running = backends.filter((backend) => backend.state === 'running');
   const manageable = running.filter((backend) => canManage(backend.path));
   return (
-    <div className="studio-titlebar">
+    <div className="studio-titlebar" data-tauri-drag-region="deep">
       <span className="studio-brand">{BRAND.product.name}</span>
       <Tabs
         id="projects"
