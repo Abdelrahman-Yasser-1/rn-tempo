@@ -27,6 +27,7 @@ function EndpointCount({ backend }: { backend: BackendStatus }) {
 }
 export type SidebarProps = Readonly<{
   state: SignalState;
+  hidden?: boolean;
   dispatch: Dispatch<SignalAction>;
   backends: readonly BackendStatus[];
   onCreate: () => void;
@@ -37,6 +38,7 @@ export type SidebarProps = Readonly<{
 }>;
 export function Sidebar({
   state,
+  hidden = false,
   dispatch,
   backends,
   onCreate,
@@ -71,7 +73,7 @@ export function Sidebar({
   function keyDown(event: KeyboardEvent<HTMLButtonElement>, backend?: BackendStatus) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>('nav button') ?? [])];
+      const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>('.signal-side-list button') ?? [])];
       rows[
         (rows.indexOf(event.currentTarget) + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) %
           rows.length
@@ -197,9 +199,9 @@ export function Sidebar({
     ];
   }
   return (
-    <aside className="signal-sidebar" aria-label="Backends" ref={root}>
+    <nav id="signal-backends" className="signal-sidebar" aria-label="Backends" hidden={hidden} ref={root}>
       <div className="signal-lights" data-tauri-drag-region="deep" />
-      <nav className="signal-side-list" aria-label="Backend navigation">
+      <div className="signal-side-list">
         <button
           type="button"
           className="signal-side-item"
@@ -273,7 +275,7 @@ export function Sidebar({
             </Fragment>
           );
         })}
-      </nav>
+      </div>
       {error && <p role="alert">{error}</p>}
       {canCreate && (
         <div className="signal-side-foot">
@@ -291,6 +293,6 @@ export function Sidebar({
         }}
         items={menu ? menuItems(menu.backend) : []}
       />
-    </aside>
+    </nav>
   );
 }

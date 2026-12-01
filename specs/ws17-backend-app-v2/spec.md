@@ -149,7 +149,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 - [x] **T17.C2** Core components with tests. Kept as built.
 - [x] **T17.C3** Studio shell. Superseded by T17.C9 and T17.C10.
 - [x] **T17.C4** Native menu bar and command registry. Kept, and updated by T17.C11.
-- [ ] **T17.C5** Keyboard map and the Shortcuts sheet (⌘/, screen A12). Accessibility pass: roles, focus order and screen-reader labels.
+- [x] **T17.C5** Keyboard map and the Shortcuts sheet (⌘/, screen A12). Accessibility pass: roles, focus order and screen-reader labels.
 - [ ] **T17.C6** The guide kit components from T17.J1: loader, `HelpLink`, `Tip`, `HelpIcon`, the Help sheet (A13), ⌘K guide results (A11) and the CI check.
 - [x] **T17.C7** Harbor tokens.
   - **Files:**

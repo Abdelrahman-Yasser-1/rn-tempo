@@ -17,3 +17,15 @@ it('AC-2 does not offer stopped addresses or fabricate a network address', () =>
   expect(screen.getByText(/Start shop to connect/)).toBeInTheDocument();
   expect(screen.queryByRole('img')).toBeNull();
 });
+
+it('AC-5 contains focus when an outside control tries to take it', () => {
+  const outside = document.createElement('button');
+  document.body.append(outside);
+  try {
+    renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());
+    outside.focus();
+    expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toContainElement(document.activeElement as HTMLElement);
+  } finally {
+    outside.remove();
+  }
+});

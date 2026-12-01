@@ -6,6 +6,7 @@ import { PLACE_NAMES } from './places';
 import type { Place } from './signalStore';
 export function Toolbar({
   backend,
+  sidebarVisible,
   place,
   backends,
   onToggle,
@@ -17,6 +18,7 @@ export function Toolbar({
   canManage,
 }: Readonly<{
   backend?: BackendStatus;
+  sidebarVisible?: boolean;
   place?: Place;
   backends: readonly BackendStatus[];
   onToggle: () => void;
@@ -34,6 +36,9 @@ export function Toolbar({
         type="button"
         className="signal-quiet"
         onClick={onToggle}
+        id="signal-sidebar-toggle"
+        aria-controls="signal-backends"
+        aria-expanded={sidebarVisible}
         aria-label="Show or hide the sidebar"
         title="Sidebar (⌃⌘S)"
       >
@@ -77,7 +82,7 @@ export function Toolbar({
           </>
         )
       )}
-      <button type="button" className="signal-search" onClick={onSearch}>
+      <button type="button" className="signal-search" aria-label="Search" onClick={onSearch}>
         <Icon name="search" />
         <span>Search</span>
         <kbd>⌘K</kbd>

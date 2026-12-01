@@ -58,7 +58,7 @@ describe('ContextMenu', () => {
     await userEvent.keyboard('[Escape]');
     expect(screen.queryByRole('menu')).toBeNull();
   });
-  it('AC-4: clamps to viewport, closes outside and on Tab', async () => {
+  it('AC-4: clamps to viewport, closes outside and traps Tab', async () => {
     render(<Harness />);
     await userEvent.click(screen.getByText('Open'));
     const menu = screen.getByRole('menu');
@@ -67,7 +67,11 @@ describe('ContextMenu', () => {
     fireEvent.pointerDown(screen.getByText('Outside'));
     expect(screen.queryByRole('menu')).toBeNull();
     await userEvent.click(screen.getByText('Open'));
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus();
     await userEvent.tab();
-    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus();
+    await userEvent.keyboard('[Escape]');
+    expect(screen.getByText('Open')).toHaveFocus();
   });
 });

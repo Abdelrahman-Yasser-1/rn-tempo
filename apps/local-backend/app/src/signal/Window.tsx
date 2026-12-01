@@ -23,7 +23,7 @@ import { ConnectSheet } from './ConnectSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
-import { available, PLACE_RENDERERS } from './places';
+import { available, PLACE_NAMES, PLACE_RENDERERS } from './places';
 import { loadSignalState, saveSignalState, signalReducer } from './signalStore';
 import './signal.css';
 
@@ -66,6 +66,8 @@ function SignalWindow() {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
   const toggle = () => {
+    if (sidebarVisible && document.activeElement?.closest('#signal-backends'))
+      document.getElementById('signal-sidebar-toggle')?.focus();
     dispatch({ type: 'toggleSidebar', automaticVisible: !narrow });
   };
   useEffect(() => {
@@ -217,6 +219,7 @@ function SignalWindow() {
     <div className="signal-app">
       <div className="signal-window" data-sidebar={sidebarVisible}>
         <Sidebar
+          hidden={!sidebarVisible}
           state={{ ...state, route: route.kind === 'place' ? { ...route, place } : route }}
           dispatch={dispatch}
           backends={list}
@@ -230,6 +233,7 @@ function SignalWindow() {
         />
         <div className="signal-main">
           <Toolbar
+            sidebarVisible={sidebarVisible}
             backend={backend}
             place={place}
             backends={list}
@@ -306,6 +310,7 @@ function SignalWindow() {
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
                 <div className="signal-place">
+                  <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place !== 'requests' && backendRenderers(open)[PLACE_RENDERERS[place]](backend)}
                   {place === 'settings' && api.team !== null && canManage(backend.path) && (
                     <section aria-label="Team">
@@ -317,6 +322,7 @@ function SignalWindow() {
               </RoleProvider>
             ) : (
               <div className="signal-empty">
+                <h1>Backend unavailable</h1>
                 <p>
                   {backends.isPending
                     ? 'Loading backend…'

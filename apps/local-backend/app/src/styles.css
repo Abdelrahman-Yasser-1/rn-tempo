@@ -93,12 +93,9 @@ button.ghost {
 button.ghost:hover:not(:disabled) {
   color: var(--text);
 }
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+:focus-visible {
+  outline: var(--md-focus-ring);
+  outline-offset: var(--md-focus-offset);
 }
 
 input,
@@ -1005,4 +1002,12 @@ fieldset.plain-fieldset legend {
 .live-log li {
   padding: 2px 0;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
