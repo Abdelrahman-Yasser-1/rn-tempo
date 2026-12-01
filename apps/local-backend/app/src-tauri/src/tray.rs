@@ -1,4 +1,4 @@
-//! The menu bar item: the backends with a start/stop entry each, plus "Open window" and "Quit".
+//! Signal tray: fleet status, per-backend toggles and global actions.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -13,7 +13,6 @@ use crate::registry;
 use crate::state::AppState;
 
 const TRAY_ID: &str = "main";
-const MAX_ITEMS: usize = 12;
 const REFRESH_EVERY: Duration = Duration::from_secs(3);
 
 /// One tray entry: a project and whether its server runs.
@@ -21,20 +20,33 @@ const REFRESH_EVERY: Duration = Duration::from_secs(3);
 pub struct Entry {
     pub path: PathBuf,
     pub name: String,
-    pub running: bool,
+    pub state: RunState,
+    pub port: Option<u16>,
 }
 
 pub fn label(entry: &Entry) -> String {
-    format!(
-        "{} {}  {}",
-        if entry.running {
-            "\u{25CF}"
-        } else {
-            "\u{25CB}"
-        },
-        entry.name,
-        if entry.running { "Stop" } else { "Start" }
-    )
+    let status = match entry.state {
+        RunState::Running => entry
+            .port
+            .map_or_else(|| "Running".into(), |port| format!("Running :{port}")),
+        RunState::Starting => "Starting…".into(),
+        RunState::Stopped => "Stopped".into(),
+        RunState::Error => "Could not start".into(),
+    };
+    let action = if entry.state == RunState::Running {
+        "Stop"
+    } else {
+        "Start"
+    };
+    format!("{} — {status} — {action}", entry.name)
+}
+
+fn header(entries: &[Entry]) -> String {
+    let running = entries
+        .iter()
+        .filter(|entry| entry.state == RunState::Running)
+        .count();
+    format!("{running} of {} backends running", entries.len())
 }
 
 pub fn show_window(app: &AppHandle) {
@@ -52,12 +64,12 @@ fn entries(app: &AppHandle) -> Vec<Entry> {
     let state = app.state::<AppState>();
     registry::load(&dir)
         .into_iter()
-        .take(MAX_ITEMS)
         .filter_map(|path| {
             let path = std::fs::canonicalize(path).ok()?;
             let status = state.fleet.status(&path);
             Some(Entry {
-                running: matches!(status.state, RunState::Running | RunState::Starting),
+                state: status.state,
+                port: status.port,
                 name: status.name,
                 path,
             })
@@ -67,33 +79,45 @@ fn entries(app: &AppHandle) -> Vec<Entry> {
 
 fn build_menu(app: &AppHandle, entries: &[Entry]) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
-    if entries.is_empty() {
-        menu.append(&MenuItem::with_id(
-            app,
-            "none",
-            "No backends yet",
-            false,
-            None::<&str>,
-        )?)?;
-    }
+    menu.append(&MenuItem::with_id(
+        app,
+        "status",
+        header(entries),
+        false,
+        None::<&str>,
+    )?)?;
     for (index, entry) in entries.iter().enumerate() {
         menu.append(&MenuItem::with_id(
             app,
             format!("toggle:{index}"),
             label(entry),
-            true,
+            entry.state != RunState::Starting,
             None::<&str>,
         )?)?;
     }
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&MenuItem::with_id(
         app,
+        "stop-all",
+        "Stop all",
+        entries.iter().any(|entry| entry.state == RunState::Running),
+        None::<&str>,
+    )?)?;
+    menu.append(&PredefinedMenuItem::separator(app)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
         "open",
-        "Open window",
+        format!("Open {}", crate::brand::PRODUCT_NAME),
         true,
         None::<&str>,
     )?)?;
-    menu.append(&MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
+        "quit",
+        "Quit",
+        true,
+        Some("CmdOrCtrl+q"),
+    )?)?;
     Ok(menu)
 }
 
@@ -146,6 +170,12 @@ pub fn build(app: &AppHandle) -> tauri::Result<TrayIcon> {
                 .and_then(|n| n.parse::<usize>().ok())
             {
                 toggle(app, index);
+            } else if id == "stop-all" {
+                let handle = app.clone();
+                std::thread::spawn(move || {
+                    handle.state::<AppState>().fleet.stop_all();
+                    apply(&handle, entries(&handle));
+                });
             } else if id == "open" {
                 show_window(app);
             } else if id == "quit" {
@@ -185,9 +215,44 @@ mod tests {
         let entry = |running| Entry {
             path: "/p".into(),
             name: "demo".into(),
-            running,
+            state: if running {
+                RunState::Running
+            } else {
+                RunState::Stopped
+            },
+            port: None,
         };
-        assert!(label(&entry(true)).ends_with("Stop"));
-        assert!(label(&entry(false)).ends_with("Start"));
+        assert_eq!(label(&entry(true)), "demo — Running — Stop");
+        assert_eq!(label(&entry(false)), "demo — Stopped — Start");
+    }
+    #[test]
+    fn status_words_ports_and_fleet_counts() {
+        let entry = |state, port| Entry {
+            path: "/p".into(),
+            name: "shop".into(),
+            state,
+            port,
+        };
+        assert_eq!(
+            label(&entry(RunState::Running, Some(8443))),
+            "shop — Running :8443 — Stop"
+        );
+        assert_eq!(
+            label(&entry(RunState::Error, None)),
+            "shop — Could not start — Start"
+        );
+        assert_eq!(
+            label(&entry(RunState::Starting, None)),
+            "shop — Starting… — Start"
+        );
+        assert_eq!(header(&[]), "0 of 0 backends running");
+        assert_eq!(
+            header(&[
+                entry(RunState::Running, Some(8443)),
+                entry(RunState::Stopped, None),
+                entry(RunState::Error, None)
+            ]),
+            "1 of 3 backends running"
+        );
     }
 }
