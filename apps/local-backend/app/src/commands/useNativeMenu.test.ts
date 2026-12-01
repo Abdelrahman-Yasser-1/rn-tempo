@@ -9,7 +9,7 @@ import { createRegistry } from './registry';
 import { useNativeMenu } from './useNativeMenu';
 import { context, makeActions, projects } from './testFixtures';
 
-const commands = createRegistry(makeActions(), projects);
+const commands = createRegistry(makeActions(), projects, context);
 const model = buildMenu(commands, { ...context, desktop: true });
 describe('native menu synchronization', () => {
   it('AC-1 transport sends the model and decodes command events without touching the tray', async () => {
@@ -25,8 +25,8 @@ describe('native menu synchronization', () => {
     await api.setMenu?.(model);
     expect(invoke).toHaveBeenCalledWith('set_menu', { model });
     expect(listen).toHaveBeenCalledWith('menu://command', expect.any(Function));
-    event?.({ payload: 'project.new' });
-    expect(run).toHaveBeenCalledWith('project.new');
+    event?.({ payload: 'backend:new' });
+    expect(run).toHaveBeenCalledWith('backend:new');
   });
   it('AC-2 installs after listening, updates enabled state, uses latest callback and unlistens', async () => {
     let event: ((id: string) => void) | undefined;
@@ -56,12 +56,12 @@ describe('native menu synchronization', () => {
       expect(setMenu).toHaveBeenCalledTimes(2);
     });
     act(() => {
-      event?.('project.stop');
+      event?.('backend:start-stop');
     });
-    expect(latest).toHaveBeenCalledWith('project.stop');
+    expect(latest).toHaveBeenCalledWith('backend:start-stop');
     expect(run).not.toHaveBeenCalled();
     const backend = setMenu.mock.calls[1]?.[0].find((entry) => entry.id === 'Backend');
-    expect(backend?.children?.find((entry) => entry.id === 'project.start')?.enabled).toBe(false);
+    expect(backend?.children?.find((entry) => entry.id === 'backend:restart')?.enabled).toBe(true);
     view.unmount();
     expect(unlisten).toHaveBeenCalledOnce();
     expect(error).not.toHaveBeenCalled();

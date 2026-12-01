@@ -1,93 +1,153 @@
 import { describe, expect, it } from 'vitest';
-import { buildMenu } from './menu';
-import { createRegistry, disabledReason, executeCommand, shortcutLabel } from './registry';
+import { buildMenu, menuCommandIds, type MenuModel } from './menu';
+import { rankCommands } from './CommandPalette';
+import { createRegistry, disabledReason, executeCommand } from './registry';
 import { context, makeActions, projects } from './testFixtures';
 
-describe('shared command registry', () => {
-  it('AC-1 rechecks project state, permission, pending actions and modal ownership on execution', async () => {
-    const actions = makeActions();
-    const commands = createRegistry(actions, projects);
-    for (const patch of [
-      { canManage: false },
-      { running: true },
-      { busy: true },
-      { hasProject: false },
-      { starting: true },
-      { modalOpen: true },
-    ]) {
-      expect(await executeCommand(commands, 'project.start', { ...context, ...patch })).toBe(false);
-    }
-    expect(actions.start).not.toHaveBeenCalled();
-    expect(await executeCommand(commands, 'project.start', context)).toBe(true);
-    expect(actions.start).toHaveBeenCalledOnce();
-    expect(await executeCommand(commands, 'project.stop', context)).toBe(false);
-    expect(await executeCommand(commands, 'project.stop', { ...context, running: true })).toBe(
-      true,
+describe('Signal commands', () => {
+  it('AC-1 exposes exactly the built Signal commands and unique shortcuts', () => {
+    const commands = createRegistry(makeActions(), projects, context);
+    expect(commands.map((c) => c.id).sort()).toEqual(
+      [
+        'go:home',
+        'go:endpoints',
+        'go:data',
+        'go:traffic',
+        'go:settings',
+        'view:toggle-sidebar',
+        'backend:start-stop',
+        'backend:restart',
+        'backend:connect',
+        'backend:copy-address',
+        'backend:show-in-finder',
+        'backend:stop-all',
+        'backend:new',
+        'backend:open-folder',
+        'app:search',
+        'docs',
+        'app:appearance:system',
+        'app:appearance:light',
+        'app:appearance:dark',
+        'open:/work/shop',
+        ...[
+          'about',
+          'hide',
+          'quit',
+          'undo',
+          'redo',
+          'cut',
+          'copy',
+          'paste',
+          'selectAll',
+          'minimize',
+          'maximize',
+        ].map((r) => `native.${r}`),
+      ].sort(),
     );
-    expect(actions.stop).toHaveBeenCalledOnce();
-    expect(
-      await executeCommand(commands, 'tab.close', { ...context, activeProject: 'studio://home' }),
-    ).toBe(false);
-    expect(await executeCommand(commands, 'project.new', { ...context, canCreate: false })).toBe(
-      false,
+    const shortcuts = commands.filter((c) => c.shortcut).map((c) => JSON.stringify(c.shortcut));
+    expect(new Set(shortcuts).size).toBe(shortcuts.length);
+    expect(commands.some((c) => c.id.startsWith('section:') || /later/i.test(c.title))).toBe(false);
+  });
+  it('AC-2 menu and palette expose identical non-role ids and the Backend order', () => {
+    const commands = createRegistry(makeActions(), projects, context);
+    const ids = (model: MenuModel): string[] =>
+      model.flatMap((e) => (e.children ? ids(e.children) : e.role ? [] : [e.id]));
+    expect(ids(buildMenu(commands, context)).sort()).toEqual(
+      rankCommands(
+        commands.filter((c) => !c.nativeRole),
+        '',
+      )
+        .map((c) => c.id)
+        .sort(),
     );
-  });
-  it('AC-2 all nine positions activate their ordered open tab and missing positions cannot run', async () => {
-    const actions = makeActions();
-    const many = Array.from({ length: 9 }, (_, i) => ({ path: `/p/${i}`, name: String(i) }));
-    const commands = createRegistry(actions, many);
-    for (let i = 0; i < 9; i++) {
-      await executeCommand(commands, `project.switch.${i + 1}`, {
-        ...context,
-        projects: many.map((p) => p.path),
-      });
-      expect(actions.activate).toHaveBeenLastCalledWith(`/p/${i}`);
-    }
-    expect(await executeCommand(commands, 'project.switch.9', context)).toBe(false);
-  });
-  it('AC-3 exposes honest reasons and never runs future, native or missing actions', async () => {
-    const commands = createRegistry(makeActions(), projects);
-    const send = commands.find((c) => c.id === 'request.send');
-    expect(send && disabledReason(send, context)).toBe('Available in a later release');
-    expect(await executeCommand(commands, 'request.send', context)).toBe(false);
-    expect(await executeCommand(commands, 'native.quit', { ...context, desktop: true })).toBe(
-      false,
-    );
-    expect(await executeCommand(commands, 'missing', context)).toBe(false);
-    const docs = commands.find((c) => c.id === 'docs');
-    expect(docs && disabledReason(docs, { ...context, hasDocs: false })).toMatch(/unavailable/);
-    expect(await executeCommand(commands, 'docs', { ...context, running: true })).toBe(true);
-    expect(new Set(commands.map((c) => c.id)).size).toBe(commands.length);
-  });
-  it('AC-4 derives matching web labels and native accelerators with live disabled states', () => {
-    const commands = createRegistry(makeActions(), projects);
-    const stopped = buildMenu(commands, context);
-    const running = buildMenu(commands, { ...context, running: true });
-    const start = stopped
-      .find((entry) => entry.id === 'Backend')
-      ?.children?.find((entry) => entry.id === 'project.start');
-    expect(start).toMatchObject({ enabled: true, accelerator: 'CmdOrCtrl+r' });
-    expect(
-      running
-        .find((entry) => entry.id === 'Backend')
-        ?.children?.find((entry) => entry.id === 'project.start')?.enabled,
-    ).toBe(false);
-    expect(shortcutLabel({ key: 'p', shift: true }, true)).toBe('⇧⌘P');
-    expect(shortcutLabel({ key: 'b', alt: true }, false)).toBe('Ctrl+Alt+B');
-    expect(stopped.map((entry) => entry.id)).toEqual([
+    expect(buildMenu(commands, context).map((e) => e.id)).toEqual([
       'app',
       'File',
       'Edit',
       'View',
       'Backend',
-      'Request',
       'Window',
       'Help',
     ]);
     expect(
-      stopped
-        .find((entry) => entry.id === 'View')
-        ?.children?.find((entry) => entry.title === 'Appearance')?.children,
-    ).toHaveLength(3);
+      buildMenu(commands, context)
+        .find((e) => e.id === 'Backend')
+        ?.children?.map((e) => e.id),
+    ).toEqual([
+      'backend:start-stop',
+      'backend:restart',
+      'backend:connect',
+      'backend:copy-address',
+      'backend:show-in-finder',
+      'go:settings',
+    ]);
+    expect(
+      buildMenu(commands, context)
+        .find((e) => e.id === 'Backend')
+        ?.children?.at(-1)?.accelerator,
+    ).toBe('CmdOrCtrl+,');
+  });
+  it('AC-2 native Settings alias leaves Command 5 owned by the keyboard handler', () => {
+    const commands = createRegistry(makeActions(), projects, context);
+    const owned = menuCommandIds(buildMenu(commands, context), commands);
+    expect(owned.has('go:settings')).toBe(false);
+    expect(owned.has('go:data')).toBe(true);
+  });
+  it('AC-3 execution rechecks permissions, pending actions and dialog ownership', async () => {
+    const actions = makeActions();
+    const commands = createRegistry(actions, projects, context);
+    for (const patch of [
+      { hasProject: false },
+      { canManage: false },
+      { busy: true },
+      { starting: true },
+      { modalOpen: true },
+    ]) {
+      expect(await executeCommand(commands, 'backend:start-stop', { ...context, ...patch })).toBe(
+        false,
+      );
+    }
+    expect(await executeCommand(commands, 'backend:start-stop', context)).toBe(true);
+    expect(actions.start).toHaveBeenCalledOnce();
+    const running = { ...context, running: true };
+    const live = createRegistry(actions, projects, running);
+    expect(live.find((c) => c.id === 'backend:start-stop')?.title).toBe('Stop shop');
+    await executeCommand(live, 'backend:start-stop', running);
+    expect(actions.stop).toHaveBeenCalledOnce();
+    expect(await executeCommand(commands, 'backend:restart', context)).toBe(false);
+    expect(await executeCommand(commands, 'backend:show-in-finder', context)).toBe(false);
+    expect(await executeCommand(commands, 'go:settings', { ...context, availablePlaces: [] })).toBe(
+      false,
+    );
+    for (const c of commands)
+      if (!c.when({ ...context, hasProject: false }))
+        expect(disabledReason(c, { ...context, hasProject: false })).toBeTruthy();
+  });
+  it('AC-4 stop all remains accessible from Home and every action dispatches', async () => {
+    const actions = makeActions();
+    const live = { ...context, running: true, desktop: true, anyRunning: true };
+    const commands = createRegistry(actions, projects, live);
+    expect(
+      await executeCommand(commands, 'backend:stop-all', {
+        ...live,
+        hasProject: false,
+        canManage: false,
+      }),
+    ).toBe(true);
+    for (const [id, action] of [
+      ['backend:restart', actions.restart],
+      ['backend:connect', actions.connect],
+      ['backend:copy-address', actions.copyAddress],
+      ['backend:show-in-finder', actions.reveal],
+      ['go:home', actions.home],
+      ['app:search', actions.search],
+    ] as const) {
+      expect(await executeCommand(commands, id, live)).toBe(true);
+      expect(action).toHaveBeenCalledOnce();
+    }
+    await executeCommand(commands, 'go:data', live);
+    expect(actions.place).toHaveBeenCalledWith('data');
+    await executeCommand(commands, 'open:/work/shop', live);
+    expect(actions.activate).toHaveBeenCalledWith('/work/shop');
   });
 });

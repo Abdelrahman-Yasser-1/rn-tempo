@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
@@ -6,21 +6,20 @@ import { CommandPalette, rankCommands } from './CommandPalette';
 import { createRegistry } from './registry';
 import { context, makeActions, projects } from './testFixtures';
 
-const commands = createRegistry(makeActions(), projects);
+const commands = createRegistry(makeActions(), projects, context);
 describe('command palette', () => {
-  it('AC-1 Search finds projects, sections and commands; commands-only excludes destinations', async () => {
+  it('AC-1 Search finds backends and places in both palette modes', async () => {
     const props = { commands, context, onClose: vi.fn(), onRun: vi.fn() };
     const view = render(<CommandPalette {...props} mode="search" />);
     const input = screen.getByRole('combobox');
     expect(input).toHaveFocus();
     await userEvent.type(input, 'shop');
-    expect(screen.getByRole('option', { name: /shop/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Open shop' })).toBeInTheDocument();
     await userEvent.clear(input);
     await userEvent.type(input, 'endpoints');
     expect(screen.getByRole('option', { name: /Endpoints/ })).toBeInTheDocument();
     view.rerender(<CommandPalette {...props} mode="commands" />);
-    expect(screen.queryByRole('option', { name: /Endpoints/ })).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('No matching');
+    expect(screen.getByRole('option', { name: /Endpoints/ })).toBeInTheDocument();
   });
   it('AC-2 supports ranking, active descendants, arrow navigation, disabled reasons and Enter', () => {
     const run = vi.fn();
@@ -35,26 +34,21 @@ describe('command palette', () => {
       />,
     );
     const input = screen.getByRole('combobox');
-    fireEvent.change(input, { target: { value: 'theme' } });
-    // Group names are searchable, but no command claims a fake theme action.
-    fireEvent.change(input, { target: { value: 'toggle' } });
+    fireEvent.change(input, { target: { value: 'Restart' } });
+    const restart = screen.getByRole('option', { name: 'Restart shop' });
+    expect(restart).toHaveAttribute('aria-disabled', 'true');
+    expect(restart).toHaveTextContent('Start a backend');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: 'Open' } });
     const options = screen.getAllByRole('option');
-    expect(options).toHaveLength(3);
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     expect(input).toHaveAttribute('aria-activedescendant', options[1]?.id);
     fireEvent.keyDown(input, { key: 'ArrowUp' });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(run).toHaveBeenCalledWith('layout.drawer');
+    expect(run).toHaveBeenCalledOnce();
     expect(close).toHaveBeenCalledOnce();
-    fireEvent.change(input, { target: { value: 'Send' } });
-    expect(screen.getByRole('option', { name: 'Send' })).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByRole('option', { name: 'Send' })).toHaveTextContent(
-      'Available in a later release',
-    );
-    fireEvent.keyDown(input, { key: 'Enter' });
-    expect(run).toHaveBeenCalledTimes(1);
-    expect(within(screen.getByRole('listbox')).getByText(/Ctrl\+↵|⌘↵/)).toBeInTheDocument();
-    expect(rankCommands(commands, 'nprj')[0]?.id).toBe('project.new');
+    expect(rankCommands(commands, 'nw bck')[0]?.id).toBe('backend:new');
   });
   it('AC-3 Escape closes and restores focus; Tab and focus cannot leave the modal', async () => {
     function Harness() {

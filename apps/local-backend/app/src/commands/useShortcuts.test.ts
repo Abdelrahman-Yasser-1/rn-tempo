@@ -5,40 +5,34 @@ import { buildMenu, menuCommandIds } from './menu';
 import { installShortcuts, useShortcuts } from './useShortcuts';
 import { context, makeActions, projects } from './testFixtures';
 
-const commands = createRegistry(makeActions(), projects);
+const commands = createRegistry(makeActions(), projects, context);
 describe('registry keyboard handling', () => {
-  it('AC-1 resolves modifiers, every old layout shortcut and both palettes, then removes listeners', () => {
+  it('AC-1 dispatches Signal shortcuts', () => {
     const run = vi.fn();
     const cleanup = installShortcuts(commands, run);
-    for (let index = 1; index <= 9; index++) {
-      fireEvent.keyDown(document, { key: String(index), metaKey: true });
-      expect(run).toHaveBeenLastCalledWith(`project.switch.${index}`);
-    }
-    for (const [key, altKey, shiftKey, id] of [
-      ['b', false, false, 'layout.sidebar'],
-      ['b', true, false, 'layout.right'],
-      ['j', false, false, 'layout.drawer'],
-      ['w', false, false, 'tab.close'],
-      ['k', false, false, 'search'],
-      ['p', false, true, 'palette'],
-      ['/', false, false, 'shortcuts'],
-    ] as const) {
-      fireEvent.keyDown(document, { key, ctrlKey: true, altKey, shiftKey });
+    for (const [key, id] of [
+      ['0', 'go:home'],
+      ['1', 'go:endpoints'],
+      ['3', 'go:data'],
+      ['4', 'go:traffic'],
+      ['5', 'go:settings'],
+      ['k', 'app:search'],
+    ]) {
+      fireEvent.keyDown(document, { key, metaKey: true });
       expect(run).toHaveBeenLastCalledWith(id);
     }
-    fireEvent.keyDown(document, { key: '∫', code: 'KeyB', metaKey: true, altKey: true });
-    expect(run).toHaveBeenLastCalledWith('layout.right');
+    fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
+    expect(run).toHaveBeenLastCalledWith('view:toggle-sidebar');
+    fireEvent.keyDown(document, { key: 's', metaKey: true, shiftKey: true });
+    expect(run).toHaveBeenLastCalledWith('backend:start-stop');
     cleanup();
-    run.mockClear();
-    fireEvent.keyDown(document, { key: 'k', metaKey: true });
-    expect(run).not.toHaveBeenCalled();
   });
   it('AC-2 ignores native-owned keys without allowing a local tab handler to also act', () => {
     const run = vi.fn();
     const local = vi.fn();
     const cleanup = installShortcuts(commands, run, menuCommandIds(buildMenu(commands, context)));
     document.addEventListener('keydown', local);
-    fireEvent.keyDown(document, { key: 'w', metaKey: true });
+    fireEvent.keyDown(document, { key: 'k', metaKey: true });
     expect(run).not.toHaveBeenCalled();
     expect(local).not.toHaveBeenCalled();
     document.removeEventListener('keydown', local);

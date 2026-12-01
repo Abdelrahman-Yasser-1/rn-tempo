@@ -1,10 +1,7 @@
 import { vi } from 'vitest';
-import { HOME } from '../signal/legacyCommands';
 import type { CommandActions, CommandContext } from './registry';
-
 export const context: CommandContext = {
-  activeProject: '/work/shop',
-  projects: [HOME, '/work/shop'],
+  name: 'shop',
   hasProject: true,
   running: false,
   starting: false,
@@ -14,28 +11,27 @@ export const context: CommandContext = {
   hasDocs: true,
   desktop: false,
   modalOpen: false,
-  selectionCount: 0,
-  tabKind: 'section',
+  anyRunning: false,
+  availablePlaces: ['endpoints', 'data', 'traffic', 'settings'],
 };
 export function makeActions(): CommandActions {
   return {
     create: vi.fn(),
     open: vi.fn(),
-    close: vi.fn(),
+    home: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
-    reload: vi.fn(),
+    restart: vi.fn(),
+    connect: vi.fn(),
+    copyAddress: vi.fn(),
+    reveal: vi.fn(),
+    stopAll: vi.fn(),
     activate: vi.fn(),
-    section: vi.fn(),
-    toggle: vi.fn(),
+    place: vi.fn(),
+    toggleSidebar: vi.fn(),
     theme: vi.fn(),
     search: vi.fn(),
-    palette: vi.fn(),
-    shortcuts: vi.fn(),
     docs: vi.fn(),
   };
 }
-export const projects = [
-  { path: HOME, name: 'Home' },
-  { path: '/work/shop', name: 'shop' },
-];
+export const projects = [{ path: '/work/shop', name: 'shop' }];

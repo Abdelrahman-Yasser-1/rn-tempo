@@ -10,7 +10,7 @@ function rememberedTheme(): Theme {
   }
   return 'system';
 }
-export function useStudioTheme() {
+export function useAppearance() {
   const [theme, setTheme] = useState<Theme>(rememberedTheme);
   const [systemDark, setSystemDark] = useState(
     () =>
