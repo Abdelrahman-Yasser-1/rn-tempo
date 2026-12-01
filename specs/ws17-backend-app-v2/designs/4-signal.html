@@ -1,0 +1,1092 @@
+<!doctype html>
+<!--
+  Round 4 · Signal. Redesign after the unslop review of 2026-12-01.
+  Tokens (light / dark):
+    page     #EEF1EE / #1A201E   concrete green-grey
+    surface  #FAFBF9 / #212826
+    ink      #1E2623 / #E2E8E5
+    muted    #56625D / #A0ACA7
+    accent   #6B3A6E / #D1A9D3   dusty plum: brand and primary actions only
+    status   ok #2B7049 / #7FCB9C, warn #8A5E0B / #E3B866, bad #A8372B / #F0948A (always with a text label and a shape)
+  Type: Atkinson Hyperlegible Next (UI), Atkinson Hyperlegible Mono (paths, JSON, ports only). 13px base.
+  The real app must bundle these fonts (Tauri runs offline).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockyard Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #EEF1EE; --surface: #FAFBF9; --raised: #FFFFFF; --code-bg: #F1F4F2;
+  --ink: #1E2623; --muted: #56625D; --line: #D6DDD9; --control: #84918B;
+  --accent: #6B3A6E; --accent-ink: #FFFFFF; --accent-soft: #F0E7F0; --accent-line: #B58DB7;
+  --ok: #2B7049; --ok-soft: #E2EFE6; --warn: #8A5E0B; --warn-soft: #F5ECD8; --bad: #A8372B; --bad-soft: #F7E2DE;
+  --shadow: 0 12px 32px rgba(30, 38, 35, 0.16);
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --t-sm: 12px; --t-base: 13px; --t-md: 15px; --t-lg: 19px; --t-xl: 24px;
+  --r-control: 6px; --r-sheet: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
+    --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
+    --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B; --accent-line: #8E6A90;
+    --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #1A201E; --surface: #212826; --raised: #283130; --code-bg: #1D2422;
+  --ink: #E2E8E5; --muted: #A0ACA7; --line: #34403B; --control: #6F7C77;
+  --accent: #D1A9D3; --accent-ink: #1A201E; --accent-soft: #3A2E3B; --accent-line: #8E6A90;
+  --ok: #7FCB9C; --ok-soft: #1F3428; --warn: #E3B866; --warn-soft: #3A3020; --bad: #F0948A; --bad-soft: #3E2624;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: var(--t-base)/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+h2 { font-size: var(--t-lg); font-weight: 700; line-height: 1.25; }
+h3 { font-size: var(--t-md); font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: 0.95em; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Controls */
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 28px; padding: 0 12px; border-radius: var(--r-control);
+  border: 1px solid var(--control); background: var(--raised); cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.quiet { border-color: transparent; background: transparent; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:not(:disabled):active { transform: translateY(1px); }
+input, select, textarea {
+  min-height: 28px; padding: 3px 8px; border-radius: var(--r-control);
+  border: 1px solid var(--control); background: var(--raised);
+}
+textarea { font-family: var(--mono); resize: vertical; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label.field { display: grid; gap: 4px; font-weight: 600; }
+label.field > span.help { font-weight: 400; color: var(--muted); }
+label.check { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Status: hue + shape + text, never colour alone */
+.state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.state.running { color: var(--ok); } .state.running::before { background: var(--ok); }
+.state.stopped { color: var(--muted); } .state.stopped::before { border: 1.5px solid var(--muted); }
+.state.error { color: var(--bad); } .state.error::before { border-radius: 1px; transform: rotate(45deg); background: var(--bad); }
+.code { font-family: var(--mono); font-weight: 600; }
+.code.s2 { color: var(--ok); } .code.s4 { color: var(--warn); } .code.s5 { color: var(--bad); }
+.method { font-family: var(--mono); font-size: var(--t-sm); font-weight: 600; width: 52px; flex: none; color: var(--muted); }
+.method.del { color: var(--bad); }
+
+/* App bar: one row, no menubar, no second tab strip */
+.bar {
+  height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 5;
+}
+.wordmark { font-weight: 700; font-size: var(--t-md); padding: 0 8px 0 4px; letter-spacing: -0.01em; border: 0; background: none; min-height: 32px; }
+.switcher { display: inline-flex; align-items: center; gap: 8px; border-color: transparent; background: transparent; font-weight: 600; min-height: 32px; }
+.switcher .count { font-weight: 400; color: var(--muted); }
+.switcher svg { width: 12px; height: 12px; }
+.places { display: flex; gap: 2px; margin-left: 12px; height: 100%; }
+.places button {
+  border: 0; border-radius: 0; background: none; height: 100%; padding: 0 12px; color: var(--muted);
+  box-shadow: inset 0 -2px transparent; font-weight: 600;
+}
+.places button[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px var(--accent); }
+.bar .spacer { flex: 1; }
+.server { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.server .port { font-family: var(--mono); color: var(--muted); }
+.bar-sep { width: 1px; height: 24px; background: var(--line); margin: 0 6px; }
+.icon-btn { width: 32px; padding: 0; display: inline-grid; place-items: center; border-color: transparent; background: transparent; }
+.icon-btn svg { width: 16px; height: 16px; }
+
+/* Popover for backend switcher */
+.popover {
+  position: absolute; top: 44px; left: 92px; width: 320px; background: var(--raised);
+  border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); padding: 6px;
+}
+.popover [role="option"] { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 10px; border-radius: var(--r-control); cursor: pointer; }
+.popover [role="option"][aria-selected="true"] { background: var(--accent-soft); }
+.popover .pop-foot { border-top: 1px solid var(--line); margin-top: 6px; padding: 6px 4px 2px; display: flex; gap: 6px; }
+
+main { height: calc(100% - 48px); overflow: auto; }
+
+/* Notices (stopped / error) */
+.notice { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--warn-soft); }
+.notice.bad { background: var(--bad-soft); }
+.notice p { flex: 1; }
+
+/* Home */
+.home { max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; }
+.home-head { display: flex; align-items: end; gap: 8px; margin-bottom: 16px; }
+.home-head h1 { flex: 1; }
+.home .home-devices { margin-top: 48px; }
+.home h2 { margin-bottom: 4px; }
+.home .lede { color: var(--muted); margin-bottom: 12px; max-width: 60ch; }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rows > li { border-bottom: 1px solid var(--line); }
+.backend-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 150px; align-items: center; gap: 16px; padding: 12px 12px; cursor: default; }
+.backend-row .name { font-weight: 700; font-size: var(--t-md); }
+.backend-row .path { font-family: var(--mono); font-size: var(--t-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.backend-row .port { font-family: var(--mono); }
+.backend-row .port.idle { color: var(--muted); }
+.rows > li:has(> .backend-row[aria-selected="true"]) { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.row-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
+.row-error { color: var(--bad); padding: 0 12px 12px; display: flex; align-items: center; gap: 12px; }
+.device-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 10px 12px; }
+.trust.ok { color: var(--ok); font-weight: 600; } .trust.no { color: var(--warn); font-weight: 600; }
+
+/* Endpoints */
+.split { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100%; min-height: 0; }
+.list-pane { border-right: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+.list-tools { padding: 12px; display: grid; gap: 8px; }
+.list-tools input { width: 100%; }
+.ep-list { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1; }
+.ep {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--r-control);
+  cursor: default; position: relative;
+}
+.ep .path { font-family: var(--mono); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep .hits { font-size: var(--t-sm); color: var(--muted); text-align: right; white-space: nowrap; }
+.ep[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.ep.hit { animation: hit 1.4s ease-out; }
+@keyframes hit { 0% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: transparent; } }
+.ep[aria-selected="true"].hit { animation-name: hit-sel; }
+@keyframes hit-sel { 0% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: var(--accent-soft); } }
+.list-foot { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 6px; }
+
+.detail { overflow: auto; padding: 20px 24px 32px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.detail-head { display: flex; align-items: start; gap: 12px; }
+.detail-head .title { flex: 1; min-width: 0; }
+.detail-head h2 { font-family: var(--mono); font-size: var(--t-lg); font-weight: 600; overflow-wrap: anywhere; }
+.detail-head h2 .verb { color: var(--muted); margin-right: 10px; }
+.detail-head p { color: var(--muted); margin-top: 4px; max-width: 70ch; }
+.seg { display: inline-flex; border: 1px solid var(--control); border-radius: var(--r-control); overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--raised); min-height: 28px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.answer-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.answer-row .label { font-weight: 600; }
+
+.exchange { display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--surface); overflow: hidden; min-height: 320px; }
+.request { display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+.req-line { display: flex; gap: 8px; align-items: center; }
+.req-line .base { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+.req-line input { flex: 1; min-width: 0; font-family: var(--mono); }
+.req-more { display: flex; gap: 16px; align-items: center; color: var(--muted); font-size: var(--t-sm); }
+.kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--muted); }
+.response { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.resp-head { display: flex; align-items: center; gap: 16px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.resp-head .meta { color: var(--muted); }
+pre.json { margin: 0; padding: 12px; overflow: auto; font: 12.5px/1.6 var(--mono); background: var(--code-bg); min-height: 0; }
+.json .k { color: var(--accent); } .json .s { color: var(--ok); } .json .n { color: var(--warn); }
+.resp-empty { padding: 24px 12px; color: var(--muted); }
+
+details.behaviour { border-top: 1px solid var(--line); padding-top: 12px; }
+details.behaviour summary { cursor: pointer; font-weight: 600; font-size: var(--t-md); }
+details.behaviour summary span { font-weight: 400; color: var(--muted); font-size: var(--t-base); margin-left: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; margin-top: 14px; }
+
+/* Data */
+.data-nav { list-style: none; margin: 0; padding: 0 6px 12px; overflow: auto; flex: 1; }
+.data-nav .group { padding: 14px 8px 4px; color: var(--muted); font-weight: 600; }
+.data-nav [role="option"] { display: flex; justify-content: space-between; padding: 7px 8px; border-radius: var(--r-control); }
+.data-nav [role="option"][aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.table-wrap { border: 1px solid var(--line); border-radius: var(--r-sheet); overflow: auto; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.num { text-align: right; }
+tbody tr { cursor: default; }
+tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+tbody tr:last-child td { border-bottom: 0; }
+.selbar { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.selbar .what { flex: 1; color: var(--muted); }
+.empty { padding: 40px 16px; text-align: left; max-width: 52ch; }
+.empty h3 { margin-bottom: 4px; }
+.empty p { color: var(--muted); margin-bottom: 14px; }
+
+/* Traffic */
+.traffic-list { list-style: none; margin: 0; padding: 0 6px; overflow: auto; flex: 1; }
+.tr-row { display: grid; grid-template-columns: 62px 46px minmax(0, 1fr) 36px; gap: 8px; align-items: center; padding: 7px 8px; border-radius: var(--r-control); }
+.tr-row .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--t-sm); }
+.tr-row .p { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-row .src { grid-column: 3 / 5; font-size: var(--t-sm); color: var(--muted); margin-top: -4px; }
+.tr-row[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.log { display: grid; grid-template-columns: 70px 52px minmax(0, 1fr); gap: 4px 12px; font-size: var(--t-sm); padding: 12px; background: var(--code-bg); border-radius: var(--r-sheet); }
+.log .lvl-info { color: var(--muted); } .log .lvl-warn { color: var(--warn); font-weight: 600; }
+.kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px 16px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+
+/* Settings */
+.settings { max-width: 720px; margin: 0 auto; padding: 32px 24px 96px; display: grid; gap: 32px; }
+.settings section { display: grid; gap: 14px; }
+.settings section > p { color: var(--muted); max-width: 64ch; }
+.settings .pair { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 20px; }
+.https-state { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-control); background: var(--warn-soft); }
+.https-state p { flex: 1; }
+.https-state.ok { background: var(--ok-soft); }
+.savebar {
+  position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 10px 24px;
+  background: var(--raised); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,0.06);
+}
+.savebar p { flex: 1; font-weight: 600; }
+
+/* Connect sheet, dialogs, menus */
+dialog { border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--raised); color: var(--ink); box-shadow: var(--shadow); padding: 0; }
+dialog::backdrop { background: rgba(20, 26, 24, 0.35); }
+dialog.sheet { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(480px, 100%); border-radius: var(--r-sheet) 0 0 var(--r-sheet); }
+.sheet-body { padding: 20px 24px 32px; display: grid; gap: 28px; }
+.sheet-head { display: flex; align-items: start; gap: 12px; }
+.sheet-head h2 { flex: 1; }
+.addr { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+.addr code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qr { width: 120px; height: 120px; border: 1px dashed var(--control); border-radius: var(--r-control); display: grid; place-items: center; color: var(--muted); font-size: var(--t-sm); text-align: center; padding: 8px; }
+.small-dialog { width: min(420px, calc(100% - 32px)); }
+.small-dialog .body { padding: 20px; display: grid; gap: 12px; }
+.small-dialog .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.menu { position: fixed; z-index: 30; min-width: 200px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-control); box-shadow: var(--shadow); padding: 4px; }
+.menu button { display: flex; width: 100%; justify-content: space-between; border: 0; background: none; text-align: left; }
+.menu button:focus-visible, .menu button:hover { background: var(--accent-soft); outline: none; }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: var(--r-control); z-index: 40; }
+
+/* Review notes (not part of the product) */
+.review-btn { border-style: dashed; margin-right: 4px; }
+#review { width: min(860px, calc(100% - 32px)); max-height: calc(100% - 48px); }
+#review .body { padding: 24px; display: grid; gap: 20px; overflow: auto; }
+#review table td, #review table th { white-space: normal; vertical-align: top; }
+#review ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+@media (max-width: 960px) {
+  .bar { height: auto; flex-wrap: wrap; padding: 6px 12px 0; }
+  .places { order: 10; width: 100%; margin-left: 0; height: 40px; }
+  .server .label-long { display: none; }
+  main { height: calc(100% - 88px); }
+  .split { grid-template-columns: 250px minmax(0, 1fr); }
+  .detail { padding: 16px; }
+}
+@media (max-width: 680px) {
+  .split { grid-template-columns: 1fr; height: auto; }
+  .list-pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 280px; }
+  .backend-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .backend-row .port { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .ep.hit { box-shadow: inset 3px 0 var(--accent); }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button class="wordmark" id="go-home" title="All backends (⌘0)">Mockyard</button>
+  <button class="switcher" id="switcher" aria-haspopup="listbox" aria-expanded="false">
+    <span id="switcher-name">All backends</span>
+    <span class="count" id="running-count">1 running</span>
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+  </button>
+  <nav class="places" id="places" aria-label="Backend" hidden>
+    <button data-place="endpoints" aria-current="page">Endpoints</button>
+    <button data-place="data">Data</button>
+    <button data-place="traffic">Traffic</button>
+    <button data-place="settings">Settings</button>
+  </nav>
+  <span class="spacer"></span>
+  <div class="server" id="server" hidden>
+    <span class="state running" id="server-state">Running</span>
+    <span class="port" id="server-port">:8443</span>
+    <button id="server-toggle">Stop</button>
+  </div>
+  <button id="open-connect" hidden>Connect a device</button>
+  <span class="bar-sep" aria-hidden="true"></span>
+  <button class="review-btn" id="open-review" title="Review notes, not part of the app">Review notes</button>
+  <button class="icon-btn" id="theme" aria-label="Appearance: System" title="Appearance: System">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<div class="popover" id="switch-pop" role="listbox" aria-label="Backends" hidden></div>
+
+<main id="main">
+  <div id="notice-slot"></div>
+
+  <!-- HOME -->
+  <section id="v-home" class="home" aria-labelledby="home-title">
+    <div class="home-head">
+      <h1 id="home-title">Your backends</h1>
+      <button id="new-backend">New backend</button>
+      <button id="open-folder">Open folder</button>
+    </div>
+    <ul class="rows" role="listbox" aria-label="Backends" id="backend-list"></ul>
+
+    <section class="home-devices" aria-labelledby="dev-title">
+      <h2 id="dev-title">Devices</h2>
+      <p class="lede">Simulators and phones that can reach this Mac. A device must trust the Mockyard certificate before it can use HTTPS.</p>
+      <ul class="rows" id="device-list"></ul>
+    </section>
+  </section>
+
+  <!-- ENDPOINTS -->
+  <section id="v-endpoints" class="split" hidden aria-label="Endpoints">
+    <div class="list-pane">
+      <div class="list-tools">
+        <label class="sr-only" for="ep-filter">Find an endpoint</label>
+        <input id="ep-filter" type="search" placeholder="Find by path">
+      </div>
+      <ul class="ep-list" id="ep-list" role="listbox" aria-label="Endpoints"></ul>
+      <div class="list-foot">
+        <button class="primary" id="add-ep">Add endpoint</button>
+        <button id="import-ep">Import API file</button>
+      </div>
+    </div>
+    <div class="detail" id="ep-detail"></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="v-data" class="split" hidden aria-label="Data">
+    <div class="list-pane">
+      <ul class="data-nav" role="listbox" aria-label="Data sets" id="data-nav"></ul>
+      <div class="list-foot"><button id="new-table">New table</button></div>
+    </div>
+    <div class="detail" id="data-detail"></div>
+  </section>
+
+  <!-- TRAFFIC -->
+  <section id="v-traffic" class="split" hidden aria-label="Traffic">
+    <div class="list-pane">
+      <div class="list-tools">
+        <label class="sr-only" for="tr-filter">Filter requests</label>
+        <input id="tr-filter" type="search" placeholder="Filter by path">
+        <label class="sr-only" for="tr-status">Status</label>
+        <select id="tr-status">
+          <option value="all">All answers</option>
+          <option value="ok">Successful (2xx)</option>
+          <option value="client">Client errors (4xx)</option>
+          <option value="server">Server errors (5xx)</option>
+        </select>
+      </div>
+      <ul class="traffic-list" id="tr-list" role="listbox" aria-label="Requests"></ul>
+      <div class="list-foot">
+        <button id="show-log" aria-pressed="false">Server log</button>
+        <button id="clear-traffic">Clear</button>
+      </div>
+    </div>
+    <div class="detail" id="tr-detail"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" hidden aria-labelledby="set-title">
+    <form class="settings" id="settings-form">
+      <h1 id="set-title">Settings for shop</h1>
+
+      <section aria-labelledby="s-server">
+        <h2 id="s-server">Server</h2>
+        <div class="pair">
+          <label class="field">Port<input name="port" inputmode="numeric" value="8443"></label>
+        </div>
+        <div class="https-state" id="https-state">
+          <p><strong>HTTPS is off.</strong> There is no certificate yet, so <span class="bk-name">shop</span> answers over plain HTTP.</p>
+          <button type="button" class="primary" id="make-cert">Create certificate</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="s-speed">
+        <h2 id="s-speed">Speed</h2>
+        <p>Make every endpoint as slow as a real connection. An endpoint can override this in its own behaviour.</p>
+        <div class="pair">
+          <label class="field">Delay
+            <select name="delay"><option>No delay</option><option>300 ms</option><option>1 second</option><option>3 seconds</option><option>Random, 200 ms to 2 s</option></select>
+          </label>
+          <label class="field">Network
+            <select name="network"><option>Unlimited</option><option>Fast 4G</option><option>Slow 3G</option><option>Offline</option></select>
+          </label>
+        </div>
+      </section>
+
+      <section aria-labelledby="s-signin">
+        <h2 id="s-signin">Sign-in</h2>
+        <div class="pair">
+          <label class="field">Access token lasts<span class="help">minutes</span><input name="access" inputmode="numeric" value="30"></label>
+          <label class="field">Refresh token lasts<span class="help">days</span><input name="refresh" inputmode="numeric" value="30"></label>
+          <label class="field">Largest upload<span class="help">MB</span><input name="upload" inputmode="numeric" value="100"></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="s-tests">
+        <h2 id="s-tests">Automated tests</h2>
+        <p>Send <code>x-mockyard-test-mode: 1</code> with a request to skip delays and use a fixed clock and seeded values. Add <code>x-mockyard-test-delays: 1</code> to keep the delays.</p>
+      </section>
+
+      <section aria-labelledby="s-forward">
+        <h2 id="s-forward">Forward unknown requests</h2>
+        <p>Requests that match no endpoint can go to a real server instead of answering 404.</p>
+        <label class="field">Real server address<span class="help">Leave empty to answer 404.</span><input name="proxy" type="url" placeholder="https://api.example.com"></label>
+      </section>
+    </form>
+    <div class="savebar" id="savebar" hidden>
+      <p>Unsaved changes</p>
+      <button type="button" id="discard">Discard</button>
+      <button type="button" class="primary" id="save">Save changes</button>
+    </div>
+  </section>
+</main>
+
+<!-- Connect sheet: addresses, devices, share link, AI agents -->
+<dialog class="sheet" id="connect" aria-labelledby="connect-title">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="connect-title">Connect to shop</h2>
+      <button class="icon-btn" id="close-connect" aria-label="Close">
+        <svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <section>
+      <h3>Use one of these as the API address in your app</h3>
+      <div class="addr" style="margin-top:12px">
+        <span>This Mac</span><code>http://localhost:8443</code><button data-copy="http://localhost:8443">Copy</button>
+        <span>iOS simulator</span><code>http://localhost:8443</code><button data-copy="http://localhost:8443">Copy</button>
+        <span>Android emulator</span><code>http://10.0.2.2:8443</code><button data-copy="http://10.0.2.2:8443">Copy</button>
+        <span>Phone on Wi-Fi</span><code>http://192.168.1.32:8443</code><button data-copy="http://192.168.1.32:8443">Copy</button>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;margin-top:16px">
+        <div class="qr" role="img" aria-label="QR code for http://192.168.1.32:8443">QR code<br>(placeholder)</div>
+        <p class="muted">Scan with a phone on the same Wi-Fi to open the address.</p>
+      </div>
+    </section>
+    <section>
+      <h3>Devices</h3>
+      <ul class="rows" id="sheet-devices" style="margin-top:8px"></ul>
+    </section>
+    <section>
+      <h3>Share a public link</h3>
+      <p class="muted" style="margin:4px 0 10px">A teammate or a device off this Wi-Fi can reach shop through a temporary link. It stops when you stop shop.</p>
+      <button id="share-link">Create link</button>
+    </section>
+    <section>
+      <h3>AI agents</h3>
+      <p class="muted" style="margin:4px 0 10px">Let a coding agent read and edit shop's endpoints and data. Its requests show in Traffic as Agent.</p>
+      <button data-copy="npx mockyard mcp --backend shop">Copy setup command</button>
+    </section>
+  </div>
+</dialog>
+
+<dialog class="small-dialog" id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <div class="body"><h2 id="confirm-title">Delete endpoint?</h2><p id="confirm-text"></p></div>
+    <div class="actions"><button value="cancel" autofocus>Cancel</button><button value="ok" class="primary" id="confirm-ok">Delete</button></div>
+  </form>
+</dialog>
+
+<div class="menu" id="ctx" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="review" aria-labelledby="review-title">
+  <div class="body">
+    <div class="sheet-head"><h2 id="review-title">Round 4: Signal</h2><button class="icon-btn" id="close-review" aria-label="Close"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <p>This panel is for review only and is not part of the app. The sample data is the shop preset; hit counts and traffic are a made-up session.</p>
+    <section>
+      <h3>What changed from the review</h3>
+      <ul>
+        <li>Try a request and read the answer in one view. The response sits under the request line, no scrolling.</li>
+        <li>No tab strip at all, so tabs cannot pile up. Four places, one at a time.</li>
+        <li>HTTPS tells the truth: "HTTPS is off" with a Create certificate button. No CLI command.</li>
+        <li>No one-option selects. The Environment control is gone until environments exist.</li>
+        <li>Headings are sentence case. No caps, no tracked labels.</li>
+        <li>The server log is readable: time, level and message in columns.</li>
+        <li>Row actions appear for the selected row, on right-click and on keys (Enter, ⌘D, Delete). Never on hover.</li>
+        <li>A stopped backend shows its configured port, muted.</li>
+        <li>No plan jargon. Features that are not built are not shown.</li>
+        <li>Backend rows show the folder, not the name twice.</li>
+        <li>One Save bar for Settings, shown only when something changed.</li>
+        <li>Monospace only for paths, ports, headers and JSON.</li>
+        <li>Endpoints and Settings stay editable while the backend is stopped. Only live data (records, traffic) needs it running.</li>
+        <li>Test headers renamed to <code>x-mockyard-*</code> (framework-agnostic).</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Where things went</h3>
+      <div class="table-wrap" style="margin-top:8px"><table>
+        <thead><tr><th>Before</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td>Overview</td><td>Connect a device (addresses, QR) and the server control in the bar</td></tr>
+          <tr><td>Endpoints, Requests, Runner, History</td><td>Endpoints: try any endpoint in place; later, saved tries per endpoint and Run all</td></tr>
+          <tr><td>Environments</td><td>A selector on the request line, shown only when there are two or more</td></tr>
+          <tr><td>Data, Users, Media, Content</td><td>Data: tables, people, files and pages in one list</td></tr>
+          <tr><td>Snapshots</td><td>Data: Save snapshot and Restore on each table</td></tr>
+          <tr><td>Traffic, Inbox, Agent activity, Console</td><td>Traffic: every request, marked App, Try, Agent or Captured; Server log toggle</td></tr>
+          <tr><td>Simulate</td><td>Answer switch on each endpoint; Speed in Settings</td></tr>
+          <tr><td>Proxy</td><td>Settings: Forward unknown requests</td></tr>
+          <tr><td>Devices, Share, AI &amp; MCP</td><td>Connect sheet (devices also on Home)</td></tr>
+          <tr><td>Settings, Cookies, Vault</td><td>Settings (cookies and secrets join it when built)</td></tr>
+          <tr><td>Team</td><td>Settings: People, on a team server only</td></tr>
+          <tr><td>Trash</td><td>Undo in the toast after each delete</td></tr>
+          <tr><td>Menu bar, title tabs, footer, right bar</td><td>Native macOS menu only; one 48px bar; no footer</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h3>Kept on purpose</h3>
+      <ul>
+        <li>Home is the start screen. The running count stays in the bar on every screen.</li>
+        <li>Request above response, method labels and ⌘↵ to send, so API-client users feel at home even though the look is new.</li>
+        <li>Desktop density: 13px base, 28px controls.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- sample data: shop preset ---------- */
+const backends = [
+  { id: 'shop', path: '~/Projects/shop-app/backend', port: 8443, state: 'running' },
+  { id: 'tempo', path: '~/Projects/tempo/backend', port: 8444, state: 'error', error: 'Port 8444 is in use by another app.' },
+];
+const devices = [
+  { name: 'iPhone 17 simulator', kind: 'iOS 26', trusted: true },
+  { name: 'Pixel 9 emulator', kind: 'Android 16', trusted: false },
+];
+const products = [
+  { id: 1, title: 'Essence Mascara', description: 'A popular mascara.', price: 9.99, category: 'beauty', stock: 99 },
+  { id: 2, title: 'Desk Lamp', description: 'A small desk lamp.', price: 24.5, category: 'home', stock: 12 },
+];
+const endpoints = [
+  { id: 'e1', m: 'GET', p: '/products', does: 'Lists records from the products table. Search looks in every text field.', hits: 12, last: 200 },
+  { id: 'e2', m: 'GET', p: '/products/search', does: 'Searches products by the q query.', hits: 4, last: 200 },
+  { id: 'e3', m: 'GET', p: '/products/:id', does: 'Returns one product, or 404 when the id does not exist.', hits: 3, last: 404 },
+  { id: 'e4', m: 'POST', p: '/products', does: 'Creates a product from the JSON body.', hits: 1, last: 201 },
+  { id: 'e5', m: 'PUT', p: '/products/:id', does: 'Replaces a product.', hits: 0, last: null },
+  { id: 'e6', m: 'PATCH', p: '/products/:id', does: 'Updates the fields sent in the body.', hits: 0, last: null },
+  { id: 'e7', m: 'DELETE', p: '/products/:id', does: 'Deletes a product.', hits: 0, last: null },
+];
+let traffic = [
+  { t: '10:14:22', m: 'GET', p: '/products/7', s: 404, ms: 6, src: 'App' },
+  { t: '10:14:20', m: 'GET', p: '/products', s: 200, ms: 14, src: 'App' },
+  { t: '10:13:58', m: 'POST', p: '/products', s: 201, ms: 19, src: 'Agent' },
+  { t: '10:13:41', m: 'GET', p: '/products/search?q=lamp', s: 200, ms: 11, src: 'App' },
+  { t: '10:12:03', m: 'POST', p: '/inbox/stripe', s: 200, ms: 3, src: 'Captured' },
+];
+const logLines = [
+  ['10:11:47', 'info', 'shop started on http://localhost:8443'],
+  ['10:11:47', 'warn', 'No certificate, so HTTPS is off. Create one in Settings.'],
+  ['10:11:47', 'info', 'Loaded 7 endpoints and 1 table from backend.json'],
+  ['10:13:58', 'info', 'Agent created product 3 through POST /products'],
+];
+
+const ui = { backend: null, place: 'endpoints', ep: 'e1', scenario: 'Normal', tr: 0, data: 'products', row: null, home: 'shop', log: false, theme: 'system', resp: null };
+try { ui.theme = localStorage.getItem('signal-theme') || 'system'; } catch {}
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sclass = (s) => (s >= 500 ? 's5' : s >= 400 ? 's4' : 's2');
+const reason = { 200: 'OK', 201: 'Created', 204: 'No content', 404: 'Not found', 500: 'Server error' };
+const current = () => backends.find((b) => b.id === ui.backend);
+function toast(msg, action) {
+  const t = $('#toast');
+  t.innerHTML = esc(msg) + (action ? ` <button class="quiet" style="color:inherit;text-decoration:underline">${esc(action.label)}</button>` : '');
+  t.hidden = false;
+  if (action) t.querySelector('button').onclick = () => { action.run(); t.hidden = true; };
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.hidden = true), 4000);
+}
+function json(v) {
+  return esc(JSON.stringify(v, null, 2))
+    .replace(/&quot;([^&]+)&quot;:/g, '<span class="k">&quot;$1&quot;</span>:')
+    .replace(/: &quot;([^&]*)&quot;/g, ': <span class="s">&quot;$1&quot;</span>')
+    .replace(/: (-?\d+(\.\d+)?)/g, ': <span class="n">$1</span>');
+}
+/* roving focus + arrow keys for a listbox; onPick(index) */
+function listbox(el, onPick) {
+  el.onkeydown = (e) => {
+    const opts = $$('[role="option"]', el);
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+      n.focus(); onPick(opts.indexOf(n), false);
+    }
+  };
+}
+function setRoving(el) {
+  const opts = $$('[role="option"]', el);
+  const sel = opts.find((o) => o.getAttribute('aria-selected') === 'true') || opts[0];
+  opts.forEach((o) => (o.tabIndex = o === sel ? 0 : -1));
+}
+
+/* ---------- theme ---------- */
+function applyTheme() {
+  if (ui.theme === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = ui.theme;
+  const label = 'Appearance: ' + ui.theme[0].toUpperCase() + ui.theme.slice(1);
+  $('#theme').setAttribute('aria-label', label); $('#theme').title = label;
+}
+$('#theme').onclick = () => {
+  ui.theme = { system: 'light', light: 'dark', dark: 'system' }[ui.theme];
+  try { localStorage.setItem('signal-theme', ui.theme); } catch {}
+  applyTheme(); toast(ui.theme === 'system' ? 'Appearance follows the system' : `Appearance: ${ui.theme}`);
+};
+
+/* ---------- bar + switcher ---------- */
+function renderBar() {
+  const b = current();
+  const running = backends.filter((x) => x.state === 'running').length;
+  $('#running-count').textContent = `${running} running`;
+  $('#switcher-name').textContent = b ? b.id : 'All backends';
+  $('#places').hidden = !b; $('#server').hidden = !b; $('#open-connect').hidden = !b;
+  if (b) {
+    $$('#places button').forEach((x) => (x.getAttribute('data-place') === ui.place ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    const st = $('#server-state');
+    st.className = 'state ' + b.state;
+    st.textContent = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
+    $('#server-port').textContent = ':' + b.port;
+    $('#server-toggle').textContent = b.state === 'running' ? 'Stop' : 'Start';
+  }
+}
+$('#switcher').onclick = (e) => {
+  const pop = $('#switch-pop');
+  const open = pop.hidden;
+  pop.hidden = !open; $('#switcher').setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  pop.innerHTML = [{ id: null }, ...backends].map((b) => {
+    const sel = (b.id ?? null) === ui.backend;
+    if (!b.id) return `<div role="option" tabindex="-1" aria-selected="${sel}" data-id=""><strong>All backends</strong><span class="muted">Home</span></div>`;
+    const label = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
+    return `<div role="option" tabindex="-1" aria-selected="${sel}" data-id="${b.id}"><strong>${b.id}</strong><span class="state ${b.state}">${label}</span><span class="mono muted">:${b.port}</span></div>`;
+  }).join('') + `<div class="pop-foot"><button id="pop-new">New backend</button><button id="pop-open">Open folder</button></div>`;
+  const opts = $$('[role="option"]', pop);
+  (opts.find((o) => o.getAttribute('aria-selected') === 'true') || opts[0]).focus();
+  opts.forEach((o) => {
+    const pick = () => { closePop(); open_(o.dataset.id || null); };
+    o.onclick = pick;
+    o.onkeydown = (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const i = opts.indexOf(o); opts[(i + (ev.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus(); }
+    };
+  });
+  $('#pop-new').onclick = () => { closePop(); toast('Choose a folder for the new backend'); };
+  $('#pop-open').onclick = () => { closePop(); toast('Choose a folder that has a backend.json'); };
+};
+function closePop() { $('#switch-pop').hidden = true; $('#switcher').setAttribute('aria-expanded', 'false'); }
+document.addEventListener('click', (e) => { if (!e.target.closest('#switch-pop, #switcher')) closePop(); if (!e.target.closest('#ctx')) $('#ctx').hidden = true; });
+$('#go-home').onclick = () => open_(null);
+$$('#places button').forEach((b) => (b.onclick = () => { ui.place = b.dataset.place; render(); }));
+$('#server-toggle').onclick = () => toggleServer(current());
+function toggleServer(b) {
+  if (b.state === 'running') { b.state = 'stopped'; toast(`Stopped ${b.id}`); }
+  else if (b.id === 'tempo' && b.error) { b.state = 'error'; toast('Port 8444 is still in use. Change the port in Settings.'); }
+  else { b.state = 'running'; toast(`Started ${b.id} on :${b.port}`); }
+  render();
+}
+function open_(id) { ui.backend = id; if (id) ui.place = id === 'tempo' ? 'settings' : 'endpoints'; render(); }
+
+/* ---------- notices ---------- */
+function renderNotice() {
+  const b = current(); const slot = $('#notice-slot');
+  slot.innerHTML = '';
+  if (!b || b.state === 'running') return;
+  if (b.state === 'error') {
+    slot.innerHTML = `<div class="notice bad" role="alert"><span class="state error">Could not start</span><p>${esc(b.error)} Pick a free port below, then start ${b.id}.</p>${ui.place !== 'settings' ? '<button id="n-fix">Change port</button>' : ''}</div>`;
+    $('#n-fix')?.addEventListener('click', () => { ui.place = 'settings'; render(); });
+  } else {
+    slot.innerHTML = `<div class="notice" role="status"><span class="state stopped">Stopped</span><p>${b.id} is not answering requests. You can still edit endpoints and settings.</p><button class="primary" id="n-start">Start ${b.id}</button></div>`;
+    $('#n-start').onclick = () => toggleServer(b);
+  }
+}
+
+/* ---------- home ---------- */
+function renderHome() {
+  const list = $('#backend-list');
+  list.innerHTML = backends.map((b) => {
+    const sel = ui.home === b.id;
+    const label = b.state === 'running' ? 'Running' : b.state === 'error' ? 'Could not start' : 'Stopped';
+    return `<li>
+      <div class="backend-row" role="option" aria-selected="${sel}" data-id="${b.id}">
+        <div style="min-width:0"><div class="name">${b.id}</div><div class="path">${esc(b.path)}</div></div>
+        <span class="port ${b.state === 'running' ? '' : 'idle'}">:${b.port}</span>
+        <span class="state ${b.state}">${label}</span>
+      </div>
+      ${b.state === 'error' ? `<p class="row-error">${esc(b.error)} <button data-fix="${b.id}">Change port</button></p>` : ''}
+      ${sel ? `<div class="row-actions"><button class="primary" data-act="open">Open</button><button data-act="toggle">${b.state === 'running' ? 'Stop' : 'Start'}</button><button data-act="remove">Remove from list</button></div>` : ''}
+    </li>`;
+  }).join('');
+  $$('.backend-row', list).forEach((r) => {
+    r.onclick = () => { ui.home = r.dataset.id; renderHome(); $(`.backend-row[data-id="${r.dataset.id}"]`).focus(); };
+    r.ondblclick = () => open_(r.dataset.id);
+    r.onkeydown = (e) => { if (e.key === 'Enter') open_(r.dataset.id); };
+    r.oncontextmenu = (e) => { e.preventDefault(); ui.home = r.dataset.id; renderHome(); homeMenu(e.clientX, e.clientY); };
+  });
+  $$('[data-act]', list).forEach((btn) => (btn.onclick = () => {
+    const b = backends.find((x) => x.id === ui.home);
+    if (btn.dataset.act === 'open') open_(b.id);
+    if (btn.dataset.act === 'toggle') { toggleServer(b); }
+    if (btn.dataset.act === 'remove') toast(`${b.id} was removed from the list. Its folder is untouched.`, { label: 'Undo', run: () => {} });
+  }));
+  $$('[data-fix]', list).forEach((btn) => (btn.onclick = (e) => { e.stopPropagation(); ui.backend = btn.dataset.fix; ui.place = 'settings'; render(); $('input[name=port]').focus(); }));
+  setRoving(list);
+  listbox(list, (i) => { ui.home = backends[i].id; renderHome(); $$('.backend-row', list)[i].focus(); });
+  const dev = (d) => `<li class="device-row"><div><strong>${d.name}</strong> <span class="muted">${d.kind}</span></div>
+    <span class="trust ${d.trusted ? 'ok' : 'no'}">${d.trusted ? 'Trusts the certificate' : 'Does not trust it yet'}</span>
+    ${d.trusted ? '<span></span>' : '<button data-trust>Trust certificate</button>'}</li>`;
+  $('#device-list').innerHTML = devices.map(dev).join('');
+  $('#sheet-devices').innerHTML = devices.map(dev).join('');
+  $$('[data-trust]').forEach((b) => (b.onclick = () => { devices[1].trusted = true; renderHome(); toast('Pixel 9 emulator now trusts the certificate'); }));
+}
+function homeMenu(x, y) {
+  const b = backends.find((v) => v.id === ui.home);
+  menu(x, y, [
+    ['Open', 'Enter', () => open_(b.id)],
+    [b.state === 'running' ? 'Stop' : 'Start', '', () => toggleServer(b)],
+    ['Show folder in Finder', '', () => toast('Opened ' + b.path)],
+    null,
+    ['Remove from list', '', () => toast(`${b.id} was removed from the list. Its folder is untouched.`)],
+  ]);
+}
+$('#new-backend').onclick = () => toast('Choose a folder for the new backend');
+$('#open-folder').onclick = () => toast('Choose a folder that has a backend.json');
+
+/* ---------- context menu ---------- */
+function menu(x, y, items) {
+  const m = $('#ctx');
+  m.innerHTML = items.map((it, i) => (it ? `<button role="menuitem" data-i="${i}" class="${/Delete/.test(it[0]) ? 'danger' : ''}"><span>${it[0]}</span><span class="kbd">${it[1] || ''}</span></button>` : '<hr>')).join('').replace(/<span class="kbd"><\/span>/g, '');
+  m.hidden = false;
+  m.style.left = Math.min(x, innerWidth - 220) + 'px';
+  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
+  const btns = $$('button', m);
+  btns.forEach((b) => (b.onclick = () => {
+    m.hidden = true; items[b.dataset.i][2]();
+    if (!document.querySelector('dialog[open]')) document.querySelector('main [aria-selected="true"]')?.focus();
+  }));
+  btns[0].focus();
+  m.onkeydown = (e) => {
+    const i = btns.indexOf(document.activeElement);
+    if (e.key === 'Escape') { m.hidden = true; document.querySelector('main [aria-selected="true"]')?.focus(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); btns[(i + 1) % btns.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
+  };
+}
+
+/* ---------- endpoints ---------- */
+function renderEndpoints() {
+  const q = $('#ep-filter').value.trim().toLowerCase();
+  const list = $('#ep-list');
+  const shown = endpoints.filter((e) => !q || e.p.toLowerCase().includes(q) || e.m.toLowerCase().includes(q));
+  list.innerHTML = shown.map((e) => `<li class="ep" role="option" aria-selected="${e.id === ui.ep}" data-id="${e.id}">
+      <span class="method ${e.m === 'DELETE' ? 'del' : ''}">${e.m}</span>
+      <span class="path" title="${esc(e.p)}">${esc(e.p)}</span>
+      <span class="hits">${e.hits ? `${e.hits} ${e.hits === 1 ? 'hit' : 'hits'}` : 'No hits'}${e.last ? `, <span class="code ${sclass(e.last)}">${e.last}</span>` : ''}</span>
+    </li>`).join('') || '<li class="muted" style="padding:8px">No endpoint matches. Clear the search to see all 7.</li>';
+  $$('.ep', list).forEach((row) => {
+    row.onclick = () => selectEp(row.dataset.id);
+    row.oncontextmenu = (ev) => { ev.preventDefault(); selectEp(row.dataset.id); epMenu(ev.clientX, ev.clientY); };
+    row.onkeydown = (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); send(); }
+      if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); askDelete(); }
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'd') { ev.preventDefault(); duplicate(); }
+      if (ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10')) { ev.preventDefault(); const r = row.getBoundingClientRect(); epMenu(r.left + 40, r.bottom); }
+    };
+  });
+  setRoving(list);
+  listbox(list, (i) => selectEp(shown[i].id, true));
+  renderEpDetail();
+}
+function selectEp(id, keepFocus) {
+  if (ui.ep !== id) { ui.ep = id; ui.resp = null; ui.scenario = 'Normal'; }
+  renderEndpoints();
+  $(`.ep[data-id="${id}"]`)?.focus();
+}
+function epMenu(x, y) {
+  menu(x, y, [
+    ['Send request', 'Enter', send],
+    ['Duplicate', '⌘D', duplicate],
+    ['Copy URL', '', () => toast('Copied http://localhost:8443' + endpoints.find((e) => e.id === ui.ep).p)],
+    null,
+    ['Delete', 'Delete', askDelete],
+  ]);
+}
+function duplicate() {
+  const e = endpoints.find((x) => x.id === ui.ep);
+  const copy = { ...e, id: 'e' + Date.now(), p: e.p + '-copy', hits: 0, last: null };
+  endpoints.splice(endpoints.indexOf(e) + 1, 0, copy);
+  ui.ep = copy.id; renderEndpoints(); toast(`Duplicated ${e.m} ${e.p}`);
+}
+function askDelete() {
+  const e = endpoints.find((x) => x.id === ui.ep);
+  $('#confirm-title').textContent = 'Delete endpoint?';
+  $('#confirm-text').innerHTML = `<code>${e.m} ${esc(e.p)}</code> stops answering. Your app gets 404 from it. Records in the products table stay.`;
+  const d = $('#confirm');
+  d.onclose = () => {
+    if (d.returnValue !== 'ok') return;
+    const i = endpoints.indexOf(e); endpoints.splice(i, 1);
+    ui.ep = (endpoints[i] || endpoints[i - 1] || {}).id; renderEndpoints();
+    toast(`Deleted ${e.m} ${e.p}`, { label: 'Undo', run: () => { endpoints.splice(i, 0, e); ui.ep = e.id; renderEndpoints(); } });
+  };
+  d.returnValue = ''; d.showModal();
+}
+function renderEpDetail() {
+  const e = endpoints.find((x) => x.id === ui.ep);
+  const box = $('#ep-detail');
+  if (!e) { box.innerHTML = '<div class="empty"><h3>No endpoints</h3><p>Add one, or import an OpenAPI or Swagger file.</p></div>'; return; }
+  const b = current(); const running = b.state === 'running';
+  const path = e.p.replace(':id', e.m === 'POST' ? '' : '1');
+  const scenarios = e.m === 'GET' && !e.p.includes(':id') ? ['Normal', 'Empty list', 'Error 500', 'Slow'] : ['Normal', 'Not found', 'Error 500', 'Slow'];
+  box.innerHTML = `
+    <div class="detail-head">
+      <div class="title"><h2><span class="verb">${e.m}</span>${esc(e.p)}</h2><p>${esc(e.does)}</p></div>
+      <button id="ep-more" aria-label="More actions for ${e.m} ${esc(e.p)}" aria-haspopup="menu">More</button>
+    </div>
+    <div class="answer-row">
+      <span class="label" id="ans-label">Answer with</span>
+      <div class="seg" role="group" aria-labelledby="ans-label">
+        ${scenarios.map((s) => `<button aria-pressed="${s === ui.scenario}" data-sc="${s}">${s}</button>`).join('')}
+      </div>
+      <span class="muted">Your app gets this answer until you switch back.</span>
+    </div>
+    <div class="exchange">
+      <div class="request">
+        <div class="req-line">
+          <span class="method">${e.m}</span>
+          <span class="base">localhost:${b.port}</span>
+          <label class="sr-only" for="req-path">Path</label>
+          <input id="req-path" value="${esc(path)}">
+          <button class="primary" id="send" ${running ? '' : 'disabled aria-describedby="send-why"'}>Send</button>
+        </div>
+        <div class="req-more">
+          ${running ? '<span><span class="kbd">⌘</span> <span class="kbd">↵</span> sends from anywhere on this page</span>' : `<span id="send-why">Start ${b.id} to send requests.</span>`}
+          ${['POST', 'PUT', 'PATCH'].includes(e.m) ? '<button class="quiet" id="edit-body">Edit body</button>' : ''}
+        </div>
+      </div>
+      <div class="response" aria-live="polite">${respHtml()}</div>
+    </div>
+    <details class="behaviour">
+      <summary>Behaviour<span>Sign-in, delay, failures</span></summary>
+      <div class="form-grid">
+        <label class="check"><input type="checkbox"> Needs sign-in</label>
+        <label class="field">Delay<select><option>Same as Settings</option><option>300 ms</option><option>1 second</option><option>3 seconds</option></select></label>
+        <label class="field">Fail this share of requests<span class="help">percent, answered with 500</span><input inputmode="numeric" placeholder="0"></label>
+        <label class="field">Note for your team<input></label>
+      </div>
+    </details>`;
+  $$('[data-sc]', box).forEach((btn) => (btn.onclick = () => { ui.scenario = btn.dataset.sc; renderEpDetail(); toast(`${e.m} ${e.p} now answers: ${ui.scenario}`); }));
+  $('#send', box).onclick = send;
+  $('#ep-more', box).onclick = (ev) => { const r = ev.target.getBoundingClientRect(); epMenu(r.left - 120, r.bottom + 4); };
+  $('#edit-body', box)?.addEventListener('click', () => toast('Opens the JSON body editor'));
+}
+function respHtml() {
+  const r = ui.resp;
+  if (!r) return '<p class="resp-empty">Send the request to see what your app would get.</p>';
+  return `<div class="resp-head"><span class="code ${sclass(r.s)}">${r.s} ${reason[r.s] || ''}</span><span class="meta">${r.ms} ms</span><span class="meta">${r.size}</span></div>
+    <pre class="json">${json(r.body)}</pre>`;
+}
+function send() {
+  const b = current(); if (b.state !== 'running') { toast(`Start ${b.id} to send requests`); return; }
+  const e = endpoints.find((x) => x.id === ui.ep); if (!e) return;
+  const path = $('#req-path')?.value || e.p;
+  let s = 200, body;
+  if (ui.scenario === 'Error 500') { s = 500; body = { error: 'Internal server error', detail: 'Mockyard answered with the Error 500 scenario.' }; }
+  else if (ui.scenario === 'Not found' || (e.p.includes(':id') && !/\/[12]$/.test(path) && e.m !== 'POST')) { s = 404; body = { error: 'Not found', detail: `No product has id ${path.split('/').pop()}.` }; }
+  else if (ui.scenario === 'Empty list') body = { products: [], total: 0, skip: 0, limit: 30 };
+  else if (e.m === 'GET' && !e.p.includes(':id')) body = { products, total: products.length, skip: 0, limit: 30 };
+  else if (e.m === 'POST') { s = 201; body = { id: 3, title: 'New product', price: 0 }; }
+  else if (e.m === 'DELETE') { s = 200; body = { ...products[0], isDeleted: true }; }
+  else body = products[0];
+  const ms = ui.scenario === 'Slow' ? 2010 : 8 + Math.round(Math.random() * 10);
+  ui.resp = { s, ms, body, size: (JSON.stringify(body).length / 1024).toFixed(1) + ' kB' };
+  e.hits += 1; e.last = s;
+  const now = new Date();
+  traffic.unshift({ t: now.toTimeString().slice(0, 8), m: e.m, p: path, s, ms, src: 'Try' });
+  const from = document.activeElement;
+  const fromRow = from?.classList.contains('ep');
+  const fromPath = from?.id === 'req-path';
+  renderEndpoints();
+  const row = $(`.ep[data-id="${e.id}"]`);
+  (fromRow ? row : fromPath ? $('#req-path') : $('#send'))?.focus();
+  row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit');
+}
+$('#ep-filter').oninput = renderEndpoints;
+$('#add-ep').onclick = () => toast('Opens a new endpoint in this pane');
+$('#import-ep').onclick = () => toast('Choose an OpenAPI or Swagger file');
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && ui.backend && ui.place === 'endpoints') { e.preventDefault(); send(); }
+  if (e.key === 'Escape') { closePop(); $('#ctx').hidden = true; }
+});
+
+/* ---------- data ---------- */
+const dataSets = [
+  { group: 'Tables', items: [{ id: 'products', label: 'products', n: () => products.length }] },
+  { group: 'People', items: [{ id: 'users', label: 'Users', n: () => 0 }] },
+  { group: 'Files', items: [{ id: 'media', label: 'Media', n: () => 0 }] },
+  { group: 'Pages', items: [{ id: 'content', label: 'Content types', n: () => 0 }] },
+];
+function renderData() {
+  const nav = $('#data-nav');
+  nav.innerHTML = dataSets.map((g) => `<li class="group" role="presentation">${g.group}</li>` + g.items.map((it) => `<li role="option" aria-selected="${it.id === ui.data}" data-id="${it.id}"><span>${it.label}</span><span class="muted">${it.n()}</span></li>`).join('')).join('');
+  const opts = $$('[role="option"]', nav);
+  opts.forEach((o) => (o.onclick = () => { ui.data = o.dataset.id; ui.row = null; renderData(); $(`#data-nav [data-id="${o.dataset.id}"]`).focus(); }));
+  setRoving(nav);
+  listbox(nav, (i) => { ui.data = opts[i].dataset.id; ui.row = null; renderData(); $$('#data-nav [role="option"]')[i].focus(); });
+  const box = $('#data-detail');
+  const b = current();
+  if (b.state !== 'running') {
+    box.innerHTML = `<div class="empty"><h3>Records live in the running backend</h3><p>Start ${b.id} to see and edit its records. Table fields can be edited now.</p><button class="primary" id="d-start">Start ${b.id}</button></div>`;
+    $('#d-start').onclick = () => toggleServer(b); return;
+  }
+  if (ui.data !== 'products') {
+    const copy = { users: ['No users yet', 'Add one here, or let your app register one through the sign-up endpoint.', 'Add user'],
+      media: ['No files yet', 'Upload images or documents, or drop them here. Your app reads them from /media.', 'Upload files'],
+      content: ['No content types yet', 'A content type is a page your app loads by name, like an FAQ or a promo banner.', 'Add content type'] }[ui.data];
+    box.innerHTML = `<div class="empty"><h3>${copy[0]}</h3><p>${copy[1]}</p><button class="primary">${copy[2]}</button></div>`; return;
+  }
+  const sel = products.find((p) => p.id === ui.row);
+  box.innerHTML = `
+    <div class="detail-head"><div class="title"><h2 style="font-family:var(--sans)">products</h2><p>${products.length} records. Your app reads them from <code>/products</code>.</p></div>
+      <button id="snap">Save snapshot</button><button id="fields">Edit fields</button><button class="primary" id="add-row">Add record</button></div>
+    <div class="selbar">
+      <label class="sr-only" for="row-filter">Search records</label>
+      <input id="row-filter" type="search" placeholder="Search title, description, category" style="flex:1;max-width:360px">
+      <span class="what">${sel ? `${esc(sel.title)} selected` : 'Select a record to edit it'}</span>
+      ${sel ? '<button id="r-edit">Edit</button><button id="r-dup">Duplicate</button><button class="danger" id="r-del">Delete</button>' : '<button id="export">Export</button>'}
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th class="num">id</th><th>title</th><th>description</th><th class="num">price</th><th>category</th><th class="num">stock</th></tr></thead>
+      <tbody>${products.map((p) => `<tr tabindex="${p.id === (ui.row ?? products[0].id) ? 0 : -1}" aria-selected="${p.id === ui.row}" data-id="${p.id}"><td class="num mono">${p.id}</td><td>${esc(p.title)}</td><td>${esc(p.description)}</td><td class="num">${p.price}</td><td>${p.category}</td><td class="num">${p.stock}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+  $$('tbody tr', box).forEach((tr) => {
+    tr.onclick = () => { ui.row = +tr.dataset.id; renderData(); $(`tbody tr[data-id="${tr.dataset.id}"]`).focus(); };
+    tr.onkeydown = (e) => {
+      if (e.key === ' ' ) { e.preventDefault(); tr.click(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = e.key === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling; if (n) { ui.row = +n.dataset.id; renderData(); $(`tbody tr[data-id="${n.dataset.id}"]`).focus(); } }
+      if (e.key === 'Enter') toast('Opens the record editor beside the table');
+    };
+    tr.oncontextmenu = (e) => { e.preventDefault(); ui.row = +tr.dataset.id; renderData(); menu(e.clientX, e.clientY, [['Edit', 'Enter', () => toast('Opens the record editor beside the table')], ['Duplicate', '⌘D', () => toast('Duplicated record')], null, ['Delete', 'Delete', () => toast('Deleted record', { label: 'Undo', run: () => {} })]]); };
+  });
+  $('#r-edit')?.addEventListener('click', () => toast('Opens the record editor beside the table'));
+  $('#r-dup')?.addEventListener('click', () => toast(`Duplicated ${sel.title}`));
+  $('#r-del')?.addEventListener('click', () => toast(`Deleted ${sel.title}`, { label: 'Undo', run: () => {} }));
+  $('#snap').onclick = () => toast('Saved a snapshot of products. Restore it from this button\'s menu.');
+  $('#fields').onclick = () => toast('Opens the field editor');
+  $('#add-row').onclick = () => toast('Opens an empty record beside the table');
+  $('#export')?.addEventListener('click', () => toast('Export as JSON or CSV'));
+}
+$('#new-table').onclick = () => toast('Opens a new table form');
+
+/* ---------- traffic ---------- */
+function renderTraffic() {
+  const q = $('#tr-filter').value.trim().toLowerCase();
+  const st = $('#tr-status').value;
+  const ok = (s) => st === 'all' || (st === 'ok' && s < 400) || (st === 'client' && s >= 400 && s < 500) || (st === 'server' && s >= 500);
+  const shown = traffic.map((r, i) => ({ ...r, i })).filter((r) => (!q || r.p.toLowerCase().includes(q)) && ok(r.s));
+  const list = $('#tr-list');
+  list.innerHTML = shown.map((r) => `<li class="tr-row" role="option" aria-selected="${r.i === ui.tr && !ui.log}" data-i="${r.i}">
+      <span class="t">${r.t}</span><span class="method">${r.m}</span><span class="p">${esc(r.p)}</span><span class="code ${sclass(r.s)}">${r.s}</span>
+      <span class="src">${r.src === 'Try' ? 'Sent from Endpoints' : r.src === 'Captured' ? 'Captured webhook' : 'From ' + r.src.toLowerCase()}, ${r.ms} ms</span></li>`).join('')
+    || '<li class="muted" style="padding:8px">No requests match. Clear the filter to see all.</li>';
+  $$('.tr-row', list).forEach((row) => (row.onclick = () => { ui.tr = +row.dataset.i; ui.log = false; renderTraffic(); $(`.tr-row[data-i="${row.dataset.i}"]`)?.focus(); }));
+  setRoving(list);
+  listbox(list, (i) => { ui.tr = shown[i].i; ui.log = false; renderTraffic(); $$('.tr-row')[i].focus(); });
+  $('#show-log').setAttribute('aria-pressed', String(ui.log));
+  const box = $('#tr-detail');
+  if (ui.log) {
+    box.innerHTML = `<div class="detail-head"><div class="title"><h2 style="font-family:var(--sans)">Server log</h2><p>What shop reported since it started.</p></div></div>
+      <div class="log" role="log">${logLines.map(([t, l, m]) => `<span class="muted">${t}</span><span class="lvl-${l}">${l === 'warn' ? 'Warning' : 'Info'}</span><span>${esc(m)}</span>`).join('')}</div>`;
+    return;
+  }
+  const r = traffic[ui.tr];
+  if (!r) { box.innerHTML = '<div class="empty"><h3>No requests yet</h3><p>Run your app against shop, or send a request from Endpoints. Each request shows here as it arrives.</p></div>'; return; }
+  const answer = r.s === 404 ? { error: 'Not found', detail: 'No product has id 7.' } : r.s === 201 ? { id: 3, title: 'Phone Stand', price: 15 } : { products: products.slice(0, 1), total: 1, skip: 0, limit: 30 };
+  box.innerHTML = `
+    <div class="detail-head"><div class="title"><h2><span class="verb">${r.m}</span>${esc(r.p)}</h2>
+      <p><span class="code ${sclass(r.s)}">${r.s} ${reason[r.s]}</span> in ${r.ms} ms at ${r.t}</p></div>
+      <button id="tr-replay">Send again</button></div>
+    <section><h3>Request</h3><dl class="kv" style="margin-top:8px">
+      <dt>From</dt><dd>${r.src === 'Agent' ? 'Claude Code (MCP)' : r.src === 'Captured' ? 'Stripe webhook' : r.src === 'Try' ? 'Endpoints in Mockyard' : 'iPhone 17 simulator'}</dd>
+      <dt>user-agent</dt><dd>${r.src === 'App' ? 'ShopApp/1.4 CFNetwork/3826' : r.src === 'Captured' ? 'Stripe/1.0' : 'mockyard'}</dd>
+      <dt>accept</dt><dd>application/json</dd></dl></section>
+    <section><h3>Answer</h3><pre class="json" style="margin-top:8px;border-radius:var(--r-sheet)">${json(answer)}</pre></section>`;
+  $('#tr-replay').onclick = () => toast(`Sent ${r.m} ${r.p} again`);
+}
+$('#tr-filter').oninput = renderTraffic;
+$('#tr-status').onchange = renderTraffic;
+$('#show-log').onclick = () => { ui.log = !ui.log; renderTraffic(); };
+$('#clear-traffic').onclick = () => { const old = traffic; traffic = []; renderTraffic(); toast('Cleared traffic', { label: 'Undo', run: () => { traffic = old; renderTraffic(); } }); };
+
+/* ---------- settings ---------- */
+const form = $('#settings-form');
+let saved = new FormData(form);
+form.oninput = () => { $('#savebar').hidden = [...new FormData(form)].every(([k, v]) => saved.get(k) === v); };
+$('#discard').onclick = () => { for (const [k, v] of saved) form.elements[k].value = v; $('#savebar').hidden = true; };
+$('#save').onclick = () => {
+  saved = new FormData(form); $('#savebar').hidden = true;
+  const b = current();
+  const port = +saved.get('port');
+  if (b && port && port !== b.port) { b.port = port; if (b.state === 'error') { b.state = 'stopped'; b.error = null; } }
+  toast('Saved changes'); render();
+};
+$('#make-cert').onclick = () => {
+  const box = $('#https-state'); box.classList.add('ok');
+  box.innerHTML = '<p><strong>HTTPS is on.</strong> shop answers on https://localhost:8443. Devices must trust the certificate once; see Connect a device.</p>';
+  toast('Created a certificate. shop restarts with HTTPS.');
+};
+
+/* ---------- connect + review ---------- */
+$('#open-connect').onclick = () => { renderHome(); $('#connect-title').textContent = 'Connect to ' + current().id; $('#connect').showModal(); };
+$('#close-connect').onclick = () => $('#connect').close();
+$('#share-link').onclick = (e) => { e.target.outerHTML = '<p><code>https://shop-4f2a.mockyard.link</code> <button data-copy="https://shop-4f2a.mockyard.link">Copy</button> <button class="danger" id="stop-share">Stop sharing</button></p>'; };
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { navigator.clipboard?.writeText(c.dataset.copy).catch(() => {}); toast('Copied ' + c.dataset.copy); }
+  if (e.target.id === 'stop-share') { e.target.parentElement.outerHTML = '<button id="share-link2">Create link</button>'; toast('The public link stopped working'); }
+});
+$('#open-review').onclick = () => $('#review').showModal();
+$('#close-review').onclick = () => $('#review').close();
+for (const d of $$('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+
+/* ---------- render ---------- */
+function render() {
+  renderBar(); renderNotice();
+  const b = current();
+  const views = { home: !b, endpoints: b && ui.place === 'endpoints', data: b && ui.place === 'data', traffic: b && ui.place === 'traffic', settings: b && ui.place === 'settings' };
+  for (const [k, on] of Object.entries(views)) $('#v-' + k).hidden = !on;
+  if (!b) renderHome();
+  else if (ui.place === 'endpoints') renderEndpoints();
+  else if (ui.place === 'data') renderData();
+  else if (ui.place === 'traffic') renderTraffic();
+  else if (ui.place === 'settings') {
+    $('#set-title').textContent = 'Settings for ' + b.id; $$('.bk-name').forEach((n) => (n.textContent = b.id));
+    form.elements.port.value = b.port; saved = new FormData(form);
+  }
+  document.title = b ? `${b.id}: ${ui.place[0].toUpperCase() + ui.place.slice(1)}` : 'Mockyard';
+}
+applyTheme();
+const start = new URLSearchParams(location.search);
+if (start.get('backend')) { ui.backend = start.get('backend'); ui.place = start.get('place') || 'endpoints'; }
+if (start.get('theme')) { ui.theme = start.get('theme'); applyTheme(); }
+render();
+</script>
+</body>
+</html>
