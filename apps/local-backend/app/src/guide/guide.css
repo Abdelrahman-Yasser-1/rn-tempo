@@ -1,0 +1,3 @@
+.guide-help-icon { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; font-size: var(--md-type-small-size); border: var(--md-separator-width) solid var(--md-border); cursor: pointer; border-radius: var(--md-radius-round); padding: var(--md-space-0) var(--md-space-5); color: var(--md-sub); background: transparent; }
+.guide-tip { display: flex; align-items: center; justify-content: space-between; gap: var(--md-space-12); padding: var(--md-space-6) var(--md-space-10); background: var(--md-wash); border-radius: var(--md-radius-4); color: var(--md-ink); font-size: var(--md-type-small-size); }
+.guide-tip button { border-color: transparent; background: transparent; padding: var(--md-space-2) var(--md-space-4); }

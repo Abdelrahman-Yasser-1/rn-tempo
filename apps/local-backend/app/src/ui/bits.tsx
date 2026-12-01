@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { HelpIcon } from '../guide/HelpIcon';
 
 import type { RunState } from '../api/types';
 
@@ -15,11 +16,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 
 /** A small "?" that explains a word in plain language. It is reachable with the keyboard. */
 export function Hint({ text }: { text: string }) {
-  return (
-    <span className="hint" tabIndex={0} role="note" title={text} aria-label={text}>
-      ?
-    </span>
-  );
+  return <HelpIcon text={text} />;
 }
 
 export function ErrorNote({ error }: { error: unknown }) {
