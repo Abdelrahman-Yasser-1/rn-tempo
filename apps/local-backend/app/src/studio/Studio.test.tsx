@@ -260,7 +260,7 @@ it('AC-11 opens distinct section previews, promotes on double click, and returns
   expect(requests).toHaveAttribute('data-preview', 'false');
   await userEvent.dblClick(screen.getByRole('option', { name: 'Data' }));
   expect(screen.getByRole('tab', { name: 'Data' })).toHaveAttribute('data-preview', 'false');
-  expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
+  expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Requests' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Close Data' }));
   expect(requests).toHaveAttribute('aria-selected', 'true');

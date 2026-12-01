@@ -271,8 +271,7 @@ function SignalWindow() {
               {backend.state === 'stopped' ? (
                 <>
                   <p>
-                    {backend.name} is not responding to requests. You can still edit endpoints and
-                    settings.
+                    {backend.name} is stopped. Start it to see and edit its endpoints, data and settings.
                   </p>
                   <button
                     type="button"

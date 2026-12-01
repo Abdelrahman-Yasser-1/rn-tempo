@@ -1,7 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { Workbench } from './Workbench';
@@ -42,7 +41,7 @@ describe('Studio fidelity regressions', () => {
       'code-bg': 'inset',
     });
   });
-  it('AC-2 opens only the chosen section and offers Start when its backend is stopped', async () => {
+  it('AC-2 opens only the chosen section and explains a stopped backend', () => {
     const api = makeApi();
     renderWithApi(
       <Workbench
@@ -57,8 +56,7 @@ describe('Studio fidelity regressions', () => {
       api,
     );
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Start' }));
-    expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null);
+    expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
   });
 });

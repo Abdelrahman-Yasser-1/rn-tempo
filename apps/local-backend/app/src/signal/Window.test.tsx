@@ -27,8 +27,13 @@ it.each(['stopped', 'error', 'starting'] as const)(
         ? 'Port 8556 is in use'
         : state === 'starting'
           ? 'Starting shop'
-          : 'shop is not responding to requests',
+          : 'shop is stopped. Start it to see and edit its endpoints, data and settings.',
     );
+    expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
+    if (state === 'stopped') {
+      expect(screen.getAllByRole('button', { name: /^Start(?: shop)?$/ })).toHaveLength(2);
+      expect(within(notice).getByRole('button', { name: 'Start shop' })).toBeInTheDocument();
+    }
     if (state === 'error') {
       fireEvent.click(within(notice).getByRole('button', { name: 'Change port' }));
       expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(

@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
-import { RoleProvider, useRole, useRoleOn } from '../hooks/team';
+import { RoleProvider, useRoleOn } from '../hooks/team';
 
 import type { BackendStatus } from '../api/types';
 import { Content } from '../tabs/Content';
@@ -15,16 +15,7 @@ import { Media } from '../tabs/Media';
 import { Settings } from '../tabs/Settings';
 import { TeamTab } from '../tabs/Team';
 import { Users } from '../tabs/Users';
-import { EmptyState } from '../components';
-import { Write } from '../hooks/team';
-import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusDot } from '../ui/bits';
-const sectionText = {
-  startTitle: 'Start the backend',
-  startHint: 'Start the backend to use this section. Use Start in the toolbar.',
-  start: 'Start',
-  askAdmin: 'Ask an admin to start this backend.',
-};
 
 export const TABS = [
   'Dashboard',
@@ -48,34 +39,8 @@ export function BackendOnly({
   backend: BackendStatus;
   show: (path: string) => React.ReactNode;
 }) {
-  const engine = useEngineActions();
-  if (backend.state !== 'running')
-    return (
-      <>
-        <Write need="admin">
-          <EmptyState
-            title={sectionText.startTitle}
-            text={sectionText.startHint}
-            primaryAction={{
-              label: sectionText.start,
-              onClick: () => {
-                if (!engine.isPending && backend.state !== 'starting')
-                  engine.mutate({ kind: 'start', paths: [backend.path] });
-              },
-            }}
-          />
-        </Write>
-        <WriteStoppedHint />
-        {engine.error && <p role="alert">{engine.error.message}</p>}
-      </>
-    );
+  if (backend.state !== 'running') return <p>This page needs {backend.name} running.</p>;
   return <>{show(backend.path)}</>;
-}
-function WriteStoppedHint() {
-  const role = useRole();
-  return atLeast(role, 'admin') ? null : (
-    <EmptyState title={sectionText.startTitle} text={sectionText.askAdmin} />
-  );
 }
 
 export function backendRenderers(

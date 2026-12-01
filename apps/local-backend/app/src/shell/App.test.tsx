@@ -50,7 +50,7 @@ describe('App', () => {
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
+    expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
   });
 
   it('New backend is two steps: the folder, then the starting point', async () => {

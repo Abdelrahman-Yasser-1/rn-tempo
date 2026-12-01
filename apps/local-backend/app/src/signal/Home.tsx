@@ -160,7 +160,6 @@ export function Home({
                       <div className="signal-actions">
                         <button
                           type="button"
-                          className="primary"
                           onClick={() => {
                             onOpen(backend.path);
                           }}
@@ -234,11 +233,7 @@ export function Home({
       )}
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
-        <p className="signal-muted">
-          Simulators and phones that can reach this Mac, and whether they trust the{' '}
-          {BRAND.product.name}
-          certificate.
-        </p>
+        <p className="signal-muted">Simulators and phones that can reach this Mac.</p>
         {devices.isError && <p role="alert">{devices.error.message}</p>}
         {devices.isPending && api.capabilities.mode === 'desktop' ? (
           <p role="status">Loading devices…</p>
@@ -248,7 +243,6 @@ export function Home({
               <li key={device.udid}>
                 <strong>{device.name}</strong>
                 <span className="signal-muted">{device.runtime}</span>
-                <span>CA state unavailable</span>
               </li>
             ))}
           </ul>
