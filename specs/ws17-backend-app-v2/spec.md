@@ -1,6 +1,6 @@
 # WS17: Mockyard (the Local Backend app, v2)
 
-Status: **Phase A done. The design and name are chosen. The build phases B–L are planned below** (amendment 62).
+Status: **Phase A done. Phase B is done. On 2026-12-01 the design changed to round 4, Signal (amendment 63). Phases C and D are re-planned for it; C1–C4 were built for Studio on `ws17/c-shell` and are reworked there.**
 
 ## Goal
 Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready desktop app that any developer can use with any framework. Mockyard runs local backends, mocks and CMS content. It sends requests like Postman. AI agents drive it over MCP. Backends can be shared with a public link. It lives in this monorepo until it moves to its own repository.
@@ -27,10 +27,30 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
 - **2026-11-24 (owner): new feature, share links.** A backend can be shared with people who are not on the same network, the way VS Code forwards ports (phase I).
 - **2026-11-24 (owner): the app moves to its own repository soon.** Phase L prepares the move. Until then, nothing in the app may import from `template/` or depend on Tempo-only packages.
 
+- **2026-12-01 (owner): round 4, Signal, replaces Studio** (`designs/4-signal.html`, amendment 63). It follows an unslop review of the built Studio shell (`reviews/2026-12-01-studio-unslop-review.md`, scored 15/24): too crowded (21 sidebar sections, 13 of them "soon", 5 placeholder footer drawers, piling preview tabs), Try it response below the fold, and several untrue labels.
+  - **Approved look:** a native Mac app. Traffic lights sit in a unified toolbar, with a translucent source-list sidebar, the macOS system font (SF Pro, SF Mono for code), Mac segmented controls, and filled accent selection with white text.
+  - **Approved palette:** Harbor (calm blue). Accent `#2D5F8E` (dark `#8EB8E2`, selection `#2F5F8E`), page `#F2F5F8` / `#151B22`. Status green, amber and red always come with a word and a shape. The slate `#485E78` palette above is replaced.
+  - **Navigation:** the sidebar holds Home, then each backend with its state, then five places under the open backend: Endpoints, Requests, Data, Traffic, Settings. Connect is a sheet with four tabs: Your app, Devices, Share a link, AI agents. There are no project tabs, workbench tabs, footer drawers or right bar. Every Studio section has a mapped home (the design's Coverage table).
+  - **Endpoints:** each endpoint has four tabs: Request, Responses, Try it, Checks.
+    - **Request** says what the endpoint accepts: params, headers and body.
+    - **Responses** holds the scenarios. Each scenario pairs request conditions ("When the request…") with a response: status, delay, headers and body.
+    - **Your app gets** chooses between the matching scenario and always one scenario.
+    - **Try it** shows the request beside the response.
+    - The UI word is "response", never "answer".
+  - **Review method:** every screen has a stable ID (A1–A19, E1–E16, R1–R11, D1–D11, T1–T7, S1–S10, C1–C4, X1–X6). The page's Coverage table maps all 64 spec tasks to screens, and phase tasks below cite those IDs as their acceptance reference.
+  - **Still open, built as shown unless the owner changes them:**
+    - Requests is a fifth place.
+    - MCP setup is a Connect tab.
+    - There is no notification bell.
+    - Windows and Linux builds use the same layout with their own window buttons.
+    - The research-only features (gRPC and MQTT, breakpoints, compare two requests, AI-written mocks, WireMock and Hoppscotch formats, a black theme) stay out.
+  - **Frozen names stay** until T17.K0: `x-tempo-*`, `TEMPO_*`, `~/.tempo-local-backend` and `tlb_`.
+
 ## Product rules (every phase)
-- **Familiar UI:** Postman-familiar desktop density (13 px base text, 28–32 px rows), soft slate light and dark themes, WCAG AA contrast, and visible focus.
+- **Native Mac UI (Signal):** desktop density (13 px base text, 28 px rows), the Harbor palette in light and dark, the macOS system font, WCAG AA contrast, visible focus, and Mac controls (segmented controls, source-list sidebar, filled selection). Familiar API-client habits stay: request above or beside response, method labels, ⌘↵ to send.
 - **Actions:** selection-based actions, plus a context menu, keyboard shortcuts and Undo toasts. No hover-only controls.
-- **Two kinds of tabs:** project tabs (in the title bar) and request tabs (in the workbench) look clearly different. Each project keeps its own tabs, sidebar and environment.
+- **No tab piles:** one place and one item at a time. The sidebar remembers each backend's last place. Features that are not built yet are not shown (no "soon" placeholders).
+- **Words:** "response", never "answer". Labels say what is true (for example a stopped backend shows its configured port).
 - **Compatible:** the existing backend folders (`backend.json`, `handlers/`, `seed/`, `.data/`) and the engine's admin and public APIs stay compatible. Existing users' backends open without changes.
 - **Safe for agents:** every AI-agent write goes through the same permission and snapshot rules as the UI.
 - **Every feature teaches itself ("guide kit", phase J defines it, every phase uses it).** A feature is not done until it ships with all of these:
@@ -44,18 +64,46 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
   Phases C–I add the components and content for their own features. Phase J adds the onboarding, tours, the sample project, the docs site and the usability test.
 - **Contracts first:** each phase starts by fixing its contracts (types, schemas, admin API routes) and tests, then builds the UI. One PR per phase, small commits, and docs in the same PR (amendments 52 and 53).
 
-## Information architecture (Studio)
-- **Title bar:** project tabs (Home is pinned first), "+", and the Running manager.
-- **Header:** back and forward, the project switcher with Start/Stop and the device QR, search (⌘K), Share, notifications, theme, settings and account.
-- **Home:** Projects, Devices, Running now, Get started, and Recent.
-- **Project sidebar:**
-  - **Build:** Endpoints, Data, Content, Media, Users.
-  - **Test:** Requests, Environments, Runner, History.
-  - **Observe:** Traffic, Inbox, Agent activity.
-  - **System:** Devices, Simulate, Proxy, Snapshots, Share, AI & MCP, Settings.
-- **Workbench:** request and endpoint tabs, and the environment selector with quick look. The right context bar has Info, Code, Variables, Docs and Agent.
-- **Footer:** Console, Runner, Cookies, Vault and Trash, plus the CA, Proxy, Share and MCP status, the project state, and layout toggles.
-- **Native menu bar:** Mockyard, File, Edit, View, Backend, Request, Window and Help, as in the designs. It is a Tauri menu. The web dashboard mode shows the same actions in the command palette (⇧⌘P).
+## Information architecture (Signal, approved 2026-12-01)
+The reference is `designs/4-signal.html`. Screen IDs in brackets.
+- **Window:** a native Mac window, made with Tauri `titleBarStyle: "overlay"`, `trafficLightPosition` and the `sidebar` window effect.
+  - The traffic lights sit in the sidebar's top strip.
+  - The web dashboard (`npx mockyard web`) shows the same layout with a solid sidebar and no traffic lights.
+- **Sidebar (source list):**
+  - Home.
+  - "Backends": one row per backend, with its state shape (● running, ◆ could not start, ○ stopped) and a disclosure arrow.
+  - The open backend shows its five places: Endpoints, Requests, Data, Traffic and Settings, with counts.
+  - "New backend" at the bottom.
+  - Right-clicking a backend opens its actions (A10).
+  - The sidebar hides with ⌃⌘S or the toolbar button, and starts hidden in windows narrower than 960 px.
+- **Toolbar (52 px):**
+  - The sidebar toggle.
+  - The place name, with "shop, running on :8443" under it.
+  - Start or Stop, and Connect.
+  - A search field (⌘K: actions, endpoints, records and guide pages, A11).
+  - Help (A13).
+- **Home (A7):**
+  - The backends, with folder, port and state.
+  - Get started, by level.
+  - One "Did you know".
+  - Devices, with their CA state.
+  - The update notice.
+- **Endpoints (E1–E16):**
+  - A list with hit counts and the last status.
+  - The detail tabs: Request (E13), Responses (E2, E3, E15, E16), Try it (E1, E14) and Checks (E4).
+  - Endpoint kinds: GraphQL (E5), WebSocket and SSE (E6), Capture (E7).
+  - Add endpoint (E8), Import (E9) and Export with the OpenAPI check (E10).
+- **Requests (R1–R11):** collections stored as files, the builder, environments, cookies, history and the runner.
+- **Data (D1–D11):** tables, users, media, content, content types and snapshots.
+- **Traffic (T1–T7):**
+  - Every request, marked App, Try, Agent, Shared or Captured.
+  - A summary line for the last hour.
+  - Spec violations, agent activity with Undo, the server log, and "Send to app" (push, webhook, realtime).
+- **Settings (S1–S10):**
+  - One page per backend with a section list and one save bar.
+  - Sections: server and HTTPS, responses, simulate, sign-in and OAuth, push, webhooks, forward and record, automated tests, team, backup.
+- **Connect sheet (C1–C4):** your app, devices, share a link and AI agents.
+- **Native menu bar (A18)** and **menu bar icon (A19):** both are driven by the same command registry as ⌘K.
 
 ## Phases
 Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follows dependencies. Codex implements each phase from a brief, and Claude reviews it and runs native builds and the full checks.
@@ -86,34 +134,269 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 - [x] **T17.B3** Boundary check: a lint rule and a CI check that fail if `apps/local-backend/**` imports from `template/`, `packages/cli` or any other `@rn-tempo/*` package except approved shared configs (eslint, tsconfig, prettier). List what Phase L must copy.
 - [x] **T17.B4** ADR `018-mockyard`: the working name and the `brand.json` approach, the scope, the repo move plan, and the compatibility promises. Update the docs and README, and add the commitlint scope `mockyard` (also read from `brand.json`).
 
-### Phase C: design system and app shell (`ws17/c-shell`)
-- [ ] **T17.C1** Design tokens from `designs/2-studio.html`:
-  - the slate palette, light and dark, with contrast tests like the template's token tests
-  - the type scale (17/13/12/11 px), spacing, radii, separators, and the method and status colours
-  - the system font stack
-- [ ] **T17.C2** Core components with tests:
-  - **Lists and tabs:** `ListRow` with the selection model (single, ⌘ and ⇧ multi-select, a selection bar), `ContextMenu` (with right-click and ⇧F10), and `Tabs` (the project tab and editor tab variants, preview tabs, the unsaved dot, the tab menu).
-  - **Feedback:** `Toast` with Undo, `ConfirmDialog`, `Popover`, `Tooltip` (including the disabled-reason tooltip), and `EmptyState`.
-  - **Data entry:** `KeyValueTable`, `CodeEditor` (keep Monaco), `SplitPane`, and `StatusChip`.
-- [ ] **T17.C3** Shell:
-  - the title-bar project tabs and the Running manager (auto-assigned ports, Stop all)
-  - the header, the sidebar bands, the footer status bar, and the right context bar
-  - per-project state: open tabs, sidebar, environment
-  - Home with projects, devices, running now, getting started and recent
-- [ ] **T17.C4** The native Tauri menu bar, with all menus, shortcuts and enabled/disabled states wired to the same command registry as the ⌘K search and the ⇧⌘P palette. The tray menu stays.
-- [ ] **T17.C5** Keyboard map and a Shortcuts help sheet (⌘/). Accessibility pass: roles, focus order, and screen-reader labels.
-- [ ] **T17.C6** The guide kit components from T17.J1 (loader, `HelpLink`, `Tip`, `HelpIcon`, Guide panel, ⌘K guide results, the CI check), so phases D–I can ship their help as they go.
+### Phase C: design system and app shell (`ws17/c-shell`, PR #70)
+**Status (2026-12-01):** T17.C1–C4 were built for Studio on `ws17/c-shell` (draft PR #70) and are not merged. After amendment 63 reaches `main`, that branch rebases onto `main`, and T17.C7–C11 rework it to Signal in the same PR.
+- **Keep:** the C2 components (`ListRow` and `useSelection`, `ContextMenu`, `Toast`, `ConfirmDialog`, `Popover`, `Tooltip`, `EmptyState`, `KeyValueTable`, `CodeEditor`, `SplitPane`, `StatusChip`), the C4 command registry, palette and native menu, `useEngineActions`, and the Home data hooks.
+- **Replace:** the Studio token values, `TitleBar`, `Header`, the sidebar bands, `Footer`, `RightBar`, `Workbench`, `SectionPage`, the 21 `sections`, and preview tabs.
 
-### Phase D: move the existing features into the new shell (`ws17/d-pages`)
-- [ ] **T17.D1** Endpoints in the Studio split:
-  - **Mock pane:** scenarios as chips, the response editor, rules and JS handler, and per-endpoint delay and faults.
-  - **Try pane:** a basic request builder for now; it gets its full features in phase E.
-  - **Recent hits** strip at the bottom.
-  - **Definition items:** OpenAPI, Shared response, GraphQL, WebSocket and SSE.
-- [ ] **T17.D2** Data (a grid with inline edit), Users (with "Issue token"), Media, and Content (types and per-locale entries, RTL, draft/publish).
-- [ ] **T17.D3** Traffic (live logs with detail, Replay and Open in runner), Inbox (webhooks), and the Push tester.
-- [ ] **T17.D4** Simulate (global, per endpoint, network presets, OAuth2 mock), and Settings: server, HTTPS certificates, team server sign-in, accounts and roles, API keys, audit log, and CI sessions.
-- [ ] **T17.D5** Remove the old tabs, and make sure every old feature has a new home. A checklist test maps each old tab and setting to its new place.
+**Rules for every C task:**
+- The reference is `designs/4-signal.html`, with the screen IDs below.
+- Check the Tauri API against current docs (Context7) before using it.
+- Push after every commit.
+- Docs go in the same commit as the code (amendments 52 and 53).
+
+- [x] **T17.C1** Design tokens from `designs/2-studio.html`. Superseded by T17.C7.
+- [x] **T17.C2** Core components with tests. Kept as built.
+- [x] **T17.C3** Studio shell. Superseded by T17.C9 and T17.C10.
+- [x] **T17.C4** Native menu bar and command registry. Kept, and updated by T17.C11.
+- [ ] **T17.C5** Keyboard map and the Shortcuts sheet (⌘/, screen A12). Accessibility pass: roles, focus order and screen-reader labels.
+- [ ] **T17.C6** The guide kit components from T17.J1: loader, `HelpLink`, `Tip`, `HelpIcon`, the Help sheet (A13), ⌘K guide results (A11) and the CI check.
+- [ ] **T17.C7** Harbor tokens.
+  - **Files:**
+    - `app/src/design/tokens.css`, `tokens.ts` and `contrast.ts`, with their tests
+    - `app/src/design/README.md`
+  - **Contract:**
+    - Keep the `--md-` prefix and the existing names, and map them as follows:
+      - `bg` = page `#F2F5F8` / `#151B22`
+      - `panel` = surface `#F9FBFC` / `#1B232C`
+      - `inset` = code `#EDF1F5` / `#18202A`
+      - `line` = `#D8E0E8` / `#2F3A46`
+      - `border` = control `#8593A3` / `#6A7888`
+      - `ink` = `#1B2733` / `#E2E8EE`
+      - `sub` = muted `#526070` / `#9CAAB8`
+      - `accent` = `#2D5F8E` / `#8EB8E2`
+      - `on-accent` = `#FFFFFF` / `#12202E`
+      - `wash` = accent-soft `#E2EBF4` / `#23344A`
+      - `green` = `#2B7049` / `#7FCB9C`
+      - `amber` = `#8A5E0B` / `#E3B866`
+      - `red` = `#B03A2E` / `#F0948A`
+    - Add these tokens:
+      - `raised`: `#FFFFFF` / `#222C37`
+      - `sel`: `#2D5F8E` / `#2F5F8E`
+      - `on-sel`: `#FFFFFF` / `#FFFFFF`
+      - `sidebar`: `rgba(232,238,245,.72)` / `rgba(28,40,56,.62)`
+      - `track`: `color-mix(in srgb, var(--md-ink) 9%, transparent)`
+    - Method colours: GET, POST, PUT and PATCH use `sub`; DELETE uses `red`.
+    - Fonts: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif`, and `ui-monospace, "SF Mono", Menlo, monospace`. The type scale is 26/17/14/13/12/11 px.
+    - Remove the unused `blue` and `purple` tokens.
+  - **Done when:**
+    - The contrast tests pass AA in light and dark for these pairs: ink/bg, sub/bg, sub/panel, accent/panel, on-accent/accent, on-sel/sel, accent/wash, the status colours on panel and on their soft tints, and border/panel at 3:1.
+    - `tokens.ts` and `tokens.css` agree, checked by the existing parity test.
+  - **Commit:** `feat(mockyard): switch the design tokens to the Harbor palette`.
+- [ ] **T17.C8** Native Mac window (screens A7 and E1, the window chrome).
+  - **Files:** `src-tauri/tauri.conf.json`, `src-tauri/capabilities/*` (only if a runtime call needs a permission), `app/src/signal/signal.css`, and an ADR `020-native-mac-window`.
+  - **Contract:**
+    - Window `main` settings:
+      - `titleBarStyle: "Overlay"`
+      - `hiddenTitle: true`
+      - `trafficLightPosition: { x: 18, y: 20 }`
+      - `transparent: true`
+      - `windowEffects: { effects: ["sidebar"] }`
+      - `minWidth: 800`, `minHeight: 600`
+    - The toolbar and the sidebar's top strip carry `data-tauri-drag-region`.
+    - The page background is transparent behind the sidebar and solid (`bg`) behind the content.
+    - Web mode (`isWeb`) uses a solid `panel` sidebar and no traffic-light gap.
+  - **Check first:**
+    - Whether a transparent window on macOS needs `app.macOSPrivateApi`. If it does, record the trade-off in the ADR and ask the owner before enabling it.
+    - What Windows and Linux show: the same layout with the system's own window buttons, and no effect on Linux.
+  - **Done when:** on macOS the traffic lights sit in the sidebar strip, the sidebar shows the desktop through it, and the window drags by the toolbar. The owner confirms this with a screenshot, because agents cannot capture the Tauri window.
+  - **Commit:** `feat(mockyard): give the window a native Mac title bar and sidebar material`.
+- [ ] **T17.C9** Signal shell: sidebar, toolbar and places (screens A7, A10, E1 chrome, X1, X2 and X3).
+  - **Files:** new `app/src/signal/` (`Window.tsx`, `Sidebar.tsx`, `Toolbar.tsx`, `places.ts`, `signalStore.ts`, `signal.css`, `README.md`), plus `app/src/shell/App.tsx`.
+  - **Contract:**
+    ```ts
+    export const PLACES = ['endpoints', 'requests', 'data', 'traffic', 'settings'] as const;
+    export type Place = (typeof PLACES)[number];
+    export type Route = { kind: 'home' } | { kind: 'place'; backend: string; place: Place; item?: string };
+    export type SignalState = Readonly<{
+      version: 2;
+      route: Route;
+      sidebarVisible: boolean | null; // null = automatic: hidden under 960 px
+      expanded: readonly string[]; // backend paths with places shown
+      recentBackends: readonly string[]; // capped at 8, newest first
+      lastPlace: Readonly<Record<string, Place>>;
+    }>;
+    ```
+  - **Persistence:**
+    - The state is stored in `localStorage` under `mockyard.signal.v2`. It is validated on load, and invalid data falls back to the defaults.
+    - A one-time migration from Studio state v1 maps `activeProject` to `route` and `recentProjects` to `recentBackends`.
+    - Storage failures never block use.
+  - **Places that are not built are not shown:** Requests appears with phase E. Each place has an `available(backend, role)` check that also covers team roles.
+  - **Sidebar:**
+    - Navigation buttons with `aria-current`.
+    - ↑↓ move, → expands, ← collapses, ↵ opens.
+    - The backend context menu (A10) opens on right-click and on ⇧F10.
+    - The state shape always has a screen-reader label.
+  - **Toolbar:**
+    - The title, and a subtitle with the backend name and its state and port.
+    - Start/Stop through `useEngineActions`.
+    - Connect opens the Connect sheet. For now it has only the Your app tab (C1), which carries the old Overview's addresses and QR. The other tabs arrive in phases F, G and I.
+    - The search field opens ⌘K.
+  - **Ports:** the hub status gets `configuredPort: number`, so a stopped backend shows its port, muted. This is an additive engine field with a test.
+  - **Until phase D**, places render the existing pages through `BackendView`: Endpoints to Endpoints, Data to Data, Traffic to Logs, Settings to Settings.
+  - **Done when:**
+    - The store reducer and migration tests pass.
+    - Keyboard navigation and context-menu tests pass.
+    - A7, A10, X1 and X2 match the design at 1280 and 800 px, in light and dark.
+    - Nothing imports `studio/` any more, except files that C10 deletes.
+  - **Commits:** one each for the store, the sidebar, the toolbar, and the wiring.
+- [ ] **T17.C10** Remove the Studio-only parts.
+  - **Delete:**
+    - `studio/TitleBar`, `Header`, `Footer`, `RightBar`, `Workbench`, `SectionPage`, `sections.ts`, `sectionText.ts`, `projectStore.ts`, `labels.ts` and `studio.css`
+    - their tests
+    - the preview-tab code in `Tabs`
+  - **`Tabs`:** gains a `segmented` variant, the Mac segmented control used by the endpoint tabs, Connect tabs and similar.
+  - **Review fixes:**
+    - Remove the legacy global `h3 { text-transform: uppercase }` rule in `styles.css`.
+    - Keep "Port unavailable" out of the UI.
+  - **Done when:**
+    - `grep -r "studio/" app/src` is empty.
+    - Lint, typecheck, the full tests, the brand and boundary checks, and the web build all pass.
+  - **Commit:** `refactor(mockyard): remove the Studio shell`.
+- [ ] **T17.C11** Commands and menus for Signal (A11, A12, A18 and A19).
+  - **Registry commands:**
+    - Home (⌘0) and the places (⌘1–⌘5)
+    - toggle the sidebar (⌃⌘S)
+    - Start/Stop (⌘⇧S), Restart, Connect
+    - Search (⌘K), Help (⌘?), Shortcuts (⌘/)
+  - **Native Backend menu:** as in A18.
+  - **Tray menu:** as in A19, listing each backend's state, Copy address, Stop all, Open and Quit.
+  - Remove the tab, drawer and right-bar commands.
+  - **Done when:**
+    - A test asserts that the native menu and the palette list the same command ids.
+    - Disabled items carry their reason.
+  - **Commit:** `feat(mockyard): update the commands and menus for the Signal shell`.
+
+**Reviewer checklist (phase C):**
+- The screens match the design at 1280 and 800 px, in light and dark.
+- No feature placeholders ("soon", "coming in a later release").
+- No hover-only actions.
+- Focus is visible everywhere.
+- Frozen names are untouched.
+- The web dashboard works.
+- Each task's docs are in the same commit.
+
+### Phase D: move the existing features into Signal (`ws17/d-pages`)
+**Rule:** a feature that is not built yet is not shown. Later phases add their own screens:
+- the expectations in Checks (H3)
+- Requests (E)
+- the agent activity (G)
+- snapshots (H1)
+- Forward and record (H2)
+- the "Then" stateful option (H6)
+
+- [ ] **T17.D0** Engine contract: request-matched scenarios and the request definition. These are the first commits of the phase. Existing `backend.json` files parse and behave exactly as before.
+  - **Contract (`engine/src/schema.ts`):**
+    ```ts
+    const ScenarioCondition = z.strictObject({
+      part: z.enum(['query', 'header', 'body', 'param']),
+      name: z.string().min(1).max(200), // header names are case-insensitive; body uses a JSON path like $.user.id (parseJsonPath)
+      test: z.enum(['equals', 'contains', 'present', 'missing', 'matches']),
+      value: z.string().max(2000).optional(), // required for equals, contains and matches
+    });
+    // ScenarioSchema gains (optional):
+    when: z.array(ScenarioCondition).max(20).optional(), // all must match
+    // RequestSchemas gains (optional):
+    headers: z.array(z.strictObject({ name: z.string().min(1).max(200), required: z.boolean().default(false), example: z.string().max(2000).optional() })).max(50).optional(),
+    example: z.unknown().optional(), // example body used by Try it
+    ```
+  - **Choosing the scenario (the engine and the test kit):**
+    1. the `x-tempo-scenario` header
+    2. the scenario forced with `PUT /scenarios/:endpointId` ("Always one scenario")
+    3. the first scenario, in definition order, whose `when` conditions all match
+    4. the normal response
+
+    A scenario without `when` never matches by itself, and the built-in scenarios never match by themselves.
+  - **Request log:** each entry gains `matchedBy: 'header' | 'forced' | 'when' | 'normal'`. It already has `scenario`.
+  - **Order:** scenario order is the key order in `backend.json`. Reordering goes through the existing endpoint update route.
+  - **Regenerate:** `schemas/backend.schema.json` and the OpenAPI export, where request headers become parameters.
+  - **Tests:**
+    - each test type
+    - header case
+    - a body JSON path
+    - an invalid path refused with a clear message
+    - the order of precedence
+    - an unchanged fixture from before this change
+    - the test kit giving the same result as the server
+  - **Docs:** the engine README section "Scenarios", and a guide page.
+  - **Commits:**
+    - `feat(mockyard): match scenarios to the request with conditions`
+    - `feat(mockyard): describe request headers and an example body`
+- [ ] **T17.D1** Endpoints in Signal.
+  - **List:**
+    - Each row shows its hit count and the last status, using the engine's endpoint stats.
+    - Selection works with ↑↓ and ↵. The context menu has Send, Duplicate, Copy URL, Copy as cURL and Delete with Undo (E12).
+    - The "openapi.yaml linked" line appears when the backend has one.
+    - The empty state is E11.
+  - **Detail tabs** (the `Tabs` segmented variant):
+    - **Request (E13):**
+      - path params from `:name` in the path
+      - query, headers (with Required) and the body
+      - for a `crud` endpoint, the body fields come from the collection, with a link to Data fields
+      - the example body
+      - "Needs sign-in" is `auth: "bearer"`, which adds a required `Authorization` header
+    - **Responses (E2, E3, E15, E16):**
+      - **Your app gets:** "The matching scenario" or "Always one scenario", using the admin scenario API.
+      - **Chips:** name, status and delay, with Default or Live on the one in use. "Add scenario" offers the built-ins as presets. Reorder with ⌥↑ and ⌥↓, or by dragging.
+      - **Selected scenario:** "When the request…" (the `when` conditions table), then "Respond with" (status and delay), headers (`KeyValueTable`), and the body, which comes from the table, is written, or runs code.
+      - **Normal, for `crud`:** shows the table settings (list shape, owner field, search fields) and a preview with the current data.
+      - **Code:** uses the existing JS handler endpoint type.
+    - **Try it (E1, E14):**
+      - **Request:** the method, base and path line, then query params, headers and the body, all editable and prefilled from Request.
+      - **Act as:** an app user, through the admin issue-token route.
+      - **Sending:** the engine sends the request (not the webview), with ⌘↵.
+      - **Response:** status, time, size, and the scenario with its `matchedBy`. Headers start folded with Show/Hide; the body is pretty-printed.
+      - **Actions:** Copy as cURL, Copy body, Save as a scenario.
+      - Recent requests from your app appear below.
+    - **Checks (E4):** OpenAPI request validation, with strict 400, where the backend has a linked spec. Expectations arrive in H3.
+  - **Endpoint kinds and flows:**
+    - GraphQL (E5) from `GraphqlRunner`, WebSocket and SSE (E6) from `LivePanel`, Capture (E7) from the inbox.
+    - Add endpoint (E8) inline, from `EndpointDialog`'s kinds.
+    - Import (E9) from `ImportDialog`, with its preview.
+    - Export and Check against OpenAPI (E10) from `SettingsTools`.
+  - **Done when:**
+    - E1–E16 (except the parts of later phases) match the design at 1280 and 800 px, in light and dark.
+    - Response and request headers and bodies round-trip to `backend.json`.
+    - Every guide kit item exists.
+  - **Commits:** one each for the list, Request, Responses, Try it, Checks, and the kinds.
+- [ ] **T17.D2** Data (D1–D8, D10, D11).
+  - The tables grid, with inline edit and multi-select.
+  - The record editor beside the table, with every field type.
+  - The fields sheet, including who can read and write.
+  - Import and export.
+  - Users, with Issue token and the "Signed in now" list.
+  - Media, with "Used by".
+  - Content, with locales, right to left, and draft and publish.
+  - Content types.
+  - The stopped state.
+  - Snapshots (D9) wait for H1.
+- [ ] **T17.D3** Traffic (T1, T3, T5, T6, T7).
+  - The live list, with filters by source and status.
+  - The detail, with Replay and Save response as scenario. "Open in Requests" waits for phase E.
+  - The last-hour summary line, which replaces Overview's numbers.
+  - Captured webhooks.
+  - The readable server log: time, level and message, with the raw log one click away.
+  - Send to app: push, webhook and realtime.
+  - T2 waits for H4. T4 waits for G.
+- [ ] **T17.D4** Settings (S1–S6, S8–S10, X4).
+  - One page with a section list and a single save bar that appears only when something changed.
+  - **HTTPS:** "HTTPS is off" with Create certificate, which replaces the CLI hint.
+  - CORS, responses, simulate (network presets, failures, session mode), sign-in and the OAuth mock, push, webhooks, automated tests (with the frozen `x-tempo-*` names), and team (members, roles, two-step reset, API keys, audit log, CI sessions).
+  - Backup and remove.
+  - The view-only state.
+  - S7 waits for H2.
+  - The X5 simulation notice shows on every place while simulation is on.
+- [ ] **T17.D5** Coverage and clean-up.
+  - **Coverage test:** it maps every old tab and setting to its Signal screen ID (from the design's Coverage table) and fails when an old feature has no mounted home.
+  - **Delete:** the old `tabs/` wrappers and `shell/BackendView` once nothing uses them.
+  - **Re-run** the unslop review on the built app and attach the report. The target is at least 20/24.
+
+**Reviewer checklist (phase D):**
+- Backends made before D0 still behave the same.
+- The UI says "response", never "answer".
+- No placeholders for later phases.
+- Every destructive action has Undo or a confirm.
+- Request and response headers and bodies are visible and editable where the design shows them.
 
 ### Phase E: request runner (`ws17/e-runner`)
 - [ ] **T17.E1** Request model and storage:
@@ -131,7 +414,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - a JSONPath filter and search in the body
   - Save as example, and **Save as scenario**, which writes to the endpoint's mock
   - the response pane below or beside the request
-- [ ] **T17.E4** cURL import (paste into the URL bar) and Copy as cURL. Code generation for cURL, fetch, axios, Python requests, Swift URLSession, Kotlin OkHttp and Dart http, in the right bar's Code panel.
+- [ ] **T17.E4** cURL import (paste into the URL bar) and Copy as cURL. Code generation for cURL, fetch, axios, Python requests, Swift URLSession, Kotlin OkHttp and Dart http, in the Code sheet (R6).
 - [ ] **T17.E5** Scripts and tests:
   - pre-request and post-response scripts in a sandbox (no Node or file access), with a small `my.*` API for variables, request, response and assertions
   - extract a value into a variable (for example to chain the login token)
@@ -152,7 +435,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - Android emulator: push the CA and open the security settings. Note that only debug builds trust user CAs.
     - Physical device: QR download plus written steps.
   - **Honest next steps:** each flow states its remaining manual step.
-  - **Status everywhere:** the overall state shows in the footer.
+  - **Status everywhere:** the overall state shows on Home and in the Connect sheet's Devices tab (A7, C2).
 - [ ] **T17.F3** "Connect your app":
   - a framework picker (Web Vite/Next.js/fetch, React Native/Expo, Flutter, Swift, Kotlin, Node, curl) and a client-target picker, with a copyable snippet for the project's port
   - CORS settings in the engine (allowed origins, credentials, preflight) and the browser trust status
@@ -210,9 +493,9 @@ Share a running backend with people outside the local network, like VS Code's po
     - its own rate limit
   - **Requests through the link:** they are labelled "shared" in Traffic, and CORS allows the shared origin.
 - [ ] **T17.I3** Share UI:
-  - a Share button in the header and the Backend menu
+  - Share a link in the Connect sheet (C3), the backend's context menu (A10) and the Backend menu (A18)
   - a dialog with visibility, expiry and read-only options, the URL, a QR and Copy
-  - active shares appear in the footer chip and the Running manager, with Revoke
+  - active shares show on the backend's Home row and in Connect, with Revoke (A7, C3)
   - shares stop automatically when the backend stops or the app quits
 - [ ] **T17.I4** Tests: the admin API is never reachable through a share, a missing or wrong key is rejected, expiry and revoke take effect immediately, and read-only mode blocks writes. Docs page "Share a backend".
 
@@ -245,7 +528,7 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - **Power:** take and restore a snapshot, connect an AI agent (MCP), share a link, export OpenAPI.
   
   Each item has "Show me": it opens the right screen and runs that feature's tour.
-- [ ] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the Studio endpoint, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
+- [ ] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the endpoint Responses tab, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
 - [ ] **T17.J6** Discovery without nagging:
   - **"Did you know":** one suggestion on Home for a feature this user hasn't tried yet, based only on local usage flags (no telemetry), and dismissible.
   - **"What's new":** shown after an update, linking to the new guide pages.
@@ -285,4 +568,5 @@ The goal is that a developer who opens Mockyard for the first time can connect t
 - [x] **T17.A2** Open-source feature survey and recommendations, in `research.md`.
 - [x] **T17.A1b** Rounds 2 and 3: the Postman-familiar Familiar, Studio and Hub, in `designs/`, refined with selection actions, Devices, the framework-agnostic setup and the slate palette.
 - [x] **T17.A3** The owner accepts any of the three. Claude chose Studio. The name is Mockyard. The share-links feature was added. The phases above are planned.
+- [x] **T17.A5** Round 4, Signal (`designs/4-signal.html`, 2026-12-01). After an unslop review of the built Studio shell, the owner asked for a simpler, distinct design that feels like a native Mac app. Signal draws all features on 84 screens with stable IDs and a Coverage table. The owner approved it with the Harbor palette (amendment 63).
 - [x] **T17.A4** (owner 2026-11-24) Add a detailed in-app guide and discoverability plan: phase J and the guide-kit product rule.

@@ -2413,3 +2413,9 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
       - L: prepare the repository move
     - **Phase B scope (2026-11-29):** phase B renames only the display layer. Env vars, headers, cookies, the `tlb_` prefix, the bundle id and the data folder stay frozen until a final-name gate (T17.K0) before release, so they are renamed once, with migration.
     - **Order:** WS17 runs before WS11, WS13 and WS14. WS11's end-to-end flows target the Mockyard backend.
+63. **WS17 design changes to Signal (owner, 2026-12-01).**
+    - **Why:** an unslop review of the built Studio shell (draft PR #70) scored it 15/24. It was crowded (21 sidebar sections, placeholders, piling tabs), the request runner's response sat below the fold, and some labels were untrue.
+    - **Design:** round 4, Signal (`specs/ws17-backend-app-v2/designs/4-signal.html`): a native Mac window with a source-list sidebar (backends and five places), a unified toolbar and the Harbor (calm blue) palette. It replaces Studio and the slate palette from amendment 62.
+    - **Endpoints:** each endpoint has Request, Responses, Try it and Checks. Scenarios gain request conditions (`when`), an additive engine contract (T17.D0), so existing backends keep working.
+    - **Plan:** phases C and D are re-planned in the WS17 spec (T17.C7–C11, T17.D0–D5). PR #70 rebases onto `main` after this amendment and is reworked in place. Later phases add their own screens when they ship. Screen IDs in the design are the acceptance reference.
+
