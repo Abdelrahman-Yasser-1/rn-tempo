@@ -446,3 +446,33 @@ html[data-platform='desktop'][data-os='macos']
   min-height: 26px;
   padding: 0 11px;
 }
+
+.signal-shortcut-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.signal-shortcut-groups h3 {
+  margin: 0 0 8px;
+}
+.signal-shortcut-groups dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.signal-shortcut-groups dd {
+  margin: 0;
+}
+.signal-shortcut-groups dt {
+  display: flex;
+  gap: 4px;
+}
+.signal-shortcut-groups .kbd {
+  font: 12px var(--md-font);
+  color: var(--md-ink);
+  background: var(--md-raised);
+  border: 1px solid var(--md-line);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
