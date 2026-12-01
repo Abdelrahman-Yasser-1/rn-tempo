@@ -236,10 +236,6 @@ html[data-platform='desktop'][data-os='macos']
   font-size: 17px;
   margin: 0 0 12px;
 }
-.signal-home h3,
-.signal-connect h3 {
-  text-transform: none;
-}
 .signal-muted {
   color: var(--md-sub);
 }
@@ -449,8 +445,4 @@ html[data-platform='desktop'][data-os='macos']
 .signal-actions > button {
   min-height: 26px;
   padding: 0 11px;
-}
-.signal-place h3 {
-  text-transform: none;
-  letter-spacing: normal;
 }

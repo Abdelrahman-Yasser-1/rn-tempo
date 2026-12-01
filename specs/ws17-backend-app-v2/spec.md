@@ -240,7 +240,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - A7, A10, X1 and X2 match the design at 1280 and 800 px, in light and dark.
     - Nothing imports `studio/` any more, except files that C10 deletes.
   - **Commits:** one each for the store, the sidebar, the toolbar, and the wiring.
-- [ ] **T17.C10** Remove the Studio-only parts.
+- [x] **T17.C10** Remove the Studio-only parts.
   - **Delete:**
     - `studio/TitleBar`, `Header`, `Footer`, `RightBar`, `Workbench`, `SectionPage`, `sections.ts`, `sectionText.ts`, `projectStore.ts`, `labels.ts` and `studio.css`
     - their tests

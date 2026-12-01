@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { HOME } from '../studio/projectStore';
+import { HOME } from '../signal/legacyCommands';
 import type { CommandActions, CommandContext } from './registry';
 
 export const context: CommandContext = {

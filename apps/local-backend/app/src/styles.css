@@ -1,4 +1,4 @@
-/* Legacy pages inherit the Studio palette in explicit and system tones. */
+/* Legacy pages inherit the Signal palette in explicit and system tones. */
 :root {
   --bg: var(--md-bg);
   --panel: var(--md-panel);
@@ -41,8 +41,6 @@ h2 {
 h3 {
   font-size: 12px;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 code,
