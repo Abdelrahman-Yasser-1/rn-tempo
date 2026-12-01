@@ -6,6 +6,7 @@ export function matchesShortcut(event: KeyboardEvent, shortcut: Shortcut): boole
   // Option can change event.key on macOS (Option+B becomes ∫); code retains the physical key.
   const keyMatches =
     event.key.toLowerCase() === shortcut.key.toLowerCase() ||
+    (shortcut.key === '/' && event.code === 'Slash') ||
     (shortcut.alt && event.code === `Key${shortcut.key.toUpperCase()}`);
   return (
     (shortcut.control
@@ -34,7 +35,7 @@ export function installShortcuts(
       event.stopImmediatePropagation();
       return;
     }
-    if (document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return;
+    if (command.id !== 'app:help' && document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     run(command.id);

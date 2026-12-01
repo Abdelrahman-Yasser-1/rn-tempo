@@ -1,3 +1,4 @@
+import { Tip } from '../guide/Tip';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -109,6 +110,7 @@ export function Endpoints({ backend }: { backend: string }) {
           Add endpoint
         </button></Write>
       </div>
+      <Tip id="endpoints-actions" screen="endpoints">Use Try to send a request, or Edit to change an endpoint.</Tip>
       {imported === null ? null : (
         <p className="ok" role="status">
           {imported}

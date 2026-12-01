@@ -33,6 +33,7 @@ export function makeActions(): CommandActions {
     search: vi.fn(),
     docs: vi.fn(),
     shortcuts: vi.fn(),
+    help: vi.fn(),
   };
 }
 export const projects = [{ path: '/work/shop', name: 'shop' }];

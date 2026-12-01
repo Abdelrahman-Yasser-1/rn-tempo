@@ -1,3 +1,13 @@
 .guide-help-icon { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; font-size: var(--md-type-small-size); border: var(--md-separator-width) solid var(--md-border); cursor: pointer; border-radius: var(--md-radius-round); padding: var(--md-space-0) var(--md-space-5); color: var(--md-sub); background: transparent; }
 .guide-tip { display: flex; align-items: center; justify-content: space-between; gap: var(--md-space-12); padding: var(--md-space-6) var(--md-space-10); background: var(--md-wash); border-radius: var(--md-radius-4); color: var(--md-ink); font-size: var(--md-type-small-size); }
 .guide-tip button { border-color: transparent; background: transparent; padding: var(--md-space-2) var(--md-space-4); }
+
+.overlay.guide-overlay { justify-content: flex-end; align-items: stretch; z-index: 20; }
+.modal.guide-sheet { width: min(calc(var(--md-space-20) * 22), 100vw); max-height: 100dvh; border-radius: var(--md-radius-0); box-sizing: border-box; overflow: hidden; padding: var(--md-space-20); gap: var(--md-space-16); }
+.guide-sheet-content { min-height: 0; overflow: auto; flex: 1; overflow-wrap: anywhere; }
+.guide-sheet-content h3 { margin-bottom: var(--md-space-10); }
+.guide-sheet-content section { margin-top: var(--md-space-20); }
+.guide-search input { width: 100%; }
+.guide-pages { padding-left: var(--md-space-16); display: grid; gap: var(--md-space-8); }
+.guide-pages p { color: var(--md-sub); font-size: var(--md-type-small-size); }
+.guide-footer { display: flex; flex-wrap: wrap; gap: var(--md-space-8); border-top: var(--md-separator); padding-top: var(--md-space-12); }

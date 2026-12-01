@@ -18,7 +18,7 @@ it('AC-5 lists every registry shortcut in its group, including menu aliases', ()
   }
   expect(within(sheet).getByText('Ctrl+/')).toBeInTheDocument();
   expect(within(sheet).getByText('Delete (asks first)')).toBeInTheDocument();
-  expect(within(sheet).queryByText(/Help for this screen/)).not.toBeInTheDocument();
+  expect(within(sheet).getByText('Help for this screen')).toBeInTheDocument();
 });
 
 it('AC-5 wraps focus in the sheet and supports the close button', async () => {

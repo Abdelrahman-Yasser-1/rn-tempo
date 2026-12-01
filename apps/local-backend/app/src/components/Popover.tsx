@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import './overlays.css';
 
 export type PopoverProps = Readonly<{
-  open: boolean; anchorRef: RefObject<HTMLElement | null>; label: string; children: ReactNode; onClose: () => void;
+  open: boolean; anchorRef: RefObject<HTMLElement | null>; label: string; children: ReactNode; onClose: () => void; container?: Element;
 }>;
 /** Positions a measured fixed overlay, flipping above and clamping oversized content. */
 export function positionOverlay(root: HTMLElement, anchor: HTMLElement) {
@@ -15,7 +15,7 @@ export function positionOverlay(root: HTMLElement, anchor: HTMLElement) {
   root.style.top = `${Math.max(0, Math.min(top, window.innerHeight - box.height))}px`;
 }
 export function Popover({ open, ...props }: PopoverProps) { return open ? <OpenPopover {...props} /> : null; }
-function OpenPopover({ anchorRef, label, children, onClose }: Omit<PopoverProps, 'open'>) {
+function OpenPopover({ anchorRef, label, children, onClose, container = document.body }: Omit<PopoverProps, 'open'>) {
   const root = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
@@ -42,5 +42,5 @@ function OpenPopover({ anchorRef, label, children, onClose }: Omit<PopoverProps,
   }, [anchorRef]);
   return createPortal(<div ref={root} className="md-popover" role="dialog" aria-label={label} tabIndex={-1}
     onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}
-    onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onClose(); }}>{children}</div>, document.body);
+    onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onClose(); }}>{children}</div>, container);
 }

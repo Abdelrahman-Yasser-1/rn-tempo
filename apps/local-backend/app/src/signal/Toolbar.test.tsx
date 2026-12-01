@@ -8,6 +8,7 @@ const callbacks = {
   onCreate: vi.fn(),
   onOpenFolder: vi.fn(),
   onSearch: vi.fn(),
+  onHelp: vi.fn(),
   canCreate: true,
   canManage: true,
 };
@@ -30,5 +31,6 @@ it('AC-2 describes Home and opens search', () => {
   expect(screen.getByText('All backends')).toBeInTheDocument();
   screen.getByRole('button', { name: /Search/ }).click();
   expect(callbacks.onSearch).toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: /Help/ })).toBeNull();
+  screen.getByRole('button', { name: /Help/ }).click();
+  expect(callbacks.onHelp).toHaveBeenCalledOnce();
 });

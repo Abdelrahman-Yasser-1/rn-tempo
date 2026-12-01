@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { BRAND } from '../brand';
+import { Tip } from '../guide/Tip';
+import { HelpLink } from '../guide/HelpLink';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { useBackends } from '../hooks/lb';
@@ -94,6 +96,7 @@ export function Home({
               A backend is a folder with a backend.json file. {BRAND.product.name} serves it on this{' '}
               {api.capabilities.mode === 'desktop' ? 'Mac' : 'server'}.
             </p>
+            <HelpLink page="home">Learn more</HelpLink>
             {canCreate && (
               <div className="signal-actions">
                 <button type="button" className="primary" onClick={onCreate}>
@@ -204,9 +207,7 @@ export function Home({
                 );
               })}
             </ul>
-            <p className="signal-muted signal-small">
-              Select a backend for its actions. Enter opens it.
-            </p>
+            <Tip id="home-backend-actions" screen="home">Select a backend to see its actions. Enter opens it.</Tip>
           </>
         )}
         {error && <p role="alert">{error}</p>}
