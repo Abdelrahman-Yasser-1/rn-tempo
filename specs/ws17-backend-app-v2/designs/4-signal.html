@@ -1468,6 +1468,7 @@ const start = (location.hash || '').slice(1);
 const q = new URLSearchParams(location.search);
 if (q.get('theme')) { ui.theme = q.get('theme'); applyTheme(); }
 go(SCREENS.some((s) => s.id === start) ? start : 'A7');
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== ui.sid && SCREENS.some((x) => x.id === h)) go(h, false); });
 </script>
 </body>
 </html>
