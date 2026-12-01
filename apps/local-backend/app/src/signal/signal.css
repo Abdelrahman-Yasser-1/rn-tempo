@@ -263,13 +263,8 @@ html[data-platform='desktop'][data-os='macos']
   border-bottom: 0;
 }
 .signal-backend-rows > li[aria-selected='true'] {
-  background: var(--md-sel);
-  color: var(--md-on-sel);
-}
-.signal-backend-rows
-  > li[aria-selected='true']
-  :is(.signal-folder, .signal-state, .signal-muted, .signal-row-error) {
-  color: inherit;
+  background: var(--md-wash);
+  box-shadow: inset 3px 0 var(--md-accent);
 }
 .signal-backend-row {
   display: flex;
@@ -414,6 +409,12 @@ html[data-platform='desktop'][data-os='macos']
 }
 .signal-place {
   min-height: 100%;
+  padding: 20px 24px 32px;
+}
+@media (max-width: 959px) {
+  .signal-place {
+    padding: 16px;
+  }
 }
 .signal-account {
   display: flex;
@@ -422,7 +423,7 @@ html[data-platform='desktop'][data-os='macos']
   padding: 8px 12px;
   border-top: 1px solid var(--md-line);
 }
-/* A port is plain metadata, including on the filled selected row. */
+/* A port is plain metadata. */
 .signal-backend-row > code {
   background: transparent;
   padding: 0;
@@ -430,9 +431,6 @@ html[data-platform='desktop'][data-os='macos']
 }
 .signal-backend-row > code.signal-muted {
   color: var(--md-sub);
-}
-.signal-backend-rows > li[aria-selected='true'] .signal-backend-row > code {
-  color: inherit;
 }
 .signal-toolbar button {
   white-space: nowrap;

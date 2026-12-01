@@ -6,14 +6,14 @@ Signal replaces the Studio window with the approved round 4 source list and unif
 - `places.ts`: place labels, existing-page mapping and role availability. Requests is hidden. Local modes supply the owner role; team Settings requires admin or owner.
 - `Sidebar.tsx`: Home, backends, places and New backend. Arrow keys move focus, Right/Left expand or collapse, Enter opens. Right-click and Shift+F10 open backend actions. Engine operations use the shared `hooks/useEngineActions`; Remove asks Window to confirm, preserving the folder.
 - `Toolbar.tsx` and `BackendState.tsx`: 52 px toolbar, state words and shapes, configured-port fallback, engine actions and search. Control+Command+S toggles the sidebar. Below 960 px it starts hidden unless an explicit choice was saved.
-- `Home.tsx`: selected backend actions, folders, ports, a three-step checklist derived from actual backend/recent state, and available simulators. CA state is reported as unavailable because the current simulator API does not report trust.
+- `Home.tsx`: selected backend actions, folders, ports, a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
 - `ConnectSheet.tsx`: Your app addresses, Copy controls and the phone address QR. Local addresses reuse `lib/addresses`; team mode uses its public origin. Stopped backends have no live addresses. No tab strip or framework snippet is shown.
 - `Window.tsx`: queries, navigation, notices, confirmation, create/open dialogs, profile/sign-out, and role context. Team lives inside Settings. The existing palette and native/web menu plumbing are reused; unsupported destinations are filtered. C11 owns the command/menu redesign.
-- `signal.css`: Harbor tokens, sidebar material only on macOS desktop, opaque main panes, filled selections and responsive layout. The traffic-light strip and toolbar use `data-tauri-drag-region="deep"`. No traffic lights are drawn by React.
+- `signal.css`: Harbor tokens, sidebar material only on macOS desktop, opaque main panes, filled sidebar selections, washed Home rows and responsive layout. The traffic-light strip and toolbar use `data-tauri-drag-region="deep"`. No traffic lights are drawn by React.
 
 ## Interim page boundary
 
-Until phase D, the four places reuse `backendRenderers` and `BackendOnly`: Endpoints, Data, Logs and Settings. Those pages still require a running admin API. The stopped/error notices and Change port navigation are present; editing a stopped backend and an offline port editor require the subsequent page work. No engine behavior is changed to circumvent that boundary.
+Until phase D, the four places reuse `backendRenderers` and `BackendOnly`: Endpoints, Data, Logs and Settings. Those pages still require a running admin API and show one plain running-required sentence while stopped. The notice explains this with its own Start action. Places use 20px 24px 32px padding, or 16px below 960px. The stopped/error notices and Change port navigation are present; editing a stopped backend and an offline port editor require the subsequent page work. No engine behavior is changed to circumvent that boundary.
 
 Studio files and their tests remain for C10. Studio integration tests render Studio directly; App and web tests exercise Signal. The Studio engine-action module re-exports the shared hook so old consumers continue working. The command registry's legacy Studio imports remain for C11.
 

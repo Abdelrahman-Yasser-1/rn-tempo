@@ -93,14 +93,14 @@ describe('Section pages', () => {
     'traffic',
     'inbox',
     'settings',
-  ] as const)('AC-4 stopped %s offers Start without mounting its page', (section) => {
+  ] as const)('AC-4 stopped %s explains the running requirement without mounting its page', (section) => {
     const api = makeApi();
     renderWithApi(
       <SectionPage section={section} backend={STOPPED} onOpen={() => undefined} />,
       api,
     );
-    expect(screen.getByRole('heading', { name: 'Start the backend' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(api.admin).not.toHaveBeenCalled();
   });
   it.each([
