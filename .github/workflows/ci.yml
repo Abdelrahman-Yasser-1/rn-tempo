@@ -66,7 +66,11 @@ jobs:
         working-directory: .
         run: yarn build:tools
       - run: yarn install --immutable
+      # ESLint over the template needs more than Node's default heap (about 2 GB on this runner) and crashed with
+      # "heap out of memory" (exit 129) on 2026-12-01. The runner has 16 GB, so give Node 6 GB.
       - run: yarn verify
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: yarn test:ai-log
       - run: yarn test:ai-sync
       - run: yarn test:assets
