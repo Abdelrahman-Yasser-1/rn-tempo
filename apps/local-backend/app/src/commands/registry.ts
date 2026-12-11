@@ -1,5 +1,5 @@
 import { BRAND } from '../brand';
-import type { Place } from '../signal/signalStore';
+import type { Place } from '../yard/signalStore';
 
 export type MenuGroup = 'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Window' | 'Help';
 export type NativeRole =

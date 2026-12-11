@@ -1,4 +1,4 @@
-import { Window } from '../signal/Window';
+import { Window } from '../yard/Window';
 
 export function App() {
   return <Window />;

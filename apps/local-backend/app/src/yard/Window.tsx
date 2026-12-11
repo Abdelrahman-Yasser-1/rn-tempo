@@ -37,7 +37,6 @@ import {
   type RailId,
 } from './places';
 import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
-import './signal.css';
 
 export function Window() {
   return (

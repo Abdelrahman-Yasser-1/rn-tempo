@@ -10,7 +10,7 @@ import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
 import './styles.css';
 import './design/tokens.css';
-import './signal/signal.css';
+import './yard/yard.css';
 
 // Pick the window chrome before the first render, following the transport selection's build mode.
 applyChrome(

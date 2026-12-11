@@ -1,10 +1,10 @@
-# Studio lists, menus and tabs
+# Lists, menus and tabs
 
 Implementation plan: build and test selection/ListRow first, ContextMenu second,
 Tabs third, then run the app lint, typecheck, component tests, full tests, brand
 and boundary checks. No dependencies or old UI changes. The supplied C2a brief
-and `specs/ws17-backend-app-v2/spec.md` define the interactions; the Studio
-design and `src/design` define all visual values.
+and `specs/ws17-backend-app-v2/spec.md` define the interactions; the Night
+Yard design and `src/design` define all visual values.
 
 - `selection/`: controlled selection state (IDs, focus and range anchor), rows,
   and a bulk action bar. Context requests contain the resulting selection so
@@ -19,9 +19,9 @@ Review focus: deleted selection anchors, selected versus unselected context
 targets, disabled menu reasons and submenu focus, unsaved markers on editing,
 and tab focus/drag order. Tests cover these cases and the required shortcuts.
 
-Each group imports its own CSS and the existing Studio tokens. All visible and
+Each group imports its own CSS and the design tokens. All visible and
 accessible strings come from props. Import components directly from their group to load only that group’s styles,
-or use the public `index.ts` exports when composing the Studio shell.
+or use the public `index.ts` exports when composing the shell.
 
 ## Selection and rows
 
@@ -133,7 +133,7 @@ Implementation sequence: feedback (`Toast.tsx`, `ConfirmDialog.tsx`,
 `split-pane.css`, `CodeEditor.tsx`, `codeEditorAdapter.ts`, `code-editor.css`).
 Each group has colocated interaction tests. Each proposed commit includes its
 exports and this section’s relevant documentation; no shell or old UI is wired.
-The supplied C2b brief authorizes this sequence and the Studio design fixes the
+The supplied C2b brief authorizes this sequence and the design of record fixes the
 visual choices. No dependencies, persistence services or additional agents.
 
 ### Toast and confirmation

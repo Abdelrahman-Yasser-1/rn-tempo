@@ -1,4 +1,4 @@
-# Signal commands — T17.C11
+# Commands — T17.C11
 
 `registry.ts` defines the commands used by Search and actions (⌘K), keyboard
 handling and the native macOS menu. Each command supplies its stable id, title,
@@ -55,8 +55,8 @@ web dialog.
 
 `executeCommand` rechecks availability and modal ownership. Disabled results stay
 visible with their reason in the palette and native menu. Backend addresses use
-the local scheme/port or the team server's public origin. Failures reach Signal
-toasts. Standard Edit, Window and app operations use native Tauri roles and stay
+the local scheme/port or the team server's public origin. Failures reach the
+shell's toasts. Standard Edit, Window and app operations use native Tauri roles and stay
 outside the palette, preserving operating-system editing behavior.
 
 `menu.ts` builds Mockyard, File, Edit, View, Backend, Window and Help, omitting
@@ -64,7 +64,7 @@ empty groups. Appearance is a View submenu; all non-role ids also appear in the
 palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
 menu alias in the registry. Once native accelerators are installed, the keyboard
 handler yields only matching accelerators to the OS, leaving ⌘5 handled locally.
-Help uses the current Signal route, or Connect while its sheet is open. ⌘K
+Help uses the current route, or Connect while its sheet is open. ⌘K
 keeps action ranking and appends a Guide group with page summaries; choosing a
 page opens Help. Help can open above Connect and yields to other dialogs.
 
