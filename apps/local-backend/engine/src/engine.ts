@@ -33,7 +33,7 @@ import { fill, PlaceholderError, type PlaceholderContext } from './placeholders.
 import { cleanHeaders, errorBody, expandTemplate, isTemplateRef, wrapBody, wrapperOf } from './responses.ts';
 import { mountPath, Router, type Handler, type Params } from './router.ts';
 import { toCtx } from './server.ts';
-import { buildRequestValidator, invalidRequest } from './import/request-validation.ts';
+import { buildRequestValidator, invalidRequest, missingHeadersMode, missingRequiredHeaders } from './import/request-validation.ts';
 import type { Backend, Collection, Endpoint, GraphqlEndpoint, StaticEndpoint } from './schema.ts';
 import { Stats } from './stats.ts';
 import { Store, type Plan, type RenameHints } from './store.ts';
@@ -331,7 +331,11 @@ export class Engine {
         return (ctx, params) => downloadReply(this.media, params.id ?? '', ctx.headers);
       case 'static': {
         const validator = buildRequestValidator(endpoint.request);
+        const headersMode = missingHeadersMode(endpoint.request, definition.missingHeaders);
         return (ctx, params) => {
+          if (headersMode === 'reject' && ctx.missingHeaders !== undefined && ctx.missingHeaders.length > 0) {
+            return invalidRequest(ctx.missingHeaders.map((name) => ({ path: `headers.${name}`, message: 'This header is required.' })));
+          }
           if (validator !== undefined) {
             const found = validator.check(ctx, params);
             if (!Array.isArray(found)) return found;
@@ -687,6 +691,10 @@ export class Engine {
       let choice: ScenarioChoice | undefined;
       if (match?.kind === 'found') {
         endpointId = match.route.endpoint.id;
+        if (match.route.endpoint.type === 'static') {
+          const missing = missingRequiredHeaders(match.route.endpoint.request, ctx.headers);
+          if (missing.length > 0) ctx.missingHeaders = missing;
+        }
         choice = chooseScenario(match.route.endpoint, { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText }, this.scenarioPicks.get(endpointId));
         // The plan was made before the body was read, so it only knew the header and the forced scenario.
         if (choice.matchedBy === 'when') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
@@ -741,6 +749,7 @@ export class Engine {
         ms,
         scenario: reply.scenario,
         matchedBy: reply.matchedBy,
+        missingHeaders: ctx.missingHeaders,
         network,
         reqHeaders: ctx.headers,
         reqBody: loggableBody(ctx),

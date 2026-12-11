@@ -423,6 +423,14 @@
       "title": "Oauth",
       "description": "A mock OAuth 2.0 / OpenID Connect provider (authorization code with PKCE) that signs in the backend's app users."
     },
+    "missingHeaders": {
+      "description": "When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.",
+      "type": "string",
+      "enum": [
+        "log",
+        "reject"
+      ]
+    },
     "testMode": {
       "default": false,
       "description": "Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-tempo-test-delays: 1`.",
@@ -936,7 +944,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -1382,7 +1390,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -1483,7 +1491,7 @@
                     "type": "boolean"
                   },
                   "headers": {
-                    "description": "The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export); a missing header is not refused.",
+                    "description": "The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export). A required header that is missing is logged or refused, as `missingHeaders` says.",
                     "maxItems": 50,
                     "type": "array",
                     "items": {
@@ -1508,6 +1516,15 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "missingHeaders": {
+                    "description": "When a required header is missing. `inherit` (the default): the backend's `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.",
+                    "type": "string",
+                    "enum": [
+                      "inherit",
+                      "log",
+                      "reject"
+                    ]
                   },
                   "example": {
                     "description": "An example request body, used by Try it."
@@ -1822,7 +1839,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -2204,7 +2221,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -2582,7 +2599,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -2949,7 +2966,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -3329,7 +3346,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -3706,7 +3723,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -4161,7 +4178,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -4656,7 +4673,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
@@ -5184,7 +5201,7 @@
                               "missing",
                               "matches"
                             ],
-                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                            "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
                           },
                           "value": {
                             "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",

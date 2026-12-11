@@ -32,6 +32,8 @@ export interface RequestCtx {
   plan?: RequestPlan;
   /** What the placeholders of this request can see; the engine sets it once the endpoint is known. */
   values?: PlaceholderContext;
+  /** The headers the endpoint marks `required` that this request left out (static endpoints). */
+  missingHeaders?: string[];
   /** What the request log shows for a body the endpoint read itself (an inbox): a length, never the bytes. */
   bodyNote?: string;
   /** The access token came from the session cookie, not an `Authorization` header (so CSRF rules apply). */

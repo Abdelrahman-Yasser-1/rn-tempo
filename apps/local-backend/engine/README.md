@@ -96,15 +96,21 @@ Scenarios (`status`, `delayMs`, `body`, `headers`, `when`) are alternative respo
 `when` holds up to 20 conditions `{ part, name, test, value }`. `part` is `query`, `header` (name matched
 without case), `body` (name is a JSON path such as `$.items[0].sku`; a body that is not JSON matches nothing)
 or `param` (a path parameter). `test` is `equals`, `contains`, `present`, `missing` or `matches` (a regular
-expression, checked when the definition loads, tried on at most the first 10,000 characters); `equals`,
-`contains` and `matches` need a `value`. Non-string body values are compared as their JSON text. A scenario
+expression, tried on at most the first 10,000 characters); `equals`, `contains` and `matches` need a `value`.
+A `matches` pattern is checked strictly when the definition loads, because it runs on what any caller sends:
+at most 200 characters, no back-references or lookarounds, no repeated group that itself repeats or has
+alternatives (`(a+)+`, `(a|aa)*`), and at most two unbounded repeats (`*`, `+`, `{n,}`). Non-string body values are compared as their JSON text. A scenario
 without `when`, or with an empty list, never matches by itself, and neither do the built-ins. A matched
 scenario's `delayMs` applies as it does for the header. The request log records `matchedBy`: `header`,
 `forced`, `when` or `normal`.
 
 `request.headers` (`name`, `required`, default `false`, `example`; at most 50) and `request.example` describe
 what an endpoint expects. They become header parameters and the request body example in the OpenAPI export.
-They are documentation: the engine does not refuse a request that leaves them out.
+When a request leaves out a `required` header, `missingHeaders` decides: `log` (the default) responds as usual
+and lists the missing headers in the request log entry (`missingHeaders`); `reject` responds 400 naming them
+(`headers.<name>`). Set it for the whole backend (top-level `missingHeaders`) or for one endpoint
+(`request.missingHeaders`: `inherit`, `log` or `reject`); the endpoint's own setting wins. Like the other
+request checks, it applies to static endpoints when the endpoint itself responds, not when a scenario does.
 
 ## App users and auth
 
