@@ -93,10 +93,14 @@ async function signIn(page, origin, code) {
   await page.getByRole('heading', { name: 'Your backends' }).waitFor({ timeout: 30_000 });
 }
 
-async function openBackend(page) {
-  const sidebar = page.locator('#signal-backends');
-  if (!(await sidebar.isVisible()))
+async function showSidebar(page) {
+  if (!(await page.locator('#signal-backends').isVisible()))
     await page.getByRole('button', { name: 'Show or hide the sidebar' }).click();
+}
+
+async function openBackend(page) {
+  await showSidebar(page);
+  const sidebar = page.locator('#signal-backends');
   const item = sidebar.getByRole('button', { name: new RegExp(`^${BACKEND},`) });
   if ((await item.getAttribute('aria-expanded', { timeout: STEP_TIMEOUT })) !== 'true')
     await item.click();
@@ -118,7 +122,20 @@ async function walk(page, origin, tone, first) {
     localStorage.setItem('studio.theme.v1', value);
   }, tone);
   await page.goto(`${origin}/`);
-  await page.getByRole('heading', { name: 'Your backends' }).waitFor({ timeout: 30_000 });
+  // The app reopens the last screen, so go back to Home from the sidebar when it is not showing.
+  await page
+    .getByRole('heading', { level: 1 })
+    .first()
+    .waitFor({ state: 'attached', timeout: 30_000 });
+  const home = page.getByRole('heading', { name: 'Your backends' });
+  if (!(await home.isVisible())) {
+    await showSidebar(page);
+    await page
+      .locator('#signal-backends .signal-side-item')
+      .first()
+      .click({ timeout: STEP_TIMEOUT });
+  }
+  await home.waitFor({ timeout: 30_000 });
   const applied = await page.evaluate(() => document.documentElement.dataset.tone);
   if (applied !== tone) console.warn(`asked for ${tone}, the page shows ${String(applied)}`);
   await step(`Home (${tone})`, () => shoot(page, 'Home', tone));
