@@ -158,7 +158,7 @@ try {
   const page = await context.newPage();
   await signIn(page, web.origin, web.code);
   for (const [index, tone] of TONES.entries()) {
-    await context.emulateMedia({ colorScheme: tone });
+    await page.emulateMedia({ colorScheme: tone });
     await walk(page, web.origin, tone, index === 0);
   }
 } finally {
