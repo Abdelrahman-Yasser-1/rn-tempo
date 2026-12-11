@@ -144,7 +144,7 @@ describe('scenario conditions', () => {
     expect(await json(response)).toEqual({ ok: true });
   });
 
-  it('AC-11: the test kit answers the same way as the server', async () => {
+  it('AC-11: the test kit responds the same way as the server', async () => {
     const dir = tempDir();
     dirs.push(dir);
     writeFileSync(join(dir, 'backend.json'), JSON.stringify(definition));
@@ -156,7 +156,7 @@ describe('scenario conditions', () => {
     expect(kit.requests().map((entry) => [entry.scenario, entry.matchedBy])).toEqual([['noCoupon', 'when']]);
   });
 
-  it('AC-12: a definition from before conditions still answers the same', async () => {
+  it('AC-12: a definition from before conditions still responds the same', async () => {
     const fixture = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'jest-project', 'backend', 'backend.json'), 'utf8')) as BackendInput;
     expect(() => parseBackend(fixture)).not.toThrow();
     const { url, backend } = await serve({
@@ -226,7 +226,7 @@ describe('request headers and an example body', () => {
     expect(JSON.stringify(operation.requestBody)).toContain('"lamp"');
   });
 
-  it('AC-18: are documentation only, so a request without them is still answered', async () => {
+  it('AC-18: are documentation only, so a request without them still gets a response', async () => {
     const { url } = await serve(documented);
     expect((await fetch(`${url}/things`, { method: 'POST' })).status).toBe(200);
   });
