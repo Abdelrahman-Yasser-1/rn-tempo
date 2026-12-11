@@ -9,7 +9,7 @@ import type { BackendStatus } from '../api/types';
 import { ConfirmDialog, ToastProvider, useToast } from '../components';
 import { CommandPalette } from '../commands/CommandPalette';
 import { buildMenu, menuCommandIds } from '../commands/menu';
-import { createRegistry, executeCommand, type CommandContext } from '../commands/registry';
+import { createRegistry, currentPlatform, executeCommand, type CommandContext } from '../commands/registry';
 import { useNativeMenu } from '../commands/useNativeMenu';
 import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
@@ -144,6 +144,7 @@ function SignalWindow() {
         ? PLACE_GUIDE[route.place]
         : 'endpoints';
   const context: CommandContext = {
+    platform: currentPlatform(),
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
     availablePlaces: backend

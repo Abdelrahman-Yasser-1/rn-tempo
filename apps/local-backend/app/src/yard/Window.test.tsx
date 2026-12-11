@@ -9,6 +9,9 @@ const isArea = (value: string): value is Area => AREAS.some((area) => area === v
 beforeEach(() => {
   localStorage.clear();
 });
+afterEach(() => {
+  delete document.documentElement.dataset.os;
+});
 it.each(['stopped', 'error', 'starting'] as const)(
   'AC-1 shows the %s notice and configured port',
   async (state) => {
@@ -44,13 +47,18 @@ it.each(['stopped', 'error', 'starting'] as const)(
     }
   },
 );
-it('AC-2 toggles the sidebar with Control Command S and opens Connect', async () => {
+it.each([
+  ['macos', { key: 's', ctrlKey: true, metaKey: true }],
+  ['windows', { key: 'b', ctrlKey: true }],
+  ['linux', { key: 'b', ctrlKey: true }],
+] as const)('AC-2 toggles the sidebar with the %s shortcut and opens Connect', async (os, keys) => {
+  document.documentElement.dataset.os = os;
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
   expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
+  fireEvent.keyDown(document, keys);
   expect(document.querySelector('.signal-window')).toHaveAttribute('data-sidebar', 'false');
 });
 
@@ -116,9 +124,14 @@ it.each(['viewer', 'admin'] as const)(
   },
 );
 
-it.each([{ metaKey: true }, { ctrlKey: true }])(
-  'AC-5 opens the shortcuts with platform modifier %j and restores focus',
-  async (modifier) => {
+it.each([
+  ['macos', { metaKey: true }],
+  ['windows', { ctrlKey: true }],
+  ['linux', { ctrlKey: true }],
+] as const)(
+  'AC-5 opens the shortcuts on %s with modifier %j and restores focus',
+  async (os, modifier) => {
+    document.documentElement.dataset.os = os;
     renderWithApi(<Window />, makeApi());
     const opener = screen.getByRole('button', { name: /^Search/ });
     opener.focus();
@@ -217,6 +230,7 @@ it.each(['mocks', 'content', 'traffic', 'settings'] as const)(
 );
 
 it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row', async () => {
+  document.documentElement.dataset.os = 'macos';
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   (await screen.findByRole('button', { name: 'shop, Stopped' })).focus();
   fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
@@ -250,6 +264,7 @@ it('AC-6 uses Connect as the screen while connecting and returns help focus to C
   expect(link).toHaveFocus();
 });
 it('AC-6 supports Command Shift / with the actual shifted key and finds guide pages in the palette', async () => {
+  document.documentElement.dataset.os = 'macos';
   renderWithApi(<Window />, makeApi());
   fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
   expect(screen.getByRole('dialog', { name: 'Help: Home' })).toBeInTheDocument();

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { buildMenu, menuCommandIds, type MenuModel } from './menu';
 import { rankCommands } from './CommandPalette';
-import { createRegistry, disabledReason, executeCommand } from './registry';
+import {
+  createRegistry,
+  disabledReason,
+  executeCommand,
+  platformOf,
+  revealTitle,
+  SHORTCUTS,
+  shortcutLabel,
+  type Platform,
+} from './registry';
 import { context, makeActions, projects } from './testFixtures';
 
 describe('Signal commands', () => {
@@ -151,5 +160,101 @@ describe('Signal commands', () => {
     expect(actions.place).toHaveBeenCalledWith('content');
     await executeCommand(commands, 'open:/work/shop', live);
     expect(actions.activate).toHaveBeenCalledWith('/work/shop');
+  });
+});
+
+describe('commands per platform (T17.C16, amendment 64)', () => {
+  const platforms: readonly Platform[] = ['macos', 'windows', 'linux'];
+  const ids = (model: MenuModel): string[] =>
+    model.flatMap((e) => (e.children ? ids(e.children) : e.role ? [] : [e.id]));
+  const roles = (model: MenuModel): string[] =>
+    model.flatMap((e) => (e.children ? roles(e.children) : e.role ? [e.role] : []));
+  it.each(platforms)('%s: the menu and the palette list the same command ids', (platform) => {
+    const local = { ...context, platform, desktop: true };
+    const commands = createRegistry(makeActions(), projects, local);
+    const palette = rankCommands(
+      commands.filter((c) => !c.nativeRole),
+      '',
+    ).map((c) => c.id);
+    expect(ids(buildMenu(commands, local)).sort()).toEqual([...palette].sort());
+    expect(new Set(palette).size).toBe(palette.length);
+  });
+  it.each(platforms)('%s: every shortcut comes from the platform map and is unique', (platform) => {
+    const commands = createRegistry(makeActions(), projects, { ...context, platform });
+    const bound = commands.filter((c) => c.shortcut);
+    expect(Object.fromEntries(bound.map((c) => [c.id, c.shortcut]))).toEqual(SHORTCUTS[platform]);
+    const keys = bound.map((c) => JSON.stringify(c.shortcut));
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('uses ⌘ on macOS and Ctrl on Windows and Linux, in the palette and the menu', () => {
+    const label = (platform: Platform, id: string) => {
+      const local = { ...context, platform };
+      const commands = createRegistry(makeActions(), projects, local);
+      const shortcut = commands.find((c) => c.id === id)?.shortcut;
+      const entry = buildMenu(commands, local)
+        .flatMap((e) => e.children ?? [])
+        .find((e) => e.id === id);
+      expect(entry?.shortcut).toBe(shortcut && shortcutLabel(shortcut, platform));
+      return entry?.shortcut;
+    };
+    expect(label('macos', 'app:search')).toBe('⌘K');
+    expect(label('windows', 'app:search')).toBe('Ctrl+K');
+    expect(label('linux', 'backend:start-stop')).toBe('Ctrl+Shift+S');
+    expect(label('macos', 'view:toggle-sidebar')).toBe('⌃⌘S');
+    expect(label('windows', 'view:toggle-sidebar')).toBe('Ctrl+B');
+    expect(label('linux', 'view:toggle-sidebar')).toBe('Ctrl+B');
+  });
+  it('builds the native menu each platform can show', () => {
+    const menu = (platform: Platform) => {
+      const local = { ...context, platform, desktop: true };
+      return buildMenu(createRegistry(makeActions(), projects, local), local);
+    };
+    const titles = (model: MenuModel) => model.map((e) => e.title);
+    const group = (model: MenuModel, id: string) => model.find((e) => e.id === id);
+    const mac = menu('macos');
+    expect(titles(mac)).toEqual(['Mockyard', 'File', 'Edit', 'View', 'Backend', 'Window', 'Help']);
+    expect(roles(mac)).toEqual([
+      'about',
+      'hide',
+      'quit',
+      'undo',
+      'redo',
+      'cut',
+      'copy',
+      'paste',
+      'selectAll',
+      'minimize',
+      'maximize',
+    ]);
+    for (const platform of ['windows', 'linux'] as const) {
+      const model = menu(platform);
+      expect(titles(model)).toEqual(['File', 'Edit', 'View', 'Backend', 'Window', 'Help']);
+      expect(group(model, 'File')?.children?.at(-1)).toMatchObject({
+        role: 'quit',
+        title: platform === 'windows' ? 'Exit' : 'Quit',
+      });
+      expect(group(model, 'Help')?.children?.at(-1)).toMatchObject({ role: 'about' });
+      expect(group(model, 'Edit')?.children?.map((e) => e.role)).toEqual([
+        'cut',
+        'copy',
+        'paste',
+        'selectAll',
+      ]);
+    }
+    expect(roles(menu('windows'))).toContain('maximize');
+    expect(roles(menu('linux'))).not.toContain('minimize');
+    expect(
+      platforms.map(
+        (platform) =>
+          group(menu(platform), 'Backend')?.children?.find((e) => e.id === 'backend:show-in-finder')
+            ?.title,
+      ),
+    ).toEqual(platforms.map((platform) => revealTitle(platform)));
+  });
+  it('reads the platform from the browser', () => {
+    expect(platformOf('MacIntel')).toBe('macos');
+    expect(platformOf('Win32')).toBe('windows');
+    expect(platformOf('Linux x86_64')).toBe('linux');
+    expect(platformOf('', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('windows');
   });
 });

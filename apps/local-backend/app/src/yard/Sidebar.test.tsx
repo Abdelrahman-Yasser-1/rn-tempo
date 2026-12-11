@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { BackendStatus } from '../api/types';
+import { revealTitle } from '../commands/registry';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { Sidebar } from './Sidebar';
 import { initialSignalState } from './signalStore';
@@ -79,7 +80,7 @@ it.each(['mouse', 'keyboard'])('AC-2 opens the backend actions via %s', (method)
     'Restart',
     'Connect a device…',
     'Copy address',
-    'Show in Finder',
+    revealTitle(),
     'Remove from list',
     'Stop all backends',
   ])

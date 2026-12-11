@@ -1,5 +1,6 @@
 import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { revealTitle } from '../commands/registry';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { Home } from './Home';
 const props = () => ({
@@ -26,7 +27,7 @@ it('AC-1 shows one card per backend with its port and runs Start (A1)', async ()
     expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null);
   });
   fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Show in Finder' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: revealTitle() }));
   expect(api.reveal).toHaveBeenCalledWith(STOPPED.path, 'folder');
   fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from list' }));
