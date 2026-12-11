@@ -7,6 +7,8 @@ import { DefinitionError, parseBackend, type Backend, type BackendInput } from '
 
 export const DEFINITION_FILE = 'backend.json';
 export const DATA_DIR = '.data';
+/** The SQLite database, in the data folder. */
+export const DATABASE_FILE = 'db.sqlite';
 
 export interface BackendFolder {
   /** Absolute path of the backend folder. */

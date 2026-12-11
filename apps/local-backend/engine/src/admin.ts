@@ -18,7 +18,7 @@ import { DefinitionError, type Collection } from './schema.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
 import { validateRecord } from './values.ts';
-import type { DataPage, RequestEntry, Scenarios } from './shared/admin-api.ts';
+import type { DataPage, EngineInfo, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
 
 /** Every admin route starts with this. The public listener has no route under it. */
 export const ADMIN_PREFIX = '/__admin';
@@ -146,7 +146,12 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
   const asObject = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 
   const routes: AdminRoute[] = [
-    { method: 'GET', pattern: '/info', handler: () => jsonReply(200, { name: engine.definition.name, startedAt: engine.startedAt, port: engine.definition.port, https: engine.definition.https, lastReloadError: manager.lastReloadError ?? null }) },
+    { method: 'GET', pattern: '/info', handler: () => jsonReply(200, { name: engine.definition.name, startedAt: engine.startedAt, port: engine.definition.port, https: engine.definition.https, lastReloadError: manager.lastReloadError ?? null } satisfies EngineInfo) },
+    {
+      method: 'GET',
+      pattern: '/project',
+      handler: () => jsonReply(200, { folder: engine.folder.dir, definitionFile: engine.folder.definitionPath, dataFolder: engine.folder.dataDir, database: engine.databasePath } satisfies ProjectLocation),
+    },
     // ---- definition
     { method: 'GET', pattern: '/definition', handler: () => jsonReply(200, manager.definition()) },
     { method: 'PUT', pattern: '/definition', handler: (ctx) => withBody(ctx, (value) => applying(() => manager.commit(value, { confirm: confirm(ctx) }))) },
@@ -437,7 +442,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
 /** Every admin route as `METHOD /__admin/...`, for tests that check the public port never answers them. */
 export function adminRouteList(extras: AdminExtras = {}): string[] {
   return [
-    'GET /info', 'GET /definition', 'PUT /definition', 'POST /reload', 'GET /endpoints', 'POST /endpoints', 'GET /endpoints/x', 'PUT /endpoints/x',
+    'GET /info', 'GET /project', 'GET /definition', 'PUT /definition', 'POST /reload', 'GET /endpoints', 'POST /endpoints', 'GET /endpoints/x', 'PUT /endpoints/x',
     'DELETE /endpoints/x', 'GET /collections', 'POST /collections', 'GET /collections/x', 'DELETE /collections/x', 'POST /collections/x/rename',
     'POST /collections/x/fields', 'PUT /collections/x/fields/y', 'DELETE /collections/x/fields/y', 'POST /collections/x/fields/y/rename',
     'GET /data/x', 'GET /data/x/1', 'POST /data/x', 'PUT /data/x/1', 'PATCH /data/x/1', 'DELETE /data/x/1', 'GET /scenarios', 'PUT /scenarios/x',

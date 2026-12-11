@@ -415,11 +415,16 @@ old definition keeps running.
 The public listener answers 404 for every `/__admin` route (tested). The admin listener also rejects a
 non-loopback `Host`. Admin routes: `definition` (get/put), `endpoints`, `collections` and field ops
 (`rename` included), `data` (row browser), `content` (types, entries, publishing), `scenarios`, `requests`, `events` (SSE), `stats`, `openapi`, `reload`,
-`info`.
+`info` and `project`.
+
+`GET /__admin/project` gives the absolute paths of the project: the folder, the project file (`backend.json`), the
+data folder (`.data`) and the SQLite database (`null` when the data is in memory). The app shows them when it opens a
+project or attaches to an engine that's already running. The folder layout itself doesn't change. On a shared server
+only the server owner can read them, because they name folders on that machine.
 
 ### Admin API response types
 
-The shapes the admin routes send (stats, scenarios, the request log, rows, media, users and sessions, contract
+The shapes the admin routes send (engine info and project paths, stats, scenarios, the request log, rows, media, users and sessions, contract
 reports, content entries and versions, live connections) are typed once, in `src/shared/admin-api.ts`. The routes
 check their bodies against those types with `satisfies`. The app keeps an exact copy in
 `app/src/api/admin-api.gen.ts`: after changing the engine file, run
