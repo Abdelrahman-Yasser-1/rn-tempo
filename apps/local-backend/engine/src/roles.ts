@@ -25,6 +25,8 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /events': 'viewer',
   'GET /info': 'viewer',
+  /** Absolute paths on the machine the engine runs on. */
+  'GET /project': 'owner',
   'GET /definition': 'viewer',
   'PUT /definition': 'editor',
   'POST /reload': 'editor',

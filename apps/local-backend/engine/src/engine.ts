@@ -22,7 +22,7 @@ import { sseHandler } from './sse.ts';
 import { bearerFrom, LiveSocket, protocolsForLog, refuseUpgrade, WebSocketService, type LiveLogEntry } from './websocket.ts';
 import { createHandlerRpc } from './handler-host.ts';
 import { HandlerFileError, handlerFailure, HandlerPool, replyFromHandler, resolveHandlerFile, type RunResult } from './handlers.ts';
-import { readSeedFile, type BackendFolder } from './folder.ts';
+import { DATABASE_FILE, readSeedFile, type BackendFolder } from './folder.ts';
 import { jsonReply, loggableBody, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import type { EngineLogger } from './logs.ts';
 import { downloadReply, MediaService, uploadFailure, uploadJson } from './media.ts';
@@ -116,6 +116,8 @@ export class Engine {
   readonly requests = new RequestLog();
   readonly stats = new Stats();
   readonly startedAt = new Date().toISOString();
+  /** The SQLite file, or null when the database is in memory. */
+  readonly databasePath: string | null;
   /** `/b/<id>` when the team server mounts this backend, else empty. */
   readonly publicPrefix: string;
   /** App users, tokens and the JWT checks. */
@@ -166,6 +168,7 @@ export class Engine {
 
   private constructor(folder: BackendFolder, store: Store, content: ContentService, state: State, options: EngineOptions) {
     this.folder = folder;
+    this.databasePath = options.memory === true ? null : join(folder.dataDir, DATABASE_FILE);
     this.store = store;
     this.state = state;
     this.publicPrefix = options.publicPrefix ?? '';
@@ -220,7 +223,7 @@ export class Engine {
 
   /** Opens the database, migrates it to the folder's definition (seeding new collections) and builds the routes. */
   static start(folder: BackendFolder, options: EngineOptions = {}): Engine {
-    const store = Store.open(options.memory === true ? ':memory:' : join(folder.dataDir, 'db.sqlite'));
+    const store = Store.open(options.memory === true ? ':memory:' : join(folder.dataDir, DATABASE_FILE));
     const content = new ContentService(store.db, options.now ?? ((): Date => new Date()));
     try {
       const contentPlan = content.plan(modelOf(folder.definition));

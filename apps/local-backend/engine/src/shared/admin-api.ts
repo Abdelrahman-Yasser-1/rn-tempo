@@ -8,6 +8,35 @@
  * Keep the file self-contained: no imports and no runtime code, only types, so the copy compiles in the app as is.
  */
 
+// ---- the engine and its project
+
+/** `GET /info`: the running engine. */
+export interface EngineInfo {
+  name: string;
+  /** When this engine started (ISO 8601). */
+  startedAt: string;
+  port: number;
+  https: boolean;
+  /** Why the last reload failed, or null when it worked. */
+  lastReloadError: string | null;
+}
+
+/**
+ * `GET /project`: where the project lives on disk, as absolute paths. The app shows them when it opens a project
+ * or attaches to an engine that is already running. Only the owner may read them, because they name the
+ * folders of the machine the engine runs on.
+ */
+export interface ProjectLocation {
+  /** The project folder. */
+  folder: string;
+  /** The project file, `backend.json` in the folder. */
+  definitionFile: string;
+  /** The data folder, `.data` in the folder: the database, certificates, logs and media. */
+  dataFolder: string;
+  /** The SQLite database in the data folder, or null when the engine keeps its data in memory. */
+  database: string | null;
+}
+
 // ---- stats
 
 /** Request counts and latency percentiles (milliseconds) of one endpoint. */
@@ -37,7 +66,7 @@ export interface Stats {
   requestsPerMinute: number;
   total: number;
   errors: number;
-  /** Share of requests that answered 400 or more, 0 to 1. */
+  /** Share of requests that got a status of 400 or more, 0 to 1. */
   errorRate: number;
   endpoints: EndpointStat[];
   /** GraphQL operations, by endpoint and operation name. */
