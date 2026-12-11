@@ -13,4 +13,4 @@ Each condition names a `part` of the request (`query`, `header`, `body` or `para
 
 The order is fixed: the header first, then the scenario selected for the endpoint, then the first scenario whose conditions all match, then the normal answer. A scenario without `when` never matches by itself, and neither do the built-in scenarios.
 
-Each logged request records how its answer was chosen: header, forced, when or normal.
+Each logged request records how its answer was chosen: header, forced, when or normal. A request's `headers` and `example` describe what the endpoint expects and appear in the OpenAPI export. The backend does not refuse a request that leaves them out.

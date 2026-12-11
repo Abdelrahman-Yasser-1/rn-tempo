@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { buildOpenApi } from '../src/openapi.ts';
 import { DefinitionError, parseBackend, type BackendInput } from '../src/schema.ts';
 import { setupTempoBackend, type TempoBackend } from '../src/test-kit/index.ts';
 
@@ -184,5 +185,49 @@ describe('scenario conditions in backend.json', () => {
     expect(issuesOf(withCondition({ part: 'query', name: 'a', test: 'startsWith', value: 'x' }))).not.toEqual([]);
     const many = Array.from({ length: 21 }, (_, index) => ({ part: 'query', name: `q${index}`, test: 'present' }));
     expect(issuesOf({ name: 'c', endpoints: [{ id: 'e', type: 'static', method: 'GET', path: '/e', scenarios: { s: { when: many } } }] })).not.toEqual([]);
+  });
+});
+
+describe('request headers and an example body', () => {
+  const documented: BackendInput = {
+    name: 'docs',
+    endpoints: [
+      {
+        id: 'create',
+        type: 'static',
+        method: 'POST',
+        path: '/things',
+        request: {
+          headers: [{ name: 'x-tenant', required: true, example: 'acme' }, { name: 'x-trace' }],
+          example: { name: 'lamp' },
+        },
+        body: { id: 1 },
+      },
+    ],
+  };
+
+  it('AC-16: are described in backend.json, and required defaults to false', () => {
+    const parsed = parseBackend(documented);
+    const endpoint = parsed.endpoints[0]!;
+    if (endpoint.type !== 'static') throw new Error('expected a static endpoint');
+    expect(endpoint.request?.headers).toEqual([{ name: 'x-tenant', required: true, example: 'acme' }, { name: 'x-trace', required: false }]);
+    expect(endpoint.request?.example).toEqual({ name: 'lamp' });
+  });
+
+  it('AC-17: become header parameters and a request example in the OpenAPI export', () => {
+    const doc = buildOpenApi(parseBackend(documented)) as { paths: Record<string, Record<string, { parameters?: unknown[]; requestBody?: unknown }>> };
+    const operation = doc.paths['/things']!.post!;
+    expect(operation.parameters).toEqual(
+      expect.arrayContaining([
+        { name: 'x-tenant', in: 'header', required: true, schema: { type: 'string' }, example: 'acme' },
+        { name: 'x-trace', in: 'header', required: false, schema: { type: 'string' } },
+      ]),
+    );
+    expect(JSON.stringify(operation.requestBody)).toContain('"lamp"');
+  });
+
+  it('AC-18: are documentation only, so a request without them is still answered', async () => {
+    const { url } = await serve(documented);
+    expect((await fetch(`${url}/things`, { method: 'POST' })).status).toBe(200);
   });
 });

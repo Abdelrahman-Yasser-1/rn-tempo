@@ -319,6 +319,18 @@ export const RequestSchemas = z
     query: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the query string.' }),
     body: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the JSON request body.' }),
     bodyRequired: z.boolean().optional().meta({ description: 'A request without a body is refused with 400.' }),
+    headers: z
+      .array(
+        z.strictObject({
+          name: z.string().min(1).max(200),
+          required: z.boolean().default(false),
+          example: z.string().max(2000).optional(),
+        }),
+      )
+      .max(50)
+      .optional()
+      .meta({ description: 'The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export); a missing header is not refused.' }),
+    example: z.unknown().optional().meta({ description: 'An example request body, used by Try it.' }),
   })
   .meta({ title: 'RequestSchemas', description: 'A request that does not match answers 400 with the names of the wrong fields.' });
 

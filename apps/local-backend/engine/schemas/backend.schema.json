@@ -1481,6 +1481,36 @@
                   "bodyRequired": {
                     "description": "A request without a body is refused with 400.",
                     "type": "boolean"
+                  },
+                  "headers": {
+                    "description": "The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export); a missing header is not refused.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "required": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "example": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "example": {
+                    "description": "An example request body, used by Try it."
                   }
                 },
                 "additionalProperties": false,
