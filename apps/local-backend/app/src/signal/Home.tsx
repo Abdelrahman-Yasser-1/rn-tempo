@@ -97,16 +97,6 @@ export function Home({
               {list.length - running.length} stopped
             </p>
           </div>
-          {canCreate && list.length > 0 && (
-            <div className="signal-actions">
-              <button type="button" onClick={onOpenFolder}>
-                Open folder
-              </button>
-              <button type="button" className="primary" onClick={onCreate}>
-                New backend
-              </button>
-            </div>
-          )}
         </div>
         {backends.isPending ? (
           <p role="status">Loading backends…</p>

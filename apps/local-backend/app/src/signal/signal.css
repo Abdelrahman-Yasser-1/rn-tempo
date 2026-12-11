@@ -580,7 +580,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 12px;
 }
 .yard-card {
@@ -650,4 +650,30 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   .yard-window .yard-rail-item {
     width: 46px;
   }
+  .yard-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The title bar's search names what it finds, so it gets room for its words and its shortcut. */
+.yard-titlebar .signal-search {
+  width: 300px;
+}
+@media (max-width: 1050px) {
+  .yard-titlebar .signal-search {
+    width: 160px;
+  }
+}
+@media (max-width: 650px) {
+  .yard-titlebar .signal-search {
+    width: 28px;
+  }
+}
+.yard-titlebar .signal-search > span:not(.signal-icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yard-titlebar .signal-search kbd {
+  flex: none;
 }
