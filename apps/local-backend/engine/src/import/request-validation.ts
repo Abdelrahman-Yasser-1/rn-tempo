@@ -156,6 +156,22 @@ export function buildRequestValidator(request: RequestSchemasValue | undefined):
   };
 }
 
+/** The names of the headers the endpoint marks `required` that the request left out, in the order they are listed. */
+export function missingRequiredHeaders(request: RequestSchemasValue | undefined, headers: RequestCtx['headers']): string[] {
+  const missing: string[] = [];
+  for (const header of request?.headers ?? []) {
+    if (header.required && headers[header.name.toLowerCase()] === undefined) missing.push(header.name);
+  }
+  return missing;
+}
+
+/** What to do with a missing required header on this endpoint: its own setting, else the backend's, else `log`. */
+export function missingHeadersMode(request: RequestSchemasValue | undefined, backendMode: 'log' | 'reject' | undefined): 'log' | 'reject' {
+  const own = request?.missingHeaders;
+  if (own === 'log' || own === 'reject') return own;
+  return backendMode ?? 'log';
+}
+
 /** The 400 answer for a list of problems, naming the first in `detail` and every one in `errors`. */
 export function invalidRequest(issues: FieldIssue[]): Reply {
   const first = issues[0];

@@ -133,8 +133,10 @@ export interface RequestSchemas {
   query?: JsonSchema;
   body?: JsonSchema;
   bodyRequired?: boolean;
-  /** The request headers the endpoint expects (description only: a missing one is not refused). */
+  /** The request headers the endpoint expects. A required one that is missing is logged or refused, as `missingHeaders` says. */
   headers?: { name: string; required?: boolean; example?: string }[];
+  /** When a required header is missing: `inherit` (the backend's setting), `log` or `reject` (400). */
+  missingHeaders?: 'inherit' | 'log' | 'reject';
   /** An example request body, used by Try it. */
   example?: unknown;
 }
@@ -272,6 +274,8 @@ export interface Definition {
   media?: { maxBytes?: number };
   latency?: { default?: LatencyDef };
   network?: NetworkDef;
+  /** When a request leaves out a required header: `log` (the default) or `reject` (400). */
+  missingHeaders?: 'log' | 'reject';
   testMode?: boolean;
   responses?: ResponsesDef;
   responseTemplates?: Record<string, ResponseTemplateDef>;
@@ -448,6 +452,8 @@ export interface RequestEntry {
   scenario?: string;
   /** How the scenario was chosen; `normal` when the endpoint answered without one. */
   matchedBy?: 'header' | 'forced' | 'when' | 'normal';
+  /** The headers the endpoint marks required that the request left out. Absent when none were. */
+  missingHeaders?: string[];
   /** What the delay and throttle settings did to this request (absent when nothing). */
   network?: { delayMs?: number; delaySource?: string; downloadKbps?: number; uploadKbps?: number; timedOut?: true; testMode?: true };
   /** The GraphQL operation name, when the request was a GraphQL operation. */

@@ -24,6 +24,8 @@ export interface RequestEntry {
   scenario?: string;
   /** How the scenario was chosen: `header`, `forced`, `when`, or `normal` when the endpoint answered without one. Absent when no endpoint was reached. */
   matchedBy?: MatchedBy;
+  /** The headers the endpoint marks `required` that the request left out. Absent when none were. */
+  missingHeaders?: string[];
   /** Network simulation of the engine: what was applied to this request (absent when nothing was). */
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
@@ -53,6 +55,7 @@ export interface EntryInput {
   ms: number;
   scenario?: string | undefined;
   matchedBy?: MatchedBy | undefined;
+  missingHeaders?: string[] | undefined;
   network?: NetworkNote | undefined;
   operation?: string | undefined;
   reqHeaders: unknown;
@@ -96,6 +99,7 @@ export class RequestLog {
       ms: input.ms,
       ...(input.scenario === undefined ? {} : { scenario: input.scenario }),
       ...(input.matchedBy === undefined ? {} : { matchedBy: input.matchedBy }),
+      ...(input.missingHeaders === undefined || input.missingHeaders.length === 0 ? {} : { missingHeaders: [...input.missingHeaders] }),
       ...(input.network === undefined ? {} : { network: input.network }),
       ...(input.operation === undefined ? {} : { operation: input.operation }),
       req: { headers: redactDeep(input.reqHeaders), ...req },

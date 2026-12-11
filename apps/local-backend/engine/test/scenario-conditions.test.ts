@@ -226,8 +226,87 @@ describe('request headers and an example body', () => {
     expect(JSON.stringify(operation.requestBody)).toContain('"lamp"');
   });
 
-  it('AC-18: are documentation only, so a request without them still gets a response', async () => {
+  it('AC-18: with the default setting, a request without them still gets a response', async () => {
     const { url } = await serve(documented);
     expect((await fetch(`${url}/things`, { method: 'POST' })).status).toBe(200);
+  });
+});
+
+describe('missing required headers', () => {
+  const endpoint = (id: string, path: string, missingHeaders?: 'inherit' | 'log' | 'reject'): Record<string, unknown> => ({
+    id,
+    type: 'static',
+    method: 'GET',
+    path,
+    request: { headers: [{ name: 'X-Tenant', required: true }, { name: 'x-trace' }], ...(missingHeaders === undefined ? {} : { missingHeaders }) },
+    body: { ok: true },
+  });
+  const backendWith = (backendMode: 'log' | 'reject' | undefined, ...endpoints: Record<string, unknown>[]): BackendInput =>
+    ({ name: 'headers', ...(backendMode === undefined ? {} : { missingHeaders: backendMode }), endpoints }) as BackendInput;
+
+  it('AC-19: log is the default: the response is as usual and the log names the missing header', async () => {
+    const { url, backend } = await serve(backendWith(undefined, endpoint('a', '/a')));
+    expect((await fetch(`${url}/a`)).status).toBe(200);
+    expect((await fetch(`${url}/a`, { headers: { 'x-tenant': 'acme' } })).status).toBe(200);
+    expect(backend.engine.requests.snapshot().map((entry) => entry.missingHeaders)).toEqual([['X-Tenant'], undefined]);
+  });
+
+  it('AC-20: reject on the backend responds 400 with the header names, for every endpoint without its own setting', async () => {
+    const { url, backend } = await serve(backendWith('reject', endpoint('a', '/a'), endpoint('b', '/b', 'inherit')));
+    const refused = await fetch(`${url}/a`);
+    expect(refused.status).toBe(400);
+    expect(await json(refused)).toMatchObject({ detail: 'headers.X-Tenant: This header is required.', errors: [{ path: 'headers.X-Tenant', message: 'This header is required.' }] });
+    expect((await fetch(`${url}/b`)).status).toBe(400);
+    expect((await fetch(`${url}/a`, { headers: { 'X-TENANT': 'acme' } })).status).toBe(200);
+    expect(backend.engine.requests.snapshot()[0]?.missingHeaders).toEqual(['X-Tenant']);
+  });
+
+  it('AC-21: an endpoint setting wins over the backend setting, both ways', async () => {
+    const { url } = await serve(backendWith('reject', endpoint('a', '/a', 'log')));
+    expect((await fetch(`${url}/a`)).status).toBe(200);
+    const second = await serve(backendWith('log', endpoint('b', '/b', 'reject')));
+    expect((await fetch(`${second.url}/b`)).status).toBe(400);
+  });
+
+  it('AC-22: a header that is not required is never refused', async () => {
+    const { url } = await serve(backendWith('reject', endpoint('a', '/a')));
+    expect((await fetch(`${url}/a`, { headers: { 'x-tenant': 'acme' } })).status).toBe(200);
+  });
+
+  it('AC-23: an unknown setting is refused when the definition loads', () => {
+    expect(issuesOf({ name: 'x', missingHeaders: 'warn' }).join('\n')).toContain('missingHeaders');
+    expect(issuesOf(backendWith(undefined, endpoint('a', '/a', 'refuse' as 'log'))).join('\n')).toContain('missingHeaders');
+  });
+});
+
+describe('strict patterns', () => {
+  const matches = (value: string): string[] => issuesOf(withCondition({ part: 'query', name: 'q', test: 'matches', value }));
+
+  it('AC-24: plain patterns load', () => {
+    for (const value of ['^X-\\d{3}$', '^[a-z]+@example\\.com$', '^(?:foo|bar)$', '^(?<id>\\d{4})-\\d{2}$', '\\p{L}+', '^(ab){2}$']) expect(matches(value)).toEqual([]);
+  });
+
+  it('AC-25: a repeated group that repeats or has alternatives inside is refused', () => {
+    for (const value of ['(a+)+$', '(a*)*', '(a|aa)+', '(?:x\\d+){2,}', '((ab)*c)+']) {
+      expect(matches(value).join('\n')).toContain('repeats a group that repeats or has alternatives inside');
+    }
+  });
+
+  it('AC-26: back-references and lookarounds are refused', () => {
+    expect(matches('(a)\\1').join('\n')).toContain('back-reference');
+    expect(matches('(?<x>a)\\k<x>').join('\n')).toContain('back-reference');
+    for (const value of ['a(?=b)', 'a(?!b)', '(?<=a)b', '(?<!a)b']) expect(matches(value).join('\n')).toContain('lookahead or a lookbehind');
+  });
+
+  it('AC-27: more than two unbounded repeats, or more than 200 characters, is refused', () => {
+    expect(matches('\\d+\\d+')).toEqual([]);
+    expect(matches('a*b+c*').join('\n')).toContain('more than 2 unbounded repeats');
+    expect(matches('a'.repeat(201)).join('\n')).toContain('at most 200 characters');
+    expect(matches('a'.repeat(200))).toEqual([]);
+  });
+
+  it('AC-28: characters inside a class or after a backslash are not read as groups or repeats', () => {
+    expect(matches('^[(+*)]+$')).toEqual([]);
+    expect(matches('^\\(\\d\\+\\)+$')).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import { buildGraphqlModel, GraphqlSchemaError } from './graphql-schema.ts';
 import { parseJsonPath } from './ws-rules.ts';
 import { checkContentShape, isSlug, SLUG_HELP } from './content-values.ts';
 import { containsBodyToken, isTemplateRef, TEMPLATE_NAME, WRAP_KEYWORDS } from './responses.ts';
+import { strictPatternProblem } from './strict-pattern.ts';
 import { checkShape } from './values.ts';
 
 const identifier = z
@@ -140,7 +141,7 @@ export const ScenarioConditionSchema = z
   .strictObject({
     part: z.enum(SCENARIO_CONDITION_PARTS).meta({ description: 'The part of the request to read: a query parameter, a header, the JSON body or a path parameter.' }),
     name: z.string().min(1).max(200).meta({ description: 'The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`.' }),
-    test: z.enum(SCENARIO_CONDITION_TESTS).meta({ description: '`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there.' }),
+    test: z.enum(SCENARIO_CONDITION_TESTS).meta({ description: '`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there.' }),
     value: z.string().max(2000).optional().meta({ description: 'The text to compare with. Needed by `equals`, `contains` and `matches`.' }),
   })
   .superRefine((condition, ctx) => {
@@ -151,8 +152,9 @@ export const ScenarioConditionSchema = z
     if (needsValue && condition.value === undefined) {
       ctx.addIssue({ code: 'custom', path: ['value'], message: `The "${condition.test}" test needs a value to compare with.` });
     }
-    if (condition.test === 'matches' && condition.value !== undefined && !isPattern(condition.value)) {
-      ctx.addIssue({ code: 'custom', path: ['value'], message: `"${condition.value}" is not a valid regular expression.` });
+    if (condition.test === 'matches' && condition.value !== undefined) {
+      const problem = isPattern(condition.value) ? strictPatternProblem(condition.value) : `"${condition.value}" is not a valid regular expression.`;
+      if (problem !== undefined) ctx.addIssue({ code: 'custom', path: ['value'], message: problem });
     }
   })
   .meta({ title: 'ScenarioCondition', description: 'One test on the request. A scenario with `when` is picked when all of its conditions match.' });
@@ -329,7 +331,11 @@ export const RequestSchemas = z
       )
       .max(50)
       .optional()
-      .meta({ description: 'The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export); a missing header is not refused.' }),
+      .meta({ description: 'The request headers the endpoint expects. They describe the request (Try it, the OpenAPI export). A required header that is missing is logged or refused, as `missingHeaders` says.' }),
+    missingHeaders: z
+      .enum(['inherit', 'log', 'reject'])
+      .optional()
+      .meta({ description: 'When a required header is missing. `inherit` (the default): the backend\'s `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
     example: z.unknown().optional().meta({ description: 'An example request body, used by Try it.' }),
   })
   .meta({ title: 'RequestSchemas', description: 'A request that does not match answers 400 with the names of the wrong fields.' });
@@ -726,6 +732,10 @@ export const BackendSchema = z
     faults: FaultsSchema.optional().meta({ description: 'Faults of every endpoint that does not set its own.' }),
     cors: CorsSchema.optional(),
     oauth: OauthSchema.optional(),
+    missingHeaders: z
+      .enum(['log', 'reject'])
+      .optional()
+      .meta({ description: 'When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
     testMode: z.boolean().default(false).meta({ description: 'Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-tempo-test-delays: 1`.' }),
     auth: AuthConfig.default(() => AuthConfig.parse({})),
     media: z.strictObject({ maxBytes: z.number().int().positive().default(104_857_600) }).default({ maxBytes: 104_857_600 }),
