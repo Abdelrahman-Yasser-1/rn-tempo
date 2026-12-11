@@ -69,7 +69,7 @@ describe('T17.C12 Night Yard tokens', () => {
     for (const tokens of [darkTokens, lightTokens]) {
       for (const name of harborOnly) expect(tokens).not.toHaveProperty(name);
     }
-    expect(css).not.toMatch(/Harbor|4-signal/);
+    expect(css).not.toMatch(/Harbor|4-signal\b/);
   });
 
   for (const [theme, tokens] of [

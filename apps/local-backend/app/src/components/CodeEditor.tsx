@@ -11,8 +11,8 @@ export type CodeEditorProps = Readonly<{
 }>;
 /** A controlled editor; loading failures retain an accessible native text editor. */
 export function CodeEditor({ label, language, value, onChange, readOnly = false, dark: preferredDark }: CodeEditorProps) {
-  const studioDark = useDark();
-  const dark = preferredDark ?? studioDark;
+  const systemDark = useDark();
+  const dark = preferredDark ?? systemDark;
   const host = useRef<HTMLDivElement>(null); const handle = useRef<EditorHandle | null>(null);
   const fallback = useRef<HTMLTextAreaElement>(null);
   const restoreFocus = useRef(false);

@@ -1,6 +1,6 @@
-# Signal shell, now the Night Yard shell
+# Night Yard shell
 
-The Night Yard shell (T17.C14, A1 and A2) replaces Signal's source list: a title bar across the window, a six-place rail, the Backends list and the place. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
+The Night Yard shell (T17.C14, A1 and A2) replaced Signal's source list: a title bar across the window, a six-place rail, the Backends list and the place. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
 
 - `signalStore.ts`: version 2 navigation (Home, a backend's place, or a rail area), automatic or explicit sidebar visibility, expanded backend paths, eight recent backends and each backend's last place. Validated local storage uses `mockyard.signal.v2`. The first load migrates `studio.ui.v1`, distinguishing `studio://home` from a backend named `home`. Failed storage reads or writes never block navigation. C14 kept version 2: the loader renames the saved places Endpoints to Mocks, Data to Content and Requests to Mocks.
 - `places.ts`: place labels (Mocks, Content, Traffic, Settings), existing-page mapping, the guide's page ids, the rail and the plain lines for Requests, Agents and Share, which are not built yet. Local modes supply the owner role; team Settings requires admin or owner.
@@ -10,7 +10,7 @@ The Night Yard shell (T17.C14, A1 and A2) replaces Signal's source list: a title
 - `Home.tsx`: the Workspace, one card per backend with its port, state, folder, Start or Stop, Open, Traffic and Settings, and a More actions menu; a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
 - `ConnectSheet.tsx`: Your app addresses, Copy controls and the phone address QR. Local addresses reuse `lib/addresses`; team mode uses its public origin. Stopped backends have no live addresses. No tab strip or framework snippet is shown.
 - `Window.tsx`: queries, navigation, notices, confirmation, create/open dialogs, profile/sign-out, and role context. Team lives inside Settings. The existing palette and native/web menu plumbing are reused; unsupported destinations are filtered. C11 owns the command/menu redesign.
-- `signal.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), and the Night Yard grid (C14): title bar, rail, list and place, with filled selections and Home cards. The title bar uses `data-tauri-drag-region="deep"` and carries the macOS traffic-light inset. No traffic lights are drawn by React.
+- `yard.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), and the Night Yard grid (C14): title bar, rail, list and place, with filled selections and Home cards. The title bar uses `data-tauri-drag-region="deep"` and carries the macOS traffic-light inset. No traffic lights are drawn by React.
 
 ## Interim page boundary
 
@@ -20,7 +20,7 @@ C10 removes the Studio shell and its tests. The v1 storage key and parsing remai
 
 ## Verification
 
-Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo check` and fleet tests; and `node apps/local-backend/scripts/{brand.mjs --check,check-boundary.mjs}` from the root. Signal tests cover navigation/persistence/migration, place roles, source-list keyboard/context access, toolbar state copy, Home row actions, Connect addresses and window notices/account permissions.
+Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo check` and fleet tests; and `node apps/local-backend/scripts/{brand.mjs --check,check-boundary.mjs}` from the root. Shell tests cover navigation/persistence/migration, place roles, source-list keyboard/context access, toolbar state copy, Home row actions, Connect addresses and window notices/account permissions.
 
 ## Accessibility
 
@@ -38,3 +38,5 @@ without opacity fading (disabled controls remain visually disabled).
 including menu aliases. Only the four general Lists hints are static. Open it with Command+/ on Mac
 or Control+/ elsewhere, or choose Keyboard shortcuts in the palette or native Help menu.
 Tests use Testing Library roles, names and keyboard interactions; no axe dependency is installed.
+
+C15 moved the shell folder from `signal` to `yard`, renamed its stylesheet to `yard.css` (loaded once, from `main.tsx`), and removed five style rules nothing used (`.signal-sub`, `.signal-count`, `.signal-disclosure`, `.signal-side-foot`, `.signal-small`). The `signal-` class names, `signalStore.ts` and the `mockyard.signal.v2` and `studio.*` storage keys keep their names so saved state still loads.

@@ -1,6 +1,6 @@
 # Guide kit
 
-The Help sheet is Signal's contextual guide. It uses local Markdown and works
+The Help sheet is the app's contextual guide. It uses local Markdown and works
 without a docs site. `index.ts` eagerly imports `apps/local-backend/guide/*.md`
 as raw text in Vite. No network request or Markdown dependency is needed.
 

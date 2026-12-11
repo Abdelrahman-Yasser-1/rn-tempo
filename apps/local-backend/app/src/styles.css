@@ -1,4 +1,4 @@
-/* Legacy pages inherit the Signal palette in explicit and system tones. */
+/* Legacy pages inherit the Night Yard palette in explicit and system tones. */
 :root {
   --bg: var(--md-ink);
   --panel: var(--md-panel);
