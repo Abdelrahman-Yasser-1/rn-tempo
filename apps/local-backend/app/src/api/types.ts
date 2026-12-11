@@ -107,7 +107,17 @@ export interface CollectionDef {
 /** A JSON Schema, as plain data. */
 export type JsonSchema = Record<string, unknown>;
 
+/** One test on the request; a scenario with `when` is picked when all of its conditions match. */
+export interface ScenarioCondition {
+  part: 'query' | 'header' | 'body' | 'param';
+  /** A parameter or header name, or a JSON path into the body such as `$.user.id`. */
+  name: string;
+  test: 'equals' | 'contains' | 'present' | 'missing' | 'matches';
+  value?: string;
+}
+
 export interface Scenario {
+  when?: ScenarioCondition[];
   status?: number;
   delayMs?: number;
   body?: unknown;
@@ -432,6 +442,8 @@ export interface RequestEntry {
   status: number;
   ms: number;
   scenario?: string;
+  /** How the scenario was chosen; `normal` when the endpoint answered without one. */
+  matchedBy?: 'header' | 'forced' | 'when' | 'normal';
   /** What the delay and throttle settings did to this request (absent when nothing). */
   network?: { delayMs?: number; delaySource?: string; downloadKbps?: number; uploadKbps?: number; timedOut?: true; testMode?: true };
   /** The GraphQL operation name, when the request was a GraphQL operation. */

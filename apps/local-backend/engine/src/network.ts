@@ -118,6 +118,15 @@ export function planNetwork(input: PlanInput): NetworkPlan {
   return { ...common, delayMs: wait.ms, delaySource: wait.ms === 0 ? 'none' : wait.source };
 }
 
+/**
+ * A plan with the delay of a scenario that was chosen after the plan was made (one picked by its `when` conditions, which
+ * may read the body). The scenario's `delayMs` wins as it does in `planNetwork`, except in test mode and for a timeout.
+ */
+export function withScenarioDelay(plan: NetworkPlan, delayMs: number | undefined): NetworkPlan {
+  if (delayMs === undefined || plan.zeroed || plan.timeoutMs !== undefined) return plan;
+  return { ...plan, delayMs, delaySource: delayMs === 0 ? 'none' : 'scenario' };
+}
+
 /** The part of a plan the request log keeps. Empty (`undefined`) when nothing was simulated. */
 export function noteOf(plan: NetworkPlan, outcome: 'closed' | 'done'): NetworkNote | undefined {
   const note: NetworkNote = {

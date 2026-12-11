@@ -7,6 +7,8 @@ export interface RecordedRequest {
   status: number;
   ms: number;
   scenario?: string;
+  /** How the scenario was chosen: `header`, `forced`, `when`, or `normal` when the endpoint answered without one. */
+  matchedBy?: 'header' | 'forced' | 'when' | 'normal';
   req: { headers: unknown; body: unknown; truncated?: true };
   res: { body: unknown; truncated?: true };
 }

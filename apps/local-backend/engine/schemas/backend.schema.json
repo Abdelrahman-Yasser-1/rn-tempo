@@ -904,6 +904,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -943,7 +993,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -1300,6 +1350,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -1339,7 +1439,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -1660,6 +1760,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -1699,7 +1849,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -1992,6 +2142,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -2031,7 +2231,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -2320,6 +2520,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -2359,7 +2609,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -2637,6 +2887,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -2676,7 +2976,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -2967,6 +3267,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -3006,7 +3356,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -3294,6 +3644,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -3333,7 +3733,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -3699,6 +4099,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -3738,7 +4188,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -4144,6 +4594,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -4183,7 +4683,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {
@@ -4622,6 +5122,56 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
+                    "when": {
+                      "description": "Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.",
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "query",
+                              "header",
+                              "body",
+                              "param"
+                            ],
+                            "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                          },
+                          "test": {
+                            "type": "string",
+                            "enum": [
+                              "equals",
+                              "contains",
+                              "present",
+                              "missing",
+                              "matches"
+                            ],
+                            "description": "`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there."
+                          },
+                          "value": {
+                            "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "part",
+                          "name",
+                          "test"
+                        ],
+                        "additionalProperties": false,
+                        "title": "ScenarioCondition",
+                        "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                      }
+                    },
                     "status": {
                       "type": "integer",
                       "minimum": 100,
@@ -4661,7 +5211,7 @@
                   },
                   "additionalProperties": false,
                   "title": "Scenario",
-                  "description": "A canned response, picked with the x-tempo-scenario header or the admin API."
+                  "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
               "importedFrom": {

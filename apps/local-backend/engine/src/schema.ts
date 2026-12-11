@@ -124,8 +124,49 @@ export const ResponsesSchema = z
 export type Responses = z.infer<typeof ResponsesSchema>;
 export type ResponseTemplate = z.infer<typeof ResponseTemplateSchema>;
 
+const isPattern = (source: string): boolean => {
+  try {
+    new RegExp(source, 'u');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const SCENARIO_CONDITION_PARTS = ['query', 'header', 'body', 'param'] as const;
+export const SCENARIO_CONDITION_TESTS = ['equals', 'contains', 'present', 'missing', 'matches'] as const;
+
+export const ScenarioConditionSchema = z
+  .strictObject({
+    part: z.enum(SCENARIO_CONDITION_PARTS).meta({ description: 'The part of the request to read: a query parameter, a header, the JSON body or a path parameter.' }),
+    name: z.string().min(1).max(200).meta({ description: 'The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`.' }),
+    test: z.enum(SCENARIO_CONDITION_TESTS).meta({ description: '`equals`, `contains` and `matches` (a regular expression) compare text; `present` and `missing` only check that the value is there.' }),
+    value: z.string().max(2000).optional().meta({ description: 'The text to compare with. Needed by `equals`, `contains` and `matches`.' }),
+  })
+  .superRefine((condition, ctx) => {
+    if (condition.part === 'body' && parseJsonPath(condition.name) === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['name'], message: `"${condition.name}" is not a JSON path. Use a path like $.user.id, $.items[0].id or $['a b'].` });
+    }
+    const needsValue = condition.test === 'equals' || condition.test === 'contains' || condition.test === 'matches';
+    if (needsValue && condition.value === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['value'], message: `The "${condition.test}" test needs a value to compare with.` });
+    }
+    if (condition.test === 'matches' && condition.value !== undefined && !isPattern(condition.value)) {
+      ctx.addIssue({ code: 'custom', path: ['value'], message: `"${condition.value}" is not a valid regular expression.` });
+    }
+  })
+  .meta({ title: 'ScenarioCondition', description: 'One test on the request. A scenario with `when` is picked when all of its conditions match.' });
+
 export const ScenarioSchema = z
   .strictObject({
+    when: z
+      .array(ScenarioConditionSchema)
+      .max(20)
+      .optional()
+      .meta({
+        description:
+          'Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.',
+      }),
     status: z.number().int().min(100).max(599).optional(),
     delayMs: z.number().int().min(0).max(MAX_DELAY_MS).optional().meta({ description: 'Wait this long before answering. It wins over every other delay setting.' }),
     body: z.unknown().optional().meta({ description: 'Sent as the JSON body instead of the normal response.' }),
@@ -133,7 +174,7 @@ export const ScenarioSchema = z
     description: z.string().max(500).optional().meta({ description: 'What the response is (from an imported API file).' }),
     schema: z.record(z.string(), z.unknown()).optional().meta({ description: 'JSON Schema of this response body (from an imported API file). Documentation only.' }),
   })
-  .meta({ title: 'Scenario', description: 'A canned response, picked with the x-tempo-scenario header or the admin API.' });
+  .meta({ title: 'Scenario', description: 'A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions.' });
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 export type HttpMethod = (typeof HTTP_METHODS)[number];
@@ -806,6 +847,7 @@ export type ImportRecord = z.infer<typeof ImportRecordSchema>;
 export type RequestSchemasValue = z.infer<typeof RequestSchemas>;
 export type StaticEndpoint = Extract<Endpoint, { type: 'static' }>;
 export type Scenario = z.infer<typeof ScenarioSchema>;
+export type ScenarioCondition = z.infer<typeof ScenarioConditionSchema>;
 
 export interface Issue {
   path: string;

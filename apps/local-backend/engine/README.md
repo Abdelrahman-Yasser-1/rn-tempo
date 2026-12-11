@@ -83,8 +83,24 @@ rewrites it, a test keeps it in sync).
 List queries: `limit`/`skip` or `page`/`pageSize`, `sort=field` / `-field` (also `sortBy`+`order`), equality
 filters `?field=value`, `q` search. Errors are `application/problem+json` naming the field.
 
-Scenarios (`status`, `delayMs`, `body`, `headers`) are picked with the `x-tempo-scenario` header or the admin
-API. The built-ins (`notFound`, `serverError`, `slow`...) exist on every endpoint.
+## Scenarios
+
+Scenarios (`status`, `delayMs`, `body`, `headers`, `when`) are alternative answers for an endpoint. The built-ins
+(`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
+
+1. the `x-tempo-scenario` header (an unknown name is a 400 listing the options);
+2. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
+3. the first scenario, in definition order, whose `when` conditions all match;
+4. otherwise the normal answer.
+
+`when` holds up to 20 conditions `{ part, name, test, value }`. `part` is `query`, `header` (name matched
+without case), `body` (name is a JSON path such as `$.items[0].sku`; a body that is not JSON matches nothing)
+or `param` (a path parameter). `test` is `equals`, `contains`, `present`, `missing` or `matches` (a regular
+expression, checked when the definition loads, tried on at most the first 10,000 characters); `equals`,
+`contains` and `matches` need a `value`. Non-string body values are compared as their JSON text. A scenario
+without `when`, or with an empty list, never matches by itself, and neither do the built-ins. A matched
+scenario's `delayMs` applies as it does for the header. The request log records `matchedBy`: `header`,
+`forced`, `when` or `normal`.
 
 ## App users and auth
 

@@ -1,4 +1,5 @@
 import { redactDeep } from './redact.ts';
+import type { MatchedBy } from './scenarios.ts';
 
 /** How many request entries the server keeps for a client that connects late. */
 export const RING_SIZE = 500;
@@ -21,6 +22,8 @@ export interface RequestEntry {
   status: number;
   ms: number;
   scenario?: string;
+  /** How the scenario was chosen: `header`, `forced`, `when`, or `normal` when the endpoint answered without one. Absent when no endpoint was reached. */
+  matchedBy?: MatchedBy;
   /** Network simulation of the engine: what was applied to this request (absent when nothing was). */
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
@@ -49,6 +52,7 @@ export interface EntryInput {
   status: number;
   ms: number;
   scenario?: string | undefined;
+  matchedBy?: MatchedBy | undefined;
   network?: NetworkNote | undefined;
   operation?: string | undefined;
   reqHeaders: unknown;
@@ -91,6 +95,7 @@ export class RequestLog {
       status: input.status,
       ms: input.ms,
       ...(input.scenario === undefined ? {} : { scenario: input.scenario }),
+      ...(input.matchedBy === undefined ? {} : { matchedBy: input.matchedBy }),
       ...(input.network === undefined ? {} : { network: input.network }),
       ...(input.operation === undefined ? {} : { operation: input.operation }),
       req: { headers: redactDeep(input.reqHeaders), ...req },
