@@ -1,6 +1,6 @@
 # WS17: Mockyard (the Local Backend app, v2)
 
-Status: **Phase A done. Phase B is done. On 2026-12-01 the design changed to round 4, Signal (amendment 63). Phases C and D are re-planned for it; C1–C4 were built for Studio on `ws17/c-shell` and are reworked there.**
+Status: **Phase A done. Phase B done. Phase C is built and merged on the round 4 design, Signal (amendment 63). On 2026-12-11 the owner replaced Signal with round 5, Night Yard (amendment 64): Night Yard is the design of record, phase C is reworked to it by T17.C12–C16, and phases D–L are planned against it. 1.0 targets macOS, Windows and Linux, unsigned, on free services only.**
 
 ## Goal
 Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready desktop app that any developer can use with any framework. Mockyard runs local backends, mocks and CMS content. It sends requests like Postman. AI agents drive it over MCP. Backends can be shared with a public link. It lives in this monorepo until it moves to its own repository.
@@ -46,8 +46,18 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
     - The research-only features (gRPC and MQTT, breakpoints, compare two requests, AI-written mocks, WireMock and Hoppscotch formats, a black theme) stay out.
   - **Frozen names stay** until T17.K0: `x-tempo-*`, `TEMPO_*`, `~/.tempo-local-backend` and `tlb_`.
 
+- **2026-12-11 (owner): round 5, Night Yard, replaces Signal** (`designs/5-night-yard.html`, amendment 64). The round 4 design is superseded; Signal's decisions stay on the record as history. Night Yard is the identity, the component library and the screens delivered on 2026-12-10, and it is dark-first.
+  - **Platforms:** 1.0 ships on macOS, Windows and Linux. Every screen is specified with three window chromes, and no private API is used (`macOSPrivateApi` stays off; the window is opaque on all three).
+  - **Free only:** no paid service, no paid signing, no paid hosting. The consequence is recorded rather than assumed: builds ship unsigned, with a documented first-launch step on macOS and Windows, and CI runs one job per OS on free minutes, where a public repository is the free path.
+  - **Theme:** Night Yard ships dark and light tokens. Dark is the default and light is a first-class switch; both must pass the AA contrast tests. The earlier "a black theme stays out" line is void.
+  - **The five Signal defaults are accepted** (Requests as a fifth place, MCP setup as a Connect tab, no notification bell, Windows and Linux share the layout, the research-only features stay out), except that "compare two requests" stays out until after 1.0.
+  - **Share links:** the default provider is Cloudflare quick tunnels, behind the pluggable `ShareProvider` interface. The owner's own relay stays an option for team mode.
+  - **Usability test:** the owner plus work colleagues who have not used the app (T17.J9).
+  - **Repository:** it may be created before the final name is chosen and renamed later. The frozen identifiers above still wait for T17.K0.
+
 ## Product rules (every phase)
-- **Native Mac UI (Signal):** desktop density (13 px base text, 28 px rows), the Harbor palette in light and dark, the macOS system font, WCAG AA contrast, visible focus, and Mac controls (segmented controls, source-list sidebar, filled selection). Familiar API-client habits stay: request above or beside response, method labels, ⌘↵ to send.
+- **Native desktop UI (Night Yard):** desktop density (13 px base text, 28 px rows), the Night Yard tokens in dark and light, WCAG AA contrast, visible focus, and each platform's own controls. The design ships its own display and text faces, so SF Pro is never required for correct layout; Windows and Linux fall back to `Segoe UI` and `Cantarell`/`Ubuntu`. Familiar API-client habits stay: request above or beside response, method labels, and ⌘↵ on macOS (⌃↵ on Windows and Linux) to send.
+- **Free only:** a feature that would need a paid service, a paid signing certificate or paid hosting does not ship in 1.0 unless the owner says otherwise (amendment 64).
 - **Actions:** selection-based actions, plus a context menu, keyboard shortcuts and Undo toasts. No hover-only controls.
 - **No tab piles:** one place and one item at a time. The sidebar remembers each backend's last place. Features that are not built yet are not shown (no "soon" placeholders).
 - **Words:** "response", never "answer". Labels say what is true (for example a stopped backend shows its configured port).
@@ -64,8 +74,9 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
   Phases C–I add the components and content for their own features. Phase J adds the onboarding, tours, the sample project, the docs site and the usability test.
 - **Contracts first:** each phase starts by fixing its contracts (types, schemas, admin API routes) and tests, then builds the UI. One PR per phase, small commits, and docs in the same PR (amendments 52 and 53).
 
-## Information architecture (Signal, approved 2026-12-01)
-The reference is `designs/4-signal.html`. Screen IDs in brackets.
+## Information architecture (Signal, approved 2026-12-01; superseded by Night Yard, amendment 64)
+The reference for the current design is `designs/5-night-yard.html` (amendment 64). Night Yard must supply a stable screen-ID set and a Coverage table mapping every task in phases C to J to a screen, as Signal's table did. Until that table lands, phases D to J take engine-side work only (T17.D0 and the engine halves of E, F, G and H); no screen work starts against the Signal mapping below.
+The Signal mapping is kept as history. Its reference was `designs/4-signal.html`, with screen IDs in brackets. Everything under this heading is Signal's and is superseded: the window rule below in particular is replaced by T17.C13 (three chromes, opaque on all three, no macOS-only window effect in the shared layout).
 - **Window:** a native Mac window, made with Tauri `titleBarStyle: "overlay"`, `trafficLightPosition` and the `sidebar` window effect.
   - The traffic lights sit in the sidebar's top strip.
   - The web dashboard (`npx mockyard web`) shows the same layout with a solid sidebar and no traffic lights.
@@ -136,6 +147,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 
 ### Phase C: design system and app shell (`ws17/c-shell`, PR #70)
 **Status (2026-12-01):** T17.C1–C4 were built for Studio on `ws17/c-shell` (draft PR #70) and are not merged. After amendment 63 reaches `main`, that branch rebases onto `main`, and T17.C7–C11 rework it to Signal in the same PR.
+**Status (2026-12-11):** C1–C11 are built and merged on Signal. Amendment 64 reworks the design layer to Night Yard through **T17.C12–C16** below; C7–C11 stay ticked as the Signal build they were.
 - **Keep:** the C2 components (`ListRow` and `useSelection`, `ContextMenu`, `Toast`, `ConfirmDialog`, `Popover`, `Tooltip`, `EmptyState`, `KeyValueTable`, `CodeEditor`, `SplitPane`, `StatusChip`), the C4 command registry, palette and native menu, `useEngineActions`, and the Home data hooks.
 - **Replace:** the Studio token values, `TitleBar`, `Header`, the sidebar bands, `Footer`, `RightBar`, `Workbench`, `SectionPage`, the 21 `sections`, and preview tabs.
 
@@ -266,6 +278,12 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - A test asserts that the native menu and the palette list the same command ids.
     - Disabled items carry their reason.
   - **Commit:** `feat(mockyard): update the commands and menus for the Signal shell`.
+
+- [ ] **T17.C12** Night Yard tokens (amendment 64): replace the Harbor values with `designs/5-night-yard-tokens.json` and `designs/5-night-yard-tokens.css`, adopt the light theme the design ships, keep the parity and contrast tests, and delete the Harbor-only tokens. Done when both themes pass the AA contrast pairs and `tokens.ts` and `tokens.css` agree.
+- [ ] **T17.C13** Cross-platform window (amendment 64): one window contract with three chrome variants, opaque on all three, no `macOSPrivateApi`, and no macOS-only window effect in the shared layout. Done when every top-level screen renders at all three chromes and the window drags by the toolbar on each.
+- [ ] **T17.C14** Night Yard shell (amendment 64): the sidebar, toolbar and places rebuilt to the Night Yard screens, with the Coverage-table IDs as the acceptance reference. Persisted state keeps its version and migrates if the route shape changes.
+- [ ] **T17.C15** Remove what only Signal used (amendment 64): the macOS material rules, any component variant Night Yard does not use, and the remaining Studio references. Done when `grep -r "signal/" app/src` and `grep -r "studio/" app/src` are both empty.
+- [ ] **T17.C16** Commands and menus per platform (amendment 64): the command registry gains a per-platform shortcut map (⌘ on macOS, Ctrl elsewhere), and the native menu, tray and menu-bar equivalents are specified for Windows and Linux. Done when a test asserts the menu and the palette list the same command ids on each platform map.
 
 **Reviewer checklist (phase C):**
 - The screens match the design at 1280 and 800 px, in light and dark.
@@ -481,6 +499,7 @@ Share a running backend with people outside the local network, like VS Code's po
     - ngrok with the user's own token
   - **For each provider, compare:** terms, limits, latency, cost, and how the binary is shipped or installed.
   - **Decide:** the default, and a pluggable `ShareProvider` interface (start, stop, status, public URL).
+  - **Decided (2026-12-11, amendment 64):** Cloudflare quick tunnels are the default, because they need no account, cost nothing and serve HTTPS. The owner's own relay stays the team-mode option. The interface is still required, so the default can change.
 - [ ] **T17.I2** The engine's share mode:
   - Only the public API is exposed. The admin API (`/__admin`) and the MCP endpoint never are.
   - **Visibility:**
@@ -554,7 +573,7 @@ The goal is that a developer who opens Mockyard for the first time can connect t
 ### Phase K: production readiness (`ws17/k-release`)
 - [ ] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `TEMPO_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `tlb_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
 - [ ] **T17.K1** Auto-update with the Tauri updater: signed updates, a release channel, and an "Update available, restart to install" notice.
-- [ ] **T17.K2** macOS signing and notarization, plus Windows and Linux builds if the engine sidecar supports them (ADR). A crash and error report that the user sends with one click (opt-in, no automatic telemetry).
+- [ ] **T17.K2** Unsigned cross-platform release (amendment 64): one build job per OS, `.dmg` for macOS, `.msi`/NSIS for Windows, `.AppImage` and `.deb` for Linux, and a documented first-launch step per OS for unsigned builds (Gatekeeper and SmartScreen). A crash and error report that the user sends with one click (opt-in, no automatic telemetry). Paid signing and notarization are deferred until after 1.0, and that decision goes in an ADR.
 - [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 
@@ -570,3 +589,4 @@ The goal is that a developer who opens Mockyard for the first time can connect t
 - [x] **T17.A3** The owner accepts any of the three. Claude chose Studio. The name is Mockyard. The share-links feature was added. The phases above are planned.
 - [x] **T17.A5** Round 4, Signal (`designs/4-signal.html`, 2026-12-01). After an unslop review of the built Studio shell, the owner asked for a simpler, distinct design that feels like a native Mac app. Signal draws all features on 84 screens with stable IDs and a Coverage table. The owner approved it with the Harbor palette (amendment 63).
 - [x] **T17.A4** (owner 2026-11-24) Add a detailed in-app guide and discoverability plan: phase J and the guide-kit product rule.
+

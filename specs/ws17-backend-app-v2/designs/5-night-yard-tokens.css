@@ -1,0 +1,97 @@
+/* tokens.css — generated from tokens.json. Do not hand-edit. */
+:root{
+  /* surfaces */
+  --ink:#0D0C0B;
+  --panel:#131211;
+  --elev:#191716;
+  --elev2:#201D1B;
+  --input:#0F0E0D;
+  --line:rgba(255,246,235,.075);
+  --line2:rgba(255,246,235,.13);
+  --line3:rgba(255,246,235,.20);
+  /* text */
+  --chalk:#EFE9E0;
+  --dim:#A69E93;
+  --faint:#6F6860;
+  --ghost:#4A443E;
+  /* signals — one meaning each */
+  --live:#FFB43C;  /* you, local, live, primary action */
+  --machine:#93A9FF;  /* agents, machine-written data */
+  --healthy:#69D6A0;  /* healthy, 2xx, passing */
+  --failed:#FF7361;  /* error, 4xx/5xx, blocked */
+  --mock:#C6A0FF;  /* mock origin, fixture */
+  --live-dim:rgba(255,180,60,.14);
+  --machine-dim:rgba(147,169,255,.14);
+  --healthy-dim:rgba(105,214,160,.13);
+  --failed-dim:rgba(255,115,97,.13);
+  --mock-dim:rgba(198,160,255,.12);
+  /* type */
+  --ui:"Inter",-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ar:"Noto Sans Arabic","Inter",sans-serif;
+  --fs-xs:11px;
+  --fs-sm:12px;
+  --fs-base:12.5px;
+  --fs-md:13px;
+  --fs-lg:13.5px;
+  --fs-xl:15px;
+  --fs-title:17px;
+  /* space · radius · motion · size */
+  --s1:2px;
+  --s2:4px;
+  --s3:6px;
+  --s4:8px;
+  --s5:10px;
+  --s6:12px;
+  --s7:14px;
+  --s8:18px;
+  --s9:22px;
+  --s10:28px;
+  --r1:4px;
+  --r2:6px;
+  --r3:7px;
+  --r4:8px;
+  --r5:10px;
+  --r6:14px;
+  --full:999px;
+  --d1:90ms;
+  --d2:140ms;
+  --d3:200ms;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --rail:64px;
+  --sectionList:172px;
+  --row:30px;
+  --rowDense:26px;
+  --control:28px;
+  --controlSm:23px;
+  --controlLg:34px;
+  --urlBar:32px;
+  --statusBar:26px;
+  --titleBar:46px;
+  --editorFont:11.5px;
+  --editorLine:19px;
+  --shadow-popover:0 1px 0 rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --shadow-modal:0 18px 48px rgba(0,0,0,.55), 0 0 0 1px rgba(255,246,235,.06);
+  --focus:0 0 0 1px var(--ink), 0 0 0 3px rgba(255,180,60,.45);
+}
+
+/* light theme: swap the ramp, keep the token names */
+[data-theme="light"]{
+  --ink:#FAF7F2;
+  --panel:#FFFFFF;
+  --elev:#F2EDE6;
+  --elev2:#E8E1D8;
+  --input:#FFFFFF;
+  --line:rgba(20,18,15,.09);
+  --line2:rgba(20,18,15,.16);
+  --line3:rgba(20,18,15,.26);
+  --chalk:#14120F;
+  --dim:#5C554C;
+  --faint:#8A8279;
+  --ghost:#B8B0A5;
+  --live:#A86200;
+  --machine:#3F51C4;
+  --healthy:#0F7A4A;
+  --failed:#B32D1C;
+  --mock:#6B3FBF;
+}
