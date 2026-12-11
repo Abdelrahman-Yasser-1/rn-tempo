@@ -1,7 +1,7 @@
 /*
  * The window is opaque on every OS (amendment 64, T17.C13): no surface here is transparent to the desktop.
  * Windows and Linux keep the system title bar, so the shared layout reserves nothing for window buttons. Only the
- * macOS chrome, whose overlay title bar puts the traffic lights over the sidebar strip, adds the inset below.
+ * macOS chrome, whose overlay title bar puts the traffic lights over the title bar's left end, adds the inset below.
  */
 .signal-window {
   height: 100dvh;
@@ -35,14 +35,6 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-.signal-lights {
-  height: 52px;
-  flex: none;
-}
-/* macOS chrome: room for the traffic lights at x 18 (the window file's trafficLightPosition). */
-html[data-platform='desktop'][data-os='macos'] .signal-lights {
-  padding-left: 78px;
 }
 .signal-side-list {
   padding: 0 10px 10px;
@@ -151,11 +143,6 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   flex: none;
   background: var(--md-ink);
 }
-html[data-platform='desktop'][data-os='macos']
-  .signal-window[data-sidebar='false']
-  .signal-toolbar {
-  padding-left: 78px;
-}
 .signal-title {
   display: grid;
   line-height: 1.2;
@@ -237,34 +224,6 @@ html[data-platform='desktop'][data-os='macos']
 }
 .signal-small {
   font-size: 12px;
-}
-.signal-backend-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--md-line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--md-panel);
-}
-.signal-backend-rows > li {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--md-line);
-}
-.signal-backend-rows > li:last-child {
-  border-bottom: 0;
-}
-.signal-backend-rows > li[aria-selected='true'] {
-  background: var(--md-elev2);
-  box-shadow: inset 3px 0 var(--md-live);
-}
-.signal-backend-row {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.signal-backend-row > .signal-state {
-  min-width: 108px;
 }
 .signal-folder {
   font: 12px/1.6 var(--md-mono);
@@ -369,9 +328,6 @@ html[data-platform='desktop'][data-os='macos']
   .signal-home {
     padding: 20px 16px;
   }
-  .signal-backend-row {
-    gap: 10px;
-  }
   .signal-addresses li {
     flex-wrap: wrap;
     padding: 8px 0;
@@ -414,15 +370,6 @@ html[data-platform='desktop'][data-os='macos']
   justify-content: flex-end;
   padding: 8px 12px;
   border-top: 1px solid var(--md-line);
-}
-/* A port is plain metadata. */
-.signal-backend-row > code {
-  background: transparent;
-  padding: 0;
-  color: inherit;
-}
-.signal-backend-row > code.signal-muted {
-  color: var(--md-dim);
 }
 .signal-toolbar button {
   white-space: nowrap;
@@ -486,4 +433,221 @@ html[data-platform='desktop'][data-os='macos']
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * The Night Yard shell (amendment 64, T17.C14): the title bar spans the window, then the rail, the backend list
+ * and the place. The list hides with the sidebar toggle; the rail always shows.
+ */
+.yard-window {
+  grid-template-columns: 64px 248px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-areas:
+    'title title title'
+    'rail list main';
+}
+.yard-window[data-sidebar='false'] {
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-areas:
+    'title title'
+    'rail main';
+}
+.yard-window > .yard-titlebar {
+  grid-area: title;
+}
+.yard-window > .yard-rail {
+  grid-area: rail;
+}
+.yard-window > .signal-sidebar {
+  grid-area: list;
+}
+.yard-window > .signal-main {
+  grid-area: main;
+}
+/* macOS chrome: room for the traffic lights at x 18 (the window file's trafficLightPosition). */
+html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
+  padding-left: 78px;
+}
+.yard-crumbs {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin-right: auto;
+  padding-left: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yard-crumbs strong {
+  font-weight: 600;
+}
+.yard-crumbs .signal-muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yard-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+  min-height: 0;
+  overflow: auto;
+}
+.yard-window .yard-rail-item {
+  width: 52px;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--md-dim);
+  font-size: 10px;
+  font-weight: 500;
+}
+.yard-window .yard-rail-item .signal-icon {
+  color: inherit;
+}
+.yard-window .yard-rail-item:hover {
+  color: var(--md-chalk);
+}
+.yard-window .yard-rail-item[aria-current='page'] {
+  background: var(--md-elev);
+  color: var(--md-live);
+}
+.yard-window .yard-avatar {
+  margin-top: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+.yard-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 4px 18px;
+}
+.yard-list-head h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+.yard-count {
+  margin-right: auto;
+  font-size: 11px;
+  color: var(--md-dim);
+  font-variant-numeric: tabular-nums;
+}
+.signal-side-list .yard-backend-row[aria-current='true'] {
+  background: var(--md-elev);
+}
+.yard-port {
+  font: 11px var(--md-mono);
+  color: var(--md-dim);
+  background: transparent;
+  padding: 0;
+}
+.yard-list-empty {
+  padding: 8px;
+}
+.yard-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.signal-home .yard-page-head h1 {
+  margin: 0 0 4px;
+}
+.yard-page-head p {
+  margin: 0;
+}
+.yard-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.yard-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--md-line);
+  border-radius: 10px;
+  background: var(--md-panel);
+  min-width: 0;
+}
+.yard-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signal-home .yard-card-head h2 {
+  font-size: 15px;
+  margin: 0;
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.yard-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid var(--md-line);
+  background: transparent;
+  color: var(--md-dim);
+  font-size: 11px;
+}
+.yard-chip.live {
+  color: var(--md-healthy);
+}
+.yard-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.yard-card-foot > button {
+  min-height: 26px;
+  padding: 0 10px;
+}
+.yard-area {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 0 24px;
+}
+@media (max-width: 650px) {
+  .yard-window {
+    grid-template-columns: 56px 200px minmax(0, 1fr);
+  }
+  .yard-window[data-sidebar='false'] {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .yard-window .yard-rail-item {
+    width: 46px;
+  }
 }

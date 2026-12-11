@@ -161,10 +161,10 @@ export function createRegistry(
       ),
     ),
     command('go:home', 'Home', 'View', actions.home, always, { key: '0' }),
-    ...(['endpoints', 'data', 'traffic'] as const).map((place, i) =>
+    ...(['mocks', 'content', 'traffic'] as const).map((place, i) =>
       command(
         `go:${place}`,
-        { endpoints: 'Endpoints', data: 'Data', traffic: 'Traffic' }[place],
+        { mocks: 'Mocks', content: 'Content', traffic: 'Traffic' }[place],
         'View',
         () => {
           actions.place(place);

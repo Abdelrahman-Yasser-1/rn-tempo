@@ -5,12 +5,12 @@ screen: [home]
 keywords: [backend, folder, start, port]
 level: basics
 ---
-# Your backends
+# Workspace
 
-Home lists your backends with their folders, ports and current states. Select a row to see its actions. Press Enter or choose Open to open that backend. Double-clicking the row also opens it. The sidebar keeps Home available while you work elsewhere.
+Home is the Workspace: one card for each backend, with its port, its state and its folder. Choose Open on a card to see the backend's mocks, or Traffic and Settings to go straight to those. The rail on the left keeps Home, Requests, Mocks, Content, Agents and Share one click away, and the Backends list beside it groups your backends into Running and Stopped.
 
 Choose New backend to create a backend folder, or Open folder to add an existing one. A backend folder contains `backend.json`. In the web dashboard, folders are on the machine running the server, rather than on the computer displaying the browser.
 
-Start and Stop control the selected backend. A stopped backend shows its configured port. If it could not start, read the error shown on its row before trying again. Remove from list leaves the folder and its data on disk.
+Start and Stop on a card control that backend. A stopped backend shows its configured port. If it could not start, read the error shown on its card before trying again. The card's More actions menu has Remove from list, which leaves the folder and its data on disk.
 
 Get started tracks creating or opening, starting, and opening a backend. In the desktop app, Devices lists booted iOS simulators. This list does not confirm certificate trust.

@@ -10,8 +10,8 @@ describe('Signal commands', () => {
     expect(commands.map((c) => c.id).sort()).toEqual(
       [
         'go:home',
-        'go:endpoints',
-        'go:data',
+        'go:mocks',
+        'go:content',
         'go:traffic',
         'go:settings',
         'view:toggle-sidebar',
@@ -93,7 +93,7 @@ describe('Signal commands', () => {
     const commands = createRegistry(makeActions(), projects, context);
     const owned = menuCommandIds(buildMenu(commands, context), commands);
     expect(owned.has('go:settings')).toBe(false);
-    expect(owned.has('go:data')).toBe(true);
+    expect(owned.has('go:content')).toBe(true);
   });
   it('AC-3 execution rechecks permissions, pending actions and dialog ownership', async () => {
     const actions = makeActions();
@@ -147,8 +147,8 @@ describe('Signal commands', () => {
       expect(await executeCommand(commands, id, live)).toBe(true);
       expect(action).toHaveBeenCalledOnce();
     }
-    await executeCommand(commands, 'go:data', live);
-    expect(actions.place).toHaveBeenCalledWith('data');
+    await executeCommand(commands, 'go:content', live);
+    expect(actions.place).toHaveBeenCalledWith('content');
     await executeCommand(commands, 'open:/work/shop', live);
     expect(actions.activate).toHaveBeenCalledWith('/work/shop');
   });

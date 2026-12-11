@@ -8,8 +8,8 @@ Start/Stop and Restart titles include the selected backend's name.
 | Id                       | Title                      | Shortcut on macOS           |
 | ------------------------ | -------------------------- | --------------------------- |
 | `go:home`                | Home                       | ⌘0                          |
-| `go:endpoints`           | Endpoints                  | ⌘1                          |
-| `go:data`                | Data                       | ⌘3                          |
+| `go:mocks`               | Mocks                      | ⌘1                          |
+| `go:content`             | Content                    | ⌘3                          |
 | `go:traffic`             | Traffic                    | ⌘4                          |
 | `go:settings`            | Settings                   | ⌘5; native Backend menu: ⌘, |
 | `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         |

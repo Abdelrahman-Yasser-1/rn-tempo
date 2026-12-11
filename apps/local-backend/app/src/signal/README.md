@@ -1,19 +1,20 @@
-# Signal shell
+# Signal shell, now the Night Yard shell
 
-Signal replaces the Studio window with the approved round 4 source list and unified toolbar. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
+The Night Yard shell (T17.C14, A1 and A2) replaces Signal's source list: a title bar across the window, a six-place rail, the Backends list and the place. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
 
-- `signalStore.ts`: version 2 navigation, automatic or explicit sidebar visibility, expanded backend paths, eight recent backends and each backend's last place. Validated local storage uses `mockyard.signal.v2`. The first load migrates `studio.ui.v1`, distinguishing `studio://home` from a backend named `home`. Failed storage reads or writes never block navigation.
-- `places.ts`: place labels, existing-page mapping and role availability. Requests is hidden. Local modes supply the owner role; team Settings requires admin or owner.
-- `Sidebar.tsx`: Home, backends, places and New backend. Arrow keys move focus, Right/Left expand or collapse, Enter opens. Right-click and Shift+F10 open backend actions. Engine operations use the shared `hooks/useEngineActions`; Remove asks Window to confirm, preserving the folder.
-- `Toolbar.tsx` and `BackendState.tsx`: 52 px toolbar, state words and shapes, configured-port fallback, engine actions and search. Control+Command+S toggles the sidebar. Below 960 px it starts hidden unless an explicit choice was saved.
-- `Home.tsx`: selected backend actions, folders, ports, a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
+- `signalStore.ts`: version 2 navigation (Home, a backend's place, or a rail area), automatic or explicit sidebar visibility, expanded backend paths, eight recent backends and each backend's last place. Validated local storage uses `mockyard.signal.v2`. The first load migrates `studio.ui.v1`, distinguishing `studio://home` from a backend named `home`. Failed storage reads or writes never block navigation. C14 kept version 2: the loader renames the saved places Endpoints to Mocks, Data to Content and Requests to Mocks.
+- `places.ts`: place labels (Mocks, Content, Traffic, Settings), existing-page mapping, the guide's page ids, the rail and the plain lines for Requests, Agents and Share, which are not built yet. Local modes supply the owner role; team Settings requires admin or owner.
+- `Rail.tsx`: Home, Requests, Mocks, Content, Agents and Share. Mocks and Content open the current backend, else the last one used, else the first. Arrow keys move focus.
+- `Sidebar.tsx`: the Backends list (A2), grouped into Running and Stopped, with a running count, ports and New backend. Arrow keys move between rows, Enter opens. Right-click and Shift+F10 open backend actions. Engine operations use the shared `hooks/useEngineActions`; Remove asks Window to confirm, preserving the folder.
+- `Toolbar.tsx` and `BackendState.tsx`: the 52 px title bar with the breadcrumb (backend / place, the area, or Workspace), state words and shapes, configured-port fallback, engine actions and search. Control+Command+S toggles the sidebar. Below 960 px it starts hidden unless an explicit choice was saved.
+- `Home.tsx`: the Workspace, one card per backend with its port, state, folder, Start or Stop, Open, Traffic and Settings, and a More actions menu; a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
 - `ConnectSheet.tsx`: Your app addresses, Copy controls and the phone address QR. Local addresses reuse `lib/addresses`; team mode uses its public origin. Stopped backends have no live addresses. No tab strip or framework snippet is shown.
 - `Window.tsx`: queries, navigation, notices, confirmation, create/open dialogs, profile/sign-out, and role context. Team lives inside Settings. The existing palette and native/web menu plumbing are reused; unsupported destinations are filtered. C11 owns the command/menu redesign.
-- `signal.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), filled sidebar selections, washed Home rows and responsive layout. The traffic-light strip and toolbar use `data-tauri-drag-region="deep"`. No traffic lights are drawn by React.
+- `signal.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), and the Night Yard grid (C14): title bar, rail, list and place, with filled selections and Home cards. The title bar uses `data-tauri-drag-region="deep"` and carries the macOS traffic-light inset. No traffic lights are drawn by React.
 
 ## Interim page boundary
 
-Until phase D, the four places reuse `backendRenderers` and `BackendOnly`: Endpoints, Data, Logs and Settings. Those pages still require a running admin API and show one plain running-required sentence while stopped. The notice explains this with its own Start action. Places use 20px 24px 32px padding, or 16px below 960px. The stopped/error notices and Change port navigation are present; editing a stopped backend and an offline port editor require the subsequent page work. No engine behavior is changed to circumvent that boundary.
+Until phase D, the four places reuse `backendRenderers` and `BackendOnly`: Mocks shows Endpoints, Content shows Data, Traffic shows Logs, and Settings shows Settings. Those pages still require a running admin API and show one plain running-required sentence while stopped. The notice explains this with its own Start action. Places use 20px 24px 32px padding, or 16px below 960px. The stopped/error notices and Change port navigation are present; editing a stopped backend and an offline port editor require the subsequent page work. No engine behavior is changed to circumvent that boundary.
 
 C10 removes the Studio shell and its tests. The v1 storage key and parsing remain in `signalStore.ts`, covered by migration tests. The shared engine-action hook stays in `hooks/`. C11 replaces the legacy command destinations with the Signal registry; see `../commands/README.md` for commands and shortcuts. Tabs now offers underline and segmented variants without preview state.
 
@@ -23,8 +24,8 @@ Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo
 
 ## Accessibility
 
-The source list is a `nav` named Backends; the current place uses `aria-current="page"`.
-Focus order follows sidebar → toolbar (`header`) → page (`main`), with one `h1` per page.
+The rail is a `nav` named Places and the list a `nav` named Backends; the current rail place uses `aria-current="page"`.
+Focus order follows title bar (`header`) → rail → Backends list → page (`main`), with one `h1` per page.
 A closed sidebar uses `hidden`, removing its controls from keyboard navigation and assistive technology.
 State shapes have names; notices use `status`, and errors use `alert`.
 Icon buttons and inputs require accessible labels; placeholders alone are insufficient.

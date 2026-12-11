@@ -22,12 +22,21 @@ import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { TeamTab } from '../tabs/Team';
 import { Home } from './Home';
+import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
-import { available, PLACE_NAMES, PLACE_RENDERERS } from './places';
-import { loadSignalState, saveSignalState, signalReducer } from './signalStore';
+import {
+  AREA_ABOUT,
+  AREA_NAMES,
+  available,
+  PLACE_GUIDE,
+  PLACE_NAMES,
+  PLACE_RENDERERS,
+  type RailId,
+} from './places';
+import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
 import './signal.css';
 
 export function Window() {
@@ -88,8 +97,24 @@ function SignalWindow() {
       media.removeEventListener('change', change);
     };
   }, []);
-  const open = (path: string) => {
-    dispatch({ type: 'open', backend: path });
+  const open = (path: string, place?: Place) => {
+    dispatch({ type: 'open', backend: path, place });
+  };
+  /** Mocks and Content belong to a backend: the open one, else the last one used, else the first in the list. */
+  const select = (id: RailId) => {
+    if (id === 'home') {
+      dispatch({ type: 'home' });
+      return;
+    }
+    if (id === 'mocks' || id === 'content') {
+      const target =
+        backend?.path ??
+        state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
+        list[0]?.path;
+      dispatch(target ? { type: 'open', backend: target, place: id } : { type: 'home' });
+      return;
+    }
+    dispatch({ type: 'area', area: id });
   };
   const opened = (value: BackendStatus) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
@@ -112,14 +137,18 @@ function SignalWindow() {
       })
       .catch(report);
   };
-  const helpScreen: GuideScreen = connecting ? 'connect' : route.kind === 'home' || !backend ? 'home' : route.place === 'requests' || !available(route.place, backend, roleFor(backend.path)) ? 'endpoints' : route.place;
+  const helpScreen: GuideScreen = connecting
+    ? 'connect'
+    : route.kind !== 'place' || !backend
+      ? 'home'
+      : available(route.place, backend, roleFor(backend.path))
+        ? PLACE_GUIDE[route.place]
+        : 'endpoints';
   const context: CommandContext = {
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
     availablePlaces: backend
-      ? (['endpoints', 'data', 'traffic', 'settings'] as const).filter((p) =>
-          available(p, backend, roleFor(backend.path)),
-        )
+      ? PLACES.filter((p) => available(p, backend, roleFor(backend.path)))
       : [],
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
@@ -201,7 +230,15 @@ function SignalWindow() {
   const place =
     route.kind === 'place' && backend && available(route.place, backend, roleFor(backend.path))
       ? route.place
-      : 'endpoints';
+      : 'mocks';
+  const railCurrent: RailId | null =
+    route.kind === 'home'
+      ? 'home'
+      : route.kind === 'area'
+        ? route.area
+        : place === 'mocks' || place === 'content'
+          ? place
+          : null;
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;
@@ -225,7 +262,30 @@ function SignalWindow() {
   return (
     <GuideContext value={setHelpPage}>
     <div className="signal-app">
-      <div className="signal-window" data-sidebar={sidebarVisible}>
+      <div className="signal-window yard-window" data-sidebar={sidebarVisible}>
+        <Toolbar
+          sidebarVisible={sidebarVisible}
+          backend={backend}
+          place={route.kind === 'place' ? place : undefined}
+          area={route.kind === 'area' ? route.area : undefined}
+          canCreate={canCreate}
+          canManage={backend ? canManage(backend.path) : false}
+          onToggle={toggle}
+          onCreate={() => {
+            setDialog('create');
+          }}
+          onOpenFolder={openFolder}
+          onConnect={() => {
+            if (backend) setConnecting(backend);
+          }}
+          onHelp={() => {
+            setHelpPage(pageFor(helpScreen)?.id ?? helpScreen);
+          }}
+          onSearch={() => {
+            setPalette('search');
+          }}
+        />
+        <Rail current={railCurrent} onSelect={select} />
         <Sidebar
           hidden={!sidebarVisible}
           state={{ ...state, route: route.kind === 'place' ? { ...route, place } : route }}
@@ -240,26 +300,6 @@ function SignalWindow() {
           onForget={setRemoving}
         />
         <div className="signal-main">
-          <Toolbar
-            sidebarVisible={sidebarVisible}
-            backend={backend}
-            place={place}
-            backends={list}
-            canCreate={canCreate}
-            canManage={backend ? canManage(backend.path) : false}
-            onToggle={toggle}
-            onCreate={() => {
-              setDialog('create');
-            }}
-            onOpenFolder={openFolder}
-            onConnect={() => {
-              if (backend) setConnecting(backend);
-            }}
-            onHelp={() => { setHelpPage(pageFor(helpScreen)?.id ?? helpScreen); }}
-            onSearch={() => {
-              setPalette('search');
-            }}
-          />
           {backend && backend.state !== 'running' && (
             <div
               className={`signal-notice ${backend.state}`}
@@ -269,7 +309,7 @@ function SignalWindow() {
               {backend.state === 'stopped' ? (
                 <>
                   <p>
-                    {backend.name} is stopped. Start it to see and edit its endpoints, data and
+                    {backend.name} is stopped. Start it to see and edit its mocks, content and
                     settings.
                   </p>
                   <button
@@ -304,7 +344,13 @@ function SignalWindow() {
           {backends.isError && <p role="alert">{backends.error.message}</p>}
           {engine.error && <p role="alert">{engine.error.message}</p>}
           <main className="signal-page">
-            {route.kind === 'home' ? (
+            {route.kind === 'area' ? (
+              <div className="signal-empty yard-area">
+                <h1>{AREA_NAMES[route.area]}</h1>
+                <p>{AREA_ABOUT[route.area]}</p>
+                <p className="signal-muted">This place isn't built yet. A later part of the plan adds it.</p>
+              </div>
+            ) : route.kind === 'home' ? (
               <Home
                 onOpen={open}
                 onCreate={() => {
@@ -320,7 +366,7 @@ function SignalWindow() {
               <RoleProvider role={roleFor(backend.path)}>
                 <div className="signal-place">
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
-                  {place !== 'requests' && backendRenderers(open)[PLACE_RENDERERS[place]](backend)}
+                  {backendRenderers(open)[PLACE_RENDERERS[place]](backend)}
                   {place === 'settings' && api.team !== null && canManage(backend.path) && (
                     <section aria-label="Team">
                       <h2>Team</h2>

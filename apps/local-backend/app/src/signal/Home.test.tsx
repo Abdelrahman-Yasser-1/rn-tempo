@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
@@ -13,38 +11,49 @@ const props = () => ({
   canCreate: true,
   canManage: () => true,
 });
-it('AC-1 shows the real port and selection actions, and runs Start', async () => {
+it('AC-1 shows one card per backend with its port and runs Start (A1)', async () => {
   const callbacks = props();
   const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]) });
   renderWithApi(<Home {...callbacks} />, api);
-  const row = await screen.findByRole('option', { name: 'shop' });
-  fireEvent.click(row);
-  expect(row).toHaveAttribute('aria-selected', 'true');
-  expect(within(row).getByRole('button', { name: 'Open' })).not.toHaveClass('primary');
-  expect(within(row).getByText(':8556')).toHaveClass('signal-muted');
-  fireEvent.click(within(row).getByRole('button', { name: 'Open' }));
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  expect(within(card).getByRole('heading', { level: 2, name: 'shop' })).toBeInTheDocument();
+  expect(within(card).getByText(':8556')).toHaveClass('yard-chip');
+  expect(screen.getByText('1 backend · 0 running · 1 stopped')).toBeInTheDocument();
+  fireEvent.click(within(card).getByRole('button', { name: 'Open shop' }));
   expect(callbacks.onOpen).toHaveBeenCalledWith(STOPPED.path);
-  fireEvent.click(within(row).getByRole('button', { name: 'Start' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
   await waitFor(() => {
     expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null);
   });
-  fireEvent.click(within(row).getByRole('button', { name: 'Show in Finder' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Show in Finder' }));
   expect(api.reveal).toHaveBeenCalledWith(STOPPED.path, 'folder');
-  fireEvent.click(within(row).getByRole('button', { name: 'Remove from list' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from list' }));
   expect(callbacks.onForget).toHaveBeenCalledWith(STOPPED);
 });
-it('AC-2 opens with Enter and offers Stop for running backends', async () => {
+it('AC-2 opens Traffic and Settings from the card and offers Stop for running backends', async () => {
   const callbacks = props();
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
   renderWithApi(<Home {...callbacks} />, api);
-  const row = await screen.findByRole('option', { name: 'shop' });
-  fireEvent.keyDown(row, { key: 'Enter' });
-  expect(callbacks.onOpen).toHaveBeenCalledWith(RUNNING.path);
-  fireEvent.click(row);
-  fireEvent.click(within(row).getByRole('button', { name: 'Stop' }));
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
+  expect(callbacks.onOpen).toHaveBeenLastCalledWith(RUNNING.path, 'traffic');
+  fireEvent.click(within(card).getByRole('button', { name: 'Settings' }));
+  expect(callbacks.onOpen).toHaveBeenLastCalledWith(RUNNING.path, 'settings');
+  fireEvent.click(within(card).getByRole('button', { name: 'Stop' }));
   await waitFor(() => {
     expect(api.stopBackend).toHaveBeenCalledWith(RUNNING.path);
   });
+});
+it('AC-6 leaves Settings and Start off a card the person cannot manage', async () => {
+  renderWithApi(
+    <Home {...props()} canManage={() => false} />,
+    makeApi({ listBackends: () => Promise.resolve([STOPPED]) }),
+  );
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  expect(within(card).queryByRole('button', { name: 'Settings' })).toBeNull();
+  expect(within(card).getByRole('button', { name: 'Start' })).toBeDisabled();
 });
 it('AC-3 explains an empty backend list without unbuilt actions', async () => {
   renderWithApi(<Home {...props()} />, makeApi());
@@ -63,19 +72,11 @@ it('AC-4 lists devices without claiming certificate trust detection', async () =
   expect(screen.queryByText(/CA state|certificate/)).toBeNull();
 });
 
-it('AC-5 keeps Home selection washed with an accent bar and normal inline controls', () => {
-  const css = readFileSync(resolve(import.meta.dirname, 'signal.css'), 'utf8');
-  const selection = css.match(/\.signal-backend-rows > li\[aria-selected='true'\] \{([^}]+)\}/)?.[1];
-  expect(selection).toContain('background: var(--md-elev2)');
-  expect(selection).toContain('box-shadow: inset 3px 0 var(--md-live)');
-  expect(selection).not.toMatch(/--md-elev\)|color:/);
-});
-
 it('AC-5 names its heading, list, states and progress for assistive technology', async () => {
   renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([RUNNING, { ...STOPPED, path: '/work/other', name: 'other' }]) }));
-  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  const list = await screen.findByRole('listbox', { name: 'Backends' });
-  expect(within(list).getByRole('option', { name: 'shop' })).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { level: 1, name: 'Workspace' })).toHaveLength(1);
+  const list = await screen.findByRole('list', { name: 'Backends' });
+  expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '3');
