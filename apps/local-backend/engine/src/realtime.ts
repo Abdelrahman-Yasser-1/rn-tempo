@@ -4,6 +4,7 @@ import { redactDeep, scrubKeys } from './shared/redact.ts';
 
 import { matchesEvent, type BackendEvent, type EventBus } from './events.ts';
 import type { Backend, Endpoint } from './schema.ts';
+import type { LiveClient, LiveLine } from './shared/admin-api.ts';
 
 /**
  * What SSE and WebSocket endpoints and GraphQL subscriptions share: one `Hub` per endpoint that knows its connected
@@ -29,24 +30,9 @@ export interface RealtimeClient {
   close(code?: number, reason?: string): void;
 }
 
-export interface ClientView {
-  id: string;
-  connectedAt: string;
-  ipHash: string;
-  user?: string;
-  protocol?: string;
-  messagesIn: number;
-  messagesOut: number;
-}
+export type ClientView = LiveClient;
 
-export interface LogLine {
-  at: string;
-  /** `in` came from a client, `out` went to one, `event` is a forwarded data change, `system` is a connect or disconnect. */
-  direction: 'in' | 'out' | 'event' | 'system';
-  clientId?: string;
-  event?: string;
-  text: string;
-}
+export type LogLine = LiveLine;
 
 export interface BufferedMessage {
   id: number;

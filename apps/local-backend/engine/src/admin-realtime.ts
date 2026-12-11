@@ -4,6 +4,7 @@ import { generateFromCollections } from './graphql-schema.ts';
 import { hiddenFieldsByCollection, sendManual } from './realtime.ts';
 import type { AdminRoute } from './admin.ts';
 import type { Endpoint } from './schema.ts';
+import type { LiveClient } from './shared/admin-api.ts';
 
 type LiveEndpoint = Extract<Endpoint, { type: 'sse' | 'websocket' | 'graphql' }>;
 
@@ -46,7 +47,7 @@ export function adminRealtimeRoutes(engine: Engine): AdminRoute[] {
       handler: (_ctx, params) => {
         const endpoint = endpointOf(params.endpointId);
         if (endpoint === undefined) return missing(params.endpointId);
-        return jsonReply(200, { type: endpoint.type, clients: engine.realtime.existing(endpoint.id)?.list() ?? [] });
+        return jsonReply(200, { type: endpoint.type, clients: engine.realtime.existing(endpoint.id)?.list() ?? [] } satisfies { type: string; clients: LiveClient[] });
       },
     },
     {

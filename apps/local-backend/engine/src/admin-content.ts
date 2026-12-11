@@ -5,6 +5,7 @@ import type { Engine } from './engine.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import type { Manager } from './manager.ts';
 import type { Plan } from './store.ts';
+import type { EntryPage, EntryVersion } from './shared/admin-api.ts';
 
 const STATUSES: readonly string[] = ['draft', 'published', 'scheduled'];
 const number = (raw: string | null, fallback: number, max: number): number => (raw !== null && /^\d{1,9}$/.test(raw) ? Math.min(Number(raw), max) : fallback);
@@ -116,7 +117,7 @@ export function adminContentRoutes(engine: Engine, manager: Manager, errorReply:
             skip,
             limit,
           });
-          return jsonReply(200, { items: found.items, total: found.total, skip, limit });
+          return jsonReply(200, { items: found.items, total: found.total, skip, limit } satisfies EntryPage);
         }),
     },
     {
@@ -162,7 +163,7 @@ export function adminContentRoutes(engine: Engine, manager: Manager, errorReply:
           return jsonReply(200, engine.content.schedule(model(), id, asObject(parsed.value).publishAt));
         }),
     },
-    { method: 'GET', pattern: '/content/entries/:id/versions', handler: (_ctx, params) => withEntry(params, (id) => jsonReply(200, { items: engine.content.versions(id) })) },
+    { method: 'GET', pattern: '/content/entries/:id/versions', handler: (_ctx, params) => withEntry(params, (id) => jsonReply(200, { items: engine.content.versions(id) satisfies EntryVersion[] })) },
     {
       method: 'GET',
       pattern: '/content/entries/:id/versions/:version',

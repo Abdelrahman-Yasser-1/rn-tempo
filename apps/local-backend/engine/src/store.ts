@@ -8,6 +8,7 @@ import type { CollectionAction, CollectionEventPayload } from './events.ts';
 import { quoteIdent, uniqueIndexName } from './names.ts';
 import type { Collection, Field, FieldType } from './schema.ts';
 import { decodeValue, encodeValue, validateRecord } from './values.ts';
+import type { Loss as AdminLoss } from './shared/admin-api.ts';
 
 const SQL_TYPES: Readonly<Record<FieldType, string>> = {
   string: 'TEXT',
@@ -32,16 +33,7 @@ export type Op =
   | { op: 'setUnique'; collection: string; field: string; unique: boolean };
 
 /** What a destructive change would delete. */
-export interface Loss {
-  kind: 'collection' | 'field' | 'contentType' | 'contentField' | 'contentLocale';
-  /** The collection, or for the `content*` kinds the content type name (empty when a whole locale goes). */
-  collection: string;
-  field?: string;
-  /** A removed locale (`contentLocale`). Without it, a `contentLocale` loss is the translations of `collection`. */
-  locale?: string;
-  /** Rows that would go (a collection), entries (a content type) or values that would go (a field with data). */
-  rows: number;
-}
+export type Loss = AdminLoss;
 
 /** A loss in words, for a log line or a refused reload. */
 export function describeLoss(loss: Loss): string {

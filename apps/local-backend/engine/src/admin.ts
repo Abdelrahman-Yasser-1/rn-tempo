@@ -18,6 +18,7 @@ import { DefinitionError, type Collection } from './schema.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
 import { validateRecord } from './values.ts';
+import type { DataPage, RequestEntry, Scenarios } from './shared/admin-api.ts';
 
 /** Every admin route starts with this. The public listener has no route under it. */
 export const ADMIN_PREFIX = '/__admin';
@@ -225,7 +226,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
           ...(names.has(sortName) ? { sort: [{ field: sortName, desc: sortSpec.startsWith('-') }] } : {}),
           ...(text === '' ? {} : { search: { fields: collection.fields.filter((f) => f.type === 'string' || f.type === 'enum').map((f) => f.name), text } }),
         });
-        return jsonReply(200, { rows: result.rows, total: result.total, skip, limit });
+        return jsonReply(200, { rows: result.rows, total: result.total, skip, limit } satisfies DataPage);
       },
     },
     {
@@ -286,7 +287,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
         jsonReply(200, {
           active: engine.activeScenarios(),
           endpoints: engine.definition.endpoints.map((endpoint) => ({ id: endpoint.id, scenarios: engine.scenarioNames(endpoint) })),
-        }),
+        } satisfies Scenarios),
     },
     {
       method: 'PUT',
@@ -317,7 +318,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
         return jsonReply(200, { ok: true, active: {} });
       },
     },
-    { method: 'GET', pattern: '/requests', handler: (ctx) => jsonReply(200, engine.requests.snapshot(Number(ctx.query.get('after') ?? 0) || 0)) },
+    { method: 'GET', pattern: '/requests', handler: (ctx) => jsonReply(200, engine.requests.snapshot(Number(ctx.query.get('after') ?? 0) || 0) satisfies RequestEntry[]) },
     ...adminAuthRoutes(engine),
     ...adminMediaRoutes(engine),
     ...adminContentRoutes(engine, manager, errorReply),

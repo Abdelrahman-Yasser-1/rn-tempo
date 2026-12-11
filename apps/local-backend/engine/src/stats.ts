@@ -1,3 +1,4 @@
+import type { EndpointStat, OperationStat } from './shared/admin-api.ts';
 const WINDOW_MS = 60_000;
 const SAMPLES = 1000;
 /** Distinct GraphQL operation names kept per endpoint; the rest are counted together, so a client cannot grow the map. */
@@ -5,13 +6,7 @@ const MAX_OPERATIONS_PER_ENDPOINT = 200;
 const MAX_OPERATION_NAME = 100;
 export const OTHER_OPERATIONS = '(other)';
 
-export interface EndpointStats {
-  id: string;
-  count: number;
-  errors: number;
-  p50: number;
-  p95: number;
-}
+export type EndpointStats = EndpointStat;
 
 export interface StatsSnapshot {
   requestsPerMinute: number;
@@ -24,9 +19,7 @@ export interface StatsSnapshot {
   operations: OperationStats[];
 }
 
-export interface OperationStats extends EndpointStats {
-  operation: string;
-}
+export type OperationStats = OperationStat;
 
 /** The nearest-rank percentile of a list of numbers (0 for an empty one). */
 export function percentile(values: readonly number[], p: number): number {

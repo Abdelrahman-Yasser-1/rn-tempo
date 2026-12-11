@@ -2,17 +2,18 @@ import type { AdminRoute } from './admin.ts';
 import type { Engine } from './engine.ts';
 import { jsonReply, problemReply } from './http.ts';
 import { downloadReply, MEDIA_ID, uploadFailure, uploadJson, type MediaRecord } from './media.ts';
+import type { MediaItem, MediaPage, MediaUsage } from './shared/admin-api.ts';
 
 const number = (raw: string | null, fallback: number, max: number): number => (raw !== null && /^\d{1,9}$/.test(raw) ? Math.min(Number(raw), max) : fallback);
 
 /** Admin routes for the Media tab: list, get, upload, preview/download, delete, storage used. */
 export function adminMediaRoutes(engine: Engine): AdminRoute[] {
   const media = engine.media;
-  const show = (record: MediaRecord): Record<string, unknown> => ({ ...record, url: engine.mediaUrl(record.id) });
+  const show = (record: MediaRecord): MediaItem & MediaRecord => ({ ...record, url: engine.mediaUrl(record.id) });
   const missing = (id: string | undefined): ReturnType<typeof problemReply> => problemReply(404, { detail: `No media with id '${id ?? ''}'.` });
   return [
     // `usage` is listed before `:id` so it is not read as an id.
-    { method: 'GET', pattern: '/media/usage', handler: () => jsonReply(200, { ...media.usage(), maxBytes: engine.definition.media.maxBytes }) },
+    { method: 'GET', pattern: '/media/usage', handler: () => jsonReply(200, { ...media.usage(), maxBytes: engine.definition.media.maxBytes } satisfies MediaUsage) },
     {
       method: 'GET',
       pattern: '/media',
@@ -22,7 +23,7 @@ export function adminMediaRoutes(engine: Engine): AdminRoute[] {
         const type = ctx.query.get('type') ?? undefined;
         const q = ctx.query.get('q') ?? undefined;
         const found = media.list({ skip, limit, ...(type === undefined ? {} : { type }), ...(q === undefined ? {} : { q }) });
-        return jsonReply(200, { items: found.items.map(show), total: found.total, skip, limit });
+        return jsonReply(200, { items: found.items.map(show), total: found.total, skip, limit } satisfies MediaPage);
       },
     },
     {
