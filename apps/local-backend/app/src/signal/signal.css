@@ -9,8 +9,8 @@ html[data-platform='desktop'] .signal-window {
   height: 100dvh;
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
-  color: var(--md-ink);
-  font: 13px/1.45 var(--md-font);
+  color: var(--md-chalk);
+  font: 13px/1.45 var(--md-ui);
   overflow: hidden;
 }
 .signal-window[data-sidebar='false'] {
@@ -24,7 +24,7 @@ html[data-platform='desktop'] .signal-window {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--md-bg);
+  background: var(--md-ink);
 }
 .signal-page {
   flex: 1;
@@ -39,7 +39,7 @@ html[data-platform='desktop'] .signal-window {
   min-height: 0;
 }
 html[data-platform='desktop'][data-os='macos'] .signal-sidebar {
-  background: var(--md-sidebar);
+  background: var(--md-panel);
 }
 .signal-lights {
   height: 52px;
@@ -60,7 +60,7 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   padding: 14px 8px 4px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--md-sub);
+  color: var(--md-dim);
 }
 .signal-window button {
   font: inherit;
@@ -73,7 +73,7 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   height: 28px;
   min-height: 28px;
   border-radius: 6px;
-  color: var(--md-ink);
+  color: var(--md-chalk);
   width: 100%;
   border: 0;
   background: none;
@@ -88,17 +88,17 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   width: 16px;
   height: 16px;
   flex: none;
-  color: var(--md-accent);
+  color: var(--md-live);
 }
 .signal-count {
   margin-left: auto;
   font-size: 11px;
-  color: var(--md-sub);
+  color: var(--md-dim);
   font-variant-numeric: tabular-nums;
 }
 .signal-disclosure {
   width: 10px;
-  color: var(--md-sub);
+  color: var(--md-dim);
   font-size: 9px;
   flex: none;
 }
@@ -109,8 +109,8 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   text-overflow: ellipsis;
 }
 .signal-side-list .signal-side-item[aria-current='page'] {
-  background: var(--md-sel);
-  color: var(--md-on-sel);
+  background: var(--md-elev);
+  color: var(--md-chalk);
 }
 .signal-side-item[aria-current='page'] :is(.signal-icon, .signal-count) {
   color: inherit;
@@ -120,16 +120,16 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   font-size: 12px;
 }
 .signal-state.running {
-  color: var(--md-green);
+  color: var(--md-healthy);
 }
 .signal-state.stopped {
-  color: var(--md-sub);
+  color: var(--md-dim);
 }
 .signal-state.error {
-  color: var(--md-red);
+  color: var(--md-failed);
 }
 .signal-state.starting {
-  color: var(--md-amber);
+  color: var(--md-live);
 }
 .signal-side-foot {
   padding: 8px 10px;
@@ -140,7 +140,7 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   border: 0;
   box-shadow: none;
   background: none;
-  color: var(--md-sub);
+  color: var(--md-dim);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -153,7 +153,7 @@ html[data-platform='desktop'][data-os='macos'] .signal-lights {
   padding: 0 12px 0 10px;
   border-bottom: 1px solid var(--md-line);
   flex: none;
-  background: var(--md-bg);
+  background: var(--md-ink);
 }
 html[data-platform='desktop'][data-os='macos']
   .signal-window[data-sidebar='false']
@@ -173,7 +173,7 @@ html[data-platform='desktop'][data-os='macos']
 }
 .signal-title span {
   font-size: 11px;
-  color: var(--md-sub);
+  color: var(--md-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -188,16 +188,16 @@ html[data-platform='desktop'][data-os='macos']
   padding: 0 8px;
   border: 0;
   border-radius: 7px;
-  background: var(--md-track);
-  color: var(--md-sub);
+  background: var(--md-input);
+  color: var(--md-dim);
   box-shadow: none;
 }
 .signal-search kbd {
   margin-left: auto;
 }
 .signal-window :focus-visible {
-  outline: var(--md-focus-ring);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--md-focus);
 }
 @media (max-width: 1050px) {
   .signal-toolbar .signal-search {
@@ -228,7 +228,7 @@ html[data-platform='desktop'][data-os='macos']
   margin: 0 auto;
 }
 .signal-home h1 {
-  font-size: var(--md-type-large-title-size);
+  font-size: var(--md-fs-title);
   letter-spacing: -0.02em;
   margin: 0 0 16px;
 }
@@ -237,7 +237,7 @@ html[data-platform='desktop'][data-os='macos']
   margin: 0 0 12px;
 }
 .signal-muted {
-  color: var(--md-sub);
+  color: var(--md-dim);
 }
 .signal-small {
   font-size: 12px;
@@ -259,8 +259,8 @@ html[data-platform='desktop'][data-os='macos']
   border-bottom: 0;
 }
 .signal-backend-rows > li[aria-selected='true'] {
-  background: var(--md-wash);
-  box-shadow: inset 3px 0 var(--md-accent);
+  background: var(--md-elev2);
+  box-shadow: inset 3px 0 var(--md-live);
 }
 .signal-backend-row {
   display: flex;
@@ -272,7 +272,7 @@ html[data-platform='desktop'][data-os='macos']
 }
 .signal-folder {
   font: 12px/1.6 var(--md-mono);
-  color: var(--md-sub);
+  color: var(--md-dim);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -284,12 +284,12 @@ html[data-platform='desktop'][data-os='macos']
   margin-top: 10px;
 }
 .signal-actions button {
-  color: var(--md-ink);
-  background: var(--md-raised);
+  color: var(--md-chalk);
+  background: var(--md-elev);
 }
 .signal-actions button.primary {
-  color: var(--md-on-accent);
-  background: var(--md-accent);
+  color: var(--md-on-live);
+  background: var(--md-live);
 }
 .signal-section-heading {
   display: flex;
@@ -303,7 +303,7 @@ html[data-platform='desktop'][data-os='macos']
 .signal-section-heading progress {
   width: 88px;
   height: 6px;
-  accent-color: var(--md-accent);
+  accent-color: var(--md-live);
 }
 .signal-checklist {
   padding: 0;
@@ -388,17 +388,17 @@ html[data-platform='desktop'][data-os='macos']
   gap: 16px;
   padding: 10px 20px;
   border-bottom: 1px solid var(--md-line);
-  background: var(--md-wash);
+  background: var(--md-elev2);
 }
 .signal-notice p {
   margin: 0;
   flex: 1;
 }
 .signal-notice.error {
-  color: var(--md-red);
+  color: var(--md-failed);
 }
 .signal-notice.starting {
-  color: var(--md-amber);
+  color: var(--md-live);
 }
 .signal-notice button {
   flex: none;
@@ -426,7 +426,7 @@ html[data-platform='desktop'][data-os='macos']
   color: inherit;
 }
 .signal-backend-row > code.signal-muted {
-  color: var(--md-sub);
+  color: var(--md-dim);
 }
 .signal-toolbar button {
   white-space: nowrap;
@@ -469,9 +469,9 @@ html[data-platform='desktop'][data-os='macos']
   gap: 4px;
 }
 .signal-shortcut-groups .kbd {
-  font: 12px var(--md-font);
-  color: var(--md-ink);
-  background: var(--md-raised);
+  font: 12px var(--md-ui);
+  color: var(--md-chalk);
+  background: var(--md-elev);
   border: 1px solid var(--md-line);
   border-radius: 4px;
   padding: 1px 5px;

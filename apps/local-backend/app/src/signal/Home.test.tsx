@@ -66,9 +66,9 @@ it('AC-4 lists devices without claiming certificate trust detection', async () =
 it('AC-5 keeps Home selection washed with an accent bar and normal inline controls', () => {
   const css = readFileSync(resolve(import.meta.dirname, 'signal.css'), 'utf8');
   const selection = css.match(/\.signal-backend-rows > li\[aria-selected='true'\] \{([^}]+)\}/)?.[1];
-  expect(selection).toContain('background: var(--md-wash)');
-  expect(selection).toContain('box-shadow: inset 3px 0 var(--md-accent)');
-  expect(selection).not.toMatch(/--md-sel|color:/);
+  expect(selection).toContain('background: var(--md-elev2)');
+  expect(selection).toContain('box-shadow: inset 3px 0 var(--md-live)');
+  expect(selection).not.toMatch(/--md-elev\)|color:/);
 });
 
 it('AC-5 names its heading, list, states and progress for assistive technology', async () => {
