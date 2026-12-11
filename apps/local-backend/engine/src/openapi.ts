@@ -3,7 +3,7 @@ import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
 import { wrapperOf } from './responses.ts';
-import type { Backend, Collection, ContentField, CrudEndpoint, Endpoint, Field } from './schema.ts';
+import type { Backend, Collection, ContentField, CrudEndpoint, Endpoint, Field, RequestSchemasValue } from './schema.ts';
 
 type JsonObject = { [key: string]: Json };
 
@@ -102,6 +102,16 @@ function collectionSchemas(collection: Collection, hidden: ReadonlySet<string> =
 
 function problem(description: string): JsonObject {
   return { description, content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/Problem' } } } };
+}
+
+/** The `requestBody` of a static endpoint: its body schema, with its example body when it has one. */
+function requestBodyOf(request: RequestSchemasValue | undefined): { requestBody: Json } | undefined {
+  if (request?.body === undefined && request?.example === undefined) return undefined;
+  const media: JsonObject = {
+    ...(request.body === undefined ? {} : { schema: request.body as Json }),
+    ...(request.example === undefined ? {} : { example: request.example as Json }),
+  };
+  return { requestBody: { required: request.bodyRequired === true, content: { 'application/json': media } } };
 }
 
 function scenarioResponses(endpoint: Endpoint, responses: JsonObject, success: number): void {
@@ -407,9 +417,12 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
       const required = new Set((group?.required ?? []) as string[]);
       for (const [name, propSchema] of Object.entries(properties)) parameters.push({ name, in: place, required: place === 'path' || required.has(name), schema: propSchema });
     }
+    for (const header of endpoint.request?.headers ?? []) {
+      parameters.push({ name: header.name, in: 'header', required: header.required, schema: { type: 'string' }, ...(header.example === undefined ? {} : { example: header.example }) });
+    }
     body = {
       ...(parameters.length === 0 ? {} : { parameters }),
-      ...(endpoint.request?.body === undefined ? {} : { requestBody: { required: endpoint.request.bodyRequired === true, content: { 'application/json': { schema: endpoint.request.body as Json } } } }),
+      ...(requestBodyOf(endpoint.request) ?? {}),
       responses,
     };
   } else {

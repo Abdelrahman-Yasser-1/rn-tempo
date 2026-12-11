@@ -102,6 +102,10 @@ without `when`, or with an empty list, never matches by itself, and neither do t
 scenario's `delayMs` applies as it does for the header. The request log records `matchedBy`: `header`,
 `forced`, `when` or `normal`.
 
+`request.headers` (`name`, `required`, default `false`, `example`; at most 50) and `request.example` describe
+what an endpoint expects. They become header parameters and the request body example in the OpenAPI export.
+They are documentation: the engine does not refuse a request that leaves them out.
+
 ## App users and auth
 
 Built-in tables (their names start with `_`, which no collection name can) live in the same SQLite file:

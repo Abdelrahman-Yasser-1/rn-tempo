@@ -133,6 +133,10 @@ export interface RequestSchemas {
   query?: JsonSchema;
   body?: JsonSchema;
   bodyRequired?: boolean;
+  /** The request headers the endpoint expects (description only: a missing one is not refused). */
+  headers?: { name: string; required?: boolean; example?: string }[];
+  /** An example request body, used by Try it. */
+  example?: unknown;
 }
 
 export type HttpMethodName = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
