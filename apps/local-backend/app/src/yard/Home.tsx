@@ -6,6 +6,7 @@ import { HelpLink } from '../guide/HelpLink';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { ContextMenu, menuPosition, type MenuPosition } from '../components/ContextMenu';
+import { revealTitle } from '../commands/registry';
 import { useBackends } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { BackendState, backendPort } from './BackendState';
@@ -212,7 +213,7 @@ export function Home({
                         ? [
                             {
                               id: 'reveal',
-                              label: 'Show in Finder',
+                              label: revealTitle(),
                               onSelect: () => {
                                 void api.reveal(menu.backend.path, 'folder').catch(report);
                               },

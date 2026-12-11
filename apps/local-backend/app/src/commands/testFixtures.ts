@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
 import type { CommandActions, CommandContext } from './registry';
+/** The existing command tests describe the macOS map; registry.test checks every platform. */
 export const context: CommandContext = {
+  platform: 'macos',
   name: 'shop',
   hasProject: true,
   running: false,

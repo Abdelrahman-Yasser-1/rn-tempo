@@ -15,7 +15,10 @@ export type NativeRole =
   | 'minimize'
   | 'maximize';
 export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean; control?: boolean }>;
+/** The operating system a shortcut and menu are built for. The web build uses the browser's OS. */
+export type Platform = 'macos' | 'windows' | 'linux';
 export type CommandContext = Readonly<{
+  platform?: Platform;
   name: string;
   running: boolean;
   starting: boolean;
@@ -72,12 +75,61 @@ const manageable = (context: CommandContext) =>
 const noAction = () => {
   /* Disabled entries never execute. */
 };
-export const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
-export function shortcutLabel(shortcut: Shortcut, mac = isMacPlatform()): string {
+/** Reads the OS from the platform string (`MacIntel`, `Win32`, `Linux x86_64`), or the user agent when it is empty. */
+export function platformOf(platform: string, userAgent = ''): Platform {
+  const os = platform || userAgent;
+  if (/Mac|iPhone|iPad/.test(os)) return 'macos';
+  if (/Win/.test(os)) return 'windows';
+  return 'linux';
+}
+/** The desktop chrome's OS when the shell set one, otherwise the browser's. */
+export function currentPlatform(): Platform {
+  const os = typeof document === 'undefined' ? undefined : document.documentElement.dataset.os;
+  if (os === 'macos' || os === 'windows' || os === 'linux') return os;
+  return typeof navigator === 'undefined'
+    ? 'linux'
+    : platformOf(navigator.platform, navigator.userAgent);
+}
+
+/**
+ * The per-platform shortcut map (amendment 64, T17.C16). ⌘ on macOS, Ctrl on Windows and Linux. A shortcut that
+ * needs both modifiers on macOS (⌃⌘S) has no Ctrl+Ctrl form, so Windows and Linux use the common Ctrl+B instead.
+ */
+const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
+  'backend:new': { key: 'n' },
+  'backend:open-folder': { key: 'o' },
+  'go:home': { key: '0' },
+  'go:mocks': { key: '1' },
+  'go:content': { key: '3' },
+  'go:traffic': { key: '4' },
+  'go:settings': { key: '5' },
+  'app:search': { key: 'k' },
+  'backend:start-stop': { key: 's', shift: true },
+  'app:help': { key: '/', shift: true },
+  'app:shortcuts': { key: '/' },
+};
+export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortcut>>>> = {
+  macos: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 's', control: true } },
+  windows: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' } },
+  linux: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' } },
+};
+/** Menu-only aliases: the platform's usual Settings key. */
+const MENU_SHORTCUTS: Readonly<Record<string, Shortcut>> = { 'go:settings': { key: ',' } };
+
+/** What the OS calls showing a folder in its file manager. */
+export function revealTitle(platform: Platform = currentPlatform()): string {
+  return {
+    macos: 'Show in Finder',
+    windows: 'Show in File Explorer',
+    linux: 'Show in file manager',
+  }[platform];
+}
+
+export function shortcutLabel(shortcut: Shortcut, platform: Platform = currentPlatform()): string {
   const key = shortcut.key === 'Enter' ? '↵' : shortcut.key.toUpperCase();
-  return mac
+  return platform === 'macos'
     ? `${shortcut.control ? '⌃' : ''}${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}⌘${key}`
-    : `Ctrl+${shortcut.control ? 'Ctrl+' : ''}${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${key}`;
+    : `Ctrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${key}`;
 }
 export function accelerator(shortcut: Shortcut): string {
   return `CmdOrCtrl+${shortcut.control ? 'Ctrl+' : ''}${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${shortcut.key}`;
@@ -85,7 +137,8 @@ export function accelerator(shortcut: Shortcut): string {
 export function disabledReason(command: Command, context: CommandContext): string | undefined {
   if (command.nativeRole)
     return context.desktop ? undefined : 'Use the operating system or text field shortcut';
-  if (context.modalOpen && !(command.id === 'app:help' && context.helpAvailable)) return 'Close the current dialog first';
+  if (context.modalOpen && !(command.id === 'app:help' && context.helpAvailable))
+    return 'Close the current dialog first';
   if (command.when(context)) return undefined;
   return typeof command.disabledReason === 'function'
     ? command.disabledReason(context)
@@ -102,19 +155,25 @@ export async function executeCommand(
   return true;
 }
 
-/** The Signal palette, native menu and keyboard share these actions and gates. */
+/**
+ * The palette, native menu and keyboard share these actions and gates. The platform picks the shortcuts and the
+ * menu's shape: macOS has the app menu (About, Hide, Quit); Windows and Linux put Exit or Quit at the end of File
+ * and About at the end of Help, and leave out the Edit roles their menus cannot provide (Undo and Redo).
+ */
 export function createRegistry(
   actions: CommandActions,
   backends: readonly Readonly<{ path: string; name: string }>[],
   context: CommandContext,
 ): readonly Command[] {
+  const platform = context.platform ?? currentPlatform();
+  const mac = platform === 'macos';
+  const keys = SHORTCUTS[platform];
   const command = (
     id: string,
     title: string,
     menu: MenuGroup,
     run: Command['run'],
     when: Command['when'] = always,
-    shortcut?: Shortcut,
     reason: Command['disabledReason'] = 'Open a backend first',
   ): Command => ({
     id,
@@ -123,7 +182,8 @@ export function createRegistry(
     menu,
     run,
     when,
-    shortcut,
+    shortcut: keys[id],
+    ...(MENU_SHORTCUTS[id] ? { menuShortcut: MENU_SHORTCUTS[id] } : {}),
     disabledReason: reason,
   });
   const native = (role: NativeRole, title: string, menu: MenuGroup): Command => ({
@@ -132,21 +192,28 @@ export function createRegistry(
   });
   const running = (c: CommandContext) => manageable(c) && c.running;
   const name = context.name || 'backend';
+  const about = native('about', `About ${BRAND.product.name}`, mac ? 'app' : 'Help');
+  const quit = native(
+    'quit',
+    { macos: `Quit ${BRAND.product.name}`, windows: 'Exit', linux: 'Quit' }[platform],
+    mac ? 'app' : 'File',
+  );
+  const editRoles = mac
+    ? (['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'] as const)
+    : (['cut', 'copy', 'paste', 'selectAll'] as const);
   return [
-    native('about', `About ${BRAND.product.name}`, 'app'),
-    native('hide', `Hide ${BRAND.product.name}`, 'app'),
-    native('quit', `Quit ${BRAND.product.name}`, 'app'),
+    ...(mac ? [about, native('hide', `Hide ${BRAND.product.name}`, 'app'), quit] : []),
     command(
       'backend:new',
       'New backend…',
       'File',
       actions.create,
       (c) => c.desktop || c.canCreate,
-      { key: 'n' },
       'Only the owner can create backends',
     ),
-    command('backend:open-folder', 'Open folder…', 'File', actions.open, always, { key: 'o' }),
-    ...(['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'] as const).map((role) =>
+    command('backend:open-folder', 'Open folder…', 'File', actions.open),
+    ...(mac ? [] : [quit]),
+    ...editRoles.map((role) =>
       native(
         role,
         {
@@ -160,8 +227,8 @@ export function createRegistry(
         'Edit',
       ),
     ),
-    command('go:home', 'Home', 'View', actions.home, always, { key: '0' }),
-    ...(['mocks', 'content', 'traffic'] as const).map((place, i) =>
+    command('go:home', 'Home', 'View', actions.home),
+    ...(['mocks', 'content', 'traffic'] as const).map((place) =>
       command(
         `go:${place}`,
         { mocks: 'Mocks', content: 'Content', traffic: 'Traffic' }[place],
@@ -170,15 +237,11 @@ export function createRegistry(
           actions.place(place);
         },
         (c) => c.hasProject && c.availablePlaces.includes(place),
-        { key: ['1', '3', '4'][i] ?? '1' },
         'Open a backend with access to this place',
       ),
     ),
-    command('view:toggle-sidebar', 'Show or hide sidebar', 'View', actions.toggleSidebar, always, {
-      key: 's',
-      control: true,
-    }),
-    command('app:search', 'Search and actions', 'View', actions.search, always, { key: 'k' }),
+    command('view:toggle-sidebar', 'Show or hide sidebar', 'View', actions.toggleSidebar),
+    command('app:search', 'Search and actions', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
       ...command(
         `app:appearance:${tone}`,
@@ -196,7 +259,6 @@ export function createRegistry(
       'Backend',
       context.running ? actions.stop : actions.start,
       (c) => manageable(c) && !c.starting,
-      { key: 's', shift: true },
       'Select a backend you can manage and wait for pending actions',
     ),
     command(
@@ -205,7 +267,6 @@ export function createRegistry(
       'Backend',
       actions.restart,
       running,
-      undefined,
       'Start a backend you can manage and wait for pending actions',
     ),
     command('backend:connect', 'Connect a device…', 'Backend', actions.connect, project),
@@ -215,41 +276,39 @@ export function createRegistry(
       'Backend',
       actions.copyAddress,
       (c) => c.hasProject && c.running,
-      undefined,
       'Start a backend to copy its address',
     ),
     command(
       'backend:show-in-finder',
-      'Show in Finder',
+      revealTitle(platform),
       'Backend',
       actions.reveal,
       (c) => c.desktop && c.hasProject,
-      undefined,
       'Open a backend in the desktop app',
     ),
-    {
-      ...command(
-        'go:settings',
-        'Settings',
-        'Backend',
-        () => {
-          actions.place('settings');
-        },
-        (c) => c.hasProject && c.availablePlaces.includes('settings'),
-        { key: '5' },
-        'Open a backend you can manage',
-      ),
-      menuShortcut: { key: ',' },
-    },
-    native('minimize', 'Minimize', 'Window'),
-    native('maximize', 'Zoom', 'Window'),
+    command(
+      'go:settings',
+      'Settings',
+      'Backend',
+      () => {
+        actions.place('settings');
+      },
+      (c) => c.hasProject && c.availablePlaces.includes('settings'),
+      'Open a backend you can manage',
+    ),
+    // Linux menus cannot hold the minimize and maximize roles; its title bar has both buttons.
+    ...(platform === 'linux'
+      ? []
+      : [
+          native('minimize', 'Minimize', 'Window'),
+          native('maximize', mac ? 'Zoom' : 'Maximize', 'Window'),
+        ]),
     command(
       'backend:stop-all',
       'Stop all backends',
       'Window',
       actions.stopAll,
       (c) => c.anyRunning && !c.busy,
-      undefined,
       'No running backends you can manage',
     ),
     ...backends.map((b) => ({
@@ -258,16 +317,16 @@ export function createRegistry(
       }),
       kind: 'project' as const,
     })),
-    command('app:help', 'Help for this screen', 'Help', actions.help, always, { key: '/', shift: true }),
-    command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts, always, { key: '/' }),
+    command('app:help', 'Help for this screen', 'Help', actions.help),
+    command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
     command(
       'docs',
       'Documentation',
       'Help',
       actions.docs,
       (c) => c.hasDocs && c.hasProject && c.running,
-      undefined,
       'Start a backend to open its API documentation',
     ),
+    ...(mac ? [] : [about]),
   ];
 }

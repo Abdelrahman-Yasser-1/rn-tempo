@@ -27,7 +27,7 @@ export function buildMenu(commands: readonly Command[], context: CommandContext)
         enabled: reason === undefined,
         disabledReason: reason,
         role: command.nativeRole,
-        shortcut: shortcut ? shortcutLabel(shortcut) : undefined,
+        shortcut: shortcut ? shortcutLabel(shortcut, context.platform) : undefined,
         accelerator: shortcut ? accelerator(shortcut) : undefined,
       };
       if (command.submenu) {

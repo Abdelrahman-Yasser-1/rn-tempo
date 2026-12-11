@@ -8,6 +8,7 @@ import {
   type MenuItem,
   type MenuPosition,
 } from '../components/ContextMenu';
+import { revealTitle } from '../commands/registry';
 import { useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { BackendState, backendPort, STATE_WORD } from './BackendState';
@@ -163,7 +164,7 @@ export function Sidebar({
         ? [
             {
               id: 'reveal',
-              label: 'Show in Finder',
+              label: revealTitle(),
               onSelect: () => {
                 void api.reveal(backend.path, 'folder').catch(report);
               },

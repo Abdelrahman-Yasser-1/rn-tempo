@@ -49,6 +49,15 @@ fn header(entries: &[Entry]) -> String {
     format!("{running} of {} backends running", entries.len())
 }
 
+/// Windows menus say Exit; macOS and Linux say Quit (T17.C16). The tray menu is otherwise the same on all three.
+fn quit_label(windows: bool) -> &'static str {
+    if windows {
+        "Exit"
+    } else {
+        "Quit"
+    }
+}
+
 pub fn show_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
@@ -114,7 +123,7 @@ fn build_menu(app: &AppHandle, entries: &[Entry]) -> tauri::Result<Menu<tauri::W
     menu.append(&MenuItem::with_id(
         app,
         "quit",
-        "Quit",
+        quit_label(cfg!(target_os = "windows")),
         true,
         Some("CmdOrCtrl+q"),
     )?)?;
@@ -224,6 +233,11 @@ mod tests {
         };
         assert_eq!(label(&entry(true)), "demo — Running — Stop");
         assert_eq!(label(&entry(false)), "demo — Stopped — Start");
+    }
+    #[test]
+    fn quit_says_exit_on_windows() {
+        assert_eq!(quit_label(true), "Exit");
+        assert_eq!(quit_label(false), "Quit");
     }
     #[test]
     fn status_words_ports_and_fleet_counts() {
