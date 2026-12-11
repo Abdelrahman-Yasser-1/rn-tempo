@@ -85,13 +85,13 @@ filters `?field=value`, `q` search. Errors are `application/problem+json` naming
 
 ## Scenarios
 
-Scenarios (`status`, `delayMs`, `body`, `headers`, `when`) are alternative answers for an endpoint. The built-ins
+Scenarios (`status`, `delayMs`, `body`, `headers`, `when`) are alternative responses for an endpoint. The built-ins
 (`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
 
 1. the `x-tempo-scenario` header (an unknown name is a 400 listing the options);
 2. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
 3. the first scenario, in definition order, whose `when` conditions all match;
-4. otherwise the normal answer.
+4. otherwise the normal response.
 
 `when` holds up to 20 conditions `{ part, name, test, value }`. `part` is `query`, `header` (name matched
 without case), `body` (name is a JSON path such as `$.items[0].sku`; a body that is not JSON matches nothing)
