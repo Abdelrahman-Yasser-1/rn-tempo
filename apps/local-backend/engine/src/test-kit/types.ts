@@ -7,8 +7,8 @@ export interface RecordedRequest {
   status: number;
   ms: number;
   scenario?: string;
-  /** How the scenario was chosen: `header`, `forced`, `when`, or `normal` when the endpoint answered without one. */
-  matchedBy?: 'header' | 'forced' | 'when' | 'normal';
+  /** How the scenario was chosen: `header`, `then` (an earlier scenario handed over), `forced`, `when`, or `normal` when the endpoint answered without one. */
+  matchedBy?: 'header' | 'then' | 'forced' | 'when' | 'normal';
   /** The headers the endpoint marks `required` that the request left out. Absent when none were. */
   missingHeaders?: string[];
   req: { headers: unknown; body: unknown; truncated?: true };

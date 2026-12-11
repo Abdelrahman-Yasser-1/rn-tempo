@@ -7,6 +7,7 @@ import { buildGraphqlModel, GraphqlSchemaError } from './graphql-schema.ts';
 import { parseJsonPath } from './ws-rules.ts';
 import { checkContentShape, isSlug, SLUG_HELP } from './content-values.ts';
 import { containsBodyToken, isTemplateRef, TEMPLATE_NAME, WRAP_KEYWORDS } from './responses.ts';
+import { BUILTIN_SCENARIOS } from './shared/scenarios.ts';
 import { strictPatternProblem } from './strict-pattern.ts';
 import { checkShape } from './values.ts';
 
@@ -159,6 +160,24 @@ export const ScenarioConditionSchema = z
   })
   .meta({ title: 'ScenarioCondition', description: 'One test on the request. A scenario with `when` is picked when all of its conditions match.' });
 
+/** The longest run a scenario's `then.after` can count. */
+export const MAX_SCENARIO_RUN = 10_000;
+
+export const ScenarioThenSchema = z
+  .strictObject({
+    scenario: z.string().min(1).max(200).optional().meta({ description: 'The scenario that answers next: one of this endpoint\'s scenarios or a built-in. Leave it out for the normal response.' }),
+    after: z.number().int().min(1).max(MAX_SCENARIO_RUN).optional().meta({ description: 'Hand over once this scenario has answered this many requests in a row.' }),
+    when: z.array(ScenarioConditionSchema).min(1).max(20).optional().meta({ description: 'Hand over after the first request that matches every condition. That request still gets this scenario.' }),
+  })
+  .superRefine((then, ctx) => {
+    if ((then.after === undefined) === (then.when === undefined)) ctx.addIssue({ code: 'custom', path: [], message: 'A hand-over needs exactly one of "after" or "when".' });
+  })
+  .meta({
+    title: 'ScenarioThen',
+    description:
+      'Where this scenario hands over, for stateful flows such as "fail twice, then succeed". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes.',
+  });
+
 export const ScenarioSchema = z
   .strictObject({
     when: z
@@ -175,6 +194,7 @@ export const ScenarioSchema = z
     headers: z.record(z.string(), z.string()).optional(),
     description: z.string().max(500).optional().meta({ description: 'What the response is (from an imported API file).' }),
     schema: z.record(z.string(), z.unknown()).optional().meta({ description: 'JSON Schema of this response body (from an imported API file). Documentation only.' }),
+    then: ScenarioThenSchema.optional(),
   })
   .meta({ title: 'Scenario', description: 'A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions.' });
 
@@ -652,7 +672,13 @@ function checkResponses(def: { responses?: Responses | undefined; responseTempla
     }
     const bodies: [(string | number)[], unknown][] = [];
     if (endpoint.type === 'static') bodies.push([at('body'), endpoint.body]);
-    for (const [name, scenario] of Object.entries(endpoint.scenarios)) bodies.push([at('scenarios', name, 'body'), scenario.body]);
+    for (const [name, scenario] of Object.entries(endpoint.scenarios)) {
+      bodies.push([at('scenarios', name, 'body'), scenario.body]);
+      const next = scenario.then?.scenario;
+      if (next !== undefined && !Object.hasOwn(endpoint.scenarios, next) && !Object.hasOwn(BUILTIN_SCENARIOS, next)) {
+        ctx.addIssue({ code: 'custom', path: at('scenarios', name, 'then', 'scenario'), message: `There is no scenario named "${next}" on this endpoint or among the built-ins.` });
+      }
+    }
     for (const [path, body] of bodies) {
       if (isTemplateRef(body) && !names.has(body.template)) ctx.addIssue({ code: 'custom', path, message: missing(body.template) });
     }
@@ -870,6 +896,7 @@ export type RequestSchemasValue = z.infer<typeof RequestSchemas>;
 export type StaticEndpoint = Extract<Endpoint, { type: 'static' }>;
 export type Scenario = z.infer<typeof ScenarioSchema>;
 export type ScenarioCondition = z.infer<typeof ScenarioConditionSchema>;
+export type ScenarioThen = z.infer<typeof ScenarioThenSchema>;
 
 export interface Issue {
   path: string;

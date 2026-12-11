@@ -85,13 +85,14 @@ filters `?field=value`, `q` search. Errors are `application/problem+json` naming
 
 ## Scenarios
 
-Scenarios (`status`, `delayMs`, `body`, `headers`, `when`) are alternative responses for an endpoint. The built-ins
-(`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
+Scenarios (`status`, `delayMs`, `body`, `headers`, `when`, `then`) are alternative responses for an endpoint. The
+built-ins (`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
 
 1. the `x-tempo-scenario` header (an unknown name is a 400 listing the options);
-2. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
-3. the first scenario, in definition order, whose `when` conditions all match;
-4. otherwise the normal response.
+2. where an earlier scenario's `then` handed over;
+3. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
+4. the first scenario, in definition order, whose `when` conditions all match;
+5. otherwise the normal response.
 
 `when` holds up to 20 conditions `{ part, name, test, value }`. `part` is `query`, `header` (name matched
 without case), `body` (name is a JSON path such as `$.items[0].sku`; a body that is not JSON matches nothing)
@@ -102,7 +103,16 @@ at most 200 characters, no back-references or lookarounds, no repeated group tha
 alternatives (`(a+)+`, `(a|aa)*`), and at most two unbounded repeats (`*`, `+`, `{n,}`). Non-string body values are compared as their JSON text. A scenario
 without `when`, or with an empty list, never matches by itself, and neither do the built-ins. A matched
 scenario's `delayMs` applies as it does for the header. The request log records `matchedBy`: `header`,
-`forced`, `when` or `normal`.
+`then`, `forced`, `when` or `normal`.
+
+`then` makes a scenario stateful: `{ "after": 2 }` hands over once the scenario has answered two requests in a
+row, and `{ "when": [...] }` hands over after the first request that matches every condition (that request still
+gets the scenario). `then.scenario` names the next scenario, the endpoint's own or a built-in; without it the
+next requests get the normal response. So `"flaky": { "status": 500, "then": { "after": 2 } }`, forced or picked
+by `when`, fails twice and then succeeds. Requests count when their scenario is chosen, so requests sent together
+still hand over after exactly that many. The hand-over wins over a forced scenario and `when` matches, and holds
+until the endpoint's scenario is forced or cleared with the admin API, a test kit session is reset, or the
+definition changes. Header requests are one-offs: they don't count, and a normal response ends a run.
 
 `request.headers` (`name`, `required`, default `false`, `example`; at most 50) and `request.example` describe
 what an endpoint expects. They become header parameters and the request body example in the OpenAPI export.
