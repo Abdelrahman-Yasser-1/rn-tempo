@@ -31,6 +31,10 @@ ENV NODE_ENV=production \
     TEMPO_DATA_DIR=/data \
     PORT=8080
 WORKDIR /app
+# The newest pinned base images (checked up to node:24.24.0-alpine3.24) still ship busybox 1.37.0-r31 and OpenSSL
+# 3.5.9-r0, which have HIGH CVEs with fixes in Alpine 3.24 (CVE-2026-140044, CVE-2026-107494, CVE-2026-124709).
+# Take the fixed packages from Alpine until a base image includes them, then drop this line.
+RUN apk upgrade --no-cache busybox ssl_client libcrypto3 libssl3
 COPY --from=build /out/ /app/
 # `docker exec <container> mockyard server owner create --email you@example.com --password-stdin`
 # The server needs only the node binary. npm, npx, corepack and yarn ship with the base image but are never used at
