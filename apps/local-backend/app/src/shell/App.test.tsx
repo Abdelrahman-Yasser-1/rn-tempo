@@ -25,31 +25,25 @@ describe('App', () => {
           Promise.resolve([RUNNING, { ...STOPPED, path: '/work/b', name: 'blog', state: 'error' }]),
       }),
     );
-    const sidebar = await screen.findByRole('region', { name: 'Your backends' });
-    expect(await within(sidebar).findByText('Running')).toBeInTheDocument();
-    expect(within(sidebar).getByText('Could not start')).toBeInTheDocument();
+    const workspace = await screen.findByRole('region', { name: 'Workspace' });
+    expect(await within(workspace).findByText('Running')).toBeInTheDocument();
+    expect(within(workspace).getByText('Could not start')).toBeInTheDocument();
   });
 
   it('opens distinct backend sections from the keyboard without nested tabs', async () => {
     renderWithApi(<App />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-    await userEvent.dblClick(
-      await within(screen.getByRole('region', { name: 'Your backends' })).findByRole('option', {
-        name: 'shop',
+    await userEvent.click(
+      await within(screen.getByRole('navigation', { name: 'Backends' })).findByRole('button', {
+        name: 'shop, Stopped',
       }),
     );
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
-    const navigation = within(screen.getByRole('navigation', { name: 'Backends' }));
-    expect(navigation.getByRole('button', { name: 'Endpoints' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    navigation.getByRole('button', { name: 'Endpoints' }).focus();
+    const rail = within(screen.getByRole('navigation', { name: 'Places' }));
+    expect(rail.getByRole('button', { name: 'Mocks' })).toHaveAttribute('aria-current', 'page');
+    rail.getByRole('button', { name: 'Mocks' }).focus();
     await userEvent.keyboard('{ArrowDown}{Enter}');
-    expect(navigation.getByRole('button', { name: 'Data' })).toHaveFocus();
-    expect(navigation.getByRole('button', { name: 'Data' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(rail.getByRole('button', { name: 'Content' })).toHaveFocus();
+    expect(rail.getByRole('button', { name: 'Content' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
   });
 
@@ -103,11 +97,11 @@ describe('App', () => {
     const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]) });
     renderWithApi(<App />, api);
     await userEvent.click(
-      await within(screen.getByRole('region', { name: 'Your backends' })).findByRole('option', {
-        name: 'shop',
+      within(await screen.findByRole('listitem', { name: 'shop' })).getByRole('button', {
+        name: 'More actions for shop',
       }),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Remove from list' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Remove from list' }));
     const dialog = screen.getByRole('alertdialog');
     expect(dialog).toHaveTextContent('stay on disk');
     expect(api.removeBackend).not.toHaveBeenCalled();

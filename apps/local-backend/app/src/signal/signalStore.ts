@@ -1,7 +1,13 @@
-export const PLACES = ['endpoints', 'requests', 'data', 'traffic', 'settings'] as const;
+/** A backend's own places. Mocks and Content sit on the rail; Traffic and Settings open from the backend's card. */
+export const PLACES = ['mocks', 'content', 'traffic', 'settings'] as const;
 export type Place = (typeof PLACES)[number];
+/** Rail places that belong to no single backend. */
+export const AREAS = ['requests', 'agents', 'share'] as const;
+export type Area = (typeof AREAS)[number];
 export type Route =
-  { kind: 'home' } | { kind: 'place'; backend: string; place: Place; item?: string };
+  | { kind: 'home' }
+  | { kind: 'place'; backend: string; place: Place; item?: string }
+  | { kind: 'area'; area: Area };
 export type SignalState = Readonly<{
   version: 2;
   route: Route;
@@ -14,6 +20,15 @@ export const SIGNAL_STORAGE_KEY = 'mockyard.signal.v2';
 // Kept here so C10 can remove Studio without losing the migration.
 const STUDIO_KEY = 'studio.ui.v1';
 const STUDIO_HOME = 'studio://home';
+/**
+ * Signal's place names, as version 2 saved them before the Night Yard shell (T17.C14). The version stays 2 and the
+ * loader renames them: Endpoints became Mocks, Data became Content, and Signal's Requests place opens Mocks.
+ */
+const SIGNAL_PLACES: Readonly<Record<string, Place>> = {
+  endpoints: 'mocks',
+  data: 'content',
+  requests: 'mocks',
+};
 export const initialSignalState = (): SignalState => ({
   version: 2,
   route: { kind: 'home' },
@@ -26,6 +41,7 @@ export type SignalAction =
   | { type: 'home' }
   | { type: 'open'; backend: string; place?: Place }
   | { type: 'place'; place: Place }
+  | { type: 'area'; area: Area }
   | { type: 'toggleSidebar'; automaticVisible?: boolean }
   | { type: 'expand'; backend: string; open: boolean }
   | { type: 'forget'; backend: string };
@@ -33,8 +49,10 @@ export function signalReducer(state: SignalState, action: SignalAction): SignalS
   switch (action.type) {
     case 'home':
       return { ...state, route: { kind: 'home' } };
+    case 'area':
+      return { ...state, route: { kind: 'area', area: action.area } };
     case 'open': {
-      const place = action.place ?? state.lastPlace[action.backend] ?? 'endpoints';
+      const place = action.place ?? state.lastPlace[action.backend] ?? 'mocks';
       return {
         ...state,
         route: { kind: 'place', backend: action.backend, place },
@@ -47,7 +65,7 @@ export function signalReducer(state: SignalState, action: SignalAction): SignalS
       };
     }
     case 'place':
-      return state.route.kind === 'home'
+      return state.route.kind !== 'place'
         ? state
         : signalReducer(state, { type: 'open', backend: state.route.backend, place: action.place });
     case 'toggleSidebar':
@@ -81,6 +99,20 @@ type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 export const isPlace = (value: unknown): value is Place => PLACES.some((place) => place === value);
+const isArea = (value: unknown): value is Area => AREAS.some((area) => area === value);
+/** Renames Signal's saved place names in place; anything else is left for `valid` to judge. */
+function migrate(value: unknown): unknown {
+  if (!record(value)) return value;
+  const rename = (place: unknown) =>
+    typeof place === 'string' && Object.hasOwn(SIGNAL_PLACES, place) ? SIGNAL_PLACES[place] : place;
+  const route = record(value.route) && value.route.kind === 'place'
+    ? { ...value.route, place: rename(value.route.place) }
+    : value.route;
+  const lastPlace = record(value.lastPlace)
+    ? Object.fromEntries(Object.entries(value.lastPlace).map(([path, place]) => [path, rename(place)]))
+    : value.lastPlace;
+  return { ...value, route, lastPlace };
+}
 const strings = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((path: unknown) => typeof path === 'string' && path.length > 0) &&
@@ -90,6 +122,7 @@ function valid(value: unknown): value is SignalState {
   const route = value.route;
   return (
     (route.kind === 'home' ||
+      (route.kind === 'area' && isArea(route.area)) ||
       (route.kind === 'place' &&
         typeof route.backend === 'string' &&
         route.backend.length > 0 &&
@@ -115,7 +148,7 @@ export function loadSignalState(storage?: StoragePort): SignalState {
     const source = storage ?? window.localStorage;
     const raw = source.getItem(SIGNAL_STORAGE_KEY);
     if (raw !== null) {
-      const value: unknown = JSON.parse(raw);
+      const value = migrate(JSON.parse(raw));
       return valid(value) ? value : initialSignalState();
     }
     const old: unknown = JSON.parse(source.getItem(STUDIO_KEY) ?? 'null');

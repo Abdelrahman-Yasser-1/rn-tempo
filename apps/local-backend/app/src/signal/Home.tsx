@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { BRAND } from '../brand';
 import { Tip } from '../guide/Tip';
 import { HelpLink } from '../guide/HelpLink';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
+import { ContextMenu, menuPosition, type MenuPosition } from '../components/ContextMenu';
 import { useBackends } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { BackendState, backendPort } from './BackendState';
+import type { Place } from './signalStore';
 export type HomeProps = Readonly<{
-  onOpen: (path: string) => void;
+  onOpen: (path: string, place?: Place) => void;
   onCreate: () => void;
   onOpenFolder: () => void;
   onForget: (backend: BackendStatus) => void;
@@ -29,9 +31,12 @@ export function Home({
   const api = useApi();
   const backends = useBackends();
   const list = backends.data ?? [];
-  const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const rows = useRef<HTMLUListElement>(null);
+  const [menu, setMenu] = useState<{
+    backend: BackendStatus;
+    position: MenuPosition;
+    returnFocus: HTMLElement;
+  } | null>(null);
   const engine = useEngineActions();
   const devices = useQuery({
     queryKey: ['signal', 'simulators'],
@@ -84,7 +89,25 @@ export function Home({
   return (
     <div className="signal-home">
       <section aria-labelledby="signal-backends-title">
-        <h1 id="signal-backends-title">Your backends</h1>
+        <div className="yard-page-head">
+          <div>
+            <h1 id="signal-backends-title">Workspace</h1>
+            <p className="signal-muted">
+              {list.length === 1 ? '1 backend' : `${list.length} backends`} · {running.length} running ·{' '}
+              {list.length - running.length} stopped
+            </p>
+          </div>
+          {canCreate && list.length > 0 && (
+            <div className="signal-actions">
+              <button type="button" onClick={onOpenFolder}>
+                Open folder
+              </button>
+              <button type="button" className="primary" onClick={onCreate}>
+                New backend
+              </button>
+            </div>
+          )}
+        </div>
         {backends.isPending ? (
           <p role="status">Loading backends…</p>
         ) : backends.isError ? (
@@ -110,104 +133,115 @@ export function Home({
           </div>
         ) : (
           <>
-            <ul className="signal-backend-rows" role="listbox" aria-label="Backends" ref={rows}>
+            <ul className="yard-cards" aria-label="Backends">
               {list.map((backend) => {
-                const active = (selected ?? first?.path) === backend.path;
                 const port = backendPort(backend);
+                const manage = canManage(backend.path);
                 return (
-                  <li
-                    key={backend.path}
-                    role="option"
-                    aria-label={backend.name}
-                    aria-selected={active}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => {
-                      setSelected(backend.path);
-                    }}
-                    onDoubleClick={(e) => {
-                      if (!(e.target as Element).closest('button')) onOpen(backend.path);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        onOpen(backend.path);
-                      }
-                      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        const index =
-                          (list.indexOf(backend) + (e.key === 'ArrowDown' ? 1 : -1) + list.length) %
-                          list.length;
-                        const next = list[index];
-                        if (next) {
-                          setSelected(next.path);
-                          const options =
-                            rows.current?.querySelectorAll<HTMLElement>('[role="option"]');
-                          options?.[index]?.focus();
-                        }
-                      }
-                    }}
-                  >
-                    <div className="signal-backend-row">
-                      <div className="signal-grow">
-                        <strong>{backend.name}</strong>
-                        <div className="signal-folder">{backend.path}</div>
-                      </div>
-                      <code className={backend.state === 'running' ? undefined : 'signal-muted'}>
-                        {port === null ? '—' : `:${port}`}
+                  <li key={backend.path} className="yard-card" aria-label={backend.name}>
+                    <div className="yard-card-head">
+                      <h2>{backend.name}</h2>
+                      <button
+                        type="button"
+                        className="signal-quiet yard-more"
+                        aria-label={`More actions for ${backend.name}`}
+                        aria-haspopup="menu"
+                        onClick={(e) => {
+                          setMenu({ backend, position: menuPosition(e.currentTarget), returnFocus: e.currentTarget });
+                        }}
+                      >
+                        ⋮
+                      </button>
+                    </div>
+                    <div className="yard-chips">
+                      <code className={backend.state === 'running' ? 'yard-chip live' : 'yard-chip'}>
+                        {port === null ? 'no port' : `:${port}`}
                       </code>
-                      <BackendState state={backend.state} word />
+                      <span className="yard-chip">
+                        <BackendState state={backend.state} word />
+                      </span>
+                    </div>
+                    <div className="signal-folder" title={backend.path}>
+                      {backend.path}
                     </div>
                     {backend.error && <p className="signal-row-error">{backend.error}</p>}
-                    {active && (
-                      <div className="signal-actions">
+                    <div className="yard-card-foot">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpen(backend.path, 'traffic');
+                        }}
+                      >
+                        Traffic
+                      </button>
+                      {manage && (
                         <button
                           type="button"
                           onClick={() => {
-                            onOpen(backend.path);
+                            onOpen(backend.path, 'settings');
                           }}
                         >
-                          Open
+                          Settings
                         </button>
-                        <button
-                          type="button"
-                          disabled={
-                            engine.isPending ||
-                            backend.state === 'starting' ||
-                            !canManage(backend.path)
-                          }
-                          onClick={() => {
-                            run(backend);
-                          }}
-                        >
-                          {backend.state === 'running' ? 'Stop' : 'Start'}
-                        </button>
-                        {api.capabilities.mode === 'desktop' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              void api.reveal(backend.path, 'folder').catch(report);
-                            }}
-                          >
-                            Show in Finder
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={!canManage(backend.path)}
-                          onClick={() => {
-                            onForget(backend);
-                          }}
-                        >
-                          Remove from list
-                        </button>
-                      </div>
-                    )}
+                      )}
+                      <span className="signal-grow" />
+                      <button
+                        type="button"
+                        disabled={engine.isPending || backend.state === 'starting' || !manage}
+                        onClick={() => {
+                          run(backend);
+                        }}
+                      >
+                        {backend.state === 'running' ? 'Stop' : 'Start'}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Open ${backend.name}`}
+                        onClick={() => {
+                          onOpen(backend.path);
+                        }}
+                      >
+                        Open
+                      </button>
+                    </div>
                   </li>
                 );
               })}
             </ul>
-            <Tip id="home-backend-actions" screen="home">Select a backend to see its actions. Enter opens it.</Tip>
+            <ContextMenu
+              label={menu?.backend.name ?? 'Backend actions'}
+              position={menu?.position ?? null}
+              returnFocus={menu?.returnFocus}
+              onClose={() => {
+                setMenu(null);
+              }}
+              items={
+                menu
+                  ? [
+                      ...(api.capabilities.mode === 'desktop'
+                        ? [
+                            {
+                              id: 'reveal',
+                              label: 'Show in Finder',
+                              onSelect: () => {
+                                void api.reveal(menu.backend.path, 'folder').catch(report);
+                              },
+                            },
+                          ]
+                        : []),
+                      {
+                        id: 'remove',
+                        label: 'Remove from list',
+                        disabledReason: canManage(menu.backend.path) ? undefined : 'An admin role is required',
+                        onSelect: () => {
+                          onForget(menu.backend);
+                        },
+                      },
+                    ]
+                  : []
+              }
+            />
+            <Tip id="home-backend-actions" screen="home">Open a backend to see its mocks. Its card also opens Traffic and Settings.</Tip>
           </>
         )}
         {error && <p role="alert">{error}</p>}

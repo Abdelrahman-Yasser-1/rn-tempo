@@ -43,13 +43,14 @@ describe('Signal navigation', () => {
     const state = signalReducer(initialSignalState(), {
       type: 'open',
       backend: 'home',
-      place: 'data',
+      place: 'content',
     });
     saveSignalState(state, storage);
     expect(loadSignalState(storage)).toEqual(state);
     for (const invalid of [
       { version: 3 },
       { ...state, route: { kind: 'place', backend: 'x', place: 'bad' } },
+      { ...state, route: { kind: 'area', area: 'bad' } },
       { ...state, sidebarVisible: 1 },
       { ...state, expanded: [2] },
       { ...state, recentBackends: Array(9).fill('x') },
@@ -66,7 +67,7 @@ describe('Signal navigation', () => {
       JSON.stringify({ version: 1, activeProject: 'home', recentProjects: ['home', 'shop'] }),
     );
     const state = loadSignalState(storage);
-    expect(state.route).toEqual({ kind: 'place', backend: 'home', place: 'endpoints' });
+    expect(state.route).toEqual({ kind: 'place', backend: 'home', place: 'mocks' });
     expect(state.recentBackends).toEqual(['home', 'shop']);
     storage.setItem(
       'studio.ui.v1',
@@ -79,6 +80,32 @@ describe('Signal navigation', () => {
       JSON.stringify({ version: 1, activeProject: 'studio://home', recentProjects: [] }),
     );
     expect(loadSignalState(other).route).toEqual({ kind: 'home' });
+  });
+  it('AC-6 keeps version 2 and renames the place names saved before the Night Yard shell (T17.C14)', () => {
+    const storage = memory();
+    const saved = {
+      ...initialSignalState(),
+      route: { kind: 'place', backend: 'shop', place: 'data' },
+      expanded: ['shop'],
+      recentBackends: ['shop', 'blog', 'docs'],
+      lastPlace: { shop: 'data', blog: 'endpoints', docs: 'requests', api: 'traffic' },
+    };
+    storage.setItem(SIGNAL_STORAGE_KEY, JSON.stringify(saved));
+    const state = loadSignalState(storage);
+    expect(state.version).toBe(2);
+    expect(state.route).toEqual({ kind: 'place', backend: 'shop', place: 'content' });
+    expect(state.lastPlace).toEqual({ shop: 'content', blog: 'mocks', docs: 'mocks', api: 'traffic' });
+    expect(state.recentBackends).toEqual(['shop', 'blog', 'docs']);
+  });
+  it('AC-7 opens a rail area, keeps it across a reload and leaves place changes to backends', () => {
+    const storage = memory();
+    let state = signalReducer(initialSignalState(), { type: 'area', area: 'agents' });
+    expect(state.route).toEqual({ kind: 'area', area: 'agents' });
+    expect(signalReducer(state, { type: 'place', place: 'content' })).toBe(state);
+    saveSignalState(state, storage);
+    expect(loadSignalState(storage)).toEqual(state);
+    state = signalReducer(state, { type: 'open', backend: 'shop' });
+    expect(state.route).toEqual({ kind: 'place', backend: 'shop', place: 'mocks' });
   });
   it('AC-5 tolerates malformed JSON and unavailable storage', () => {
     const storage = memory();

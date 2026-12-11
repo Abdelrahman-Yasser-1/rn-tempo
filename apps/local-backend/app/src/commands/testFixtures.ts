@@ -12,7 +12,7 @@ export const context: CommandContext = {
   desktop: false,
   modalOpen: false,
   anyRunning: false,
-  availablePlaces: ['endpoints', 'data', 'traffic', 'settings'],
+  availablePlaces: ['mocks', 'content', 'traffic', 'settings'],
 };
 export function makeActions(): CommandActions {
   return {

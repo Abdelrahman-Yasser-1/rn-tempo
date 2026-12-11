@@ -2,13 +2,13 @@ import type { BackendStatus } from '../api/types';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { backendSubtitle } from './BackendState';
 import { Icon } from './Icon';
-import { PLACE_NAMES } from './places';
-import type { Place } from './signalStore';
+import { AREA_NAMES, PLACE_NAMES } from './places';
+import type { Area, Place } from './signalStore';
 export function Toolbar({
   backend,
   sidebarVisible,
   place,
-  backends,
+  area,
   onToggle,
   onConnect,
   onCreate,
@@ -21,7 +21,7 @@ export function Toolbar({
   backend?: BackendStatus;
   sidebarVisible?: boolean;
   place?: Place;
-  backends: readonly BackendStatus[];
+  area?: Area;
   onToggle: () => void;
   onConnect: () => void;
   onCreate: () => void;
@@ -33,7 +33,7 @@ export function Toolbar({
 }>) {
   const engine = useEngineActions();
   return (
-    <header className="signal-toolbar" data-tauri-drag-region="deep">
+    <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
       <button
         type="button"
         className="signal-quiet"
@@ -46,14 +46,25 @@ export function Toolbar({
       >
         <Icon name="sidebar" />
       </button>
-      <div className="signal-title">
-        <strong>{backend && place ? PLACE_NAMES[place] : 'All backends'}</strong>
-        <span>
-          {backend
-            ? backendSubtitle(backend)
-            : `${backends.filter((b) => b.state === 'running').length} of ${backends.length} running`}
-        </span>
+      <div className="signal-title yard-crumbs">
+        {backend && place ? (
+          <>
+            <span className="yard-crumb">{backend.name}</span>
+            <span className="yard-crumb-sep" aria-hidden="true">
+              /
+            </span>
+            <strong>{PLACE_NAMES[place]}</strong>
+            <span className="signal-sr-only">{backendSubtitle(backend)}</span>
+          </>
+        ) : (
+          <strong>{area ? AREA_NAMES[area] : 'Workspace'}</strong>
+        )}
       </div>
+      <button type="button" className="signal-search" aria-label="Search" onClick={onSearch}>
+        <Icon name="search" />
+        <span>Search backends, routes and commands</span>
+        <kbd>⌘K</kbd>
+      </button>
       {backend ? (
         <>
           <button
@@ -84,11 +95,6 @@ export function Toolbar({
           </>
         )
       )}
-      <button type="button" className="signal-search" aria-label="Search" onClick={onSearch}>
-        <Icon name="search" />
-        <span>Search</span>
-        <kbd>⌘K</kbd>
-      </button>
       <button type="button" className="signal-quiet" aria-label="Help for this screen" title="Help (⌘?)" onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}
     </header>

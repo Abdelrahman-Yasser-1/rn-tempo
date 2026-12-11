@@ -1,22 +1,50 @@
 import { atLeast, type Role } from '../api/team';
 import type { BackendStatus } from '../api/types';
+import type { GuideScreen } from '../guide';
 import type { TabName } from '../shell/BackendView';
-import type { Place } from './signalStore';
+import type { Area, Place } from './signalStore';
 
 export const PLACE_NAMES: Record<Place, string> = {
-  endpoints: 'Endpoints',
-  requests: 'Requests',
-  data: 'Data',
+  mocks: 'Mocks',
+  content: 'Content',
   traffic: 'Traffic',
   settings: 'Settings',
 };
-export const PLACE_RENDERERS: Record<Exclude<Place, 'requests'>, TabName> = {
-  endpoints: 'Endpoints',
-  data: 'Data',
+export const PLACE_RENDERERS: Record<Place, TabName> = {
+  mocks: 'Endpoints',
+  content: 'Data',
   traffic: 'Logs',
   settings: 'Settings',
 };
+/** The guide keeps its own page ids, which still use Signal's place names. */
+export const PLACE_GUIDE: Record<Place, GuideScreen> = {
+  mocks: 'endpoints',
+  content: 'data',
+  traffic: 'traffic',
+  settings: 'settings',
+};
+export const AREA_NAMES: Record<Area, string> = {
+  requests: 'Requests',
+  agents: 'Agents',
+  share: 'Share',
+};
+/** What each area will hold, said plainly, for the page shown until its phase is built. */
+export const AREA_ABOUT: Record<Area, string> = {
+  requests: 'Build and send requests to any backend, with environments, history and saved collections.',
+  agents: 'Let coding agents read your routes and propose changes to mocks and content, which you review before they apply.',
+  share: 'Give someone a public, read-only link to a backend while the app runs, and revoke it at any time.',
+};
+/** The rail, in the design's order. */
+export const RAIL = [
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'requests', label: 'Requests', icon: 'console' },
+  { id: 'mocks', label: 'Mocks', icon: 'box' },
+  { id: 'content', label: 'Content', icon: 'file' },
+  { id: 'agents', label: 'Agents', icon: 'agent' },
+  { id: 'share', label: 'Share', icon: 'share' },
+] as const;
+export type RailId = (typeof RAIL)[number]['id'];
 /** Local modes supply owner; team modes supply the membership role. */
 export function available(place: Place, _backend: BackendStatus, role: Role): boolean {
-  return place !== 'requests' && (place !== 'settings' || atLeast(role, 'admin'));
+  return place !== 'settings' || atLeast(role, 'admin');
 }

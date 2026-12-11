@@ -1,8 +1,7 @@
 import { useRef, useState, type Dispatch, type KeyboardEvent } from 'react';
-import { Fragment } from 'react';
 import { useApi } from '../api/context';
 import { atLeast, type Role } from '../api/team';
-import type { BackendStatus, Definition } from '../api/types';
+import type { BackendStatus } from '../api/types';
 import {
   ContextMenu,
   menuPosition,
@@ -10,21 +9,16 @@ import {
   type MenuPosition,
 } from '../components/ContextMenu';
 import { useMe } from '../hooks/team';
-import { useAdminQuery } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
-import { BackendState, STATE_WORD } from './BackendState';
-import { Icon } from './Icon';
+import { BackendState, backendPort, STATE_WORD } from './BackendState';
 import { available, PLACE_NAMES } from './places';
-import { PLACES, type SignalAction, type SignalState } from './signalStore';
+import type { SignalAction, SignalState } from './signalStore';
 
-function EndpointCount({ backend }: { backend: BackendStatus }) {
-  const definition = useAdminQuery<Definition>(backend.path, '/definition', {
-    enabled: backend.state === 'running',
-  });
-  return definition.data ? (
-    <span className="signal-count">{definition.data.endpoints?.length ?? 0}</span>
-  ) : null;
-}
+/** Running groups the backends that serve or are about to; Stopped groups the rest, failures included. */
+const GROUPS = [
+  { id: 'running', label: 'Running', match: (b: BackendStatus) => b.state === 'running' || b.state === 'starting' },
+  { id: 'stopped', label: 'Stopped', match: (b: BackendStatus) => b.state === 'stopped' || b.state === 'error' },
+] as const;
 export type SidebarProps = Readonly<{
   state: SignalState;
   hidden?: boolean;
@@ -73,14 +67,11 @@ export function Sidebar({
   function keyDown(event: KeyboardEvent<HTMLButtonElement>, backend?: BackendStatus) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>('.signal-side-list button') ?? [])];
+      const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>('.yard-backend-row') ?? [])];
       rows[
         (rows.indexOf(event.currentTarget) + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) %
           rows.length
       ]?.focus();
-    } else if (backend && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
-      event.preventDefault();
-      dispatch({ type: 'expand', backend: backend.path, open: event.key === 'ArrowRight' });
     } else if (
       backend &&
       ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu')
@@ -115,6 +106,15 @@ export function Sidebar({
           dispatch({ type: 'open', backend: backend.path });
         },
       },
+      ...(['traffic', 'settings'] as const)
+        .filter((place) => available(place, backend, roleFor(backend.path)))
+        .map((place) => ({
+          id: place,
+          label: PLACE_NAMES[place],
+          onSelect: () => {
+            dispatch({ type: 'open', backend: backend.path, place });
+          },
+        })),
       {
         id: 'run',
         label: `${backend.state === 'running' ? 'Stop' : 'Start'} ${backend.name}`,
@@ -198,92 +198,60 @@ export function Sidebar({
       },
     ];
   }
+  const running = backends.filter((b) => b.state === 'running').length;
   return (
     <nav id="signal-backends" className="signal-sidebar" aria-label="Backends" hidden={hidden} ref={root}>
-      <div className="signal-lights" data-tauri-drag-region="deep" />
+      <div className="yard-list-head">
+        <h2>Backends</h2>
+        <span className="yard-count" aria-label={`${running} of ${backends.length} running`}>
+          {running}/{backends.length}
+        </span>
+        {canCreate && (
+          <button type="button" className="signal-quiet" aria-label="New backend" title="New backend" onClick={onCreate}>
+            ＋
+          </button>
+        )}
+      </div>
       <div className="signal-side-list">
-        <button
-          type="button"
-          className="signal-side-item"
-          aria-current={state.route.kind === 'home' ? 'page' : undefined}
-          onClick={() => {
-            dispatch({ type: 'home' });
-          }}
-          onKeyDown={(e) => {
-            keyDown(e);
-          }}
-        >
-          <Icon name="home" />
-          Home
-        </button>
-        <div className="signal-side-heading">Backends</div>
-        {backends.map((backend) => {
-          const expanded = state.expanded.includes(backend.path);
-          const selected = state.route.kind === 'place' && state.route.backend === backend.path;
+        {GROUPS.map((group) => {
+          const rows = backends.filter(group.match);
+          if (rows.length === 0) return null;
           return (
-            <Fragment key={backend.path}>
-              <button
-                type="button"
-                className="signal-side-item"
-                aria-label={`${backend.name}, ${STATE_WORD[backend.state]}`}
-                aria-expanded={expanded}
-                onClick={() => {
-                  dispatch({ type: 'open', backend: backend.path });
-                }}
-                onKeyDown={(e) => {
-                  keyDown(e, backend);
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  openMenu(backend, e.currentTarget, { x: e.clientX, y: e.clientY });
-                }}
-              >
-                <span
-                  className="signal-disclosure"
-                  aria-hidden="true"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    dispatch({ type: 'expand', backend: backend.path, open: !expanded });
-                  }}
-                >
-                  {expanded ? '▼' : '▶'}
-                </span>
-                <span className="signal-grow">{backend.name}</span>
-                <BackendState state={backend.state} />
-              </button>
-              {expanded &&
-                PLACES.filter((place) => available(place, backend, roleFor(backend.path))).map(
-                  (place) => (
-                    <button
-                      key={place}
-                      type="button"
-                      className="signal-side-item signal-sub"
-                      aria-current={selected && state.route.place === place ? 'page' : undefined}
-                      onClick={() => {
-                        dispatch({ type: 'open', backend: backend.path, place });
-                      }}
-                      onKeyDown={(e) => {
-                        keyDown(e, backend);
-                      }}
-                    >
-                      <Icon name={place === 'settings' ? 'sliders' : place} />
-                      {PLACE_NAMES[place]}
-                      {place === 'endpoints' && <EndpointCount backend={backend} />}
-                    </button>
-                  ),
-                )}
-            </Fragment>
+            <section key={group.id} aria-label={group.label}>
+              <h3 className="signal-side-heading">{group.label}</h3>
+              {rows.map((backend) => {
+                const port = backendPort(backend);
+                const selected = state.route.kind === 'place' && state.route.backend === backend.path;
+                return (
+                  <button
+                    key={backend.path}
+                    type="button"
+                    className="signal-side-item yard-backend-row"
+                    aria-label={`${backend.name}, ${STATE_WORD[backend.state]}`}
+                    aria-current={selected ? 'true' : undefined}
+                    onClick={() => {
+                      dispatch({ type: 'open', backend: backend.path });
+                    }}
+                    onKeyDown={(e) => {
+                      keyDown(e, backend);
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      openMenu(backend, e.currentTarget, { x: e.clientX, y: e.clientY });
+                    }}
+                  >
+                    <BackendState state={backend.state} />
+                    <span className="signal-grow">{backend.name}</span>
+                    {port !== null && <code className="yard-port">:{port}</code>}
+                  </button>
+                );
+              })}
+            </section>
           );
         })}
+        {backends.length === 0 && <p className="signal-muted yard-list-empty">No backends yet.</p>}
       </div>
       {error && <p role="alert">{error}</p>}
-      {canCreate && (
-        <div className="signal-side-foot">
-          <button type="button" className="signal-quiet" onClick={onCreate}>
-            <span aria-hidden="true">＋</span> New backend
-          </button>
-        </div>
-      )}
       <ContextMenu
         label={menu?.backend.name ?? 'Backend actions'}
         position={menu?.position ?? null}

@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
-import { saveSignalState, signalReducer, initialSignalState } from './signalStore';
+import { AREAS, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
+const isArea = (value: string): value is Area => AREAS.some((area) => area === value);
 beforeEach(() => {
   localStorage.clear();
 });
@@ -29,7 +30,7 @@ it.each(['stopped', 'error', 'starting'] as const)(
         ? 'Port 8556 is in use'
         : state === 'starting'
           ? 'Starting shop'
-          : 'shop is stopped. Start it to see and edit its endpoints, data and settings.',
+          : 'shop is stopped. Start it to see and edit its mocks, content and settings.',
     );
     expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
     if (state === 'stopped') {
@@ -38,10 +39,8 @@ it.each(['stopped', 'error', 'starting'] as const)(
     }
     if (state === 'error') {
       fireEvent.click(within(notice).getByRole('button', { name: 'Change port' }));
-      expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
+      expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Settings')).toBeInTheDocument();
     }
   },
 );
@@ -105,14 +104,11 @@ it.each(['viewer', 'admin'] as const)(
     renderWithApi(<Window />, makeApi({ team, listBackends: () => Promise.resolve([STOPPED]) }));
     const account = await screen.findByRole('button', { name: 'member@example.test' });
     if (role === 'viewer') {
-      expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+      expect(screen.getByRole('heading', { level: 1, name: 'Mocks' })).toBeInTheDocument();
       expect(screen.queryByRole('region', { name: 'Team' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
     } else {
-      expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
+      expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
       expect(screen.getByRole('region', { name: 'Team' })).toBeInTheDocument();
     }
     fireEvent.click(account);
@@ -139,26 +135,75 @@ it.each([{ metaKey: true }, { ctrlKey: true }])(
 
 it('AC-5 exposes ordered landmarks and removes a closed sidebar from keyboard navigation', async () => {
   const user = userEvent.setup();
-  renderWithApi(<Window />, makeApi());
-  const navigation = screen.getByRole('navigation', { name: 'Backends' });
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const toolbar = screen.getByRole('banner');
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const navigation = screen.getByRole('navigation', { name: 'Backends' });
   const main = screen.getByRole('main');
-  expect(navigation.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(toolbar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(toolbar.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(rail.compareDocumentPosition(navigation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(navigation.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  const home = within(navigation).getByRole('button', { name: 'Home' });
-  expect(home).toHaveAttribute('aria-current', 'page');
+  expect(within(rail).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  const row = await within(navigation).findByRole('button', { name: 'shop, Stopped' });
   const toggle = within(toolbar).getByRole('button', { name: 'Show or hide the sidebar' });
   await user.click(toggle);
   expect(screen.queryByRole('navigation', { name: 'Backends' })).not.toBeInTheDocument();
   expect(navigation).toHaveAttribute('hidden');
-  await user.tab({ shift: true });
-  expect(home).not.toHaveFocus();
+  expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument();
+  await user.tab();
+  expect(row).not.toHaveFocus();
   await user.click(toggle);
   expect(navigation).not.toHaveAttribute('hidden');
 });
 
-it.each(['endpoints', 'data', 'traffic', 'settings'] as const)(
+it('AC-7 shows all six places on the rail and opens each one (T17.C14)', async () => {
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  expect(within(rail).getAllByRole('button').map((b) => b.textContent)).toEqual([
+    'Home',
+    'Requests',
+    'Mocks',
+    'Content',
+    'Agents',
+    'Share',
+  ]);
+  await screen.findByRole('button', { name: 'shop, Stopped' });
+  for (const [name, about] of [
+    ['Requests', 'Build and send requests'],
+    ['Agents', 'Let coding agents read your routes'],
+    ['Share', 'public, read-only link'],
+  ] as const) {
+    fireEvent.click(within(rail).getByRole('button', { name }));
+    expect(within(rail).getByRole('button', { name })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(about))).toBeInTheDocument();
+    expect(screen.getByText("This place isn't built yet. A later part of the plan adds it.")).toBeInTheDocument();
+  }
+  fireEvent.click(within(rail).getByRole('button', { name: 'Content' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Content' })).toBeInTheDocument();
+  expect(within(screen.getByRole('banner')).getByText('shop')).toBeInTheDocument();
+  fireEvent.click(within(rail).getByRole('button', { name: 'Mocks' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Mocks' })).toBeInTheDocument();
+  fireEvent.click(within(rail).getByRole('button', { name: 'Home' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
+});
+
+it('AC-7 keeps Home when Mocks is chosen with no backends', () => {
+  renderWithApi(<Window />, makeApi());
+  fireEvent.click(screen.getByRole('button', { name: 'Mocks' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
+});
+
+it('AC-7 opens Traffic from a backend card on Home', async () => {
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
+  expect(within(screen.getByRole('navigation', { name: 'Places' })).queryByRole('button', { current: 'page' })).toBeNull();
+});
+
+it.each(['mocks', 'content', 'traffic', 'settings'] as const)(
   'AC-5 gives the hosted %s page one primary heading',
   async (place) => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place }));
@@ -166,14 +211,14 @@ it.each(['endpoints', 'data', 'traffic', 'settings'] as const)(
     await screen.findByRole('button', { name: 'Connect' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      { endpoints: 'Endpoints', data: 'Data', traffic: 'Traffic', settings: 'Settings' }[place],
+      { mocks: 'Mocks', content: 'Content', traffic: 'Traffic', settings: 'Settings' }[place],
     );
   },
 );
 
-it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row', () => {
-  renderWithApi(<Window />, makeApi());
-  screen.getByRole('button', { name: 'Home' }).focus();
+it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row', async () => {
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  (await screen.findByRole('button', { name: 'shop, Stopped' })).focus();
   fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
   expect(screen.getByRole('button', { name: 'Show or hide the sidebar' })).toHaveFocus();
 });
@@ -222,18 +267,21 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   expect(within(sheet).getByRole('region', { name: 'Trust HTTPS on a device' })).toBeInTheDocument();
 });
 
-describe('the three window chromes (T17.C13)', () => {
+describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
   afterEach(() => {
     delete document.documentElement.dataset.platform;
     delete document.documentElement.dataset.os;
   });
 
   const screens = [
-    ['home', 'Your backends'],
-    ['endpoints', 'Endpoints'],
-    ['data', 'Data'],
+    ['home', 'Workspace'],
+    ['mocks', 'Mocks'],
+    ['content', 'Content'],
     ['traffic', 'Traffic'],
     ['settings', 'Settings'],
+    ['requests', 'Requests'],
+    ['agents', 'Agents'],
+    ['share', 'Share'],
   ] as const;
 
   it.each(
@@ -241,29 +289,32 @@ describe('the three window chromes (T17.C13)', () => {
       screens.map(([place, heading]) => [chrome, place, heading] as const),
     ),
   )(
-    'renders %s %s with one heading and a toolbar that drags the window',
+    'renders %s %s with one heading, the rail and a title bar that drags the window',
     async (chrome, place, heading) => {
       applyChrome(document.documentElement, chrome);
       const open = signalReducer(initialSignalState(), {
         type: 'open',
         backend: STOPPED.path,
-        ...(place === 'home' ? {} : { place }),
+        ...(place === 'home' || isArea(place) ? {} : { place }),
       });
-      saveSignalState(place === 'home' ? signalReducer(open, { type: 'home' }) : open);
+      saveSignalState(
+        place === 'home'
+          ? signalReducer(open, { type: 'home' })
+          : isArea(place)
+            ? signalReducer(open, { type: 'area', area: place })
+            : open,
+      );
       const { container } = renderWithApi(
         <Window />,
         makeApi({ listBackends: () => Promise.resolve([STOPPED]) }),
       );
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-      expect(container.querySelector('.signal-toolbar')).toHaveAttribute(
+      expect(container.querySelector('.yard-titlebar')).toHaveAttribute(
         'data-tauri-drag-region',
         'deep',
       );
-      expect(container.querySelector('.signal-lights')).toHaveAttribute(
-        'data-tauri-drag-region',
-        'deep',
-      );
+      expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument();
     },
   );
 });

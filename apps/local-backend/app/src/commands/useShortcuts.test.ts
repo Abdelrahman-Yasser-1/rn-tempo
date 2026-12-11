@@ -12,8 +12,8 @@ describe('registry keyboard handling', () => {
     const cleanup = installShortcuts(commands, run);
     for (const [key, id] of [
       ['0', 'go:home'],
-      ['1', 'go:endpoints'],
-      ['3', 'go:data'],
+      ['1', 'go:mocks'],
+      ['3', 'go:content'],
       ['4', 'go:traffic'],
       ['5', 'go:settings'],
       ['k', 'app:search'],
