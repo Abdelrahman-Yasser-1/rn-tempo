@@ -997,6 +997,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -1443,6 +1514,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -1892,6 +2034,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -2274,6 +2487,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -2652,6 +2936,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -3019,6 +3374,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -3399,6 +3825,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -3776,6 +4273,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -4231,6 +4799,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -4726,6 +5365,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,
@@ -5254,6 +5964,77 @@
                         "type": "string"
                       },
                       "additionalProperties": {}
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "scenario": {
+                          "description": "The scenario that answers next: one of this endpoint's scenarios or a built-in. Leave it out for the normal response.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "description": "Hand over once this scenario has answered this many requests in a row.",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        },
+                        "when": {
+                          "description": "Hand over after the first request that matches every condition. That request still gets this scenario.",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "part": {
+                                "type": "string",
+                                "enum": [
+                                  "query",
+                                  "header",
+                                  "body",
+                                  "param"
+                                ],
+                                "description": "The part of the request to read: a query parameter, a header, the JSON body or a path parameter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The parameter or header name (header names ignore case), or a JSON path into the body such as `$.user.id`."
+                              },
+                              "test": {
+                                "type": "string",
+                                "enum": [
+                                  "equals",
+                                  "contains",
+                                  "present",
+                                  "missing",
+                                  "matches"
+                                ],
+                                "description": "`equals`, `contains` and `matches` (a strict regular expression: at most 200 characters, no back-references or lookarounds, no repeated group that repeats or has alternatives inside, at most two unbounded repeats) compare text; `present` and `missing` only check that the value is there."
+                              },
+                              "value": {
+                                "description": "The text to compare with. Needed by `equals`, `contains` and `matches`.",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "part",
+                              "name",
+                              "test"
+                            ],
+                            "additionalProperties": false,
+                            "title": "ScenarioCondition",
+                            "description": "One test on the request. A scenario with `when` is picked when all of its conditions match."
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "title": "ScenarioThen",
+                      "description": "Where this scenario hands over, for stateful flows such as \"fail twice, then succeed\". The next scenario wins over a forced one and over `when` matches until the scenario is forced or cleared with the admin API, a test kit session starts again, or the definition changes."
                     }
                   },
                   "additionalProperties": false,

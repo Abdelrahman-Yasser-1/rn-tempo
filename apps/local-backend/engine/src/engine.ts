@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
 import { BUILTIN_SCENARIOS, SCENARIO_HEADER } from './shared/scenarios.ts';
-import { chooseScenario, findScenario, type ScenarioChoice } from './scenario-match.ts';
+import { chooseScenario, conditionMatches, findScenario, type HandedTo, type MatchInput, type ScenarioChoice } from './scenario-match.ts';
 
 import { Accounts } from './accounts.ts';
 import { authHandler, AuthService, notSignedIn, usersHandler } from './auth.ts';
@@ -163,6 +163,10 @@ export class Engine {
   /** The `{{seq}}` counter of each endpoint (requests that reached it). Test kits reset it per session. */
   private readonly sequences = new Map<string, number>();
   private readonly scenarioPicks = new Map<string, string>();
+  /** Where a scenario's `then` handed over, per endpoint: a scenario name, or `null` for the normal response. */
+  private readonly handovers = new Map<string, HandedTo>();
+  /** The scenario that answered an endpoint's last requests, and how many in a row (for `then.after`). */
+  private readonly scenarioRuns = new Map<string, { name: string; count: number }>();
   private queue: Promise<unknown> = Promise.resolve();
   private readonly dueTimer: NodeJS.Timeout;
 
@@ -494,6 +498,9 @@ export class Engine {
       this.seedUsers();
       const ids = new Set(next.endpoints.map((endpoint) => endpoint.id));
       for (const id of this.scenarioPicks.keys()) if (!ids.has(id)) this.scenarioPicks.delete(id);
+      // A changed definition can change any hand-over, so every one starts again.
+      this.handovers.clear();
+      this.scenarioRuns.clear();
       for (const id of this.sequences.keys()) if (!ids.has(id)) this.sequences.delete(id);
       return plan;
     });
@@ -515,12 +522,54 @@ export class Engine {
     const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
     if (endpoint === undefined || findScenario(endpoint, name) === undefined) return false;
     this.scenarioPicks.set(endpointId, name);
+    this.restartHandover(endpointId);
     return true;
   }
 
+  /** Clears the forced scenario of one endpoint, or of all, and starts their `then` hand-overs again. */
   clearScenario(endpointId?: string): void {
-    if (endpointId === undefined) this.scenarioPicks.clear();
-    else this.scenarioPicks.delete(endpointId);
+    if (endpointId === undefined) {
+      this.scenarioPicks.clear();
+      this.handovers.clear();
+      this.scenarioRuns.clear();
+    } else {
+      this.scenarioPicks.delete(endpointId);
+      this.restartHandover(endpointId);
+    }
+  }
+
+  private restartHandover(endpointId: string): void {
+    this.handovers.delete(endpointId);
+    this.scenarioRuns.delete(endpointId);
+  }
+
+  /** The scenario a request gets without the header: where a hand-over went (`null`: the normal response), else the forced one. */
+  private standingPick(endpointId: string): string | undefined {
+    const handed = this.handovers.get(endpointId);
+    if (handed !== undefined) return handed ?? undefined;
+    return this.scenarioPicks.get(endpointId);
+  }
+
+  /**
+   * Counts a request in its scenario's run and hands over when the scenario's `then` says so. The request that completes
+   * the run, or matches `then.when`, still gets this scenario; the next one gets the new one. A request with the
+   * `x-tempo-scenario` header is a one-off and counts for nothing; a normal answer ends the run.
+   */
+  private advanceHandover(endpointId: string, choice: ScenarioChoice, input: MatchInput): void {
+    if (choice.matchedBy === 'header') return;
+    if (!('scenario' in choice)) {
+      this.scenarioRuns.delete(endpointId);
+      return;
+    }
+    const run = this.scenarioRuns.get(endpointId);
+    const count = run?.name === choice.name ? run.count + 1 : 1;
+    const then = choice.scenario.then;
+    if (then !== undefined && (then.after !== undefined ? count >= then.after : (then.when ?? []).every((condition) => conditionMatches(condition, input)))) {
+      this.handovers.set(endpointId, then.scenario ?? null);
+      this.scenarioRuns.delete(endpointId);
+    } else {
+      this.scenarioRuns.set(endpointId, { name: choice.name, count });
+    }
   }
 
   // ---- network simulation
@@ -537,7 +586,7 @@ export class Engine {
     const { testMode, zeroed } = testModeOf({ engine: this.testMode, definition: definition.testMode, headers });
     const requestId = (this.requestCounter += 1);
     const header = headers[SCENARIO_HEADER];
-    const picked = typeof header === 'string' && header !== '' ? header : endpoint === undefined ? undefined : this.scenarioPicks.get(endpoint.id);
+    const picked = typeof header === 'string' && header !== '' ? header : endpoint === undefined ? undefined : this.standingPick(endpoint.id);
     const scenario = endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked);
     const seedText = requestSeed(testMode ? TEST_MODE_SEED : this.seed, requestId);
     const network = planNetwork({ definition, endpoint, scenario, zeroed, rng: new Rng(seedText) });
@@ -698,8 +747,11 @@ export class Engine {
           const missing = missingRequiredHeaders(match.route.endpoint.request, ctx.headers);
           if (missing.length > 0) ctx.missingHeaders = missing;
         }
-        choice = chooseScenario(match.route.endpoint, { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText }, this.scenarioPicks.get(endpointId));
-        // The plan was made before the body was read, so it only knew the header and the forced scenario.
+        const input: MatchInput = { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText };
+        choice = chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId));
+        // Counted when chosen, not when answered, so requests sent together still hand over after the right number.
+        this.advanceHandover(endpointId, choice, input);
+        // The plan was made before the body was read, so it only knew the header, the hand-over and the forced scenario.
         if (choice.matchedBy === 'when') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
       }
       outcome = await this.hold(plan.network, ctx.signal);
@@ -819,7 +871,7 @@ export class Engine {
     if ('unknown' in choice) {
       return problemReply(400, { detail: `Unknown scenario "${choice.name}". Available: ${this.scenarioNames(endpoint).join(', ')}.` });
     }
-    if (choice.matchedBy === 'normal') return { ...(await handle()), matchedBy: 'normal' };
+    if (!('scenario' in choice)) return { ...(await handle()), matchedBy: choice.matchedBy };
     const { name, scenario, matchedBy } = choice;
     ctx.scenario = name;
     const extra = cleanHeaders(scenario.headers, values);

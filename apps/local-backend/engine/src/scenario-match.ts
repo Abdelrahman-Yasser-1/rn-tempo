@@ -9,8 +9,9 @@ export type { MatchedBy };
 export const MAX_MATCH_INPUT_CHARS = 10_000;
 
 export type ScenarioChoice =
-  | { matchedBy: 'normal' }
-  | { matchedBy: 'header' | 'forced' | 'when'; name: string; scenario: Scenario }
+  /** No scenario: the endpoint answers as usual. `then` when a hand-over chose the normal response. */
+  | { matchedBy: 'normal' | 'then' }
+  | { matchedBy: 'header' | 'then' | 'forced' | 'when'; name: string; scenario: Scenario }
   /** The `x-tempo-scenario` header named a scenario the endpoint does not have. */
   | { matchedBy: 'header'; name: string; unknown: true };
 
@@ -30,16 +31,25 @@ export function findScenario(endpoint: Endpoint, name: string): Scenario | undef
   return Object.hasOwn(BUILTIN_SCENARIOS, name) ? BUILTIN_SCENARIOS[name] : undefined;
 }
 
+/** Where an earlier scenario's `then` handed over: a scenario name, or `null` for the normal response. */
+export type HandedTo = string | null;
+
 /**
- * Chooses the scenario of one request, in this order: the `x-tempo-scenario` header, the scenario forced with the admin
- * API, the first scenario (in definition order) whose `when` conditions all match, then none. A scenario without
- * conditions, or with an empty list, never matches by itself; nor does a built-in.
+ * Chooses the scenario of one request, in this order: the `x-tempo-scenario` header, where an earlier scenario's `then`
+ * handed over, the scenario forced with the admin API, the first scenario (in definition order) whose `when` conditions
+ * all match, then none. A scenario without conditions, or with an empty list, never matches by itself; nor does a
+ * built-in. A hand-over to the normal response stops `when` matches too, so "fail twice, then succeed" stays succeeded.
  */
-export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: string | undefined): ScenarioChoice {
+export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: string | undefined, handedTo?: HandedTo): ScenarioChoice {
   const header = input.headers[SCENARIO_HEADER];
   if (typeof header === 'string' && header !== '') {
     const scenario = findScenario(endpoint, header);
     return scenario === undefined ? { matchedBy: 'header', name: header, unknown: true } : { matchedBy: 'header', name: header, scenario };
+  }
+  if (handedTo === null) return { matchedBy: 'then' };
+  if (handedTo !== undefined) {
+    const scenario = findScenario(endpoint, handedTo);
+    if (scenario !== undefined) return { matchedBy: 'then', name: handedTo, scenario };
   }
   if (forced !== undefined) {
     const scenario = findScenario(endpoint, forced);
