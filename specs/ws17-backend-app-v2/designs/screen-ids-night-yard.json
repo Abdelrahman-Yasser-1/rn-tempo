@@ -1,0 +1,1025 @@
+{
+  "title": "Night Yard screen IDs and coverage",
+  "generated": "2026-12-11",
+  "source": "designs/5-night-yard.html read 2026-12-11; IDs follow the Signal letter scheme",
+  "counts": {
+    "total": 68,
+    "drawn": 15,
+    "to_design": 53,
+    "tasks": 64
+  },
+  "how_to_read": "drawn = the state exists in designs/5-night-yard.html. to_design = the ID is defined here and needs a Night Yard pass before that task can close.",
+  "screens": [
+    {
+      "id": "A1",
+      "name": "Home",
+      "body": "One card per local backend: port, routes, mocks, health, traffic and the tunnel",
+      "drawn": true
+    },
+    {
+      "id": "E1",
+      "name": "Mocks",
+      "body": "Rules bound to a route, matched by method and path, hit count and its own switch",
+      "drawn": true
+    },
+    {
+      "id": "D1",
+      "name": "Content",
+      "body": "CMS adapters side by side, fields edited in place, Arabic shown RTL in an LTR shell",
+      "drawn": true
+    },
+    {
+      "id": "G1",
+      "name": "Agents",
+      "body": "MCP connections with scopes, a review queue for writes, an audit trail of denials",
+      "drawn": true
+    },
+    {
+      "id": "I1",
+      "name": "Share",
+      "body": "One public link per backend: read-only, mocks included, revocable, with a stranger preview",
+      "drawn": true
+    },
+    {
+      "id": "R1",
+      "name": "Request",
+      "body": "Section list, editor, response. The layout the rest of the app hangs off",
+      "drawn": true
+    },
+    {
+      "id": "R2",
+      "name": "URL, method, variables",
+      "body": "The URL as parsed tokens, one autocomplete for variables and routes, create in place",
+      "drawn": true
+    },
+    {
+      "id": "R3",
+      "name": "Body, JSON",
+      "body": "Focus-mode JSON editor: schema completion, inline error with a fix, validation strip",
+      "drawn": true
+    },
+    {
+      "id": "R4",
+      "name": "Body, form",
+      "body": "Typed rows for form and multipart, the exact encoded preview, conversion between modes",
+      "drawn": true
+    },
+    {
+      "id": "R5",
+      "name": "Headers",
+      "body": "Inherited vs override, duplicates named with the fix, bulk edit over the same rows",
+      "drawn": true
+    },
+    {
+      "id": "R6",
+      "name": "Authorization",
+      "body": "OAuth2 with PKCE, a token card that shows when it dies, secrets kept out of the collection",
+      "drawn": true
+    },
+    {
+      "id": "R7",
+      "name": "Body, GraphQL",
+      "body": "Operation, variables and schema docs in one view, completion driven by the schema",
+      "drawn": true
+    },
+    {
+      "id": "R8",
+      "name": "Response",
+      "body": "Tree, tests, diff against the previous run, timing phases, save as fixture",
+      "drawn": true
+    },
+    {
+      "id": "R9",
+      "name": "Environments",
+      "body": "Variables per scope, secrets, and every import entry point in one place",
+      "drawn": true
+    },
+    {
+      "id": "X1",
+      "name": "States and keyboard",
+      "body": "Sending, empty, 500, backend down, and the full key map",
+      "drawn": true
+    },
+    {
+      "id": "A2",
+      "name": "Backend switcher",
+      "body": "The list behind Home: state shape, port, last used, right-click actions",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A3",
+      "name": "First run",
+      "body": "Five steps: welcome, framework, HTTPS, connect, next steps",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A4",
+      "name": "Home, nothing yet",
+      "body": "Empty state with one action: create a project or open a folder",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A5",
+      "name": "Command palette",
+      "body": "Actions, routes, records and guide pages in one ranked list",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A6",
+      "name": "Guide panel",
+      "body": "The page for the current screen, searchable, offline",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A7",
+      "name": "Shortcuts sheet",
+      "body": "Every command with its keys, per platform",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A8",
+      "name": "What is new",
+      "body": "After an update, and the one suggestion on Home",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "A9",
+      "name": "Open a project",
+      "body": "Folder picker, recent projects, and attaching to an engine already running",
+      "drawn": false,
+      "area": "App shell and Home"
+    },
+    {
+      "id": "E2",
+      "name": "Mock detail",
+      "body": "Request tab: path params, query, headers with Required, example body",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E3",
+      "name": "Responses",
+      "body": "Scenario chips with status and delay, when-conditions, reorder, presets",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E4",
+      "name": "Try it",
+      "body": "Editable request beside the response, act as an app user, matched-by shown",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E5",
+      "name": "Checks",
+      "body": "OpenAPI request validation, strict 400, spec violations listed",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E6",
+      "name": "Add and import",
+      "body": "Endpoint kinds, OpenAPI import with preview, paste cURL",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E7",
+      "name": "Other kinds",
+      "body": "GraphQL, WebSocket, SSE and a captured endpoint",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "E8",
+      "name": "Mocks, empty",
+      "body": "Nothing mocked yet, with the import action first",
+      "drawn": false,
+      "area": "Mocks"
+    },
+    {
+      "id": "R10",
+      "name": "Collections",
+      "body": "Folders and requests as files, drag to reorder, run a folder",
+      "drawn": false,
+      "area": "Request and response"
+    },
+    {
+      "id": "R11",
+      "name": "History",
+      "body": "Recent sends, capped, with filters and restore into the editor",
+      "drawn": false,
+      "area": "Request and response"
+    },
+    {
+      "id": "R12",
+      "name": "Code sheet",
+      "body": "cURL, fetch, axios, Python, Swift, Kotlin, Dart for the current request",
+      "drawn": false,
+      "area": "Request and response"
+    },
+    {
+      "id": "R13",
+      "name": "Run report",
+      "body": "Collection run: pass and fail per request, timings, export JSON or JUnit",
+      "drawn": false,
+      "area": "Request and response"
+    },
+    {
+      "id": "D2",
+      "name": "Tables",
+      "body": "The grid, inline edit, multi-select, import and export",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D3",
+      "name": "Record editor",
+      "body": "Every field type beside the table",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D4",
+      "name": "Fields",
+      "body": "Types, and who can read or write each field",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D5",
+      "name": "Users and tokens",
+      "body": "App users, issue a token, who is signed in now",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D6",
+      "name": "Media",
+      "body": "Uploads with the records that use them",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D7",
+      "name": "Content types",
+      "body": "Fields and locales per type",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "D8",
+      "name": "Snapshots",
+      "body": "Named snapshots, restore, reset to seed",
+      "drawn": false,
+      "area": "Data and content"
+    },
+    {
+      "id": "T1",
+      "name": "Traffic",
+      "body": "Live list with source and status filters, and the last-hour line",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "T2",
+      "name": "Request detail",
+      "body": "Headers and body, replay, save as scenario, open in Request",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "T3",
+      "name": "Server log",
+      "body": "Time, level and message, raw log one click away",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "T4",
+      "name": "Send to app",
+      "body": "Push, webhook and realtime emits from one panel",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "T5",
+      "name": "Upstream",
+      "body": "Proxy target, headers to add, path rewrite, and what happens to unknown paths",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "T6",
+      "name": "Interception",
+      "body": "Per-endpoint mode, and mock or passthrough labelled on every row",
+      "drawn": false,
+      "area": "Traffic and interception"
+    },
+    {
+      "id": "C1",
+      "name": "Connect sheet",
+      "body": "Your app, devices, share and agents as four tabs",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "C2",
+      "name": "Devices",
+      "body": "Simulators, emulators, phones on the LAN and browsers, with state",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "C3",
+      "name": "Device detail",
+      "body": "CA state, install action, the manual step left, open a URL, screenshot",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "C4",
+      "name": "Snippets and QR",
+      "body": "A copyable snippet per framework, and a QR for a real device",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "I2",
+      "name": "Share dialog",
+      "body": "Visibility, expiry, read-only, the URL, QR, copy",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "I3",
+      "name": "Active shares",
+      "body": "On the backend card and in Connect, with revoke",
+      "drawn": false,
+      "area": "Connect, devices and share"
+    },
+    {
+      "id": "G2",
+      "name": "MCP setup",
+      "body": "Transports, token, profile, snippets for Claude Code, Codex and Cursor",
+      "drawn": false,
+      "area": "Agents"
+    },
+    {
+      "id": "G3",
+      "name": "Agent activity",
+      "body": "Tool calls in Traffic, with undo that restores the batch snapshot",
+      "drawn": false,
+      "area": "Agents"
+    },
+    {
+      "id": "S1",
+      "name": "Settings",
+      "body": "One page, a section list, and a save bar that appears only when changed",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S2",
+      "name": "Server and HTTPS",
+      "body": "Port, CORS, certificates, and the trust state",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S3",
+      "name": "Simulate",
+      "body": "Network presets, faults, session mode, and the notice shown everywhere while on",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S4",
+      "name": "Sign-in and OAuth",
+      "body": "The OAuth mock, tokens, and who can issue them",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S5",
+      "name": "Push and webhooks",
+      "body": "Keys, targets, retries, and the capture inbox",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S6",
+      "name": "Automated tests",
+      "body": "Expect requests, and the CI session keys",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S7",
+      "name": "Team",
+      "body": "Members, roles, two-step reset, API keys, audit log",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "S8",
+      "name": "Backup",
+      "body": "Export, import, remove the backend",
+      "drawn": false,
+      "area": "Settings"
+    },
+    {
+      "id": "X2",
+      "name": "Empty states",
+      "body": "One per place, each with the single action that fills it",
+      "drawn": false,
+      "area": "States"
+    },
+    {
+      "id": "X3",
+      "name": "Errors",
+      "body": "Engine down, port taken, CA missing, share revoked",
+      "drawn": false,
+      "area": "States"
+    },
+    {
+      "id": "X4",
+      "name": "Loading",
+      "body": "Skeletons for lists, never a spinner over the whole window",
+      "drawn": false,
+      "area": "States"
+    },
+    {
+      "id": "X5",
+      "name": "Platform chromes",
+      "body": "The same window on macOS, Windows and Linux",
+      "drawn": false,
+      "area": "States"
+    },
+    {
+      "id": "X6",
+      "name": "Tours",
+      "body": "Three to five steps over a screen, Esc exits, keyboard first",
+      "drawn": false,
+      "area": "States"
+    }
+  ],
+  "coverage": [
+    {
+      "task": "C12",
+      "name": "Night Yard tokens",
+      "accepts_against": "All, no screen of its own",
+      "id_list": null
+    },
+    {
+      "task": "C13",
+      "name": "Cross-platform window",
+      "accepts_against": "X5",
+      "id_list": [
+        "X5"
+      ]
+    },
+    {
+      "task": "C14",
+      "name": "Night Yard shell",
+      "accepts_against": "A1, A2, X5",
+      "id_list": [
+        "A1",
+        "A2",
+        "X5"
+      ]
+    },
+    {
+      "task": "C15",
+      "name": "Remove Signal leftovers",
+      "accepts_against": "A1",
+      "id_list": [
+        "A1"
+      ]
+    },
+    {
+      "task": "C16",
+      "name": "Commands and menus per platform",
+      "accepts_against": "A5, A7",
+      "id_list": [
+        "A5",
+        "A7"
+      ]
+    },
+    {
+      "task": "C17",
+      "name": "Remove the web dashboard",
+      "accepts_against": "A1, and no browser route at all",
+      "id_list": [
+        "A1"
+      ]
+    },
+    {
+      "task": "C18",
+      "name": "This file",
+      "accepts_against": "All",
+      "id_list": null
+    },
+    {
+      "task": "D0a",
+      "name": "One type contract",
+      "accepts_against": "None, engine only",
+      "id_list": null
+    },
+    {
+      "task": "D0b",
+      "name": "Project file and data location",
+      "accepts_against": "A9",
+      "id_list": [
+        "A9"
+      ]
+    },
+    {
+      "task": "D0",
+      "name": "Request-matched scenarios",
+      "accepts_against": "E3, T2",
+      "id_list": [
+        "E3",
+        "T2"
+      ]
+    },
+    {
+      "task": "D1",
+      "name": "Mocks and endpoints",
+      "accepts_against": "E1 to E8",
+      "id_list": [
+        "E1",
+        "E8"
+      ]
+    },
+    {
+      "task": "D2",
+      "name": "Data and content",
+      "accepts_against": "D1 to D7",
+      "id_list": [
+        "D1",
+        "D7"
+      ]
+    },
+    {
+      "task": "D3",
+      "name": "Traffic",
+      "accepts_against": "T1, T2, T3, T4",
+      "id_list": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "task": "D4",
+      "name": "Settings",
+      "accepts_against": "S1 to S8",
+      "id_list": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "task": "D5",
+      "name": "Coverage and cleanup",
+      "accepts_against": "All",
+      "id_list": null
+    },
+    {
+      "task": "E1",
+      "name": "Request model and storage",
+      "accepts_against": "R10, R11",
+      "id_list": [
+        "R10",
+        "R11"
+      ]
+    },
+    {
+      "task": "E2",
+      "name": "Builder",
+      "accepts_against": "R2, R3, R4, R5, R6, R7",
+      "id_list": [
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ]
+    },
+    {
+      "task": "E3",
+      "name": "Response",
+      "accepts_against": "R8",
+      "id_list": [
+        "R8"
+      ]
+    },
+    {
+      "task": "E4",
+      "name": "cURL and code generation",
+      "accepts_against": "R12",
+      "id_list": [
+        "R12"
+      ]
+    },
+    {
+      "task": "E5",
+      "name": "Scripts and tests",
+      "accepts_against": "R8",
+      "id_list": [
+        "R8"
+      ]
+    },
+    {
+      "task": "E6",
+      "name": "Collection runner",
+      "accepts_against": "R13",
+      "id_list": [
+        "R13"
+      ]
+    },
+    {
+      "task": "E7",
+      "name": "Realtime clients",
+      "accepts_against": "R8, R12",
+      "id_list": [
+        "R8",
+        "R12"
+      ]
+    },
+    {
+      "task": "F1",
+      "name": "Device discovery",
+      "accepts_against": "C2",
+      "id_list": [
+        "C2"
+      ]
+    },
+    {
+      "task": "F2",
+      "name": "CA trust per device",
+      "accepts_against": "C3",
+      "id_list": [
+        "C3"
+      ]
+    },
+    {
+      "task": "F3",
+      "name": "Connect your app",
+      "accepts_against": "C1, C4",
+      "id_list": [
+        "C1",
+        "C4"
+      ]
+    },
+    {
+      "task": "F4",
+      "name": "QR and templates",
+      "accepts_against": "C4, A9",
+      "id_list": [
+        "C4",
+        "A9"
+      ]
+    },
+    {
+      "task": "F5",
+      "name": "Open and capture",
+      "accepts_against": "C2, C3",
+      "id_list": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "task": "F6",
+      "name": "Attach to a running engine",
+      "accepts_against": "A9, C2",
+      "id_list": [
+        "A9",
+        "C2"
+      ]
+    },
+    {
+      "task": "F7",
+      "name": "App and engine token",
+      "accepts_against": "C2",
+      "id_list": [
+        "C2"
+      ]
+    },
+    {
+      "task": "F8",
+      "name": "Devices on Windows and Linux",
+      "accepts_against": "C2, C3",
+      "id_list": [
+        "C2",
+        "C3"
+      ]
+    },
+    {
+      "task": "G1",
+      "name": "MCP server",
+      "accepts_against": "G2",
+      "id_list": [
+        "G2"
+      ]
+    },
+    {
+      "task": "G2",
+      "name": "MCP tool set",
+      "accepts_against": "G1",
+      "id_list": [
+        "G1"
+      ]
+    },
+    {
+      "task": "G3",
+      "name": "Agent permissions",
+      "accepts_against": "G2",
+      "id_list": [
+        "G2"
+      ]
+    },
+    {
+      "task": "G4",
+      "name": "AI and MCP page",
+      "accepts_against": "G1, G3",
+      "id_list": [
+        "G1",
+        "G3"
+      ]
+    },
+    {
+      "task": "G5",
+      "name": "MCP contract tests",
+      "accepts_against": "None, engine only",
+      "id_list": null
+    },
+    {
+      "task": "H1",
+      "name": "Snapshots",
+      "accepts_against": "D8",
+      "id_list": [
+        "D8"
+      ]
+    },
+    {
+      "task": "H2",
+      "name": "Proxy mode",
+      "accepts_against": "T5",
+      "id_list": [
+        "T5"
+      ]
+    },
+    {
+      "task": "H3",
+      "name": "Expect requests",
+      "accepts_against": "S6, T2",
+      "id_list": [
+        "S6",
+        "T2"
+      ]
+    },
+    {
+      "task": "H4",
+      "name": "OpenAPI validation and types",
+      "accepts_against": "E5, T2",
+      "id_list": [
+        "E5",
+        "T2"
+      ]
+    },
+    {
+      "task": "H5",
+      "name": "Import and export",
+      "accepts_against": "E6, R9",
+      "id_list": [
+        "E6",
+        "R9"
+      ]
+    },
+    {
+      "task": "H6",
+      "name": "Stateful scenarios",
+      "accepts_against": "E3",
+      "id_list": [
+        "E3"
+      ]
+    },
+    {
+      "task": "H7",
+      "name": "Per-endpoint mode",
+      "accepts_against": "E2, T6",
+      "id_list": [
+        "E2",
+        "T6"
+      ]
+    },
+    {
+      "task": "H8",
+      "name": "Upstream settings",
+      "accepts_against": "T5",
+      "id_list": [
+        "T5"
+      ]
+    },
+    {
+      "task": "H9",
+      "name": "Passthrough and Record",
+      "accepts_against": "T6, T2",
+      "id_list": [
+        "T6",
+        "T2"
+      ]
+    },
+    {
+      "task": "I1 to I4",
+      "name": "Share links, deferred",
+      "accepts_against": "I1, I2, I3",
+      "id_list": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "task": "J1",
+      "name": "Guide kit",
+      "accepts_against": "A5, A6",
+      "id_list": [
+        "A5",
+        "A6"
+      ]
+    },
+    {
+      "task": "J2",
+      "name": "First run",
+      "accepts_against": "A3, X6",
+      "id_list": [
+        "A3",
+        "X6"
+      ]
+    },
+    {
+      "task": "J3",
+      "name": "Sample project",
+      "accepts_against": "A3, A9",
+      "id_list": [
+        "A3",
+        "A9"
+      ]
+    },
+    {
+      "task": "J4",
+      "name": "Get started checklist",
+      "accepts_against": "A1",
+      "id_list": [
+        "A1"
+      ]
+    },
+    {
+      "task": "J5",
+      "name": "Tours",
+      "accepts_against": "X6",
+      "id_list": [
+        "X6"
+      ]
+    },
+    {
+      "task": "J6",
+      "name": "Discovery without nagging",
+      "accepts_against": "A8",
+      "id_list": [
+        "A8"
+      ]
+    },
+    {
+      "task": "J7",
+      "name": "Guide content",
+      "accepts_against": "A6",
+      "id_list": [
+        "A6"
+      ]
+    },
+    {
+      "task": "J8",
+      "name": "Docs site",
+      "accepts_against": "None, external",
+      "id_list": null
+    },
+    {
+      "task": "J9",
+      "name": "Usability test",
+      "accepts_against": "All",
+      "id_list": null
+    },
+    {
+      "task": "K0",
+      "name": "Final name",
+      "accepts_against": "None",
+      "id_list": null
+    },
+    {
+      "task": "K0b",
+      "name": "Migrate old data",
+      "accepts_against": "A9",
+      "id_list": [
+        "A9"
+      ]
+    },
+    {
+      "task": "K1",
+      "name": "Auto-update",
+      "accepts_against": "A8",
+      "id_list": [
+        "A8"
+      ]
+    },
+    {
+      "task": "K2",
+      "name": "Unsigned builds",
+      "accepts_against": "X5",
+      "id_list": [
+        "X5"
+      ]
+    },
+    {
+      "task": "K2b",
+      "name": "CI per OS",
+      "accepts_against": "None",
+      "id_list": null
+    },
+    {
+      "task": "K3",
+      "name": "Performance and access",
+      "accepts_against": "X1 to X4",
+      "id_list": [
+        "X1",
+        "X4"
+      ]
+    },
+    {
+      "task": "K4",
+      "name": "Release notes",
+      "accepts_against": "A8",
+      "id_list": [
+        "A8"
+      ]
+    },
+    {
+      "task": "K5",
+      "name": "Download page",
+      "accepts_against": "None, external",
+      "id_list": null
+    },
+    {
+      "task": "K6",
+      "name": "Launch material",
+      "accepts_against": "None",
+      "id_list": null
+    },
+    {
+      "task": "L1 to L4",
+      "name": "Repository and package",
+      "accepts_against": "None",
+      "id_list": null
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "question": "Which five places win: Signal (Endpoints, Requests, Data, Traffic, Settings) or Night Yard (Home, Mocks, Content, Agents, Share)?",
+      "decided": "Night Yard wins because it is the design of record. Data becomes Content. Traffic and Settings stay, reached as drill-downs from the backend card on Home.",
+      "decided_by": "agent, on the owner go-ahead of 2026-12-11 (\"كمل أي حاجة ناقصة\")",
+      "reversible": true,
+      "changes": "The spec information-architecture section and the acceptance references for D1 to D4."
+    },
+    {
+      "n": 2,
+      "question": "Share is drawn in Night Yard and phase I is deferred. Hide it or ship it?",
+      "decided": "Hidden. No Share place and no tunnel row on the Home card until the owner un-defers phase I. I1 to I3 keep their IDs for that day.",
+      "decided_by": "agent, on the owner go-ahead of 2026-12-11",
+      "reversible": true,
+      "changes": "Nothing in the design files; the Share states in designs/5-night-yard.html stay as reference."
+    },
+    {
+      "n": 3,
+      "question": "Traffic and Settings have no Night Yard drawing. Design first, or build from the written spec?",
+      "decided": "Design pass first, before D3 and D4. No screen work in either phase until the screens exist.",
+      "decided_by": "agent, on the owner go-ahead of 2026-12-11",
+      "reversible": true,
+      "changes": "D3 and D4 start dates; they now wait on designs for T1 to T6 and S1 to S8."
+    }
+  ]
+}
