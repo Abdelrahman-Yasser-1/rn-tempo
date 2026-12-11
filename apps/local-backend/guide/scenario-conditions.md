@@ -1,0 +1,16 @@
+---
+title: Scenario conditions
+summary: Answer with a scenario when the request matches, without a header.
+screen: [endpoints]
+keywords: [scenario, condition, when, match, header, query, body, request]
+level: advanced
+---
+# Pick a scenario from the request
+
+A scenario normally runs when a request sends the `x-tempo-scenario` header or when it is selected for the endpoint. Add `when` to a scenario in `backend.json` and the backend also picks it when the request matches every condition in the list.
+
+Each condition names a `part` of the request (`query`, `header`, `body` or `param`), a `name` and a `test`. Header names ignore case. For the body, the name is a JSON path such as `$.user.id` or `$.items[0].sku`. The tests are `equals`, `contains`, `present`, `missing` and `matches`, which takes a regular expression. `equals`, `contains` and `matches` need a `value`.
+
+The order is fixed: the header first, then the scenario selected for the endpoint, then the first scenario whose conditions all match, then the normal answer. A scenario without `when` never matches by itself, and neither do the built-in scenarios.
+
+Each logged request records how its answer was chosen: header, forced, when or normal.

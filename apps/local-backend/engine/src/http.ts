@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream';
 import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 
 import { problem, PROBLEM_CONTENT_TYPE, type FieldIssue } from './shared/problem.ts';
+import type { MatchedBy } from './shared/scenarios.ts';
 
 import type { AuthUser } from './accounts.ts';
 import type { RequestPlan } from './network.ts';
@@ -56,6 +57,8 @@ export interface Reply {
   stream?: Readable;
   /** The scenario that shaped this reply. */
   scenario?: string;
+  /** How the scenario was chosen (`normal` when the endpoint answered without one). Absent when no endpoint was reached. */
+  matchedBy?: MatchedBy;
   /** The GraphQL operation this reply answered, for the request log and the stats. */
   operation?: string;
   /** Send the body at this many kilobits per second. */

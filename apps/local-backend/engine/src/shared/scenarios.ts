@@ -11,5 +11,11 @@ export const BUILTIN_SCENARIOS: Readonly<Record<string, Scenario>> = {
   slow: { delayMs: 3000 },
 };
 
+/**
+ * How the scenario of a request was chosen: the `x-tempo-scenario` header, the scenario forced with the admin API, the
+ * scenario's `when` conditions, or `normal` when no scenario applied and the endpoint answered as usual.
+ */
+export type MatchedBy = 'header' | 'forced' | 'when' | 'normal';
+
 /** Header that picks a scenario for one request. It wins over the scenario set with the admin API. */
 export const SCENARIO_HEADER = 'x-tempo-scenario';

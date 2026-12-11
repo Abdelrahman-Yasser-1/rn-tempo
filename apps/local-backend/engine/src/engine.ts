@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
 import { BUILTIN_SCENARIOS, SCENARIO_HEADER } from './shared/scenarios.ts';
+import { chooseScenario, findScenario, type ScenarioChoice } from './scenario-match.ts';
 
 import { Accounts } from './accounts.ts';
 import { authHandler, AuthService, notSignedIn, usersHandler } from './auth.ts';
@@ -26,14 +27,14 @@ import { jsonReply, loggableBody, problemReply, readJson, type Reply, type Reque
 import type { EngineLogger } from './logs.ts';
 import { downloadReply, MediaService, uploadFailure, uploadJson } from './media.ts';
 import { Rng } from './import/generate.ts';
-import { noteOf, paceRequest, planNetwork, requestSeed, sleepFor, testModeOf, type NetworkPlan, type RequestPlan } from './network.ts';
+import { noteOf, paceRequest, planNetwork, requestSeed, sleepFor, testModeOf, withScenarioDelay, type NetworkPlan, type RequestPlan } from './network.ts';
 import { TEST_MODE_NOW, TEST_MODE_SEED } from './constants.ts';
 import { fill, PlaceholderError, type PlaceholderContext } from './placeholders.ts';
 import { cleanHeaders, errorBody, expandTemplate, isTemplateRef, wrapBody, wrapperOf } from './responses.ts';
 import { mountPath, Router, type Handler, type Params } from './router.ts';
 import { toCtx } from './server.ts';
 import { buildRequestValidator, invalidRequest } from './import/request-validation.ts';
-import type { Backend, Collection, Endpoint, GraphqlEndpoint, Scenario, StaticEndpoint } from './schema.ts';
+import type { Backend, Collection, Endpoint, GraphqlEndpoint, StaticEndpoint } from './schema.ts';
 import { Stats } from './stats.ts';
 import { Store, type Plan, type RenameHints } from './store.ts';
 import { loadJwtSecret } from './tokens.ts';
@@ -501,14 +502,11 @@ export class Engine {
     return Object.keys({ ...BUILTIN_SCENARIOS, ...endpoint.scenarios });
   }
 
-  private findScenario(endpoint: Endpoint, name: string): Scenario | undefined {
-    return endpoint.scenarios[name] ?? BUILTIN_SCENARIOS[name];
-  }
 
   /** Picks a scenario for an endpoint until cleared. Returns false for an unknown endpoint or scenario. */
   setScenario(endpointId: string, name: string): boolean {
     const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
-    if (endpoint === undefined || this.findScenario(endpoint, name) === undefined) return false;
+    if (endpoint === undefined || findScenario(endpoint, name) === undefined) return false;
     this.scenarioPicks.set(endpointId, name);
     return true;
   }
@@ -533,7 +531,7 @@ export class Engine {
     const requestId = (this.requestCounter += 1);
     const header = headers[SCENARIO_HEADER];
     const picked = typeof header === 'string' && header !== '' ? header : endpoint === undefined ? undefined : this.scenarioPicks.get(endpoint.id);
-    const scenario = endpoint === undefined || picked === undefined ? undefined : this.findScenario(endpoint, picked);
+    const scenario = endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked);
     const seedText = requestSeed(testMode ? TEST_MODE_SEED : this.seed, requestId);
     const network = planNetwork({ definition, endpoint, scenario, zeroed, rng: new Rng(seedText) });
     // Faults only touch requests that reach an endpoint, and are off in test mode unless the request opts in.
@@ -686,7 +684,13 @@ export class Engine {
       );
       const oauthReply = publicContent === undefined ? this.oauth.handle(ctx) : undefined;
       const match = publicContent === undefined && oauthReply === undefined ? router.match(ctx.method, ctx.path) : undefined;
-      if (match?.kind === 'found') endpointId = match.route.endpoint.id;
+      let choice: ScenarioChoice | undefined;
+      if (match?.kind === 'found') {
+        endpointId = match.route.endpoint.id;
+        choice = chooseScenario(match.route.endpoint, { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText }, this.scenarioPicks.get(endpointId));
+        // The plan was made before the body was read, so it only knew the header and the forced scenario.
+        if (choice.matchedBy === 'when') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
+      }
       outcome = await this.hold(plan.network, ctx.signal);
       if (outcome === 'closed') {
         reply = { status: 0, headers: {}, close: true };
@@ -708,7 +712,7 @@ export class Engine {
         if (gate.reply !== undefined) {
           reply = this.finalize(gate.reply, endpoint, values);
         } else {
-          reply = this.finalize(await this.run(ctx, endpoint, values, () => match.route.handler(ctx, match.params)), endpoint, values);
+          reply = this.finalize(await this.run(ctx, endpoint, values, choice ?? { matchedBy: 'normal' }, () => match.route.handler(ctx, match.params)), endpoint, values);
           if (Object.keys(gate.headers).length > 0) reply = { ...reply, headers: { ...reply.headers, ...gate.headers } };
           if (plan.faults.drop) {
             this.faultCounts.dropped += 1;
@@ -736,6 +740,7 @@ export class Engine {
         status: reply.status,
         ms,
         scenario: reply.scenario,
+        matchedBy: reply.matchedBy,
         network,
         reqHeaders: ctx.headers,
         reqBody: loggableBody(ctx),
@@ -791,36 +796,33 @@ export class Engine {
     return plan.timeoutMs === undefined ? 'ok' : 'closed';
   }
 
-  /** Auth, then the scenario (header first, then the admin pick), then the endpoint itself. */
-  private async run(ctx: RequestCtx, endpoint: Endpoint, values: PlaceholderContext, handle: () => Reply | Promise<Reply>): Promise<Reply> {
+  /** Auth, then the scenario chosen for the request (`chooseScenario`), then the endpoint itself. */
+  private async run(ctx: RequestCtx, endpoint: Endpoint, values: PlaceholderContext, choice: ScenarioChoice, handle: () => Reply | Promise<Reply>): Promise<Reply> {
     if (endpoint.type === 'sse') ctx.live = true;
     if (endpoint.auth === 'bearer' && !this.options.authorize(ctx, endpoint)) {
       return notSignedIn(ctx);
     }
     // `placeholders` ran before the token was checked, so the user is added now.
     values.user = ctx.user;
-    const headerName = ctx.headers[SCENARIO_HEADER];
-    const requested = typeof headerName === 'string' && headerName !== '' ? headerName : undefined;
-    const name = requested ?? this.scenarioPicks.get(endpoint.id);
-    const scenario = name === undefined ? undefined : this.findScenario(endpoint, name);
-    if (requested !== undefined && scenario === undefined) {
-      return problemReply(400, { detail: `Unknown scenario "${requested}". Available: ${this.scenarioNames(endpoint).join(', ')}.` });
+    if ('unknown' in choice) {
+      return problemReply(400, { detail: `Unknown scenario "${choice.name}". Available: ${this.scenarioNames(endpoint).join(', ')}.` });
     }
-    if (scenario === undefined || name === undefined) return handle();
+    if (choice.matchedBy === 'normal') return { ...(await handle()), matchedBy: 'normal' };
+    const { name, scenario, matchedBy } = choice;
     ctx.scenario = name;
     const extra = cleanHeaders(scenario.headers, values);
     if (scenario.body !== undefined) {
       const expanded = this.bodyOf(scenario.body, values);
       const status = scenario.status ?? expanded.status ?? 200;
-      return { ...jsonReply(status, expanded.body, { ...expanded.headers, ...extra }), scenario: name };
+      return { ...jsonReply(status, expanded.body, { ...expanded.headers, ...extra }), scenario: name, matchedBy };
     }
     const status = scenario.status ?? 200;
     if (scenario.status !== undefined && scenario.status >= 400) {
       const failure = problemReply(status, { headers: extra });
-      return { ...failure, scenario: name };
+      return { ...failure, scenario: name, matchedBy };
     }
-    if (scenario.status !== undefined) return { status, headers: { ...extra }, scenario: name };
-    return { ...(await handle()), scenario: name };
+    if (scenario.status !== undefined) return { status, headers: { ...extra }, scenario: name, matchedBy };
+    return { ...(await handle()), scenario: name, matchedBy };
   }
 
   // ---- shared response shape
