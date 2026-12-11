@@ -9,7 +9,7 @@ Signal replaces the Studio window with the approved round 4 source list and unif
 - `Home.tsx`: selected backend actions, folders, ports, a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
 - `ConnectSheet.tsx`: Your app addresses, Copy controls and the phone address QR. Local addresses reuse `lib/addresses`; team mode uses its public origin. Stopped backends have no live addresses. No tab strip or framework snippet is shown.
 - `Window.tsx`: queries, navigation, notices, confirmation, create/open dialogs, profile/sign-out, and role context. Team lives inside Settings. The existing palette and native/web menu plumbing are reused; unsupported destinations are filtered. C11 owns the command/menu redesign.
-- `signal.css`: Night Yard tokens (C12), sidebar material only on macOS desktop, opaque main panes, filled sidebar selections, washed Home rows and responsive layout. The traffic-light strip and toolbar use `data-tauri-drag-region="deep"`. No traffic lights are drawn by React.
+- `signal.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), filled sidebar selections, washed Home rows and responsive layout. The traffic-light strip and toolbar use `data-tauri-drag-region="deep"`. No traffic lights are drawn by React.
 
 ## Interim page boundary
 

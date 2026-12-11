@@ -6,14 +6,17 @@ import type { Backend } from './api/client';
 import { ApiProvider } from './api/context';
 import { browserDeps, createWebTransport } from './api/web';
 import { App } from './shell/App';
+import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
 import './styles.css';
 import './design/tokens.css';
 import './signal/signal.css';
 
-// Match the existing transport selection before the first render.
-document.documentElement.dataset.platform = import.meta.env.MODE === 'web' ? 'web' : 'desktop';
-document.documentElement.dataset.os = /Mac/.test(navigator.platform) ? 'macos' : 'other';
+// Pick the window chrome before the first render, following the transport selection's build mode.
+applyChrome(
+  document.documentElement,
+  detectChrome(import.meta.env.MODE, navigator.platform, navigator.userAgent),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } },

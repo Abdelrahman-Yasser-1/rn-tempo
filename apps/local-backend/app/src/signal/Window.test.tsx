@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
+import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
 import { saveSignalState, signalReducer, initialSignalState } from './signalStore';
 beforeEach(() => {
@@ -219,4 +220,50 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   await userEvent.type(within(sheet).getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
   await userEvent.click(within(sheet).getByRole('button', { name: 'Trust HTTPS on a device' }));
   expect(within(sheet).getByRole('region', { name: 'Trust HTTPS on a device' })).toBeInTheDocument();
+});
+
+describe('the three window chromes (T17.C13)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.platform;
+    delete document.documentElement.dataset.os;
+  });
+
+  const screens = [
+    ['home', 'Your backends'],
+    ['endpoints', 'Endpoints'],
+    ['data', 'Data'],
+    ['traffic', 'Traffic'],
+    ['settings', 'Settings'],
+  ] as const;
+
+  it.each(
+    (['macos', 'windows', 'linux'] as const).flatMap((chrome) =>
+      screens.map(([place, heading]) => [chrome, place, heading] as const),
+    ),
+  )(
+    'renders %s %s with one heading and a toolbar that drags the window',
+    async (chrome, place, heading) => {
+      applyChrome(document.documentElement, chrome);
+      const open = signalReducer(initialSignalState(), {
+        type: 'open',
+        backend: STOPPED.path,
+        ...(place === 'home' ? {} : { place }),
+      });
+      saveSignalState(place === 'home' ? signalReducer(open, { type: 'home' }) : open);
+      const { container } = renderWithApi(
+        <Window />,
+        makeApi({ listBackends: () => Promise.resolve([STOPPED]) }),
+      );
+      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(container.querySelector('.signal-toolbar')).toHaveAttribute(
+        'data-tauri-drag-region',
+        'deep',
+      );
+      expect(container.querySelector('.signal-lights')).toHaveAttribute(
+        'data-tauri-drag-region',
+        'deep',
+      );
+    },
+  );
 });

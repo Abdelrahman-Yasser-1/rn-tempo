@@ -18,12 +18,7 @@
         "height": 760,
         "minWidth": 800,
         "minHeight": 600,
-        "titleBarStyle": "Overlay",
-        "hiddenTitle": true,
-        "trafficLightPosition": { "x": 18, "y": 20 },
-        "transparent": true,
-        "decorations": true,
-        "windowEffects": { "effects": ["sidebar"] }
+        "decorations": true
       }
     ],
     "security": {
