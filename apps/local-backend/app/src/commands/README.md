@@ -71,8 +71,9 @@ page opens Help. Help can open above Connect and yields to other dialogs.
 Ordinary shortcuts accept Command or Control; the sidebar chord explicitly uses
 Control and Command. Dialogs, IME composition and key repeats yield to their owner.
 
-`useAppearance` preserves the existing `studio.theme.v1` preference key and its
-system/light/dark behavior.
+`useAppearance` keeps the existing `studio.theme.v1` preference key. With nothing
+saved the app opens dark, because Night Yard is dark first; System, Light and Dark
+are all saved once chosen, and System follows the OS.
 
 The Rust tray shows a disabled fleet count and every backend's state and port,
 with Start/Stop on its row. Starting rows cannot be toggled. Stop all, Open

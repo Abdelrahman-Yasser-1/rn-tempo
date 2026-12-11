@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio, relativeLuminance } from './contrast';
-import { darkTokens, lightTokens } from './tokens';
+import { composite, contrastRatio, relativeLuminance } from './contrast';
+import { type DesignTokens, darkTokens, lightTokens } from './tokens';
 
 const css = readFileSync('src/design/tokens.css', 'utf8');
+const design = JSON.parse(
+  readFileSync('../../../specs/ws17-backend-app-v2/designs/5-night-yard-tokens.json', 'utf8'),
+) as { color: { dark: Record<string, string>; light: Record<string, string> } };
 
 function declarations(block: string): Record<string, string> {
   return Object.fromEntries(
@@ -21,110 +24,81 @@ const blocks = Array.from(css.matchAll(/:root[^{}]*\{([^{}]*)\}/g), (match) => (
   tokens: declarations(match[1] ?? ''),
 }));
 
-describe('T17.C7 Harbor tokens', () => {
-  it('AC-1: keeps CSS and JS values identical in light, system dark and explicit dark', () => {
-    expect(blocks.map((block) => block.selector)).toEqual([
-      ':root',
-      ":root:not([data-tone='light'])",
-      ":root[data-tone='dark']",
-    ]);
-    expect(css).toContain('@media (prefers-color-scheme: dark)');
-    expect(blocks.map((block) => block.tokens)).toEqual([lightTokens, darkTokens, darkTokens]);
+/** Reads a design colour in the CSS syntax the token files use. */
+function normalise(value: string): string {
+  const rgba = /^rgba\((\d+),(\d+),(\d+),(\.\d+|\d)\)$/.exec(value.replace(/\s/g, ''));
+  if (!rgba) return value.toLowerCase();
+  return `rgba(${rgba[1] ?? ''}, ${rgba[2] ?? ''}, ${rgba[3] ?? ''}, ${String(Number(rgba[4]))})`;
+}
+
+const harborOnly = [
+  'bg', 'inset', 'raised', 'border', 'sub', 'accent', 'wash', 'green', 'amber', 'red', 'shadow',
+  'on-accent', 'sel', 'on-sel', 'track', 'sidebar', 'font', 'separator', 'separator-width',
+  'focus-ring', 'focus-offset', 'method-get', 'method-delete', 'space-8', 'radius-4',
+  'type-body-size', 'weight-600',
+];
+
+describe('T17.C12 Night Yard tokens', () => {
+  it('AC-1: keeps CSS and JS values identical, dark by default and light on data-tone', () => {
+    expect(blocks.map((block) => block.selector)).toEqual([':root', ":root[data-tone='light']"]);
+    expect(blocks.map((block) => block.tokens)).toEqual([darkTokens, lightTokens]);
+    expect(css).not.toContain('prefers-color-scheme');
+    expect(css).toMatch(/:root \{\s*color-scheme: dark;/);
   });
 
-  it('AC-1: provides every light token in both dark declarations', () => {
-    const keys = Object.keys(blocks[0]?.tokens ?? {}).sort();
-    expect(keys.length).toBeGreaterThan(0);
-    for (const block of blocks.slice(1)) {
-      expect(Object.keys(block.tokens).sort()).toEqual(keys);
+  it('AC-1: gives both themes the same token names', () => {
+    expect(Object.keys(lightTokens).sort()).toEqual(Object.keys(darkTokens).sort());
+  });
+
+  it('AC-2: takes every dark colour from the design file unchanged', () => {
+    for (const [name, value] of Object.entries(design.color.dark)) {
+      expect(darkTokens[name as keyof DesignTokens], name).toBe(normalise(value));
     }
   });
 
-  it('AC-1: exposes the approved Harbor palette and selection materials', () => {
-    const shared = {
-      track: 'color-mix(in srgb, var(--md-ink) 9%, transparent)',
-      'on-sel': '#ffffff',
-      font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif",
-      mono: "ui-monospace, 'SF Mono', Menlo, monospace",
-      'type-large-title-size': '26px',
-      'type-title-size': '17px',
-      'type-headline-size': '14px',
-      'type-body-size': '13px',
-    };
-    expect(lightTokens).toMatchObject({
-      ...shared,
-      bg: '#f2f5f8',
-      panel: '#f9fbfc',
-      inset: '#edf1f5',
-      raised: '#ffffff',
-      line: '#d8e0e8',
-      border: '#8593a3',
-      ink: '#1b2733',
-      sub: '#526070',
-      accent: '#2d5f8e',
-      'on-accent': '#ffffff',
-      wash: '#e2ebf4',
-      sel: '#2d5f8e',
-      sidebar: 'rgba(232, 238, 245, 0.72)',
-      green: '#2b7049',
-      amber: '#8a5e0b',
-      red: '#b03a2e',
-    });
-    expect(darkTokens).toMatchObject({
-      ...shared,
-      bg: '#151b22',
-      panel: '#1b232c',
-      inset: '#18202a',
-      raised: '#222c37',
-      line: '#2f3a46',
-      border: '#6a7888',
-      ink: '#e2e8ee',
-      sub: '#9caab8',
-      accent: '#8eb8e2',
-      'on-accent': '#12202e',
-      wash: '#23344a',
-      sel: '#2f5f8e',
-      sidebar: 'rgba(28, 40, 56, 0.62)',
-      green: '#7fcb9c',
-      amber: '#e3b866',
-      red: '#f0948a',
-    });
-    for (const tokens of [lightTokens, darkTokens]) {
-      expect(tokens).not.toHaveProperty('blue');
-      expect(tokens).not.toHaveProperty('purple');
-      for (const method of ['get', 'post', 'put', 'patch', 'other'] as const) {
-        expect(tokens[`method-${method}`]).toBe(tokens.sub);
-      }
-      expect(tokens['method-delete']).toBe(tokens.red);
+  it('AC-2: takes the light mapping from the design file, with amber darkened to pass AA on the page', () => {
+    for (const [name, value] of Object.entries(design.color.light)) {
+      if (name === 'live') continue;
+      expect(lightTokens[name as keyof DesignTokens], name).toBe(normalise(value));
     }
+    expect(design.color.light.live).toBe('#A86200');
+    expect(lightTokens.live).toBe('#a05d00');
+  });
+
+  it('AC-3: deletes the Harbor-only tokens', () => {
+    for (const tokens of [darkTokens, lightTokens]) {
+      for (const name of harborOnly) expect(tokens).not.toHaveProperty(name);
+    }
+    expect(css).not.toMatch(/Harbor|4-signal/);
   });
 
   for (const [theme, tokens] of [
-    ['light', lightTokens],
     ['dark', darkTokens],
+    ['light', lightTokens],
   ] as const) {
-    const pairs = [
-      ['ink', 'bg', 4.5],
-      ['ink', 'panel', 4.5],
-      ['ink', 'inset', 4.5],
-      ['sub', 'bg', 4.5],
-      ['sub', 'panel', 4.5],
-      ['accent', 'bg', 4.5],
-      ['accent', 'panel', 4.5],
-      ['accent', 'wash', 4.5],
-      ['on-sel', 'sel', 4.5],
-      ['on-accent', 'accent', 4.5],
-      ['border', 'panel', 3],
-      ...(['green', 'amber', 'red'] as const).flatMap((status) =>
-        (['bg', 'panel'] as const).map((surface) => [status, surface, 4.5] as const),
+    const tint = (name: keyof DesignTokens) => composite(tokens[name], tokens.panel);
+    const pairs: (readonly [keyof DesignTokens, string, string, number])[] = [
+      ...(['ink', 'panel', 'elev', 'elev2', 'input'] as const).map(
+        (surface) => ['chalk', surface, tokens[surface], 4.5] as const,
       ),
-    ] as const;
-    for (const [foreground, background, minimum] of pairs) {
-      it(`AC-1: ${theme} ${foreground} on ${background} meets ${minimum}:1`, () => {
-        const ratio = contrastRatio(tokens[foreground], tokens[background]);
+      ...(['ink', 'panel', 'elev'] as const).map(
+        (surface) => ['dim', surface, tokens[surface], 4.5] as const,
+      ),
+      ['live', 'ink', tokens.ink, 4.5],
+      ['on-live', 'live', tokens.live, 4.5],
+      ...(['live', 'machine', 'healthy', 'failed', 'mock'] as const).flatMap((status) => [
+        [status, 'panel', tokens.panel, 4.5] as const,
+        [status, `${status}-dim on panel`, tint(`${status}-dim`), 4.5] as const,
+      ]),
+      ['control-border', 'ink', tokens.ink, 3],
+      ['control-border', 'panel', tokens.panel, 3],
+    ];
+    for (const [foreground, label, background, minimum] of pairs) {
+      it(`AC-4: ${theme} ${foreground} on ${label} meets ${String(minimum)}:1`, () => {
+        const ratio = contrastRatio(tokens[foreground], background);
         expect(
           ratio,
-          `${theme} ${foreground} on ${background}: ${ratio.toFixed(4)}:1`,
+          `${theme} ${foreground} on ${label}: ${ratio.toFixed(4)}:1`,
         ).toBeGreaterThanOrEqual(minimum);
       });
     }
@@ -132,7 +106,7 @@ describe('T17.C7 Harbor tokens', () => {
 });
 
 describe('WCAG contrast', () => {
-  it('AC-1: computes reference luminances, including both sRGB transfer branches', () => {
+  it('AC-4: computes reference luminances, including both sRGB transfer branches', () => {
     expect(relativeLuminance('#000000')).toBe(0);
     expect(relativeLuminance('#ffffff')).toBe(1);
     expect(relativeLuminance('#ff0000')).toBeCloseTo(0.2126, 6);
@@ -140,16 +114,27 @@ describe('WCAG contrast', () => {
     expect(relativeLuminance('#808080')).toBeCloseTo(0.2158605, 7);
   });
 
-  it('AC-1: returns 21 for black/white, 1 for equal colours and is symmetric', () => {
+  it('AC-4: returns 21 for black/white, 1 for equal colours and is symmetric', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBe(21);
     expect(contrastRatio('#ffffff', '#000000')).toBe(21);
     expect(contrastRatio('#2d5f8e', '#2d5f8e')).toBe(1);
     expect(contrastRatio('#ff0000', '#ffffff')).toBeCloseTo(3.9985, 4);
   });
 
-  it('AC-1: rejects unsupported or malformed colours instead of returning a false pass', () => {
+  it('AC-4: rejects unsupported or malformed colours instead of returning a false pass', () => {
     for (const value of ['red', '#fff', '#ffffff00', '#gg0000', '000000']) {
       expect(() => relativeLuminance(value)).toThrow('Expected an opaque six-digit hex colour');
     }
+  });
+
+  it('AC-4: paints a translucent tint over its backdrop before measuring it', () => {
+    expect(composite('#AbCdEf', '#000000')).toBe('#abcdef');
+    expect(composite('rgba(255, 255, 255, 0.5)', '#000000')).toBe('#808080');
+    expect(() => composite('hsl(0 0% 0%)', '#000000')).toThrow(
+      'Expected #rrggbb or rgba(r, g, b, a)',
+    );
+    expect(() => composite('rgba(0, 0, 0, 0.5)', 'black')).toThrow(
+      'Expected an opaque six-digit hex colour',
+    );
   });
 });

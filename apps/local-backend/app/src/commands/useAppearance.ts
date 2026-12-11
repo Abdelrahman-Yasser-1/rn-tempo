@@ -4,11 +4,12 @@ type Theme = 'light' | 'dark' | 'system';
 function rememberedTheme(): Theme {
   try {
     const value = localStorage.getItem('studio.theme.v1');
-    if (value === 'light' || value === 'dark') return value;
+    if (value === 'light' || value === 'dark' || value === 'system') return value;
   } catch {
     /* Storage is optional. */
   }
-  return 'system';
+  /* Night Yard is dark first: with nothing saved, the app opens dark. */
+  return 'dark';
 }
 export function useAppearance() {
   const [theme, setTheme] = useState<Theme>(rememberedTheme);
@@ -32,8 +33,7 @@ export function useAppearance() {
   useEffect(() => {
     document.documentElement.dataset.tone = tone;
     try {
-      if (theme === 'system') localStorage.removeItem('studio.theme.v1');
-      else localStorage.setItem('studio.theme.v1', theme);
+      localStorage.setItem('studio.theme.v1', theme);
     } catch {
       /* Do not block the in-memory preference. */
     }

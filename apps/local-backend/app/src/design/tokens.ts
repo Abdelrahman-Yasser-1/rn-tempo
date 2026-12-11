@@ -1,258 +1,237 @@
-/** Keys omit the --md- CSS prefix; values use the same CSS syntax. */
-export interface StudioTokens {
-  readonly raised: string;
-  readonly sel: string;
-  readonly 'on-sel': string;
-  readonly sidebar: string;
-  readonly track: string;
-  readonly 'type-large-title-size': string;
-  readonly 'type-headline-size': string;
-  readonly bg: string;
-  readonly panel: string;
-  readonly inset: string;
-  readonly line: string;
-  readonly border: string;
+/** Night Yard tokens (amendment 64). Keys omit the --md- CSS prefix; values use the same CSS syntax. */
+export interface DesignTokens {
   readonly ink: string;
-  readonly sub: string;
-  readonly accent: string;
-  readonly wash: string;
-  readonly green: string;
-  readonly amber: string;
-  readonly red: string;
-  readonly shadow: string;
-  readonly 'on-accent': string;
-  readonly 'method-get': string;
-  readonly 'method-post': string;
-  readonly 'method-put': string;
-  readonly 'method-patch': string;
-  readonly 'method-delete': string;
-  readonly 'method-other': string;
-  readonly font: string;
+  readonly panel: string;
+  readonly elev: string;
+  readonly elev2: string;
+  readonly input: string;
+  readonly line: string;
+  readonly line2: string;
+  readonly line3: string;
+  readonly chalk: string;
+  readonly dim: string;
+  readonly faint: string;
+  readonly ghost: string;
+  readonly live: string;
+  readonly machine: string;
+  readonly healthy: string;
+  readonly failed: string;
+  readonly mock: string;
+  readonly 'live-dim': string;
+  readonly 'machine-dim': string;
+  readonly 'healthy-dim': string;
+  readonly 'failed-dim': string;
+  readonly 'mock-dim': string;
+  readonly 'on-live': string;
+  readonly 'control-border': string;
+  readonly ui: string;
   readonly mono: string;
-  readonly 'separator-width': string;
-  readonly separator: string;
-  readonly 'focus-ring': string;
-  readonly 'focus-offset': string;
-  readonly 'radius-0': string;
-  readonly 'radius-2': string;
-  readonly 'radius-3': string;
-  readonly 'radius-4': string;
-  readonly 'radius-5': string;
-  readonly 'radius-6': string;
-  readonly 'radius-round': string;
-  readonly 'space-0': string;
-  readonly 'space-1': string;
-  readonly 'space-2': string;
-  readonly 'space-3': string;
-  readonly 'space-4': string;
-  readonly 'space-5': string;
-  readonly 'space-6': string;
-  readonly 'space-7': string;
-  readonly 'space-8': string;
-  readonly 'space-9': string;
-  readonly 'space-10': string;
-  readonly 'space-12': string;
-  readonly 'space-14': string;
-  readonly 'space-15': string;
-  readonly 'space-16': string;
-  readonly 'space-18': string;
-  readonly 'space-20': string;
-  readonly 'space-24': string;
-  readonly 'type-title-size': string;
-  readonly 'type-title-line-height': string;
-  readonly 'type-title-weight': string;
-  readonly 'type-body-size': string;
-  readonly 'type-body-line-height': string;
-  readonly 'type-body-weight': string;
-  readonly 'type-small-size': string;
-  readonly 'type-small-line-height': string;
-  readonly 'type-small-weight': string;
-  readonly 'type-label-size': string;
-  readonly 'type-label-line-height': string;
-  readonly 'type-label-weight': string;
-  readonly 'type-title-tracking': string;
-  readonly 'type-code-size': string;
-  readonly 'type-code-line-height': string;
-  readonly 'type-code-weight': string;
-  readonly 'type-tag-line-height': string;
-  readonly 'type-inspector-line-height': string;
-  readonly 'weight-400': string;
-  readonly 'weight-450': string;
-  readonly 'weight-550': string;
-  readonly 'weight-600': string;
-  readonly 'weight-620': string;
-  readonly 'weight-650': string;
-  readonly 'weight-700': string;
+  readonly ar: string;
+  readonly 'fs-xs': string;
+  readonly 'fs-sm': string;
+  readonly 'fs-base': string;
+  readonly 'fs-md': string;
+  readonly 'fs-lg': string;
+  readonly 'fs-xl': string;
+  readonly 'fs-title': string;
+  readonly 'lh-tight': string;
+  readonly 'lh-ui': string;
+  readonly 'lh-ar': string;
+  readonly 'fw-regular': string;
+  readonly 'fw-medium': string;
+  readonly 'fw-semibold': string;
+  readonly s1: string;
+  readonly s2: string;
+  readonly s3: string;
+  readonly s4: string;
+  readonly s5: string;
+  readonly s6: string;
+  readonly s7: string;
+  readonly s8: string;
+  readonly s9: string;
+  readonly s10: string;
+  readonly r1: string;
+  readonly r2: string;
+  readonly r3: string;
+  readonly r4: string;
+  readonly r5: string;
+  readonly r6: string;
+  readonly full: string;
+  readonly d1: string;
+  readonly d2: string;
+  readonly d3: string;
+  readonly ease: string;
+  readonly rail: string;
+  readonly sectionList: string;
+  readonly row: string;
+  readonly rowDense: string;
+  readonly control: string;
+  readonly controlSm: string;
+  readonly controlLg: string;
+  readonly urlBar: string;
+  readonly statusBar: string;
+  readonly titleBar: string;
+  readonly editorFont: string;
+  readonly editorLine: string;
+  readonly 'shadow-popover': string;
+  readonly 'shadow-modal': string;
+  readonly focus: string;
 }
 
-export const lightTokens = {
-  bg: '#f2f5f8',
-  panel: '#f9fbfc',
-  inset: '#edf1f5',
-  line: '#d8e0e8',
-  border: '#8593a3',
-  ink: '#1b2733',
-  sub: '#526070',
-  accent: '#2d5f8e',
-  wash: '#e2ebf4',
-  green: '#2b7049',
-  amber: '#8a5e0b',
-  red: '#b03a2e',
-  shadow: '0 4px 14px rgba(27, 39, 51, 0.12)',
-  'on-accent': '#ffffff',
-  'method-get': '#526070',
-  'method-post': '#526070',
-  'method-put': '#526070',
-  'method-patch': '#526070',
-  'method-delete': '#b03a2e',
-  'method-other': '#526070',
-  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif",
-  mono: "ui-monospace, 'SF Mono', Menlo, monospace",
-  'separator-width': '1px',
-  separator: '1px solid var(--md-line)',
-  'focus-ring': '2px solid var(--md-accent)',
-  'focus-offset': '-2px',
-  'radius-0': '0px',
-  'radius-2': '2px',
-  'radius-3': '3px',
-  'radius-4': '4px',
-  'radius-5': '5px',
-  'radius-6': '6px',
-  'radius-round': '50%',
-  'space-0': '0px',
-  'space-1': '1px',
-  'space-2': '2px',
-  'space-3': '3px',
-  'space-4': '4px',
-  'space-5': '5px',
-  'space-6': '6px',
-  'space-7': '7px',
-  'space-8': '8px',
-  'space-9': '9px',
-  'space-10': '10px',
-  'space-12': '12px',
-  'space-14': '14px',
-  'space-15': '15px',
-  'space-16': '16px',
-  'space-18': '18px',
-  'space-20': '20px',
-  'space-24': '24px',
-  'type-title-size': '17px',
-  'type-title-line-height': '1.45',
-  'type-title-weight': '700',
-  'type-body-size': '13px',
-  'type-body-line-height': '1.45',
-  'type-body-weight': '400',
-  'type-small-size': '12px',
-  'type-small-line-height': '1.45',
-  'type-small-weight': '400',
-  'type-label-size': '11px',
-  'type-label-line-height': '1.45',
-  'type-label-weight': '400',
-  'type-title-tracking': '-0.45px',
-  'type-code-size': '12px',
-  'type-code-line-height': '1.65',
-  'type-code-weight': '400',
-  'type-tag-line-height': '1.5',
-  'type-inspector-line-height': '1.6',
-  'weight-400': '400',
-  'weight-450': '450',
-  'weight-550': '550',
-  'weight-600': '600',
-  'weight-620': '620',
-  'weight-650': '650',
-  'weight-700': '700',
-  raised: '#ffffff',
-  sel: '#2d5f8e',
-  track: 'color-mix(in srgb, var(--md-ink) 9%, transparent)',
-  'on-sel': '#ffffff',
-  'type-large-title-size': '26px',
-  'type-headline-size': '14px',
-  sidebar: 'rgba(232, 238, 245, 0.72)',
-} as const satisfies StudioTokens;
-
 export const darkTokens = {
-  bg: '#151b22',
-  panel: '#1b232c',
-  inset: '#18202a',
-  line: '#2f3a46',
-  border: '#6a7888',
-  ink: '#e2e8ee',
-  sub: '#9caab8',
-  accent: '#8eb8e2',
-  wash: '#23344a',
-  green: '#7fcb9c',
-  amber: '#e3b866',
-  red: '#f0948a',
-  shadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
-  'on-accent': '#12202e',
-  'method-get': '#9caab8',
-  'method-post': '#9caab8',
-  'method-put': '#9caab8',
-  'method-patch': '#9caab8',
-  'method-delete': '#f0948a',
-  'method-other': '#9caab8',
-  font: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif",
-  mono: "ui-monospace, 'SF Mono', Menlo, monospace",
-  'separator-width': '1px',
-  separator: '1px solid var(--md-line)',
-  'focus-ring': '2px solid var(--md-accent)',
-  'focus-offset': '-2px',
-  'radius-0': '0px',
-  'radius-2': '2px',
-  'radius-3': '3px',
-  'radius-4': '4px',
-  'radius-5': '5px',
-  'radius-6': '6px',
-  'radius-round': '50%',
-  'space-0': '0px',
-  'space-1': '1px',
-  'space-2': '2px',
-  'space-3': '3px',
-  'space-4': '4px',
-  'space-5': '5px',
-  'space-6': '6px',
-  'space-7': '7px',
-  'space-8': '8px',
-  'space-9': '9px',
-  'space-10': '10px',
-  'space-12': '12px',
-  'space-14': '14px',
-  'space-15': '15px',
-  'space-16': '16px',
-  'space-18': '18px',
-  'space-20': '20px',
-  'space-24': '24px',
-  'type-title-size': '17px',
-  'type-title-line-height': '1.45',
-  'type-title-weight': '700',
-  'type-body-size': '13px',
-  'type-body-line-height': '1.45',
-  'type-body-weight': '400',
-  'type-small-size': '12px',
-  'type-small-line-height': '1.45',
-  'type-small-weight': '400',
-  'type-label-size': '11px',
-  'type-label-line-height': '1.45',
-  'type-label-weight': '400',
-  'type-title-tracking': '-0.45px',
-  'type-code-size': '12px',
-  'type-code-line-height': '1.65',
-  'type-code-weight': '400',
-  'type-tag-line-height': '1.5',
-  'type-inspector-line-height': '1.6',
-  'weight-400': '400',
-  'weight-450': '450',
-  'weight-550': '550',
-  'weight-600': '600',
-  'weight-620': '620',
-  'weight-650': '650',
-  'weight-700': '700',
-  raised: '#222c37',
-  sel: '#2f5f8e',
-  track: 'color-mix(in srgb, var(--md-ink) 9%, transparent)',
-  'on-sel': '#ffffff',
-  'type-large-title-size': '26px',
-  'type-headline-size': '14px',
-  sidebar: 'rgba(28, 40, 56, 0.62)',
-} as const satisfies StudioTokens;
+  ink: '#0d0c0b',
+  panel: '#131211',
+  elev: '#191716',
+  elev2: '#201d1b',
+  input: '#0f0e0d',
+  line: 'rgba(255, 246, 235, 0.075)',
+  line2: 'rgba(255, 246, 235, 0.13)',
+  line3: 'rgba(255, 246, 235, 0.2)',
+  chalk: '#efe9e0',
+  dim: '#a69e93',
+  faint: '#6f6860',
+  ghost: '#4a443e',
+  live: '#ffb43c',
+  machine: '#93a9ff',
+  healthy: '#69d6a0',
+  failed: '#ff7361',
+  mock: '#c6a0ff',
+  'live-dim': 'rgba(255, 180, 60, 0.14)',
+  'machine-dim': 'rgba(147, 169, 255, 0.14)',
+  'healthy-dim': 'rgba(105, 214, 160, 0.13)',
+  'failed-dim': 'rgba(255, 115, 97, 0.13)',
+  'mock-dim': 'rgba(198, 160, 255, 0.12)',
+  'on-live': '#221703',
+  'control-border': '#6f6860',
+  ui: "'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, monospace",
+  ar: "'Noto Sans Arabic', 'Inter', sans-serif",
+  'fs-xs': '11px',
+  'fs-sm': '12px',
+  'fs-base': '12.5px',
+  'fs-md': '13px',
+  'fs-lg': '13.5px',
+  'fs-xl': '15px',
+  'fs-title': '17px',
+  'lh-tight': '1.25',
+  'lh-ui': '1.45',
+  'lh-ar': '1.7',
+  'fw-regular': '400',
+  'fw-medium': '500',
+  'fw-semibold': '600',
+  s1: '2px',
+  s2: '4px',
+  s3: '6px',
+  s4: '8px',
+  s5: '10px',
+  s6: '12px',
+  s7: '14px',
+  s8: '18px',
+  s9: '22px',
+  s10: '28px',
+  r1: '4px',
+  r2: '6px',
+  r3: '7px',
+  r4: '8px',
+  r5: '10px',
+  r6: '14px',
+  full: '999px',
+  d1: '90ms',
+  d2: '140ms',
+  d3: '200ms',
+  ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  rail: '64px',
+  sectionList: '172px',
+  row: '30px',
+  rowDense: '26px',
+  control: '28px',
+  controlSm: '23px',
+  controlLg: '34px',
+  urlBar: '32px',
+  statusBar: '26px',
+  titleBar: '46px',
+  editorFont: '11.5px',
+  editorLine: '19px',
+  'shadow-popover': '0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35)',
+  'shadow-modal': '0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06)',
+  focus: '0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45)',
+} as const satisfies DesignTokens;
+
+export const lightTokens = {
+  ink: '#faf7f2',
+  panel: '#ffffff',
+  elev: '#f2ede6',
+  elev2: '#e8e1d8',
+  input: '#ffffff',
+  line: 'rgba(20, 18, 15, 0.09)',
+  line2: 'rgba(20, 18, 15, 0.16)',
+  line3: 'rgba(20, 18, 15, 0.26)',
+  chalk: '#14120f',
+  dim: '#5c554c',
+  faint: '#8a8279',
+  ghost: '#b8b0a5',
+  live: '#a05d00',
+  machine: '#3f51c4',
+  healthy: '#0f7a4a',
+  failed: '#b32d1c',
+  mock: '#6b3fbf',
+  'live-dim': 'rgba(160, 93, 0, 0.1)',
+  'machine-dim': 'rgba(63, 81, 196, 0.1)',
+  'healthy-dim': 'rgba(15, 122, 74, 0.1)',
+  'failed-dim': 'rgba(179, 45, 28, 0.1)',
+  'mock-dim': 'rgba(107, 63, 191, 0.1)',
+  'on-live': '#ffffff',
+  'control-border': '#8a8279',
+  ui: "'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, monospace",
+  ar: "'Noto Sans Arabic', 'Inter', sans-serif",
+  'fs-xs': '11px',
+  'fs-sm': '12px',
+  'fs-base': '12.5px',
+  'fs-md': '13px',
+  'fs-lg': '13.5px',
+  'fs-xl': '15px',
+  'fs-title': '17px',
+  'lh-tight': '1.25',
+  'lh-ui': '1.45',
+  'lh-ar': '1.7',
+  'fw-regular': '400',
+  'fw-medium': '500',
+  'fw-semibold': '600',
+  s1: '2px',
+  s2: '4px',
+  s3: '6px',
+  s4: '8px',
+  s5: '10px',
+  s6: '12px',
+  s7: '14px',
+  s8: '18px',
+  s9: '22px',
+  s10: '28px',
+  r1: '4px',
+  r2: '6px',
+  r3: '7px',
+  r4: '8px',
+  r5: '10px',
+  r6: '14px',
+  full: '999px',
+  d1: '90ms',
+  d2: '140ms',
+  d3: '200ms',
+  ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  rail: '64px',
+  sectionList: '172px',
+  row: '30px',
+  rowDense: '26px',
+  control: '28px',
+  controlSm: '23px',
+  controlLg: '34px',
+  urlBar: '32px',
+  statusBar: '26px',
+  titleBar: '46px',
+  editorFont: '11.5px',
+  editorLine: '19px',
+  'shadow-popover': '0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35)',
+  'shadow-modal': '0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06)',
+  focus: '0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45)',
+} as const satisfies DesignTokens;

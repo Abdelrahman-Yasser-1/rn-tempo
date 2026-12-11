@@ -1,17 +1,17 @@
 .commands-menubar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--md-space-2);
-  padding: var(--md-space-3) var(--md-space-8);
-  border-bottom: var(--md-separator);
+  gap: var(--md-s1);
+  padding: var(--md-s2) var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
 }
 .commands-menubar > button {
   border: 0;
   background: transparent;
-  color: var(--md-ink);
+  color: var(--md-chalk);
   font: inherit;
-  padding: var(--md-space-3) var(--md-space-8);
-  border-radius: var(--md-radius-3);
+  padding: var(--md-s2) var(--md-s4);
+  border-radius: var(--md-r1);
 }
 .commands-backdrop {
   position: fixed;
@@ -20,80 +20,78 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 12vh var(--md-space-20);
-  background: color-mix(in srgb, var(--md-ink) 20%, transparent);
+  padding: 12vh var(--md-s9);
+  background: color-mix(in srgb, var(--md-chalk) 20%, transparent);
 }
 .commands-palette {
-  width: min(100%, calc(var(--md-space-24) * 24));
+  width: min(100%, calc(var(--md-s9) * 24));
   max-height: 75dvh;
   overflow: auto;
-  background: var(--md-bg);
-  color: var(--md-ink);
-  font: var(--md-type-body-size)/var(--md-type-body-line-height) var(--md-font);
-  border: var(--md-separator-width) solid var(--md-border);
-  border-radius: var(--md-radius-6);
-  box-shadow: var(--md-shadow);
+  background: var(--md-ink);
+  color: var(--md-chalk);
+  font: var(--md-fs-md)/var(--md-lh-ui) var(--md-ui);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r2);
+  box-shadow: var(--md-shadow-popover);
 }
 .commands-palette h2 {
-  font-size: var(--md-type-small-size);
-  color: var(--md-sub);
-  margin: var(--md-space-10) var(--md-space-16);
+  font-size: var(--md-fs-sm);
+  color: var(--md-dim);
+  margin: var(--md-s5) var(--md-s8);
 }
 .commands-palette input {
   box-sizing: border-box;
   width: 100%;
-  padding: var(--md-space-12) var(--md-space-16);
-  background: var(--md-bg);
-  color: var(--md-ink);
+  padding: var(--md-s6) var(--md-s8);
+  background: var(--md-ink);
+  color: var(--md-chalk);
   border: 0;
-  border-bottom: var(--md-separator);
+  border-bottom: 1px solid var(--md-line);
   border-radius: 0;
   font: inherit;
 }
 .commands-results {
   max-height: 46dvh;
   overflow: auto;
-  padding: var(--md-space-5);
+  padding: var(--md-s3);
 }
 .commands-results [role='option'] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--md-space-12);
-  min-height: calc(var(--md-space-14) * 2);
-  padding: var(--md-space-4) var(--md-space-10);
+  gap: var(--md-s6);
+  min-height: calc(var(--md-s7) * 2);
+  padding: var(--md-s2) var(--md-s5);
   cursor: pointer;
-  border-radius: var(--md-radius-3);
+  border-radius: var(--md-r1);
 }
 .commands-results [aria-selected='true'] {
-  background: var(--md-wash);
-  outline: var(--md-focus-ring);
-  outline-offset: var(--md-focus-offset);
+  background: var(--md-elev2);
+  outline: none; box-shadow: var(--md-focus);
 }
 .commands-results [aria-disabled='true'] {
-  color: var(--md-sub);
+  color: var(--md-dim);
   cursor: default;
 }
 .commands-results small {
   display: block;
-  color: var(--md-sub);
-  font-size: var(--md-type-label-size);
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
 }
 .commands-results kbd {
   white-space: nowrap;
   font-family: var(--md-mono);
-  font-size: var(--md-type-code-size);
+  font-size: var(--md-fs-sm);
 }
 .commands-palette :focus-visible,
 .commands-menubar :focus-visible {
-  outline: var(--md-focus-ring);
-  outline-offset: var(--md-focus-offset);
+  outline: none; box-shadow: var(--md-focus);
 }
 .commands-tip,
 .commands-palette > p {
-  margin: var(--md-space-10) var(--md-space-16);
-  color: var(--md-sub);
-  font-size: var(--md-type-small-size);
+  margin: var(--md-s5) var(--md-s8);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
 }
 
-.commands-guide-heading { display: block; color: var(--md-sub); font-size: var(--md-type-small-size); margin-bottom: var(--md-space-8); }
+.commands-guide-heading { display: block; color: var(--md-dim); font-size: var(--md-fs-sm); margin-bottom: var(--md-s4); }

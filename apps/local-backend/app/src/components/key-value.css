@@ -1,10 +1,10 @@
-.md-key-value { color: var(--md-ink); font: var(--md-type-small-size)/var(--md-type-body-line-height) var(--md-font); overflow: auto; }
+.md-key-value { color: var(--md-chalk); font: var(--md-fs-sm)/var(--md-lh-ui) var(--md-ui); overflow: auto; }
 .md-key-value table { width: 100%; border-collapse: collapse; text-align: start; }
-.md-key-value td, .md-key-value th { padding: var(--md-space-5) var(--md-space-10); border-bottom: var(--md-separator); }
-.md-key-value th { color: var(--md-sub); font-weight: var(--md-weight-550); }
-.md-key-value input, .md-key-value textarea, .md-key-value button { font: inherit; color: inherit; background: var(--md-bg); border: var(--md-separator-width) solid var(--md-border); border-radius: var(--md-radius-4); padding: var(--md-space-4) var(--md-space-8); }
-.md-key-value input:not([type='checkbox']) { width: 100%; min-width: calc(var(--md-space-16) * 4); box-sizing: border-box; }
-.md-key-value button { cursor: pointer; margin-block: var(--md-space-4); }
-.md-key-value textarea { display: block; width: 100%; min-height: calc(var(--md-space-24) * 5); box-sizing: border-box; font-family: var(--md-mono); }
-.md-key-value :focus-visible { outline: var(--md-focus-ring); outline-offset: var(--md-focus-offset); }
-.md-key-value mark { background: var(--md-wash); color: var(--md-accent); }
+.md-key-value td, .md-key-value th { padding: var(--md-s3) var(--md-s5); border-bottom: 1px solid var(--md-line); }
+.md-key-value th { color: var(--md-dim); font-weight: var(--md-fw-semibold); }
+.md-key-value input, .md-key-value textarea, .md-key-value button { font: inherit; color: inherit; background: var(--md-ink); border: 1px solid var(--md-control-border); border-radius: var(--md-r1); padding: var(--md-s2) var(--md-s4); }
+.md-key-value input:not([type='checkbox']) { width: 100%; min-width: calc(var(--md-s8) * 4); box-sizing: border-box; }
+.md-key-value button { cursor: pointer; margin-block: var(--md-s2); }
+.md-key-value textarea { display: block; width: 100%; min-height: calc(var(--md-s9) * 5); box-sizing: border-box; font-family: var(--md-mono); }
+.md-key-value :focus-visible { outline: none; box-shadow: var(--md-focus); }
+.md-key-value mark { background: var(--md-live-dim); color: var(--md-live); }

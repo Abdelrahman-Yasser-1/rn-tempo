@@ -1,5 +1,5 @@
-.md-code-editor { min-height: calc(var(--md-space-24) * 6); height: 100%; color: var(--md-ink); background: var(--md-bg); position: relative; font: var(--md-type-code-size)/var(--md-type-code-line-height) var(--md-mono); }
-.md-code-editor > textarea { box-sizing: border-box; width: 100%; min-height: calc(var(--md-space-24) * 6); height: 100%; padding: var(--md-space-8); font: inherit; color: var(--md-ink); background: var(--md-bg); border: var(--md-separator-width) solid var(--md-border); }
-.md-code-editor-host { height: 100%; min-height: calc(var(--md-space-24) * 6); }
+.md-code-editor { min-height: calc(var(--md-s9) * 6); height: 100%; color: var(--md-chalk); background: var(--md-ink); position: relative; font: var(--md-fs-sm)/var(--md-editorLine) var(--md-mono); }
+.md-code-editor > textarea { box-sizing: border-box; width: 100%; min-height: calc(var(--md-s9) * 6); height: 100%; padding: var(--md-s4); font: inherit; color: var(--md-chalk); background: var(--md-ink); border: 1px solid var(--md-control-border); }
+.md-code-editor-host { height: 100%; min-height: calc(var(--md-s9) * 6); }
 .md-code-editor > textarea:not([hidden]) + .md-code-editor-host { display: none; }
-.md-code-editor textarea:focus-visible { outline: var(--md-focus-ring); outline-offset: var(--md-focus-offset); }
+.md-code-editor textarea:focus-visible { outline: none; box-shadow: var(--md-focus); }

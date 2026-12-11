@@ -1,17 +1,17 @@
 /* Legacy pages inherit the Signal palette in explicit and system tones. */
 :root {
-  --bg: var(--md-bg);
+  --bg: var(--md-ink);
   --panel: var(--md-panel);
-  --text: var(--md-ink);
-  --muted: var(--md-sub);
+  --text: var(--md-chalk);
+  --muted: var(--md-dim);
   --border: var(--md-line);
-  --accent: var(--md-accent);
-  --accent-text: var(--md-on-accent);
-  --ok: var(--md-green);
-  --bad: var(--md-red);
-  --warn: var(--md-amber);
-  --code-bg: var(--md-inset);
-  --font: var(--md-font);
+  --accent: var(--md-live);
+  --accent-text: var(--md-on-live);
+  --ok: var(--md-healthy);
+  --bad: var(--md-failed);
+  --warn: var(--md-live);
+  --code-bg: var(--md-elev);
+  --font: var(--md-ui);
   --mono: var(--md-mono);
 }
 
@@ -94,8 +94,7 @@ button.ghost:hover:not(:disabled) {
   color: var(--text);
 }
 :focus-visible {
-  outline: var(--md-focus-ring);
-  outline-offset: var(--md-focus-offset);
+  outline: none; box-shadow: var(--md-focus);
 }
 
 input,
@@ -609,7 +608,7 @@ button.big {
 button.danger {
   background: var(--bad);
   border-color: var(--bad);
-  color: var(--md-on-accent);
+  color: var(--md-on-live);
 }
 .hero {
   flex-direction: row;
@@ -629,7 +628,7 @@ button.danger {
 .overlay {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--md-ink) 30%, transparent);
+  background: color-mix(in srgb, var(--md-chalk) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -951,8 +950,8 @@ fieldset.plain-fieldset legend {
   width: 100%;
 }
 .tempo-placeholder {
-  color: var(--md-accent);
-  background: color-mix(in srgb, var(--md-accent) 14%, transparent);
+  color: var(--md-live);
+  background: color-mix(in srgb, var(--md-live) 14%, transparent);
   border-radius: 3px;
 }
 .json-form {
@@ -973,7 +972,7 @@ fieldset.plain-fieldset legend {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
-  box-shadow: var(--md-shadow);
+  box-shadow: var(--md-shadow-popover);
 }
 .help-popover dt {
   font-family: var(--mono);
@@ -1012,6 +1011,6 @@ fieldset.plain-fieldset legend {
   }
 }
 
-.modal-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--md-space-12); }
+.modal-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s6); }
 .modal-heading h2 { margin: 0; }
-.modal-close { flex: none; padding: var(--md-space-4) var(--md-space-8); background: transparent; border-color: transparent; }
+.modal-close { flex: none; padding: var(--md-s2) var(--md-s4); background: transparent; border-color: transparent; }

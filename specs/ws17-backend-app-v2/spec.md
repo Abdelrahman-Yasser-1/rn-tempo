@@ -279,7 +279,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - Disabled items carry their reason.
   - **Commit:** `feat(mockyard): update the commands and menus for the Signal shell`.
 
-- [ ] **T17.C12** Night Yard tokens (amendment 64): replace the Harbor values with `designs/5-night-yard-tokens.json` and `designs/5-night-yard-tokens.css`, adopt the light theme the design ships, keep the parity and contrast tests, and delete the Harbor-only tokens. Done when both themes pass the AA contrast pairs and `tokens.ts` and `tokens.css` agree.
+- [x] **T17.C12** Night Yard tokens (amendment 64): replace the Harbor values with `designs/5-night-yard-tokens.json` and `designs/5-night-yard-tokens.css`, adopt the light theme the design ships, keep the parity and contrast tests, and delete the Harbor-only tokens. Done when both themes pass the AA contrast pairs and `tokens.ts` and `tokens.css` agree.
 - [ ] **T17.C13** Cross-platform window (amendment 64): one window contract with three chrome variants, opaque on all three, no `macOSPrivateApi`, and no macOS-only window effect in the shared layout. Done when every top-level screen renders at all three chromes and the window drags by the toolbar on each.
 - [ ] **T17.C14** Night Yard shell (amendment 64): the sidebar, toolbar and places rebuilt to the Night Yard screens, with the Coverage-table IDs as the acceptance reference. Persisted state keeps its version and migrates if the route shape changes.
 - [ ] **T17.C15** Remove what only Signal used (amendment 64): the macOS material rules, any component variant Night Yard does not use, and the remaining Studio references. Done when `grep -r "signal/" app/src` and `grep -r "studio/" app/src` are both empty.
