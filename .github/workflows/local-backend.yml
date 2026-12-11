@@ -52,6 +52,8 @@ jobs:
         run: yarn workspace @rn-tempo/local-backend brand:check
       - name: Check the app does not depend on the rest of the monorepo
         run: yarn workspace @rn-tempo/local-backend boundary:check
+      - name: Check the app's copy of the admin API types matches the engine
+        run: yarn workspace @rn-tempo/local-backend admin-api:check
       - name: Engine tests, types and build
         run: |
           yarn workspace @rn-tempo/local-backend lint

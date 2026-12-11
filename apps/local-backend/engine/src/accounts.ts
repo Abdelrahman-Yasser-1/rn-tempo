@@ -2,6 +2,7 @@ import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 
 import { UniqueViolationError, uniqueViolation } from './store.ts';
 import { randomToken, sha256Hex } from './tokens.ts';
+import type { Session } from './shared/admin-api.ts';
 
 /**
  * The built-in tables (`_users`, `_refresh_tokens`, `_media`). Names start with `_`, which no collection name
@@ -140,14 +141,7 @@ function cleanExtra(extra: Record<string, unknown> | undefined): Record<string, 
   return Object.fromEntries(Object.entries(extra ?? {}).filter(([key]) => !reserved.has(key)));
 }
 
-export interface SessionRow {
-  id: number;
-  userId: number;
-  username: string;
-  family: string;
-  createdAt: string;
-  expiresAt: string;
-}
+export type SessionRow = Session;
 
 export type RotateResult = { ok: true; user: UserRecord; refreshToken: string } | { ok: false; reason: 'invalid' | 'reused' | 'expired' | 'disabled' };
 

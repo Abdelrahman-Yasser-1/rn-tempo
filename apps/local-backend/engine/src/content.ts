@@ -3,12 +3,13 @@ import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import { isBlankValue, isSlug, missingRequired, SLUG_HELP, validateLocaleData, type ContentIssue } from './content-values.ts';
 import type { Backend, ContentType } from './schema.ts';
 import { MigrationError, type Loss, type RenameHints } from './store.ts';
+import type { EntryStatus, EntryVersion } from './shared/admin-api.ts';
 
 /** How many versions of one entry are kept (the oldest go first). */
 export const VERSIONS_KEPT = 10;
 const MODEL_KEY = 'content_schema';
 
-export type EntryStatus = 'draft' | 'published' | 'scheduled';
+export type { EntryStatus } from './shared/admin-api.ts';
 /** Per locale, the field values of an entry. A type that is not localized only has the default locale. */
 export type LocaleValues = Record<string, Record<string, unknown>>;
 
@@ -29,15 +30,7 @@ export interface EntryDetail extends EntryRow {
   values: LocaleValues;
 }
 
-export interface VersionInfo {
-  /** The entry's `version` when this was saved. Unique per entry. */
-  version: number;
-  reason: 'create' | 'save' | 'revert';
-  savedAt: string;
-  slug: string | null;
-  /** The locales that had values in this version. */
-  locales: string[];
-}
+export type VersionInfo = EntryVersion;
 
 /** The part of a backend definition that content depends on. */
 export interface ContentModel {

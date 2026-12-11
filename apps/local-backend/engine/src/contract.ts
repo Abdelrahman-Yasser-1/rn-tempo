@@ -4,6 +4,7 @@ import { resolve, sep } from 'node:path';
 import type { Backend } from './schema.ts';
 import { DefinitionError } from './schema.ts';
 import { buildOpenApi } from './openapi.ts';
+import type { ContractDifference, ContractReport, DifferenceKind, EndpointRef } from './shared/admin-api.ts';
 
 type Obj = Record<string, unknown>;
 
@@ -12,45 +13,9 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete', 'head', 'options'] as 
 const MAX_OPENAPI_BYTES = 16 * 1024 * 1024;
 const MAX_REF_DEPTH = 32;
 
-export interface EndpointRef {
-  method: string;
-  path: string;
-}
-
-export type DifferenceKind = 'status' | 'missing-property' | 'not-required' | 'type' | 'nullable' | 'enum';
-
-/** One way the backend's answer differs from the file's, with the property path (`products[].price`). */
-export interface ShapeDifference {
-  method: string;
-  path: string;
-  status: string;
-  /** `""` for the whole body. */
-  property: string;
-  kind: DifferenceKind;
-  expected: string;
-  actual: string;
-  message: string;
-}
-
-export interface MethodMismatch extends EndpointRef {
-  /** The methods the backend has on that path. */
-  backendMethods: string[];
-}
-
-export interface ContractReport {
-  /** `true` when nothing is missing and nothing differs. Extra endpoints do not count. */
-  ok: boolean;
-  /** In the file, not in the backend. */
-  missing: EndpointRef[];
-  /** In the backend, not in the file (information only). */
-  extra: EndpointRef[];
-  /** The path exists in the backend but not with this method. */
-  methodMismatches: MethodMismatch[];
-  differences: ShapeDifference[];
-  /** Endpoints whose answers could not be compared (the backend does not describe the shape, for example a handler). */
-  unchecked: (EndpointRef & { status: string; reason: string })[];
-  counts: { fileEndpoints: number; backendEndpoints: number; matched: number };
-}
+export type { ContractReport, DifferenceKind, EndpointRef, MethodMismatch } from './shared/admin-api.ts';
+/** One way the backend's response differs from the file's (the contract's `ContractDifference`). */
+export type ShapeDifference = ContractDifference;
 
 // ---- reading the file
 

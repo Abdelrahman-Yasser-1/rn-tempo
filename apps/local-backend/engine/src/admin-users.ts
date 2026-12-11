@@ -5,6 +5,7 @@ import type { Engine } from './engine.ts';
 import { jsonReply, problemReply } from './http.ts';
 import { UniqueViolationError } from './store.ts';
 import { hashPassword } from './tokens.ts';
+import type { Session } from './shared/admin-api.ts';
 
 const wantId = (raw: string | undefined): number | undefined => (raw !== undefined && /^[1-9]\d{0,14}$/.test(raw) ? Number(raw) : undefined);
 const number = (raw: string | null, fallback: number, max: number): number => (raw !== null && /^\d{1,9}$/.test(raw) ? Math.min(Number(raw), max) : fallback);
@@ -133,7 +134,7 @@ export function adminAuthRoutes(engine: Engine): AdminRoute[] {
       pattern: '/sessions',
       handler: (ctx) => {
         const userId = wantId(ctx.query.get('userId') ?? undefined);
-        return jsonReply(200, { sessions: accounts.sessions(userId) });
+        return jsonReply(200, { sessions: accounts.sessions(userId) satisfies Session[] });
       },
     },
     {

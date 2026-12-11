@@ -21,6 +21,7 @@ import { adminOauthRoutes } from './admin-oauth.ts';
 import { adminImportRoutes } from './import/admin-import.ts';
 import { buildOpenApi } from './openapi.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
+import type { Stats } from './shared/admin-api.ts';
 
 export interface StartOptions extends EngineOptions {
   /** Overrides `port` of backend.json. `0` picks a free port (tests). */
@@ -117,7 +118,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
         pattern: '/stats',
         handler: () => {
           const collections = Object.fromEntries(engine.definition.collections.map((collection) => [collection.name, engine.store.count(collection.name)]));
-          return jsonReply(200, { ...engine.stats.snapshot(), collections, faults: engine.faultCounts });
+          return jsonReply(200, { ...engine.stats.snapshot(), collections, faults: engine.faultCounts } satisfies Stats);
         },
       },
       {

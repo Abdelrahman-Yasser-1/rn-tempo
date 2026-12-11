@@ -1,5 +1,7 @@
 // The shapes the Rust side and the engine's admin API return. Rust serializes with camelCase.
 
+import type { RequestEntry } from './admin-api.gen';
+
 export type RunState = 'stopped' | 'starting' | 'running' | 'error';
 
 export interface BackendStatus {
@@ -345,122 +347,42 @@ export interface ImportApplied {
   warnings: string[];
 }
 
-// ---- admin answers
+// ---- admin API responses
+// The shapes the engine's admin API sends live in one file in the engine; admin-api.gen.ts is
+// an exact copy (scripts/admin-api.mjs writes it, and CI fails when the two differ).
 
-export interface EndpointStat {
-  id: string;
-  count: number;
-  errors: number;
-  p50: number;
-  p95: number;
-}
-
-export interface Stats {
-  requestsPerMinute: number;
-  total: number;
-  errors: number;
-  errorRate: number;
-  endpoints: EndpointStat[];
-  /** GraphQL operations by name (absent from an older engine). */
-  operations?: (EndpointStat & { operation: string })[];
-  collections: Record<string, number>;
-}
-
-export interface MediaUsage {
-  files: number;
-  bytes: number;
-  maxBytes: number;
-}
-
-export interface MediaItem {
-  id: string;
-  url: string;
-  originalName: string;
-  mime: string;
-  size: number;
-  createdAt: string;
-}
-
-export interface MediaPage {
-  items: MediaItem[];
-  total: number;
-  skip: number;
-  limit: number;
-}
-
-export interface DataPage {
-  rows: Record<string, unknown>[];
-  total: number;
-  skip: number;
-  limit: number;
-}
-
-export interface AppUser {
-  id: number;
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  disabled: boolean;
-  hasPassword: boolean;
-  createdAt: string;
-}
-
-export interface UsersPage {
-  users: AppUser[];
-  total: number;
-  skip: number;
-  limit: number;
-}
-
-export interface Session {
-  id: number;
-  userId: number;
-  username: string;
-  family: string;
-  createdAt: string;
-  expiresAt: string;
-}
-
-export interface Scenarios {
-  active: Record<string, string>;
-  endpoints: { id: string; scenarios: string[] }[];
-}
-
-export interface Loss {
-  kind: 'collection' | 'field' | 'contentType' | 'contentField' | 'contentLocale';
-  /** The collection, or the content type for the `content*` kinds (empty when a whole locale goes). */
-  collection: string;
-  field?: string;
-  /** A locale removed from the backend (`contentLocale`). */
-  locale?: string;
-  rows: number;
-}
-
-export interface BodyView {
-  body?: unknown;
-  truncated?: true;
-}
-
-export interface RequestEntry {
-  id: number;
-  at: string;
-  method: string;
-  url: string;
-  status: number;
-  ms: number;
-  scenario?: string;
-  /** How the scenario was chosen; `normal` when the endpoint answered without one. */
-  matchedBy?: 'header' | 'forced' | 'when' | 'normal';
-  /** The headers the endpoint marks required that the request left out. Absent when none were. */
-  missingHeaders?: string[];
-  /** What the delay and throttle settings did to this request (absent when nothing). */
-  network?: { delayMs?: number; delaySource?: string; downloadKbps?: number; uploadKbps?: number; timedOut?: true; testMode?: true };
-  /** The GraphQL operation name, when the request was a GraphQL operation. */
-  operation?: string;
-  req: { headers?: unknown } & BodyView;
-  res: BodyView;
-}
+export type {
+  AppUser,
+  BodyView,
+  ContractDifference,
+  ContractReport,
+  DataPage,
+  DifferenceKind,
+  EndpointRef,
+  EndpointStat,
+  EntryDetail,
+  EntryPage,
+  EntryStatus,
+  EntrySummary,
+  EntryValues,
+  EntryVersion,
+  FaultCounts,
+  LiveClient,
+  LiveLine,
+  Loss,
+  MatchedBy,
+  MediaItem,
+  MediaPage,
+  MediaUsage,
+  MethodMismatch,
+  NetworkNote,
+  OperationStat,
+  RequestEntry,
+  Scenarios,
+  Session,
+  Stats,
+  UsersPage,
+} from './admin-api.gen';
 
 export interface RequestEvent {
   backend: string;
@@ -470,30 +392,6 @@ export interface RequestEvent {
 export interface EventsState {
   backend: string;
   connected: boolean;
-}
-
-export interface EndpointRef {
-  method: string;
-  path: string;
-}
-
-export interface ContractDifference extends EndpointRef {
-  status: string;
-  property: string;
-  kind: string;
-  expected: string;
-  actual: string;
-  message: string;
-}
-
-export interface ContractReport {
-  ok: boolean;
-  missing: EndpointRef[];
-  extra: EndpointRef[];
-  methodMismatches: (EndpointRef & { backendMethods: string[] })[];
-  differences: ContractDifference[];
-  unchecked: (EndpointRef & { status: string; reason: string })[];
-  counts: { fileEndpoints: number; backendEndpoints: number; matched: number };
 }
 
 // ---- content (CMS)
@@ -525,69 +423,4 @@ export interface ContentConfig {
   locales: string[];
   defaultLocale: string;
   versionsKept: number;
-}
-
-export type EntryStatus = 'draft' | 'published' | 'scheduled';
-
-export interface EntrySummary {
-  id: number;
-  type: string;
-  slug: string | null;
-  status: EntryStatus;
-  publishAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  version: number;
-  title: string | null;
-  /** The locales that have values. */
-  locales: string[];
-}
-
-export interface EntryPage {
-  items: EntrySummary[];
-  total: number;
-  skip: number;
-  limit: number;
-}
-
-/** Per locale, the field values of an entry. */
-export type EntryValues = Record<string, Record<string, unknown>>;
-
-export interface EntryDetail {
-  id: number;
-  type: string;
-  slug: string | null;
-  status: EntryStatus;
-  publishAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  version: number;
-  values: EntryValues;
-}
-
-export interface EntryVersion {
-  version: number;
-  reason: 'create' | 'save' | 'revert';
-  savedAt: string;
-  slug: string | null;
-  locales: string[];
-}
-
-/** A client connected to an SSE, WebSocket or GraphQL endpoint (the Live panel). The address is only a short hash. */
-export interface LiveClient {
-  id: string;
-  connectedAt: string;
-  ipHash: string;
-  user?: string;
-  protocol?: string;
-  messagesIn: number;
-  messagesOut: number;
-}
-
-export interface LiveLine {
-  at: string;
-  direction: 'in' | 'out' | 'event' | 'system';
-  clientId?: string;
-  event?: string;
-  text: string;
 }

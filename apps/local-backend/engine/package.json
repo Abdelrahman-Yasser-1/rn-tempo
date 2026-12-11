@@ -63,7 +63,9 @@
     "test:kit": "node scripts/run-kit-fixture.ts",
     "brand:apply": "node ../scripts/brand.mjs --apply",
     "brand:check": "node ../scripts/brand.mjs --check",
-    "boundary:check": "node ../scripts/check-boundary.mjs"
+    "boundary:check": "node ../scripts/check-boundary.mjs",
+    "admin-api:write": "node ../scripts/admin-api.mjs",
+    "admin-api:check": "node ../scripts/admin-api.mjs --check"
   },
   "dependencies": {
     "busboy": "1.6.0",

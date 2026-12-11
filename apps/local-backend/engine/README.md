@@ -417,6 +417,15 @@ non-loopback `Host`. Admin routes: `definition` (get/put), `endpoints`, `collect
 (`rename` included), `data` (row browser), `content` (types, entries, publishing), `scenarios`, `requests`, `events` (SSE), `stats`, `openapi`, `reload`,
 `info`.
 
+### Admin API response types
+
+The shapes the admin routes send (stats, scenarios, the request log, rows, media, users and sessions, contract
+reports, content entries and versions, live connections) are typed once, in `src/shared/admin-api.ts`. The routes
+check their bodies against those types with `satisfies`. The app keeps an exact copy in
+`app/src/api/admin-api.gen.ts`: after changing the engine file, run
+`yarn workspace @rn-tempo/local-backend admin-api:write` and commit both. CI runs `admin-api:check`, which fails
+when the copy differs. Keep the engine file to types only, with no imports, so the copy compiles in the app as is.
+
 ## Hot reload, logs, docs
 
 - Admin changes and `backend.json` edits (debounced file watch) rebuild the route table in one assignment;
