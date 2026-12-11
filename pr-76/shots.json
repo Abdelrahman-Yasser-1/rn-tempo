@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Home",
+    "dark": "home-dark.png",
+    "light": "home-light.png"
+  },
+  {
+    "name": "Endpoints",
+    "dark": "endpoints-dark.png",
+    "light": "endpoints-light.png"
+  },
+  {
+    "name": "Data",
+    "dark": "data-dark.png",
+    "light": "data-light.png"
+  },
+  {
+    "name": "Traffic",
+    "dark": "traffic-dark.png",
+    "light": "traffic-light.png"
+  },
+  {
+    "name": "Settings",
+    "dark": "settings-dark.png",
+    "light": "settings-light.png"
+  }
+]
