@@ -9,7 +9,7 @@ import { BRAND, LEGACY } from '../src/brand.ts';
 const root = resolve(import.meta.dirname, '../..');
 const script = join(root, 'scripts/brand.mjs');
 const temps: string[] = [];
-const targets = ['engine/schemas/backend.schema.json', 'engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/Cargo.toml', 'app/src-tauri/src/main.rs', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/smoke.sh', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
+const targets = ['engine/schemas/backend.schema.json', 'engine/package.json', 'app/package.json', 'app/src-tauri/tauri.conf.json', 'app/src-tauri/tauri.macos.conf.json', 'app/src-tauri/Cargo.toml', 'app/src-tauri/src/main.rs', 'app/index.html', 'docker/Dockerfile', 'docker/compose.yaml', 'docker/smoke.sh', 'docker/Caddyfile', 'docker/Caddyfile.lan'];
 const generated = ['engine/src/brand.ts', 'app/src/brand.ts', 'app/src-tauri/src/brand.rs'];
 const read = (dir: string, file: string): string => readFileSync(join(dir, file), 'utf8');
 const json = (dir: string, file: string): Record<string, unknown> => JSON.parse(read(dir, file)) as Record<string, unknown>;
@@ -56,6 +56,7 @@ describe('T17.B0 branding infrastructure', () => {
     expect(json(dir, 'engine/package.json').scripts).toEqual(json(root, 'engine/package.json').scripts);
     expect(json(dir, 'app/package.json')).toMatchObject({ name: '@acme/app', description: 'Acme desktop' });
     expect(json(dir, 'app/src-tauri/tauri.conf.json')).toMatchObject({ productName: 'Acme Stubs', identifier: 'dev.rntempo.localbackend', app: { windows: [{ label: 'main', title: 'Acme window' }] }, bundle: { externalBin: ['binaries/acme-engine'] } });
+    expect(json(dir, 'app/src-tauri/tauri.macos.conf.json')).toMatchObject({ app: { windows: [{ label: 'main', title: 'Acme window', titleBarStyle: 'Overlay' }] } });
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme-app"');
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme_app_lib"');
     expect(read(dir, 'app/src-tauri/src/main.rs')).toContain('acme_app_lib::run();');

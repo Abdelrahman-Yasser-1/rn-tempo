@@ -90,6 +90,15 @@ function outputs(root, brand) {
     value.bundle.shortDescription = t.shortDescription;
     value.bundle.category = t.category;
   });
+  // A platform file replaces the windows array whole, so the macOS file repeats the main window and its title.
+  const macWindow = 'app/src-tauri/tauri.macos.conf.json';
+  if (existsSync(join(root, macWindow))) {
+    patchJson(macWindow, (value) => {
+      const window = value.app.windows.find((item) => item.label === t.windowLabel);
+      if (!window) throw new Error(`tauri.macos.conf.json: missing window ${t.windowLabel}`);
+      window.title = t.windowTitle;
+    });
+  }
   patchJson('engine/schemas/backend.schema.json', (value) => { value.description = `A ${p.name} definition.`; });
   let cargo = read(join(root, 'app/src-tauri/Cargo.toml'));
   function toml(section, key, value) {

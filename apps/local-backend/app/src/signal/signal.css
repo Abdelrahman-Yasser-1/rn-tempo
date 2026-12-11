@@ -1,10 +1,8 @@
-html[data-platform='desktop'],
-html[data-platform='desktop'] body,
-html[data-platform='desktop'] #root,
-html[data-platform='desktop'] .signal-window {
-  background: transparent;
-}
-
+/*
+ * The window is opaque on every OS (amendment 64, T17.C13): no surface here is transparent to the desktop.
+ * Windows and Linux keep the system title bar, so the shared layout reserves nothing for window buttons. Only the
+ * macOS chrome, whose overlay title bar puts the traffic lights over the sidebar strip, adds the inset below.
+ */
 .signal-window {
   height: 100dvh;
   display: grid;
@@ -38,13 +36,11 @@ html[data-platform='desktop'] .signal-window {
   flex-direction: column;
   min-height: 0;
 }
-html[data-platform='desktop'][data-os='macos'] .signal-sidebar {
-  background: var(--md-panel);
-}
 .signal-lights {
   height: 52px;
   flex: none;
 }
+/* macOS chrome: room for the traffic lights at x 18 (the window file's trafficLightPosition). */
 html[data-platform='desktop'][data-os='macos'] .signal-lights {
   padding-left: 78px;
 }
