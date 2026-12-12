@@ -1,0 +1,96 @@
+import { resolve } from 'node:path';
+import type { Readable, Writable } from 'node:stream';
+
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { isJSONRPCRequest, type JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
+
+import { startBackend } from '../app.ts';
+import { BRAND } from '../brand.ts';
+import { DefinitionError } from '../schema.ts';
+import { httpAdminClient } from './admin-client.ts';
+import { listRunning, mcpHomeDir, readOrCreateToken, type RunningBackendRecord } from './home.ts';
+import { createMcpServer } from './server.ts';
+
+export interface StdioOptions {
+  /** A backend folder: attach to it when it runs, or serve it headless when it does not. */
+  dir?: string;
+  /** The name or folder of a running backend to attach to. */
+  backend?: string;
+  /** The MCP home folder (tests); defaults to `~/.tempo-local-backend/mcp`. */
+  home?: string;
+  stdin?: Readable;
+  stdout?: Writable;
+}
+
+export interface StdioSession {
+  /** `attach` when it relays to a running backend, `headless` when it serves the folder itself. */
+  mode: 'attach' | 'headless';
+  name: string;
+  close(): Promise<void>;
+}
+
+/** Picks the running backend to attach to, or undefined to serve `dir` headless. Throws when the choice is unclear. */
+export function chooseBackend(running: readonly RunningBackendRecord[], options: { dir?: string; backend?: string }): RunningBackendRecord | undefined {
+  if (options.dir !== undefined) return running.find((record) => record.dir === resolve(options.dir ?? '.'));
+  const wanted = options.backend;
+  if (wanted !== undefined) {
+    const found = running.find((record) => record.name === wanted || record.dir === resolve(wanted));
+    if (found !== undefined) return found;
+    throw new DefinitionError(`No running backend called "${wanted}". Running: ${running.map((record) => record.name).join(', ') || 'none'}.`);
+  }
+  if (running.length === 1) return running[0];
+  if (running.length === 0) throw new DefinitionError(`No backend is running. Start one in ${BRAND.product.name}, or pass a backend folder to serve it here.`);
+  throw new DefinitionError(`Several backends are running (${running.map((record) => record.name).join(', ')}). Choose one with --backend <name>.`);
+}
+
+/** An error answer for a request the relay could not deliver, so the client does not wait forever. */
+function undelivered(message: JSONRPCMessage, reason: string): JSONRPCMessage | undefined {
+  if (!isJSONRPCRequest(message)) return undefined;
+  return { jsonrpc: '2.0', id: message.id, error: { code: -32000, message: reason } };
+}
+
+/**
+ * the `mcp` command: MCP over stdio. It relays to a running backend's Streamable HTTP endpoint with the per-install token,
+ * so the agent drives the same live backend the app shows. With a folder that no engine serves, it starts the backend
+ * in this process (on free loopback ports) and serves its tools directly.
+ */
+export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSession> {
+  const home = options.home ?? mcpHomeDir();
+  const record = chooseBackend(listRunning(home), options);
+  const local = new StdioServerTransport(options.stdin, options.stdout);
+  if (record !== undefined) {
+    const remote = new StreamableHTTPClientTransport(new URL(record.url), { requestInit: { headers: { authorization: `Bearer ${readOrCreateToken(home)}` } } });
+    local.onmessage = (message) => {
+      remote.send(message).catch((error: unknown) => {
+        const answer = undelivered(message, `${record.name} did not answer: ${error instanceof Error ? error.message : String(error)}`);
+        if (answer !== undefined) void local.send(answer);
+      });
+    };
+    remote.onmessage = (message) => void local.send(message);
+    remote.onerror = (error) => void process.stderr.write(`mcp relay: ${error.message}\n`);
+    await remote.start();
+    await local.start();
+    return {
+      mode: 'attach',
+      name: record.name,
+      close: async () => {
+        await local.close();
+        await remote.close();
+      },
+    };
+  }
+  if (options.dir === undefined) throw new DefinitionError('No backend folder to serve.');
+  const running = await startBackend(options.dir, { host: '127.0.0.1', port: 0 });
+  const api = httpAdminClient(`http://127.0.0.1:${String(running.admin.port)}`, running.admin.token);
+  const server = createMcpServer({ api, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}` });
+  await server.connect(local);
+  return {
+    mode: 'headless',
+    name: running.engine.definition.name,
+    close: async () => {
+      await server.close();
+      await running.stop();
+    },
+  };
+}

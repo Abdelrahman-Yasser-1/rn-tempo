@@ -1,356 +1,408 @@
 {
   "title": "Night Yard screen IDs and coverage",
   "generated": "2026-12-11",
+  "updated": "2026-12-12",
   "source": "designs/5-night-yard.html read 2026-12-11; IDs follow the Signal letter scheme",
   "counts": {
     "total": 68,
-    "drawn": 15,
-    "to_design": 53,
+    "drawn": 66,
+    "to_design": 2,
     "tasks": 64
   },
-  "how_to_read": "drawn = the state exists in designs/5-night-yard.html. to_design = the ID is defined here and needs a Night Yard pass before that task can close.",
+  "how_to_read": "drawn = the state exists in designs/5-night-yard.html or designs/6-night-yard-screens.html (drawn_in says which). to_design = the ID is defined here and needs a Night Yard pass before that task can close. I2 and I3 stay to design while phase I is deferred.",
   "screens": [
     {
       "id": "A1",
       "name": "Home",
       "body": "One card per local backend: port, routes, mocks, health, traffic and the tunnel",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "E1",
       "name": "Mocks",
       "body": "Rules bound to a route, matched by method and path, hit count and its own switch",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "D1",
       "name": "Content",
       "body": "CMS adapters side by side, fields edited in place, Arabic shown RTL in an LTR shell",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "G1",
       "name": "Agents",
       "body": "MCP connections with scopes, a review queue for writes, an audit trail of denials",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "I1",
       "name": "Share",
       "body": "One public link per backend: read-only, mocks included, revocable, with a stranger preview",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R1",
       "name": "Request",
       "body": "Section list, editor, response. The layout the rest of the app hangs off",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R2",
       "name": "URL, method, variables",
       "body": "The URL as parsed tokens, one autocomplete for variables and routes, create in place",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R3",
       "name": "Body, JSON",
       "body": "Focus-mode JSON editor: schema completion, inline error with a fix, validation strip",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R4",
       "name": "Body, form",
       "body": "Typed rows for form and multipart, the exact encoded preview, conversion between modes",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R5",
       "name": "Headers",
       "body": "Inherited vs override, duplicates named with the fix, bulk edit over the same rows",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R6",
       "name": "Authorization",
       "body": "OAuth2 with PKCE, a token card that shows when it dies, secrets kept out of the collection",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R7",
       "name": "Body, GraphQL",
       "body": "Operation, variables and schema docs in one view, completion driven by the schema",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R8",
       "name": "Response",
       "body": "Tree, tests, diff against the previous run, timing phases, save as fixture",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "R9",
       "name": "Environments",
       "body": "Variables per scope, secrets, and every import entry point in one place",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "X1",
       "name": "States and keyboard",
       "body": "Sending, empty, 500, backend down, and the full key map",
-      "drawn": true
+      "drawn": true,
+      "drawn_in": "designs/5-night-yard.html"
     },
     {
       "id": "A2",
       "name": "Backend switcher",
       "body": "The list behind Home: state shape, port, last used, right-click actions",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A3",
       "name": "First run",
       "body": "Five steps: welcome, framework, HTTPS, connect, next steps",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A4",
       "name": "Home, nothing yet",
       "body": "Empty state with one action: create a project or open a folder",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A5",
       "name": "Command palette",
       "body": "Actions, routes, records and guide pages in one ranked list",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A6",
       "name": "Guide panel",
       "body": "The page for the current screen, searchable, offline",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A7",
       "name": "Shortcuts sheet",
       "body": "Every command with its keys, per platform",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A8",
       "name": "What is new",
       "body": "After an update, and the one suggestion on Home",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "A9",
       "name": "Open a project",
       "body": "Folder picker, recent projects, and attaching to an engine already running",
-      "drawn": false,
-      "area": "App shell and Home"
+      "drawn": true,
+      "area": "App shell and Home",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E2",
       "name": "Mock detail",
       "body": "Request tab: path params, query, headers with Required, example body",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E3",
       "name": "Responses",
       "body": "Scenario chips with status and delay, when-conditions, reorder, presets",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E4",
       "name": "Try it",
       "body": "Editable request beside the response, act as an app user, matched-by shown",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E5",
       "name": "Checks",
       "body": "OpenAPI request validation, strict 400, spec violations listed",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E6",
       "name": "Add and import",
       "body": "Endpoint kinds, OpenAPI import with preview, paste cURL",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E7",
       "name": "Other kinds",
       "body": "GraphQL, WebSocket, SSE and a captured endpoint",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "E8",
       "name": "Mocks, empty",
       "body": "Nothing mocked yet, with the import action first",
-      "drawn": false,
-      "area": "Mocks"
+      "drawn": true,
+      "area": "Mocks",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "R10",
       "name": "Collections",
       "body": "Folders and requests as files, drag to reorder, run a folder",
-      "drawn": false,
-      "area": "Request and response"
+      "drawn": true,
+      "area": "Request and response",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "R11",
       "name": "History",
       "body": "Recent sends, capped, with filters and restore into the editor",
-      "drawn": false,
-      "area": "Request and response"
+      "drawn": true,
+      "area": "Request and response",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "R12",
       "name": "Code sheet",
       "body": "cURL, fetch, axios, Python, Swift, Kotlin, Dart for the current request",
-      "drawn": false,
-      "area": "Request and response"
+      "drawn": true,
+      "area": "Request and response",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "R13",
       "name": "Run report",
       "body": "Collection run: pass and fail per request, timings, export JSON or JUnit",
-      "drawn": false,
-      "area": "Request and response"
+      "drawn": true,
+      "area": "Request and response",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D2",
       "name": "Tables",
       "body": "The grid, inline edit, multi-select, import and export",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D3",
       "name": "Record editor",
       "body": "Every field type beside the table",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D4",
       "name": "Fields",
       "body": "Types, and who can read or write each field",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D5",
       "name": "Users and tokens",
       "body": "App users, issue a token, who is signed in now",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D6",
       "name": "Media",
       "body": "Uploads with the records that use them",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D7",
       "name": "Content types",
       "body": "Fields and locales per type",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "D8",
       "name": "Snapshots",
       "body": "Named snapshots, restore, reset to seed",
-      "drawn": false,
-      "area": "Data and content"
+      "drawn": true,
+      "area": "Data and content",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T1",
       "name": "Traffic",
       "body": "Live list with source and status filters, and the last-hour line",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T2",
       "name": "Request detail",
       "body": "Headers and body, replay, save as scenario, open in Request",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T3",
       "name": "Server log",
       "body": "Time, level and message, raw log one click away",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T4",
       "name": "Send to app",
       "body": "Push, webhook and realtime emits from one panel",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T5",
       "name": "Upstream",
       "body": "Proxy target, headers to add, path rewrite, and what happens to unknown paths",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "T6",
       "name": "Interception",
       "body": "Per-endpoint mode, and mock or passthrough labelled on every row",
-      "drawn": false,
-      "area": "Traffic and interception"
+      "drawn": true,
+      "area": "Traffic and interception",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "C1",
       "name": "Connect sheet",
       "body": "Your app, devices, share and agents as four tabs",
-      "drawn": false,
-      "area": "Connect, devices and share"
+      "drawn": true,
+      "area": "Connect, devices and share",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "C2",
       "name": "Devices",
       "body": "Simulators, emulators, phones on the LAN and browsers, with state",
-      "drawn": false,
-      "area": "Connect, devices and share"
+      "drawn": true,
+      "area": "Connect, devices and share",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "C3",
       "name": "Device detail",
       "body": "CA state, install action, the manual step left, open a URL, screenshot",
-      "drawn": false,
-      "area": "Connect, devices and share"
+      "drawn": true,
+      "area": "Connect, devices and share",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "C4",
       "name": "Snippets and QR",
       "body": "A copyable snippet per framework, and a QR for a real device",
-      "drawn": false,
-      "area": "Connect, devices and share"
+      "drawn": true,
+      "area": "Connect, devices and share",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "I2",
@@ -370,106 +422,121 @@
       "id": "G2",
       "name": "MCP setup",
       "body": "Transports, token, profile, snippets for Claude Code, Codex and Cursor",
-      "drawn": false,
-      "area": "Agents"
+      "drawn": true,
+      "area": "Agents",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "G3",
       "name": "Agent activity",
       "body": "Tool calls in Traffic, with undo that restores the batch snapshot",
-      "drawn": false,
-      "area": "Agents"
+      "drawn": true,
+      "area": "Agents",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S1",
       "name": "Settings",
       "body": "One page, a section list, and a save bar that appears only when changed",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S2",
       "name": "Server and HTTPS",
       "body": "Port, CORS, certificates, and the trust state",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S3",
       "name": "Simulate",
       "body": "Network presets, faults, session mode, and the notice shown everywhere while on",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S4",
       "name": "Sign-in and OAuth",
       "body": "The OAuth mock, tokens, and who can issue them",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S5",
       "name": "Push and webhooks",
       "body": "Keys, targets, retries, and the capture inbox",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S6",
       "name": "Automated tests",
       "body": "Expect requests, and the CI session keys",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S7",
       "name": "Team",
       "body": "Members, roles, two-step reset, API keys, audit log",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "S8",
       "name": "Backup",
       "body": "Export, import, remove the backend",
-      "drawn": false,
-      "area": "Settings"
+      "drawn": true,
+      "area": "Settings",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "X2",
       "name": "Empty states",
       "body": "One per place, each with the single action that fills it",
-      "drawn": false,
-      "area": "States"
+      "drawn": true,
+      "area": "States",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "X3",
       "name": "Errors",
       "body": "Engine down, port taken, CA missing, share revoked",
-      "drawn": false,
-      "area": "States"
+      "drawn": true,
+      "area": "States",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "X4",
       "name": "Loading",
       "body": "Skeletons for lists, never a spinner over the whole window",
-      "drawn": false,
-      "area": "States"
+      "drawn": true,
+      "area": "States",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "X5",
       "name": "Platform chromes",
       "body": "The same window on macOS, Windows and Linux",
-      "drawn": false,
-      "area": "States"
+      "drawn": true,
+      "area": "States",
+      "drawn_in": "designs/6-night-yard-screens.html"
     },
     {
       "id": "X6",
       "name": "Tours",
       "body": "Three to five steps over a screen, Esc exits, keyboard first",
-      "drawn": false,
-      "area": "States"
+      "drawn": true,
+      "area": "States",
+      "drawn_in": "designs/6-night-yard-screens.html"
     }
   ],
   "coverage": [

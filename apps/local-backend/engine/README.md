@@ -50,7 +50,8 @@ node src/cli.ts snapshot export <dir> <file.zip>
 node src/cli.ts snapshot import <file.zip> <dir> [--no-certs]   # into a new or empty folder
 node src/cli.ts trust  mac | ios [--device UDID] | android [--serial ID]   # explicit; mac runs `mkcert -install`
 node src/cli.ts web    [--backends-dir <dir>] [--admin-port 8555] [--no-open]   # the dashboard in a browser, several backends
-node src/cli.ts serve  <dir> [--port 8443] [--http] [--admin-port N] [--no-watch] [--parent-stdin]
+node src/cli.ts mcp    [<dir>] [--backend <name>]   # MCP over stdio for an AI agent (see "MCP server")
+node src/cli.ts serve  <dir> [--port 8443] [--http] [--admin-port N] [--no-watch] [--parent-stdin] [--mcp-port N] [--no-mcp]
 ```
 
 `serve --parent-stdin` stops the engine when its stdin closes (the desktop app keeps the pipe open, so a crashed
@@ -498,6 +499,30 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/jso
 - Requests through the link show `source: "shared"` in the request log, and the link's own address counts as an
   allowed CORS origin. Revoking, expiry and stopping the backend end the link at once.
 
+## MCP server (T17.G1)
+
+AI agents drive a running backend over the Model Context Protocol
+([ADR-022](../../../docs/content/docs/adr/022-mcp-server.mdx)). One tool set, two transports:
+
+- **Streamable HTTP:** `serve` opens a third listener at `http://127.0.0.1:<port>/mcp` (`--no-mcp` turns it off,
+  `--mcp-port` picks the port; otherwise the port of the last run, kept in `.data/mcp-port`, else a free one). The
+  `ready` line carries its `mcp.url`. It is stateless: one `POST` per JSON-RPC message, JSON answers, no sessions.
+- **stdio:** `mcp [<dir>] [--backend <name>]` attaches to a running backend and relays to its HTTP endpoint, so the
+  agent sees the same live backend as the app. With a folder that no engine serves, it starts that backend itself
+  on free loopback ports. stdout carries the protocol only.
+
+Every HTTP request must come from this computer (loopback socket and `Host`), carry no `Origin` or a loopback one,
+and send the per-install token from `~/.tempo-local-backend/mcp/token` (0600, made on first use) as
+`Authorization: Bearer <token>`. Running backends record their endpoint in `~/.tempo-local-backend/mcp/running/`.
+The MCP endpoint is never on the public port or a share link.
+
+```bash
+claude mcp add mockyard -- npx @rn-tempo/local-backend mcp
+```
+
+Tools so far: `status` (name, base URL, counts, reload errors) and `list_endpoints`. Each is annotated read-only or
+destructive; phase G2 adds the rest of the tool set.
+
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
@@ -782,11 +807,11 @@ old definition keeps running.
 
 ## Two listeners
 
-| | Public | Admin |
-|---|---|---|
-| Address | `0.0.0.0:<port>` | `127.0.0.1:<random>` |
-| Auth | per endpoint | per-launch token (`Authorization: Bearer` or `x-tempo-token`) |
-| Routes | your endpoints, `/__health`, `/__docs` | `/__admin/...` only |
+| | Public | Admin | MCP (`serve` only) |
+|---|---|---|---|
+| Address | `0.0.0.0:<port>` | `127.0.0.1:<random>` | `127.0.0.1:<kept port>` |
+| Auth | per endpoint | per-launch token (`Authorization: Bearer` or `x-tempo-token`) | per-install token (`Authorization: Bearer`) |
+| Routes | your endpoints, `/__health`, `/__docs` | `/__admin/...` only | `POST /mcp` only |
 
 The public listener answers 404 for every `/__admin` route (tested). The admin listener also rejects a
 non-loopback `Host`. Admin routes: `definition` (get/put), `endpoints`, `collections` and field ops

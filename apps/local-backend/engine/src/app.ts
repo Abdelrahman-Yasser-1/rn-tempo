@@ -1,4 +1,5 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { BRAND } from './brand.ts';
@@ -36,6 +37,9 @@ import { CloudflaredProvider } from './share/cloudflared.ts';
 import { ShareManager } from './share/manager.ts';
 import type { ShareProvider } from './share/provider.ts';
 import type { TeamRelaySettings } from './share/team-relay.ts';
+import { httpAdminClient } from './mcp/admin-client.ts';
+import { mcpHomeDir, readOrCreateToken, recordRunning } from './mcp/home.ts';
+import { createMcpListener, MCP_PATH } from './mcp/http.ts';
 
 export interface StartOptions extends EngineOptions {
   /** Overrides `port` of backend.json. `0` picks a free port (tests). */
@@ -73,6 +77,12 @@ export interface StartOptions extends EngineOptions {
   shareProvider?: ShareProvider;
   /** Makes the provider of a team link from its settings (tests pass a stand-in). Defaults to the team relay. */
   shareRelay?: (settings: TeamRelaySettings) => ShareProvider;
+  /**
+   * Serve MCP (ADR-022) on its own listener on 127.0.0.1. Off unless given; `serve` turns it on. `dir` is the MCP home
+   * (the token and the records the `mcp` command reads, default `~/.tempo-local-backend/mcp`); `port` defaults to the
+   * port of the last run, else a free one. A backend mounted by a team server or without an admin listener has none.
+   */
+  mcp?: { dir?: string; port?: number };
 }
 
 export interface RunningBackend {
@@ -95,6 +105,8 @@ export interface RunningBackend {
   readonly port: number;
   /** Set when HTTPS was wanted but there is no certificate, so the server fell back to HTTP. */
   readonly notice?: string;
+  /** The MCP endpoint (ADR-022), when `mcp` was asked for. */
+  readonly mcp?: { url: string };
   stop(): Promise<void>;
 }
 
@@ -145,6 +157,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   let localBaseUrl = engine.publicPrefix;
   // The runner's live connections (WebSocket, SSE); closed when the backend stops.
   const live = new LiveClients(engine.outbound);
+  let mcp: RunningMcp | undefined;
   const adminServer = createAdminServer(manager, {
     routes: [
       {
@@ -220,6 +233,9 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   try {
     const port = options.mounted === undefined ? await listenOn(publicServer, options.port ?? engine.definition.port, options.host ?? '0.0.0.0') : 0;
     const adminPort = options.adminListener === false ? 0 : await listenOn(adminServer.server, options.adminPort ?? 0, '127.0.0.1');
+    if (options.mcp !== undefined && options.mounted === undefined && adminPort !== 0) {
+      mcp = await startMcp(options.mcp, { adminPort, adminToken: adminServer.token, dataDir: folder.dataDir, name: engine.definition.name, dir: engine.folder.dir, baseUrl: `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}` });
+    }
     if (options.mounted === undefined) localBaseUrl = `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}`;
     manager.startWatching();
     let stopping: Promise<void> | undefined;
@@ -236,6 +252,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       scheme: tls === undefined ? 'http' : 'https',
       port,
       ...(notice === undefined ? {} : { notice }),
+      ...(mcp === undefined ? {} : { mcp: { url: mcp.url } }),
       /** Stops both listeners and closes the database and logs. Safe to call twice. */
       stop(): Promise<void> {
         stopping ??= (async (): Promise<void> => {
@@ -243,7 +260,8 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
           await shares.close();
           live.closeAll();
           engine.realtime.closeAll();
-          await Promise.all([closeServer(publicServer), closeServer(adminServer.server)]);
+          mcp?.forget();
+          await Promise.all([closeServer(publicServer), closeServer(adminServer.server), ...(mcp === undefined ? [] : [closeServer(mcp.server)])]);
           engine.close();
           files.close();
           engineLog.close();
@@ -252,6 +270,8 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       },
     };
   } catch (error) {
+    mcp?.forget();
+    mcp?.server.close();
     manager.stopWatching();
     live.closeAll();
     publicServer.close();
@@ -260,5 +280,49 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
     files.close();
     engineLog.close();
     throw error;
+  }
+}
+
+interface RunningMcp {
+  server: Server;
+  url: string;
+  /** Removes the record the `mcp` command finds this backend by. */
+  forget: () => void;
+}
+
+/**
+ * Opens the MCP listener (ADR-022) and writes the record the `mcp` command attaches by. The port of the last run is tried
+ * first, so a client configured with the HTTP address keeps working; when it is taken a free port is used.
+ */
+async function startMcp(options: { dir?: string; port?: number }, backend: { adminPort: number; adminToken: string; dataDir: string; name: string; dir: string; baseUrl: string }): Promise<RunningMcp> {
+  const home = options.dir ?? mcpHomeDir();
+  const portFile = join(backend.dataDir, 'mcp-port');
+  const api = httpAdminClient(`http://127.0.0.1:${String(backend.adminPort)}`, backend.adminToken);
+  const server = createMcpListener({ context: { api, baseUrl: backend.baseUrl }, token: readOrCreateToken(home) });
+  const last = Number(readTextOr(portFile).trim());
+  let port: number;
+  if (options.port !== undefined) port = await listenOn(server, options.port, '127.0.0.1');
+  else {
+    try {
+      port = await listenOn(server, Number.isInteger(last) && last > 0 && last <= 65_535 ? last : 0, '127.0.0.1');
+    } catch {
+      port = await listenOn(server, 0, '127.0.0.1');
+    }
+  }
+  try {
+    writeFileSync(portFile, `${String(port)}\n`);
+  } catch {
+    // The next run picks a free port again.
+  }
+  const url = `http://127.0.0.1:${String(port)}${MCP_PATH}`;
+  const forget = recordRunning(home, { name: backend.name, dir: backend.dir, url, pid: process.pid, startedAt: new Date().toISOString() });
+  return { server, url, forget };
+}
+
+function readTextOr(file: string): string {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
   }
 }
