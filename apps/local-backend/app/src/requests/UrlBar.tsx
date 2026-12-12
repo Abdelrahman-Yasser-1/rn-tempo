@@ -2,6 +2,7 @@ import { useRef, type ClipboardEvent } from 'react';
 
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
+import { LIVE_HINT, LIVE_METHODS } from './live';
 import { METHOD_HINT, METHODS, pieces, resolve } from './model';
 
 export type UrlBarProps = Readonly<{
@@ -24,7 +25,16 @@ export type UrlBarProps = Readonly<{
   copied?: 'copying' | 'done' | 'failed' | undefined;
   /** Opens the Code sheet, the request in another language (R12). */
   onCode: () => void;
+  /** For a live request (WS or SSE), where its connection stands: Send then reads Connect or Disconnect. */
+  live?: 'idle' | 'opening' | 'open' | undefined;
 }>;
+
+/** The words on the Send button: Send for a request, Connect or Disconnect for a live one. */
+function sendLabel(sending: boolean, live: UrlBarProps['live']): string {
+  if (live === undefined) return sending ? 'Sending…' : 'Send';
+  if (live === 'opening') return 'Connecting…';
+  return live === 'open' ? 'Disconnect' : 'Connect';
+}
 
 /** What a variable resolves to, in the words of the chip under the bar (R2). */
 function chipText(
@@ -53,7 +63,12 @@ export function UrlBar(props: UrlBarProps) {
   const names = [
     ...new Set(parts.flatMap((part) => (part.variable === undefined ? [] : [part.variable]))),
   ];
-  const known = (METHODS as readonly string[]).includes(method);
+  const known = [...METHODS, ...LIVE_METHODS].some((item) => item === method);
+  const { live } = props;
+  const blocked =
+    live === undefined
+      ? !props.canSend || props.sending || url.trim() === ''
+      : live === 'opening' || (live === 'idle' && (!props.canSend || url.trim() === ''));
   const paste = (event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData('text');
     if (/^\s*curl\s/i.test(text)) {
@@ -74,11 +89,20 @@ export function UrlBar(props: UrlBarProps) {
           }}
         >
           {!known && <option value={method}>{method}</option>}
-          {METHODS.map((item) => (
-            <option key={item} value={item} title={METHOD_HINT[item]}>
-              {item}
-            </option>
-          ))}
+          <optgroup label="HTTP">
+            {METHODS.map((item) => (
+              <option key={item} value={item} title={METHOD_HINT[item]}>
+                {item}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Live">
+            {LIVE_METHODS.map((item) => (
+              <option key={item} value={item} title={LIVE_HINT[item]}>
+                {item}
+              </option>
+            ))}
+          </optgroup>
         </select>
         <div className="runner-url">
           <div ref={mirror} className="runner-url-mirror" aria-hidden="true">
@@ -117,10 +141,10 @@ export function UrlBar(props: UrlBarProps) {
         <button
           type="button"
           className="primary runner-send"
-          disabled={!props.canSend || props.sending || url.trim() === ''}
+          disabled={blocked}
           onClick={props.onSend}
         >
-          {props.sending ? 'Sending…' : 'Send'}
+          {sendLabel(props.sending, live)}
           <kbd aria-hidden="true">{shortcutLabel({ key: 'Enter' })}</kbd>
         </button>
         {props.canSave && (

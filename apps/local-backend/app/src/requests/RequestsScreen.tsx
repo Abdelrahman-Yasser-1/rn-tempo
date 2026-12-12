@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
@@ -39,6 +39,7 @@ import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
 import { usageOf, withCopied } from './environments';
 import { EnvironmentsEditor } from './EnvironmentsEditor';
+import { liveHides, liveKind, liveOpenBody } from './live';
 import {
   fingerprint,
   isDirty,
@@ -67,7 +68,11 @@ import { SaveDialog } from './SaveDialog';
 import { changedSettings, SettingsSection } from './SettingsSection';
 import { TestsSection } from './TestsSection';
 import { UrlBar } from './UrlBar';
+import { useLive } from './useLive';
 import './requests.css';
+
+/** The messages pane loads when a live request first opens, so it stays out of the app's first download. */
+const LivePane = lazy(() => import('./LivePane').then((module) => ({ default: module.LivePane })));
 
 const TAB_GROUP = 'runner-tabs';
 const TAB_LABELS: TabLabels = {
@@ -338,6 +343,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     saveEnvironment(backend, name);
   };
 
+  const live = useLive(backend);
   const send = useMutation({
     mutationFn: (target: RequestTab) =>
       adminSend<RunnerResponse>(api, backend, 'POST', '/runner/send', {
@@ -473,11 +479,22 @@ export function RequestsScreen({ backend }: { backend: string }) {
     else write.mutate({ target: tab, path: tab.path });
   };
   const sendNow = () => {
+    if (tab !== undefined && liveKind(tab.input.request.method) !== undefined) {
+      const state = live.state(tab.id);
+      if (state.session?.state === 'open') live.disconnect(tab.id);
+      else if (canWrite && !state.opening && tab.input.request.url.trim() !== '')
+        live.connect(
+          tab.id,
+          liveOpenBody(tab.input.request, environment?.name, tab.input.settings),
+        );
+      return;
+    }
     if (tab !== undefined && canWrite && !send.isPending && tab.input.request.url.trim() !== '')
       send.mutate(tab);
   };
 
   const close = (ids: readonly string[]) => {
+    live.drop(ids);
     setDrafts((previous) => {
       const tabs = previous.tabs.filter((item) => !ids.includes(item.id));
       const index = previous.tabs.findIndex((item) => item.id === previous.active);
@@ -530,6 +547,11 @@ export function RequestsScreen({ backend }: { backend: string }) {
   };
   const checkingTab = tab !== undefined && runChecks.isPending && runChecks.variables.id === tab.id;
   const auth: AuthState = tab === undefined ? NO_AUTH : (tab.auth ?? inferAuth(tab.input.request));
+  const method = tab?.input.request.method ?? '';
+  const kind = liveKind(method);
+  const liveState = tab === undefined ? undefined : live.state(tab.id);
+  const shownSections = SECTIONS.filter((item) => !liveHides(method, item));
+  const part = liveHides(method, section) ? 'params' : section;
   const sections =
     tab === undefined ? null : (
       <div className="runner-parts">
@@ -539,13 +561,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
           aria-label="Request parts"
           aria-orientation="vertical"
         >
-          {SECTIONS.map((item) => (
+          {shownSections.map((item) => (
             <li key={item} role="presentation">
               <button
                 type="button"
                 role="tab"
                 id={`runner-part-${item}`}
-                aria-selected={section === item}
+                aria-selected={part === item}
                 aria-controls="runner-part-panel"
                 onClick={() => {
                   setSection(item);
@@ -569,7 +591,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           className="runner-part"
           id="runner-part-panel"
           role="tabpanel"
-          aria-labelledby={`runner-part-${section}`}
+          aria-labelledby={`runner-part-${part}`}
         >
           {(() => {
             const props = {
@@ -577,24 +599,24 @@ export function RequestsScreen({ backend }: { backend: string }) {
               rows: tab.rows ?? {},
               onChange: setRequest,
             };
-            return section === 'params' ? (
+            return part === 'params' ? (
               <ParamsSection {...props} />
-            ) : section === 'auth' ? (
+            ) : part === 'auth' ? (
               <AuthSection
                 key={`${tab.id}-auth`}
                 request={tab.input.request}
                 auth={auth}
                 onChange={setAuth}
               />
-            ) : section === 'headers' ? (
+            ) : part === 'headers' ? (
               <HeadersSection {...props} />
-            ) : section === 'settings' ? (
+            ) : part === 'settings' ? (
               <SettingsSection
                 key={`${tab.id}-settings`}
                 settings={tab.input.settings}
                 onChange={setSettings}
               />
-            ) : section === 'tests' ? (
+            ) : part === 'tests' ? (
               <TestsSection
                 checks={tab.input.checks ?? []}
                 extract={tab.input.extract ?? []}
@@ -747,6 +769,15 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 onCopyCurl={copyCurl}
                 copied={copied?.id === tab.id ? copied.state : undefined}
                 onCode={openCode}
+                live={
+                  kind === undefined
+                    ? undefined
+                    : liveState?.opening === true
+                      ? 'opening'
+                      : liveState?.session?.state === 'open'
+                        ? 'open'
+                        : 'idle'
+                }
               />
               {warnings.length > 0 && (
                 <ul className="runner-warnings" aria-label="Before you send">
@@ -773,19 +804,36 @@ export function RequestsScreen({ backend }: { backend: string }) {
                   label="Request and response"
                   first={sections}
                   second={
-                    <ResponsePane
-                      response={outcome?.response}
-                      error={outcome?.error ?? null}
-                      sending={send.isPending && send.variables.id === tab.id}
-                      method={tab.input.request.method}
-                      tests={outcome?.tests}
-                      checking={checkingTab}
-                      hasChecks={
-                        (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
-                      }
-                      copyTo={copyTo}
-                      {...(canWrite ? { saveMock } : {})}
-                    />
+                    kind !== undefined && liveState !== undefined ? (
+                      <Suspense fallback={null}>
+                        <LivePane
+                          kind={kind}
+                          live={liveState}
+                          {...(canWrite
+                            ? {
+                                onSend: (text: string) => live.send(tab.id, text),
+                              }
+                            : {})}
+                          onClear={() => {
+                            live.clear(tab.id);
+                          }}
+                        />
+                      </Suspense>
+                    ) : (
+                      <ResponsePane
+                        response={outcome?.response}
+                        error={outcome?.error ?? null}
+                        sending={send.isPending && send.variables.id === tab.id}
+                        method={tab.input.request.method}
+                        tests={outcome?.tests}
+                        checking={checkingTab}
+                        hasChecks={
+                          (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
+                        }
+                        copyTo={copyTo}
+                        {...(canWrite ? { saveMock } : {})}
+                      />
+                    )
                   }
                   size={split}
                   minSize={30}
