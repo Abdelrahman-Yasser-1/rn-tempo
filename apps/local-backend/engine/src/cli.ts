@@ -22,6 +22,7 @@ import { trustAndroid, trustIos, trustMac } from './trust.ts';
 import { BackendRegistry } from './hub-backends.ts';
 import { ownerCommand, serverCommand, type ServerArgs } from './team-cli.ts';
 import { defaultBackendsDir, startWeb } from './web.ts';
+import { runMcpStdio } from './mcp/stdio.ts';
 
 const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
@@ -42,7 +43,8 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
                               the team server: accounts, roles, API keys and an audit log, for Docker behind Caddy
   ${BRAND.packages.cliUsageName} server owner create --email <email> [--name <name>] [--password-stdin]
   ${BRAND.packages.cliUsageName} server owner reset-password --email <email> [--password-stdin] [--reset-totp]
-  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode]
+  ${BRAND.packages.cliUsageName} mcp    [<dir>] [--backend <name>]   MCP over stdio for an AI agent: attaches to a running backend, or serves <dir> itself
+  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--mcp-port <n>] [--no-mcp]
 
 With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
 http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backends live in --backends-dir
@@ -52,13 +54,17 @@ http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backen
 with the header x-tempo-test-delays: 1.
 
 serve prints one JSON line on stdout when it is ready, with the admin port and its token.
-That line is the only place the token appears.
+That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
+clients need the token in ~/.tempo-local-backend/mcp/token.
 `;
 
 const err = (line: string): void => void process.stderr.write(`${line}\n`);
 
-async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined }): Promise<void> {
+async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined }): Promise<void> {
+  const mcpPort = values['mcp-port'] === undefined ? undefined : Number(values['mcp-port']);
+  if (mcpPort !== undefined && !(Number.isInteger(mcpPort) && mcpPort >= 0 && mcpPort <= 65_535)) throw new DefinitionError('--mcp-port must be a number from 0 to 65535.');
   const running = await startBackend(dir, {
+    ...(values['no-mcp'] === true ? {} : { mcp: mcpPort === undefined ? {} : { port: mcpPort } }),
     ...(values.port === undefined ? {} : { port: Number(values.port) }),
     ...(values.http === true ? { https: false } : {}),
     ...(values['admin-port'] === undefined ? {} : { adminPort: Number(values['admin-port']) }),
@@ -74,6 +80,7 @@ async function serve(dir: string, values: { port?: string | undefined; http?: bo
       scheme: running.scheme,
       port: running.port,
       admin: running.admin,
+      ...(running.mcp === undefined ? {} : { mcp: running.mcp }),
       ...(running.notice === undefined ? {} : { notice: running.notice }),
     })}\n`,
   );
@@ -114,6 +121,17 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
   say('  The dashboard listens on 127.0.0.1 only. Stop with Ctrl+C.');
   if (values['no-open'] !== true) openBrowser(running.url);
   const stop = (): void => void Promise.all([running.stop(), registry.stopAll()]).then(() => process.exit(0));
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+}
+
+/** `mcp`: stdout carries the protocol only, so every message for a person goes to stderr. */
+async function mcp(dir: string | undefined, backend: string | undefined): Promise<void> {
+  const session = await runMcpStdio({ ...(dir === undefined ? {} : { dir: resolve(dir) }), ...(backend === undefined ? {} : { backend }) });
+  err(`${BRAND.packages.cliUsageName} mcp: ${session.mode === 'attach' ? 'attached to' : 'serving'} ${session.name}`);
+  const stop = (): void => void session.close().then(() => process.exit(0));
+  process.stdin.once('end', stop);
+  process.stdin.once('close', stop);
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
 }
@@ -161,11 +179,15 @@ async function main(): Promise<void> {
       'reset-totp': { type: 'boolean' },
       device: { type: 'string' },
       serial: { type: 'string' },
+      backend: { type: 'string' },
+      'mcp-port': { type: 'string' },
+      'no-mcp': { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   const [command = 'web', dir] = positionals;
   if (values.help !== true && command === 'web') return web(values);
+  if (values.help !== true && command === 'mcp') return mcp(dir, values.backend);
   if (values.help !== true && command === 'server') return dir === 'owner' ? ownerCommand(positionals[2], values as ServerArgs) : serverCommand(values as ServerArgs);
   if (values.help === true || dir === undefined) {
     process.stdout.write(USAGE);
