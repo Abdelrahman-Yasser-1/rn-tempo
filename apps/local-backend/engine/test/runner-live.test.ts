@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocketServer } from 'ws';
 
 import { crudEndpoints } from '../src/folder.ts';
-import { liveUrl, parseLiveOpen, SseReader } from '../src/runner/live.ts';
+import { LiveClients, liveUrl, parseLiveOpen, SseReader } from '../src/runner/live.ts';
 import type { BackendInput } from '../src/schema.ts';
 import type { RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession } from '../src/shared/admin-api.ts';
 
@@ -177,6 +177,22 @@ describe('live connections: a WebSocket from a local engine', () => {
     expect(nothing.json.detail).toMatch(/Nothing is listening at localhost:1/);
     expect((await call('POST', '/runner/live/nope/send', { text: 'x' })).status).toBe(404);
     expect((await call('GET', '/runner/live/nope?after=x')).status).toBe(400);
+  });
+});
+
+describe('live connections: a host with more than one address', () => {
+  it('keeps the connection open when an earlier address refused it', async () => {
+    const echo = await echoServer();
+    // The server listens on 127.0.0.1 only, so the first address (::1) fails before the second one opens.
+    const clients = new LiveClients({ allowPrivate: true, requireHttps: false, resolve: () => Promise.resolve(['::1', '127.0.0.1']) });
+    try {
+      const session = await clients.open(parseLiveOpen({ kind: 'websocket', request: { method: 'GET', url: `ws://echo.test:${String(echo.port)}/`, headers: [] } }));
+      expect(session.state).toBe('open');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(clients.read(session.id, 0).session.state).toBe('open');
+    } finally {
+      clients.closeAll();
+    }
   });
 });
 
