@@ -170,6 +170,13 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /share': 'owner',
   'POST /share': 'owner',
   'DELETE /share': 'owner',
+  /** MCP (T17.G4): the endpoint, its token and its settings belong to this computer, and the status holds the folder's path. */
+  'GET /mcp': 'owner',
+  'PUT /mcp/settings': 'owner',
+  'GET /mcp/token': 'owner',
+  'GET /mcp/activity': 'viewer',
+  /** The MCP tools report each call with the backend's own token. */
+  'POST /mcp/activity': 'owner',
   'GET /test-snapshot': 'admin',
   'GET /openapi': 'viewer',
   'GET /types': 'viewer',
