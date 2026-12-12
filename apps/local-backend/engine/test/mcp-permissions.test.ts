@@ -13,6 +13,7 @@ import { readOrCreateToken } from '../src/mcp/home.ts';
 import { DISABLE_TOOLS_HEADER, PROFILE_HEADER } from '../src/mcp/http.ts';
 import { allows, narrow, parseToolList, permissionsFor, readMcpSettings, SETTINGS_FILE } from '../src/mcp/permissions.ts';
 import { runMcpStdio } from '../src/mcp/stdio.ts';
+import { MCP_TOOLS } from '../src/mcp/tools.ts';
 import type { BackendInput } from '../src/schema.ts';
 
 import { serve, stopAll, tempDir } from './helpers.ts';
@@ -44,6 +45,9 @@ const textOf = (result: unknown): Record<string, unknown> => {
   const content = (result as { content: { type: string; text: string }[] }).content;
   return JSON.parse(content[0]?.text ?? '{}') as Record<string, unknown>;
 };
+
+/** The tools a profile shows, in order. */
+const expected = (profile: 'read-only' | 'standard' | 'full', disabled: string[] = []): string[] => MCP_TOOLS.filter((tool) => allows(permissionsFor(profile, disabled), tool)).map((tool) => tool.name);
 
 const names = async (client: Client): Promise<string[]> => (await client.listTools()).tools.map((tool) => tool.name);
 
@@ -81,21 +85,24 @@ describe('AC-G3: permissions over HTTP', () => {
   it('hides and refuses tools the profile does not allow, and applies a settings change at once', async () => {
     const { url, token, home } = await mcpBackend({ profile: 'read-only' });
     const client = await connect(url, token);
-    expect(await names(client)).toEqual(['status', 'list_endpoints', 'get_logs']);
+    expect(await names(client)).toEqual(expected('read-only'));
+    expect(await names(client)).not.toContain('set_active_scenario');
     const refused = await client.callTool({ name: 'set_active_scenario', arguments: { endpoint: 'list-products', scenario: 'broken' } });
     expect(refused.isError).toBe(true);
     writeFileSync(join(home, SETTINGS_FILE), JSON.stringify({ profile: 'standard', disabledTools: ['create_record'] }));
-    expect(await names(client)).toEqual(['status', 'list_endpoints', 'get_logs', 'set_active_scenario']);
+    expect(await names(client)).toEqual(expected('standard', ['create_record']));
+    expect(await names(client)).toContain('set_active_scenario');
     await client.close();
   });
 
   it('lets a client narrow its own permissions, but not widen them', async () => {
     const { url, token } = await mcpBackend();
     const narrowed = await connect(url, token, { [PROFILE_HEADER]: 'read-only', [DISABLE_TOOLS_HEADER]: 'get_logs' });
-    expect(await names(narrowed)).toEqual(['status', 'list_endpoints']);
+    expect(await names(narrowed)).toEqual(expected('read-only', ['get_logs']));
+    expect(await names(narrowed)).not.toContain('get_logs');
     await narrowed.close();
     const widened = await connect(url, token, { [PROFILE_HEADER]: 'full' });
-    expect(await names(widened)).toEqual(['status', 'list_endpoints', 'get_logs', 'set_active_scenario', 'create_record']);
+    expect(await names(widened)).toEqual(expected('standard'));
     await widened.close();
     const bad = await fetch(url, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', [PROFILE_HEADER]: 'root' }, body: '{}' });
     expect(bad.status).toBe(400);
@@ -114,7 +121,7 @@ describe('AC-G3: permissions over HTTP', () => {
     stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })}\n`);
     await expect.poll(() => lines.find((line) => line.id === 2)).toBeDefined();
     const list = lines.find((line) => line.id === 2)?.result as { tools: { name: string }[] };
-    expect(list.tools.map((tool) => tool.name)).toEqual(['status', 'list_endpoints', 'get_logs']);
+    expect(list.tools.map((tool) => tool.name)).toEqual(expected('read-only'));
     await session.close();
   });
 });

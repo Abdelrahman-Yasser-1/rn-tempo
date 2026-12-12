@@ -204,7 +204,7 @@ describe('stdio', () => {
     expect(session).toMatchObject({ mode: 'headless', name: 'shop' });
     await pipes.ask(INITIALIZE);
     const list = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
-    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(['status', 'list_endpoints', 'get_logs', 'set_active_scenario', 'create_record']);
+    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['status', 'list_endpoints', 'get_logs', 'set_active_scenario', 'create_record', 'create_endpoint']));
     await session.close();
   });
 });

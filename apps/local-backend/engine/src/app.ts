@@ -299,7 +299,7 @@ async function startMcp(options: McpOptions, backend: { adminPort: number; admin
     const settings = readMcpSettings(home);
     return permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
   };
-  const server = createMcpListener({ context: { api, batches: new BatchTracker(), baseUrl: backend.baseUrl }, token: readOrCreateToken(home), permissions });
+  const server = createMcpListener({ context: { api, batches: new BatchTracker(), baseUrl: backend.baseUrl, dir: backend.dir }, token: readOrCreateToken(home), permissions });
   const last = Number(readTextOr(portFile).trim());
   let port: number;
   if (options.port !== undefined) port = await listenOn(server, options.port, '127.0.0.1');
