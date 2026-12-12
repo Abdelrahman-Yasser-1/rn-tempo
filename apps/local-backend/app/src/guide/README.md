@@ -73,7 +73,25 @@ Reset tips and tours). Reset clears dismissals and `mockyard.tours.seen`, and
 keeps the enabled preference. Updates reach mounted tips
 immediately and storage events keep other windows in sync.
 
+## Get started and usage flags
+
+Home's Get started checklist (A4, T17.J4) comes from `checklist.ts`, grouped
+into Basics, Testing, Observe and simulate, and Power. Each item names a usage
+flag, a guide page and where Show me goes (a backend's place or a rail area);
+Show me opens that place with the page in the Guide panel. Items whose screen
+is not built yet have `built: false` and stay off Home. The phase that builds
+the screen sets it to true.
+
+Items tick from real use, never from clicks on the list. `usage.ts` keeps the
+flags in `mockyard.usage` on this computer only (nothing is sent anywhere).
+`withUsage(api)`, applied once in `main.tsx`, records a flag when an admin call
+that uses the feature succeeds (for example `PUT /scenarios/:id` for Switch a
+scenario, `GET /openapi` for Export OpenAPI). Connect your app counts the first
+request that the app did not send itself: Try it and runner sends are ignored
+for a few seconds, and so are requests through a share link. A screen whose
+feature has no admin call can call `markUsed(flag)` itself.
+
 Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
-the Guide panel following the screen, Help search and palette navigation. T17.C6 and T17.J1 are complete.
+the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1 and T17.J4 are complete.

@@ -38,3 +38,6 @@
 .guide-panel-header button { margin-left: auto; }
 .guide-panel .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; }
 .guide-offline { margin-left: auto; align-self: center; color: var(--md-faint); font-size: var(--md-fs-sm); }
+/* Get started (J4): one small heading per level; "Show me" sits at the end of its row. */
+.guide-level h3 { margin: var(--md-s5) 0 var(--md-s3); font-size: var(--md-fs-sm); color: var(--md-faint); font-weight: var(--md-fw-semibold); }
+.guide-level li > span:nth-child(2) { flex: 1; }

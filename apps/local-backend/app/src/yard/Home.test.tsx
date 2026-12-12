@@ -8,7 +8,7 @@ const props = () => ({
   onCreate: vi.fn(),
   onOpenFolder: vi.fn(),
   onForget: vi.fn(),
-  recent: [],
+  onShowMe: vi.fn(),
   canCreate: true,
   canManage: () => true,
 });
@@ -88,7 +88,7 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
-  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '3');
+  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '13');
 });
 it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
@@ -96,4 +96,22 @@ it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
   const card = await screen.findByRole('listitem', { name: 'shop' });
   fireEvent.click(within(card).getByRole('button', { name: 'Device QR for shop' }));
   expect(await screen.findByRole('dialog', { name: 'Device QR for shop' })).toBeInTheDocument();
+});
+it('AC-8: J4 groups Get started by level, ticks items from real use and leaves unbuilt features off', async () => {
+  localStorage.setItem('mockyard.usage', JSON.stringify(['send-request', 'mcp']));
+  const callbacks = props();
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  const basics = await screen.findByRole('list', { name: 'Basics' });
+  expect(screen.getByRole('list', { name: 'Testing' })).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Observe and simulate' })).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Power' })).toBeInTheDocument();
+  expect(screen.getByText('3 of 13 done')).toBeInTheDocument();
+  const send = within(basics).getByText('Send a request').closest('li');
+  expect(send).toHaveTextContent('Done');
+  expect(within(basics).getByText('Switch a scenario').closest('li')).toHaveTextContent('Not done yet');
+  expect(screen.queryByText('Share a link')).toBeNull();
+  expect(screen.queryByText('Run the collection')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Show me: Send a request' }));
+  expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
+  localStorage.removeItem('mockyard.usage');
 });

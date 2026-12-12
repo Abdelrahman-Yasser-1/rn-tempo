@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { BRAND } from '../brand';
 import { Tip } from '../guide/Tip';
 import { HelpLink } from '../guide/HelpLink';
+import { GetStarted } from '../guide/GetStarted';
+import type { ShowTarget } from '../guide/checklist';
+import { useUsage, type UsageFlag } from '../guide/usage';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { ContextMenu, menuPosition, type MenuPosition } from '../components/ContextMenu';
@@ -19,7 +22,7 @@ export type HomeProps = Readonly<{
   onCreate: () => void;
   onOpenFolder: () => void;
   onForget: (backend: BackendStatus) => void;
-  recent: readonly string[];
+  onShowMe: (target: ShowTarget) => void;
   canCreate: boolean;
   canManage: (path: string) => boolean;
 }>;
@@ -28,7 +31,7 @@ export function Home({
   onCreate,
   onOpenFolder,
   onForget,
-  recent,
+  onShowMe,
   canCreate,
   canManage,
 }: HomeProps) {
@@ -43,6 +46,7 @@ export function Home({
     returnFocus: HTMLElement;
   } | null>(null);
   const engine = useEngineActions();
+  const usage = useUsage();
   const devices = useQuery({
     queryKey: DEVICES_KEY,
     queryFn: () => api.listDevices(),
@@ -53,44 +57,14 @@ export function Home({
     setError(error instanceof Error ? error.message : String(error));
   };
   const running = list.filter((backend) => backend.state === 'running');
-  const first = list[0];
-  const opened = recent.some((path) => list.some((b) => b.path === path));
-  const progress = Number(Boolean(first)) + Number(running.length > 0) + Number(opened);
   const run = (backend: BackendStatus) => {
     engine.mutate(
       { kind: backend.state === 'running' ? 'stop' : 'start', paths: [backend.path] },
       { onError: report },
     );
   };
-  const steps = [
-    {
-      label: 'Create or open a backend',
-      done: Boolean(first),
-      disabled: !canCreate,
-      action: onCreate,
-    },
-    {
-      label: 'Start a backend',
-      done: running.length > 0,
-      disabled:
-        !first ||
-        engine.isPending ||
-        !canManage(first.path) ||
-        first.state === 'starting' ||
-        first.state === 'running',
-      action: () => {
-        if (first) run(first);
-      },
-    },
-    {
-      label: 'Open a backend',
-      done: opened,
-      disabled: !first,
-      action: () => {
-        if (first) onOpen(first.path);
-      },
-    },
-  ];
+  const trusted = devices.data?.devices.some((device) => device.trust === 'trusted') === true;
+  const used = new Set<UsageFlag>([...usage, ...(list.length > 0 ? ['project' as const] : []), ...(trusted ? ['trust-https' as const] : [])]);
   return (
     <div className="signal-home">
       <section aria-labelledby="signal-backends-title">
@@ -252,26 +226,7 @@ export function Home({
         )}
         {error && <p role="alert">{error}</p>}
       </section>
-      {list.length > 0 && (
-        <section aria-labelledby="signal-started">
-          <div className="signal-section-heading">
-            <h2 id="signal-started">Get started</h2>
-            <span className="signal-muted">{progress} of 3 complete</span>
-            <progress value={progress} max={3} aria-label="Get started progress" />
-          </div>
-          <ul className="signal-checklist">
-            {steps.map((step) => (
-              <li key={step.label}>
-                <span aria-hidden="true">{step.done ? '✓' : '○'}</span>
-                <button type="button" disabled={step.disabled} onClick={step.action}>
-                  {step.label}
-                </button>
-                <span className="sr-only">{step.done ? 'Complete' : 'Incomplete'}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {list.length > 0 && <GetStarted used={used} onShowMe={onShowMe} />}
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
         <p className="signal-muted">
