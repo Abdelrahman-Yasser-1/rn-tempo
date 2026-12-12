@@ -54,6 +54,7 @@ Turn the Tempo Local Backend into **Mockyard**, a standalone, production-ready d
   - **Share links:** the default provider is Cloudflare quick tunnels, behind the pluggable `ShareProvider` interface. The owner's own relay stays an option for team mode.
   - **Usability test:** the owner plus work colleagues who have not used the app (T17.J9).
   - **Repository:** it may be created before the final name is chosen and renamed later. The frozen identifiers above still wait for T17.K0.
+  - **Remaining screens (2026-12-12):** the 51 screens Night Yard named but did not draw are in `designs/6-night-yard-screens.html` (IDs in `designs/screen-ids-night-yard.md`); I2 and I3 wait with phase I.
 
 ## Product rules (every phase)
 - **Native desktop UI (Night Yard):** desktop density (13 px base text, 28 px rows), the Night Yard tokens in dark and light, WCAG AA contrast, visible focus, and each platform's own controls. The design ships its own display and text faces, so SF Pro is never required for correct layout; Windows and Linux fall back to `Segoe UI` and `Cantarell`/`Ubuntu`. Familiar API-client habits stay: request above or beside response, method labels, and ⌘↵ on macOS (⌃↵ on Windows and Linux) to send.
