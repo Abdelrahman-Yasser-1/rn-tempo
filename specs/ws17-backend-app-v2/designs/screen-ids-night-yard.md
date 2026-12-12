@@ -2,10 +2,10 @@
 
 The ID set every task from phase D onward accepts against. Night Yard ships 15 rendered states, not a screen inventory, so this file names the 15 that exist and defines the ones the app needs but the design does not draw yet.
 
-- Generated: 2026-12-11
+- Generated: 2026-12-11. Updated 2026-12-12: 51 of the 53 drawn in `designs/6-night-yard-screens.html`.
 - Source: designs/5-night-yard.html read 2026-12-11; IDs follow the Signal letter scheme
-- 68 IDs: 15 drawn, 53 to design. 64 task rows in the coverage table.
-- How to read it: **drawn** means the state is in `designs/5-night-yard.html` and the task matches it there. **To design** means the ID is defined here and needs a Night Yard pass before that task can close.
+- 68 IDs: 66 drawn (15 in `5-night-yard.html`, 51 in `6-night-yard-screens.html`), 2 to design (I2, I3, while phase I is deferred). 64 task rows in the coverage table.
+- How to read it: **drawn** means the state is in `designs/5-night-yard.html` or `designs/6-night-yard-screens.html` and the task matches it there. **To design** means the ID is defined here and needs a Night Yard pass before that task can close.
 
 ## Part 1: the 15 states Night Yard draws (15)
 
@@ -28,6 +28,8 @@ The ID set every task from phase D onward accepts against. Night Yard ships 15 r
 | X1 | States and keyboard | Sending, empty, 500, backend down, and the full key map |
 
 ## Part 2: the 53 screens to design
+
+All of Part 2 except I2 and I3 is drawn in `designs/6-night-yard-screens.html` (2026-12-12), in dark and light and in the three window chromes. I2 and I3 stay to design while phase I is deferred.
 
 ### App shell and Home (8)
 
