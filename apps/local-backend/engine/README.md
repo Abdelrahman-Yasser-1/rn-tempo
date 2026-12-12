@@ -42,6 +42,7 @@ root, or absolute). Apply writes only changed files.
 node src/cli.ts create <dir> [--name shop] [--preset empty|products|tempo-template] [--port 8443]
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
+node src/cli.ts expect <dir> --file <expectations.json> [--since <iso>] [--json]   # exit 1 when a request check fails
 node src/cli.ts snapshot export <dir> <file.zip>
 node src/cli.ts snapshot import <file.zip> <dir> [--no-certs]   # into a new or empty folder
 node src/cli.ts trust  mac | ios [--device UDID] | android [--serial ID]   # explicit; mac runs `mkcert -install`
@@ -366,6 +367,42 @@ answer has none).
 - **`unchecked`**: answers the backend does not describe (a handler), listed as information.
 - **Output**: the report as JSON (`ok`, `missing`, `extra`, `methodMismatches`, `differences`, `unchecked`, `counts`);
   the CLI prints text (or the JSON with `--json`) and exits 1 when `ok` is false.
+
+## Request checks (T17.H3)
+
+"Expect requests": checks that the app sent the requests it should have, answered from the request log. One function
+(`src/shared/expectations.ts`) serves the admin API, the test kit and the CLI, so they always agree. The screen comes
+with phase E and the MCP tool with phase G.
+
+An expectation is JSON; only `path` is required:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | A label for the result. Default: the method and path. |
+| `method` | `GET`, `POST`, … in any case, or `WS` for a live connection. Default: any. |
+| `path` | Without the query. `:name` is one segment and a final `*` the rest (`/orders/:id`, `/files/*`). A trailing slash is ignored. |
+| `query` | Query values that must be present with exactly these values. Others are allowed. |
+| `body` | Part of the JSON body: an object needs the keys it lists, a list the same length and each item in order, anything else equality. |
+| `count` | A number for exactly that many, or `{ "min", "max" }` (min 0 when left out). Default: at least one. |
+| `since`, `until` | ISO 8601 times: `since` inclusive, `until` exclusive. |
+
+Each result has `ok`, the expectation in words (`POST /orders with a body matching {"quantity":2}, at least once`),
+`found`, the matching `requestIds`, and when it fails up to three **near misses**: requests to the same path that
+missed on the method, the query or the body, each with the reason (`body.quantity was 1, expected 2`). The log is
+redacted before it is read, so passwords and tokens in a body read `[redacted]` and cannot be matched, and a body cut
+for size (over 32 KB) is never compared.
+
+- **Admin API:** `POST /__admin/requests/check` with `{ "expectations": [...], "after"?: <request id> }` answers
+  `{ ok, results }` from the last 500 requests kept in memory (`after` limits it to requests after that id). Any
+  role that can read the log can run it. Bad input is a 400 that names the field (`0.path: A path starts with /.`).
+- **Test kit:** `backend.expectRequest(expectation)` throws an error with the same words and the near misses when the
+  check fails, `backend.checkRequests([...])` returns the report, and `await backend.waitForRequest(expectation,
+  { timeoutMs })` waits (default 5000 ms) for a request the app sends later. They see the requests since the start or
+  the last `reset()`, and `since`/`until` follow `time.set()`.
+- **CLI:** `expect <dir> --file <file>` reads `.data/logs/requests-*.jsonl` of a backend that was served and exits 1
+  when a check fails, so a CI job can serve the backend, run the app's end-to-end tests, stop it and check. The file
+  holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
+  again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
 ## Snapshots (AC-LB-9)
 

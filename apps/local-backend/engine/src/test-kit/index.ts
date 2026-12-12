@@ -9,11 +9,13 @@ import { TEST_MODE_NOW } from '../constants.ts';
 import type { Row } from '../store.ts';
 import { loadTestSnapshotData, writeTestSnapshotFiles } from '../test-snapshot.ts';
 import { validateRecord } from '../values.ts';
+import { parseExpectations } from '../expectations.ts';
+import { checkExpectation, checkExpectations, type ExpectationResult, type RequestExpectation } from '../shared/expectations.ts';
 import { openSocket, openStream, postGraphql } from './live.ts';
 import { loadSource, type LoadedSource } from './source.ts';
 import type { TempoBackend, TempoBackendOptions } from './types.ts';
 
-export type { RecordedRequest, SseEvent, TempoBackend, TempoBackendOptions, TestSocket, TestStream } from './types.ts';
+export type { ExpectationReport, ExpectationResult, NearMiss, RecordedRequest, RequestExpectation, SseEvent, TempoBackend, TempoBackendOptions, TestSocket, TestStream } from './types.ts';
 
 type Hook = (fn: () => void | Promise<void>, timeoutMs?: number) => void;
 interface JestGlobals {
@@ -23,6 +25,20 @@ interface JestGlobals {
 }
 
 const HOOK_TIMEOUT_MS = 30_000;
+const WAIT_MS = 5000;
+
+/** Validates expectations as the admin API does, so a typo fails loudly instead of matching nothing. */
+function validated(expectations: unknown): RequestExpectation[] {
+  const parsed = parseExpectations(expectations);
+  if (!parsed.ok) throw new Error(`Invalid request expectation: ${parsed.problems.map((problem) => problem.replace(/^\d+\./, '').replace(/^\d+: /, '')).join('; ')}`);
+  return parsed.expectations;
+}
+
+/** The error a failed check throws: the message, then the closest misses. */
+function failure(result: ExpectationResult): Error {
+  return new Error([result.message, ...result.nearMisses.map((miss) => `       request ${String(miss.id)} ${miss.method} ${miss.url}: ${miss.reason}`)].join('\n'));
+}
+
 const quote = (name: string): string => `"${name.replace(/"/g, '""')}"`;
 
 /**
@@ -220,6 +236,34 @@ export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBacke
     events: { on: (listener) => engine().events.on(listener) },
     webhooks: { deliveries: () => engine().webhooks.captured() },
     requests: () => engine().requests.snapshot(requestsAfter),
+    expectRequest(expectation) {
+      const [checked] = validated([expectation]) as [RequestExpectation];
+      const result = checkExpectation(engine().requests.snapshot(requestsAfter), checked);
+      if (!result.ok) throw failure(result);
+      return result;
+    },
+    checkRequests: (expectations) => checkExpectations(engine().requests.snapshot(requestsAfter), validated(expectations)),
+    waitForRequest(expectation, waitOptions) {
+      const [checked] = validated([expectation]) as [RequestExpectation];
+      const live = engine();
+      const after = requestsAfter;
+      const check = (): ExpectationResult => checkExpectation(live.requests.snapshot(after), checked);
+      const first = check();
+      if (first.ok) return Promise.resolve(first);
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          unsubscribe();
+          reject(failure(check()));
+        }, waitOptions?.timeoutMs ?? WAIT_MS);
+        const unsubscribe = live.requests.subscribe(() => {
+          const result = check();
+          if (!result.ok) return;
+          clearTimeout(timer);
+          unsubscribe();
+          resolve(result);
+        });
+      });
+    },
     reset,
   };
 

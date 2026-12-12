@@ -1,3 +1,7 @@
+import type { ExpectationReport, ExpectationResult, RequestExpectation } from '../shared/admin-api.ts';
+
+export type { ExpectationReport, ExpectationResult, NearMiss, RequestExpectation } from '../shared/admin-api.ts';
+
 /** A request the backend answered, with secrets replaced. */
 export interface RecordedRequest {
   id: number;
@@ -86,6 +90,17 @@ export interface TempoBackend {
   };
   /** The requests the backend answered since the start or the last `reset()`, redacted (tokens and passwords are replaced). */
   requests(): RecordedRequest[];
+  /**
+   * Checks that the app sent a request: method, path pattern (`/orders/:id`, `/files/*`), query values, part of the JSON
+   * body, how many times (default at least once) and a time window, against `requests()`. Throws an error that says what was
+   * expected, how many matched and the closest misses; returns the result when it holds. Passwords and tokens in bodies are
+   * redacted in the log, so they cannot be matched.
+   */
+  expectRequest(expectation: RequestExpectation): ExpectationResult;
+  /** The same checks for a list, without throwing: `ok` and one result each. */
+  checkRequests(expectations: RequestExpectation[]): ExpectationReport;
+  /** Waits until `expectRequest` would pass (default up to 5000 ms), for requests the app sends later. Rejects with the same message on timeout. */
+  waitForRequest(expectation: RequestExpectation, options?: { timeoutMs?: number }): Promise<ExpectationResult>;
   /** Back to the state at the start: data, media, users, scenarios, clock, sequences and recorded requests. */
   reset(): void;
 }

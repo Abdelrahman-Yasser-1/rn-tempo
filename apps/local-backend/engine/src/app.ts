@@ -20,6 +20,7 @@ import { adminPushRoutes } from './admin-push.ts';
 import { adminOauthRoutes } from './admin-oauth.ts';
 import { adminImportRoutes } from './import/admin-import.ts';
 import { adminSnapshotRoutes } from './admin-snapshots.ts';
+import { adminExpectationRoutes } from './admin-expectations.ts';
 import { SnapshotShelf } from './snapshots.ts';
 import { buildOpenApi } from './openapi.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
@@ -158,6 +159,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
         handler: (ctx) => testSnapshotReply(() => buildTestSnapshot({ dir: engine.folder.dir, db: engine.store.db, collections: engine.definition.collections.map((collection) => collection.name) }), ctx.headers['if-none-match']),
       },
       ...adminSnapshotRoutes(new SnapshotShelf(manager), errorReply),
+      ...adminExpectationRoutes(engine),
       ...adminRealtimeRoutes(engine),
       ...adminWebhookRoutes(engine, manager, errorReply),
       ...adminInboxRoutes(engine),
