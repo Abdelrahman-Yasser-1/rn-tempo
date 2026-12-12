@@ -1,5 +1,6 @@
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
+import type { ShowTarget } from '../guide/checklist';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
@@ -162,6 +163,14 @@ function SignalWindow() {
       return;
     }
     setGuidePick({ page, screen: helpScreen });
+    setGuideOpen(true);
+  };
+  /** "Show me" from Get started: the place (on the backend select() would pick) or area, with its guide page beside it. */
+  const showMe = ({ page, place, area }: ShowTarget) => {
+    const target = backend?.path ?? state.recentBackends.find((path) => list.some((b) => b.path === path)) ?? list[0]?.path;
+    if (area) dispatch({ type: 'area', area });
+    else if (place && target) open(target, place);
+    setGuidePick({ page, screen: place && target ? PLACE_GUIDE[place] : 'home' });
     setGuideOpen(true);
   };
   const toggleGuide = () => {
@@ -397,7 +406,7 @@ function SignalWindow() {
                 }}
                 onOpenFolder={openFolder}
                 onForget={setRemoving}
-                recent={state.recentBackends}
+                onShowMe={showMe}
                 canCreate={canCreate}
                 canManage={canManage}
               />

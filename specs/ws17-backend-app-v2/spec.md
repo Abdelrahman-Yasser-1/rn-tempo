@@ -565,13 +565,14 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - a saved request collection with tests, two environments, a snapshot, a disabled proxy target
   
   Each item links to its guide page. "Reset demo" restores it.
-- [ ] **T17.J4** Get started checklist on Home, grouped by level. It tracks progress locally, from real use rather than clicks on the checklist:
+- [x] **T17.J4** Get started checklist on Home, grouped by level. It tracks progress locally, from real use rather than clicks on the checklist:
   - **Basics:** create or open a project, connect your app, trust HTTPS on a device, switch a scenario, send a request.
   - **Testing:** save a collection, add a test, run the collection, use an environment secret.
   - **Observe and simulate:** replay from Traffic, save a response as a scenario, simulate offline, record with the proxy.
   - **Power:** take and restore a snapshot, connect an AI agent (MCP), share a link, export OpenAPI.
   
   Each item has "Show me": it opens the right screen and runs that feature's tour.
+  - Done as (A4): `guide/checklist.ts` and `GetStarted` on Home; flags in `mockyard.usage` from `withUsage` (admin calls that succeeded, and the first request the app did not send). Show me opens the place with its guide page; tours join it in J5. Run the collection, Replay from Traffic, Record with the proxy and Share a link stay hidden until their screens exist.
 - [ ] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the endpoint Responses tab, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
 - [ ] **T17.J6** Discovery without nagging:
   - **"Did you know":** one suggestion on Home for a feature this user hasn't tried yet, based only on local usage flags (no telemetry), and dismissible.

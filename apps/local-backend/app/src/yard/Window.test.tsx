@@ -281,6 +281,16 @@ it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
   await userEvent.click(screen.getByRole('option', { name: 'Reset tips and tours' }));
   expect(localStorage.getItem('mockyard.tours.seen')).toBeNull();
 });
+it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside it', async () => {
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Show me: Export OpenAPI' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Mocks' })).toBeInTheDocument();
+  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Export the backend' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Close the guide' }));
+  await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: /Home/ }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Show me: Connect an AI agent' }));
+  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Connect an AI agent' })).toBeInTheDocument();
+});
 it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
