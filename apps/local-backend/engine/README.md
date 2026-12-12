@@ -405,7 +405,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E3, T17.E7)
+## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -490,12 +490,12 @@ environments/
 A run sends every saved request of a collection or folder, one after the other, in the order the tree lists them: by
 name with numbers in order, a sub-folder run in full where it falls (`1 Sign in`, `2 Orders/…`, `10 Sign out`).
 
-- **Pass or fail:** a request passes when it gets an answer with a status below 400. It fails when it gets 400 or more,
-  gets no answer, has a `{{variable}}` with no value, or its file could not be read; the run goes on to the next one.
-  Assertions and values passed from one request to the next come with scripts (T17.E5).
+- **Pass or fail:** a request with checks passes when they all pass (see "Checks and extracted values" below); one
+  without passes when it gets an answer with a status below 400. It fails when it gets no answer, has a `{{variable}}`
+  with no value, extracts nothing where it should, or its file could not be read; the run goes on to the next one.
 - **Route:** `POST /runner/run` `{ collection, environment?, variables? }` (editor) answers the report: `collection`,
   `environment`, `startedAt`, `totalMs`, `total`, `passed`, `failed` and a result per request (`path`, `name`, `method`,
-  `url` as written, `passed`, `status`, `totalMs`, `size`, `error`). It sends as `POST /runner/send` does (a team server
+  `url` as written, `passed`, `status`, `totalMs`, `size`, `error`, and `checks` and `extracted` when it has them). It sends as `POST /runner/send` does (a team server
   only to its own API, in process) and adds nothing to the history.
 - **CLI, for CI:** `run <dir> <collection>` sends from the machine it runs on, to any URL, and changes nothing in the
   folder. `--env` names an environment (default `Local`, whose `baseUrl` is the address `serve` uses for the folder, or
@@ -508,6 +508,34 @@ name with numbers in order, a sub-folder run in full where it falls (`1 Sign in`
 node src/cli.ts serve ./shop --http &
 node src/cli.ts run ./shop "Smoke tests" --var token="$API_TOKEN" --junit reports/smoke.xml
 ```
+
+### Checks and extracted values (T17.E5)
+
+A saved request can hold checks on its response and values to copy into variables, set in a form, with no code (no
+script runs, so this works the same on a team server):
+
+```json
+{ "method": "POST", "url": "{{baseUrl}}/login", "headers": [], "body": { "kind": "json", "text": "{…}" },
+  "checks": [{ "source": "status", "op": "equals", "value": "200" },
+             { "source": "json", "path": "data.user.roles.length", "op": "greaterThan", "value": "0" }],
+  "extract": [{ "variable": "token", "source": "json", "path": "data.token" }] }
+```
+
+- **A check** reads the `status`, a `header` (by name, repeated ones joined with `, `), a `json` value, the `body` text
+  or the `time` in milliseconds, and compares it with `equals`, `notEquals`, `contains`, `notContains`, `exists`,
+  `notExists`, `lessThan` or `greaterThan` (these two compare numbers). Values are compared as text: a JSON string as it
+  is, anything else as JSON (`5`, `true`, `{"id":7}`). A failed check says why: `Expected the status to equal "200". It
+  is "401".`
+- **JSON paths:** `data.token`, `items[0].id`, `$.user["first name"]`; `length` counts a list or a text.
+- **An extract** copies a `json` value or a `header` into a variable. In a collection run it fills in the
+  `{{variables}}` of the requests after it (taking the place of an environment or `--var` value), so a login request can
+  hand its token to the rest. One that finds nothing fails its request. The report names the variables a request set,
+  never their values, since they are often tokens.
+- **In a run:** a request with checks passes when they all pass, whatever its status, so a check can expect a 404. A
+  request with only extracts still needs a status below 400. JUnit marks a failed check as `type="check"`.
+- **Route:** `POST /runner/checks` `{ response, checks?, extract? }` (viewer) runs them on a response the runner already
+  got (what `POST /runner/send` answered) and answers `{ passed, results, variables, missing }`, for the runner screen
+  after a single send. Nothing is sent or saved. A request holds at most 50 checks and 20 extracts.
 
 ### Save as scenario (T17.E3)
 

@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 
 import type { RunnerFolder, RunnerRequest, RunnerResponse, RunnerRun, RunnerRunReport, RunnerRunResult, RunnerSendSettings } from '../shared/admin-api.ts';
+import { missingMessage, runChecks } from './checks.ts';
 import { collator, RunnerFileNotFound, splitPath, type RunnerFiles } from './files.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError } from './send.ts';
 
@@ -66,8 +67,10 @@ function findFolder(files: RunnerFiles, path: string): { folder: RunnerFolder; p
 
 /**
  * Runs every saved request of a collection or folder, one after the other, and reports which passed (T17.E6). A request
- * passes when it gets an answer with a status below 400; one that gets no answer, has a variable with no value or could
- * not be read fails, and the run goes on. Throws when the folder or the environment does not exist.
+ * with checks passes when they all pass (T17.E5); one without passes when it gets an answer with a status below 400. One
+ * that gets no answer, has a variable with no value, could not be read or extracts nothing where it should fails, and the
+ * run goes on. Values a request extracts fill in the `{{variables}}` of the requests after it. Throws when the folder or
+ * the environment does not exist.
  */
 export async function runCollection(files: RunnerFiles, run: RunnerRun, send: RunnerSender): Promise<RunnerRunReport> {
   const { folder, problems } = findFolder(files, run.collection);
@@ -98,8 +101,32 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     try {
       const { request, settings } = prepareSend({ request: saved.request, variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
       const response = await send(request, settings);
-      const passed = response.status < FAILING_STATUS;
-      results.push({ ...base, passed, status: response.status, totalMs: response.timing.totalMs, size: response.size, ...(passed ? {} : { error: `Answered ${String(response.status)}${response.statusText === '' ? '' : ` ${response.statusText}`}.` }) });
+      const answered = { status: response.status, totalMs: response.timing.totalMs, size: response.size };
+      const checks = saved.checks ?? [];
+      const extracts = saved.extract ?? [];
+      if (checks.length === 0 && extracts.length === 0) {
+        const passed = response.status < FAILING_STATUS;
+        results.push({ ...base, passed, ...answered, ...(passed ? {} : { error: `Answered ${String(response.status)}${response.statusText === '' ? '' : ` ${response.statusText}`}.` }) });
+        continue;
+      }
+      const outcome = runChecks(response, checks, extracts);
+      // Without checks of its own, a request that extracts still needs a status below 400.
+      const statusFailed = checks.length === 0 && response.status >= FAILING_STATUS;
+      Object.assign(variables, outcome.variables);
+      const reasons = [
+        ...(statusFailed ? [`Answered ${String(response.status)}${response.statusText === '' ? '' : ` ${response.statusText}`}.`] : []),
+        ...outcome.results.filter((result) => !result.passed).map((result) => result.message ?? 'A check failed.'),
+        ...(outcome.missing.length === 0 ? [] : [missingMessage(extracts, outcome.missing)]),
+      ];
+      const extracted = Object.keys(outcome.variables);
+      results.push({
+        ...base,
+        passed: reasons.length === 0,
+        ...answered,
+        ...(reasons.length === 0 ? {} : { error: reasons.join(' ') }),
+        ...(checks.length === 0 ? {} : { checks: outcome.results }),
+        ...(extracted.length === 0 ? {} : { extracted }),
+      });
     } catch (error) {
       if (!(error instanceof RunnerSendError || error instanceof RunnerNetworkError)) throw error;
       results.push({ ...base, passed: false, error: error.message });
@@ -137,7 +164,7 @@ export function junitReport(report: RunnerRunReport): string {
     const classname = result.path.split('/').slice(0, -1).join('.');
     const open = `    <testcase classname="${xml(classname)}" name="${xml(result.method === undefined ? result.name : `${result.method} ${result.name}`)}" time="${seconds(result.totalMs)}"`;
     if (result.passed) lines.push(`${open}/>`);
-    else lines.push(`${open}>`, `      <failure message="${xml(result.error ?? 'Failed.')}" type="${result.status === undefined ? 'no-answer' : 'status'}"/>`, '    </testcase>');
+    else lines.push(`${open}>`, `      <failure message="${xml(result.error ?? 'Failed.')}" type="${result.status === undefined ? 'no-answer' : result.checks?.some((check) => !check.passed) === true ? 'check' : 'status'}"/>`, '    </testcase>');
   }
   lines.push('  </testsuite>', '</testsuites>', '');
   return lines.join('\n');
@@ -148,7 +175,8 @@ export function formatRunReport(report: RunnerRunReport): string {
   const lines = [`${report.collection}${report.environment === undefined ? '' : ` with ${report.environment}`}`];
   for (const result of report.results) {
     const label = `${result.method === undefined ? '' : `${result.method} `}${result.path}`;
-    const detail = result.passed ? `${String(result.status)}  ${String(Math.round(result.totalMs ?? 0))} ms` : (result.error ?? 'Failed.');
+    const checks = result.checks === undefined ? '' : `  ${String(result.checks.length)} check${result.checks.length === 1 ? '' : 's'}`;
+    const detail = result.passed ? `${String(result.status)}  ${String(Math.round(result.totalMs ?? 0))} ms${checks}` : (result.error ?? 'Failed.');
     lines.push(`  ${result.passed ? 'pass' : 'FAIL'}  ${label}  ${detail}`);
   }
   lines.push(report.total === 0 ? 'No saved requests to run.' : `${String(report.passed)} passed, ${String(report.failed)} failed, ${String(report.total)} in ${String(report.totalMs)} ms.`);

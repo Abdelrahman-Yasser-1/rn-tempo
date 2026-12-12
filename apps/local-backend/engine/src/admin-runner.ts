@@ -3,6 +3,7 @@ import type { Engine } from './engine.ts';
 import type { Manager } from './manager.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { generateCode } from './runner/codegen.ts';
+import { parseChecksInput, runChecks } from './runner/checks.ts';
 import { parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
@@ -11,7 +12,7 @@ import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runn
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -167,6 +168,21 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         try {
           const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound) : sendInProcess(engine, request)));
           return jsonReply(200, report satisfies RunnerRunReport);
+        } catch (error) {
+          return errorReply(error);
+        }
+      },
+    },
+    {
+      // Checks (T17.E5): runs checks and extracts on a response the runner already got. Nothing is sent or saved.
+      method: 'POST',
+      pattern: '/runner/checks',
+      handler: (ctx) => {
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        try {
+          const input = parseChecksInput(parsed.value);
+          return jsonReply(200, runChecks(input.response, input.checks, input.extract) satisfies RunnerChecksOutcome);
         } catch (error) {
           return errorReply(error);
         }

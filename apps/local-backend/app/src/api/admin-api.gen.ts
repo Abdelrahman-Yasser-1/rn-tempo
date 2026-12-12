@@ -541,6 +541,55 @@ export interface RunnerResponse {
   via: 'network' | 'in-process';
 }
 
+/** What a check reads from the response (T17.E5): the status, a header, a value in a JSON body, the body text or the time in milliseconds. */
+export type RunnerCheckSource = 'status' | 'header' | 'json' | 'body' | 'time';
+
+/** How a check compares. Values are compared as text, except `lessThan` and `greaterThan`, which compare numbers. */
+export type RunnerCheckOp = 'equals' | 'notEquals' | 'contains' | 'notContains' | 'exists' | 'notExists' | 'lessThan' | 'greaterThan';
+
+/**
+ * A check on a response (T17.E5), set in a form, with no code. `path` is the header's name for `header` and a JSON path
+ * for `json` (`data.token`, `items[0].id`, `$.user.name`; `items.length` counts a list). `value` is left out for
+ * `exists` and `notExists`.
+ */
+export interface RunnerCheck {
+  source: RunnerCheckSource;
+  path?: string;
+  op: RunnerCheckOp;
+  value?: string;
+}
+
+/** Copies a value of the response into a variable (T17.E5), for example the login token for the requests after it. */
+export interface RunnerExtract {
+  variable: string;
+  source: 'header' | 'json';
+  path: string;
+}
+
+/** The outcome of one check. `actual` is what the response held (left out when it held nothing), cut at 200 characters. */
+export interface RunnerCheckResult {
+  check: RunnerCheck;
+  passed: boolean;
+  actual?: string;
+  /** Why it failed, in a sentence. */
+  message?: string;
+}
+
+/** `POST /runner/checks`: runs checks and extracts on a response the runner got. */
+export interface RunnerChecksInput {
+  response: { status: number; headers: RunnerHeader[]; encoding: 'utf8' | 'base64'; body: string; timing?: { totalMs: number } };
+  checks?: RunnerCheck[];
+  extract?: RunnerExtract[];
+}
+
+/** What `POST /runner/checks` answers. `variables` holds the values extracted; `missing` names the extracts that found nothing. */
+export interface RunnerChecksOutcome {
+  passed: boolean;
+  results: RunnerCheckResult[];
+  variables: Record<string, string>;
+  missing: string[];
+}
+
 /**
  * A saved request (T17.E1): one file in the project, `requests/<collection>/<folders…>/<name>.json`. `path` is that
  * file's path inside `requests/` without `.json` (`Todos/Auth/Sign in`); its first part is the collection.
@@ -551,6 +600,10 @@ export interface SavedRequest {
   request: RunnerRequest;
   settings?: RunnerSendSettings;
   description?: string;
+  /** Checks a collection run applies to the response (T17.E5). With none, the request passes on a status below 400. */
+  checks?: RunnerCheck[];
+  /** Values a collection run copies into variables for the requests after this one (T17.E5). */
+  extract?: RunnerExtract[];
 }
 
 /** `PUT /runner/request?path=…`: what the file holds. */
@@ -558,6 +611,8 @@ export interface SavedRequestInput {
   request: RunnerRequest;
   settings?: RunnerSendSettings;
   description?: string;
+  checks?: RunnerCheck[];
+  extract?: RunnerExtract[];
 }
 
 /** One request in the tree, without its headers and body. */
@@ -631,7 +686,10 @@ export interface RunnerRun {
   variables?: Record<string, string>;
 }
 
-/** One request of a run. It passes when it gets an answer with a status below 400. `url` is as written, before its variables are filled in. */
+/**
+ * One request of a run. It passes when it gets an answer and every check passes; a request without checks passes on a
+ * status below 400, and an extract that finds nothing fails it. `url` is as written, before its variables are filled in.
+ */
 export interface RunnerRunResult {
   path: string;
   name: string;
@@ -641,8 +699,12 @@ export interface RunnerRunResult {
   status?: number;
   totalMs?: number;
   size?: number;
-  /** Why it failed: no answer, a status of 400 or more, a missing variable or a file that could not be read. */
+  /** Why it failed: no answer, a status of 400 or more, a failed check, an extract that found nothing, a missing variable or a file that could not be read. */
   error?: string;
+  /** The checks and how each went, when the request has checks. */
+  checks?: RunnerCheckResult[];
+  /** The names of the variables this request set for the ones after it (never their values, which can be tokens). */
+  extracted?: string[];
 }
 
 /** What `POST /runner/run` (and the CLI's `run`) answers. Results are in the order they ran. */
