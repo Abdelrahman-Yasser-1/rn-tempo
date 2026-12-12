@@ -19,6 +19,9 @@ export type UrlBarProps = Readonly<{
   onSend: () => void;
   onSave: () => void;
   canSave: boolean;
+  /** Copies the request as a cURL command; `copied` says how the last copy went. */
+  onCopyCurl: () => void;
+  copied?: 'copying' | 'done' | 'failed' | undefined;
 }>;
 
 /** What a variable resolves to, in the words of the chip under the bar (R2). */
@@ -39,7 +42,7 @@ function chipText(
 
 /**
  * The request line (R1, R2): the method, the URL with its `{{variables}}` coloured by whether the environment has a
- * value, Send and Save. A pasted cURL command becomes the request.
+ * value, Send, Save and Copy as cURL. A pasted cURL command becomes the request.
  */
 export function UrlBar(props: UrlBarProps) {
   const { method, url, environment, environmentName } = props;
@@ -123,6 +126,18 @@ export function UrlBar(props: UrlBarProps) {
             Save
           </button>
         )}
+        <button
+          type="button"
+          disabled={url.trim() === '' || props.copied === 'copying'}
+          onClick={props.onCopyCurl}
+          title={`Copy as cURL (${shortcutLabel({ key: 'C', shift: true })})`}
+        >
+          {props.copied === 'done'
+            ? 'Copied'
+            : props.copied === 'failed'
+              ? 'Copy failed'
+              : 'Copy as cURL'}
+        </button>
       </div>
       {names.length > 0 && (
         <ul className="runner-chips" aria-label="Variables in the URL">
