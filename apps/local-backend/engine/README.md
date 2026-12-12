@@ -525,6 +525,7 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | Tool | Scope | What it does |
 |---|---|---|
 | `status`, `list_endpoints`, `get_endpoint` | read | name, base URL, counts and reload errors; the endpoints; one endpoint's full JSON |
+| `list_projects` | read | the backends that serve MCP on this computer (name, folder, MCP address), the current one marked; one server always controls one backend, so an agent connects to another's address with the same token |
 | `get_logs` | read | the request log as untrusted data |
 | `set_active_scenario`, `reset_scenarios` | write | switch one endpoint's scenario, or all back to their defaults |
 | `create_record` | write | add a record to a collection |
@@ -533,6 +534,7 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | `set_handler` | handlers | write `handlers/<name>.js` (plain names, 256 KB at most, `overwrite` to replace); the pool reloads it |
 | `export_openapi`, `preview_openapi_import` | read | OpenAPI of the backend; what an import would change |
 | `import_openapi` | write | import OpenAPI, Swagger, Postman or HAR, with `expect_hash` and per-endpoint `choices` |
+| `sync_openapi` | write | download an import that came from an address again; `dry_run` (the default) lists what would be added, changed and removed, then `dry_run: false` with `expect_hash` and `choices` applies it. Imports by address now record the address (without its query) as their source |
 | `list_snapshots`, `create_snapshot` | read, write | the snapshots; save a named one |
 | `restore_snapshot` | destructive | restore one (`confirm: true`); the automatic snapshot saved first is the `undo` |
 | `get_docs` | read | the JSON Schema of a part of `backend.json`, or of one endpoint type |
