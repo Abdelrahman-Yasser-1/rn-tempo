@@ -499,7 +499,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 
 ### Phase I: share links (`ws17/i-share`)
 Share a running backend with people outside the local network, like VS Code's port forwarding.
-- [ ] **T17.I1** Research and ADR `019-share-links`:
+- [x] **T17.I1** Research and ADR `019-share-links`:
   - **Providers to compare from their current docs:**
     - a relay through the owner's own Mockyard team server (no third party; it already has accounts and HTTPS)
     - Cloudflare Tunnel's no-account quick tunnels through `cloudflared`
@@ -507,6 +507,7 @@ Share a running backend with people outside the local network, like VS Code's po
   - **For each provider, compare:** terms, limits, latency, cost, and how the binary is shipped or installed.
   - **Decide:** the default, and a pluggable `ShareProvider` interface (start, stop, status, public URL).
   - **Decided (2026-12-11, amendment 64):** Cloudflare quick tunnels are the default, because they need no account, cost nothing and serve HTTPS. The owner's own relay stays the team-mode option. The interface is still required, so the default can change.
+  - **Done as:** ADR-019 compares the three from their docs and defines `ShareProvider` (`status`, `start` to a local address, and a tunnel with its public URL, `stop` and `closed`). The engine uses a `cloudflared` already on the `PATH` and never downloads or bundles it.
 - [ ] **T17.I2** The engine's share mode:
   - Only the public API is exposed. The admin API (`/__admin`) and the MCP endpoint never are.
   - **Visibility:**
@@ -518,12 +519,13 @@ Share a running backend with people outside the local network, like VS Code's po
     - an optional read-only mode (GET and HEAD only)
     - its own rate limit
   - **Requests through the link:** they are labelled "shared" in Traffic, and CORS allows the shared origin.
+  - **Done as (engine):** `engine/src/share/` with `GET`, `POST` and `DELETE /__admin/share` (owner only). The tunnel points at a separate listener on `127.0.0.1`, whose gate checks, in order, that the link is on and not expired, that the path is the public API (`/__health` and `/__docs` are the only `/__` paths), the key (header `x-tempo-share-key`, or `?key=` once, then an HTTP-only cookie), read-only mode and the per-minute limit. The key never reaches endpoints or the log. Requests carry `source: "shared"` in the request log. A share carries no WebSocket upgrades. A team link is refused until the team relay provider exists, so the box stays open until then.
 - [ ] **T17.I3** Share UI:
   - Share a link in the Connect sheet (C3), the backend's context menu (A10) and the Backend menu (A18)
   - a dialog with visibility, expiry and read-only options, the URL, a QR and Copy
   - active shares show on the backend's Home row and in Connect, with Revoke (A7, C3)
   - shares stop automatically when the backend stops or the app quits
-- [ ] **T17.I4** Tests: the admin API is never reachable through a share, a missing or wrong key is rejected, expiry and revoke take effect immediately, and read-only mode blocks writes. Docs page "Share a backend".
+- [x] **T17.I4** Tests: the admin API is never reachable through a share, a missing or wrong key is rejected, expiry and revoke take effect immediately, and read-only mode blocks writes. Docs page "Share a backend".
 
 ### Phase J: guide and discoverability (`ws17/j-guide`)
 The goal is that a developer who opens Mockyard for the first time can connect their app and see its first request in **under 5 minutes, without reading docs**, and that they find each major feature without being told. Guidance stays quiet: it is skippable, it never blocks, it stays out of the way after it is dismissed, and it is always reachable again from Help.

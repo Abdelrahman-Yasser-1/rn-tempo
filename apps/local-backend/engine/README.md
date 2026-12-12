@@ -456,6 +456,29 @@ until they are used or cleared, and are lost when the engine stops.
   them, saves `backend.json` and answers `{ "created": [...], "scenarios": [...], "skipped": [...] }`.
   `DELETE /__admin/proxy/recordings` (editor) clears them.
 
+## Share links (T17.I2)
+
+A share link opens the public API of a running backend to people outside your network, through a tunnel
+([ADR-019](../../../docs/content/docs/adr/019-share-links.mdx)). The default provider is a Cloudflare quick tunnel,
+which needs `cloudflared` on the `PATH`; the engine never downloads it and reports "not installed" when it is missing.
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{ "visibility": "private", "expiry": "1h", "readOnly": true }' http://127.0.0.1:$ADMIN/__admin/share
+```
+
+- **Settings:** `visibility` (`private`, the default, `team` or `public`), `expiry` (`1h`, the default, `8h`, `24h`
+  or `never`), `readOnly` (GET and HEAD only) and `rateLimitPerMinute` (600 by default, for the whole link).
+- **Admin API:** `GET`, `POST` and `DELETE /__admin/share`, for the owner only. The status gives the provider, the
+  active link (its `url`, the `link` to hand out and, for a private link, its `key`) and how the last link ended.
+- **Private links** need the key in the `x-tempo-share-key` header, or once as `?key=`, after which a cookie keeps it.
+  The key, its header and its cookie never reach your endpoints or the request log. **Team links** need the team
+  relay, so the engine refuses them for now. **Public links** come with a warning.
+- The link has its own listener on `127.0.0.1`. It serves your endpoints, `/__health` and `/__docs`, and answers 404
+  for `/__admin`, `/mcp` and every other `/__` path. It carries HTTP requests only, no WebSocket upgrades.
+- Requests through the link show `source: "shared"` in the request log, and the link's own address counts as an
+  allowed CORS origin. Revoking, expiry and stopping the backend end the link at once.
+
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
@@ -733,7 +756,7 @@ old definition keeps running.
 The public listener answers 404 for every `/__admin` route (tested). The admin listener also rejects a
 non-loopback `Host`. Admin routes: `definition` (get/put), `endpoints`, `collections` and field ops
 (`rename` included), `data` (row browser), `content` (types, entries, publishing), `scenarios`, `requests`, `events` (SSE), `stats`, `openapi`, `reload`,
-`info` and `project`.
+`info`, `project` and `share`.
 
 `GET /__admin/project` gives the absolute paths of the project: the folder, the project file (`backend.json`), the
 data folder (`.data`) and the SQLite database (`null` when the data is in memory). The app shows them when it opens a
