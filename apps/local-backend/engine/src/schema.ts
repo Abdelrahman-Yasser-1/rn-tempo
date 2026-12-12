@@ -751,6 +751,7 @@ export const ProxySchema = z
       .meta({ description: 'The real API. The request\'s whole path and query are added to it: `https://api.example.com` gets `/api/v1/products?page=2` as `https://api.example.com/api/v1/products?page=2`.' }),
     enabled: z.boolean().default(true).meta({ description: 'Turn the proxy off without losing the target.' }),
     timeoutMs: z.number().int().min(1000).max(300_000).default(30_000).meta({ description: 'Give up on the real API after this many milliseconds and respond 504.' }),
+    record: z.boolean().default(false).meta({ description: 'Keep each proxied response, so it can be turned into endpoints and scenarios (`POST /__admin/proxy/recordings/apply`). Kept in memory, up to 200.' }),
     acceptAnyCertificate: z
       .boolean()
       .default(false)

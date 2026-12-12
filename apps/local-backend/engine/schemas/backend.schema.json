@@ -6359,6 +6359,11 @@
           "minimum": 1000,
           "maximum": 300000
         },
+        "record": {
+          "default": false,
+          "description": "Keep each proxied response, so it can be turned into endpoints and scenarios (`POST /__admin/proxy/recordings/apply`). Kept in memory, up to 200.",
+          "type": "boolean"
+        },
         "acceptAnyCertificate": {
           "default": false,
           "description": "Accept a self-signed or untrusted TLS certificate from the target, for a server on this machine or network. Ignored on a team server.",
