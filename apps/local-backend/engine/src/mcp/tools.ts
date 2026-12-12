@@ -3,6 +3,7 @@ import { admin, defineTool, type McpTool } from './define.ts';
 import { untrusted } from './guard.ts';
 import { logRow } from './log-view.ts';
 import { DATA_TOOLS } from './tools-data.ts';
+import { RUNNER_TOOLS } from './tools-runner.ts';
 import { DEFINITION_TOOLS } from './tools-definition.ts';
 import { z } from 'zod';
 
@@ -108,4 +109,4 @@ const CORE_TOOLS: readonly McpTool[] = [
 ];
 
 /** Every tool, in the order an agent sees them. Phase G2 adds the rest of research §2.2. */
-export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS, ...DATA_TOOLS];
+export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS, ...DATA_TOOLS, ...RUNNER_TOOLS];
