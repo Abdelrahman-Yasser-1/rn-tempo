@@ -112,6 +112,10 @@ Keep the key in your CI's secret store. Keys never appear in logs: the request l
 
 By default a backend's public API answers anyone who can reach it. In **Settings**, an admin can set **Public API access** to **Needs an access key**. Every public request then needs `x-tempo-access-key: tlb_...` with a key of scope `public`. `/__health` stays open.
 
+### Team tokens and team links
+
+Anyone with an account can make **team tokens** under their profile (`POST /__hub/me/tokens` with a name). A token (`tlt_...`) is shown once and only its hash is stored. It does two things and nothing else: the desktop app uses it to share a backend as a **team link** through this server, and a visitor sends it in `x-tempo-team-token` to open one. Any enabled account may open any team link. Team links live at `/r/<id>/` on the public host, carry HTTP requests only and close when the person stops sharing. Revoke a token in the same place, or disable the account, and it stops working at once.
+
 ## 6. Public APIs
 
 Each backend's public API is at `https://api.tempo.example.com/b/<backend>/...`, for example `/b/shop/products`. Its docs are at `/b/<backend>/__docs`, and its OpenAPI document and media links carry the `/b/<backend>` prefix.

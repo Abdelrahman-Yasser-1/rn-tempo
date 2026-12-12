@@ -512,7 +512,7 @@ Share a running backend with people outside the local network, like VS Code's po
   - **Decide:** the default, and a pluggable `ShareProvider` interface (start, stop, status, public URL).
   - **Decided (2026-12-11, amendment 64):** Cloudflare quick tunnels are the default, because they need no account, cost nothing and serve HTTPS. The owner's own relay stays the team-mode option. The interface is still required, so the default can change.
   - **Done as:** ADR-019 compares the three from their docs and defines `ShareProvider` (`status`, `start` to a local address, and a tunnel with its public URL, `stop` and `closed`). The engine uses a `cloudflared` already on the `PATH` and never downloads or bundles it.
-- [ ] **T17.I2** The engine's share mode:
+- [x] **T17.I2** The engine's share mode:
   - Only the public API is exposed. The admin API (`/__admin`) and the MCP endpoint never are.
   - **Visibility:**
     - Private, the default: the link needs a share key, sent as a header or a `?key=` the first time, after which it is kept in a cookie.
@@ -523,7 +523,8 @@ Share a running backend with people outside the local network, like VS Code's po
     - an optional read-only mode (GET and HEAD only)
     - its own rate limit
   - **Requests through the link:** they are labelled "shared" in Traffic, and CORS allows the shared origin.
-  - **Done as (engine):** `engine/src/share/` with `GET`, `POST` and `DELETE /__admin/share` (owner only). The tunnel points at a separate listener on `127.0.0.1`, whose gate checks, in order, that the link is on and not expired, that the path is the public API (`/__health` and `/__docs` are the only `/__` paths), the key (header `x-tempo-share-key`, or `?key=` once, then an HTTP-only cookie), read-only mode and the per-minute limit. The key never reaches endpoints or the log. Requests carry `source: "shared"` in the request log. A share carries no WebSocket upgrades. A team link is refused until the team relay provider exists, so the box stays open until then.
+  - **Done as (engine):** `engine/src/share/` with `GET`, `POST` and `DELETE /__admin/share` (owner only). The tunnel points at a separate listener on `127.0.0.1`, whose gate checks, in order, that the link is on and not expired, that the path is the public API (`/__health` and `/__docs` are the only `/__` paths), the key (header `x-tempo-share-key`, or `?key=` once, then an HTTP-only cookie), read-only mode and the per-minute limit. The key never reaches endpoints or the log. Requests carry `source: "shared"` in the request log. A share carries no WebSocket upgrades.
+  - **Done as (team relay):** team links go through the owner's own team server. Every account makes its own team tokens (`tlt_...`, hashed, `/__hub/me/tokens`). The engine connects out to `/__relay` with the sharer's token and gets `/r/<id>/`; visitors send their own token in `x-tempo-team-token` (or, with no separate public host, their dashboard sign-in). Any enabled team account may open a team link (owner's choice, 2026-12-12). The engine adds a per-tunnel proof to each relayed request, and the gate refuses requests without it. Limits: 8 MB bodies, 30 s per request, three relays per account, no WebSocket upgrades.
 - [ ] **T17.I3** Share UI:
   - Share a link in the Connect sheet (C3), the backend's context menu (A10) and the Backend menu (A18)
   - a dialog with visibility, expiry and read-only options, the URL, a QR and Copy
