@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -48,6 +49,15 @@ describe('Shop API demo preset', () => {
     expect(demoProducts()).toHaveLength(20);
   });
 
+  it('AC-11: writes the seed, the handler, a request collection with checks and two environments', () => {
+    const dir = join(tempDir(), 'shop');
+    createBackend(dir, { name: 'Shop API demo', preset: SHOP_DEMO_PRESET });
+    for (const file of ['seed/products.json', 'handlers/cart-quote.js', 'environments/Staging.json', 'environments/Production.json']) expect(existsSync(join(dir, file))).toBe(true);
+    const signIn = JSON.parse(readFileSync(join(dir, 'requests/Shop API/1 Sign in.json'), 'utf8')) as { checks: unknown[]; extract: unknown[] };
+    expect(signIn.checks.length).toBeGreaterThan(0);
+    expect(signIn.extract).toEqual([{ variable: 'token', source: 'json', path: 'accessToken' }]);
+  });
+
   it('AC-11: answers with its scenarios, handler, content and GraphQL', async () => {
     const { api } = await demo();
     const list = (await (await fetch(`${api}/products`)).json()) as { total: number };
@@ -60,5 +70,13 @@ describe('Shop API demo preset', () => {
     expect(await (await post(`${api}/graphql`, { query: '{ storeName }' })).json()).toEqual({ data: { storeName: 'Shop API demo' } });
     const ar = (await (await fetch(`${api}/content/banner?locale=ar`)).json()) as { items: { fields: { title: string } }[] };
     expect(ar.items[0]?.fields.title).toBe('تخفيضات الصيف');
+  });
+
+  it('AC-11: its saved collection runs green against the backend itself', async () => {
+    const { admin } = await demo();
+    const report = await admin('POST', '/runner/run', { collection: 'Shop API', environment: 'Local' });
+    expect(report).toMatchObject({ total: 5, failed: 0, passed: 5 });
+    const environments = (await admin('GET', '/runner/environments')) as { environments: { name: string }[] };
+    expect(environments.environments.map((environment) => environment.name)).toEqual(['Local', 'Production', 'Staging']);
   });
 });
