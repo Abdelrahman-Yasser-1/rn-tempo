@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { CodeTarget, RunnerRequest } from '../shared/admin-api.ts';
 
-export type { CodeTarget, CurlParse, GeneratedCode, RunnerBody, RunnerFormField, RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSend, RunnerSendSettings, RunnerTiming, SavedRequest, SavedRequestInput, RunnerRequestSummary, RunnerFolder, RunnerTree, RunnerMove, RunnerVariable, RunnerEnvironment, RunnerEnvironmentInput, RunnerHistoryEntry } from '../shared/admin-api.ts';
+export type { CodeTarget, CurlParse, GeneratedCode, RunnerBody, RunnerFormField, RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSend, RunnerSendSettings, RunnerTiming, SavedRequest, SavedRequestInput, RunnerRequestSummary, RunnerFolder, RunnerTree, RunnerMove, RunnerVariable, RunnerEnvironment, RunnerEnvironmentInput, RunnerHistoryEntry, RunnerRun, RunnerRunResult, RunnerRunReport } from '../shared/admin-api.ts';
 
 /** Longest request text a runner route takes (URL, headers and body together are far below this in practice). */
 export const MAX_RUNNER_TEXT = 1024 * 1024;

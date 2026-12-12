@@ -1,0 +1,156 @@
+import { performance } from 'node:perf_hooks';
+
+import type { RunnerFolder, RunnerRequest, RunnerResponse, RunnerRun, RunnerRunReport, RunnerRunResult, RunnerSendSettings } from '../shared/admin-api.ts';
+import { collator, RunnerFileNotFound, splitPath, type RunnerFiles } from './files.ts';
+import { prepareSend, RunnerNetworkError, RunnerSendError } from './send.ts';
+
+/** Sends one prepared request: over the network on a local engine, in process on a team server. */
+export type RunnerSender = (request: RunnerRequest, settings: RunnerSendSettings) => Promise<RunnerResponse>;
+
+/** A request passes when it gets an answer with a status below this. */
+export const FAILING_STATUS = 400;
+
+/** Reads `POST /runner/run`'s body, or throws a reason. */
+export function parseRun(value: unknown): RunnerRun {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError('Send { "collection": "Collection/Folder", "environment"?: "…", "variables"?: { … } }.');
+  const raw = value as Record<string, unknown>;
+  for (const key of Object.keys(raw)) if (key !== 'collection' && key !== 'environment' && key !== 'variables') throw new RunnerSendError(`"${key}" is not part of a run.`);
+  if (typeof raw.collection !== 'string') throw new RunnerSendError('"collection" is the path of a collection or folder, like "Shop" or "Shop/Orders".');
+  const run: RunnerRun = { collection: splitPath(raw.collection, 'folder').join('/') };
+  if (raw.environment !== undefined) {
+    if (typeof raw.environment !== 'string' || raw.environment === '') throw new RunnerSendError('"environment" is the name of an environment.');
+    run.environment = raw.environment;
+  }
+  if (raw.variables !== undefined) {
+    if (typeof raw.variables !== 'object' || raw.variables === null || Array.isArray(raw.variables)) throw new RunnerSendError('"variables" is an object of names to text values.');
+    const variables: Record<string, string> = {};
+    for (const [name, text] of Object.entries(raw.variables)) {
+      if (typeof text !== 'string') throw new RunnerSendError(`The variable "${name}" is not text.`);
+      variables[name] = text;
+    }
+    run.variables = variables;
+  }
+  return run;
+}
+
+type Step = { kind: 'request'; path: string; name: string } | { kind: 'problem'; path: string; name: string; message: string };
+
+/**
+ * The requests of a folder in the order they run: its requests and sub-folders together, by name with numbers in order
+ * (`1 Login`, `2 Orders/…`, `10 Log out`), each sub-folder run in full where it falls. Files that could not be read stay
+ * in their place and fail.
+ */
+function steps(folder: RunnerFolder, problems: { path: string; message: string }[]): Step[] {
+  type Entry = { name: string; run: () => Step[] };
+  const parentOf = (path: string): string => path.split('/').slice(0, -1).join('/');
+  const entries: Entry[] = [
+    ...folder.requests.map((request): Entry => ({ name: request.name, run: () => [{ kind: 'request', path: request.path, name: request.name }] })),
+    ...folder.folders.map((child): Entry => ({ name: child.name, run: () => steps(child, problems) })),
+    ...problems.filter((problem) => parentOf(problem.path) === folder.path).map((problem): Entry => ({ name: problem.path.split('/').at(-1) ?? '', run: () => [{ kind: 'problem', path: problem.path, name: problem.path.split('/').at(-1) ?? '', message: problem.message }] })),
+  ];
+  return entries.sort((a, b) => collator.compare(a.name, b.name)).flatMap((entry) => entry.run());
+}
+
+function findFolder(files: RunnerFiles, path: string): { folder: RunnerFolder; problems: { path: string; message: string }[] } {
+  const tree = files.tree();
+  let folders = tree.collections;
+  let found: RunnerFolder | undefined;
+  for (const part of path.split('/')) {
+    found = folders.find((folder) => folder.name === part);
+    if (found === undefined) throw new RunnerFileNotFound(`No collection or folder "${path}".`);
+    folders = found.folders;
+  }
+  if (found === undefined) throw new RunnerFileNotFound(`No collection or folder "${path}".`);
+  return { folder: found, problems: tree.problems.filter((problem) => problem.path.startsWith(`${path}/`)) };
+}
+
+/**
+ * Runs every saved request of a collection or folder, one after the other, and reports which passed (T17.E6). A request
+ * passes when it gets an answer with a status below 400; one that gets no answer, has a variable with no value or could
+ * not be read fails, and the run goes on. Throws when the folder or the environment does not exist.
+ */
+export async function runCollection(files: RunnerFiles, run: RunnerRun, send: RunnerSender): Promise<RunnerRunReport> {
+  const { folder, problems } = findFolder(files, run.collection);
+  let values: Record<string, string> = {};
+  if (run.environment !== undefined) {
+    const found = files.values(run.environment);
+    if (found === undefined) throw new RunnerSendError(`No environment "${run.environment}".`);
+    values = found;
+  }
+  const variables = { ...values, ...run.variables };
+  const startedAt = new Date().toISOString();
+  const began = performance.now();
+  const results: RunnerRunResult[] = [];
+  for (const step of steps(folder, problems)) {
+    if (step.kind === 'problem') {
+      results.push({ path: step.path, name: step.name, passed: false, error: `Could not be read: ${step.message}` });
+      continue;
+    }
+    let saved;
+    try {
+      saved = files.readRequest(step.path);
+    } catch (error) {
+      if (!(error instanceof RunnerSendError || error instanceof RunnerFileNotFound)) throw error;
+      results.push({ path: step.path, name: step.name, passed: false, error: `Could not be read: ${error.message}` });
+      continue;
+    }
+    const base = { path: step.path, name: step.name, method: saved.request.method, url: saved.request.url };
+    try {
+      const { request, settings } = prepareSend({ request: saved.request, variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
+      const response = await send(request, settings);
+      const passed = response.status < FAILING_STATUS;
+      results.push({ ...base, passed, status: response.status, totalMs: response.timing.totalMs, size: response.size, ...(passed ? {} : { error: `Answered ${String(response.status)}${response.statusText === '' ? '' : ` ${response.statusText}`}.` }) });
+    } catch (error) {
+      if (!(error instanceof RunnerSendError || error instanceof RunnerNetworkError)) throw error;
+      results.push({ ...base, passed: false, error: error.message });
+    }
+  }
+  const passed = results.filter((result) => result.passed).length;
+  return {
+    collection: run.collection,
+    ...(run.environment === undefined ? {} : { environment: run.environment }),
+    startedAt,
+    totalMs: Math.round(performance.now() - began),
+    total: results.length,
+    passed,
+    failed: results.length - passed,
+    results,
+  };
+}
+
+/** Text that XML 1.0 can hold, escaped for an attribute or element. Characters XML cannot hold are dropped. */
+function xml(text: string): string {
+  return text.replace(/[^\x09\x0A\x0D\x20-퟿-�\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+const seconds = (ms: number | undefined): string => ((ms ?? 0) / 1000).toFixed(3);
+
+/** The run as JUnit XML, one `<testcase>` per request, for a CI's test results. */
+export function junitReport(report: RunnerRunReport): string {
+  const suite = report.environment === undefined ? report.collection : `${report.collection} (${report.environment})`;
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<testsuites name="${xml(suite)}" tests="${String(report.total)}" failures="${String(report.failed)}" errors="0" time="${seconds(report.totalMs)}">`,
+    `  <testsuite name="${xml(suite)}" tests="${String(report.total)}" failures="${String(report.failed)}" errors="0" skipped="0" time="${seconds(report.totalMs)}" timestamp="${xml(report.startedAt.replace(/\.\d+Z$/, ''))}">`,
+  ];
+  for (const result of report.results) {
+    const classname = result.path.split('/').slice(0, -1).join('.');
+    const open = `    <testcase classname="${xml(classname)}" name="${xml(result.method === undefined ? result.name : `${result.method} ${result.name}`)}" time="${seconds(result.totalMs)}"`;
+    if (result.passed) lines.push(`${open}/>`);
+    else lines.push(`${open}>`, `      <failure message="${xml(result.error ?? 'Failed.')}" type="${result.status === undefined ? 'no-answer' : 'status'}"/>`, '    </testcase>');
+  }
+  lines.push('  </testsuite>', '</testsuites>', '');
+  return lines.join('\n');
+}
+
+/** The run as text for a terminal: a line per request, then the totals. */
+export function formatRunReport(report: RunnerRunReport): string {
+  const lines = [`${report.collection}${report.environment === undefined ? '' : ` with ${report.environment}`}`];
+  for (const result of report.results) {
+    const label = `${result.method === undefined ? '' : `${result.method} `}${result.path}`;
+    const detail = result.passed ? `${String(result.status)}  ${String(Math.round(result.totalMs ?? 0))} ms` : (result.error ?? 'Failed.');
+    lines.push(`  ${result.passed ? 'pass' : 'FAIL'}  ${label}  ${detail}`);
+  }
+  lines.push(report.total === 0 ? 'No saved requests to run.' : `${String(report.passed)} passed, ${String(report.failed)} failed, ${String(report.total)} in ${String(report.totalMs)} ms.`);
+  return `${lines.join('\n')}\n`;
+}

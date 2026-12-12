@@ -10,9 +10,11 @@ import { startBackend } from './app.ts';
 import { checkContract, formatReport, parseOpenApi } from './contract.ts';
 import { formatImport, importFromCli } from './import/cli-import.ts';
 import { expectFromFiles } from './expect-cli.ts';
+import { runFromCli } from './run-cli.ts';
+import { formatRunReport, junitReport } from './runner/collection.ts';
 import { formatExpectationReport } from './shared/expectations.ts';
 import { exportSnapshot, importSnapshot } from './snapshot.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { readDefinitionText, createBackend, PRESETS, prepareDataDir, type Preset } from './folder.ts';
 import { DefinitionError } from './schema.ts';
 import { trustAndroid, trustIos, trustMac } from './trust.ts';
@@ -27,6 +29,9 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
   ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
   ${BRAND.packages.cliUsageName} import <dir> --openapi <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML)
+  ${BRAND.packages.cliUsageName} run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]
+                              run a collection's saved requests in order (exit 1 when one fails: no answer or a status of 400 or more);
+                              --env defaults to Local, whose baseUrl is the address serve uses unless --base-url says otherwise
   ${BRAND.packages.cliUsageName} snapshot export <dir> <file.zip>
   ${BRAND.packages.cliUsageName} snapshot import <file.zip> <dir> [--no-certs]   into a new or empty folder
   ${BRAND.packages.cliUsageName} trust  mac | ios [--device <udid>] | android [--serial <id>]   add the mkcert CA to a trust store (explicit)
@@ -128,6 +133,10 @@ async function main(): Promise<void> {
       openapi: { type: 'string' },
       file: { type: 'string' },
       since: { type: 'string' },
+      env: { type: 'string' },
+      var: { type: 'string', multiple: true },
+      'base-url': { type: 'string' },
+      junit: { type: 'string' },
       json: { type: 'boolean' },
       preview: { type: 'boolean' },
       'allow-private-import-urls': { type: 'boolean' },
@@ -202,6 +211,16 @@ async function main(): Promise<void> {
       const result = await importFromCli(root, values.openapi, { preview, ...(values.name === undefined ? {} : { name: values.name }) });
       process.stdout.write(formatImport(result, preview));
       if (!preview) err(`${result.created ? 'Created' : 'Updated'} ${join(root, 'backend.json')}`);
+      return;
+    }
+    case 'run': {
+      // `run <dir> <collection>`: here the collection is the second positional.
+      const collection = positionals[2];
+      if (collection === undefined) throw new DefinitionError('run needs a collection, like `run <dir> Shop` or `run <dir> "Shop/Orders"`.');
+      const report = await runFromCli(root, collection, { environment: values.env, vars: values.var, baseUrl: values['base-url'] });
+      if (values.junit !== undefined) writeFileSync(resolve(values.junit), junitReport(report));
+      process.stdout.write(values.json === true ? `${JSON.stringify(report, null, 2)}\n` : formatRunReport(report));
+      process.exit(report.failed === 0 && report.total > 0 ? 0 : 1);
       return;
     }
     case 'snapshot': {
