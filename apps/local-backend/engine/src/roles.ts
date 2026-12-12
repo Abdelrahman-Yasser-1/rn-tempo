@@ -18,8 +18,8 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  * whole policy, and it is deny by default: a route that is missing here is open to the owner only. A test lists the
  * routes of a running backend and fails on any route without an entry (and on any entry without a route).
  *
- * - viewer: reads, including logs, request checks, "Try it" and the runner's cURL import and Code sheet.
- * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, and sends requests from the runner (they can change data, and a local engine reaches any URL).
+ * - viewer: reads, including logs, request checks, "Try it", the runner's cURL import and Code sheet, and its saved requests, environments (never a secret value) and history.
+ * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, sends requests from the runner (they can change data, and a local engine reaches any URL), and saves the runner's requests, folders and environments.
  * - admin: also the snapshot export (a backup), deleting a named snapshot and the backend-wide settings (public access, delays and network presets, the response wrapper, error format and templates). Members, API keys, settings and certificates are hub routes (below).
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
@@ -59,6 +59,18 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /runner/parse-curl': 'viewer',
   'POST /runner/code': 'viewer',
   'POST /runner/send': 'editor',
+  'GET /runner/requests': 'viewer',
+  'GET /runner/request': 'viewer',
+  'PUT /runner/request': 'editor',
+  'DELETE /runner/request': 'editor',
+  'POST /runner/folders': 'editor',
+  'DELETE /runner/folders': 'editor',
+  'POST /runner/move': 'editor',
+  'GET /runner/environments': 'viewer',
+  'PUT /runner/environments/:name': 'editor',
+  'DELETE /runner/environments/:name': 'editor',
+  'GET /runner/history': 'viewer',
+  'DELETE /runner/history': 'editor',
   'GET /users': 'viewer',
   'POST /users': 'editor',
   'GET /users/:id': 'viewer',

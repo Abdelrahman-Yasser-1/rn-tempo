@@ -395,13 +395,46 @@ function readRange(path: string, start: number, end: number): Buffer {
   }
 }
 
-/** Checks a `POST /runner/send` body, fills in its variables and tells where it goes. */
-export function prepareSend(value: unknown): { request: RunnerRequest; settings: RunnerSendSettings } {
+/** Reads `settings` of a send or a saved request, or throws a reason. */
+export function parseSendSettings(value: unknown, label = 'settings'): RunnerSendSettings {
+  const settings: RunnerSendSettings = {};
+  if (value === undefined) return settings;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError(`"${label}" is an object.`);
+  const raw = value as Record<string, unknown>;
+  for (const key of Object.keys(raw)) if (key !== 'followRedirects' && key !== 'insecureTls' && key !== 'timeoutMs') throw new RunnerSendError(`${label}.${key} is not a setting.`);
+  if (raw.followRedirects !== undefined) {
+    if (typeof raw.followRedirects !== 'boolean') throw new RunnerSendError(`${label}.followRedirects is true or false.`);
+    settings.followRedirects = raw.followRedirects;
+  }
+  if (raw.insecureTls !== undefined) {
+    if (typeof raw.insecureTls !== 'boolean') throw new RunnerSendError(`${label}.insecureTls is true or false.`);
+    settings.insecureTls = raw.insecureTls;
+  }
+  if (raw.timeoutMs !== undefined) {
+    if (typeof raw.timeoutMs !== 'number' || !Number.isFinite(raw.timeoutMs) || raw.timeoutMs <= 0) throw new RunnerSendError(`${label}.timeoutMs is a number of milliseconds above 0.`);
+    settings.timeoutMs = raw.timeoutMs;
+  }
+  return settings;
+}
+
+/**
+ * Checks a send and fills in its variables. `environment` names an environment whose values come first; `variables`
+ * win over them. `lookup` returns an environment's values, or undefined when there is no such environment.
+ */
+export function prepareSend(value: unknown, lookup: (environment: string) => Record<string, string> | undefined = () => undefined): { request: RunnerRequest; written: RunnerRequest; settings: RunnerSendSettings; environment?: string } {
   if (typeof value !== 'object' || value === null) throw new RunnerSendError('Send { "request": { … } }.');
-  const input = value as { request?: unknown; variables?: unknown; settings?: unknown };
+  const input = value as { request?: unknown; environment?: unknown; variables?: unknown; settings?: unknown };
   const parsed = parseRunnerRequest(input.request);
   if (!parsed.ok) throw new RunnerSendError(`Invalid request: ${parsed.problems.join('; ')}`);
   const variables: Record<string, string> = {};
+  let environment: string | undefined;
+  if (input.environment !== undefined) {
+    if (typeof input.environment !== 'string' || input.environment === '') throw new RunnerSendError('"environment" is the name of an environment.');
+    const values = lookup(input.environment);
+    if (values === undefined) throw new RunnerSendError(`No environment "${input.environment}".`);
+    Object.assign(variables, values);
+    environment = input.environment;
+  }
   if (input.variables !== undefined) {
     if (typeof input.variables !== 'object' || input.variables === null || Array.isArray(input.variables)) throw new RunnerSendError('"variables" is an object of names to text values.');
     for (const [name, text] of Object.entries(input.variables)) {
@@ -409,26 +442,10 @@ export function prepareSend(value: unknown): { request: RunnerRequest; settings:
       variables[name] = text;
     }
   }
-  const settings: RunnerSendSettings = {};
-  if (input.settings !== undefined) {
-    if (typeof input.settings !== 'object' || input.settings === null) throw new RunnerSendError('"settings" is an object.');
-    const raw = input.settings as Record<string, unknown>;
-    if (raw.followRedirects !== undefined) {
-      if (typeof raw.followRedirects !== 'boolean') throw new RunnerSendError('settings.followRedirects is true or false.');
-      settings.followRedirects = raw.followRedirects;
-    }
-    if (raw.insecureTls !== undefined) {
-      if (typeof raw.insecureTls !== 'boolean') throw new RunnerSendError('settings.insecureTls is true or false.');
-      settings.insecureTls = raw.insecureTls;
-    }
-    if (raw.timeoutMs !== undefined) {
-      if (typeof raw.timeoutMs !== 'number' || !Number.isFinite(raw.timeoutMs) || raw.timeoutMs <= 0) throw new RunnerSendError('settings.timeoutMs is a number of milliseconds above 0.');
-      settings.timeoutMs = raw.timeoutMs;
-    }
-  }
+  const settings = parseSendSettings(input.settings);
   const { request, missing } = resolveVariables(parsed.request, variables);
   if (missing.length > 0) throw new RunnerSendError(`No value for ${missing.map((name) => `{{${name}}}`).join(', ')}.`);
   const again = parseRunnerRequest(request);
   if (!again.ok) throw new RunnerSendError(`After filling in the variables, the request is invalid: ${again.problems.join('; ')}`);
-  return { request: again.request, settings };
+  return { request: again.request, written: parsed.request, settings, ...(environment === undefined ? {} : { environment }) };
 }

@@ -1,11 +1,51 @@
 import type { AdminRoute } from './admin.ts';
 import type { Engine } from './engine.ts';
-import { jsonReply, problemReply, readJson } from './http.ts';
+import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { generateCode } from './runner/codegen.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
+import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerResponse } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+
+const HIDDEN = '[REDACTED]';
+const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|x-api-key)$|token|secret|key|password/i;
+
+/**
+ * A copy of a runner body for the audit, with what may carry a credential hidden: the values of sensitive headers, of
+ * `variables`, and of an environment's secret variables. For the audit only.
+ */
+export function runnerAuditBody(route: string, body: unknown): unknown {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return body;
+  const copy = structuredClone(body) as Record<string, unknown>;
+  if (route.startsWith('PUT /runner/environments/') && Array.isArray(copy.variables)) {
+    copy.variables = copy.variables.map((variable: unknown) => (typeof variable === 'object' && variable !== null && (variable as { secret?: unknown }).secret === true && 'value' in variable ? { ...variable, value: HIDDEN } : variable));
+  }
+  const request = copy.request;
+  if (typeof request === 'object' && request !== null && Array.isArray((request as { headers?: unknown }).headers)) {
+    const headers = (request as { headers: unknown[] }).headers;
+    (request as { headers: unknown[] }).headers = headers.map((header) => (typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name) ? { ...header, value: HIDDEN } : header));
+  }
+  if (typeof copy.variables === 'object' && copy.variables !== null && !Array.isArray(copy.variables)) copy.variables = Object.fromEntries(Object.keys(copy.variables).map((name) => [name, HIDDEN]));
+  return copy;
+}
+
+/** Turns what the runner's files throw into problem+json. */
+function fileReply(run: () => Reply): Reply {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
+    if (error instanceof RunnerFileNotFound) return problemReply(404, { detail: error.message });
+    if (error instanceof RunnerFileConflict) return problemReply(409, { detail: error.message, ...(error.confirmRequired ? { extra: { confirmRequired: true } } : {}) });
+    throw error;
+  }
+}
+
+const withJson = (ctx: RequestCtx, run: (value: unknown) => Reply): Reply => {
+  const parsed = readJson(ctx);
+  return parsed.ok ? fileReply(() => run(parsed.value)) : parsed.reply;
+};
 
 const isTarget = (value: unknown): value is CodeTarget => typeof value === 'string' && (CODE_TARGETS as readonly string[]).includes(value);
 
@@ -15,7 +55,9 @@ const isTarget = (value: unknown): value is CodeTarget => typeof value === 'stri
  * not apply: a local engine sends to any URL, and a team server only to this backend's own API, answered in process, so
  * the server cannot be used to reach other addresses.
  */
-export function adminRunnerRoutes(engine: Engine): AdminRoute[] {
+export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string }): AdminRoute[] {
+  const files = new RunnerFiles({ dir: engine.folder.dir, dataDir: engine.folder.dataDir, secrets: engine.secrets, baseUrl: options.baseUrl });
+  const local = engine.publicPrefix === '';
   return [
     {
       method: 'POST',
@@ -52,15 +94,89 @@ export function adminRunnerRoutes(engine: Engine): AdminRoute[] {
       handler: async (ctx) => {
         const parsed = readJson(ctx);
         if (!parsed.ok) return parsed.reply;
+        let prepared: ReturnType<typeof prepareSend>;
         try {
-          const { request, settings } = prepareSend(parsed.value);
-          const response = engine.publicPrefix === '' ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
+          prepared = prepareSend(parsed.value, (name) => files.values(name));
+        } catch (error) {
+          if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
+          throw error;
+        }
+        const { request, settings, written, environment } = prepared;
+        const entry: RunnerHistoryEntry = { at: new Date().toISOString(), request: written, ...(environment === undefined ? {} : { environment }) };
+        try {
+          const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
+          if (local) files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
           return jsonReply(200, response satisfies RunnerResponse);
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
-          if (error instanceof RunnerNetworkError) return problemReply(502, { detail: error.message });
+          if (error instanceof RunnerNetworkError) {
+            if (local) files.record({ ...entry, error: error.message });
+            return problemReply(502, { detail: error.message });
+          }
           throw error;
         }
+      },
+    },
+    // ---- saved requests (T17.E1): one file per request under requests/, folders are real folders
+    { method: 'GET', pattern: '/runner/requests', handler: () => fileReply(() => jsonReply(200, files.tree() satisfies RunnerTree)) },
+    { method: 'GET', pattern: '/runner/request', handler: (ctx) => fileReply(() => jsonReply(200, files.readRequest(ctx.query.get('path')) satisfies SavedRequest)) },
+    {
+      method: 'PUT',
+      pattern: '/runner/request',
+      handler: (ctx) =>
+        withJson(ctx, (value) => {
+          const { saved, created } = files.writeRequest(ctx.query.get('path'), value);
+          return jsonReply(created ? 201 : 200, saved satisfies SavedRequest);
+        }),
+    },
+    {
+      method: 'DELETE',
+      pattern: '/runner/request',
+      handler: (ctx) =>
+        fileReply(() => {
+          files.deleteRequest(ctx.query.get('path'));
+          return jsonReply(200, { ok: true });
+        }),
+    },
+    { method: 'POST', pattern: '/runner/folders', handler: (ctx) => withJson(ctx, (value) => jsonReply(201, files.createFolder((value as { path?: unknown } | null)?.path) satisfies RunnerFolder)) },
+    {
+      method: 'DELETE',
+      pattern: '/runner/folders',
+      handler: (ctx) =>
+        fileReply(() => {
+          files.deleteFolder(ctx.query.get('path'), ctx.query.get('confirm') === 'true');
+          return jsonReply(200, { ok: true });
+        }),
+    },
+    { method: 'POST', pattern: '/runner/move', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.move(value))) },
+    // ---- environments: files under environments/; secret values stay in .data/secrets.json
+    { method: 'GET', pattern: '/runner/environments', handler: () => fileReply(() => jsonReply(200, files.environments())) },
+    {
+      method: 'PUT',
+      pattern: '/runner/environments/:name',
+      handler: (ctx, params) =>
+        withJson(ctx, (value) => {
+          const { environment, created } = files.writeEnvironment(params.name ?? '', value);
+          return jsonReply(created ? 201 : 200, environment satisfies RunnerEnvironment);
+        }),
+    },
+    {
+      method: 'DELETE',
+      pattern: '/runner/environments/:name',
+      handler: (_ctx, params) =>
+        fileReply(() => {
+          files.deleteEnvironment(params.name ?? '');
+          return jsonReply(200, { ok: true });
+        }),
+    },
+    // ---- history: requests sent from a local engine (a team server keeps none)
+    { method: 'GET', pattern: '/runner/history', handler: () => jsonReply(200, files.history() satisfies RunnerHistoryEntry[]) },
+    {
+      method: 'DELETE',
+      pattern: '/runner/history',
+      handler: () => {
+        files.clearHistory();
+        return jsonReply(200, { ok: true });
       },
     },
   ];

@@ -115,6 +115,8 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   const publicServer = createPublicServer(engine, docsHandler(engine), tls, publicOptions);
   const handlePublic = createPublicHandler(engine, docsHandler(engine), publicOptions);
   const handleUpgrade = createUpgradeHandler(engine, publicOptions);
+  // The Local environment's baseUrl: this backend's own address, known once the public server listens.
+  let localBaseUrl = engine.publicPrefix;
   const adminServer = createAdminServer(manager, {
     routes: [
       {
@@ -161,7 +163,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       },
       ...adminSnapshotRoutes(new SnapshotShelf(manager), errorReply),
       ...adminExpectationRoutes(engine),
-      ...adminRunnerRoutes(engine),
+      ...adminRunnerRoutes(engine, { baseUrl: () => localBaseUrl }),
       ...adminRealtimeRoutes(engine),
       ...adminWebhookRoutes(engine, manager, errorReply),
       ...adminInboxRoutes(engine),
@@ -174,6 +176,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   try {
     const port = options.mounted === undefined ? await listenOn(publicServer, options.port ?? engine.definition.port, options.host ?? '0.0.0.0') : 0;
     const adminPort = options.adminListener === false ? 0 : await listenOn(adminServer.server, options.adminPort ?? 0, '127.0.0.1');
+    if (options.mounted === undefined) localBaseUrl = `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}`;
     manager.startWatching();
     let stopping: Promise<void> | undefined;
     return {

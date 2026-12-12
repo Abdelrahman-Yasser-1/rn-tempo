@@ -1,0 +1,432 @@
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { z } from 'zod';
+
+import { writeFileAtomic } from '../folder.ts';
+import type { SecretStore } from '../secrets.ts';
+import type {
+  RunnerEnvironment,
+  RunnerEnvironmentInput,
+  RunnerFolder,
+  RunnerHistoryEntry,
+  RunnerRequestSummary,
+  RunnerSendSettings,
+  RunnerTree,
+  RunnerVariable,
+  SavedRequest,
+  SavedRequestInput,
+} from '../shared/admin-api.ts';
+import { parseRunnerRequest, RunnerRequestSchema } from './request.ts';
+import { parseSendSettings, RunnerSendError } from './send.ts';
+
+/** The folder of saved requests, inside the backend folder (git-diffable, one file per request). */
+export const REQUESTS_DIR = 'requests';
+/** The folder of environments, inside the backend folder. */
+export const ENVIRONMENTS_DIR = 'environments';
+/** The history of sent requests, in `.data` (local, never in a snapshot). */
+export const HISTORY_FILE = 'runner-history.json';
+/** The built-in environment. */
+export const LOCAL_ENVIRONMENT = 'Local';
+
+export const MAX_HISTORY = 200;
+const MAX_DEPTH = 8;
+const MAX_ENTRIES = 5000;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_VARIABLES = 500;
+const SECRET_SECTION = 'runner';
+
+/** A request that names something that does not exist (a 404). */
+export class RunnerFileNotFound extends Error {}
+/** A change that would overwrite or lose something without being asked (a 409). */
+export class RunnerFileConflict extends Error {
+  readonly confirmRequired: boolean;
+  constructor(message: string, confirmRequired = false) {
+    super(message);
+    this.confirmRequired = confirmRequired;
+  }
+}
+
+const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
+
+/** Checks one part of a path: a name a file or folder can have on every system, never `.`/`..` or hidden. */
+export function checkName(name: string, what: string): string {
+  if (name.length === 0 || name.length > 120) throw new RunnerSendError(`A ${what} name is 1 to 120 characters.`);
+  if (name.startsWith('.')) throw new RunnerSendError(`A ${what} name cannot start with a dot.`);
+  if (/[. ]$/.test(name) || /^ /.test(name)) throw new RunnerSendError(`A ${what} name cannot start with a space or end with a space or a dot.`);
+  // eslint-disable-next-line no-control-regex
+  if (/[\\/:*?"<>|\u0000-\u001f\u007f]/.test(name)) throw new RunnerSendError(`A ${what} name cannot hold \\ / : * ? " < > | or control characters.`);
+  if (RESERVED.test(name)) throw new RunnerSendError(`"${name}" is a name some systems keep for themselves.`);
+  return name;
+}
+
+/** Splits `Collection/Folder/Name` into its checked parts. A request needs a collection and a name; a folder only a collection. */
+export function splitPath(path: unknown, kind: 'request' | 'folder'): string[] {
+  if (typeof path !== 'string' || path.trim() === '') throw new RunnerSendError(`Give the ${kind}'s path, like "Todos/${kind === 'request' ? 'List todos' : 'Auth'}".`);
+  const parts = path.split('/');
+  if (parts.length > MAX_DEPTH) throw new RunnerSendError(`A path has at most ${String(MAX_DEPTH)} parts.`);
+  if (kind === 'request' && parts.length < 2) throw new RunnerSendError('A request is saved inside a collection: "Collection/Request name".');
+  parts.forEach((part, index) => checkName(part, kind === 'request' && index === parts.length - 1 ? 'request' : index === 0 ? 'collection' : 'folder'));
+  return parts;
+}
+
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+const SettingsSchema = z.strictObject({ followRedirects: z.boolean().optional(), timeoutMs: z.number().positive().finite().optional(), insecureTls: z.boolean().optional() });
+const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional() });
+const VariableFileSchema = z.union([z.strictObject({ name: z.string(), value: z.string() }), z.strictObject({ name: z.string(), secret: z.literal(true) })]);
+const EnvironmentFileSchema = z.strictObject({ variables: z.array(VariableFileSchema).max(MAX_VARIABLES) });
+
+/** The kind of an entry without following a link: links are never read or written through. */
+function kindOf(path: string): 'file' | 'dir' | 'link' | 'other' | 'none' {
+  try {
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) return 'link';
+    if (stat.isDirectory()) return 'dir';
+    if (stat.isFile()) return 'file';
+    return 'other';
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'none';
+    throw error;
+  }
+}
+
+/** Reads a file without following a link, up to a size. */
+function readNoFollow(path: string): string {
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) throw new RunnerSendError('Not a file.');
+    if (stat.size > MAX_FILE_BYTES) throw new RunnerSendError('The file is larger than 4 MB.');
+    return readFileSync(fd, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
+}
+
+const isVariableName = (name: string): boolean => /^[A-Za-z0-9_.-]{1,100}$/.test(name);
+
+export interface RunnerFilesOptions {
+  /** The backend folder. */
+  dir: string;
+  /** `<dir>/.data`. */
+  dataDir: string;
+  secrets: SecretStore;
+  /** This backend's address for the `Local` environment's `baseUrl` (`http://127.0.0.1:3000`, or `/b/<id>` on a team server). */
+  baseUrl: () => string;
+}
+
+/**
+ * Saved requests, environments and the history of the request runner (T17.E1). Requests and environments are plain
+ * JSON files in the backend folder, so they can be committed; secret values and the history stay in `.data`.
+ * Every path is checked part by part and no symbolic link is followed, so nothing outside these folders is touched.
+ */
+export class RunnerFiles {
+  private readonly requestsRoot: string;
+  private readonly environmentsRoot: string;
+  private readonly historyPath: string;
+  private readonly options: RunnerFilesOptions;
+
+  constructor(options: RunnerFilesOptions) {
+    this.options = options;
+    this.requestsRoot = join(options.dir, REQUESTS_DIR);
+    this.environmentsRoot = join(options.dir, ENVIRONMENTS_DIR);
+    this.historyPath = join(options.dataDir, HISTORY_FILE);
+  }
+
+  // ---- requests
+
+  /** The real folder for these parts, made when `create` is set. Throws when a part is a link or a file. */
+  private folderAt(root: string, parts: string[], create: boolean, label: string): string | undefined {
+    let path = root;
+    for (const part of ['', ...parts]) {
+      if (part !== '') path = join(path, part);
+      const kind = kindOf(path);
+      if (kind === 'none') {
+        if (!create) return undefined;
+        mkdirSync(path, { mode: 0o755 });
+      } else if (kind !== 'dir') throw new RunnerFileConflict(`${part === '' ? label : `"${part}"`} is not a folder${kind === 'link' ? ' (a link, which is not followed)' : ''}.`);
+    }
+    return path;
+  }
+
+  tree(): RunnerTree {
+    const problems: RunnerTree['problems'] = [];
+    let count = 0;
+    const walk = (dir: string, parts: string[]): RunnerFolder => {
+      const folder: RunnerFolder = { path: parts.join('/'), name: parts.at(-1) ?? '', folders: [], requests: [] };
+      if (parts.length > MAX_DEPTH) return folder;
+      const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => collator.compare(a.name, b.name));
+      for (const entry of entries) {
+        if (entry.name.startsWith('.') || count >= MAX_ENTRIES) continue;
+        count += 1;
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) folder.folders.push(walk(path, [...parts, entry.name]));
+        else if (entry.isFile() && entry.name.endsWith('.json') && parts.length > 0) {
+          const name = entry.name.slice(0, -'.json'.length);
+          const requestPath = [...parts, name].join('/');
+          try {
+            const saved = this.parseRequestFile(readNoFollow(path), requestPath);
+            folder.requests.push({ path: requestPath, name, method: saved.request.method, url: saved.request.url } satisfies RunnerRequestSummary);
+          } catch (error) {
+            problems.push({ path: requestPath, message: error instanceof Error ? error.message : 'Could not be read.' });
+          }
+        }
+      }
+      return folder;
+    };
+    const root = this.folderAt(this.requestsRoot, [], false, `The ${REQUESTS_DIR} folder`);
+    return { collections: root === undefined ? [] : walk(root, []).folders, problems };
+  }
+
+  private parseRequestFile(text: string, path: string): SavedRequest {
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new RunnerSendError('Not valid JSON.');
+    }
+    const parsed = RequestFileSchema.safeParse(json);
+    if (!parsed.success) throw new RunnerSendError(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'file'}: ${issue.message}`).join('; '));
+    const { settings, description, ...rest } = parsed.data;
+    const request = parseRunnerRequest(rest);
+    if (!request.ok) throw new RunnerSendError(request.problems.join('; '));
+    return { path, name: path.split('/').at(-1) ?? '', request: request.request, ...(settings === undefined ? {} : { settings: settings as RunnerSendSettings }), ...(description === undefined ? {} : { description }) };
+  }
+
+  private requestFile(parts: string[]): string | undefined {
+    const folder = this.folderAt(this.requestsRoot, parts.slice(0, -1), false, `The ${REQUESTS_DIR} folder`);
+    return folder === undefined ? undefined : join(folder, `${parts.at(-1) ?? ''}.json`);
+  }
+
+  readRequest(path: unknown): SavedRequest {
+    const parts = splitPath(path, 'request');
+    const file = this.requestFile(parts);
+    if (file === undefined || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No saved request "${parts.join('/')}".`);
+    return this.parseRequestFile(readNoFollow(file), parts.join('/'));
+  }
+
+  /** Creates or replaces a saved request. Returns whether it is new. */
+  writeRequest(path: unknown, input: unknown): { saved: SavedRequest; created: boolean } {
+    const parts = splitPath(path, 'request');
+    if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new RunnerSendError('Send { "request": { … }, "settings"?: { … }, "description"?: "…" }.');
+    const raw = input as Partial<SavedRequestInput> & Record<string, unknown>;
+    for (const key of Object.keys(raw)) if (key !== 'request' && key !== 'settings' && key !== 'description') throw new RunnerSendError(`"${key}" is not part of a saved request.`);
+    const request = parseRunnerRequest(raw.request);
+    if (!request.ok) throw new RunnerSendError(`Invalid request: ${request.problems.join('; ')}`);
+    const settings = parseSendSettings(raw.settings);
+    if (raw.description !== undefined && (typeof raw.description !== 'string' || raw.description.length > 10_000)) throw new RunnerSendError('"description" is text of at most 10000 characters.');
+    const folder = this.folderAt(this.requestsRoot, parts.slice(0, -1), true, `The ${REQUESTS_DIR} folder`) ?? '';
+    const file = join(folder, `${parts.at(-1) ?? ''}.json`);
+    const kind = kindOf(file);
+    if (kind !== 'none' && kind !== 'file') throw new RunnerFileConflict(`"${parts.join('/')}" is a folder or a link, not a saved request.`);
+    const content: Record<string, unknown> = { ...request.request };
+    if (Object.keys(settings).length > 0) content.settings = settings;
+    if (raw.description !== undefined && raw.description !== '') content.description = raw.description;
+    writeFileAtomic(file, `${JSON.stringify(content, null, 2)}\n`);
+    return { saved: this.parseRequestFile(readNoFollow(file), parts.join('/')), created: kind === 'none' };
+  }
+
+  deleteRequest(path: unknown): void {
+    const parts = splitPath(path, 'request');
+    const file = this.requestFile(parts);
+    if (file === undefined || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No saved request "${parts.join('/')}".`);
+    rmSync(file);
+  }
+
+  /** Makes a collection or folder (and the folders above it). */
+  createFolder(path: unknown): RunnerFolder {
+    const parts = splitPath(path, 'folder');
+    const existing = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (existing !== undefined) throw new RunnerFileConflict(`"${parts.join('/')}" already exists.`);
+    this.folderAt(this.requestsRoot, parts, true, `The ${REQUESTS_DIR} folder`);
+    return { path: parts.join('/'), name: parts.at(-1) ?? '', folders: [], requests: [] };
+  }
+
+  /** Deletes a collection or folder. One that holds anything is deleted only with `confirm`. */
+  deleteFolder(path: unknown, confirm: boolean): void {
+    const parts = splitPath(path, 'folder');
+    const folder = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (folder === undefined) throw new RunnerFileNotFound(`No folder "${parts.join('/')}".`);
+    if (!confirm && readdirSync(folder).length > 0) throw new RunnerFileConflict(`"${parts.join('/')}" is not empty. Send again with ?confirm=true to delete it and everything in it.`, true);
+    rmSync(folder, { recursive: true }); // rm removes links, never what they point to
+  }
+
+  /** Renames or moves a saved request or a folder. Nothing is overwritten, and a folder cannot go inside itself. */
+  move(input: unknown): { path: string; kind: 'request' | 'folder' } {
+    const { from, to } = (typeof input === 'object' && input !== null ? input : {}) as { from?: unknown; to?: unknown };
+    if (typeof from !== 'string' || typeof to !== 'string') throw new RunnerSendError('Send { "from": "Collection/Name", "to": "Collection/New name" }.');
+    const fromParts = from.split('/');
+    const file = fromParts.length >= 2 ? this.requestFile(splitPath(from, 'request')) : undefined;
+    if (file !== undefined && kindOf(file) === 'file') {
+      const toParts = splitPath(to, 'request');
+      const folder = this.folderAt(this.requestsRoot, toParts.slice(0, -1), true, `The ${REQUESTS_DIR} folder`) ?? '';
+      const target = join(folder, `${toParts.at(-1) ?? ''}.json`);
+      if (kindOf(target) !== 'none') throw new RunnerFileConflict(`"${toParts.join('/')}" already exists.`);
+      renameSync(file, target);
+      return { path: toParts.join('/'), kind: 'request' };
+    }
+    const sourceParts = splitPath(from, 'folder');
+    const source = this.folderAt(this.requestsRoot, sourceParts, false, `The ${REQUESTS_DIR} folder`);
+    if (source === undefined) throw new RunnerFileNotFound(`No saved request or folder "${from}".`);
+    const toParts = splitPath(to, 'folder');
+    if (toParts.length >= sourceParts.length && sourceParts.every((part, index) => toParts[index] === part)) throw new RunnerSendError('A folder cannot be moved inside itself.');
+    const parent = this.folderAt(this.requestsRoot, toParts.slice(0, -1), true, `The ${REQUESTS_DIR} folder`) ?? '';
+    const target = join(parent, toParts.at(-1) ?? '');
+    if (kindOf(target) !== 'none') throw new RunnerFileConflict(`"${toParts.join('/')}" already exists.`);
+    renameSync(source, target);
+    return { path: toParts.join('/'), kind: 'folder' };
+  }
+
+  // ---- environments
+
+  private storedSecrets(): Record<string, Record<string, string>> {
+    const environments = this.options.secrets.section(SECRET_SECTION).environments;
+    return typeof environments === 'object' && environments !== null ? (environments as Record<string, Record<string, string>>) : {};
+  }
+
+  private localEnvironment(): RunnerEnvironment {
+    return { name: LOCAL_ENVIRONMENT, builtIn: true, variables: [{ name: 'baseUrl', value: this.options.baseUrl() }] };
+  }
+
+  private readEnvironmentFile(name: string): RunnerEnvironment {
+    const file = join(this.environmentsRoot, `${name}.json`);
+    let json: unknown;
+    try {
+      json = JSON.parse(readNoFollow(file));
+    } catch (error) {
+      throw new RunnerSendError(error instanceof RunnerSendError ? error.message : `environments/${name}.json is not valid JSON.`);
+    }
+    const parsed = EnvironmentFileSchema.safeParse(json);
+    if (!parsed.success) throw new RunnerSendError(`environments/${name}.json: ${parsed.error.issues.map((issue) => `${issue.path.join('.') || 'file'}: ${issue.message}`).join('; ')}`);
+    const stored = this.storedSecrets()[name] ?? {};
+    return {
+      name,
+      variables: parsed.data.variables.map((variable): RunnerVariable => ('secret' in variable ? { name: variable.name, secret: true, hasValue: typeof stored[variable.name] === 'string' } : { name: variable.name, value: variable.value })),
+    };
+  }
+
+  /** Every environment, `Local` first, then the files by name. Secret values are left out. */
+  environments(): { environments: RunnerEnvironment[]; problems: { name: string; message: string }[] } {
+    const list: RunnerEnvironment[] = [this.localEnvironment()];
+    const problems: { name: string; message: string }[] = [];
+    const root = this.folderAt(this.environmentsRoot, [], false, `The ${ENVIRONMENTS_DIR} folder`);
+    if (root !== undefined) {
+      const names = readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.json') && !entry.name.startsWith('.'))
+        .map((entry) => entry.name.slice(0, -'.json'.length))
+        .filter((name) => name.toLowerCase() !== LOCAL_ENVIRONMENT.toLowerCase())
+        .sort(collator.compare);
+      for (const name of names) {
+        try {
+          list.push(this.readEnvironmentFile(name));
+        } catch (error) {
+          problems.push({ name, message: error instanceof Error ? error.message : 'Could not be read.' });
+        }
+      }
+    }
+    return { environments: list, problems };
+  }
+
+  /** The values of an environment, secrets included, for sending. Undefined when there is no such environment. */
+  values(name: string): Record<string, string> | undefined {
+    if (name === LOCAL_ENVIRONMENT) return Object.fromEntries(this.localEnvironment().variables.map((variable) => [variable.name, variable.value ?? '']));
+    try {
+      checkName(name, 'environment');
+    } catch {
+      return undefined;
+    }
+    if (kindOf(join(this.environmentsRoot, `${name}.json`)) !== 'file') return undefined;
+    const environment = this.readEnvironmentFile(name);
+    const stored = this.storedSecrets()[name] ?? {};
+    const values: Record<string, string> = {};
+    for (const variable of environment.variables) {
+      const value = variable.secret === true ? stored[variable.name] : variable.value;
+      if (typeof value === 'string') values[variable.name] = value;
+    }
+    return values;
+  }
+
+  /** Creates or replaces an environment. A secret's value goes to `.data/secrets.json`; one sent without a value keeps its value. */
+  writeEnvironment(name: string, input: unknown): { environment: RunnerEnvironment; created: boolean } {
+    checkName(name, 'environment');
+    if (name.toLowerCase() === LOCAL_ENVIRONMENT.toLowerCase()) throw new RunnerSendError(`"${LOCAL_ENVIRONMENT}" is built in: its baseUrl is this backend's address.`);
+    const variables = (typeof input === 'object' && input !== null ? (input as Partial<RunnerEnvironmentInput>).variables : undefined) as unknown;
+    if (!Array.isArray(variables)) throw new RunnerSendError('Send { "variables": [ { "name": "baseUrl", "value": "…" } ] }.');
+    if (variables.length > MAX_VARIABLES) throw new RunnerSendError(`An environment has at most ${String(MAX_VARIABLES)} variables.`);
+    const seen = new Set<string>();
+    const fileVariables: ({ name: string; value: string } | { name: string; secret: true })[] = [];
+    const secretValues: Record<string, string | undefined> = {};
+    variables.forEach((raw: unknown, index) => {
+      if (typeof raw !== 'object' || raw === null) throw new RunnerSendError(`variables.${String(index)} is an object.`);
+      const variable = raw as Record<string, unknown>;
+      const name = variable.name;
+      if (typeof name !== 'string' || !isVariableName(name)) throw new RunnerSendError(`variables.${String(index)}.name is letters, digits, _ . and - (at most 100).`);
+      if (seen.has(name)) throw new RunnerSendError(`The variable "${name}" is listed twice.`);
+      seen.add(name);
+      if (variable.value !== undefined && (typeof variable.value !== 'string' || variable.value.length > 64 * 1024)) throw new RunnerSendError(`The value of "${name}" is text of at most 64 KB.`);
+      if (variable.secret === true) {
+        fileVariables.push({ name, secret: true });
+        secretValues[name] = variable.value as string | undefined;
+      } else {
+        if (variable.secret !== undefined && variable.secret !== false) throw new RunnerSendError(`variables.${String(index)}.secret is true or false.`);
+        fileVariables.push({ name, value: (variable.value as string | undefined) ?? '' });
+      }
+    });
+    const root = this.folderAt(this.environmentsRoot, [], true, `The ${ENVIRONMENTS_DIR} folder`) ?? '';
+    const file = join(root, `${name}.json`);
+    const kind = kindOf(file);
+    if (kind !== 'none' && kind !== 'file') throw new RunnerFileConflict(`environments/${name}.json is a folder or a link.`);
+    writeFileAtomic(file, `${JSON.stringify({ variables: fileVariables }, null, 2)}\n`);
+    this.options.secrets.setSection(SECRET_SECTION, (section) => {
+      const all = (typeof section.environments === 'object' && section.environments !== null ? section.environments : {}) as Record<string, Record<string, string>>;
+      const before = all[name] ?? {};
+      const after: Record<string, string> = {};
+      for (const [variable, value] of Object.entries(secretValues)) {
+        const kept = value ?? before[variable];
+        if (kept !== undefined) after[variable] = kept;
+      }
+      if (Object.keys(after).length > 0) all[name] = after;
+      else delete all[name];
+      if (Object.keys(all).length > 0) section.environments = all;
+      else delete section.environments;
+    });
+    return { environment: this.readEnvironmentFile(name), created: kind === 'none' };
+  }
+
+  deleteEnvironment(name: string): void {
+    checkName(name, 'environment');
+    if (name.toLowerCase() === LOCAL_ENVIRONMENT.toLowerCase()) throw new RunnerSendError(`"${LOCAL_ENVIRONMENT}" is built in and cannot be deleted.`);
+    const file = join(this.environmentsRoot, `${name}.json`);
+    if (kindOf(this.environmentsRoot) !== 'dir' || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No environment "${name}".`);
+    rmSync(file);
+    this.options.secrets.setSection(SECRET_SECTION, (section) => {
+      const all = (typeof section.environments === 'object' && section.environments !== null ? section.environments : {}) as Record<string, unknown>;
+      delete all[name];
+      if (Object.keys(all).length > 0) section.environments = all;
+      else delete section.environments;
+    });
+  }
+
+  // ---- history
+
+  history(): RunnerHistoryEntry[] {
+    if (kindOf(this.historyPath) !== 'file') return [];
+    try {
+      const parsed: unknown = JSON.parse(readNoFollow(this.historyPath));
+      return Array.isArray(parsed) ? (parsed as RunnerHistoryEntry[]).slice(0, MAX_HISTORY) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Adds a sent request at the top and keeps the newest 200. */
+  record(entry: RunnerHistoryEntry): void {
+    const list = [entry, ...this.history()].slice(0, MAX_HISTORY);
+    writeFileAtomic(this.historyPath, `${JSON.stringify(list)}\n`);
+  }
+
+  clearHistory(): void {
+    if (kindOf(this.historyPath) === 'file') rmSync(this.historyPath);
+  }
+}
