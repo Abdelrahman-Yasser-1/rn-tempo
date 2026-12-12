@@ -66,6 +66,12 @@ const TAB_LABELS: TabLabels = {
   unsaved: 'Unsaved edits',
 };
 
+/** `GET /runner/environments`: the environments (Local first) and the files that could not be read. */
+type EnvironmentList = {
+  environments: RunnerEnvironment[];
+  problems: { name: string; message: string }[];
+};
+
 type Outcome = { response?: RunnerResponse; error: string | null; curlWarnings?: string[] };
 
 /** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
@@ -74,7 +80,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const queries = useQueryClient();
   const canWrite = atLeast(useRole(), 'editor');
   const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
-  const environments = useAdminQuery<RunnerEnvironment[]>(backend, '/runner/environments');
+  const environments = useAdminQuery<EnvironmentList>(backend, '/runner/environments');
   const history = useAdminQuery<RunnerHistoryEntry[]>(backend, '/runner/history');
   const [drafts, setDrafts] = useState<Drafts>(() => loadDrafts(backend));
   const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
@@ -89,7 +95,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     saveDrafts(backend, drafts);
   }, [backend, drafts]);
 
-  const list = environments.data ?? [];
+  const list = environments.data?.environments ?? [];
   const environment =
     list.find((item) => item.name === environmentName) ??
     list.find((item) => item.builtIn === true);
@@ -314,6 +320,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       <CollectionsPane
         tree={tree.data}
         environments={list}
+        environmentProblems={environments.data?.problems ?? []}
         environment={shownEnvironment}
         history={history.data ?? []}
         {...(tab?.path === undefined ? {} : { current: tab.path })}

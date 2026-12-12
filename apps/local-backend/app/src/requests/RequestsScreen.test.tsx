@@ -72,7 +72,7 @@ function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owne
   const history: RunnerHistoryEntry[] = [];
   const admin = adminRoutes({
     'GET /runner/requests': () => tree,
-    'GET /runner/environments': () => environments,
+    'GET /runner/environments': () => ({ environments, problems: [] }),
     'GET /runner/history': () => history,
     'GET /runner/request': () => saved,
     'POST /runner/send': () => okResponse,
@@ -124,6 +124,21 @@ describe('Requests', () => {
         name: /Local/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('names environment files it could not read', async () => {
+    setup({
+      'GET /runner/environments': () => ({
+        environments,
+        problems: [{ name: 'broken', message: 'Unexpected token' }],
+      }),
+    });
+    expect(await screen.findByText('Could not read environments/broken.json.')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+        name: /Staging/,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('sends the open request through the engine with the active environment and shows the response', async () => {
