@@ -3,14 +3,27 @@ import { useState, type DragEvent } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
-import type { ChangeChoice, ImportApplied, ImportChoices, ImportDiffEntry, ImportPreview, ImportSource } from '../api/types';
+import type { ChangeChoice, ImportApplied, ImportChoices, ImportDiffEntry, ImportFormat, ImportPreview, ImportSource } from '../api/types';
+import { HelpLink } from '../guide/HelpLink';
 import { countChoices, defaultChoices, setAll } from '../lib/importChoices';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { Modal } from '../ui/Modal';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
-const FORMATS: Record<string, string> = { 'openapi-3.0': 'OpenAPI 3.0', 'openapi-3.1': 'OpenAPI 3.1', 'swagger-2.0': 'Swagger 2.0' };
+const FORMATS: Record<ImportFormat, string> = {
+  'openapi-3.0': 'OpenAPI 3.0',
+  'openapi-3.1': 'OpenAPI 3.1',
+  'swagger-2.0': 'Swagger 2.0',
+  'postman-2.0': 'Postman collection v2.0',
+  'postman-2.1': 'Postman collection v2.1',
+  mockoon: 'Mockoon environment',
+  'insomnia-4': 'Insomnia export v4',
+  'insomnia-5': 'Insomnia collection v5',
+  bruno: 'Bruno collection',
+  har: 'HAR file',
+  curl: 'cURL commands',
+};
 const CHOICE_LABELS: Record<ChangeChoice, string> = { 'take-new': 'Take the new one', 'keep-mine': 'Keep mine', merge: 'Merge' };
 
 const bodyOf = (source: ImportSource): Record<string, unknown> => (source.kind === 'file' ? { text: source.text, name: source.name } : { url: source.url });
@@ -31,7 +44,7 @@ function Row({ entry, children }: { entry: ImportDiffEntry; children: React.Reac
   );
 }
 
-/** Import an OpenAPI or Swagger file (a file, or an address), review what it would do, then apply it. */
+/** Import an API file (OpenAPI, Swagger, a collection, HAR or cURL; a file or an address), review what it would do, then apply it. */
 export function ImportDialog({ backend, onClose, onDone }: Props) {
   const api = useApi();
   const { mode } = useCapabilities();
@@ -84,7 +97,10 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
   if (preview === null || choices === null) {
     return (
       <Modal title="Import an API file" onClose={onClose} wide>
-        <p className="muted">Choose an OpenAPI 3.0/3.1 or Swagger 2.0 file (JSON or YAML). Each operation becomes an endpoint; every documented response becomes a scenario.</p>
+        <p className="muted">
+          Choose an OpenAPI 3.0/3.1 or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or a text file of cURL commands. Each request becomes an endpoint; every documented or saved response becomes a scenario.{' '}
+          <HelpLink page="import-collections">About collections</HelpLink>
+        </p>
         <div className="row">
           <button
             type="button"
@@ -157,7 +173,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
   return (
     <Modal title="Review the import" onClose={onClose} wide>
       <p>
-        <strong>{preview.total}</strong> endpoint{preview.total === 1 ? '' : 's'} from <code>{preview.source}</code> ({FORMATS[preview.format] ?? preview.format})
+        <strong>{preview.total}</strong> endpoint{preview.total === 1 ? '' : 's'} from <code>{preview.source}</code> ({FORMATS[preview.format]})
       </p>
       <table className="table" aria-label="Endpoints per tag">
         <thead>

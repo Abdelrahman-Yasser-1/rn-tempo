@@ -288,9 +288,12 @@ export interface Definition {
   [key: string]: unknown;
 }
 
+/** The kinds of file an import reads; matches the engine's `IMPORT_FORMATS`. */
+export type ImportFormat = 'openapi-3.0' | 'openapi-3.1' | 'swagger-2.0' | 'postman-2.0' | 'postman-2.1' | 'mockoon' | 'insomnia-4' | 'insomnia-5' | 'bruno' | 'har' | 'curl';
+
 export interface ImportRecord {
   source: string;
-  format: 'openapi-3.0' | 'openapi-3.1' | 'swagger-2.0';
+  format: ImportFormat;
   importedAt: string;
   hash: string;
 }
