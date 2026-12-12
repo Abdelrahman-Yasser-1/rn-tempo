@@ -31,6 +31,12 @@ export type CollectionsPaneProps = Readonly<{
   onRestore: (entry: RunnerHistoryEntry) => void;
   /** Opens History (R11) with every send kept. */
   onHistory: () => void;
+  /** Opens a collection or folder (R10). */
+  onFolder: (path: string) => void;
+  /** The folder on show, marked in the list. */
+  currentFolder?: string;
+  /** Moves a saved request into a folder dropped on (editors). */
+  onDropRequest?: (from: string, toFolder: string) => void;
   /** Runs every saved request of a collection or folder (R13); left out for viewers. */
   onRun?: (path: string) => void;
 }>;
@@ -45,6 +51,9 @@ const matches = (summary: RunnerRequestSummary, filter: string): boolean => {
     `${summary.method} ${summary.name} ${summary.url}`.toLowerCase().includes(needle)
   );
 };
+
+/** The drag data of a saved request being moved to another folder. */
+const DRAG_TYPE = 'application/x-mockyard-request';
 
 function countOf(folder: RunnerFolder): number {
   return folder.requests.length + folder.folders.reduce((sum, child) => sum + countOf(child), 0);
@@ -70,16 +79,41 @@ function Folder({
   props: CollectionsPaneProps;
 }) {
   const [open, setOpen] = useState(true);
+  const [dropping, setDropping] = useState(false);
   const requests = folder.requests.filter((summary) => matches(summary, filter));
   const shown = open || filter.trim() !== '';
+  const drop = props.onDropRequest;
   return (
     <li>
-      <div className="runner-folder-row">
+      <div
+        className={dropping ? 'runner-folder-row dropping' : 'runner-folder-row'}
+        {...(drop === undefined
+          ? {}
+          : {
+              onDragOver: (event) => {
+                if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                setDropping(true);
+              },
+              onDragLeave: () => {
+                setDropping(false);
+              },
+              onDrop: (event) => {
+                setDropping(false);
+                const from = event.dataTransfer.getData(DRAG_TYPE);
+                if (from === '') return;
+                event.preventDefault();
+                if (from.split('/').slice(0, -1).join('/') !== folder.path) drop(from, folder.path);
+              },
+            })}
+      >
         <button
           type="button"
-          className="runner-folder"
+          className="runner-chevron-button"
           aria-expanded={shown}
-          style={{ paddingLeft: `${String(8 + depth * 14)}px` }}
+          aria-label={`${shown ? 'Collapse' : 'Expand'} ${folder.name}`}
+          style={{ marginLeft: `${String(depth * 14)}px` }}
           onClick={() => {
             setOpen(!open);
           }}
@@ -87,6 +121,16 @@ function Folder({
           <span aria-hidden="true" className="runner-chevron">
             {shown ? '▾' : '▸'}
           </span>
+        </button>
+        <button
+          type="button"
+          className="runner-folder"
+          aria-current={props.currentFolder === folder.path ? 'true' : undefined}
+          title={`Show ${folder.path}`}
+          onClick={() => {
+            props.onFolder(folder.path);
+          }}
+        >
           <span className="runner-folder-name">{folder.name}</span>
           <span className="runner-count">{countOf(folder)}</span>
         </button>
@@ -121,6 +165,11 @@ function Folder({
                 type="button"
                 className="runner-request"
                 aria-current={props.current === summary.path ? 'true' : undefined}
+                draggable={drop !== undefined}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData(DRAG_TYPE, summary.path);
+                  event.dataTransfer.effectAllowed = 'move';
+                }}
                 style={{ paddingLeft: `${String(14 + depth * 14)}px` }}
                 onClick={() => {
                   props.onOpen(summary);

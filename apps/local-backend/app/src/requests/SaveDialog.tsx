@@ -2,28 +2,18 @@ import { useState } from 'react';
 
 import type { RunnerTree } from '../api/admin-api.gen';
 import { Modal } from '../ui/Modal';
+import { folderPaths } from './folders';
 
 export type SaveDialogProps = Readonly<{
   tree: RunnerTree | undefined;
   suggested: string;
+  /** The folder picked to start with, when it is one of the tree's. */
+  folder?: string;
   busy: boolean;
   error: string | null;
   onSave: (path: string) => void;
   onClose: () => void;
 }>;
-
-/** Every folder path of the tree (collections and the folders inside them), for the folder picker. */
-function folderPaths(tree: RunnerTree | undefined): string[] {
-  const out: string[] = [];
-  const walk = (folders: RunnerTree['collections']) => {
-    for (const folder of folders) {
-      out.push(folder.path);
-      walk(folder.folders);
-    }
-  };
-  walk(tree?.collections ?? []);
-  return out;
-}
 
 /** Every saved request's path, to refuse saving over one. */
 function requestPaths(tree: RunnerTree | undefined): Set<string> {
@@ -45,9 +35,19 @@ const BAD_NAME = /[\\/:*?"<>|]/;
  * Save a new request as a file: pick a collection or folder (or name a new collection) and a name. The file is
  * `requests/<folder>/<name>.json` in the backend's folder, so it shows up in git.
  */
-export function SaveDialog({ tree, suggested, busy, error, onSave, onClose }: SaveDialogProps) {
+export function SaveDialog({
+  tree,
+  suggested,
+  folder: initial,
+  busy,
+  error,
+  onSave,
+  onClose,
+}: SaveDialogProps) {
   const folders = folderPaths(tree);
-  const [folder, setFolder] = useState(folders[0] ?? '');
+  const [folder, setFolder] = useState(
+    initial !== undefined && folders.includes(initial) ? initial : (folders[0] ?? ''),
+  );
   const [collection, setCollection] = useState(folders.length === 0 ? 'Requests' : '');
   const [name, setName] = useState(suggested);
   const target = (folder === '' ? collection.trim() : folder) + '/' + name.trim();

@@ -507,6 +507,141 @@ describe('Requests', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('shows a folder with its files, and moves, adds and deletes in it', async () => {
+    const nested: RunnerTree = {
+      collections: [
+        {
+          ...(tree.collections[0] ?? { path: 'Shop', name: 'Shop', requests: [] }),
+          folders: [{ path: 'Shop/Cart', name: 'Cart', folders: [], requests: [] }],
+        },
+      ],
+      problems: [],
+    };
+    const { calls } = setup({
+      'GET /runner/requests': () => nested,
+      'POST /runner/move': (request) => ({
+        path: (json(request) as { to: string }).to,
+        kind: 'request',
+      }),
+      'POST /runner/folders': (request) =>
+        reply({ ...(json(request) as object), name: 'Orders', folders: [], requests: [] }, 201),
+      'DELETE /runner/folders': () => ({ ok: true }),
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const view = screen.getByRole('region', { name: 'Folder Shop' });
+    expect(within(view).getByText('List products.json')).toBeInTheDocument();
+    expect(within(view).getByText('Cart/')).toBeInTheDocument();
+    expect(within(view).getByText('not run')).toBeInTheDocument();
+    expect(within(pane).getByRole('button', { name: /^Shop/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+
+    await userEvent.selectOptions(
+      within(view).getByRole('combobox', { name: 'Move List products to' }),
+      'Shop/Cart',
+    );
+    await waitFor(() => {
+      expect(calls('POST', '/runner/move')).toHaveLength(1);
+    });
+    expect(json(calls('POST', '/runner/move')[0] as HttpRequest)).toEqual({
+      from: 'Shop/List products',
+      to: 'Shop/Cart/List products',
+    });
+    expect(await within(view).findByText('Moved List products to Shop/Cart.')).toBeInTheDocument();
+
+    await userEvent.click(within(view).getByRole('button', { name: 'New folder…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New folder in Shop' });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'cart');
+    expect(within(dialog).getByText('cart is already here.')).toBeInTheDocument();
+    await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Name' }));
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Orders');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create folder' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'New folder in Shop' })).not.toBeInTheDocument();
+    });
+    expect(json(calls('POST', '/runner/folders')[0] as HttpRequest)).toEqual({
+      path: 'Shop/Orders',
+    });
+
+    await userEvent.click(within(view).getByRole('button', { name: 'Delete…' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Delete Shop?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Delete collection' }));
+    await waitFor(() => {
+      expect(calls('DELETE', '/runner/folders')).toHaveLength(1);
+    });
+    expect((calls('DELETE', '/runner/folders')[0] as HttpRequest).path).toContain(
+      'path=Shop&confirm=true',
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Folder Shop' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('renames a folder and keeps its open tabs on their files', async () => {
+    let current: RunnerTree = tree;
+    const { calls } = setup({
+      'GET /runner/requests': () => current,
+      'POST /runner/move': () => {
+        current = {
+          collections: [
+            {
+              path: 'Store',
+              name: 'Store',
+              folders: [],
+              requests: [
+                {
+                  path: 'Store/List products',
+                  name: 'List products',
+                  method: 'GET',
+                  url: '{{baseUrl}}/v1/products',
+                },
+              ],
+            },
+          ],
+          problems: [],
+        };
+        return { path: 'Store', kind: 'folder' };
+      },
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    await screen.findByRole('textbox', { name: 'URL' });
+    await userEvent.click(within(pane).getByRole('button', { name: /^Shop/ }));
+    const view = screen.getByRole('region', { name: 'Folder Shop' });
+    await userEvent.click(within(view).getByRole('button', { name: 'Rename…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename Shop' });
+    await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Name' }));
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Store');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    expect(await screen.findByRole('region', { name: 'Folder Store' })).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/move')[0] as HttpRequest)).toEqual({
+      from: 'Shop',
+      to: 'Store',
+    });
+    await userEvent.click(
+      within(screen.getByRole('region', { name: 'Folder Store' })).getByRole('button', {
+        name: /List products/,
+      }),
+    );
+    expect(within(pane).getByRole('button', { name: /List products/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(calls('GET', '/runner/request')).toHaveLength(1);
+  });
+
+  it('shows a viewer a folder without changing it', async () => {
+    setup({}, 'viewer');
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const view = screen.getByRole('region', { name: 'Folder Shop' });
+    expect(within(view).queryByRole('button', { name: 'Rename…' })).not.toBeInTheDocument();
+    expect(within(view).queryByRole('combobox', { name: /Move/ })).not.toBeInTheDocument();
+    expect(within(view).getByRole('button', { name: /List products/ })).toBeInTheDocument();
+  });
+
   it('offers no run to a viewer', async () => {
     setup({}, 'viewer');
     await screen.findByRole('button', { name: /List products/ });
