@@ -654,3 +654,50 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 .yard-titlebar .signal-search kbd {
   flex: none;
 }
+
+/* Connect sheet, Devices tab (C2, C3) */
+.signal-devices-panel {
+  display: grid;
+  gap: 12px;
+}
+.signal-device-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.signal-device-list > li {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(200px, 1.4fr);
+  gap: 6px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--md-line);
+}
+.signal-device-main {
+  display: grid;
+  gap: 2px;
+}
+.signal-device-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signal-device-url code {
+  overflow-wrap: anywhere;
+}
+.signal-device-trust {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.signal-device-trust p {
+  margin: 0;
+}
+.signal-steps {
+  padding-left: 18px;
+}
+@media (max-width: 650px) {
+  .signal-device-list > li {
+    grid-template-columns: 1fr;
+  }
+}

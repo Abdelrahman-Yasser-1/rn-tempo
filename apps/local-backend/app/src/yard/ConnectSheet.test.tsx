@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import type { DeviceList } from '../api/types';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { ConnectSheet } from './ConnectSheet';
-it('AC-1 lists the four client addresses and the phone QR without tabs', async () => {
+it('AC-1 lists the four client addresses and the phone QR on the Your app tab', async () => {
   renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
   for (const name of ['This Mac', 'iOS simulator', 'Android emulator', 'Phone on Wi-Fi'])
     expect(await screen.findByText(name)).toBeInTheDocument();
@@ -10,7 +11,7 @@ it('AC-1 lists the four client addresses and the phone QR without tabs', async (
   expect(screen.getByText('https://192.168.1.20:8556')).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
   expect(screen.getByRole('img', { name: /QR/ })).toBeInTheDocument();
-  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Your app' })).toHaveAttribute('aria-selected', 'true');
 });
 it('AC-2 does not offer stopped addresses or fabricate a network address', () => {
   renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());
@@ -28,4 +29,70 @@ it('AC-5 contains focus when an outside control tries to take it', () => {
   } finally {
     outside.remove();
   }
+});
+
+const LIST: DeviceList = {
+  hasCa: true,
+  problems: ['adb was not found. Install Android platform-tools to see Android devices.'],
+  devices: [
+    { id: 'browsers', kind: 'browsers', name: 'Browsers on this Mac', detail: null, host: 'localhost', trust: 'trusted', trustNote: null, ready: true },
+    { id: 'AAAA-1111', kind: 'iosSimulator', name: 'iPhone 16', detail: 'iOS 18.0', host: 'localhost', trust: 'notInstalled', trustNote: null, ready: true },
+    { id: 'emulator-5554', kind: 'androidEmulator', name: 'Pixel 8', detail: 'API 35', host: '10.0.2.2', trust: 'unknown', trustNote: 'Android does not show its user CAs.', ready: true },
+    { id: 'R58N', kind: 'androidDevice', name: 'Galaxy', detail: 'unauthorized', host: null, trust: 'unknown', trustNote: 'Allow USB debugging on the device, then refresh.', ready: false },
+  ],
+};
+
+it('AC-6 the Devices tab lists each device with its URL, CA state and the step left', async () => {
+  const api = makeApi({ listDevices: vi.fn(() => Promise.resolve(LIST)) });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  fireEvent.click(screen.getByRole('tab', { name: 'Devices' }));
+  const list = await screen.findByRole('list', { name: 'Devices' });
+  expect(screen.getByText('1 of 4 devices trust HTTPS.')).toBeInTheDocument();
+  const simulator = within(list).getByRole('listitem', { name: 'iPhone 16' });
+  expect(within(simulator).getByText('https://localhost:8556')).toBeInTheDocument();
+  expect(within(simulator).getByText('Not installed')).toBeInTheDocument();
+  expect(within(simulator).getByText(/Restart your app/)).toBeInTheDocument();
+  const emulator = within(list).getByRole('listitem', { name: 'Pixel 8' });
+  expect(within(emulator).getByText('https://10.0.2.2:8556')).toBeInTheDocument();
+  expect(within(emulator).getByText(/debug builds/)).toBeInTheDocument();
+  const phone = within(list).getByRole('listitem', { name: 'Galaxy' });
+  expect(within(phone).getByText('https://192.168.1.20:8556')).toBeInTheDocument();
+  expect(within(phone).queryByRole('button', { name: /Copy CA/ })).toBeNull();
+  const browsers = within(list).getByRole('listitem', { name: 'Browsers on this Mac' });
+  expect(within(browsers).getByText('Trusted')).toBeInTheDocument();
+  expect(within(browsers).queryByRole('button', { name: /Trust/ })).toBeNull();
+  expect(screen.getByText(/adb was not found/)).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'QR code to download the CA on a phone' })).toBeInTheDocument();
+  expect(api.engineCli).not.toHaveBeenCalled();
+});
+
+it('AC-7 installs the CA only when its button is pressed, then reads the states again', async () => {
+  const listDevices = vi.fn(() => Promise.resolve(LIST));
+  const api = makeApi({ listDevices });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  fireEvent.click(screen.getByRole('tab', { name: 'Devices' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Install CA on iPhone 16' }));
+  await waitFor(() => {
+    expect(api.engineCli).toHaveBeenCalledWith(RUNNING.path, { kind: 'trustIos', device: 'AAAA-1111' });
+  });
+  await waitFor(() => {
+    expect(listDevices).toHaveBeenCalledTimes(2);
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Copy CA to device on Pixel 8' }));
+  await waitFor(() => {
+    expect(api.engineCli).toHaveBeenCalledWith(RUNNING.path, { kind: 'pushAndroid', serial: 'emulator-5554' });
+  });
+  fireEvent.click(within(screen.getByRole('listitem', { name: 'Pixel 8' })).getByRole('button', { name: 'Open security settings' }));
+  await waitFor(() => {
+    expect(api.openAndroidSecurity).toHaveBeenCalledWith('emulator-5554');
+  });
+});
+
+it('AC-8 needs no certificate on an HTTP backend, and moves between tabs with the arrow keys', async () => {
+  renderWithApi(<ConnectSheet backend={{ ...RUNNING, scheme: 'http' }} onClose={vi.fn()} />, makeApi({ listDevices: () => Promise.resolve(LIST) }));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Your app' }), { key: 'ArrowRight' });
+  expect(screen.getByRole('tab', { name: 'Devices' })).toHaveAttribute('aria-selected', 'true');
+  expect(await screen.findByText('This backend uses plain HTTP, so devices need no certificate.')).toBeInTheDocument();
+  expect(screen.queryByText('Not installed')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Install CA/ })).toBeNull();
 });

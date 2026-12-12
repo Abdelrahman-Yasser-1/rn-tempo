@@ -9,6 +9,8 @@ import { ContextMenu, menuPosition, type MenuPosition } from '../components/Cont
 import { revealTitle } from '../commands/registry';
 import { useBackends } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
+import { StatusChip } from '../components/StatusChip';
+import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
 import type { Place } from './signalStore';
 export type HomeProps = Readonly<{
@@ -40,8 +42,8 @@ export function Home({
   } | null>(null);
   const engine = useEngineActions();
   const devices = useQuery({
-    queryKey: ['signal', 'simulators'],
-    queryFn: () => api.listSimulators(),
+    queryKey: DEVICES_KEY,
+    queryFn: () => api.listDevices(),
     enabled: api.capabilities.mode === 'desktop',
     refetchInterval: 10000,
   });
@@ -259,26 +261,38 @@ export function Home({
       )}
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
-        <p className="signal-muted">Simulators and phones that can reach this Mac.</p>
+        <p className="signal-muted">
+          {devices.data?.hasCa === true
+            ? trustSummary(devices.data.devices)
+            : devices.data?.hasCa === false
+              ? 'Simulators, emulators and browsers on this Mac. There is no local CA yet, so HTTPS trust is unknown.'
+              : 'Simulators, emulators and browsers on this Mac.'}
+        </p>
         {devices.isError && <p role="alert">{devices.error.message}</p>}
         {devices.isPending && api.capabilities.mode === 'desktop' ? (
           <p role="status">Loading devices…</p>
-        ) : devices.data?.length ? (
-          <ul className="signal-devices">
-            {devices.data.map((device) => (
-              <li key={device.udid}>
+        ) : devices.data?.devices.length ? (
+          <ul className="signal-devices" aria-label="Devices">
+            {devices.data.devices.map((device) => (
+              <li key={device.id}>
                 <strong>{device.name}</strong>
-                <span className="signal-muted">{device.runtime}</span>
+                <span className="signal-muted">{[KIND[device.kind], device.detail].filter(Boolean).join(' · ')}</span>
+                <StatusChip tone={TRUST[device.trust].tone} icon={TRUST[device.trust].icon} text={TRUST[device.trust].text} />
               </li>
             ))}
           </ul>
         ) : (
           <p className="signal-muted">
             {api.capabilities.mode === 'desktop'
-              ? 'No booted iOS simulators found. Boot one to see it here.'
+              ? 'No simulator, emulator or USB device found. Boot or connect one to see it here.'
               : 'Device discovery is available in the desktop app.'}
           </p>
         )}
+        {devices.data?.problems.map((problem) => (
+          <p key={problem} className="signal-muted">
+            {problem}
+          </p>
+        ))}
       </section>
     </div>
   );
