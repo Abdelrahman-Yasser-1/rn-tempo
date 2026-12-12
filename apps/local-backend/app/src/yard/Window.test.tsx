@@ -289,7 +289,20 @@ it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside i
   await userEvent.click(screen.getByRole('button', { name: 'Close the guide' }));
   await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: /Home/ }));
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Connect an AI agent' }));
-  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Connect an AI agent' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toHaveTextContent('AI agents · 1 of 3');
+});
+it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await screen.findByRole('button', { name: 'Connect' });
+  await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Show me: the Mocks tour' }));
+  const card = await screen.findByRole('dialog', { name: 'Scenario' });
+  expect(card).toHaveTextContent('Mocks · 1 of 4');
+  expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: 'Scenario' })).toBeNull();
+  expect(localStorage.getItem('mockyard.tours.seen')).toBe('["mocks"]');
 });
 it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));

@@ -573,7 +573,8 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   
   Each item has "Show me": it opens the right screen and runs that feature's tour.
   - Done as (A4): `guide/checklist.ts` and `GetStarted` on Home; flags in `mockyard.usage` from `withUsage` (admin calls that succeeded, and the first request the app did not send). Show me opens the place with its guide page; tours join it in J5. Run the collection, Replay from Traffic, Record with the proxy and Share a link stay hidden until their screens exist.
-- [ ] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the endpoint Responses tab, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
+- [x] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the endpoint Responses tab, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
+  - Done as (X6): `guide/Tour.tsx` with `tours.ts` and `tourSteps.ts` for Mocks, Requests, Traffic, Devices and AI agents; Show me on Get started and in the Guide panel starts them. The Share tour waits for the Share screen (phase I).
 - [x] **T17.J6** Discovery without nagging:
   - **"Did you know":** one suggestion on Home for a feature this user hasn't tried yet, based only on local usage flags (no telemetry), and dismissible.
   - **"What's new":** shown after an update, linking to the new guide pages.
