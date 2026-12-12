@@ -1,7 +1,10 @@
 import { useState } from 'react';
 
-import type { RunnerResponse } from '../api/admin-api.gen';
-import { formatSize, prettyBody, statusTone } from './model';
+import type { RunnerResponse, RunnerSavedScenario } from '../api/admin-api.gen';
+
+import { formatSize, statusTone } from './model';
+import { ResponseBody } from './ResponseBody';
+import { SaveMockDialog } from './SaveMockDialog';
 
 const VIEWS = ['body', 'headers', 'timeline'] as const;
 type View = (typeof VIEWS)[number];
@@ -11,7 +14,27 @@ export type ResponsePaneProps = Readonly<{
   response: RunnerResponse | undefined;
   error: string | null;
   sending: boolean;
+  /** The method sent, for saving the response as a mock scenario. */
+  method?: string;
+  /** Saves the response as a scenario of the endpoint that answers it; left out when the user can't edit. */
+  saveMock?: (name: string, replace: boolean) => Promise<RunnerSavedScenario>;
 }>;
+
+/** A scenario name from the path the response came from and its status (`checkout-200`). */
+export function suggestedScenario(url: string, status: number): string {
+  let last: string;
+  try {
+    last =
+      new URL(url).pathname
+        .split('/')
+        .filter((part) => part !== '')
+        .pop() ?? '';
+  } catch {
+    last = '';
+  }
+  const slug = last.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+  return `${slug === '' || /^\d+$/.test(slug) ? 'saved' : slug}-${String(status)}`;
+}
 
 /** The phases of the timing breakdown, in the order they happen. A phase the exchange skipped is left out. */
 const PHASES = [
@@ -71,9 +94,9 @@ function Timeline({ response }: { response: RunnerResponse }) {
 }
 
 /** The response (R1, R8): status, time and size, then the body, the headers or the timing breakdown. */
-export function ResponsePane({ response, error, sending }: ResponsePaneProps) {
+export function ResponsePane({ response, error, sending, method, saveMock }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
-  const [raw, setRaw] = useState(false);
+  const [savingMock, setSavingMock] = useState(false);
   if (sending)
     return (
       <section className="runner-response" aria-label="Response">
@@ -94,7 +117,6 @@ export function ResponsePane({ response, error, sending }: ResponsePaneProps) {
         <p className="runner-muted">Send the request to see its response here.</p>
       </section>
     );
-  const pretty = prettyBody(response);
   const tone = statusTone(response.status);
   return (
     <section className="runner-response" aria-label="Response">
@@ -105,7 +127,28 @@ export function ResponsePane({ response, error, sending }: ResponsePaneProps) {
         <span>{response.timing.totalMs} ms</span>
         <span aria-hidden="true">·</span>
         <span>{formatSize(response.size)}</span>
+        {saveMock !== undefined && method !== undefined && (
+          <button
+            type="button"
+            className="runner-head-action"
+            onClick={() => {
+              setSavingMock(true);
+            }}
+          >
+            Save as mock
+          </button>
+        )}
       </div>
+      {savingMock && saveMock !== undefined && method !== undefined && (
+        <SaveMockDialog
+          target={`${method} ${response.url}`}
+          suggested={suggestedScenario(response.url, response.status)}
+          save={saveMock}
+          onClose={() => {
+            setSavingMock(false);
+          }}
+        />
+      )}
       <div className="runner-views" role="tablist" aria-label="Response views">
         {VIEWS.map((item) => (
           <button
@@ -131,30 +174,7 @@ export function ResponsePane({ response, error, sending }: ResponsePaneProps) {
         className="runner-view"
       >
         {view === 'body' ? (
-          pretty === null ? (
-            <p className="runner-muted">
-              The body is {formatSize(response.size)} of binary data, which this view does not show.
-            </p>
-          ) : (
-            <>
-              <div className="runner-view-tools">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={raw}
-                    onChange={(event) => {
-                      setRaw(event.target.checked);
-                    }}
-                  />
-                  Raw
-                </label>
-                {response.truncated && <span className="runner-muted">Cut at 16 MB.</span>}
-              </div>
-              <pre className="runner-pre" aria-label="Response body">
-                {raw ? response.body : pretty}
-              </pre>
-            </>
-          )
+          <ResponseBody response={response} />
         ) : view === 'headers' ? (
           <table className="runner-headers" aria-label="Response headers">
             <thead>

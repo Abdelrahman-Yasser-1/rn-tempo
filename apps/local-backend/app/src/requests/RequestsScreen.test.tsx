@@ -469,3 +469,84 @@ describe('Authorization and headers', () => {
     expect(within(presets).getByText('Host: from the URL')).toBeInTheDocument();
   });
 });
+
+describe('Response views', () => {
+  const orderResponse: RunnerResponse = {
+    ...okResponse,
+    url: 'http://127.0.0.1:8556/v1/checkout',
+    body: '{"order":{"id":"ord_4471","orderId":"4471","total":{"amount":510}}}',
+  };
+  const sendIt = async () => {
+    await newRequest();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+  };
+
+  it('searches the body and counts the matches', async () => {
+    setup({ 'POST /runner/send': () => orderResponse });
+    await sendIt();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search the body' }), {
+      target: { value: 'orderid' },
+    });
+    expect(screen.getByText('1 of 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('Response body').querySelector('mark.current')).toHaveTextContent(
+      'orderId',
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Raw' }));
+    expect(screen.getByLabelText('Response body')).toHaveTextContent(orderResponse.body);
+  });
+
+  it('shows a tree that folds, and copies the path of a value', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup({ 'POST /runner/send': () => orderResponse });
+    await sendIt();
+    await userEvent.click(screen.getByRole('radio', { name: 'Tree' }));
+    const tree = screen.getByRole('list', { name: 'Response tree' });
+    await userEvent.click(within(tree).getByRole('button', { name: '510' }));
+    expect(writeText).toHaveBeenCalledWith('order.total.amount');
+    expect(await screen.findByText('Copied order.total.amount')).toBeInTheDocument();
+    await userEvent.click(within(tree).getByRole('button', { name: 'Fold order' }));
+    expect(within(tree).queryByRole('button', { name: '"ord_4471"' })).not.toBeInTheDocument();
+  });
+
+  it('saves the response as a mock scenario, replacing one after asking', async () => {
+    let attempts = 0;
+    const { calls } = setup({
+      'POST /runner/send': () => orderResponse,
+      'POST /runner/save-scenario': () => {
+        attempts += 1;
+        return attempts === 1
+          ? reply({ title: 'Conflict', detail: 'It already has a scenario.' }, 409)
+          : {
+              endpointId: 'checkout',
+              name: 'checkout-200',
+              created: false,
+              scenario: { status: 200 },
+              droppedHeaders: ['content-type'],
+            };
+      },
+    });
+    await sendIt();
+    await userEvent.click(screen.getByRole('button', { name: 'Save as mock' }));
+    const dialog = screen.getByRole('dialog', { name: 'Save as mock' });
+    expect(within(dialog).getByRole('textbox', { name: 'Scenario name' })).toHaveValue(
+      'checkout-200',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'already has a scenario named',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
+    expect(await screen.findByText(/Left out: content-type/)).toBeInTheDocument();
+    const bodies = calls('POST', '/runner/save-scenario').map((request) => json(request));
+    expect(bodies[0]).toMatchObject({
+      method: 'GET',
+      url: 'http://127.0.0.1:8556/v1/checkout',
+      name: 'checkout-200',
+      response: { status: 200, encoding: 'utf8', body: orderResponse.body },
+    });
+    expect(bodies[0]).not.toHaveProperty('replace');
+    expect(bodies[1]).toMatchObject({ replace: true });
+  });
+});
