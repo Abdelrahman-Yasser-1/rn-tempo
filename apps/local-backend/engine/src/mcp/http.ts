@@ -3,8 +3,9 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 
 import { loopbackHost, sameToken } from '../admin.ts';
+import { isProfile, narrow, parseToolList, type McpPermissions } from './permissions.ts';
 import { createMcpServer } from './server.ts';
-import { CORE_TOOLS, type McpTool, type ToolContext } from './tools.ts';
+import { MCP_TOOLS, type McpTool, type ToolContext } from './tools.ts';
 
 /** The one path the MCP listener answers. */
 export const MCP_PATH = '/mcp';
@@ -14,8 +15,14 @@ export interface McpHttpOptions {
   context: ToolContext;
   /** The per-install token (`home.ts`); every request must carry it as a bearer token. */
   token: string;
+  /** The permissions every request starts from, read per request so a change in the app applies at once. */
+  permissions: () => McpPermissions;
   tools?: readonly McpTool[];
 }
+
+/** Headers a client sends to narrow its own permissions (the `mcp` command passes `--profile` and `--disable-tools` this way). */
+export const PROFILE_HEADER = 'x-tempo-mcp-profile';
+export const DISABLE_TOOLS_HEADER = 'x-tempo-mcp-disable-tools';
 
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const isLoopback = (address: string | undefined): boolean => address !== undefined && LOOPBACK_ADDRESSES.has(address);
@@ -66,7 +73,7 @@ async function readJsonBody(req: IncomingMessage): Promise<{ ok: true; value: un
  * no Origin or a loopback one, and carry the per-install token.
  */
 export function createMcpHttpHandler(options: McpHttpOptions): (req: IncomingMessage, res: ServerResponse) => void {
-  const tools = options.tools ?? CORE_TOOLS;
+  const tools = options.tools ?? MCP_TOOLS;
   return (req, res) => {
     void (async (): Promise<void> => {
       const path = new URL(req.url ?? '/', 'http://local').pathname;
@@ -77,9 +84,13 @@ export function createMcpHttpHandler(options: McpHttpOptions): (req: IncomingMes
       if (path !== MCP_PATH) return refuse(res, 404, 'Not found. The MCP endpoint is /mcp.');
       if (req.method !== 'POST') return refuse(res, 405, 'This server is stateless: send every message with POST.', { allow: 'POST' });
       if (!sameToken(bearer(req), options.token)) return refuse(res, 401, 'Missing or wrong MCP token.', { 'www-authenticate': 'Bearer' });
+      const profile = req.headers[PROFILE_HEADER];
+      if (profile !== undefined && !isProfile(profile)) return refuse(res, 400, `${PROFILE_HEADER} must be read-only, standard or full.`);
+      const disabled = req.headers[DISABLE_TOOLS_HEADER];
+      const permissions = narrow(options.permissions(), { profile, disabled: typeof disabled === 'string' ? parseToolList(disabled) : [] });
       const body = await readJsonBody(req);
       if (!body.ok) return refuse(res, body.status, body.message);
-      const server = createMcpServer(options.context, tools);
+      const server = createMcpServer({ ...options.context, permissions }, tools);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       res.once('close', () => {
         void transport.close();

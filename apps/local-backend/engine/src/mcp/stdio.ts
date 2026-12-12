@@ -9,7 +9,10 @@ import { startBackend } from '../app.ts';
 import { BRAND } from '../brand.ts';
 import { DefinitionError } from '../schema.ts';
 import { httpAdminClient } from './admin-client.ts';
+import { BatchTracker } from './batch.ts';
 import { listRunning, mcpHomeDir, readOrCreateToken, type RunningBackendRecord } from './home.ts';
+import { DISABLE_TOOLS_HEADER, PROFILE_HEADER } from './http.ts';
+import { permissionsFor, readMcpSettings, type McpProfile } from './permissions.ts';
 import { createMcpServer } from './server.ts';
 
 export interface StdioOptions {
@@ -19,6 +22,10 @@ export interface StdioOptions {
   backend?: string;
   /** The MCP home folder (tests); defaults to `~/.tempo-local-backend/mcp`. */
   home?: string;
+  /** Attached: narrows the profile the running backend allows, never widens it. Headless: replaces the saved profile. */
+  profile?: McpProfile;
+  /** Tools to turn off by name, on top of the ones the app turns off. */
+  disableTools?: readonly string[];
   stdin?: Readable;
   stdout?: Writable;
 }
@@ -60,7 +67,10 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
   const record = chooseBackend(listRunning(home), options);
   const local = new StdioServerTransport(options.stdin, options.stdout);
   if (record !== undefined) {
-    const remote = new StreamableHTTPClientTransport(new URL(record.url), { requestInit: { headers: { authorization: `Bearer ${readOrCreateToken(home)}` } } });
+    const headers: Record<string, string> = { authorization: `Bearer ${readOrCreateToken(home)}` };
+    if (options.profile !== undefined) headers[PROFILE_HEADER] = options.profile;
+    if (options.disableTools !== undefined && options.disableTools.length > 0) headers[DISABLE_TOOLS_HEADER] = options.disableTools.join(',');
+    const remote = new StreamableHTTPClientTransport(new URL(record.url), { requestInit: { headers } });
     local.onmessage = (message) => {
       remote.send(message).catch((error: unknown) => {
         const answer = undelivered(message, `${record.name} did not answer: ${error instanceof Error ? error.message : String(error)}`);
@@ -83,7 +93,9 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
   if (options.dir === undefined) throw new DefinitionError('No backend folder to serve.');
   const running = await startBackend(options.dir, { host: '127.0.0.1', port: 0 });
   const api = httpAdminClient(`http://127.0.0.1:${String(running.admin.port)}`, running.admin.token);
-  const server = createMcpServer({ api, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}` });
+  const settings = readMcpSettings(home);
+  const permissions = permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
+  const server = createMcpServer({ api, batches: new BatchTracker(), permissions, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}` });
   await server.connect(local);
   return {
     mode: 'headless',

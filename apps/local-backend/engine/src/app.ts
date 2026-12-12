@@ -38,7 +38,9 @@ import type { ShareProvider } from './share/provider.ts';
 import type { TeamRelaySettings } from './share/team-relay.ts';
 import { httpAdminClient } from './mcp/admin-client.ts';
 import { mcpHomeDir, readOrCreateToken, recordRunning } from './mcp/home.ts';
+import { BatchTracker } from './mcp/batch.ts';
 import { createMcpListener, MCP_PATH } from './mcp/http.ts';
+import { permissionsFor, readMcpSettings, type McpProfile } from './mcp/permissions.ts';
 
 export interface StartOptions extends EngineOptions {
   /** Overrides `port` of backend.json. `0` picks a free port (tests). */
@@ -81,7 +83,7 @@ export interface StartOptions extends EngineOptions {
    * (the token and the records the `mcp` command reads, default `~/.tempo-local-backend/mcp`); `port` defaults to the
    * port of the last run, else a free one. A backend mounted by a team server or without an admin listener has none.
    */
-  mcp?: { dir?: string; port?: number };
+  mcp?: McpOptions;
 }
 
 export interface RunningBackend {
@@ -268,6 +270,16 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   }
 }
 
+/** MCP settings of `startBackend` (ADR-022). */
+export interface McpOptions {
+  dir?: string;
+  port?: number;
+  /** Replaces the profile saved in the MCP home's settings.json. */
+  profile?: McpProfile;
+  /** Turned off on top of the tools settings.json turns off. */
+  disableTools?: readonly string[];
+}
+
 interface RunningMcp {
   server: Server;
   url: string;
@@ -279,11 +291,15 @@ interface RunningMcp {
  * Opens the MCP listener (ADR-022) and writes the record the `mcp` command attaches by. The port of the last run is tried
  * first, so a client configured with the HTTP address keeps working; when it is taken a free port is used.
  */
-async function startMcp(options: { dir?: string; port?: number }, backend: { adminPort: number; adminToken: string; dataDir: string; name: string; dir: string; baseUrl: string }): Promise<RunningMcp> {
+async function startMcp(options: McpOptions, backend: { adminPort: number; adminToken: string; dataDir: string; name: string; dir: string; baseUrl: string }): Promise<RunningMcp> {
   const home = options.dir ?? mcpHomeDir();
   const portFile = join(backend.dataDir, 'mcp-port');
   const api = httpAdminClient(`http://127.0.0.1:${String(backend.adminPort)}`, backend.adminToken);
-  const server = createMcpListener({ context: { api, baseUrl: backend.baseUrl }, token: readOrCreateToken(home) });
+  const permissions = (): ReturnType<typeof permissionsFor> => {
+    const settings = readMcpSettings(home);
+    return permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
+  };
+  const server = createMcpListener({ context: { api, batches: new BatchTracker(), baseUrl: backend.baseUrl }, token: readOrCreateToken(home), permissions });
   const last = Number(readTextOr(portFile).trim());
   let port: number;
   if (options.port !== undefined) port = await listenOn(server, options.port, '127.0.0.1');
