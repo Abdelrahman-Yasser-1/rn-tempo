@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { BRAND } from '../brand';
 import { Tip } from '../guide/Tip';
 import { HelpLink } from '../guide/HelpLink';
 import { GetStarted } from '../guide/GetStarted';
+import { createDemo, demoPaths, DEMO_NAME } from '../guide/demo';
 import type { ShowTarget } from '../guide/checklist';
 import { useUsage, type UsageFlag } from '../guide/usage';
 import { useApi } from '../api/context';
@@ -19,12 +20,14 @@ import { DeviceQrSheet } from './DeviceQrSheet';
 import type { Place } from './signalStore';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
+const DemoCard = lazy(() => import('../guide/DemoCard').then((module) => ({ default: module.DemoCard })));
 export type HomeProps = Readonly<{
   onOpen: (path: string, place?: Place) => void;
   onCreate: () => void;
   onOpenFolder: () => void;
   onForget: (backend: BackendStatus) => void;
   onShowMe: (target: ShowTarget) => void;
+  onGuide: (page: string) => void;
   canCreate: boolean;
   canManage: (path: string) => boolean;
 }>;
@@ -34,6 +37,7 @@ export function Home({
   onOpenFolder,
   onForget,
   onShowMe,
+  onGuide,
   canCreate,
   canManage,
 }: HomeProps) {
@@ -58,6 +62,15 @@ export function Home({
   const report = (error: unknown) => {
     setError(error instanceof Error ? error.message : String(error));
   };
+  const demo = useMutation({
+    mutationFn: () => createDemo(api),
+    onSuccess: (created) => {
+      if (created !== null) onOpen(created.path);
+    },
+    onError: report,
+  });
+  const demos = demoPaths();
+  const demoBackend = list.find((backend) => demos.has(backend.path));
   const running = list.filter((backend) => backend.state === 'running');
   const run = (backend: BackendStatus) => {
     engine.mutate(
@@ -80,6 +93,11 @@ export function Home({
           </div>
         </div>
         {list.length > 0 && <Suspense fallback={null}><DidYouKnow used={used} onShowMe={onShowMe} /></Suspense>}
+        {demoBackend !== undefined && (
+          <Suspense fallback={null}>
+            <DemoCard backend={demoBackend} onOpen={onOpen} onGuide={onGuide} />
+          </Suspense>
+        )}
         {backends.isPending ? (
           <p role="status">Loading backends…</p>
         ) : backends.isError ? (
@@ -100,8 +118,12 @@ export function Home({
                 <button type="button" onClick={onOpenFolder}>
                   Open folder
                 </button>
+                <button type="button" disabled={demo.isPending} onClick={() => { demo.mutate(); }}>
+                  Try the {DEMO_NAME}
+                </button>
               </div>
             )}
+            {demo.isPending && <p role="status">Making the {DEMO_NAME}…</p>}
           </div>
         ) : (
           <>

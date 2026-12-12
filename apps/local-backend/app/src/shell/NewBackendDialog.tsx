@@ -6,6 +6,7 @@ import { slugify } from '../api/web';
 import type { BackendStatus, FolderPick, Preset } from '../api/types';
 import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
+import { markDemo } from '../guide/demo';
 import { ImportDialog } from '../tabs/ImportDialog';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
@@ -159,6 +160,7 @@ function NewWebBackendDialog({
   const create = useMutation({
     mutationFn: () => api.createBackend(folder, name.trim(), presetOf(start), portNumber ?? null),
     onSuccess: (backend) => {
+      if (start === 'shop-demo') markDemo(backend.path);
       if (start === 'openapi') setCreated(backend);
       else onCreated(backend);
     },
@@ -276,6 +278,7 @@ function NewDesktopBackendDialog({
       );
     },
     onSuccess: (backend) => {
+      if (start === 'shop-demo') markDemo(backend.path);
       if (start === 'openapi') setCreated(backend);
       else onCreated(backend);
     },

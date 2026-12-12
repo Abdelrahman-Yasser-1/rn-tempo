@@ -426,6 +426,7 @@ function SignalWindow() {
                 onOpenFolder={openFolder}
                 onForget={setRemoving}
                 onShowMe={showMe}
+                onGuide={showGuide}
                 canCreate={canCreate}
                 canManage={canManage}
               />
