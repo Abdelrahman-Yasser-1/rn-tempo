@@ -404,6 +404,27 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
+## Request runner: cURL import and code (T17.E4)
+
+The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
+no file is read, so any role can use them. The screen comes later in phase E.
+
+A runner request is JSON: `{ method, url, headers: [{ name, value }], body? }`, where `body` is
+`{ "kind": "json" | "text", "text" }` or `{ "kind": "form", "fields": [{ name, value } | { name, file }] }`. Headers
+are a list, so a repeated header stays repeated.
+
+- **cURL import:** `POST /__admin/runner/parse-curl` with `{ "command": "curl …" }` answers `{ request, warnings }`.
+  It reads bash quoting as browsers' "Copy as cURL" writes it (`'…'`, `"…"`, `$'…'`, `\` line breaks) and the common
+  options: `-X`, `-H`, `-d`/`--data-raw`/`--data-binary`/`--data-urlencode`, `--json`, `-F`/`--form-string`, `-u`,
+  `-A`, `-e`, `-b`, `--oauth2-bearer`, `-G` and `-I`. The method and content type follow curl's own rules (`-d` without
+  a content type is a form post). What it cannot use, such as `@file` data, a cookie file, a second URL, an unknown
+  option or a `| jq` after the command, is left out with a warning that says so. Text that is not a curl command is a
+  400 with the reason.
+- **Code:** `POST /__admin/runner/code` with `{ request, target }` answers `{ target, label, code }`. Targets are
+  `curl`, `fetch`, `axios`, `python` (requests), `swift` (URLSession), `kotlin` (OkHttp) and `dart` (http). JSON
+  bodies become native values where the language has them, and form files are read from their path. The cURL output
+  reads back to the same request.
+
 ## Snapshots (AC-LB-9)
 
 `snapshot export <dir> <file.zip>` writes one `.zip`; `snapshot import <file.zip> <dir>` restores it into a **new or

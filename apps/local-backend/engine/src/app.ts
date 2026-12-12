@@ -21,6 +21,7 @@ import { adminOauthRoutes } from './admin-oauth.ts';
 import { adminImportRoutes } from './import/admin-import.ts';
 import { adminSnapshotRoutes } from './admin-snapshots.ts';
 import { adminExpectationRoutes } from './admin-expectations.ts';
+import { adminRunnerRoutes } from './admin-runner.ts';
 import { SnapshotShelf } from './snapshots.ts';
 import { buildOpenApi } from './openapi.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
@@ -160,6 +161,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       },
       ...adminSnapshotRoutes(new SnapshotShelf(manager), errorReply),
       ...adminExpectationRoutes(engine),
+      ...adminRunnerRoutes(),
       ...adminRealtimeRoutes(engine),
       ...adminWebhookRoutes(engine, manager, errorReply),
       ...adminInboxRoutes(engine),
