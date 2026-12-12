@@ -16,6 +16,8 @@ import { SESSION_ID, TempSessions, type SessionLimits } from './sessions.ts';
 import { buildTestSnapshot, SnapshotTooLargeError, testSnapshotReply } from './test-snapshot.ts';
 import { closeServer, listenOn, readBody, sendReply, toCtx } from './server.ts';
 import { refuseUpgrade } from './websocket.ts';
+import { BatchTracker } from './mcp/batch.ts';
+import { answerTeamMcp, selfOrigin, TEAM_MCP_PATH } from './mcp/team.ts';
 import { TeamAuth, type TeamAuthOptions } from './team-auth.ts';
 import { teamRoutes, type TeamRoute, type TeamServices, type Who } from './team-routes.ts';
 import { loadServerSecret } from './team-secret.ts';
@@ -116,6 +118,8 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     ...(options.sessionSweepMs === undefined ? {} : { sweepEveryMs: options.sessionSweepMs }),
   });
   const controlHits = new Map<number, number[]>();
+  /** The MCP batch tracker of each backend (`/b/<id>/__mcp`), so one batch of changes gets one snapshot. */
+  const mcpBatches = new Map<string, BatchTracker>();
   const controlRate = options.controlRatePerMinute ?? 30;
   /** At most `controlRate` calls per minute and key to the control routes. Returns the seconds to wait, or 0. */
   const throttled = (keyId: number): number => {
@@ -352,14 +356,14 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
   // ---- control routes under /b/<id>: the test snapshot and the CI sessions
 
   /** A key of this backend with one of the scopes, from `Authorization: Bearer tlb_...`; else the answer to send. */
-  function controlKey(req: IncomingMessage, id: string, scopes: readonly ApiKeyScope[]): { key: NonNullable<ReturnType<ApiKeys['verify']>> } | { denied: Reply } {
+  function controlKey(req: IncomingMessage, id: string, scopes: readonly ApiKeyScope[], limited = true): { key: NonNullable<ReturnType<ApiKeys['verify']>> } | { denied: Reply } {
     const given = tokenOf(req);
     if (given === undefined) return { denied: problemReply(401, { detail: 'Send an API key: Authorization: Bearer tlb_...' }) };
     const key = looksLikeKey(given) ? keys.verify(given) : undefined;
     if (key === undefined) return { denied: problemReply(401, { detail: 'That API key is wrong or was revoked.' }) };
     if (key.backendId !== id) return { denied: problemReply(403, { detail: 'That API key belongs to another backend.' }) };
     if (!scopes.includes(key.scope)) return { denied: problemReply(403, { detail: `That needs an API key with the ${scopes.join(' or ')} scope.` }) };
-    const wait = throttled(key.id);
+    const wait = limited ? throttled(key.id) : 0;
     if (wait > 0) return { denied: problemReply(429, { detail: 'Too many requests with this key. Wait a moment.', headers: { 'retry-after': String(wait) } }) };
     return { key };
   }
@@ -367,6 +371,26 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
   async function controlRoute(req: IncomingMessage, res: ServerResponse, id: string, sub: string, https: boolean): Promise<void> {
     const method = req.method ?? 'GET';
     const head = method === 'HEAD';
+    if (sub === TEAM_MCP_PATH) {
+      // MCP behind the backend's API keys: no rate limit of its own, like the admin API its tools call.
+      const who = controlKey(req, id, ['admin', 'read-definition'], false);
+      if ('denied' in who) return reply(res, who.denied);
+      if (req.headers.origin !== undefined && !originOk(req, https)) return reply(res, problemReply(403, { detail: 'That request came from another origin.' }));
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+      res.setHeader('cache-control', 'no-store');
+      let batches = mcpBatches.get(id);
+      if (batches === undefined) mcpBatches.set(id, (batches = new BatchTracker()));
+      const host = typeof req.headers.host === 'string' && /^[A-Za-z0-9.:[\]-]+$/.test(req.headers.host) ? req.headers.host : undefined;
+      const origin = publicOrigin ?? (host === undefined ? undefined : `${https ? 'https' : 'http'}://${host}`);
+      return answerTeamMcp(req, res, {
+        backendId: id,
+        scope: who.key.scope,
+        key: tokenOf(req) ?? '',
+        origin: selfOrigin(options.host ?? '0.0.0.0', port),
+        ...(origin === undefined ? {} : { baseUrl: `${origin}/b/${id}` }),
+        batches,
+      });
+    }
     if (sub === '/__definition') {
       if (method !== 'GET' && !head) return reply(res, problemReply(405, { detail: 'Use GET.', headers: { allow: 'GET, HEAD' } }));
       const who = controlKey(req, id, ['read-definition', 'admin']);
@@ -475,7 +499,7 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     const running = registry.running(id);
     if (running === undefined) return reply(res, problemReply(503, { detail: `${id} is not running.` }));
     const sub = found[2] ?? '/';
-    if (sub === '/__definition' || sub === '/__sessions' || sub.startsWith('/__sessions/')) {
+    if (sub === '/__definition' || sub === TEAM_MCP_PATH || sub === '/__sessions' || sub.startsWith('/__sessions/')) {
       void controlRoute(req, res, id, sub, https).catch((error: unknown) => {
         if (error instanceof SnapshotTooLargeError) return reply(res, problemReply(413, { detail: error.message }));
         process.stderr.write(`control route error: ${error instanceof Error ? error.message : String(error)}\n`);

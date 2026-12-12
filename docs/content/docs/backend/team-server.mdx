@@ -108,6 +108,10 @@ curl -H "Authorization: Bearer $TEMPO_KEY" https://tempo.example.com/__admin/b/s
 
 Keep the key in your CI's secret store. Keys never appear in logs: the request log and the audit log replace them.
 
+### MCP for AI agents
+
+Each backend also serves MCP at `https://tempo.example.com/b/<backend>/__mcp`. Add it to an agent as an HTTP server with `Authorization: Bearer tlb_...`. An `admin` key gets the standard tools: the agent reads and changes the backend, and a snapshot is saved before each batch of changes, but it can't delete, write handler code or call other hosts. A `read-definition` key gets only the read tools that key allows. Every change is in the audit log under the key.
+
 ### An access key for the public API
 
 By default a backend's public API answers anyone who can reach it. In **Settings**, an admin can set **Public API access** to **Needs an access key**. Every public request then needs `x-tempo-access-key: tlb_...` with a key of scope `public`. `/__health` stays open.

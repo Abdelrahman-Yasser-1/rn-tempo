@@ -38,7 +38,7 @@ export function loopbackOrigin(origin: string): boolean {
 }
 
 /** A JSON-RPC error without an id, as the transport spec allows on a refused HTTP request. */
-function refuse(res: ServerResponse, status: number, message: string, headers: Record<string, string> = {}): void {
+export function refuse(res: ServerResponse, status: number, message: string, headers: Record<string, string> = {}): void {
   const body = JSON.stringify({ jsonrpc: '2.0', error: { code: status === 400 ? -32700 : -32000, message }, id: null });
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers });
   res.end(body);
@@ -84,26 +84,34 @@ export function createMcpHttpHandler(options: McpHttpOptions): (req: IncomingMes
       if (path !== MCP_PATH) return refuse(res, 404, 'Not found. The MCP endpoint is /mcp.');
       if (req.method !== 'POST') return refuse(res, 405, 'This server is stateless: send every message with POST.', { allow: 'POST' });
       if (!sameToken(bearer(req), options.token)) return refuse(res, 401, 'Missing or wrong MCP token.', { 'www-authenticate': 'Bearer' });
-      const profile = req.headers[PROFILE_HEADER];
-      if (profile !== undefined && !isProfile(profile)) return refuse(res, 400, `${PROFILE_HEADER} must be read-only, standard or full.`);
-      const disabled = req.headers[DISABLE_TOOLS_HEADER];
-      const permissions = narrow(options.permissions(), { profile, disabled: typeof disabled === 'string' ? parseToolList(disabled) : [] });
-      const body = await readJsonBody(req);
-      if (!body.ok) return refuse(res, body.status, body.message);
-      const server = createMcpServer({ ...options.context, permissions }, tools);
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-      res.once('close', () => {
-        void transport.close();
-        void server.close();
-      });
-      try {
-        await server.connect(transport);
-        await transport.handleRequest(req, res, body.value);
-      } catch {
-        if (!res.headersSent) refuse(res, 500, 'Unexpected server error.');
-      }
+      await answerMcp(req, res, options.permissions(), options.context, tools);
     })();
   };
+}
+
+/**
+ * Answers one authenticated `POST` with a fresh MCP server: the client's own headers may narrow `base` (never widen
+ * it), then the SDK reads the message. The loopback listener and the team server's `/b/<id>/__mcp` both call this.
+ */
+export async function answerMcp(req: IncomingMessage, res: ServerResponse, base: McpPermissions, context: ToolContext, tools: readonly McpTool[] = MCP_TOOLS): Promise<void> {
+  const profile = req.headers[PROFILE_HEADER];
+  if (profile !== undefined && !isProfile(profile)) return refuse(res, 400, `${PROFILE_HEADER} must be read-only, standard or full.`);
+  const disabled = req.headers[DISABLE_TOOLS_HEADER];
+  const permissions = narrow(base, { profile, disabled: typeof disabled === 'string' ? parseToolList(disabled) : [] });
+  const body = await readJsonBody(req);
+  if (!body.ok) return refuse(res, body.status, body.message);
+  const server = createMcpServer({ ...context, permissions }, tools);
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  res.once('close', () => {
+    void transport.close();
+    void server.close();
+  });
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, body.value);
+  } catch {
+    if (!res.headersSent) refuse(res, 500, 'Unexpected server error.');
+  }
 }
 
 /** The MCP listener: its own server on 127.0.0.1, never on the backend's public port or a share link. */
