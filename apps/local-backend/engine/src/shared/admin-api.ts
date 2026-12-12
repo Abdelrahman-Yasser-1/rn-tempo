@@ -131,6 +131,8 @@ export interface RequestEntry {
   operation?: string;
   /** No endpoint answered, so the request went to the proxy target (T17.H2). */
   proxied?: true;
+  /** The request came through the backend's share link. Absent for requests on the backend's own port. */
+  source?: 'shared';
   req: { headers?: unknown } & BodyView;
   res: BodyView;
 }
@@ -813,4 +815,53 @@ export interface RunnerLiveRead {
   messages: RunnerLiveMessage[];
   /** Messages after `after` that were no longer kept. */
   dropped: number;
+}
+
+// ---- share links (T17.I2)
+
+/** Who may open a share link: anyone with the key (the default), a signed-in team member, or anyone at all. */
+export type ShareVisibility = 'private' | 'team' | 'public';
+
+/** How long a share link lives. `never` keeps it until it is revoked or the backend stops. */
+export type ShareExpiry = '1h' | '8h' | '24h' | 'never';
+
+/** Why the last share link ended. */
+export type ShareEndReason = 'revoked' | 'expired' | 'tunnel-closed' | 'backend-stopped';
+
+/** The backend's active share link. */
+export interface ActiveShare {
+  /** The public address of the tunnel, with no key in it. */
+  url: string;
+  /** The address to hand out: `url` with `?key=` for a private link, else `url`. */
+  link: string;
+  visibility: ShareVisibility;
+  /** The share key of a private link, or null. Only the owner can read it. */
+  key: string | null;
+  expiry: ShareExpiry;
+  /** When the link stops by itself (ISO 8601), or null for `never`. */
+  expiresAt: string | null;
+  /** Only GET and HEAD requests get through. */
+  readOnly: boolean;
+  /** Requests a minute the link lets through, for all its visitors together. */
+  rateLimitPerMinute: number;
+  startedAt: string;
+  /** Requests the link has let through so far. */
+  requests: number;
+  /** Shown for a public link, which anyone who finds the address can use. */
+  warning?: string;
+}
+
+/** `GET /share`, `POST /share` and `DELETE /share`: the share provider and the backend's share link. */
+export interface ShareStatus {
+  provider: {
+    /** For example `cloudflared`. */
+    name: string;
+    available: boolean;
+    /** Why the provider can't run here, for example that `cloudflared` is not installed. */
+    reason?: string;
+  };
+  /** The active link, or null when the backend is not shared. */
+  share: ActiveShare | null;
+  /** How the last link ended, or null when none has ended since the backend started. */
+  lastEnded: { reason: ShareEndReason; at: string } | null;
 }

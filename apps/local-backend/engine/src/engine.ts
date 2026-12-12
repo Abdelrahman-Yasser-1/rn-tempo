@@ -835,6 +835,7 @@ export class Engine {
         resBody: reply.body,
         operation: reply.operation,
         proxied: reply.proxied,
+        source: ctx.source,
       },
       this.options.now(),
     );
