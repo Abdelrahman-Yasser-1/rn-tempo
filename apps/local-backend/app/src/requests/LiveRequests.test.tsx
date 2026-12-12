@@ -162,12 +162,40 @@ describe('Live requests', () => {
     expect(await within(pane).findByText('shipped')).toBeInTheDocument();
     expect(within(pane).getByText('order')).toBeInTheDocument();
     expect(within(pane).queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument();
-    expect(
-      (json(calls('POST', '/runner/live')[0] as HttpRequest) as { kind: string }).kind,
-    ).toBe('sse');
+    expect((json(calls('POST', '/runner/live')[0] as HttpRequest) as { kind: string }).kind).toBe(
+      'sse',
+    );
 
     await userEvent.click(within(pane).getByRole('button', { name: 'Clear' }));
     expect(within(pane).queryByText('shipped')).not.toBeInTheDocument();
+  });
+
+  it('writes a live request only in the languages with a realtime client', async () => {
+    window.localStorage.setItem('mockyard.requests.codeTarget.v1', 'python');
+    const { calls } = setup({
+      'POST /runner/code': (request) => {
+        const { target } = json(request) as { target: string };
+        return {
+          target,
+          label: 'JavaScript (WebSocket)',
+          code: 'const socket = new WebSocket(url);',
+        };
+      },
+    });
+    await openLive('WS', 'wss://example.com/live');
+    expect(screen.queryByRole('button', { name: /Copy as cURL/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    const languages = await screen.findByRole('radiogroup', { name: 'Language' });
+    expect(
+      within(languages)
+        .getAllByRole('radio')
+        .map((radio) => radio.parentElement?.textContent),
+    ).toEqual(['JavaScript', 'Swift', 'Kotlin', 'Dart']);
+    expect(within(languages).getByRole('radio', { name: 'JavaScript' })).toBeChecked();
+    expect(await screen.findByText('const socket = new WebSocket(url);')).toBeInTheDocument();
+    expect(
+      (json(calls('POST', '/runner/code')[0] as HttpRequest) as { target: string }).target,
+    ).toBe('fetch');
   });
 
   it('says why a connection could not open', async () => {
