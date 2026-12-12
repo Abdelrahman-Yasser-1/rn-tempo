@@ -1,6 +1,7 @@
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
 import type { ShowTarget } from '../guide/checklist';
+import { tourById, tourFor, type TourDef } from '../guide/tours';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
@@ -47,6 +48,7 @@ import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } f
 const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
+const Tour = lazy(() => import('../guide/Tour').then((module) => ({ default: module.Tour })));
 const WhatsNew = lazy(() => import('../guide/WhatsNew').then((module) => ({ default: module.WhatsNew })));
 
 export function Window() {
@@ -72,6 +74,7 @@ function SignalWindow() {
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [tour, setTour] = useState<TourDef | null>(null);
   const [guidePick, setGuidePick] = useState<Readonly<{ page: string; screen: GuideScreen }> | null>(null);
   const tips = useTips();
   const [shortcuts, setShortcuts] = useState(false);
@@ -168,9 +171,22 @@ function SignalWindow() {
     setGuidePick({ page, screen: helpScreen });
     setGuideOpen(true);
   };
+  /** A tour runs where it belongs (J5): on Home, in an area, or in a place of the backend Show me would pick. */
+  const startTour = (found: TourDef, target: string | undefined) => {
+    if (found.home) dispatch({ type: 'home' });
+    else if (found.area) dispatch({ type: 'area', area: found.area });
+    else if (found.place && target) open(target, found.place);
+    setGuideOpen(false);
+    setTour(found);
+  };
   /** "Show me" from Get started: the place (on the backend select() would pick) or area, with its guide page beside it. */
   const showMe = ({ page, place, area }: ShowTarget) => {
     const target = backend?.path ?? state.recentBackends.find((path) => list.some((b) => b.path === path)) ?? list[0]?.path;
+    const found = tourFor(page);
+    if (found) {
+      startTour(found, target);
+      return;
+    }
     if (area) dispatch({ type: 'area', area });
     else if (place && target) open(target, place);
     setGuidePick({ page, screen: place && target ? PLACE_GUIDE[place] : 'home' });
@@ -488,10 +504,15 @@ function SignalWindow() {
             onClose={() => {
               setGuideOpen(false);
             }}
+            onTour={(id) => {
+              const found = tourById(id);
+              if (found) startTour(found, backend?.path ?? list[0]?.path);
+            }}
           />
         )}
         {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
         <Suspense fallback={null}><WhatsNew onGuide={showGuide} /></Suspense>
+        {tour && <Suspense fallback={null}><Tour key={tour.id} tour={tour} onEnd={() => { setTour(null); }} /></Suspense>}
         {palette && (
           <CommandPalette
             mode={palette}

@@ -91,6 +91,19 @@ request that the app did not send itself: Try it and runner sends are ignored
 for a few seconds, and so are requests through a share link. A screen whose
 feature has no admin call can call `markUsed(flag)` itself.
 
+## Tours
+
+A tour (X6, T17.J5) dims the window, lights one part at a time and shows a
+small card: → or Enter goes on, ← goes back, Esc leaves at any step. `tours.ts`
+says where each tour runs (a place, an area or Home) and which guide pages
+start it; `tourSteps.ts` holds the 3–5 steps and loads with the tour, off the
+first paint. Steps point at the screens' own labels (for example
+`[aria-label="URL"]`), so a tour needs no change to the screen; a step whose
+part is not on screen shows its card in the middle. Tours start only from Show
+me on Get started or in the Guide panel, never by themselves (J2's first run
+will offer one once). Finished or left tours go into `mockyard.tours.seen`.
+The Share tour waits for the Share screen.
+
 ## Did you know and What's new
 
 Home shows at most one Did you know (A8, T17.J6): the first entry in
@@ -110,4 +123,4 @@ new load as their own chunks to keep the first paint small.
 Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
-the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1, T17.J4 and T17.J6 are complete.
+the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1, T17.J4, T17.J5 and T17.J6 are complete.
