@@ -31,6 +31,8 @@ export type CommandContext = Readonly<{
   modalOpen: boolean;
   anyRunning: boolean;
   helpAvailable?: boolean;
+  /** Whether first-visit tips show (T17.J1); names the tips command. */
+  tipsEnabled?: boolean;
   availablePlaces: readonly Place[];
 }>;
 export type Command = Readonly<{
@@ -68,6 +70,10 @@ export type CommandActions = Readonly<{
   docs: () => void | Promise<void>;
   shortcuts: () => void;
   help: () => void;
+  /** Turns first-visit tips on or off (T17.J1). */
+  tips?: () => void;
+  /** Shows every tip and tour again (T17.J1). */
+  resetGuide?: () => void;
 }>;
 const always = () => true;
 const project = (context: CommandContext) => context.hasProject;
@@ -329,6 +335,12 @@ export function createRegistry(
     })),
     command('app:help', 'Help for this screen', 'Help', actions.help),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
+    ...(actions.tips
+      ? [command('app:tips', context.tipsEnabled === false ? 'Show tips' : 'Hide tips', 'Help', actions.tips)]
+      : []),
+    ...(actions.resetGuide
+      ? [command('app:reset-guide', 'Reset tips and tours', 'Help', actions.resetGuide)]
+      : []),
     command(
       'docs',
       'Documentation',

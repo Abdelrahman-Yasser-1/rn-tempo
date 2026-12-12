@@ -12,3 +12,29 @@
 .guide-pages p { color: var(--md-dim); font-size: var(--md-fs-sm); }
 .guide-footer { display: flex; flex-wrap: wrap; gap: var(--md-s4); border-top: 1px solid var(--md-line); padding-top: var(--md-s6); }
 .guide-sheet .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; }
+
+/* The Guide panel (A6): a fourth column beside the place. Narrow windows lay it over the place's right edge. */
+@media (min-width: 960px) {
+  .yard-window[data-guide='true'] {
+    grid-template-columns: 64px 248px minmax(0, 1fr) 320px;
+    grid-template-areas:
+      'title title title title'
+      'rail list main guide';
+  }
+  .yard-window[data-guide='true'][data-sidebar='false'] {
+    grid-template-columns: 64px minmax(0, 1fr) 320px;
+    grid-template-areas:
+      'title title title'
+      'rail main guide';
+  }
+  .yard-window > .guide-panel { grid-area: guide; }
+}
+@media (max-width: 959px) {
+  .yard-window > .guide-panel { position: fixed; top: 52px; right: 0; bottom: 0; width: min(320px, 100vw); z-index: 15; box-shadow: var(--md-shadow-modal); }
+}
+.guide-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--md-s6); padding: var(--md-s7); background: var(--md-panel); border-left: 1px solid var(--md-line); overflow: hidden; white-space: normal; }
+.guide-panel-header { display: flex; align-items: center; gap: var(--md-s4); }
+.guide-panel-header h2 { margin: 0; font-size: var(--md-fs-md); }
+.guide-panel-header button { margin-left: auto; }
+.guide-panel .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; }
+.guide-offline { margin-left: auto; align-self: center; color: var(--md-faint); font-size: var(--md-fs-sm); }

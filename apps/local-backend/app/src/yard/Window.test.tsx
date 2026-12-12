@@ -241,19 +241,45 @@ it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row
   expect(screen.getByRole('button', { name: 'Show or hide the sidebar' })).toHaveFocus();
 });
 
-it('AC-6 opens contextual help from the toolbar, traps focus and returns to the opener', async () => {
+it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the opener', async () => {
   renderWithApi(<Window />, makeApi());
   const help = screen.getByRole('button', { name: 'Help for this screen' });
   await userEvent.click(help);
-  const sheet = screen.getByRole('dialog', { name: 'Help: Home' });
-  expect(within(sheet).getByRole('region', { name: 'Home' })).toBeInTheDocument();
-  const reset = within(sheet).getByRole('button', { name: 'Reset tips' });
-  reset.focus();
-  await userEvent.tab();
-  expect(within(sheet).getByRole('button', { name: 'Close' })).toHaveFocus();
-  await userEvent.keyboard('{Escape}');
+  const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(within(panel).getByRole('region', { name: 'Home' })).toBeInTheDocument();
+  expect(within(panel).getByRole('searchbox', { name: 'Search help' })).toHaveFocus();
+  expect(within(panel).getByRole('button', { name: 'Show tips' })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(panel).getByRole('button', { name: 'Reset tips and tours' })).toBeInTheDocument();
+  expect(panel).toHaveTextContent(/Works offline · \d+ pages/);
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
   expect(help).toHaveFocus();
+});
+it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await screen.findByRole('button', { name: 'Connect' });
+  await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
+  const panel = screen.getByRole('complementary', { name: 'Guide' });
+  expect(within(panel).getByRole('region', { name: 'Endpoints' })).toBeInTheDocument();
+  await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Port already');
+  await userEvent.click(within(panel).getByRole('button', { name: 'Port already in use' }));
+  expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
+  await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: /Home/ }));
+  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Home' })).toBeInTheDocument();
+});
+it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
+  localStorage.setItem('mockyard.tours.seen', '["responses"]');
+  renderWithApi(<Window />, makeApi());
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await userEvent.type(screen.getByRole('combobox'), '>Hide tips');
+  await userEvent.click(screen.getByRole('option', { name: 'Hide tips' }));
+  expect(localStorage.getItem('mockyard.tips.enabled')).toBe('false');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await userEvent.type(screen.getByRole('combobox'), '>Reset tips');
+  await userEvent.click(screen.getByRole('option', { name: 'Reset tips and tours' }));
+  expect(localStorage.getItem('mockyard.tours.seen')).toBeNull();
 });
 it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
@@ -271,19 +297,21 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   document.documentElement.dataset.os = 'macos';
   renderWithApi(<Window />, makeApi());
   fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
-  expect(screen.getByRole('dialog', { name: 'Help: Home' })).toBeInTheDocument();
-  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('complementary', { name: 'Guide' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
+  expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   const input = screen.getByRole('combobox');
-  await userEvent.type(input, 'Port already');
+  await userEvent.type(input, '?Port already');
+  expect(screen.queryByRole('option', { name: /Open folder/ })).toBeNull();
   const result = screen.getByRole('option', { name: 'Port already in use' });
   expect(result).toHaveTextContent('Recover when a backend');
   await userEvent.click(result);
-  const sheet = screen.getByRole('dialog', { name: 'Help: Home' });
-  expect(within(sheet).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
-  await userEvent.type(within(sheet).getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
-  await userEvent.click(within(sheet).getByRole('button', { name: 'Trust HTTPS on a device' }));
-  expect(within(sheet).getByRole('region', { name: 'Trust HTTPS on a device' })).toBeInTheDocument();
+  const panel = screen.getByRole('complementary', { name: 'Guide' });
+  expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
+  await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
+  await userEvent.click(within(panel).getByRole('button', { name: 'Trust HTTPS on a device' }));
+  expect(within(panel).getByRole('region', { name: 'Trust HTTPS on a device' })).toBeInTheDocument();
 });
 
 describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
