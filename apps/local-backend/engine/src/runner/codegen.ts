@@ -1,4 +1,5 @@
 import { toCurl } from './curl.ts';
+import { liveCode, liveKindOf } from './codegen-live.ts';
 import { dart, headerMap, indent, js, kotlin, swift } from './codegen-text.ts';
 import { graphqlAsHttp } from './graphql.ts';
 import { headerOf, type CodeTarget, type GeneratedCode, type RunnerFormField, type RunnerRequest } from './request.ts';
@@ -223,9 +224,15 @@ const GENERATORS: Record<CodeTarget, (request: RunnerRequest) => string> = {
   dart: dartCode,
 };
 
-/** The request as code in one language. `{{variables}}` are written as they are. */
+/**
+ * The request as code in one language. `{{variables}}` are written as they are. A live request (WS or SSE) is written
+ * with the language's realtime client, and throws a `RunnerSendError` for a language that has none.
+ */
 export function generateCode(request: RunnerRequest, target: CodeTarget): GeneratedCode {
   // A GraphQL body is written as what goes on the wire: a JSON body, or the query string of a GET.
   const http = graphqlAsHttp(request, false);
-  return { target, label: CODE_LABELS[target], code: GENERATORS[target](http.ok ? http.request : request) };
+  const written = http.ok ? http.request : request;
+  const kind = liveKindOf(request.method);
+  if (kind !== undefined) return { target, ...liveCode(written, kind, target) };
+  return { target, label: CODE_LABELS[target], code: GENERATORS[target](written) };
 }
