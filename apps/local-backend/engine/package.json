@@ -68,6 +68,7 @@
     "admin-api:check": "node ../scripts/admin-api.mjs --check"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "busboy": "1.6.0",
     "graphql": "17.1.0",
     "pino": "10.4.0",
