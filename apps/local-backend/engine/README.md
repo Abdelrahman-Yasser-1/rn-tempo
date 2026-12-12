@@ -45,6 +45,7 @@ node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backe
 node src/cli.ts types  <dir> [--out <file>]   # TypeScript types for an app that calls the backend
 node src/cli.ts expect <dir> --file <expectations.json> [--since <iso>] [--json]   # exit 1 when a request check fails
 node src/cli.ts run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]   # exit 1 when a request fails
+node src/cli.ts export <dir> --to openapi|postman [--out <file>] [--base-url <url>]   # stdout without --out
 node src/cli.ts snapshot export <dir> <file.zip>
 node src/cli.ts snapshot import <file.zip> <dir> [--no-certs]   # into a new or empty folder
 node src/cli.ts trust  mac | ios [--device UDID] | android [--serial ID]   # explicit; mac runs `mkcert -install`
@@ -766,6 +767,22 @@ messages as they come. This runs on a local engine only; a team server answers 4
 - **Limits:** 10 connections at a time (the oldest closed one makes room, otherwise a 409), the last 1,000 messages of
   each (`dropped` counts the older ones), and 1 MB a message (`truncated: true` when cut). Connections close when the
   engine stops.
+
+## Export (T17.H5)
+
+`export <dir> --to openapi` writes the same document as `/__docs/openapi.json`. `export <dir> --to postman` writes a
+Postman collection (v2.1) built from that document (`src/export/postman.ts`): one request per operation (aliases left
+out), a folder per first tag, `{{baseUrl}}` for the address (the one `serve` uses, plus the base path; `--base-url`
+changes it), bearer sign-in as `{{token}}`, and `x-tempo-access-key: {{accessKey}}` on every request when
+`publicAccess` is `key`. Query parameters that aren't required are there but switched off. A JSON request body is the
+document's example, or one made from the schema. Saved responses are the document's examples, an answer made from the
+schema for a 2xx with none, and each scenario with a body, its request carrying `x-tempo-scenario`. A 2xx scenario is
+left out when the success wrapper would change its body. The same definition always gives the same file.
+
+A running engine serves it at `GET /__admin/export/postman` (viewer), as a download named
+`<name>.postman_collection.json`, with `baseUrl` set to its own address. A team server can't know its public address,
+so the app passes `?origin=<its address>` (an `http:` or `https:` origin; anything else is a 400). The backend archive
+is the snapshot below.
 
 ## Snapshots (AC-LB-9)
 
