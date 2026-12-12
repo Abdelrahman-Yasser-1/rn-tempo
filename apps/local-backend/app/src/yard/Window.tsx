@@ -46,6 +46,9 @@ import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } f
 /** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
 const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
 
+/** What's new loads on its own chunk; it has nothing to draw on most launches. */
+const WhatsNew = lazy(() => import('../guide/WhatsNew').then((module) => ({ default: module.WhatsNew })));
+
 export function Window() {
   return (
     <ToastProvider label="Notices" dismissLabel="Dismiss">
@@ -488,6 +491,7 @@ function SignalWindow() {
           />
         )}
         {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
+        <Suspense fallback={null}><WhatsNew onGuide={showGuide} /></Suspense>
         {palette && (
           <CommandPalette
             mode={palette}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BRAND } from '../brand';
 import { Tip } from '../guide/Tip';
 import { HelpLink } from '../guide/HelpLink';
@@ -17,6 +17,8 @@ import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
 import { DeviceQrSheet } from './DeviceQrSheet';
 import type { Place } from './signalStore';
+/** Loaded on its own, like every guide extra that the first paint does not need. */
+const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
 export type HomeProps = Readonly<{
   onOpen: (path: string, place?: Place) => void;
   onCreate: () => void;
@@ -77,6 +79,7 @@ export function Home({
             </p>
           </div>
         </div>
+        {list.length > 0 && <Suspense fallback={null}><DidYouKnow used={used} onShowMe={onShowMe} /></Suspense>}
         {backends.isPending ? (
           <p role="status">Loading backends…</p>
         ) : backends.isError ? (

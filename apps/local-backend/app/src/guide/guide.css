@@ -41,3 +41,8 @@
 /* Get started (J4): one small heading per level; "Show me" sits at the end of its row. */
 .guide-level h3 { margin: var(--md-s5) 0 var(--md-s3); font-size: var(--md-fs-sm); color: var(--md-faint); font-weight: var(--md-fw-semibold); }
 .guide-level li > span:nth-child(2) { flex: 1; }
+/* Did you know (A8, J6): one quiet banner on Home. */
+.guide-did-you-know { margin: var(--md-s4) 0; padding: var(--md-s4) var(--md-s5); border: 1px solid var(--md-line); border-radius: var(--md-r3); background: var(--md-panel); }
+.guide-did-you-know p { margin: 0 0 var(--md-s3); }
+.guide-whats-new { display: grid; gap: var(--md-s4); padding: 0; margin: 0; list-style: none; }
+.guide-whats-new li { display: grid; gap: var(--md-s1); }

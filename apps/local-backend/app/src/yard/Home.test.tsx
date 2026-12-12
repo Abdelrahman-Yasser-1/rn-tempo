@@ -115,3 +115,10 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
   localStorage.removeItem('mockyard.usage');
 });
+it('AC-9: J6 shows one Did you know on Home for a feature not tried yet', async () => {
+  const callbacks = props();
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  const banner = await screen.findByRole('complementary', { name: 'Did you know' });
+  fireEvent.click(within(banner).getByRole('button', { name: 'Show me' }));
+  expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'scenario-conditions', place: 'mocks' });
+});

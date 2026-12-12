@@ -91,7 +91,23 @@ request that the app did not send itself: Try it and runner sends are ignored
 for a few seconds, and so are requests through a share link. A screen whose
 feature has no admin call can call `markUsed(flag)` itself.
 
+## Did you know and What's new
+
+Home shows at most one Did you know (A8, T17.J6): the first entry in
+`discovery.ts` `SUGGESTIONS` whose feature is built, not tried (its usage flag)
+and not dismissed. Show me works as on Get started. Dismiss stores
+`did-you-know-<flag>` with the tip dismissals, so it never comes back, and no
+other suggestion appears until the app opens again. Hide tips hides it, and
+Reset tips and tours brings dismissed suggestions back.
+
+What's new reads `RELEASES` in `discovery.ts`, newest first; each release adds
+an entry (K4 writes 1.0's). It shows once per version in a dialog, with Learn
+more opening an item's guide page. A first launch shows nothing and stores the
+newest version in `mockyard.whatsnew.seen`, so only later updates show it. The
+shortcuts sheet (⌘/) is `yard/ShortcutsSheet.tsx`. Both Did you know and What's
+new load as their own chunks to keep the first paint small.
+
 Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
-the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1 and T17.J4 are complete.
+the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1, T17.J4 and T17.J6 are complete.
