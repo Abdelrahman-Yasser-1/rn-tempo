@@ -1,20 +1,22 @@
 import type { AdminRoute } from './admin.ts';
 import type { Engine } from './engine.ts';
+import type { Manager } from './manager.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { generateCode } from './runner/codegen.ts';
 import { parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
+import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
-const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|x-api-key)$|token|secret|key|password/i;
+const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
 
 /**
- * A copy of a runner body for the audit, with what may carry a credential hidden: the values of sensitive headers, of
- * `variables`, and of an environment's secret variables. For the audit only.
+ * A copy of a runner body for the audit, with what may carry a credential hidden: the values of sensitive headers (of a
+ * request, or of a response saved as a scenario), of `variables`, and of an environment's secret variables. For the audit only.
  */
 export function runnerAuditBody(route: string, body: unknown): unknown {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return body;
@@ -22,10 +24,12 @@ export function runnerAuditBody(route: string, body: unknown): unknown {
   if (route.startsWith('PUT /runner/environments/') && Array.isArray(copy.variables)) {
     copy.variables = copy.variables.map((variable: unknown) => (typeof variable === 'object' && variable !== null && (variable as { secret?: unknown }).secret === true && 'value' in variable ? { ...variable, value: HIDDEN } : variable));
   }
-  const request = copy.request;
-  if (typeof request === 'object' && request !== null && Array.isArray((request as { headers?: unknown }).headers)) {
-    const headers = (request as { headers: unknown[] }).headers;
-    (request as { headers: unknown[] }).headers = headers.map((header) => (typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name) ? { ...header, value: HIDDEN } : header));
+  // A request's headers, and the headers of a response saved as a scenario.
+  for (const part of [copy.request, copy.response]) {
+    if (typeof part === 'object' && part !== null && Array.isArray((part as { headers?: unknown }).headers)) {
+      const headers = (part as { headers: unknown[] }).headers;
+      (part as { headers: unknown[] }).headers = headers.map((header) => (typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name) ? { ...header, value: HIDDEN } : header));
+    }
   }
   if (typeof copy.variables === 'object' && copy.variables !== null && !Array.isArray(copy.variables)) copy.variables = Object.fromEntries(Object.keys(copy.variables).map((name) => [name, HIDDEN]));
   return copy;
@@ -60,7 +64,7 @@ const isTarget = (value: unknown): value is CodeTarget => typeof value === 'stri
  * not apply: a local engine sends to any URL, and a team server only to this backend's own API, answered in process, so
  * the server cannot be used to reach other addresses.
  */
-export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string }): AdminRoute[] {
+export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string; manager: Manager; errorReply: (error: unknown) => Reply }): AdminRoute[] {
   const files = new RunnerFiles({ dir: engine.folder.dir, dataDir: engine.folder.dataDir, secrets: engine.secrets, baseUrl: options.baseUrl });
   const local = engine.publicPrefix === '';
   return [
@@ -136,6 +140,41 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         } catch (error) {
           return errorReply(error);
         }
+      },
+    },
+    {
+      // Save as scenario (T17.E3): a runner response becomes a scenario on the endpoint that answers its method and path.
+      method: 'POST',
+      pattern: '/runner/save-scenario',
+      handler: async (ctx) => {
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        let input: ReturnType<typeof parseSaveScenario>;
+        let made: ReturnType<typeof scenarioFromResponse>;
+        let endpointId: string;
+        try {
+          input = parseSaveScenario(parsed.value);
+          made = scenarioFromResponse(input.response);
+          const found = input.endpointId ?? endpointFor(engine, input.method, input.url);
+          if (found === undefined) return problemReply(404, { detail: `No endpoint of this backend answers ${input.method} ${input.url}. Send "endpointId" to pick one.` });
+          endpointId = found;
+          const endpoint = engine.definition.endpoints.find((candidate) => candidate.id === endpointId);
+          if (endpoint === undefined) return problemReply(404, { detail: `No endpoint "${endpointId}".` });
+          if (Object.hasOwn(endpoint.scenarios, input.name) && input.replace !== true) throw new RunnerFileConflict(`The endpoint "${endpointId}" already has a scenario "${input.name}". Send "replace": true to replace it.`, true);
+        } catch (error) {
+          return errorReply(error);
+        }
+        const created = !Object.hasOwn(engine.definition.endpoints.find((candidate) => candidate.id === endpointId)?.scenarios ?? {}, input.name);
+        try {
+          await options.manager.edit((draft) => {
+            const endpoint = (draft.endpoints ?? []).find((candidate) => candidate.id === endpointId);
+            if (endpoint === undefined) throw new RunnerFileNotFound(`No endpoint "${endpointId}".`);
+            endpoint.scenarios = { ...endpoint.scenarios, [input.name]: made.scenario };
+          });
+        } catch (error) {
+          return error instanceof RunnerFileNotFound ? problemReply(404, { detail: error.message }) : options.errorReply(error);
+        }
+        return jsonReply(created ? 201 : 200, { endpointId, name: input.name, created, scenario: made.scenario, droppedHeaders: made.droppedHeaders } satisfies RunnerSavedScenario);
       },
     },
     // ---- saved requests (T17.E1): one file per request under requests/, folders are real folders

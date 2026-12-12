@@ -434,6 +434,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - a JSONPath filter and search in the body
   - Save as example, and **Save as scenario**, which writes to the endpoint's mock
   - the response pane below or beside the request
+  - Done as (engine): `POST /__admin/runner/save-scenario` (editor) saves a runner response as a scenario on the endpoint that answers its method and path, or on `endpointId`: the status, the JSON body kept as it is, and the headers worth keeping (`src/runner/save-scenario.ts`). Left: the response views, the JSONPath filter and search, Save as example and the pane layout, all in the app.
 - [ ] **T17.E4** cURL import (paste into the URL bar) and Copy as cURL. Code generation for cURL, fetch, axios, Python requests, Swift URLSession, Kotlin OkHttp and Dart http, in the Code sheet (R6). Done as (engine): `POST /__admin/runner/parse-curl` reads a pasted command into a runner request with warnings for what it leaves out, and `POST /__admin/runner/code` writes the request in the seven languages (both viewer, in `src/runner/`). Left: the URL bar paste, Copy as cURL and the Code sheet in the app.
 - [ ] **T17.E5** Scripts and tests:
   - pre-request and post-response scripts in a sandbox (no Node or file access), with a small `my.*` API for variables, request, response and assertions

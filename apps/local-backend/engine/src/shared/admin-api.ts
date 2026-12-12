@@ -628,3 +628,33 @@ export interface RunnerRunReport {
   failed: number;
   results: RunnerRunResult[];
 }
+
+/**
+ * `POST /runner/save-scenario`: saves a runner response as a scenario on the endpoint that answers `method` and `url`
+ * (by its path, so a response from a real server can be saved on the mock), or on `endpointId`. An existing scenario of
+ * that name is replaced only with `replace`.
+ */
+export interface RunnerSaveScenario {
+  method: string;
+  url: string;
+  endpointId?: string;
+  name: string;
+  response: { status: number; headers: RunnerHeader[]; encoding: 'utf8' | 'base64'; body: string; truncated?: boolean };
+  replace?: boolean;
+}
+
+/** The scenario as saved in `backend.json`. `{{` in the body and headers is written `\{{`, so it is answered as it is. */
+export interface RunnerScenario {
+  status: number;
+  headers?: Record<string, string>;
+  body?: unknown;
+}
+
+/** What `POST /runner/save-scenario` answers. `droppedHeaders` are the response headers left out (the mock sets them itself, or they describe the server or a session). */
+export interface RunnerSavedScenario {
+  endpointId: string;
+  name: string;
+  created: boolean;
+  scenario: RunnerScenario;
+  droppedHeaders: string[];
+}
