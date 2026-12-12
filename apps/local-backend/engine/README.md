@@ -405,7 +405,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner (T17.E4, T17.E2, T17.E1, T17.E6)
+## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E3)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -508,6 +508,27 @@ name with numbers in order, a sub-folder run in full where it falls (`1 Sign in`
 node src/cli.ts serve ./shop --http &
 node src/cli.ts run ./shop "Smoke tests" --var token="$API_TOKEN" --junit reports/smoke.xml
 ```
+
+### Save as scenario (T17.E3)
+
+`POST /runner/save-scenario` (editor) turns a runner response into a scenario, so the mock can answer what a real
+server answered:
+
+```json
+{ "method": "GET", "url": "https://api.example.com/todos/5", "name": "Recorded",
+  "response": { "status": 200, "headers": [...], "encoding": "utf8", "body": "{\"id\":5}" } }
+```
+
+- **Which endpoint:** the one of this backend that answers the method and the URL's path (a team server's `/b/<id>` is
+  taken off first), so a response from another server can be saved on the mock. `endpointId` picks one instead; with
+  neither, the answer is a 404.
+- **What is saved:** the status, the JSON body as it is (`{{` is written `\{{`, so it is answered as text, not filled in)
+  and the headers worth keeping. Headers the mock sets itself or that describe the server or a session (`content-type`,
+  `date`, `server`, `etag`, `set-cookie`, `access-control-*`…) are left out and listed in `droppedHeaders`. A scenario
+  answers JSON, so a body that is not JSON, is binary or was cut short is refused.
+- **Names:** an existing scenario of the same name is replaced only with `"replace": true` (otherwise a 409 with
+  `confirmRequired`); the built-in names (`notFound`, `slow`…) are refused. The answer is `{ endpointId, name, created,
+  scenario, droppedHeaders }`, and `backend.json` is written as for any endpoint change.
 
 ## Snapshots (AC-LB-9)
 

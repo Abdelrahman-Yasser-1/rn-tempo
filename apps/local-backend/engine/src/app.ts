@@ -163,7 +163,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       },
       ...adminSnapshotRoutes(new SnapshotShelf(manager), errorReply),
       ...adminExpectationRoutes(engine),
-      ...adminRunnerRoutes(engine, { baseUrl: () => localBaseUrl }),
+      ...adminRunnerRoutes(engine, { baseUrl: () => localBaseUrl, manager, errorReply }),
       ...adminRealtimeRoutes(engine),
       ...adminWebhookRoutes(engine, manager, errorReply),
       ...adminInboxRoutes(engine),
