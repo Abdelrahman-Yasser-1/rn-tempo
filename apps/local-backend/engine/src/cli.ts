@@ -30,7 +30,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
   ${BRAND.packages.cliUsageName} types  <dir> [--out <file>]   TypeScript types for an app that calls the backend (stdout, or the file)
   ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
-  ${BRAND.packages.cliUsageName} import <dir> --openapi <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML)
+  ${BRAND.packages.cliUsageName} import <dir> --from <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or cURL commands (--openapi works too)
   ${BRAND.packages.cliUsageName} run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]
                               run a collection's saved requests in order (exit 1 when one fails: no answer or a status of 400 or more);
                               --env defaults to Local, whose baseUrl is the address serve uses unless --base-url says otherwise
@@ -134,6 +134,7 @@ async function main(): Promise<void> {
       'admin-port': { type: 'string' },
       openapi: { type: 'string' },
       out: { type: 'string' },
+      from: { type: 'string' },
       file: { type: 'string' },
       since: { type: 'string' },
       env: { type: 'string' },
@@ -218,9 +219,10 @@ async function main(): Promise<void> {
       return;
     }
     case 'import': {
-      if (values.openapi === undefined) throw new DefinitionError('import needs --openapi <file|url>.');
+      const source = values.from ?? values.openapi;
+      if (source === undefined) throw new DefinitionError('import needs --from <file|url>.');
       const preview = values.preview === true;
-      const result = await importFromCli(root, values.openapi, { preview, ...(values.name === undefined ? {} : { name: values.name }) });
+      const result = await importFromCli(root, source, { preview, ...(values.name === undefined ? {} : { name: values.name }) });
       process.stdout.write(formatImport(result, preview));
       if (!preview) err(`${result.created ? 'Created' : 'Updated'} ${join(root, 'backend.json')}`);
       return;

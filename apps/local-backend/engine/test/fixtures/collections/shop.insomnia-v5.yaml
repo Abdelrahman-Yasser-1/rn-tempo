@@ -1,0 +1,41 @@
+type: collection.insomnia.rest/5.0
+name: Shop collection
+meta:
+  id: wrk_5
+  created: 1730000000000
+collection:
+  - name: Cart
+    meta:
+      id: fld_5
+    authentication:
+      type: oauth2
+    children:
+      - url: "{{ _.base_url }}/cart/items/:itemId"
+        name: Remove an item
+        meta:
+          id: req_51
+        method: DELETE
+        authentication:
+          type: inherit
+      - url: "{{ _.base_url }}/cart"
+        name: Show the cart
+        meta:
+          id: req_52
+        method: GET
+        parameters:
+          - name: currency
+            value: EUR
+          - name: debug
+            value: "1"
+            disabled: true
+  - url: https://shop.example.com/status
+    name: Status
+    meta:
+      id: req_53
+    method: GET
+environments:
+  name: Base Environment
+  meta:
+    id: env_5
+  data:
+    base_url: https://shop.example.com

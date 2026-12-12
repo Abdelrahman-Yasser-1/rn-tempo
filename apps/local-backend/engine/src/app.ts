@@ -29,6 +29,11 @@ import { generateTypes, TYPES_FILE_NAME } from './types-gen.ts';
 import type { GeneratedTypes } from './shared/admin-api.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
 import type { Stats } from './shared/admin-api.ts';
+import { corsFor } from './cors.ts';
+import { adminShareRoutes } from './share/admin-routes.ts';
+import { CloudflaredProvider } from './share/cloudflared.ts';
+import { ShareManager } from './share/manager.ts';
+import type { ShareProvider } from './share/provider.ts';
 
 export interface StartOptions extends EngineOptions {
   /** Overrides `port` of backend.json. `0` picks a free port (tests). */
@@ -62,6 +67,8 @@ export interface StartOptions extends EngineOptions {
   logLimits?: { keepDays?: number; maxBytes?: number };
   /** Milliseconds to wait after a file change before reloading (default 200). */
   debounceMs?: number;
+  /** Opens the share link's tunnel (ADR-019). Defaults to Cloudflare quick tunnels through a `cloudflared` on the PATH. */
+  shareProvider?: ShareProvider;
 }
 
 export interface RunningBackend {
@@ -74,6 +81,8 @@ export interface RunningBackend {
   /** Every admin route as `METHOD pattern` (and `GET /events`), for the role table check. */
   readonly adminRoutes: string[];
   readonly publicServer: Server;
+  /** The backend's share link (ADR-019); it stops with the backend. */
+  readonly shares: ShareManager;
   /** Answers one public request (the same code the public server runs); the team server calls it for `/b/<id>`. */
   readonly handlePublic: PublicHandler;
   /** Answers one HTTP Upgrade (a WebSocket); the team server calls it for `/b/<id>` and `/s/<id>`. */
@@ -118,6 +127,15 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   const publicServer = createPublicServer(engine, docsHandler(engine), tls, publicOptions);
   const handlePublic = createPublicHandler(engine, docsHandler(engine), publicOptions);
   const handleUpgrade = createUpgradeHandler(engine, publicOptions);
+  const engineNow = options.now;
+  // The share link answers with the same public handler, which also lets the link's own origin through CORS.
+  const shares: ShareManager = new ShareManager({
+    provider: options.shareProvider ?? new CloudflaredProvider(),
+    handle: createPublicHandler(engine, docsHandler(engine), { ...publicOptions, corsOrigins: () => shares.origins() }),
+    ...(engineNow === undefined ? {} : { now: () => engineNow().getTime() }),
+    corsHeaders: (req) => corsFor(engine.definition.cors, req.method ?? 'GET', req.headers, shares.origins()).headers,
+    ...(options.mounted === undefined ? {} : { unavailable: 'A backend on a team server is already reachable through the server, so it has no share link.' }),
+  });
   // The Local environment's baseUrl: this backend's own address, known once the public server listens.
   let localBaseUrl = engine.publicPrefix;
   // The runner's live connections (WebSocket, SSE); closed when the backend stops.
@@ -175,6 +193,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       ...adminPushRoutes(engine),
       ...adminOauthRoutes(engine, manager, errorReply),
       ...adminImportRoutes(manager, { allowPrivate: options.importUrls?.allowPrivate ?? options.mounted === undefined }),
+      ...adminShareRoutes(shares, errorReply),
       { method: 'GET', pattern: '/openapi', handler: () => jsonReply(200, buildOpenApi(engine.definition, { prefix: engine.publicPrefix })) },
       { method: 'GET', pattern: '/types', handler: () => jsonReply(200, { fileName: TYPES_FILE_NAME, text: generateTypes(engine.definition) } satisfies GeneratedTypes) },
     ],
@@ -192,6 +211,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       handleAdmin: adminServer.handle,
       adminRoutes: ['GET /events', ...adminServer.routes.map((route) => `${route.method} ${route.pattern}`)],
       publicServer,
+      shares,
       handlePublic,
       handleUpgrade,
       scheme: tls === undefined ? 'http' : 'https',
@@ -201,6 +221,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       stop(): Promise<void> {
         stopping ??= (async (): Promise<void> => {
           manager.stopWatching();
+          await shares.close();
           live.closeAll();
           engine.realtime.closeAll();
           await Promise.all([closeServer(publicServer), closeServer(adminServer.server)]);

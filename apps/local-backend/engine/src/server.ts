@@ -152,9 +152,11 @@ export interface PublicOptions {
    * without it such a backend refuses every request (it never falls back to open).
    */
   accessKey?: (key: string | undefined) => boolean;
+  /** More origins CORS allows: the backend's share link (ADR-019). */
+  corsOrigins?: () => readonly string[];
 }
 
-export type PublicHandler = (req: IncomingMessage, res: ServerResponse, meta?: { scheme?: 'http' | 'https'; ip?: string }) => void;
+export type PublicHandler = (req: IncomingMessage, res: ServerResponse, meta?: { scheme?: 'http' | 'https'; ip?: string; source?: 'shared' }) => void;
 
 /** The public API of one backend as a request handler: the API, `/__health` and the docs. There is no admin route. */
 export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res: ServerResponse) => boolean, options: PublicOptions = {}): PublicHandler {
@@ -163,7 +165,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       // An upload streams its own body; every other request is read up front, with a small limit.
       const path = new URL(req.url ?? '/', 'http://local').pathname;
       // CORS first: a preflight carries no access key, and the headers must be on every answer, errors included.
-      const cors = corsFor(engine.definition.cors, req.method ?? 'GET', req.headers);
+      const cors = corsFor(engine.definition.cors, req.method ?? 'GET', req.headers, options.corsOrigins?.() ?? []);
       for (const [name, value] of Object.entries(cors.headers)) res.setHeader(name, value);
       if (cors.preflight) {
         sendReply(res, { status: 204, headers: {} });
@@ -202,6 +204,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       const ctx = toCtx(req, body.text, meta?.scheme, meta?.ip);
       ctx.plan = plan;
       ctx.signal = gone.signal;
+      if (meta?.source !== undefined) ctx.source = meta.source;
       if (streaming) ctx.stream = req;
       if (head) ctx.method = 'GET';
       if (ctx.path === '/__health') {

@@ -299,7 +299,7 @@ export function createWebTransport(deps: WebDeps): Backend {
       return { name: file.name, text: await file.text() };
     },
     pickApiFile: async (): Promise<ImportFile | null> => {
-      const [file] = await deps.chooseFiles('.json,.yaml,.yml,application/json,application/yaml,text/yaml', false);
+      const [file] = await deps.chooseFiles('.json,.yaml,.yml,.har,.txt,.sh,.curl,application/json,application/yaml,text/yaml,text/plain', false);
       if (file === undefined) return null;
       if (file.size > MAX_IMPORT_BYTES) throw new Error('That file is larger than 8 MB.');
       return { name: file.name, text: await file.text() };

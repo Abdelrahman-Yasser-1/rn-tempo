@@ -726,10 +726,13 @@ function checkContent(def: { content: z.infer<typeof ContentConfig>; contentType
   });
 }
 
+/** The kinds of file an import reads (T17.H5 added the collections, HAR and cURL). */
+export const IMPORT_FORMATS = ['openapi-3.0', 'openapi-3.1', 'swagger-2.0', 'postman-2.0', 'postman-2.1', 'mockoon', 'insomnia-4', 'insomnia-5', 'bruno', 'har', 'curl'] as const;
+
 export const ImportRecordSchema = z
   .strictObject({
     source: z.string().max(2000).meta({ description: 'The file name or URL the API file came from.' }),
-    format: z.enum(['openapi-3.0', 'openapi-3.1', 'swagger-2.0']),
+    format: z.enum(IMPORT_FORMATS),
     importedAt: z.string(),
     hash: z.string().max(100).meta({ description: 'SHA-256 of the file text.' }),
   })
