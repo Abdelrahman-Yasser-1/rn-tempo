@@ -303,7 +303,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 - Forward and record (H2)
 - the "Then" stateful option (H6)
 
-- [ ] **T17.D0** Engine contract: request-matched scenarios and the request definition. These are the first commits of the phase. Existing `backend.json` files parse and behave exactly as before.
+- [x] **T17.D0** Engine contract: request-matched scenarios and the request definition. These are the first commits of the phase. Existing `backend.json` files parse and behave exactly as before. Done in commits `fc14706` (scenario `when` conditions, the order of precedence and `matchedBy` in the request log) and `e94e8bf` (request `headers` and `example` in `RequestSchemas`, with request headers as OpenAPI parameters).
   - **Contract (`engine/src/schema.ts`):**
     ```ts
     const ScenarioCondition = z.strictObject({
