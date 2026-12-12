@@ -465,6 +465,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - a framework picker (Web Vite/Next.js/fetch, React Native/Expo, Flutter, Swift, Kotlin, Node, curl) and a client-target picker, with a copyable snippet for the project's port
   - CORS settings in the engine (allowed origins, credentials, preflight) and the browser trust status
 - [ ] **T17.F4** Device QR on the toolbar, in the Backend menu and on Home. New project templates: Blank, From OpenAPI, Mobile app preset (the old Tempo preset), and CRUD starter.
+  - Done as (engine, app): New backend offers Blank (`empty`), From OpenAPI (`empty`, started, then the import dialog), Mobile app (`tempo-template`, id kept) and CRUD starter (new `crud-starter`: a `tasks` collection with full CRUD at `/tasks`). Left: the device QR.
 
 ### Phase G: MCP server (`ws17/g-mcp`)
 - [ ] **T17.G1** The engine hosts one MCP tool set over two transports:

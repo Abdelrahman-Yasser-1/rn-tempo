@@ -2,7 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 
-import { presetBundle } from './presets.ts';
+import { crudEndpoints, presetBundle } from './presets.ts';
+
+export { crudEndpoints } from './presets.ts';
 import { DefinitionError, parseBackend, type Backend, type BackendInput } from './schema.ts';
 
 export const DEFINITION_FILE = 'backend.json';
@@ -80,7 +82,7 @@ export function openBackend(dir: string): BackendFolder {
   return { dir: root, definitionPath, dataDir: prepareDataDir(root), definition, text };
 }
 
-export const PRESETS = ['empty', 'products', 'tempo-template'] as const;
+export const PRESETS = ['empty', 'crud-starter', 'tempo-template', 'products'] as const;
 export type Preset = (typeof PRESETS)[number];
 
 /** The text of a definition, as written to disk. */
@@ -121,30 +123,6 @@ export function presetDefinition(name: string, preset: Preset): BackendInput {
     ],
     endpoints: crudEndpoints('products', { basePath: '/products', addAlias: true }),
   };
-}
-
-/** The usual five endpoints of a collection: list, search, get, create (plus `/add`), update and delete. */
-export function crudEndpoints(collection: string, options: { basePath: string; addAlias?: boolean }): NonNullable<BackendInput['endpoints']> {
-  const base = options.basePath;
-  const id = (suffix: string): string => `${collection}.${suffix}`;
-  return [
-    { id: id('list'), type: 'crud', collection, action: 'list', method: 'GET', path: base, tags: [collection] },
-    { id: id('search'), type: 'crud', collection, action: 'list', method: 'GET', path: `${base}/search`, tags: [collection] },
-    { id: id('get'), type: 'crud', collection, action: 'get', method: 'GET', path: `${base}/:id`, tags: [collection] },
-    {
-      id: id('create'),
-      type: 'crud',
-      collection,
-      action: 'create',
-      method: 'POST',
-      path: base,
-      ...(options.addAlias === true ? { aliases: [`${base}/add`] } : {}),
-      tags: [collection],
-    },
-    { id: id('update'), type: 'crud', collection, action: 'update', method: 'PUT', path: `${base}/:id`, tags: [collection] },
-    { id: id('patch'), type: 'crud', collection, action: 'update', method: 'PATCH', path: `${base}/:id`, tags: [collection] },
-    { id: id('delete'), type: 'crud', collection, action: 'delete', method: 'DELETE', path: `${base}/:id`, tags: [collection] },
-  ];
 }
 
 /** Writes a minimal `backend.json` (and `.data`). Refuses to overwrite an existing backend. */

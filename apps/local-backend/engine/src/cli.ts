@@ -24,7 +24,7 @@ import { defaultBackendsDir, startWeb } from './web.ts';
 
 const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
-  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|products|tempo-template] [--port <n>]
+  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|tempo-template] [--port <n>]
   ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
   ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
