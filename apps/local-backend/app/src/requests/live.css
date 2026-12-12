@@ -1,0 +1,143 @@
+/* Live requests (T17.E7): the messages of a WebSocket or an event stream, in place of the response.
+   Values come from the Night Yard tokens (src/design/tokens.css). WS takes the PUT colour and SSE the PATCH colour,
+   as the design's method badges do. */
+.m-ws {
+  color: var(--md-mock);
+}
+.m-sse {
+  color: var(--md-live);
+}
+.live-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.live-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--md-s4);
+}
+.live-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.live-tools input {
+  margin-left: auto;
+  width: 180px;
+}
+.live-seg {
+  display: inline-flex;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  overflow: hidden;
+}
+.live-seg button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+  padding: var(--md-s2) var(--md-s4);
+}
+.live-seg button[aria-pressed='true'] {
+  background: var(--md-live-dim);
+  color: var(--md-chalk);
+}
+.live-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.live-row {
+  border-bottom: 1px solid var(--md-line);
+}
+.live-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md-s4);
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  padding: var(--md-s3) 0;
+  text-align: left;
+  font: inherit;
+}
+.live-row-head time {
+  color: var(--md-faint);
+  flex: none;
+}
+.live-dir {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+}
+.live-row.in .live-dir {
+  color: var(--md-healthy);
+}
+.live-row.out .live-dir {
+  color: var(--md-machine);
+}
+.live-row.info .live-row-head {
+  color: var(--md-dim);
+}
+.live-event {
+  flex: none;
+  color: var(--md-live);
+}
+.live-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-cut {
+  flex: none;
+  color: var(--md-failed);
+  font-size: var(--md-fs-xs);
+}
+.live-row-body {
+  display: grid;
+  gap: var(--md-s3);
+  justify-items: start;
+  padding: 0 0 var(--md-s4) calc(1.2em + 8ch + 2 * var(--md-s4));
+}
+.live-row-body pre {
+  margin: 0;
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.live-composer {
+  display: grid;
+  gap: var(--md-s3);
+  border-top: 1px solid var(--md-line);
+  padding-top: var(--md-s4);
+}
+.live-composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s4);
+}
+.live-composer textarea {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  resize: vertical;
+}
+.live-composer-tools kbd {
+  margin-left: var(--md-s3);
+}
