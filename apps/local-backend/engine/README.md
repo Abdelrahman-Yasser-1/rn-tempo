@@ -405,7 +405,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E3)
+## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E3, T17.E7)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -529,6 +529,21 @@ server answered:
 - **Names:** an existing scenario of the same name is replaced only with `"replace": true` (otherwise a 409 with
   `confirmRequired`); the built-in names (`notFound`, `slow`…) are refused. The answer is `{ endpointId, name, created,
   scenario, droppedHeaders }`, and `backend.json` is written as for any endpoint change.
+
+### GraphQL requests (T17.E7)
+
+A runner request can have a GraphQL body: `{ "kind": "graphql", "query": "…", "variables": "{ \"id\": {{id}} }",
+"operationName": "…" }`. The variables are JSON text, so `{{variables}}` can stand in them; once they are filled in
+they must be a JSON object, or the send is refused with the reason.
+
+- **On the wire:** a GET puts `query`, `variables` and `operationName` in the URL's query string; any other method sends
+  `{ "query", "variables", "operationName" }` as a JSON body, with `Content-Type: application/json` unless the request
+  sets one. Empty variables and an empty operation name are left out. The Code sheet and Copy as cURL write the same.
+- **Schema:** `POST /runner/graphql-schema` (editor) takes a send (`request`, `environment`, `variables`, `settings`),
+  POSTs the standard introspection query to the request's URL with its headers, and answers `{ sdl, queryType,
+  mutationType, subscriptionType, operations: { query, mutation, subscription }, typeCount }`. An answer that is not a
+  schema (not JSON, errors only, introspection switched off) is a 422 with the reason. It adds nothing to the history,
+  and on a team server it reaches only this backend's own API, as sends do.
 
 ## Snapshots (AC-LB-9)
 

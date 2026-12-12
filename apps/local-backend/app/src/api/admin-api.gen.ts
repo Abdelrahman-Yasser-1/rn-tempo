@@ -427,9 +427,20 @@ export type RunnerFormField = { name: string; value: string } | { name: string; 
 
 /**
  * A runner request's body. `json` and `text` keep the exact text (the Content-Type header says what it is);
- * `form` is a multipart body. A urlencoded body is `text` with its Content-Type header.
+ * `form` is a multipart body. A urlencoded body is `text` with its Content-Type header. `graphql` is a query with its
+ * variables (JSON text, `{{variables}}` allowed) and operation name: a GET sends them in the query string, any other
+ * method as a JSON body.
  */
-export type RunnerBody = { kind: 'json'; text: string } | { kind: 'text'; text: string } | { kind: 'form'; fields: RunnerFormField[] };
+export type RunnerBody = { kind: 'json'; text: string } | { kind: 'text'; text: string } | { kind: 'form'; fields: RunnerFormField[] } | RunnerGraphqlBody;
+
+/** A GraphQL body of the runner (T17.E7). */
+export interface RunnerGraphqlBody {
+  kind: 'graphql';
+  query: string;
+  /** The variables as JSON text (an object); empty or left out for none. */
+  variables?: string;
+  operationName?: string;
+}
 
 /** A request of the request runner. `{{variables}}` stay as written until the request is sent. */
 export interface RunnerRequest {
@@ -444,6 +455,22 @@ export interface CurlParse {
   request: RunnerRequest;
   /** One line per option that was ignored or could not be followed (`--compressed is ignored`). */
   warnings: string[];
+}
+
+/**
+ * `POST /runner/graphql-schema`: a GraphQL server's schema, fetched with the introspection query sent to the request's
+ * URL with its headers (a send's `environment`, `variables` and `settings` apply).
+ */
+export interface RunnerGraphqlSchema {
+  /** The schema as SDL. */
+  sdl: string;
+  queryType?: string;
+  mutationType?: string;
+  subscriptionType?: string;
+  /** The fields of each root type, by name. */
+  operations: { query: string[]; mutation: string[]; subscription: string[] };
+  /** Named types, built-in scalars included and introspection types left out. */
+  typeCount: number;
 }
 
 /** The languages the Code sheet writes. */

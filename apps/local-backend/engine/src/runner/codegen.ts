@@ -1,4 +1,5 @@
 import { toCurl } from './curl.ts';
+import { graphqlAsHttp } from './graphql.ts';
 import { headerOf, type CodeTarget, type GeneratedCode, type RunnerFormField, type RunnerHeader, type RunnerRequest } from './request.ts';
 
 /** The label each language has in the Code sheet. */
@@ -100,7 +101,7 @@ function fetchCode(request: RunnerRequest): string {
   const parsed = jsonValue(request);
   if (form) options.push('  body: form,');
   else if (parsed !== undefined) options.push(`  body: JSON.stringify(${indent(JSON.stringify(parsed.value, null, 2), 2)}),`);
-  else if (request.body !== undefined && request.body.kind !== 'form') options.push(`  body: ${js(request.body.text)},`);
+  else if (request.body !== undefined && 'text' in request.body) options.push(`  body: ${js(request.body.text)},`);
   lines.push(`const response = await fetch(${js(request.url)}, {\n${options.join('\n')}\n});`, 'console.log(response.status, await response.text());');
   return lines.join('\n');
 }
@@ -122,7 +123,7 @@ function axiosCode(request: RunnerRequest): string {
   const parsed = jsonValue(request);
   if (form) options.push('  data: form,');
   else if (parsed !== undefined) options.push(`  data: ${indent(JSON.stringify(parsed.value, null, 2), 2)},`);
-  else if (request.body !== undefined && request.body.kind !== 'form') options.push(`  data: ${js(request.body.text)},`);
+  else if (request.body !== undefined && 'text' in request.body) options.push(`  data: ${js(request.body.text)},`);
   // axios parses JSON answers and turns text into an object when it can; `transformResponse` would keep the raw text.
   lines.push(`const response = await axios({\n${options.join('\n')}\n});`, 'console.log(response.status, response.data);');
   return lines.join('\n');
@@ -147,7 +148,7 @@ function pythonCode(request: RunnerRequest): string {
     args.push(`    files={\n${files.map((field) => `        ${js(field.name)}: open(${js(field.file)}, "rb"),`).join('\n')}\n    },`);
   } else if (parsed !== undefined) {
     args.push(`    json=${indent(python(parsed.value), 4)},`);
-  } else if (request.body !== undefined && request.body.kind !== 'form') {
+  } else if (request.body !== undefined && 'text' in request.body) {
     args.push(`    data=${js(request.body.text)},`);
   }
   return ['import requests', '', `response = ${call}\n${args.join('\n')}\n)`, 'print(response.status_code, response.text)'].join('\n');
@@ -184,7 +185,7 @@ function swiftCode(request: RunnerRequest): string {
       }
     }
     lines.push('body.append(Data("--\\(boundary)--\\r\\n".utf8))', 'request.httpBody = body');
-  } else if (request.body !== undefined && request.body.kind !== 'form') {
+  } else if (request.body !== undefined && 'text' in request.body) {
     lines.push(`request.httpBody = Data(${swift(request.body.text)}.utf8)`);
   }
   lines.push('', 'let (data, response) = try await URLSession.shared.data(for: request)', 'print((response as? HTTPURLResponse)?.statusCode ?? 0, String(decoding: data, as: UTF8.self))');
@@ -214,7 +215,7 @@ function kotlinCode(request: RunnerRequest): string {
     parts.push('    .build()');
     lines.push(parts.join('\n'));
     bodyName = 'body';
-  } else if (request.body !== undefined && request.body.kind !== 'form' && !NO_BODY.has(request.method)) {
+  } else if (request.body !== undefined && 'text' in request.body && !NO_BODY.has(request.method)) {
     imports.add('okhttp3.RequestBody.Companion.toRequestBody');
     const type = headerOf(request, 'content-type');
     if (type !== undefined) imports.add('okhttp3.MediaType.Companion.toMediaType');
@@ -244,7 +245,7 @@ function dartCode(request: RunnerRequest): string {
       if ('file' in field) lines.push(`  request.files.add(await http.MultipartFile.fromPath(${dart(field.name)}, ${dart(field.file)}));`);
       else lines.push(`  request.fields[${dart(field.name)}] = ${dart(field.value)};`);
     }
-  } else if (request.body !== undefined && request.body.kind !== 'form') {
+  } else if (request.body !== undefined && 'text' in request.body) {
     lines.push(`  request.body = ${dart(request.body.text)};`);
   }
   lines.push('  final response = await http.Response.fromStream(await request.send());', "  print('${response.statusCode} ${response.body}');", '}');
@@ -263,5 +264,7 @@ const GENERATORS: Record<CodeTarget, (request: RunnerRequest) => string> = {
 
 /** The request as code in one language. `{{variables}}` are written as they are. */
 export function generateCode(request: RunnerRequest, target: CodeTarget): GeneratedCode {
-  return { target, label: CODE_LABELS[target], code: GENERATORS[target](request) };
+  // A GraphQL body is written as what goes on the wire: a JSON body, or the query string of a GET.
+  const http = graphqlAsHttp(request, false);
+  return { target, label: CODE_LABELS[target], code: GENERATORS[target](http.ok ? http.request : request) };
 }

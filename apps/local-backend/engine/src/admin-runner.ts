@@ -5,11 +5,12 @@ import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from '
 import { generateCode } from './runner/codegen.ts';
 import { parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
+import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -123,6 +124,28 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
             return problemReply(502, { detail: error.message });
           }
           throw error;
+        }
+      },
+    },
+    {
+      // GraphQL schema fetch (T17.E7): the introspection query sent to the request's URL with its headers, as /runner/send
+      // sends it. The answer is the schema as SDL and the fields of its root types. It adds nothing to the history.
+      method: 'POST',
+      pattern: '/runner/graphql-schema',
+      handler: async (ctx) => {
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        const input = typeof parsed.value === 'object' && parsed.value !== null && !Array.isArray(parsed.value) ? (parsed.value as Record<string, unknown>) : {};
+        const given = parseRunnerRequest(input.request);
+        if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
+        try {
+          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name));
+          const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
+          return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
+        } catch (error) {
+          if (error instanceof GraphqlSchemaUnreadable) return problemReply(422, { detail: error.message });
+          if (error instanceof RunnerNetworkError) return problemReply(502, { detail: error.message });
+          return errorReply(error);
         }
       },
     },

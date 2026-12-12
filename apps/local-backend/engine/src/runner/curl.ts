@@ -1,3 +1,4 @@
+import { graphqlAsHttp } from './graphql.ts';
 import type { CurlParse, RunnerBody, RunnerFormField, RunnerHeader, RunnerRequest } from './request.ts';
 
 /** A cURL command that cannot be read; the message says why. */
@@ -334,7 +335,10 @@ export function shellQuote(word: string): string {
 }
 
 /** The request as a curl command, one option per line. */
-export function toCurl(request: RunnerRequest): string {
+export function toCurl(given: RunnerRequest): string {
+  // A GraphQL body goes out as JSON (or, for a GET, in the query string).
+  const http = graphqlAsHttp(given, false);
+  const request = http.ok ? http.request : given;
   const body = request.body;
   // curl sends GET, or POST once there is a body; -I is its HEAD (-X HEAD would wait for a body that never comes).
   const implied = body === undefined ? 'GET' : 'POST';
@@ -348,6 +352,6 @@ export function toCurl(request: RunnerRequest): string {
       else parts.push(`${/^[@<]|;/.test(field.value) ? '--form-string' : '-F'} ${shellQuote(`${field.name}=${field.value}`)}`);
     }
   }
-  else if (body !== undefined) parts.push(`--data-raw ${shellQuote(body.text)}`);
+  else if (body !== undefined && 'text' in body) parts.push(`--data-raw ${shellQuote(body.text)}`);
   return parts.join(' \\\n  ');
 }

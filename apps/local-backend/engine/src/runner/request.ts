@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { CodeTarget, RunnerRequest } from '../shared/admin-api.ts';
 
-export type { CodeTarget, CurlParse, GeneratedCode, RunnerBody, RunnerFormField, RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSend, RunnerSendSettings, RunnerTiming, SavedRequest, SavedRequestInput, RunnerRequestSummary, RunnerFolder, RunnerTree, RunnerMove, RunnerVariable, RunnerEnvironment, RunnerEnvironmentInput, RunnerHistoryEntry, RunnerRun, RunnerRunResult, RunnerRunReport, RunnerSaveScenario, RunnerScenario, RunnerSavedScenario } from '../shared/admin-api.ts';
+export type { CodeTarget, CurlParse, GeneratedCode, RunnerBody, RunnerFormField, RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSend, RunnerSendSettings, RunnerTiming, SavedRequest, SavedRequestInput, RunnerRequestSummary, RunnerFolder, RunnerTree, RunnerMove, RunnerVariable, RunnerEnvironment, RunnerEnvironmentInput, RunnerHistoryEntry, RunnerRun, RunnerRunResult, RunnerRunReport, RunnerSaveScenario, RunnerScenario, RunnerSavedScenario, RunnerGraphqlBody, RunnerGraphqlSchema } from '../shared/admin-api.ts';
 
 /** Longest request text a runner route takes (URL, headers and body together are far below this in practice). */
 export const MAX_RUNNER_TEXT = 1024 * 1024;
@@ -29,6 +29,12 @@ export const RunnerRequestSchema = z.strictObject({
       z.strictObject({ kind: z.literal('json'), text: z.string().max(MAX_RUNNER_TEXT) }),
       z.strictObject({ kind: z.literal('text'), text: z.string().max(MAX_RUNNER_TEXT) }),
       z.strictObject({ kind: z.literal('form'), fields: z.array(FormField).max(MAX_FIELDS) }),
+      z.strictObject({
+        kind: z.literal('graphql'),
+        query: z.string().min(1, 'A GraphQL request has a query.').max(MAX_RUNNER_TEXT),
+        variables: z.string().max(MAX_RUNNER_TEXT).optional(),
+        operationName: z.string().max(200).regex(/^([_A-Za-z][_0-9A-Za-z]*)?$/, 'An operation name is letters, digits and _, not starting with a digit.').optional(),
+      }),
     ])
     .optional(),
 });
