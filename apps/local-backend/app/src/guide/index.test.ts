@@ -14,7 +14,7 @@ describe('guide metadata and matching', () => {
     expect(parseGuidePage('endpoints', source)).toEqual({ id: 'endpoints', title: 'Endpoints', summary: 'The addresses your app calls.', screens: ['endpoints'], keywords: ['route', 'api', 'path'], level: 'basics', body: 'Choose an endpoint.' });
   });
   it('AC-6: rejects missing, duplicate and invalid metadata', () => {
-    for (const invalid of [source.replace('title: Endpoints\n', ''), source.replace('screen: [endpoints]', 'screen: [requests]'), source.replace('level: basics', 'level: wizard'), source.replace('keywords: [route, api, path]', 'keywords: route'), source.replace('title: Endpoints', 'title: Endpoints\ntitle: Duplicate')]) {
+    for (const invalid of [source.replace('title: Endpoints\n', ''), source.replace('screen: [endpoints]', 'screen: [nowhere]'), source.replace('level: basics', 'level: wizard'), source.replace('keywords: [route, api, path]', 'keywords: route'), source.replace('title: Endpoints', 'title: Endpoints\ntitle: Duplicate')]) {
       expect(() => parseGuidePage('broken', invalid)).toThrow(/broken/);
     }
   });

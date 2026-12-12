@@ -7,10 +7,12 @@ import type { Area, Place } from './signalStore';
 export const PLACE_NAMES: Record<Place, string> = {
   mocks: 'Mocks',
   content: 'Content',
+  runner: 'Requests',
   traffic: 'Traffic',
   settings: 'Settings',
 };
-export const PLACE_RENDERERS: Record<Place, TabName> = {
+/** The old tab each place draws. Requests has its own screen (`RequestsScreen`) and no old tab. */
+export const PLACE_RENDERERS: Record<Exclude<Place, 'runner'>, TabName> = {
   mocks: 'Endpoints',
   content: 'Data',
   traffic: 'Logs',
@@ -20,17 +22,16 @@ export const PLACE_RENDERERS: Record<Place, TabName> = {
 export const PLACE_GUIDE: Record<Place, GuideScreen> = {
   mocks: 'endpoints',
   content: 'data',
+  runner: 'requests',
   traffic: 'traffic',
   settings: 'settings',
 };
 export const AREA_NAMES: Record<Area, string> = {
-  requests: 'Requests',
   agents: 'Agents',
   share: 'Share',
 };
 /** What each area will hold, said plainly, for the page shown until its phase is built. */
 export const AREA_ABOUT: Record<Area, string> = {
-  requests: 'Build and send requests to any backend, with environments, history and saved collections.',
   agents: 'Let coding agents read your routes and propose changes to mocks and content, which you review before they apply.',
   share: 'Give someone a public, read-only link to a backend while the app runs, and revoke it at any time.',
 };

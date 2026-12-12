@@ -1,8 +1,12 @@
-/** A backend's own places. Mocks and Content sit on the rail; Traffic and Settings open from the backend's card. */
-export const PLACES = ['mocks', 'content', 'traffic', 'settings'] as const;
+/**
+ * A backend's own places. Mocks, Content and Requests sit on the rail; Traffic and Settings open from the backend's
+ * card. Requests is `runner` here, because Signal saved its traffic list as `requests` and the loader still sends those
+ * to Mocks.
+ */
+export const PLACES = ['mocks', 'content', 'runner', 'traffic', 'settings'] as const;
 export type Place = (typeof PLACES)[number];
 /** Rail places that belong to no single backend. */
-export const AREAS = ['requests', 'agents', 'share'] as const;
+export const AREAS = ['agents', 'share'] as const;
 export type Area = (typeof AREAS)[number];
 export type Route =
   | { kind: 'home' }
@@ -108,10 +112,12 @@ function migrate(value: unknown): unknown {
   const route = record(value.route) && value.route.kind === 'place'
     ? { ...value.route, place: rename(value.route.place) }
     : value.route;
+  // Requests was a rail area until it got its screen (phase E); it belongs to a backend now, so the window opens Home.
+  const area = record(value.route) && value.route.kind === 'area' && value.route.area === 'requests' ? { kind: 'home' } : route;
   const lastPlace = record(value.lastPlace)
     ? Object.fromEntries(Object.entries(value.lastPlace).map(([path, place]) => [path, rename(place)]))
     : value.lastPlace;
-  return { ...value, route, lastPlace };
+  return { ...value, route: area, lastPlace };
 }
 const strings = (value: unknown): value is string[] =>
   Array.isArray(value) &&

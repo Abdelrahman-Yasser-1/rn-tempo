@@ -1,0 +1,272 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type {
+  RunnerEnvironment,
+  RunnerHistoryEntry,
+  RunnerResponse,
+  RunnerTree,
+  SavedRequest,
+} from '../api/admin-api.gen';
+import type { HttpRequest } from '../api/types';
+import { RoleProvider } from '../hooks/team';
+import { adminRoutes, makeApi, reply, renderWithApi, type RouteHandler } from '../test/fakeApi';
+
+import { RequestsScreen } from './RequestsScreen';
+
+const BACKEND = '/work/shop';
+const tree: RunnerTree = {
+  collections: [
+    {
+      path: 'Shop',
+      name: 'Shop',
+      folders: [],
+      requests: [
+        {
+          path: 'Shop/List products',
+          name: 'List products',
+          method: 'GET',
+          url: '{{baseUrl}}/v1/products',
+        },
+      ],
+    },
+  ],
+  problems: [],
+};
+const environments: RunnerEnvironment[] = [
+  {
+    name: 'Local',
+    builtIn: true,
+    variables: [{ name: 'baseUrl', value: 'https://127.0.0.1:8556' }],
+  },
+  {
+    name: 'Staging',
+    variables: [
+      { name: 'baseUrl', value: 'https://staging.example.com' },
+      { name: 'token', secret: true, hasValue: true },
+    ],
+  },
+];
+const saved: SavedRequest = {
+  path: 'Shop/List products',
+  name: 'List products',
+  request: { method: 'GET', url: '{{baseUrl}}/v1/products?page=1', headers: [] },
+};
+const okResponse: RunnerResponse = {
+  url: 'https://127.0.0.1:8556/v1/products',
+  status: 200,
+  statusText: 'OK',
+  headers: [{ name: 'Content-Type', value: 'application/json' }],
+  encoding: 'utf8',
+  body: '[{"id":1}]',
+  size: 10,
+  truncated: false,
+  timing: { totalMs: 12 },
+  redirects: [],
+  via: 'in-process',
+};
+const json = (request: HttpRequest): unknown => JSON.parse(request.body ?? '{}');
+
+function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owner' = 'owner') {
+  const history: RunnerHistoryEntry[] = [];
+  const admin = adminRoutes({
+    'GET /runner/requests': () => tree,
+    'GET /runner/environments': () => environments,
+    'GET /runner/history': () => history,
+    'GET /runner/request': () => saved,
+    'POST /runner/send': () => okResponse,
+    ...routes,
+  });
+  const api = makeApi({ admin });
+  renderWithApi(
+    <RoleProvider role={role}>
+      <RequestsScreen backend={BACKEND} />
+    </RoleProvider>,
+    api,
+  );
+  const calls = (method: string, path: string) =>
+    vi
+      .mocked(admin)
+      .mock.calls.filter(
+        ([, request]) => request.method === method && request.path.split('?')[0] === path,
+      )
+      .map(([, request]) => request);
+  return { admin, calls };
+}
+
+const newRequest = () =>
+  userEvent.click(
+    within(screen.getByRole('navigation', { name: 'Collections' })).getByRole('button', {
+      name: 'New request',
+    }),
+  );
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+describe('Requests', () => {
+  it('lists saved requests and environments, and opens a request in a tab', async () => {
+    setup();
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(
+      '{{baseUrl}}/v1/products?page=1',
+    );
+    expect(within(pane).getByRole('button', { name: /List products/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: /List products/ })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+        name: /Local/,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('sends the open request through the engine with the active environment and shows the response', async () => {
+    const { calls } = setup();
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/v1/products' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const response = await screen.findByRole('region', { name: 'Response' });
+    expect(await within(response).findByText('200 OK')).toBeInTheDocument();
+    expect(within(response).getByText('12 ms')).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toEqual({
+      request: { method: 'GET', url: '{{baseUrl}}/v1/products', headers: [] },
+      environment: 'Local',
+    });
+  });
+
+  it('shows the engine’s error when a send fails', async () => {
+    setup({
+      'POST /runner/send': () => reply({ detail: 'connect ECONNREFUSED 127.0.0.1:9' }, 502),
+    });
+    await newRequest();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('ECONNREFUSED');
+  });
+
+  it('says what each variable stands for, and warns about one with no value', async () => {
+    setup();
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/users/{{id}}' },
+    });
+    const chips = await screen.findByRole('list', { name: 'Variables in the URL' });
+    expect(within(chips).getByText('baseUrl → https://127.0.0.1:8556')).toBeInTheDocument();
+    expect(within(chips).getByText('id → not set in Local')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Before you send' })).toHaveTextContent(
+      '{{id}} has no value in Local.',
+    );
+  });
+
+  it('keeps the query parameters and the URL in step', async () => {
+    setup();
+    await newRequest();
+    const url = screen.getByRole('textbox', { name: 'URL' });
+    fireEvent.change(url, { target: { value: '{{baseUrl}}/s?q=shoes' } });
+    expect(screen.getByRole('textbox', { name: 'Name 1' })).toHaveValue('q');
+    expect(screen.getByRole('textbox', { name: 'Value 1' })).toHaveValue('shoes');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Value 1' }), {
+      target: { value: 'boots' },
+    });
+    expect(url).toHaveValue('{{baseUrl}}/s?q=boots');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'On 1' }));
+    expect(url).toHaveValue('{{baseUrl}}/s');
+    expect(screen.getByRole('textbox', { name: 'Name 1' })).toHaveValue('q');
+  });
+
+  it('turns a pasted cURL command into the request and lists what it left out', async () => {
+    const { calls } = setup({
+      'POST /runner/parse-curl': () => ({
+        request: {
+          method: 'POST',
+          url: 'https://api.example.com/items',
+          headers: [{ name: 'Accept', value: 'application/json' }],
+        },
+        warnings: ['--compressed is not supported and was left out.'],
+      }),
+    });
+    await newRequest();
+    const url = screen.getByRole('textbox', { name: 'URL' });
+    await userEvent.click(url);
+    await userEvent.paste(
+      "curl -X POST https://api.example.com/items -H 'Accept: application/json' --compressed",
+    );
+    await waitFor(() => {
+      expect(url).toHaveValue('https://api.example.com/items');
+    });
+    expect(screen.getByRole('combobox', { name: 'Method' })).toHaveValue('POST');
+    expect(screen.getByText('--compressed is not supported and was left out.')).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/parse-curl')[0] as HttpRequest)).toEqual({
+      command:
+        "curl -X POST https://api.example.com/items -H 'Accept: application/json' --compressed",
+    });
+  });
+
+  it('saves a new request as a file in a collection', async () => {
+    const { calls } = setup({
+      'PUT /runner/request': (request) => ({
+        path: 'Shop/Search',
+        name: 'Search',
+        ...(json(request) as object),
+      }),
+    });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/search' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Save request' });
+    const name = within(dialog).getByRole('textbox', { name: 'Name' });
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Search');
+    expect(
+      within(dialog).getByText('Saved as requests/Shop/Search.json in this backend’s folder.'),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    const put = calls('PUT', '/runner/request')[0] as HttpRequest;
+    expect(put.path).toBe('/runner/request?path=Shop%2FSearch');
+    expect(json(put)).toEqual({
+      request: { method: 'GET', url: '{{baseUrl}}/search', headers: [] },
+    });
+    expect(screen.getByRole('tab', { name: /Search/ })).toBeInTheDocument();
+  });
+
+  it('refuses a name that is already saved', async () => {
+    setup();
+    await newRequest();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Save request' });
+    const name = within(dialog).getByRole('textbox', { name: 'Name' });
+    await userEvent.clear(name);
+    await userEvent.type(name, 'list products');
+    expect(within(dialog).getByRole('status')).toHaveTextContent('is already saved');
+  });
+
+  it('asks before closing a tab with unsaved edits', async () => {
+    setup();
+    await newRequest();
+    await userEvent.click(screen.getByRole('button', { name: /^Close/ }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Close without saving?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Close' }));
+    expect(await screen.findByRole('heading', { name: 'No request open' })).toBeInTheDocument();
+  });
+
+  it('lets a viewer read requests but not send or save them', async () => {
+    setup({}, 'viewer');
+    expect(screen.queryByRole('button', { name: 'New request' })).not.toBeInTheDocument();
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    expect(await screen.findByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  });
+});

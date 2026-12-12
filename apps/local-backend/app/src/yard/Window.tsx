@@ -16,7 +16,8 @@ import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { RoleProvider, useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
-import { backendRenderers } from '../shell/BackendView';
+import { RequestsScreen } from '../requests/RequestsScreen';
+import { BackendOnly, backendRenderers } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
@@ -101,18 +102,19 @@ function SignalWindow() {
   const open = (path: string, place?: Place) => {
     dispatch({ type: 'open', backend: path, place });
   };
-  /** Mocks and Content belong to a backend: the open one, else the last one used, else the first in the list. */
+  /** Mocks, Content and Requests belong to a backend: the open one, else the last one used, else the first in the list. */
   const select = (id: RailId) => {
     if (id === 'home') {
       dispatch({ type: 'home' });
       return;
     }
-    if (id === 'mocks' || id === 'content') {
+    if (id === 'mocks' || id === 'content' || id === 'requests') {
+      const place: Place = id === 'requests' ? 'runner' : id;
       const target =
         backend?.path ??
         state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
         list[0]?.path;
-      dispatch(target ? { type: 'open', backend: target, place: id } : { type: 'home' });
+      dispatch(target ? { type: 'open', backend: target, place } : { type: 'home' });
       return;
     }
     dispatch({ type: 'area', area: id });
@@ -243,7 +245,9 @@ function SignalWindow() {
         ? route.area
         : place === 'mocks' || place === 'content'
           ? place
-          : null;
+          : place === 'runner'
+            ? 'requests'
+            : null;
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;
@@ -369,9 +373,13 @@ function SignalWindow() {
               />
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
-                <div className="signal-place">
+                <div className={place === 'runner' ? 'signal-place runner-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
-                  {backendRenderers(open)[PLACE_RENDERERS[place]](backend)}
+                  {place === 'runner' ? (
+                    <BackendOnly backend={backend} show={(path) => <RequestsScreen backend={path} />} />
+                  ) : (
+                    backendRenderers(open)[PLACE_RENDERERS[place]](backend)
+                  )}
                   {place === 'settings' && api.team !== null && canManage(backend.path) && (
                     <section aria-label="Team">
                       <h2>Team</h2>

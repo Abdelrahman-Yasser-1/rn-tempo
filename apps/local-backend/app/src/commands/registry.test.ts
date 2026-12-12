@@ -20,6 +20,7 @@ describe('Signal commands', () => {
       [
         'go:home',
         'go:mocks',
+        'go:runner',
         'go:content',
         'go:traffic',
         'go:settings',

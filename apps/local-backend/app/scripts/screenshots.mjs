@@ -1,7 +1,7 @@
 // Takes dark and light screenshots of the app's main screens, for pull requests that change the UI.
 //
 // It creates a throwaway backends folder with one sample backend, runs the engine's `web` command on it, signs in with
-// the login code the engine prints, and walks Home, Mocks, Content, Traffic, Settings, Requests, Agents and Share once
+// the login code the engine prints, and walks Home, Mocks, Content, Requests, Traffic, Settings, Agents and Share once
 // per tone: the rail's places, and Traffic and Settings from the backend's card on Home. The PNG files and `shots.json`
 // (one entry per screen, with its dark and light file names) go to --out.
 //
@@ -24,9 +24,9 @@ const out = resolve(values.out);
 
 const BACKEND = 'Shop';
 /** Places the rail opens for the backend, then the drill-downs on its Home card, then the rail's other places. */
-const RAIL_PLACES = ['Mocks', 'Content'];
+const RAIL_PLACES = ['Mocks', 'Content', 'Requests'];
 const CARD_PLACES = ['Traffic', 'Settings'];
-const AREAS = ['Requests', 'Agents', 'Share'];
+const AREAS = ['Agents', 'Share'];
 const TONES = ['dark', 'light'];
 const STEP_TIMEOUT = 15_000;
 
