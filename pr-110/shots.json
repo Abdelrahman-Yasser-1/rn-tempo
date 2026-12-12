@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Home",
+    "dark": "home-dark.png"
+  },
+  {
+    "name": "Mocks",
+    "dark": "mocks-dark.png"
+  },
+  {
+    "name": "Content",
+    "dark": "content-dark.png"
+  },
+  {
+    "name": "Requests",
+    "dark": "requests-dark.png"
+  }
+]
