@@ -22,6 +22,8 @@ export type UrlBarProps = Readonly<{
   /** Copies the request as a cURL command; `copied` says how the last copy went. */
   onCopyCurl: () => void;
   copied?: 'copying' | 'done' | 'failed' | undefined;
+  /** Opens the Code sheet, the request in another language (R12). */
+  onCode: () => void;
 }>;
 
 /** What a variable resolves to, in the words of the chip under the bar (R2). */
@@ -42,7 +44,7 @@ function chipText(
 
 /**
  * The request line (R1, R2): the method, the URL with its `{{variables}}` coloured by whether the environment has a
- * value, Send, Save and Copy as cURL. A pasted cURL command becomes the request.
+ * value, Send, Save, Copy as cURL and Code. A pasted cURL command becomes the request.
  */
 export function UrlBar(props: UrlBarProps) {
   const { method, url, environment, environmentName } = props;
@@ -137,6 +139,14 @@ export function UrlBar(props: UrlBarProps) {
             : props.copied === 'failed'
               ? 'Copy failed'
               : 'Copy as cURL'}
+        </button>
+        <button
+          type="button"
+          disabled={url.trim() === ''}
+          onClick={props.onCode}
+          title={`Copy as code (${shortcutLabel({ key: 'K', shift: true })})`}
+        >
+          Code
         </button>
       </div>
       {names.length > 0 && (
