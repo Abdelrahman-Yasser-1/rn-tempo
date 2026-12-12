@@ -10,6 +10,7 @@ import {
   toDotEnv,
   usageOf,
   variablesInput,
+  withCopied,
 } from './environments';
 
 const staging = {
@@ -92,5 +93,21 @@ describe('environments', () => {
       { method: 'GET', url: '{{baseUrl}}/b', headers: [] },
     ]);
     expect(Object.fromEntries(usage)).toEqual({ baseUrl: 2, token: 1 });
+  });
+
+  it('puts copied values into an environment, keeping its other variables and secrets', () => {
+    expect(withCopied(staging, { token: 'tok_9', userId: 'u_1' })).toEqual({
+      variables: [
+        { name: 'baseUrl', value: 'https://staging.example.com' },
+        { name: 'token', secret: true, value: 'tok_9' },
+        { name: 'userId', value: 'u_1' },
+      ],
+      added: 1,
+      updated: 1,
+    });
+    expect(withCopied(staging, {}).variables).toEqual([
+      { name: 'baseUrl', value: 'https://staging.example.com' },
+      { name: 'token', secret: true },
+    ]);
   });
 });

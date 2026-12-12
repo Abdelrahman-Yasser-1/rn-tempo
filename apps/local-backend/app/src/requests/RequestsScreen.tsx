@@ -32,7 +32,7 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
-import { usageOf } from './environments';
+import { usageOf, withCopied } from './environments';
 import { EnvironmentsEditor } from './EnvironmentsEditor';
 import {
   fingerprint,
@@ -57,7 +57,7 @@ import {
   sectionCount,
   type Section,
 } from './RequestSections';
-import { ResponsePane } from './ResponsePane';
+import { ResponsePane, type CopyTarget } from './ResponsePane';
 import { SaveDialog } from './SaveDialog';
 import { changedSettings, SettingsSection } from './SettingsSection';
 import { TestsSection } from './TestsSection';
@@ -252,6 +252,24 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await adminSend(api, backend, 'DELETE', `/runner/environments/${encodeURIComponent(name)}`);
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
   };
+  /** Puts the values a request's checks copied into the active environment (T17.E5). */
+  const copyTo: CopyTarget | undefined =
+    !canWrite || environment === undefined
+      ? undefined
+      : environment.builtIn === true
+        ? { environment: environment.name }
+        : {
+            environment: environment.name,
+            save: async (values) => {
+              const { variables, added, updated } = withCopied(environment, values);
+              await saveEnvironmentFile(environment.name, variables);
+              const parts = [
+                updated > 0 ? `${String(updated)} updated` : '',
+                added > 0 ? `${String(added)} added` : '',
+              ].filter((part) => part !== '');
+              return `Saved to ${environment.name}: ${parts.join(', ')}.`;
+            },
+          };
   const pickEnvironment = (name: string) => {
     setEnvironmentName(name);
     saveEnvironment(backend, name);
@@ -637,6 +655,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                       hasChecks={
                         (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
                       }
+                      copyTo={copyTo}
                       {...(canWrite ? { saveMock } : {})}
                     />
                   }

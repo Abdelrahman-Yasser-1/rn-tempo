@@ -11,11 +11,11 @@ Requests sends HTTP requests from the engine, so CORS does not apply. Pick a met
 
 Write `{{name}}` to use a variable. The chips under the URL say what each one stands for in the active environment, and a missing one shows in red. Local sets `baseUrl` to this backend's address. Manage environments edits the others, and a secret stays masked.
 
-Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it also shows under Headers. Use a `{{variable}}` to keep a token out of the saved file. Headers warns about duplicates.
+Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it shows under Headers. Use a `{{variable}}` to keep a token out of the saved file. 
 
 Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL. For GraphQL, Load schema lists the server's operations.
 
-Under Tests, add checks on the response and copy values into variables. They run after each send. Settings covers redirects, the timeout and self-signed certificates.
+Under Tests, add checks on the response and copy values into variables. They run after each send, and Put in keeps the copied values in the active environment. Settings covers redirects, the timeout and self-signed certificates.
 
 The response shows its status, time and size, and the body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps it as a scenario of the endpoint that answered.
 

@@ -925,3 +925,14 @@
   padding: var(--md-s6) var(--md-s4);
   border-left: 1px solid var(--md-line);
 }
+.runner-copy-env {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s3);
+  margin-top: var(--md-s3);
+}
+.runner-copy-done {
+  color: var(--md-healthy);
+  font-size: var(--md-fs-xs);
+}
