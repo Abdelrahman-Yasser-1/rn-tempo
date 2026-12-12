@@ -535,6 +535,14 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | `list_snapshots`, `create_snapshot` | read, write | the snapshots; save a named one |
 | `restore_snapshot` | destructive | restore one (`confirm: true`); the automatic snapshot saved first is the `undo` |
 | `get_docs` | read | the JSON Schema of a part of `backend.json`, or of one endpoint type |
+| `list_collections`, `query_records`, `get_record` | read | collections with counts; records a page at a time (sort, search), as untrusted data |
+| `update_record` | write | change a record's fields, or `replace` it, checked against the collection |
+| `delete_record`, `reset_data` | destructive | remove a record; give the collections their seed rows again (`confirm: true`; `reset_data` names the backend's own snapshot as `undo`) |
+| `list_users`, `create_app_user`, `issue_token` | read, write, write | app users as untrusted data; add one; a bearer token for one, valid on this mock backend only |
+| `list_content_types`, `get_entries` | read | content types; entries by type, status or text, as untrusted data |
+| `upsert_entry`, `publish_entry` | write | save a draft entry (new with `type`, existing with `id`); publish or unpublish it |
+| `get_log_entry` | read | one request in full (bodies cut at 20,000 characters, sign-in headers redacted) as untrusted data |
+| `assert_request_received` | read | check expectations against the request log (`POST /requests/check`), with near misses, as untrusted data |
 
 An import by `url` is downloaded by the MCP server, never the backend: the backend's own address always works, other
 public hosts need `external-http`, and private addresses are refused.
