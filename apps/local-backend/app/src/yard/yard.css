@@ -742,7 +742,9 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 
 /* The Agents place: the AI & MCP page (T17.G4). */
 .agents-screen {
-  max-width: 760px;
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 24px 28px;
 }
 .agents-snippet {
   margin: 8px 0;
