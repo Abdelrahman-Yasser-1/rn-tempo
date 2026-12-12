@@ -14,6 +14,7 @@ import { runFromCli } from './run-cli.ts';
 import { formatRunReport, junitReport } from './runner/collection.ts';
 import { formatExpectationReport } from './shared/expectations.ts';
 import { exportSnapshot, importSnapshot } from './snapshot.ts';
+import { generateTypes } from './types-gen.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readDefinitionText, createBackend, PRESETS, prepareDataDir, type Preset } from './folder.ts';
 import { DefinitionError } from './schema.ts';
@@ -27,6 +28,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|tempo-template] [--port <n>]
   ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
+  ${BRAND.packages.cliUsageName} types  <dir> [--out <file>]   TypeScript types for an app that calls the backend (stdout, or the file)
   ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
   ${BRAND.packages.cliUsageName} import <dir> --from <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or cURL commands (--openapi works too)
   ${BRAND.packages.cliUsageName} run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]
@@ -131,6 +133,7 @@ async function main(): Promise<void> {
       port: { type: 'string' },
       'admin-port': { type: 'string' },
       openapi: { type: 'string' },
+      out: { type: 'string' },
       from: { type: 'string' },
       file: { type: 'string' },
       since: { type: 'string' },
@@ -196,6 +199,15 @@ async function main(): Promise<void> {
       const report = checkContract(readDefinitionText(join(root, 'backend.json')).definition, parseOpenApi(text, values.openapi));
       process.stdout.write(values.json === true ? `${JSON.stringify(report, null, 2)}\n` : formatReport(report));
       process.exit(report.ok ? 0 : 1);
+      return;
+    }
+    case 'types': {
+      const text = generateTypes(readDefinitionText(join(root, 'backend.json')).definition);
+      if (values.out === undefined) process.stdout.write(text);
+      else {
+        writeFileSync(resolve(values.out), text);
+        process.stdout.write(`Wrote ${values.out}.\n`);
+      }
       return;
     }
     case 'expect': {

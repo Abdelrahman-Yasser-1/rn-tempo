@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { GeneratedTypes } from '../api/admin-api.gen';
+import { adminGet } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
 import type { BackendStatus, ContractReport } from '../api/types';
 import { BRAND } from '../brand';
@@ -81,7 +83,7 @@ function ReportView({ report }: { report: ContractReport }) {
   );
 }
 
-/** Backup, restore, the OpenAPI check and Open folder. */
+/** Backup, restore, the OpenAPI check, TypeScript types and Open folder. */
 export function SettingsTools({ backend, onOpen }: { backend: BackendStatus; onOpen: (path: string) => void }) {
   const api = useApi();
   const { reveal: canReveal } = useCapabilities();
@@ -119,6 +121,12 @@ export function SettingsTools({ backend, onOpen }: { backend: BackendStatus; onO
     },
   });
   const reveal = useMutation({ mutationFn: () => api.reveal(backend.path, 'folder') });
+  const types = useMutation({
+    mutationFn: async () => {
+      const generated = await adminGet<GeneratedTypes>(api, backend.path, '/types');
+      return api.saveExport(generated.fileName.replace(/\.ts$/, ''), 'ts', generated.text);
+    },
+  });
 
   return (
     <>
@@ -146,6 +154,21 @@ export function SettingsTools({ backend, onOpen }: { backend: BackendStatus; onO
         </div>
         <ErrorNote error={failure ?? (check.error === null ? null : errorMessage(check.error))} />
         {report === null ? null : <ReportView report={report} />}
+      </section>
+      <section className="card" aria-label="TypeScript types">
+        <h2>TypeScript types</h2>
+        <p className="muted">One file with a type for each collection, content type, request and response, for the app that calls this backend. Save it again after the backend changes.</p>
+        <div className="row">
+          <button type="button" disabled={types.isPending} onClick={() => { types.mutate(); }}>
+            Save TypeScript types…
+          </button>
+        </div>
+        {types.data === undefined || types.data === null ? null : (
+          <p className="ok" role="status">
+            Saved to {types.data}.
+          </p>
+        )}
+        <ErrorNote error={types.error === null ? null : errorMessage(types.error)} />
       </section>
       <section className="card" aria-label="Folder">
         <h2>Folder</h2>
