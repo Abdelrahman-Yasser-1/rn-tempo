@@ -194,6 +194,8 @@ function websocketAt(address: string, url: URL, open: LiveOpen, sink: Sink, time
   target.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   return new Promise<Opened>((resolve, reject) => {
     let settled = false;
+    // Only a socket that opened reports to the sink: a failed try on one address must not close the next one's session.
+    let isOpen = false;
     let closing = false;
     let response: IncomingMessage | undefined;
     const socket = new WebSocket(target.href, open.protocols, {
@@ -215,6 +217,7 @@ function websocketAt(address: string, url: URL, open: LiveOpen, sink: Sink, time
     });
     socket.on('open', () => {
       settled = true;
+      isOpen = true;
       resolve({
         status: response?.statusCode ?? 101,
         headers: response === undefined ? [] : rawHeaders(response),
@@ -237,7 +240,7 @@ function websocketAt(address: string, url: URL, open: LiveOpen, sink: Sink, time
       if (!settled) {
         settled = true;
         reject(failure(error, url));
-      } else if (!closing) sink.closed(`Error: ${error.message}`);
+      } else if (isOpen && !closing) sink.closed(`Error: ${error.message}`);
     });
     socket.on('close', (code, reason) => {
       if (!settled) {
@@ -245,6 +248,7 @@ function websocketAt(address: string, url: URL, open: LiveOpen, sink: Sink, time
         reject(new RunnerNetworkError(`The connection closed before it opened (${String(code)}).`));
         return;
       }
+      if (!isOpen) return;
       const text = reason.toString('utf8');
       sink.closed(closing ? `Closed from the runner (${String(code)}${text === '' ? '' : ` ${text}`}).` : `Closed by the server (${String(code)}${text === '' ? '' : ` ${text}`}).`);
     });
