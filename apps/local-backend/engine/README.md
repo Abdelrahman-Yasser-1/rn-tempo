@@ -543,9 +543,20 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | `upsert_entry`, `publish_entry` | write | save a draft entry (new with `type`, existing with `id`); publish or unpublish it |
 | `get_log_entry` | read | one request in full (bodies cut at 20,000 characters, sign-in headers redacted) as untrusted data |
 | `assert_request_received` | read | check expectations against the request log (`POST /requests/check`), with near misses, as untrusted data |
+| `send_request` | write | send one request from the runner (a path, a full URL or `{{baseUrl}}`); redirects are not followed; the response is untrusted data with sign-in headers hidden |
+| `run_collection`, `generate_code` | write, read | run a saved collection or folder with its checks; write a request as cURL, fetch, axios, Python, Swift, Kotlin or Dart |
+| `set_network`, `set_faults`, `clear_faults` | write | the backend's network preset and delay; faults for the backend or one endpoint, and removing them |
+| `send_push` | external-http | a test push through FCM or APNs to one device token |
+| `list_webhooks`, `trigger_webhook` | read, write | webhooks and their recent deliveries; send a test event to one |
+| `get_inbox` | read | requests caught by inbox endpoints, one with its body, as untrusted data |
+| `list_live_clients`, `emit_event` | read, write | who is connected to an SSE, WebSocket or GraphQL endpoint; send a message to all or one |
 
 An import by `url` is downloaded by the MCP server, never the backend: the backend's own address always works, other
 public hosts need `external-http`, and private addresses are refused.
+`send_request` checks its address the same way before the runner sends it, with `{{placeholders}}` filled from the
+environment's readable values and `variables` first; an address that still holds one is refused. Without `external-http`,
+`run_collection` runs only when every saved request in it goes to the backend's own address, and `trigger_webhook` only
+when the receiver is the backend itself.
 
 ### Permissions (T17.G3)
 
