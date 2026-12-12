@@ -34,6 +34,7 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CodeSheet } from './CodeSheet';
 import { mergeRerun, reportFileName } from './runs';
+import { HistoryView } from './HistoryView';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
@@ -135,6 +136,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const [closing, setClosing] = useState<readonly string[] | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
   const [managing, setManaging] = useState(false);
+  /** History (R11) is on show in place of the editor. */
+  const [viewing, setViewing] = useState(false);
 
   useEffect(() => {
     saveDrafts(backend, drafts);
@@ -215,6 +218,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
 
   const open = async (summaryPath: string) => {
     setRun(null);
+    setViewing(false);
     const existing = drafts.tabs.find((item) => item.path === summaryPath);
     if (existing) {
       setDrafts((previous) => ({ ...previous, active: existing.id }));
@@ -280,6 +284,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const startRun = (collection: string) => {
     if (!canWrite) return;
     setManaging(false);
+    setViewing(false);
     runner.mutate({ collection });
   };
   const exportRun = async (kind: 'json' | 'junit'): Promise<string | null> => {
@@ -291,10 +296,32 @@ export function RequestsScreen({ backend }: { backend: string }) {
     return api.saveExport(reportFileName(report), 'xml', xml);
   };
 
-  const restore = (entry: RunnerHistoryEntry) => {
-    openTab(newTab({ request: entry.request }, suggestedName(entry.request)));
+  /** Opens a send again as a new, unsaved tab with the environment it used, and answers the tab's id. */
+  const restore = (entry: RunnerHistoryEntry): string => {
+    const next = newTab({ request: entry.request }, suggestedName(entry.request));
+    openTab(next);
+    setViewing(false);
+    setRun(null);
+    setManaging(false);
     if (entry.environment !== undefined && list.some((item) => item.name === entry.environment))
       pickEnvironment(entry.environment);
+    return next.id;
+  };
+  const showHistory = () => {
+    setManaging(false);
+    setRun(null);
+    setViewing(true);
+  };
+  const copyHistoryCurl = async (entry: RunnerHistoryEntry): Promise<void> => {
+    const generated = await adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {
+      request: entry.request,
+      target: 'curl',
+    });
+    await navigator.clipboard.writeText(generated.code);
+  };
+  const clearHistory = async (): Promise<void> => {
+    await adminSend(api, backend, 'DELETE', '/runner/history');
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
   };
 
   const saveEnvironmentFile = async (
@@ -509,6 +536,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
     if (event.key === 'Enter') {
       event.preventDefault();
       sendNow();
+    } else if (event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      showHistory();
     } else if (event.key.toLowerCase() === 's') {
       event.preventDefault();
       save();
@@ -638,9 +668,11 @@ export function RequestsScreen({ backend }: { backend: string }) {
         onNew={newRequest}
         onEnvironment={pickEnvironment}
         onManage={() => {
+          setViewing(false);
           setManaging(true);
         }}
         onRestore={restore}
+        onHistory={showHistory}
       />
       {managing ? (
         <EnvironmentsEditor
@@ -672,6 +704,21 @@ export function RequestsScreen({ backend }: { backend: string }) {
           }}
           onClose={() => {
             setRun(null);
+          }}
+        />
+      ) : viewing ? (
+        <HistoryView
+          entries={history.data ?? []}
+          canWrite={canWrite}
+          onRestore={restore}
+          onSave={(entry) => {
+            write.reset();
+            setSaving(restore(entry));
+          }}
+          copyCurl={copyHistoryCurl}
+          onClear={clearHistory}
+          onClose={() => {
+            setViewing(false);
           }}
         />
       ) : (
