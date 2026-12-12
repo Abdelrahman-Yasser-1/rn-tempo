@@ -574,10 +574,11 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   Each item has "Show me": it opens the right screen and runs that feature's tour.
   - Done as (A4): `guide/checklist.ts` and `GetStarted` on Home; flags in `mockyard.usage` from `withUsage` (admin calls that succeeded, and the first request the app did not send). Show me opens the place with its guide page; tours join it in J5. Run the collection, Replay from Traffic, Record with the proxy and Share a link stay hidden until their screens exist.
 - [ ] **T17.J5** Feature tours: short coach-mark tours (3–5 steps, keyboard-accessible, Esc to exit) for the endpoint Responses tab, the request runner, Traffic, Devices, MCP and Share. A tour starts only from "Show me" or Help, never by itself, apart from the first-run flow.
-- [ ] **T17.J6** Discovery without nagging:
+- [x] **T17.J6** Discovery without nagging:
   - **"Did you know":** one suggestion on Home for a feature this user hasn't tried yet, based only on local usage flags (no telemetry), and dismissible.
   - **"What's new":** shown after an update, linking to the new guide pages.
   - **Shortcuts sheet:** ⌘/ shows the keyboard shortcuts.
+  - Done as (A8): `DidYouKnow` on Home (one suggestion, Dismiss hides it for good, off while tips are off) and `WhatsNew` (once per version from `RELEASES` in `guide/discovery.ts`; K4 adds 1.0's notes). The shortcuts sheet is `ShortcutsSheet` (C-phase).
 - [ ] **T17.J7** Guide content:
   - **Quick starts per framework:** Web (Vite, Next.js), React Native/Expo, Flutter, Swift, Kotlin.
   - **Task recipes:**
