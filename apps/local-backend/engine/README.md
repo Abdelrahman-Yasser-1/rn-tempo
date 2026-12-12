@@ -445,6 +445,8 @@ It needs the editor role, since a request can change data.
   webhooks (so an engine started with private addresses off cannot reach them). On a team server the runner only reaches
   this backend's own API: the URL's path must start with `/b/<id>/`, the backend answers in process with no network call
   (`via: "in-process"`), and admin paths are refused, so the server cannot be used to reach other addresses.
+- **Host addresses:** when a host name has more than one address (`localhost` is often `::1` and `127.0.0.1`), the
+  next one is tried if nothing listens at the first, as browsers do.
 - A network failure (refused, no response in time, too many redirects, untrusted certificate) is a 502 with the reason.
 
 ## Snapshots (AC-LB-9)

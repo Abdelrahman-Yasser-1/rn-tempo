@@ -7,7 +7,7 @@ import { performance } from 'node:perf_hooks';
 import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
 
 import type { Engine } from '../engine.ts';
-import { checkOutboundUrl, safeAddress, type OutboundPolicy } from '../outbound.ts';
+import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
 import { publicPathOk } from '../public-path.ts';
 import type { RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
 import { parseRunnerRequest } from './request.ts';
@@ -132,17 +132,53 @@ function rawHeaders(response: IncomingMessage): RunnerHeader[] {
 
 const ms = (from: number, to: number | undefined): number | undefined => (to === undefined ? undefined : Math.max(0, Math.round((to - from) * 10) / 10));
 
-/** One exchange over the network: connects to the address that was checked, never follows a redirect itself. */
+/** Errors that mean "nothing listens at this address": the next address of the host is tried, as browsers do (localhost can be ::1 or 127.0.0.1). */
+const TRY_NEXT_ADDRESS = new Set(['ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EADDRNOTAVAIL', 'EAFNOSUPPORT']);
+
+/** A connection that failed before it was made, so another address of the host may answer. */
+class NotConnected extends Error {
+  readonly reason: Error;
+  constructor(reason: Error) {
+    super(reason.message);
+    this.reason = reason;
+  }
+}
+
+/** One exchange over the network: connects to an address that was checked, never follows a redirect itself. */
 async function exchange(url: URL, method: string, headers: OutgoingHttpHeaders, bytes: Buffer | undefined, policy: OutboundPolicy, insecure: boolean, deadline: number): Promise<Hop> {
   const started = performance.now();
   const bare = url.hostname.replace(/^\[|\]$/g, '');
-  let address: string;
+  let addresses: string[];
   try {
-    address = await safeAddress(url, policy);
+    addresses = await safeAddresses(url, policy);
   } catch (error) {
     throw new RunnerNetworkError(error instanceof Error ? error.message : `Could not find the host ${url.hostname}.`);
   }
   const resolvedAt = isIP(bare) === 0 ? performance.now() : undefined;
+  let last: Error | undefined;
+  for (const address of addresses) {
+    try {
+      return await exchangeAt(address, url, method, headers, bytes, insecure, deadline, started, resolvedAt);
+    } catch (error) {
+      if (!(error instanceof NotConnected)) throw error;
+      last = error.reason;
+    }
+  }
+  throw new RunnerNetworkError(networkReason(last ?? new Error(''), url));
+}
+
+async function exchangeAt(
+  address: string,
+  url: URL,
+  method: string,
+  headers: OutgoingHttpHeaders,
+  bytes: Buffer | undefined,
+  insecure: boolean,
+  deadline: number,
+  started: number,
+  resolvedAt: number | undefined,
+): Promise<Hop> {
+  const bare = url.hostname.replace(/^\[|\]$/g, '');
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new RunnerNetworkError('No response before the time limit.');
   return new Promise<Hop>((resolve, reject) => {
@@ -218,7 +254,9 @@ async function exchange(url: URL, method: string, headers: OutgoingHttpHeaders, 
     const timer = setTimeout(() => request.destroy(new RunnerNetworkError(`No response within ${String(Math.round(remaining / 1000))} seconds.`)), remaining);
     request.on('error', (error) => {
       clearTimeout(timer);
-      reject(error instanceof RunnerNetworkError ? error : new RunnerNetworkError(networkReason(error, url)));
+      if (error instanceof RunnerNetworkError) reject(error);
+      else if (connectedAt === undefined && TRY_NEXT_ADDRESS.has((error as NodeJS.ErrnoException).code ?? '')) reject(new NotConnected(error));
+      else reject(new RunnerNetworkError(networkReason(error, url)));
     });
     request.end(bytes);
   });
@@ -228,6 +266,7 @@ function networkReason(error: Error, url: URL): string {
   const code = (error as NodeJS.ErrnoException).code;
   if (code === 'ECONNREFUSED') return `${url.host} refused the connection. Is the server running?`;
   if (code === 'ECONNRESET') return `${url.host} closed the connection.`;
+  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EADDRNOTAVAIL' || code === 'EAFNOSUPPORT') return `${url.host} could not be reached from this machine.`;
   if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return `Could not find the host ${url.hostname}.`;
   if (code !== undefined && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY/.test(code)) return `The TLS certificate of ${url.host} is not trusted (${code}). Turn on "accept any certificate" for a local server.`;
   return error.message === '' ? `The request to ${url.host} failed.` : error.message;

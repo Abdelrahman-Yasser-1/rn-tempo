@@ -43,19 +43,25 @@ export function checkOutboundUrl(raw: string, policy: OutboundPolicy): URL {
   return url;
 }
 
-/** Resolves the host and refuses a private answer (unless allowed). Returns the address to connect to. */
-export async function safeAddress(url: URL, policy: OutboundPolicy): Promise<string> {
+/** Resolves the host and refuses a private answer (unless allowed). Returns every address, in the resolver's order, to connect to. */
+export async function safeAddresses(url: URL, policy: OutboundPolicy): Promise<string[]> {
   const host = url.hostname.replace(/^\[|\]$/g, '');
-  if (isIP(host) !== 0) return host;
+  if (isIP(host) !== 0) return [host];
   let addresses: string[];
   try {
     addresses = await (policy.resolve ?? defaultResolve)(host);
   } catch {
     throw new OutboundError(`Could not find the host ${url.hostname}.`);
   }
-  const first = addresses[0];
-  if (first === undefined) throw new OutboundError(`Could not find the host ${url.hostname}.`);
+  if (addresses.length === 0) throw new OutboundError(`Could not find the host ${url.hostname}.`);
   if (!policy.allowPrivate && addresses.some(isPrivateAddress)) throw new OutboundError('This server does not call addresses on a private network.');
+  return addresses;
+}
+
+/** Resolves the host and refuses a private answer (unless allowed). Returns the address to connect to. */
+export async function safeAddress(url: URL, policy: OutboundPolicy): Promise<string> {
+  const [first] = await safeAddresses(url, policy);
+  if (first === undefined) throw new OutboundError(`Could not find the host ${url.hostname}.`);
   return first;
 }
 

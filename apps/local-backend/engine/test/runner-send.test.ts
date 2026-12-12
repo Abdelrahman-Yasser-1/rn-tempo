@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { crudEndpoints } from '../src/folder.ts';
-import { bodyEncoding, clampTimeout, encodeBody, RunnerSendError, resolveVariables } from '../src/runner/send.ts';
+import { bodyEncoding, clampTimeout, encodeBody, RunnerSendError, resolveVariables, sendOverNetwork } from '../src/runner/send.ts';
 import type { RunnerRequest, RunnerResponse, RunnerSend } from '../src/runner/request.ts';
 import type { BackendInput } from '../src/schema.ts';
 
@@ -176,6 +176,19 @@ describe('request runner send: local engine', () => {
     const refused = await send({ request: get(`${base}/echo`) });
     expect(refused.status).toBe(400);
     expect(refused.json.detail).toMatch(/https: addresses only|private network/);
+  });
+});
+
+describe('request runner send: host addresses', () => {
+  it('tries the next address of a host when nothing listens at the first, as browsers do', async () => {
+    const port = (target.address() as AddressInfo).port;
+    // The test server listens on 127.0.0.1 only, so ::1 refuses (or is unreachable without IPv6), like "localhost" on many machines.
+    const policy = { allowPrivate: true, requireHttps: false, resolve: () => Promise.resolve(['::1', '127.0.0.1']) };
+    const response = await sendOverNetwork(get(`http://both.test:${String(port)}/echo`), {}, policy);
+    expect(response.status).toBe(200);
+    expect((JSON.parse(response.body) as { headers: Record<string, string> }).headers.host).toBe(`both.test:${String(port)}`);
+    const nowhere = { ...policy, resolve: () => Promise.resolve(['::1']) };
+    await expect(sendOverNetwork(get('http://nowhere.test:1/'), {}, nowhere)).rejects.toThrow(/nowhere\.test:1/);
   });
 });
 
