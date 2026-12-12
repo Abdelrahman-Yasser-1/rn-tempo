@@ -20,4 +20,4 @@ Under Tests, add checks on the response and copy values into variables. They run
 
 The response shows its status, time, size and body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps it as a scenario on that endpoint.
 
-Paste a cURL command into the URL field to make a request. Copy as cURL copies one out, and Code writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` in the backend's folder, ready for review in git. History lists the latest sends, and Run beside a folder runs all its requests.
+Paste a cURL command into the URL field to make a request. Copy as cURL copies one out, and Code writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` in the backend's folder, ready for git. History filters and restores the latest sends, and Run beside a folder runs all its requests.

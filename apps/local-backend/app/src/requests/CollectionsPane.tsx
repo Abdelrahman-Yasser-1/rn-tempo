@@ -7,6 +7,7 @@ import type {
   RunnerRequestSummary,
   RunnerTree,
 } from '../api/admin-api.gen';
+import { shortcutLabel } from '../commands/registry';
 import { shortUrl } from './model';
 
 export type CollectionsPaneProps = Readonly<{
@@ -28,6 +29,8 @@ export type CollectionsPaneProps = Readonly<{
   /** Opens the environments editor. */
   onManage?: () => void;
   onRestore: (entry: RunnerHistoryEntry) => void;
+  /** Opens History (R11) with every send kept. */
+  onHistory: () => void;
   /** Runs every saved request of a collection or folder (R13); left out for viewers. */
   onRun?: (path: string) => void;
 }>;
@@ -227,7 +230,17 @@ export function CollectionsPane(props: CollectionsPaneProps) {
       )}
       {history.length > 0 && (
         <>
-          <h3 className="runner-section">History</h3>
+          <div className="runner-section-row">
+            <h3 className="runner-section">History</h3>
+            <button
+              type="button"
+              className="runner-section-more"
+              title={`All sends (${shortcutLabel({ key: 'Y' })})`}
+              onClick={props.onHistory}
+            >
+              Show all
+            </button>
+          </div>
           <ul className="runner-history" aria-label="History">
             {history.slice(0, HISTORY_ROWS).map((entry) => (
               <li key={`${entry.at}-${entry.request.method}-${entry.request.url}`}>

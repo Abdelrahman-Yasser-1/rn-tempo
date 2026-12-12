@@ -3,7 +3,7 @@ import { GuidePanel } from '../guide/GuidePanel';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
-import { useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import { atLeast, type Role } from '../api/team';
@@ -18,7 +18,6 @@ import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { RoleProvider, useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
-import { RequestsScreen } from '../requests/RequestsScreen';
 import { BackendOnly, backendRenderers } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
@@ -42,6 +41,9 @@ import {
   type RailId,
 } from './places';
 import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
+
+/** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
+const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
 
 export function Window() {
   return (
@@ -404,7 +406,7 @@ function SignalWindow() {
                 <div className={place === 'runner' ? 'signal-place runner-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
-                    <BackendOnly backend={backend} show={(path) => <RequestsScreen backend={path} />} />
+                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}
