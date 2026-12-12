@@ -1,0 +1,1925 @@
+[
+  {
+    "name": "status",
+    "scope": "read",
+    "title": "Backend status",
+    "annotations": {
+      "title": "Backend status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_endpoints",
+    "scope": "read",
+    "title": "List endpoints",
+    "annotations": {
+      "title": "List endpoints",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_logs",
+    "scope": "read",
+    "title": "Read the request log",
+    "annotations": {
+      "title": "Read the request log",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "How many entries, at most 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "after": {
+          "description": "Only entries with a higher id, to read what came since.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "method": {
+          "description": "Only this HTTP method.",
+          "type": "string",
+          "maxLength": 16
+        },
+        "path": {
+          "description": "Only URLs that contain this text.",
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "description": "Only this status code.",
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "set_active_scenario",
+    "scope": "write",
+    "title": "Switch a scenario",
+    "annotations": {
+      "title": "Switch a scenario",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The endpoint id."
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The scenario name, or null for the default answer."
+        }
+      },
+      "required": [
+        "endpoint",
+        "scenario"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "create_record",
+    "scope": "write",
+    "title": "Add a record",
+    "annotations": {
+      "title": "Add a record",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The collection name."
+        },
+        "record": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The field values."
+        }
+      },
+      "required": [
+        "collection",
+        "record"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_endpoint",
+    "scope": "read",
+    "title": "Read an endpoint",
+    "annotations": {
+      "title": "Read an endpoint",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The endpoint id."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "create_endpoint",
+    "scope": "write",
+    "title": "Add an endpoint",
+    "annotations": {
+      "title": "Add an endpoint",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The endpoint JSON, with a unique id, a type, a method and a path."
+        },
+        "dry_run": {
+          "default": false,
+          "description": "Only check the shape; save nothing.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "endpoint"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "update_endpoint",
+    "scope": "write",
+    "title": "Change an endpoint",
+    "annotations": {
+      "title": "Change an endpoint",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The endpoint id."
+        },
+        "changes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "Top-level fields to set; null removes one."
+        },
+        "dry_run": {
+          "default": false,
+          "description": "Only check the result; save nothing.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "changes"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "delete_endpoint",
+    "scope": "destructive",
+    "title": "Delete an endpoint",
+    "annotations": {
+      "title": "Delete an endpoint",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The endpoint id."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: this cannot be undone except by restoring the snapshot in the answer."
+        }
+      },
+      "required": [
+        "id",
+        "confirm"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "reset_scenarios",
+    "scope": "write",
+    "title": "Reset all scenarios",
+    "annotations": {
+      "title": "Reset all scenarios",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "set_handler",
+    "scope": "handlers",
+    "title": "Write a handler",
+    "annotations": {
+      "title": "Write a handler",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "A plain file name such as hello.js (letters, digits, dash, underscore)."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file content."
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace the file if it exists.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "code"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "export_openapi",
+    "scope": "read",
+    "title": "Export OpenAPI",
+    "annotations": {
+      "title": "Export OpenAPI",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "preview_openapi_import",
+    "scope": "read",
+    "title": "Preview an import",
+    "annotations": {
+      "title": "Preview an import",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The OpenAPI, Swagger, Postman or HAR file itself.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000000
+        },
+        "name": {
+          "description": "The file name, such as openapi.yaml, so the format is known.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "url": {
+          "description": "An address to download the file from. Only the backend's own address works unless the profile allows external HTTP.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "import_openapi",
+    "scope": "write",
+    "title": "Import a file",
+    "annotations": {
+      "title": "Import a file",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The OpenAPI, Swagger, Postman or HAR file itself.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000000
+        },
+        "name": {
+          "description": "The file name, such as openapi.yaml, so the format is known.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "url": {
+          "description": "An address to download the file from. Only the backend's own address works unless the profile allows external HTTP.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "expect_hash": {
+          "description": "The hash from preview_openapi_import; the import stops if the file changed since.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "choices": {
+          "description": "Per endpoint id: add (true or false), remove (true or false) and change (take-new, keep-mine or merge).",
+          "type": "object",
+          "properties": {
+            "add": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            },
+            "remove": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            },
+            "change": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "take-new",
+                  "keep-mine",
+                  "merge"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_snapshots",
+    "scope": "read",
+    "title": "List snapshots",
+    "annotations": {
+      "title": "List snapshots",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "create_snapshot",
+    "scope": "write",
+    "title": "Save a snapshot",
+    "annotations": {
+      "title": "Save a snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "A name people will recognise."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "restore_snapshot",
+    "scope": "destructive",
+    "title": "Restore a snapshot",
+    "annotations": {
+      "title": "Restore a snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The snapshot id from list_snapshots."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: this cannot be undone except by restoring the snapshot in the answer."
+        }
+      },
+      "required": [
+        "id",
+        "confirm"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_docs",
+    "scope": "read",
+    "title": "Read the schema docs",
+    "annotations": {
+      "title": "Read the schema docs",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "description": "A top-level field of backend.json, such as endpoints, collections or auth.",
+          "type": "string",
+          "maxLength": 100
+        },
+        "endpoint_type": {
+          "description": "With topic \"endpoints\": the endpoint type.",
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_collections",
+    "scope": "read",
+    "title": "List collections",
+    "annotations": {
+      "title": "List collections",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "query_records",
+    "scope": "read",
+    "title": "Read records",
+    "annotations": {
+      "title": "Read records",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The collection name."
+        },
+        "sort": {
+          "description": "A field to sort by, such as createdAt or -createdAt.",
+          "type": "string",
+          "maxLength": 100
+        },
+        "search": {
+          "description": "Text to look for in the text fields.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "skip": {
+          "default": 0,
+          "description": "How many to skip, for the next page.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many, at most 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "collection"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_record",
+    "scope": "read",
+    "title": "Read a record",
+    "annotations": {
+      "title": "Read a record",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The collection name."
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,14}$"
+            }
+          ],
+          "description": "The record id."
+        }
+      },
+      "required": [
+        "collection",
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "update_record",
+    "scope": "write",
+    "title": "Change a record",
+    "annotations": {
+      "title": "Change a record",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The collection name."
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,14}$"
+            }
+          ],
+          "description": "The record id."
+        },
+        "changes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The field values to set."
+        },
+        "replace": {
+          "default": false,
+          "description": "Replace the whole record instead of changing only these fields.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "collection",
+        "id",
+        "changes"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "delete_record",
+    "scope": "destructive",
+    "title": "Delete a record",
+    "annotations": {
+      "title": "Delete a record",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The collection name."
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,14}$"
+            }
+          ],
+          "description": "The record id."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: this cannot be undone except by restoring the snapshot in the answer."
+        }
+      },
+      "required": [
+        "collection",
+        "id",
+        "confirm"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "reset_data",
+    "scope": "destructive",
+    "title": "Reset data to the seed",
+    "annotations": {
+      "title": "Reset data to the seed",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: this cannot be undone except by restoring the snapshot in the answer."
+        }
+      },
+      "required": [
+        "confirm"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_users",
+    "scope": "read",
+    "title": "List app users",
+    "annotations": {
+      "title": "List app users",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "search": {
+          "description": "Text to look for in the user name or email.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "skip": {
+          "default": 0,
+          "description": "How many to skip, for the next page.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many, at most 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "create_app_user",
+    "scope": "write",
+    "title": "Add an app user",
+    "annotations": {
+      "title": "Add an app user",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The user name to sign in with."
+        },
+        "password": {
+          "description": "A test password. Leave it out for a user who signs in another way.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "profile": {
+          "description": "Other fields, such as email or name.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "issue_token",
+    "scope": "write",
+    "title": "Issue a test token",
+    "annotations": {
+      "title": "Issue a test token",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9]\\d{0,14}$"
+            }
+          ],
+          "description": "The app user id from list_users."
+        }
+      },
+      "required": [
+        "user"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_content_types",
+    "scope": "read",
+    "title": "List content types",
+    "annotations": {
+      "title": "List content types",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_entries",
+    "scope": "read",
+    "title": "Read content entries",
+    "annotations": {
+      "title": "Read content entries",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Only this content type.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "description": "Only entries with this status.",
+          "type": "string",
+          "enum": [
+            "draft",
+            "published",
+            "scheduled"
+          ]
+        },
+        "search": {
+          "description": "Text to look for.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "skip": {
+          "default": 0,
+          "description": "How many to skip, for the next page.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many, at most 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "upsert_entry",
+    "scope": "write",
+    "title": "Write a content entry",
+    "annotations": {
+      "title": "Write a content entry",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The entry id, to change an entry that exists.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "description": "The content type, for a new entry.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "slug": {
+          "description": "The entry slug.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The field values, per locale where the type has locales."
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "publish_entry",
+    "scope": "write",
+    "title": "Publish a content entry",
+    "annotations": {
+      "title": "Publish a content entry",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "The entry id."
+        },
+        "publish": {
+          "default": true,
+          "description": "False to unpublish.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_log_entry",
+    "scope": "read",
+    "title": "Read one request",
+    "annotations": {
+      "title": "Read one request",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "The request id from get_logs."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "assert_request_received",
+    "scope": "read",
+    "title": "Check requests were received",
+    "annotations": {
+      "title": "Check requests were received",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expectations": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "method": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{1,10}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "format": "starts_with",
+                "pattern": "^\\/.*"
+              },
+              "query": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "body": {},
+              "count": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "since": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "until": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "description": "What to look for, such as { \"method\": \"POST\", \"path\": \"/orders\", \"count\": 1 }."
+        },
+        "after": {
+          "description": "Only requests with a higher id.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "expectations"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "send_request",
+    "scope": "write",
+    "title": "Send a request",
+    "annotations": {
+      "title": "Send a request",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "default": "GET",
+          "description": "GET, POST, PUT, PATCH, DELETE…",
+          "type": "string",
+          "pattern": "^[A-Za-z]{1,16}$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "A full address, or a path such as /products/1 on this backend."
+        },
+        "headers": {
+          "description": "Request headers by name.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 16000
+          }
+        },
+        "json": {
+          "description": "A JSON body. Sends Content-Type: application/json unless headers set one."
+        },
+        "text": {
+          "description": "A text body, sent as it is.",
+          "type": "string",
+          "maxLength": 1000000
+        },
+        "graphql": {
+          "description": "A GraphQL query sent as a POST.",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000000
+            },
+            "variables": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "operationName": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "environment": {
+          "description": "The runner environment whose variables fill in {{name}} placeholders. Local (built in) has baseUrl, this backend.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "variables": {
+          "description": "Values for {{name}} placeholders. They win over the environment.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        },
+        "timeout_ms": {
+          "description": "Give up after this many milliseconds (default 30000).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "run_collection",
+    "scope": "write",
+    "title": "Run a collection",
+    "annotations": {
+      "title": "Run a collection",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "The collection or folder path, such as Shop or Shop/Orders."
+        },
+        "environment": {
+          "description": "The runner environment whose variables fill in {{name}} placeholders. Local (built in) has baseUrl, this backend.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "variables": {
+          "description": "Values for {{name}} placeholders. They win over the environment.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        }
+      },
+      "required": [
+        "collection"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "generate_code",
+    "scope": "read",
+    "title": "Write a request as code",
+    "annotations": {
+      "title": "Write a request as code",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "default": "GET",
+          "description": "GET, POST, PUT, PATCH, DELETE…",
+          "type": "string",
+          "pattern": "^[A-Za-z]{1,16}$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "A full address, or a path such as /products/1 on this backend."
+        },
+        "headers": {
+          "description": "Request headers by name.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 16000
+          }
+        },
+        "json": {
+          "description": "A JSON body. Sends Content-Type: application/json unless headers set one."
+        },
+        "text": {
+          "description": "A text body, sent as it is.",
+          "type": "string",
+          "maxLength": 1000000
+        },
+        "graphql": {
+          "description": "A GraphQL query sent as a POST.",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000000
+            },
+            "variables": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "operationName": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "curl",
+            "fetch",
+            "axios",
+            "python",
+            "swift",
+            "kotlin",
+            "dart"
+          ],
+          "description": "The language or tool."
+        }
+      },
+      "required": [
+        "url",
+        "target"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "set_network",
+    "scope": "write",
+    "title": "Set the network profile",
+    "annotations": {
+      "title": "Set the network profile",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "description": "The preset and speeds, or null for no throttling.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "instant",
+                    "wifi",
+                    "4g",
+                    "3g-slow",
+                    "timeout",
+                    "custom"
+                  ],
+                  "description": "`instant` (no delay), `wifi` (20 ms, 30 Mbps down), `4g` (60 ms, 9 Mbps down), `3g-slow` (400 ms, 500 kbps), `timeout` (holds the answer, then closes the connection) or `custom` (only the numbers below)."
+                },
+                "downloadKbps": {
+                  "description": "Response speed in kilobits per second. Replaces the preset's own.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000
+                },
+                "uploadKbps": {
+                  "description": "Request body speed in kilobits per second. Replaces the preset's own.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000
+                },
+                "timeoutMs": {
+                  "description": "How long the `timeout` preset holds the request before closing the connection (default 30000).",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 120000
+                }
+              },
+              "required": [
+                "preset"
+              ],
+              "additionalProperties": false,
+              "title": "Network"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latency": {
+          "description": "A delay before every answer, { \"fixedMs\": 300 } or { \"minMs\": 100, \"maxMs\": 900 }, or null for none.",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "fixedMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 60000,
+                      "description": "Wait exactly this long before answering."
+                    }
+                  },
+                  "required": [
+                    "fixedMs"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "minMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 60000,
+                      "description": "The shortest wait."
+                    },
+                    "maxMs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 60000,
+                      "description": "The longest wait. A random value from `minMs` to `maxMs` is picked for each request."
+                    }
+                  },
+                  "required": [
+                    "minMs",
+                    "maxMs"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "title": "Latency",
+              "description": "A fixed delay (`{ \"fixedMs\": 300 }`) or a random one (`{ \"minMs\": 100, \"maxMs\": 900 }`)."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "set_faults",
+    "scope": "write",
+    "title": "Set faults",
+    "annotations": {
+      "title": "Set faults",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "faults": {
+          "type": "object",
+          "properties": {
+            "rateLimit": {
+              "description": "More than `requests` in `perSeconds` answers 429 with `Retry-After` and `RateLimit-*` headers. `null` turns an inherited limit off.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    },
+                    "perSeconds": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400
+                    },
+                    "key": {
+                      "default": "ip",
+                      "description": "Who is counted: each client address, each signed-in user (or address), or everybody together.",
+                      "type": "string",
+                      "enum": [
+                        "ip",
+                        "user",
+                        "global"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requests",
+                    "perSeconds"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "failureRate": {
+              "description": "The share of requests (0 to 1) that fail with `failureStatus` before reaching the endpoint.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "failureStatus": {
+              "description": "The status of a simulated failure (default 500).",
+              "type": "integer",
+              "minimum": 400,
+              "maximum": 599
+            },
+            "failureBody": {
+              "description": "The JSON body of a simulated failure (default a problem document)."
+            },
+            "dropRate": {
+              "description": "The share of requests whose connection is destroyed in the middle of the answer.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "offline": {
+              "description": "Close every connection at once, as if the network were gone.",
+              "type": "boolean"
+            },
+            "slowUpload": {
+              "description": "Read request bodies at this many kilobits per second.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "slowDownload": {
+              "description": "Send responses at this many kilobits per second.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          "additionalProperties": false,
+          "title": "Faults",
+          "description": "The faults, such as { \"failureRate\": 0.5, \"failureStatus\": 503 } or { \"offline\": true }."
+        },
+        "endpoint_id": {
+          "description": "One endpoint instead of the whole backend.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "faults"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "clear_faults",
+    "scope": "write",
+    "title": "Clear faults",
+    "annotations": {
+      "title": "Clear faults",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "endpoint_id": {
+          "description": "One endpoint instead of the whole backend.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "send_push",
+    "scope": "external-http",
+    "title": "Send a test push",
+    "annotations": {
+      "title": "Send a test push",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "fcm",
+            "apns"
+          ]
+        },
+        "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 4096,
+          "description": "The device token the app registered."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "data": {
+          "description": "Extra data the app receives.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "sandbox": {
+          "description": "APNs only: use the development server.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "platform",
+        "token"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_webhooks",
+    "scope": "read",
+    "title": "List webhooks",
+    "annotations": {
+      "title": "List webhooks",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "webhook_id": {
+          "description": "Only the deliveries of this webhook.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "trigger_webhook",
+    "scope": "write",
+    "title": "Send a test webhook",
+    "annotations": {
+      "title": "Send a test webhook",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "webhook_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "webhook_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "get_inbox",
+    "scope": "read",
+    "title": "Read the inbox",
+    "annotations": {
+      "title": "Read the inbox",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "One caught request, with its body.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endpoint_id": {
+          "description": "Only this inbox endpoint.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "list_live_clients",
+    "scope": "read",
+    "title": "List live clients",
+    "annotations": {
+      "title": "List live clients",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "endpoint_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "endpoint_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "emit_event",
+    "scope": "write",
+    "title": "Send a realtime message",
+    "annotations": {
+      "title": "Send a realtime message",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "endpoint_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "data": {
+          "description": "The message: JSON, or text."
+        },
+        "event": {
+          "description": "SSE only: the event type.",
+          "type": "string",
+          "pattern": "^[^\\r\\n]{1,100}$"
+        },
+        "client_id": {
+          "description": "Only this client.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "endpoint_id",
+        "data"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  }
+]
