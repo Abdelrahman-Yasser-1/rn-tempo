@@ -969,3 +969,141 @@
 .runner-code-label {
   margin-right: auto;
 }
+
+/* Run a folder from the list, and the run report (R13). */
+.runner-folder-row {
+  display: flex;
+  align-items: center;
+}
+.runner-folder-row .runner-folder {
+  flex: 1;
+  min-width: 0;
+}
+.runner-collections .runner-folder-run {
+  width: auto;
+  flex: none;
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+  padding: var(--md-s1) var(--md-s3);
+  opacity: 0;
+}
+.runner-folder-row:hover .runner-folder-run,
+.runner-folder-run:focus-visible {
+  opacity: 1;
+}
+.runner-run {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--md-s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s5);
+}
+.runner-run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--md-s4);
+}
+.runner-run-head h2 {
+  margin: 0;
+  font-size: var(--md-fs-lg);
+}
+.runner-run-head p {
+  margin: var(--md-s1) 0 0;
+}
+.runner-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+}
+.runner-run-counts {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s8);
+  color: var(--md-dim);
+}
+.runner-run-big {
+  display: block;
+  font-size: 28px;
+  font-weight: var(--md-fw-semibold);
+  color: var(--md-chalk);
+}
+.runner-run-big.ok {
+  color: var(--md-healthy);
+}
+.runner-run-big.bad {
+  color: var(--md-failed);
+}
+.runner-run-bar,
+.runner-run-timing {
+  display: flex;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--md-elev);
+  overflow: hidden;
+}
+.runner-run-bar .ok {
+  background: var(--md-healthy);
+}
+.runner-run-bar .bad,
+.runner-run-timing .bad {
+  background: var(--md-failed);
+}
+.runner-run-timing i:not(.bad) {
+  background: var(--md-live);
+}
+.runner-run-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--md-fs-sm);
+}
+.runner-run-table th,
+.runner-run-table td {
+  padding: var(--md-s3) var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+  text-align: left;
+}
+.runner-run-table th {
+  color: var(--md-faint);
+  font-weight: var(--md-fw-medium);
+}
+.runner-run-table td:nth-child(5) {
+  font-family: var(--md-mono);
+  white-space: nowrap;
+}
+.runner-run-table th:last-child {
+  width: 30%;
+}
+.runner-run-table tr.failed {
+  background: var(--md-failed-dim);
+}
+.runner-run-bad {
+  color: var(--md-failed);
+}
+.runner-run-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  padding: 0;
+  text-align: left;
+}
+.runner-run-open:hover {
+  text-decoration: underline;
+}
+.runner-run-failure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  padding: var(--md-s4);
+  border: 1px solid var(--md-failed);
+  border-radius: var(--md-r2);
+  background: var(--md-failed-dim);
+}

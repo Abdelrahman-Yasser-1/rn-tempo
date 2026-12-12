@@ -10,9 +10,10 @@ import type {
   RunnerEnvironment,
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
+  RunnerJunit,
   RunnerRequest,
-  RunnerRequestSummary,
   RunnerResponse,
+  RunnerRunReport,
   RunnerSavedScenario,
   RunnerSendSettings,
   RunnerTree,
@@ -32,6 +33,8 @@ import { AuthSection } from './AuthSection';
 import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CodeSheet } from './CodeSheet';
+import { mergeRerun, reportFileName } from './runs';
+import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
 import { usageOf, withCopied } from './environments';
@@ -210,8 +213,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
     openTab(newTab());
   };
 
-  const open = async (summary: RunnerRequestSummary) => {
-    const existing = drafts.tabs.find((item) => item.path === summary.path);
+  const open = async (summaryPath: string) => {
+    setRun(null);
+    const existing = drafts.tabs.find((item) => item.path === summaryPath);
     if (existing) {
       setDrafts((previous) => ({ ...previous, active: existing.id }));
       return;
@@ -221,13 +225,70 @@ export function RequestsScreen({ backend }: { backend: string }) {
       const saved = await adminGet<SavedRequest>(
         api,
         backend,
-        `/runner/request?path=${encodeURIComponent(summary.path)}`,
+        `/runner/request?path=${encodeURIComponent(summaryPath)}`,
       );
       const { path, name, ...input } = saved;
       openTab({ ...newTab(input, name), path, saved: fingerprint(input) });
     } catch (error) {
       setOpenError(errorMessage(error));
     }
+  };
+
+  /** The collection or folder run on show (R13), with its report once it arrives. */
+  const [run, setRun] = useState<{
+    collection: string;
+    report?: RunnerRunReport;
+    error?: string;
+  } | null>(null);
+  const runner = useMutation({
+    mutationFn: (input: { collection: string; only?: string[] }) =>
+      adminSend<RunnerRunReport>(api, backend, 'POST', '/runner/run', {
+        collection: input.collection,
+        ...(environment === undefined ? {} : { environment: environment.name }),
+        ...(input.only === undefined ? {} : { only: input.only }),
+      }),
+    onMutate: (input) => {
+      setRun((current) =>
+        input.only !== undefined && current?.collection === input.collection
+          ? {
+              collection: current.collection,
+              ...(current.report === undefined ? {} : { report: current.report }),
+            }
+          : { collection: input.collection },
+      );
+    },
+    onSuccess: (report, input) => {
+      setRun((current) => {
+        if (current?.collection !== input.collection) return current;
+        return {
+          collection: input.collection,
+          report:
+            input.only !== undefined && current.report !== undefined
+              ? mergeRerun(current.report, report)
+              : report,
+        };
+      });
+    },
+    onError: (failure, input) => {
+      setRun((current) =>
+        current?.collection === input.collection
+          ? { ...current, error: errorMessage(failure) }
+          : current,
+      );
+    },
+  });
+  const startRun = (collection: string) => {
+    if (!canWrite) return;
+    setManaging(false);
+    runner.mutate({ collection });
+  };
+  const exportRun = async (kind: 'json' | 'junit'): Promise<string | null> => {
+    const report = run?.report;
+    if (report === undefined) return null;
+    if (kind === 'json')
+      return api.saveExport(reportFileName(report), 'json', `${JSON.stringify(report, null, 2)}\n`);
+    const { xml } = await adminSend<RunnerJunit>(api, backend, 'POST', '/runner/junit', { report });
+    return api.saveExport(reportFileName(report), 'xml', xml);
   };
 
   const restore = (entry: RunnerHistoryEntry) => {
@@ -571,8 +632,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
         canWrite={canWrite}
         error={openError ?? (tree.error === null ? null : errorMessage(tree.error))}
         onOpen={(summary) => {
-          void open(summary);
+          void open(summary.path);
         }}
+        {...(canWrite ? { onRun: startRun } : {})}
         onNew={newRequest}
         onEnvironment={pickEnvironment}
         onManage={() => {
@@ -592,6 +654,24 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onSetActive={pickEnvironment}
           onClose={() => {
             setManaging(false);
+          }}
+        />
+      ) : run !== null ? (
+        <RunReport
+          dir={backend}
+          report={run.report}
+          {...(runner.isPending ? { running: run.collection } : {})}
+          {...(run.error === undefined ? {} : { error: run.error })}
+          canWrite={canWrite}
+          onRerun={(only) => {
+            runner.mutate({ collection: run.collection, only });
+          }}
+          onExport={exportRun}
+          onOpen={(path) => {
+            void open(path);
+          }}
+          onClose={() => {
+            setRun(null);
           }}
         />
       ) : (

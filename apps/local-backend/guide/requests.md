@@ -10,14 +10,14 @@ questions: [How do I send a request?]
 
 Requests sends HTTP requests from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command (Control off a Mac) and Enter.
 
-Write `{{name}}` to use a variable. Chips under the URL show each value in the active environment; a missing one is red. Local sets `baseUrl` to this backend's address. Manage environments edits the others, and a secret stays masked.
+Write `{{name}}` to use a variable. Chips under the URL show each value in the active environment; a missing one is red. Local sets `baseUrl` to this backend's address. Manage environments edits the others; secrets stay masked.
 
 Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it shows under Headers. A `{{variable}}` keeps a token out of the saved file. 
 
-Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL. For GraphQL, Load schema lists the server's operations.
+Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL, where Load schema lists the operations.
 
-Under Tests, add checks on the response and copy values into variables. They run after each send, and Put in keeps the copied values in the active environment. Settings covers redirects, the timeout and self-signed certificates.
+Under Tests, add checks on the response and copy values into variables. They run after each send, and Put in keeps the copied values in the active environment. Settings covers redirects, timeouts and self-signed certificates.
 
-The response shows its status, time, size and body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps it as a scenario of the endpoint that answered.
+The response shows its status, time, size and body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps it as a scenario on that endpoint.
 
-Paste a cURL command into the URL field to turn it into a request. Copy as cURL copies one out, and Code writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` in the backend's folder, ready for review in git. History lists the latest sends.
+Paste a cURL command into the URL field to make a request. Copy as cURL copies one out, and Code writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` in the backend's folder, ready for review in git. History lists the latest sends, and Run beside a folder runs all its requests.

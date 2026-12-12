@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { runnerAuditBody } from '../src/admin-runner.ts';
 import { crudEndpoints } from '../src/folder.ts';
 import { parseVars, servedBaseUrl } from '../src/run-cli.ts';
-import { formatRunReport, junitReport, parseRun } from '../src/runner/collection.ts';
+import { formatRunReport, junitReport, parseReport, parseRun } from '../src/runner/collection.ts';
 import type { BackendInput } from '../src/schema.ts';
 import type { RunnerRunReport } from '../src/shared/admin-api.ts';
 
@@ -104,6 +104,17 @@ describe('collection run: input and reports', () => {
     expect(() => parseRun({ collection: 'Shop', variables: { n: 1 } })).toThrow(/not text/);
     expect(() => parseRun({ collection: 'Shop', environment: '' })).toThrow(/name of an environment/);
     expect(() => parseRun([])).toThrow();
+    expect(parseRun({ collection: 'Shop', only: ['Shop/2 Missing'] })).toEqual({ collection: 'Shop', only: ['Shop/2 Missing'] });
+    expect(() => parseRun({ collection: 'Shop', only: [] })).toThrow(/paths of requests/);
+    expect(() => parseRun({ collection: 'Shop', only: [1] })).toThrow(/paths of requests/);
+  });
+
+  it('reads a report sent back for JUnit and refuses what is not one', () => {
+    expect(parseReport({ report: report() })).toEqual(report());
+    expect(() => parseReport(report())).toThrow(/"report"/);
+    expect(() => parseReport({ report: { ...report(), results: [{ path: 'Shop/1 List', name: '1 List' }] } })).toThrow(/"report"/);
+    expect(() => parseReport({ report: { ...report(), totalMs: '1' } })).toThrow(/"report"/);
+    expect(() => parseReport({ report: { ...report(), results: [{ path: 'a', name: 'a', passed: false, checks: [{}] }] } })).toThrow(/"report"/);
   });
 
   it('writes JUnit XML a CI can read, escaping names and dropping what XML cannot hold', () => {
@@ -167,6 +178,15 @@ describe('collection run: the admin route', () => {
     const withToken = await call('POST', '/runner/run', { collection: 'Shop', variables: { baseUrl: echoBase, token: 'abc' } });
     expect(withToken.json).toMatchObject({ passed: 4, failed: 1 }); // everything now goes to the echo server; only the broken file fails
     expect(seen.find((entry) => entry.url === '/echo')?.auth).toBe('Bearer abc');
+
+    const failedOnly = await call('POST', '/runner/run', { collection: 'Shop', environment: 'Local', only: ['Shop/2 Missing', 'Shop/4 Broken'] });
+    expect((failedOnly.json as unknown as RunnerRunReport).results.map((result) => result.path)).toEqual(['Shop/2 Missing', 'Shop/4 Broken']);
+    expect(failedOnly.json).toMatchObject({ total: 2, passed: 0, failed: 2 });
+
+    const junit = await call('POST', '/runner/junit', { report: run });
+    expect(junit.status).toBe(200);
+    expect(junit.json.xml).toBe(junitReport(run));
+    expect((await call('POST', '/runner/junit', { report: { collection: 'Shop' } })).status).toBe(400);
 
     const folder = await call('POST', '/runner/run', { collection: 'Shop/3 Nested', environment: 'Local' });
     expect(folder.json).toMatchObject({ collection: 'Shop/3 Nested', total: 1, passed: 1 });

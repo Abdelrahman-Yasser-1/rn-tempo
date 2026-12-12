@@ -706,10 +706,12 @@ name with numbers in order, a sub-folder run in full where it falls (`1 Sign in`
 - **Pass or fail:** a request with checks passes when they all pass (see "Checks and extracted values" below); one
   without passes when it gets an answer with a status below 400. It fails when it gets no answer, has a `{{variable}}`
   with no value, extracts nothing where it should, or its file could not be read; the run goes on to the next one.
-- **Route:** `POST /runner/run` `{ collection, environment?, variables? }` (editor) answers the report: `collection`,
+- **Route:** `POST /runner/run` `{ collection, environment?, variables?, only? }` (editor) answers the report: `collection`,
   `environment`, `startedAt`, `totalMs`, `total`, `passed`, `failed` and a result per request (`path`, `name`, `method`,
   `url` as written, `passed`, `status`, `totalMs`, `size`, `error`, and `checks` and `extracted` when it has them). It sends as `POST /runner/send` does (a team server
-  only to its own API, in process) and adds nothing to the history.
+  only to its own API, in process) and adds nothing to the history. `only` lists the paths of requests to run and skips
+  the rest (the app's Re-run failed), so values the skipped ones would copy are not set. `POST /runner/junit`
+  `{ report }` (viewer) answers `{ xml }`, the report as the CLI's `--junit` writes it.
 - **CLI, for CI:** `run <dir> <collection>` sends from the machine it runs on, to any URL, and changes nothing in the
   folder. `--env` names an environment (default `Local`, whose `baseUrl` is the address `serve` uses for the folder, or
   `--base-url`). Secret values live in `.data/secrets.json`, which a CI checkout does not have, so pass them with

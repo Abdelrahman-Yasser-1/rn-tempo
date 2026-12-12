@@ -15,7 +15,7 @@ export const FAILING_STATUS = 400;
 export function parseRun(value: unknown): RunnerRun {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError('Send { "collection": "Collection/Folder", "environment"?: "…", "variables"?: { … } }.');
   const raw = value as Record<string, unknown>;
-  for (const key of Object.keys(raw)) if (key !== 'collection' && key !== 'environment' && key !== 'variables') throw new RunnerSendError(`"${key}" is not part of a run.`);
+  for (const key of Object.keys(raw)) if (key !== 'collection' && key !== 'environment' && key !== 'variables' && key !== 'only') throw new RunnerSendError(`"${key}" is not part of a run.`);
   if (typeof raw.collection !== 'string') throw new RunnerSendError('"collection" is the path of a collection or folder, like "Shop" or "Shop/Orders".');
   const run: RunnerRun = { collection: splitPath(raw.collection, 'folder').join('/') };
   if (raw.environment !== undefined) {
@@ -31,7 +31,32 @@ export function parseRun(value: unknown): RunnerRun {
     }
     run.variables = variables;
   }
+  if (raw.only !== undefined) {
+    if (!Array.isArray(raw.only) || raw.only.length === 0 || raw.only.some((path) => typeof path !== 'string')) throw new RunnerSendError('"only" is a list of the paths of requests to run.');
+    run.only = raw.only as string[];
+  }
   return run;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const optional = (value: unknown, type: 'string' | 'number'): boolean => value === undefined || typeof value === type;
+
+/** A report sent back to be written as JUnit (`POST /runner/junit`), checked for the fields the XML uses. */
+export function parseReport(value: unknown): RunnerRunReport {
+  const fail = (): never => {
+    throw new RunnerSendError('Send { "report": … } with a report as POST /runner/run answers it.');
+  };
+  if (!isRecord(value) || !isRecord(value.report)) return fail();
+  const report = value.report;
+  if (typeof report.collection !== 'string' || !optional(report.environment, 'string') || typeof report.startedAt !== 'string') return fail();
+  if (typeof report.totalMs !== 'number' || typeof report.total !== 'number' || typeof report.passed !== 'number' || typeof report.failed !== 'number') return fail();
+  if (!Array.isArray(report.results)) return fail();
+  for (const result of report.results as unknown[]) {
+    if (!isRecord(result) || typeof result.path !== 'string' || typeof result.name !== 'string' || typeof result.passed !== 'boolean') return fail();
+    if (!optional(result.method, 'string') || !optional(result.error, 'string') || !optional(result.status, 'number') || !optional(result.totalMs, 'number')) return fail();
+    if (result.checks !== undefined && (!Array.isArray(result.checks) || (result.checks as unknown[]).some((check) => !isRecord(check) || typeof check.passed !== 'boolean'))) return fail();
+  }
+  return report as unknown as RunnerRunReport;
 }
 
 type Step = { kind: 'request'; path: string; name: string } | { kind: 'problem'; path: string; name: string; message: string };
@@ -84,7 +109,9 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
   const startedAt = new Date().toISOString();
   const began = performance.now();
   const results: RunnerRunResult[] = [];
+  const only = run.only === undefined ? undefined : new Set(run.only);
   for (const step of steps(folder, problems)) {
+    if (only !== undefined && !only.has(step.path)) continue;
     if (step.kind === 'problem') {
       results.push({ path: step.path, name: step.name, passed: false, error: `Could not be read: ${step.message}` });
       continue;

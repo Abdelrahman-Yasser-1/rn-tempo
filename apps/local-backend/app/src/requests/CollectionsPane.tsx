@@ -28,6 +28,8 @@ export type CollectionsPaneProps = Readonly<{
   /** Opens the environments editor. */
   onManage?: () => void;
   onRestore: (entry: RunnerHistoryEntry) => void;
+  /** Runs every saved request of a collection or folder (R13); left out for viewers. */
+  onRun?: (path: string) => void;
 }>;
 
 /** How many history rows the sidebar shows; the engine keeps the last 200. */
@@ -69,21 +71,36 @@ function Folder({
   const shown = open || filter.trim() !== '';
   return (
     <li>
-      <button
-        type="button"
-        className="runner-folder"
-        aria-expanded={shown}
-        style={{ paddingLeft: `${String(8 + depth * 14)}px` }}
-        onClick={() => {
-          setOpen(!open);
-        }}
-      >
-        <span aria-hidden="true" className="runner-chevron">
-          {shown ? '▾' : '▸'}
-        </span>
-        <span className="runner-folder-name">{folder.name}</span>
-        <span className="runner-count">{countOf(folder)}</span>
-      </button>
+      <div className="runner-folder-row">
+        <button
+          type="button"
+          className="runner-folder"
+          aria-expanded={shown}
+          style={{ paddingLeft: `${String(8 + depth * 14)}px` }}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <span aria-hidden="true" className="runner-chevron">
+            {shown ? '▾' : '▸'}
+          </span>
+          <span className="runner-folder-name">{folder.name}</span>
+          <span className="runner-count">{countOf(folder)}</span>
+        </button>
+        {props.onRun !== undefined && (
+          <button
+            type="button"
+            className="runner-folder-run"
+            aria-label={`Run ${folder.path}`}
+            title={`Run every request in ${folder.name}`}
+            onClick={() => {
+              props.onRun?.(folder.path);
+            }}
+          >
+            Run
+          </button>
+        )}
+      </div>
       {shown && (
         <ul>
           {folder.folders.map((child) => (
