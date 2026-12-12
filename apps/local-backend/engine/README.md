@@ -545,6 +545,27 @@ they must be a JSON object, or the send is refused with the reason.
   schema (not JSON, errors only, introspection switched off) is a 422 with the reason. It adds nothing to the history,
   and on a team server it reaches only this backend's own API, as sends do.
 
+### Live connections (T17.E7)
+
+The runner can hold a WebSocket or an event stream (SSE) open and keep what arrives, so the screen can show the
+messages as they come. This runs on a local engine only; a team server answers 400.
+
+- **Open:** `POST /runner/live` (editor) with `{ "kind": "websocket" | "sse", "request", "environment", "variables",
+  "settings" }`, filled in as a send is. A WebSocket takes a `ws:`, `wss:`, `http:` or `https:` URL, the request's
+  headers (the handshake's own are left out), optional `"protocols"` (subprotocol names) and no body. An event stream is
+  sent with the request's method, headers and body and must answer 2xx with `text/event-stream`. The answer is a 201 with
+  the connection: `{ id, kind, url, state, status, headers, protocol, sent, received, lastSeq }`. An address that cannot
+  be reached is a 502 with the reason.
+- **Read:** `GET /runner/live` lists the connections; `GET /runner/live/:id?after=<seq>` answers `{ session, messages,
+  dropped }`, with only the messages after `seq` (both viewer). A message is `{ seq, at, direction: in | out | info,
+  type: text | binary | event | info, data }`; binary is base64, and an event has its `event` and `eventId`. Poll with
+  the last `seq` you saw.
+- **Send and close:** `POST /runner/live/:id/send` with `{ "text" }` sends a text message on a WebSocket (an event stream
+  only receives). `DELETE /runner/live/:id` closes the connection and forgets it.
+- **Limits:** 10 connections at a time (the oldest closed one makes room, otherwise a 409), the last 1,000 messages of
+  each (`dropped` counts the older ones), and 1 MB a message (`truncated: true` when cut). Connections close when the
+  engine stops.
+
 ## Snapshots (AC-LB-9)
 
 `snapshot export <dir> <file.zip>` writes one `.zip`; `snapshot import <file.zip> <dir>` restores it into a **new or
