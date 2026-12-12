@@ -4,7 +4,8 @@ import { SnapshotError, type SnapshotShelf } from './snapshots.ts';
 import type { SeedReset, SnapshotInfo, SnapshotRestore } from './shared/admin-api.ts';
 
 /**
- * Named snapshots (screen D9): the list (any role that can read), saving and restoring one and "Reset to seed"
+ * Named snapshots (screen D9): the list (any role that can read), saving (`{ name, automatic? }`; an MCP batch saves
+ * an automatic one) and restoring one and "Reset to seed"
  * (editor: the same changes an editor can already make, and each saves an automatic snapshot first), and deleting one
  * (admin: it is a backup). Downloading the whole archive stays `GET /snapshot`.
  */
@@ -18,9 +19,9 @@ export function adminSnapshotRoutes(shelf: SnapshotShelf, errorReply: (error: un
       handler: async (ctx) => {
         const parsed = readJson(ctx);
         if (!parsed.ok) return parsed.reply;
-        const name = typeof parsed.value === 'object' && parsed.value !== null ? (parsed.value as { name?: unknown }).name : undefined;
+        const value = typeof parsed.value === 'object' && parsed.value !== null ? (parsed.value as { name?: unknown; automatic?: unknown }) : {};
         try {
-          return jsonReply(201, (await shelf.create(name)) satisfies SnapshotInfo);
+          return jsonReply(201, (await shelf.create(value.name, { automatic: value.automatic === true })) satisfies SnapshotInfo);
         } catch (error) {
           return failed(error);
         }

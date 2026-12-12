@@ -102,10 +102,13 @@ export class SnapshotShelf {
     }
   }
 
-  /** Saves the backend as it is now under `name`. */
-  create(name: unknown): Promise<SnapshotInfo> {
+  /**
+   * Saves the backend as it is now under `name`. An automatic one (an agent's batch, ADR-022) does not count against
+   * the limit of named snapshots and goes out with the oldest automatic ones.
+   */
+  create(name: unknown, options: { automatic?: boolean } = {}): Promise<SnapshotInfo> {
     const clean = checkName(name);
-    return this.exclusive(() => this.save(clean, false));
+    return this.exclusive(() => this.save(clean, options.automatic === true));
   }
 
   private async save(name: string, automatic: boolean): Promise<SnapshotInfo> {

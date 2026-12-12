@@ -22,7 +22,9 @@ import { trustAndroid, trustIos, trustMac } from './trust.ts';
 import { BackendRegistry } from './hub-backends.ts';
 import { ownerCommand, serverCommand, type ServerArgs } from './team-cli.ts';
 import { defaultBackendsDir, startWeb } from './web.ts';
+import { parseProfile, parseToolList, type McpProfile } from './mcp/permissions.ts';
 import { runMcpStdio } from './mcp/stdio.ts';
+import { MCP_TOOLS } from './mcp/tools.ts';
 
 const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
@@ -43,8 +45,10 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
                               the team server: accounts, roles, API keys and an audit log, for Docker behind Caddy
   ${BRAND.packages.cliUsageName} server owner create --email <email> [--name <name>] [--password-stdin]
   ${BRAND.packages.cliUsageName} server owner reset-password --email <email> [--password-stdin] [--reset-totp]
-  ${BRAND.packages.cliUsageName} mcp    [<dir>] [--backend <name>]   MCP over stdio for an AI agent: attaches to a running backend, or serves <dir> itself
+  ${BRAND.packages.cliUsageName} mcp    [<dir>] [--backend <name>] [--profile read-only|standard|full] [--disable-tools <a,b>]
+                              MCP over stdio for an AI agent: attaches to a running backend, or serves <dir> itself
   ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--mcp-port <n>] [--no-mcp]
+                              [--mcp-profile read-only|standard|full] [--mcp-disable-tools <a,b>]
 
 With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
 http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backends live in --backends-dir
@@ -56,15 +60,28 @@ with the header x-tempo-test-delays: 1.
 serve prints one JSON line on stdout when it is ready, with the admin port and its token.
 That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
 clients need the token in ~/.tempo-local-backend/mcp/token.
+
+MCP profiles: read-only reads; standard (the default) also makes changes that a snapshot undoes; full also deletes,
+sets handler code and calls hosts outside the backend. An automatic snapshot is saved before each batch of changes.
+mcp --profile, attached to a running backend, can only narrow what that backend allows.
 `;
 
 const err = (line: string): void => void process.stderr.write(`${line}\n`);
 
-async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined }): Promise<void> {
+/** `--profile` and `--disable-tools`, checked: an unknown tool name is a typo, not a no-op. */
+function mcpLimits(profile: string | undefined, disable: string | undefined): { profile?: McpProfile; disableTools?: string[] } {
+  const known = new Set(MCP_TOOLS.map((tool) => tool.name));
+  const names = disable === undefined ? [] : parseToolList(disable);
+  const unknown = names.filter((name) => !known.has(name));
+  if (unknown.length > 0) throw new DefinitionError(`Unknown MCP tool${unknown.length === 1 ? '' : 's'}: ${unknown.join(', ')}. Tools: ${[...known].join(', ')}.`);
+  return { ...(profile === undefined ? {} : { profile: parseProfile(profile) }), ...(names.length === 0 ? {} : { disableTools: names }) };
+}
+
+async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
   const mcpPort = values['mcp-port'] === undefined ? undefined : Number(values['mcp-port']);
   if (mcpPort !== undefined && !(Number.isInteger(mcpPort) && mcpPort >= 0 && mcpPort <= 65_535)) throw new DefinitionError('--mcp-port must be a number from 0 to 65535.');
   const running = await startBackend(dir, {
-    ...(values['no-mcp'] === true ? {} : { mcp: mcpPort === undefined ? {} : { port: mcpPort } }),
+    ...(values['no-mcp'] === true ? {} : { mcp: { ...(mcpPort === undefined ? {} : { port: mcpPort }), ...mcpLimits(values['mcp-profile'], values['mcp-disable-tools']) } }),
     ...(values.port === undefined ? {} : { port: Number(values.port) }),
     ...(values.http === true ? { https: false } : {}),
     ...(values['admin-port'] === undefined ? {} : { adminPort: Number(values['admin-port']) }),
@@ -126,8 +143,12 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
 }
 
 /** `mcp`: stdout carries the protocol only, so every message for a person goes to stderr. */
-async function mcp(dir: string | undefined, backend: string | undefined): Promise<void> {
-  const session = await runMcpStdio({ ...(dir === undefined ? {} : { dir: resolve(dir) }), ...(backend === undefined ? {} : { backend }) });
+async function mcp(dir: string | undefined, values: { backend?: string | undefined; profile?: string | undefined; 'disable-tools'?: string | undefined }): Promise<void> {
+  const session = await runMcpStdio({
+    ...(dir === undefined ? {} : { dir: resolve(dir) }),
+    ...(values.backend === undefined ? {} : { backend: values.backend }),
+    ...mcpLimits(values.profile, values['disable-tools']),
+  });
   err(`${BRAND.packages.cliUsageName} mcp: ${session.mode === 'attach' ? 'attached to' : 'serving'} ${session.name}`);
   const stop = (): void => void session.close().then(() => process.exit(0));
   process.stdin.once('end', stop);
@@ -182,12 +203,16 @@ async function main(): Promise<void> {
       backend: { type: 'string' },
       'mcp-port': { type: 'string' },
       'no-mcp': { type: 'boolean' },
+      'mcp-profile': { type: 'string' },
+      'mcp-disable-tools': { type: 'string' },
+      profile: { type: 'string' },
+      'disable-tools': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   const [command = 'web', dir] = positionals;
   if (values.help !== true && command === 'web') return web(values);
-  if (values.help !== true && command === 'mcp') return mcp(dir, values.backend);
+  if (values.help !== true && command === 'mcp') return mcp(dir, values);
   if (values.help !== true && command === 'server') return dir === 'owner' ? ownerCommand(positionals[2], values as ServerArgs) : serverCommand(values as ServerArgs);
   if (values.help === true || dir === undefined) {
     process.stdout.write(USAGE);
