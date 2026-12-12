@@ -9,6 +9,7 @@ import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
 import { startBackend } from './app.ts';
 import { checkContract, formatReport, parseOpenApi } from './contract.ts';
 import { formatImport, importFromCli } from './import/cli-import.ts';
+import { exportFromCli } from './export/cli-export.ts';
 import { expectFromFiles } from './expect-cli.ts';
 import { runFromCli } from './run-cli.ts';
 import { formatRunReport, junitReport } from './runner/collection.ts';
@@ -32,6 +33,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} types  <dir> [--out <file>]   TypeScript types for an app that calls the backend (stdout, or the file)
   ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
   ${BRAND.packages.cliUsageName} import <dir> --from <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or cURL commands (--openapi works too)
+  ${BRAND.packages.cliUsageName} export <dir> --to openapi|postman [--out <file>] [--base-url <url>]   write the backend as an OpenAPI document or a Postman collection (stdout without --out)
   ${BRAND.packages.cliUsageName} run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]
                               run a collection's saved requests in order (exit 1 when one fails: no answer or a status of 400 or more);
                               --env defaults to Local, whose baseUrl is the address serve uses unless --base-url says otherwise
@@ -158,6 +160,7 @@ async function main(): Promise<void> {
       env: { type: 'string' },
       var: { type: 'string', multiple: true },
       'base-url': { type: 'string' },
+      to: { type: 'string' },
       junit: { type: 'string' },
       json: { type: 'boolean' },
       preview: { type: 'boolean' },
@@ -247,6 +250,15 @@ async function main(): Promise<void> {
       const result = await importFromCli(root, source, { preview, ...(values.name === undefined ? {} : { name: values.name }) });
       process.stdout.write(formatImport(result, preview));
       if (!preview) err(`${result.created ? 'Created' : 'Updated'} ${join(root, 'backend.json')}`);
+      return;
+    }
+    case 'export': {
+      const output = exportFromCli(root, { to: values.to, baseUrl: values['base-url'] });
+      if (values.out === undefined) process.stdout.write(output);
+      else {
+        writeFileSync(resolve(values.out), output);
+        err(`Wrote ${resolve(values.out)}`);
+      }
       return;
     }
     case 'run': {
