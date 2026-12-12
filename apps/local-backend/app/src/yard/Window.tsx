@@ -22,6 +22,7 @@ import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { TeamTab } from '../tabs/Team';
+import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
@@ -353,7 +354,9 @@ function SignalWindow() {
           {backends.isError && <p role="alert">{backends.error.message}</p>}
           {engine.error && <p role="alert">{engine.error.message}</p>}
           <main className="signal-page">
-            {route.kind === 'area' ? (
+            {route.kind === 'area' && route.area === 'agents' ? (
+              <AgentsScreen recent={state.recentBackends} />
+            ) : route.kind === 'area' ? (
               <div className="signal-empty yard-area">
                 <h1>{AREA_NAMES[route.area]}</h1>
                 <p>{AREA_ABOUT[route.area]}</p>

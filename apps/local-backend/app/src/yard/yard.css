@@ -739,3 +739,37 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
     grid-template-columns: 1fr;
   }
 }
+
+/* The Agents place: the AI & MCP page (T17.G4). */
+.agents-screen {
+  max-width: 760px;
+}
+.agents-snippet {
+  margin: 8px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: var(--md-input);
+  border: 1px solid var(--md-line);
+  border-radius: 6px;
+  font: 12px/1.5 var(--md-mono);
+  white-space: pre;
+}
+.agents-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agents-entry {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--md-line);
+}
+.agents-entry p {
+  margin: 2px 0 0;
+}
+.agents-failed {
+  color: var(--md-failed);
+}
