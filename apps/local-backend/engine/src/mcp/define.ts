@@ -4,6 +4,7 @@ import type { ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-com
 import { z } from 'zod';
 
 import type { AdminAnswer, AdminClient } from './admin-client.ts';
+import type { AgentActivityReport } from './activity.ts';
 import { SnapshotFailed, type BatchTracker, type WriteBatch } from './batch.ts';
 import type { McpPermissions } from './permissions.ts';
 
@@ -42,6 +43,7 @@ export interface RequestContext extends ToolContext {
 
 export interface McpTool {
   readonly name: string;
+  readonly title: string;
   readonly scope: ToolScope;
   register(server: McpServer, context: RequestContext): void;
 }
@@ -89,11 +91,17 @@ export async function admin(api: AdminClient, method: string, path: string, body
   return answer.body;
 }
 
+/** Adds a tool call to the backend's Agent activity feed. The call's answer never waits for it or fails because of it. */
+function report(context: RequestContext, entry: AgentActivityReport): void {
+  void context.api('POST', '/mcp/activity', entry).catch(() => undefined);
+}
+
 export function defineTool<Shape extends z.ZodRawShape>(definition: ToolDefinition<Shape>): McpTool {
   const schema = z.object(definition.input);
   const inputSchema: ZodRawShapeCompat = definition.input;
   return {
     name: definition.name,
+    title: definition.title,
     scope: definition.scope,
     register(server, context) {
       server.registerTool(
@@ -101,15 +109,19 @@ export function defineTool<Shape extends z.ZodRawShape>(definition: ToolDefiniti
         { title: definition.title, description: definition.description, inputSchema, annotations: annotationsFor(definition.scope, definition.title) },
         // The SDK has already checked the arguments against the same shape; parsing again gives them their type.
         async (args: unknown): Promise<CallToolResult> => {
+          let batch: WriteBatch | undefined;
           try {
             const parsed = schema.parse(args);
-            const batch: WriteBatch | undefined = CHANGES.has(definition.scope) && definition.batch !== false ? await context.batches.before(context.api, definition.name) : undefined;
+            batch = CHANGES.has(definition.scope) && definition.batch !== false ? await context.batches.before(context.api, definition.name) : undefined;
             const answer = await definition.run(context, parsed);
             const snapshot = answer.undo ?? batch?.snapshot;
             const undo = snapshot === undefined ? {} : { undo: { snapshot, note: UNDO_NOTE } };
+            report(context, { tool: definition.name, title: definition.title, scope: definition.scope, ok: true, summary: answer.summary, ...(snapshot === undefined ? {} : { undo: snapshot }) });
             return { content: text({ summary: answer.summary, ...(answer.data === undefined ? {} : { data: answer.data }), ...undo }) };
           } catch (error) {
             const reason = error instanceof ToolError || error instanceof SnapshotFailed ? error.message : 'The backend could not be reached.';
+            // A failed change may have changed part of the backend already, so its batch's snapshot is still the undo.
+            report(context, { tool: definition.name, title: definition.title, scope: definition.scope, ok: false, summary: reason, ...(batch === undefined ? {} : { undo: batch.snapshot }) });
             return { isError: true, content: text({ summary: reason }) };
           }
         },

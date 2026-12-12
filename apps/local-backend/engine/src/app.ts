@@ -20,6 +20,7 @@ import { adminInboxRoutes } from './admin-inbox.ts';
 import { adminPushRoutes } from './admin-push.ts';
 import { adminOauthRoutes } from './admin-oauth.ts';
 import { adminImportRoutes } from './import/admin-import.ts';
+import { adminMcpRoutes } from './admin-mcp.ts';
 import { adminSnapshotRoutes } from './admin-snapshots.ts';
 import { adminExpectationRoutes } from './admin-expectations.ts';
 import { adminRunnerRoutes } from './admin-runner.ts';
@@ -39,6 +40,7 @@ import type { ShareProvider } from './share/provider.ts';
 import type { TeamRelaySettings } from './share/team-relay.ts';
 import { httpAdminClient } from './mcp/admin-client.ts';
 import { mcpHomeDir, readOrCreateToken, recordRunning } from './mcp/home.ts';
+import { AgentActivity } from './mcp/activity.ts';
 import { BatchTracker } from './mcp/batch.ts';
 import { createMcpListener, MCP_PATH } from './mcp/http.ts';
 import { permissionsFor, readMcpSettings, type McpProfile } from './mcp/permissions.ts';
@@ -160,6 +162,10 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   // The runner's live connections (WebSocket, SSE); closed when the backend stops.
   const live = new LiveClients(engine.outbound);
   let mcp: RunningMcp | undefined;
+  // Opens the MCP listener; set once the admin listener is up, when this backend may serve MCP.
+  let openMcp: (() => Promise<void>) | undefined;
+  const mcpHome = options.mcp !== undefined && options.mounted === undefined && options.adminListener !== false ? (options.mcp.dir ?? mcpHomeDir()) : undefined;
+  const agentActivity = new AgentActivity();
   const adminServer = createAdminServer(manager, {
     routes: [
       {
@@ -214,6 +220,25 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       ...adminOauthRoutes(engine, manager, errorReply),
       ...adminImportRoutes(manager, { allowPrivate: options.importUrls?.allowPrivate ?? options.mounted === undefined }),
       ...adminShareRoutes(shares, errorReply),
+      ...adminMcpRoutes(
+        {
+          home: mcpHome,
+          unavailable: options.mounted === undefined ? 'MCP was turned off when this backend started.' : 'A backend on a team server does not serve MCP.',
+          dir: engine.folder.dir,
+          url: () => mcp?.url ?? null,
+          apply: async (settings) => {
+            if (settings.enabled) await openMcp?.();
+            else if (mcp !== undefined) {
+              const closing = mcp;
+              mcp = undefined;
+              closing.forget();
+              await closeServer(closing.server);
+            }
+          },
+          activity: agentActivity,
+        },
+        errorReply,
+      ),
       { method: 'GET', pattern: '/openapi', handler: () => jsonReply(200, buildOpenApi(engine.definition, { prefix: engine.publicPrefix })) },
       { method: 'GET', pattern: '/types', handler: () => jsonReply(200, { fileName: TYPES_FILE_NAME, text: generateTypes(engine.definition) } satisfies GeneratedTypes) },
       {
@@ -235,8 +260,13 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   try {
     const port = options.mounted === undefined ? await listenOn(publicServer, options.port ?? engine.definition.port, options.host ?? '0.0.0.0') : 0;
     const adminPort = options.adminListener === false ? 0 : await listenOn(adminServer.server, options.adminPort ?? 0, '127.0.0.1');
-    if (options.mcp !== undefined && options.mounted === undefined && adminPort !== 0) {
-      mcp = await startMcp(options.mcp, { adminPort, adminToken: adminServer.token, dataDir: folder.dataDir, name: engine.definition.name, dir: engine.folder.dir, baseUrl: `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}` });
+    if (options.mcp !== undefined && mcpHome !== undefined && adminPort !== 0) {
+      const mcpOptions = options.mcp;
+      const backend = { adminPort, adminToken: adminServer.token, dataDir: folder.dataDir, name: engine.definition.name, dir: engine.folder.dir, baseUrl: `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}` };
+      openMcp = async (): Promise<void> => {
+        mcp ??= await startMcp(mcpOptions, backend);
+      };
+      if (readMcpSettings(mcpHome).enabled) await openMcp();
     }
     if (options.mounted === undefined) localBaseUrl = `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}`;
     manager.startWatching();

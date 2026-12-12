@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ToolScope } from './tools.ts';
@@ -25,6 +25,8 @@ export interface McpPermissions {
 
 /** The settings the app keeps for every backend on this computer, in `<mcp home>/settings.json`. */
 export interface McpSettings {
+  /** False keeps the MCP endpoint closed. Default true. */
+  enabled: boolean;
   profile: McpProfile;
   disabledTools: string[];
 }
@@ -70,14 +72,41 @@ export function allows(permissions: McpPermissions, tool: { name: string; scope:
 /** The saved settings, or the defaults when there are none or the file is not valid. Read on every request, so a change applies at once. */
 export function readMcpSettings(dir: string): McpSettings {
   try {
-    const value = JSON.parse(readFileSync(join(dir, SETTINGS_FILE), 'utf8')) as { profile?: unknown; disabledTools?: unknown };
+    const value = JSON.parse(readFileSync(join(dir, SETTINGS_FILE), 'utf8')) as { enabled?: unknown; profile?: unknown; disabledTools?: unknown };
     return {
+      enabled: value.enabled !== false,
       profile: isProfile(value.profile) ? value.profile : DEFAULT_PROFILE,
       disabledTools: Array.isArray(value.disabledTools) ? value.disabledTools.filter((name): name is string => typeof name === 'string') : [],
     };
   } catch {
-    return { profile: DEFAULT_PROFILE, disabledTools: [] };
+    return { enabled: true, profile: DEFAULT_PROFILE, disabledTools: [] };
   }
+}
+
+/** Checks a change to the settings (`PUT /__admin/mcp/settings`): every field is optional, and a wrong one is an error. */
+export function parseSettingsChange(value: unknown): Partial<McpSettings> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new PermissionError('Send the settings as a JSON object.');
+  const change = value as Record<string, unknown>;
+  const result: Partial<McpSettings> = {};
+  if (change.enabled !== undefined) {
+    if (typeof change.enabled !== 'boolean') throw new PermissionError('enabled must be true or false.');
+    result.enabled = change.enabled;
+  }
+  if (change.profile !== undefined) result.profile = parseProfile(String(change.profile));
+  if (change.disabledTools !== undefined) {
+    if (!Array.isArray(change.disabledTools) || !change.disabledTools.every((name) => typeof name === 'string')) throw new PermissionError('disabledTools must be a list of tool names.');
+    result.disabledTools = [...new Set(change.disabledTools.map((name) => name.trim()).filter((name) => name !== ''))];
+  }
+  return result;
+}
+
+/** Saves the settings for every backend on this computer, replacing the file in one step. */
+export function writeMcpSettings(dir: string, settings: McpSettings): void {
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, SETTINGS_FILE);
+  const temp = `${file}.${String(process.pid)}.tmp`;
+  writeFileSync(temp, `${JSON.stringify(settings, null, 2)}\n`, { mode: 0o600 });
+  renameSync(temp, file);
 }
 
 export function permissionsFromSettings(settings: McpSettings): McpPermissions {

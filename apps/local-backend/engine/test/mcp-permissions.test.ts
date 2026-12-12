@@ -73,9 +73,9 @@ describe('profiles and scopes', () => {
 
   it('read the saved settings, with defaults for a missing or broken file', () => {
     const home = tempDir();
-    expect(readMcpSettings(home)).toEqual({ profile: 'standard', disabledTools: [] });
+    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'standard', disabledTools: [] });
     writeFileSync(join(home, SETTINGS_FILE), '{"profile":"root","disabledTools":["a",1]}');
-    expect(readMcpSettings(home)).toEqual({ profile: 'standard', disabledTools: ['a'] });
+    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'standard', disabledTools: ['a'] });
     writeFileSync(join(home, SETTINGS_FILE), 'nope');
     expect(readMcpSettings(home).profile).toBe('standard');
   });

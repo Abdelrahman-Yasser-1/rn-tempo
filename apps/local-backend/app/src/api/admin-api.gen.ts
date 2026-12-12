@@ -921,3 +921,58 @@ export interface ShareStatus {
   /** How the last link ended, or null when none has ended since the backend started. */
   lastEnded: { reason: ShareEndReason; at: string } | null;
 }
+
+// ---- MCP and agent activity (T17.G4)
+
+/** How much an agent may do: `read-only` reads, `standard` also makes changes a snapshot undoes, `full` allows everything. */
+export type McpProfileName = 'read-only' | 'standard' | 'full';
+
+/** What a tool may do, which decides the profiles it is in. */
+export type McpToolScope = 'read' | 'write' | 'destructive' | 'handlers' | 'external-http';
+
+/** The MCP settings kept for every backend on this computer. A change applies to the next tool call. */
+export interface McpSettingsInfo {
+  /** False closes the MCP endpoint; true opens it again on the same port when it can. */
+  enabled: boolean;
+  profile: McpProfileName;
+  /** Tools turned off by name, on top of what the profile leaves out. */
+  disabledTools: string[];
+}
+
+/** `GET /mcp`: the endpoint, the settings and every tool with whether the settings allow it. */
+export interface McpStatus {
+  /** False on a backend that can't serve MCP, such as one on a team server. */
+  available: boolean;
+  /** Why it isn't available. */
+  reason?: string;
+  /** The Streamable HTTP address on 127.0.0.1, or null while the endpoint is closed. */
+  url: string | null;
+  /** The backend folder, for the stdio command `mcp <dir>`. */
+  dir: string;
+  settings: McpSettingsInfo;
+  tools: { name: string; title: string; scope: McpToolScope; allowed: boolean }[];
+}
+
+/** `GET /mcp/token`: the token every MCP client sends as `Authorization: Bearer <token>`. */
+export interface McpToken {
+  token: string;
+}
+
+/** One MCP tool call in the Agent activity feed. */
+export interface AgentActivityEntry {
+  id: string;
+  at: string;
+  tool: string;
+  title: string;
+  scope: McpToolScope;
+  ok: boolean;
+  /** The one-line answer the agent got, or its error. */
+  summary: string;
+  /** The automatic snapshot saved before this call's batch: restoring it undoes every change of the batch. */
+  undo?: string;
+}
+
+/** `GET /mcp/activity`: the newest tool calls first. */
+export interface AgentActivityList {
+  entries: AgentActivityEntry[];
+}
