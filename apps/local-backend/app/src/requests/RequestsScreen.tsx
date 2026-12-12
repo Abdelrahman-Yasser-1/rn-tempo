@@ -13,6 +13,7 @@ import type {
   RunnerRequestSummary,
   RunnerResponse,
   RunnerSavedScenario,
+  RunnerSendSettings,
   RunnerTree,
   RunnerVariable,
   SavedRequest,
@@ -58,6 +59,7 @@ import {
 } from './RequestSections';
 import { ResponsePane } from './ResponsePane';
 import { SaveDialog } from './SaveDialog';
+import { changedSettings, SettingsSection } from './SettingsSection';
 import { TestsSection } from './TestsSection';
 import { UrlBar } from './UrlBar';
 import './requests.css';
@@ -185,6 +187,15 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const setAuth = (request: RunnerRequest, auth: AuthState) => {
     if (tab === undefined) return;
     update(tab.id, (item) => ({ ...item, input: { ...item.input, request }, auth }));
+  };
+  const setSettings = (settings: RunnerSendSettings | undefined) => {
+    if (tab === undefined) return;
+    update(tab.id, (item) => {
+      const input = { ...item.input };
+      delete input.settings;
+      if (settings !== undefined) input.settings = settings;
+      return { ...item, input };
+    });
   };
   const setTests = (checks: readonly RunnerCheck[], extract: readonly RunnerExtract[]) => {
     if (tab === undefined) return;
@@ -423,6 +434,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                     tab.input.request,
                     auth,
                     (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0),
+                    changedSettings(tab.input.settings),
                   )}
                 </span>
               </button>
@@ -452,6 +464,12 @@ export function RequestsScreen({ backend }: { backend: string }) {
               />
             ) : section === 'headers' ? (
               <HeadersSection {...props} />
+            ) : section === 'settings' ? (
+              <SettingsSection
+                key={`${tab.id}-settings`}
+                settings={tab.input.settings}
+                onChange={setSettings}
+              />
             ) : section === 'tests' ? (
               <TestsSection
                 checks={tab.input.checks ?? []}
