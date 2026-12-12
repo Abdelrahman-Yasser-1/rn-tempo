@@ -411,7 +411,7 @@ for size (over 32 KB) is never compared.
 a real API, and its response goes back to the app. Mocked routes keep their mocks.
 
 ```json
-"proxy": { "target": "https://api.example.com", "enabled": true, "timeoutMs": 30000, "acceptAnyCertificate": false }
+"proxy": { "target": "https://api.example.com", "enabled": true, "timeoutMs": 30000, "acceptAnyCertificate": false, "record": false }
 ```
 
 - **What goes:** a path with no endpoint, and a method that a mocked path does not have (what would be a 404 or a
@@ -433,7 +433,28 @@ a real API, and its response goes back to the app. Mocked routes keep their mock
 - **Settings:** `GET`/`PUT /__admin/settings/proxy` (`{ "proxy": {...} }`, an empty object removes it). The proxy is a
   setting, so changing it, here or through `PUT /definition`, takes the admin role.
 
-Record (turning proxied traffic into endpoints and scenarios) comes next.
+### Record
+
+With `"record": true`, the engine keeps each proxied response so it can become a mock. Recordings live in memory
+until they are used or cleared, and are lost when the engine stops.
+
+- **What is kept:** one recording per method, path (without the query) and status, the newest winning, with a count of
+  how many came. At most 200; the oldest goes first. A response that is not JSON is kept with a `problem` and cannot
+  be used.
+- **Secrets:** headers that can carry a credential (`Authorization`, `Cookie`, `Set-Cookie`, `WWW-Authenticate` and any
+  name with `token`, `secret`, `key`, `password`, `session` or `auth`) are never kept, nor are transport headers like
+  `Content-Type`, `ETag` or `Date`. Their names are listed in `droppedHeaders`. Body values under secret-looking keys
+  are replaced with `[REDACTED]`, as in the request log. `{{` in the body is kept as text (`\{{`).
+- **Turning them into mocks:** for a path that no endpoint answers, a static endpoint is added with the lowest 2xx
+  status recorded (or the lowest status when none is 2xx), and every other status becomes a scenario named after it
+  (`status500`). The endpoint's path has the base path taken off, and its id comes from the method and path
+  (`get.orders`). A path that a static endpoint answers gets the recordings as scenarios; a path that another kind of
+  endpoint answers, one outside the base path, or one with `:` or `*` in it is skipped with the reason. Used recordings
+  are removed; the rest stay.
+- **Admin routes:** `GET /__admin/proxy/recordings` (viewer) gives `{ "recording": true, "recordings": [...] }`.
+  `POST /__admin/proxy/recordings/apply` (editor) takes `{ "keys": ["GET /api/orders 200"] }`, or nothing for all of
+  them, saves `backend.json` and answers `{ "created": [...], "scenarios": [...], "skipped": [...] }`.
+  `DELETE /__admin/proxy/recordings` (editor) clears them.
 
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 

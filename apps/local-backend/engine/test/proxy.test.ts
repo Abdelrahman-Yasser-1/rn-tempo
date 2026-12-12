@@ -79,7 +79,7 @@ describe('proxy mode: unit', () => {
     for (const target of ['https://api.test?x=1', 'https://me:pw@api.test', 'ftp://api.test', 'not a url', 'https://api.test/#top']) {
       expect(BackendSchema.safeParse({ name: 'x', proxy: { target } }).success).toBe(false);
     }
-    expect(BackendSchema.parse({ name: 'x', proxy: { target: 'https://api.test' } }).proxy).toEqual({ target: 'https://api.test', enabled: true, timeoutMs: 30_000, acceptAnyCertificate: false });
+    expect(BackendSchema.parse({ name: 'x', proxy: { target: 'https://api.test' } }).proxy).toEqual({ target: 'https://api.test', enabled: true, timeoutMs: 30_000, record: false, acceptAnyCertificate: false });
   });
 
   it('counts the proxy as a setting, so only an admin changes it', () => {

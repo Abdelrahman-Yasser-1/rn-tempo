@@ -351,6 +351,46 @@ export interface SeedReset {
   users: number;
 }
 
+// ---- proxy recordings (T17.H2)
+
+/**
+ * A proxied response kept while `proxy.record` is on: the newest for each method, path and status. Headers that may
+ * carry a credential and the ones a mock sets itself are left out, and sensitive body values read `[REDACTED]`.
+ */
+export interface ProxyRecording {
+  /** `METHOD path status`, for example `GET /api/orders 200`. */
+  key: string;
+  method: string;
+  /** The request path without the query, as the app sent it (base path included). */
+  path: string;
+  status: number;
+  /** How many responses with this method, path and status came. */
+  count: number;
+  /** When the newest one came. */
+  at: string;
+  headers: Record<string, string>;
+  /** The JSON body, with `{{` kept as text. Absent for an empty body. */
+  body?: unknown;
+  /** The names of the headers that were left out. */
+  droppedHeaders: string[];
+  /** Why this response cannot become a scenario (a body that is not JSON, or too large). */
+  problem?: string;
+}
+
+/** `GET /proxy/recordings` and `DELETE /proxy/recordings`. */
+export interface ProxyRecordingList {
+  /** The proxy is on and recording. */
+  recording: boolean;
+  recordings: ProxyRecording[];
+}
+
+/** `POST /proxy/recordings/apply`: what was added to `backend.json`, and the recordings that were not used. */
+export interface ProxyApplyResult {
+  created: { id: string; method: string; path: string; status: number }[];
+  scenarios: { endpointId: string; name: string; status: number }[];
+  skipped: { key: string; reason: string }[];
+}
+
 // ---- request checks (T17.H3)
 
 /** One expected request. Every field but `path` is optional. */

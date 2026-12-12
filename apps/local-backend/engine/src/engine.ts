@@ -47,6 +47,7 @@ import { OauthService } from './oauth.ts';
 import { PushService, type PushTransport } from './push.ts';
 import { httpTransport } from './outbound.ts';
 import { forwardToTarget } from './proxy.ts';
+import { ProxyRecorder } from './proxy-record.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
@@ -115,6 +116,8 @@ export class Engine {
   readonly folder: BackendFolder;
   readonly store: Store;
   readonly requests = new RequestLog();
+  /** Proxied responses kept while `proxy.record` is on (T17.H2). */
+  readonly recordings = new ProxyRecorder();
   readonly stats = new Stats();
   readonly startedAt = new Date().toISOString();
   /** The SQLite file, or null when the database is in memory. */
@@ -852,7 +855,8 @@ export class Engine {
   private async proxyRequest(ctx: RequestCtx): Promise<Reply> {
     const proxy = this.state.definition.proxy;
     if (proxy === undefined) return problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` });
-    const { reply } = await forwardToTarget(ctx, proxy, this.outbound, this.outbound.allowPrivate);
+    const { reply, response } = await forwardToTarget(ctx, proxy, this.outbound, this.outbound.allowPrivate);
+    if (proxy.record && response !== undefined) this.recordings.add(ctx.method, ctx.path, response, this.options.now());
     return reply;
   }
 
