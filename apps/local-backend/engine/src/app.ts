@@ -28,6 +28,7 @@ import { SnapshotShelf } from './snapshots.ts';
 import { buildOpenApi } from './openapi.ts';
 import { generateTypes, TYPES_FILE_NAME } from './types-gen.ts';
 import type { GeneratedTypes } from './shared/admin-api.ts';
+import { buildPostmanCollection, checkBaseUrl, postmanFileName } from './export/postman.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
 import type { Stats } from './shared/admin-api.ts';
 import { corsFor } from './cors.ts';
@@ -215,6 +216,20 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       ...adminShareRoutes(shares, errorReply),
       { method: 'GET', pattern: '/openapi', handler: () => jsonReply(200, buildOpenApi(engine.definition, { prefix: engine.publicPrefix })) },
       { method: 'GET', pattern: '/types', handler: () => jsonReply(200, { fileName: TYPES_FILE_NAME, text: generateTypes(engine.definition) } satisfies GeneratedTypes) },
+      {
+        // T17.H5: the backend as a Postman collection. `origin` (a team server's own address, which the engine can't know)
+        // turns the relative mount path into an address Postman can call.
+        method: 'GET',
+        pattern: '/export/postman',
+        handler: (ctx) => {
+          const origin = ctx.query.get('origin');
+          const checked = origin === null ? '' : checkBaseUrl(origin);
+          if (checked === undefined) return problemReply(400, { detail: 'origin must be an http: or https: address without a user name, query or fragment.' });
+          const base = /^https?:/.test(localBaseUrl) ? localBaseUrl : `${checked}${localBaseUrl}`;
+          const collection = buildPostmanCollection(engine.definition, { baseUrl: `${base}${engine.definition.basePath ?? ''}`, prefix: engine.publicPrefix });
+          return jsonReply(200, collection, { 'content-disposition': `attachment; filename="${postmanFileName(engine.definition.name)}"` });
+        },
+      },
     ],
   });
   try {
