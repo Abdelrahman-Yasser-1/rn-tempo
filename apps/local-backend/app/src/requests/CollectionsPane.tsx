@@ -12,6 +12,8 @@ import { shortUrl } from './model';
 export type CollectionsPaneProps = Readonly<{
   tree: RunnerTree | undefined;
   environments: readonly RunnerEnvironment[];
+  /** Environment files that could not be read. */
+  environmentProblems?: readonly { name: string; message: string }[];
   environment: string;
   history: readonly RunnerHistoryEntry[];
   /** The saved request open in the current tab, marked in the list. */
@@ -190,6 +192,15 @@ export function CollectionsPane(props: CollectionsPaneProps) {
           </li>
         ))}
       </ul>
+      {props.environmentProblems !== undefined && props.environmentProblems.length > 0 && (
+        <p className="runner-muted">
+          Could not read{' '}
+          {props.environmentProblems
+            .map((problem) => `environments/${problem.name}.json`)
+            .join(', ')}
+          .
+        </p>
+      )}
       {history.length > 0 && (
         <>
           <h3 className="runner-section">History</h3>
