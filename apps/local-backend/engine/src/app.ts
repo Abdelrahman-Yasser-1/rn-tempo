@@ -26,6 +26,8 @@ import { LiveClients } from './runner/live.ts';
 import { SnapshotShelf } from './snapshots.ts';
 import { buildOpenApi } from './openapi.ts';
 import { buildPostmanCollection, checkBaseUrl, postmanFileName } from './export/postman.ts';
+import { generateTypes, TYPES_FILE_NAME } from './types-gen.ts';
+import type { GeneratedTypes } from './shared/admin-api.ts';
 import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
 import type { Stats } from './shared/admin-api.ts';
 import { corsFor } from './cors.ts';
@@ -208,6 +210,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
           return jsonReply(200, collection, { 'content-disposition': `attachment; filename="${postmanFileName(engine.definition.name)}"` });
         },
       },
+      { method: 'GET', pattern: '/types', handler: () => jsonReply(200, { fileName: TYPES_FILE_NAME, text: generateTypes(engine.definition) } satisfies GeneratedTypes) },
     ],
   });
   try {

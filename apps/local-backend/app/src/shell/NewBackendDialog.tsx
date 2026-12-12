@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useApi, useCapabilities } from '../api/context';
@@ -6,24 +6,159 @@ import { slugify } from '../api/web';
 import type { BackendStatus, FolderPick, Preset } from '../api/types';
 import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
+import { ImportDialog } from '../tabs/ImportDialog';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
 
-const PRESETS: { value: Preset; title: string; note: string; hint: string }[] = [
-  { value: 'tempo-template', title: `${BRAND.product.templateAppShortName} template`, hint: ' (ready for the template app)', note: "Login, profile, 100 products and the rest of the template's API, with a test user." },
-  { value: 'empty', title: 'Empty', hint: '', note: 'Nothing yet. Add your own endpoints and data.' },
+/** What a new backend starts with. "From OpenAPI" creates a blank backend, starts it and opens the import dialog. */
+type Start = Preset | 'openapi';
+
+const STARTS: { value: Start; title: string; note: string; hint: string }[] = [
+  {
+    value: 'empty',
+    title: 'Blank',
+    hint: '',
+    note: 'Nothing yet. Add your own endpoints and data.',
+  },
+  {
+    value: 'openapi',
+    title: 'From OpenAPI',
+    hint: '',
+    note: 'Starts blank, then imports an OpenAPI or Swagger file. Each operation becomes an endpoint.',
+  },
+  {
+    value: 'tempo-template',
+    title: 'Mobile app',
+    hint: ` (the ${BRAND.product.templateAppShortName} template)`,
+    note: "Login, profile, 100 products and the rest of the template app's API, with a test user.",
+  },
+  {
+    value: 'crud-starter',
+    title: 'CRUD starter',
+    hint: '',
+    note: 'A tasks collection with three rows, and list, search, get, create, update and delete at /tasks.',
+  },
 ];
 
-/** Web: no folder dialog. The backend is a new folder, named after it, inside the server's backends directory. */
-function NewWebBackendDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (backend: BackendStatus) => void }) {
+const presetOf = (start: Start): Preset => (start === 'openapi' ? 'empty' : start);
+
+function StartChoices({ start, onChange }: { start: Start; onChange: (start: Start) => void }) {
+  return (
+    <>
+      {STARTS.map((option) => (
+        <label className="choice" key={option.value}>
+          <input
+            type="radio"
+            name="preset"
+            checked={start === option.value}
+            onChange={() => {
+              onChange(option.value);
+            }}
+          />
+          <span>
+            <strong>{option.title}</strong>
+            {option.hint}
+            <br />
+            <span className="muted">{option.note}</span>
+          </span>
+        </label>
+      ))}
+    </>
+  );
+}
+
+/** "From OpenAPI", after the blank backend exists: start it, then the usual import dialog. Either way it opens. */
+function ImportAfterCreate({
+  created,
+  onDone,
+}: {
+  created: BackendStatus;
+  onDone: (backend: BackendStatus) => void;
+}) {
   const api = useApi();
-  const [preset, setPreset] = useState<Preset>('tempo-template');
+  const started = useQuery({
+    queryKey: ['start-for-import', created.path],
+    queryFn: () =>
+      created.state === 'running' ? Promise.resolve(created) : api.startBackend(created.path, null),
+    retry: false,
+    staleTime: Infinity,
+  });
+  if (started.data !== undefined) {
+    const running = started.data;
+    return (
+      <ImportDialog
+        backend={running.path}
+        onClose={() => {
+          onDone(running);
+        }}
+        onDone={() => {
+          onDone(running);
+        }}
+      />
+    );
+  }
+  return (
+    <Modal
+      title="Import an API file"
+      onClose={() => {
+        onDone(created);
+      }}
+    >
+      {started.error === null ? (
+        <p role="status">Starting {created.name}…</p>
+      ) : (
+        <>
+          <p>
+            {created.name} was created, but it didn&apos;t start, so nothing was imported yet. Once
+            it runs, use Import in Endpoints.
+          </p>
+          <ErrorNote error={errorMessage(started.error)} />
+          <div className="row end">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                onDone(created);
+              }}
+            >
+              Open {created.name}
+            </button>
+          </div>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+/** Web: no folder dialog. The backend is a new folder, named after it, inside the server's backends directory. */
+function NewWebBackendDialog({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (backend: BackendStatus) => void;
+}) {
+  const api = useApi();
+  const [start, setStart] = useState<Start>('tempo-template');
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
-  const portNumber = port === '' ? null : /^\d{1,5}$/.test(port) && Number(port) >= 1 && Number(port) <= 65535 ? Number(port) : undefined;
+  const [created, setCreated] = useState<BackendStatus | null>(null);
+  const portNumber =
+    port === ''
+      ? null
+      : /^\d{1,5}$/.test(port) && Number(port) >= 1 && Number(port) <= 65535
+        ? Number(port)
+        : undefined;
   const folder = slugify(name);
-  const create = useMutation({ mutationFn: () => api.createBackend(folder, name.trim(), preset, portNumber ?? null), onSuccess: onCreated });
+  const create = useMutation({
+    mutationFn: () => api.createBackend(folder, name.trim(), presetOf(start), portNumber ?? null),
+    onSuccess: (backend) => {
+      if (start === 'openapi') setCreated(backend);
+      else onCreated(backend);
+    },
+  });
 
+  if (created !== null) return <ImportAfterCreate created={created} onDone={onCreated} />;
   return (
     <Modal title="New backend" onClose={onClose}>
       <form
@@ -33,7 +168,10 @@ function NewWebBackendDialog({ onClose, onCreated }: { onClose: () => void; onCr
           if (name.trim() !== '' && portNumber !== undefined) create.mutate();
         }}
       >
-        <p className="muted">In the browser a backend is a new folder inside the server&apos;s backends directory, so there is no folder to choose.</p>
+        <p className="muted">
+          In the browser a backend is a new folder inside the server&apos;s backends directory, so
+          there is no folder to choose.
+        </p>
         <label>
           Name
           <input
@@ -49,24 +187,7 @@ function NewWebBackendDialog({ onClose, onCreated }: { onClose: () => void; onCr
             Folder: <code>{folder}</code>
           </p>
         )}
-        {PRESETS.map((option) => (
-          <label className="choice" key={option.value}>
-            <input
-              type="radio"
-              name="preset"
-              checked={preset === option.value}
-              onChange={() => {
-                setPreset(option.value);
-              }}
-            />
-            <span>
-              <strong>{option.title}</strong>
-              {option.hint}
-              <br />
-              <span className="muted">{option.note}</span>
-            </span>
-          </label>
-        ))}
+        <StartChoices start={start} onChange={setStart} />
         <label>
           Port <span className="muted">(optional, a free one from 8443 if empty)</span>
           <input
@@ -84,7 +205,11 @@ function NewWebBackendDialog({ onClose, onCreated }: { onClose: () => void; onCr
           <button type="button" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="primary" disabled={name.trim() === '' || portNumber === undefined || create.isPending}>
+          <button
+            type="submit"
+            className="primary"
+            disabled={name.trim() === '' || portNumber === undefined || create.isPending}
+          >
             Create backend
           </button>
         </div>
@@ -94,16 +219,30 @@ function NewWebBackendDialog({ onClose, onCreated }: { onClose: () => void; onCr
 }
 
 /** Two steps: pick an empty folder, then pick what the backend starts with. */
-export function NewBackendDialog(props: { onClose: () => void; onCreated: (backend: BackendStatus) => void }) {
-  return useCapabilities().folderPicker ? <NewDesktopBackendDialog {...props} /> : <NewWebBackendDialog {...props} />;
+export function NewBackendDialog(props: {
+  onClose: () => void;
+  onCreated: (backend: BackendStatus) => void;
+}) {
+  return useCapabilities().folderPicker ? (
+    <NewDesktopBackendDialog {...props} />
+  ) : (
+    <NewWebBackendDialog {...props} />
+  );
 }
 
-function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (backend: BackendStatus) => void }) {
+function NewDesktopBackendDialog({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (backend: BackendStatus) => void;
+}) {
   const api = useApi();
   const [folder, setFolder] = useState<FolderPick | null>(null);
-  const [preset, setPreset] = useState<Preset>('tempo-template');
+  const [start, setStart] = useState<Start>('tempo-template');
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
+  const [created, setCreated] = useState<BackendStatus | null>(null);
 
   const pick = useMutation({
     mutationFn: () => api.pickNewFolder(),
@@ -114,16 +253,30 @@ function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; 
       setName((current) => (current === '' ? last : current));
     },
   });
-  const portNumber = port === '' ? null : /^\d{1,5}$/.test(port) && Number(port) >= 1 && Number(port) <= 65535 ? Number(port) : undefined;
+  const portNumber =
+    port === ''
+      ? null
+      : /^\d{1,5}$/.test(port) && Number(port) >= 1 && Number(port) <= 65535
+        ? Number(port)
+        : undefined;
   const create = useMutation({
     mutationFn: () => {
       if (folder === null) throw new Error('Choose a folder first.');
-      return api.createBackend(folder.path, name.trim() === '' ? 'backend' : name.trim(), preset, portNumber ?? null);
+      return api.createBackend(
+        folder.path,
+        name.trim() === '' ? 'backend' : name.trim(),
+        presetOf(start),
+        portNumber ?? null,
+      );
     },
-    onSuccess: onCreated,
+    onSuccess: (backend) => {
+      if (start === 'openapi') setCreated(backend);
+      else onCreated(backend);
+    },
   });
   const usable = folder !== null && folder.empty && !folder.hasBackend;
 
+  if (created !== null) return <ImportAfterCreate created={created} onDone={onCreated} />;
   return (
     <Modal title="New backend" onClose={onClose}>
       <form
@@ -135,7 +288,9 @@ function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; 
       >
         <fieldset className="step">
           <legend>Step 1. Choose a folder</legend>
-          <p className="muted">The backend keeps its files here. The folder must be empty or new.</p>
+          <p className="muted">
+            The backend keeps its files here. The folder must be empty or new.
+          </p>
           <div className="row">
             <button
               type="button"
@@ -147,41 +302,14 @@ function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; 
             </button>
             {folder === null ? null : <code className="path-chip">{folder.path}</code>}
           </div>
-          {folder !== null && !folder.empty ? <p className="error">That folder is not empty. Choose an empty or new folder.</p> : null}
+          {folder !== null && !folder.empty ? (
+            <p className="error">That folder is not empty. Choose an empty or new folder.</p>
+          ) : null}
           <ErrorNote error={pick.error === null ? null : errorMessage(pick.error)} />
         </fieldset>
         <fieldset className="step" disabled={!usable}>
           <legend>Step 2. Choose what it starts with</legend>
-          <label className="choice">
-            <input
-              type="radio"
-              name="preset"
-              checked={preset === 'tempo-template'}
-              onChange={() => {
-                setPreset('tempo-template');
-              }}
-            />
-            <span>
-              <strong>{BRAND.product.templateAppShortName} template</strong> (ready for the template app)
-              <br />
-              <span className="muted">Login, profile, 100 products and the rest of the template&apos;s API, with a test user.</span>
-            </span>
-          </label>
-          <label className="choice">
-            <input
-              type="radio"
-              name="preset"
-              checked={preset === 'empty'}
-              onChange={() => {
-                setPreset('empty');
-              }}
-            />
-            <span>
-              <strong>Empty</strong>
-              <br />
-              <span className="muted">Nothing yet. Add your own endpoints and data.</span>
-            </span>
-          </label>
+          <StartChoices start={start} onChange={setStart} />
           <div className="row">
             <label>
               Name
@@ -211,7 +339,11 @@ function NewDesktopBackendDialog({ onClose, onCreated }: { onClose: () => void; 
           <button type="button" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="primary" disabled={!usable || portNumber === undefined || create.isPending}>
+          <button
+            type="submit"
+            className="primary"
+            disabled={!usable || portNumber === undefined || create.isPending}
+          >
             Create backend
           </button>
         </div>

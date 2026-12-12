@@ -39,9 +39,10 @@ root, or absolute). Apply writes only changed files.
 ## Commands
 
 ```sh
-node src/cli.ts create <dir> [--name shop] [--preset empty|products|tempo-template] [--port 8443]
+node src/cli.ts create <dir> [--name shop] [--preset empty|crud-starter|products|tempo-template] [--port 8443]
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
+node src/cli.ts types  <dir> [--out <file>]   # TypeScript types for an app that calls the backend
 node src/cli.ts expect <dir> --file <expectations.json> [--since <iso>] [--json]   # exit 1 when a request check fails
 node src/cli.ts run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]   # exit 1 when a request fails
 node src/cli.ts export <dir> --to openapi|postman [--out <file>] [--base-url <url>]   # stdout without --out
@@ -321,9 +322,14 @@ several entries.
 
 ## Presets
 
-`create <dir> --preset empty|products|tempo-template`. The engine exports `presets` (`{ id, name, description }[]`)
+`create <dir> --preset empty|crud-starter|products|tempo-template`. The engine exports `presets` (`{ id, name, description }[]`)
 so the desktop app can list them. A preset is plain data written at create time: a `backend.json`, optionally
 `seed/*.json` and `handlers/*.js`; nothing is hidden in the engine, and the owner edits all of it afterwards.
+
+The app lists four starting points (T17.F4): **Blank** (`empty`), **From OpenAPI** (`empty`, then the import
+dialog with the chosen file), **Mobile app** (`tempo-template`, below) and **CRUD starter** (`crud-starter`: a
+`tasks` collection with three rows and list, search, get, create, update, patch and delete at `/tasks`).
+`products` stays for scripts that already use it.
 
 **Tempo template** (`src/presets.ts`) is the C13 contract of the template app, with the mock data of
 `template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`):
@@ -803,6 +809,16 @@ when the copy differs. Keep the engine file to types only, with no imports, so t
 - Request log: ring buffer plus SSE, redacted by key name, and `.data/logs/requests-YYYY-MM-DD.jsonl`
   (7 days, 50 MB cap). Engine log: `.data/logs/engine.log`.
 - `/__docs` is Swagger UI and `/__docs/openapi.json` the OpenAPI 3.1 document, built from the running definition.
+
+### TypeScript types (T17.H4)
+
+`types <dir> [--out <file>]`, `GET /__admin/types` (viewer, `{ "fileName": "api-types.ts", "text": "..." }`) and
+**Save TypeScript types…** in the app's Settings make one TypeScript file for the app that calls the backend. It is
+built from the same document as `/__docs/openapi.json`, so it covers collections (`Products` for `products`, and `ProductsInput` for
+what a create or update takes), content types (`ContentArticle`), and for each operation its path parameters, query,
+request body and first 2xx response (`AddPetParams`, `AddPetQuery`, `AddPetRequest`, `AddPetResponse`), which come
+from an imported API file's schemas where there was one. A schema nested deeper than 12 levels becomes `unknown`.
+The file holds types only, so it adds nothing to the app's bundle.
 
 ## Development
 

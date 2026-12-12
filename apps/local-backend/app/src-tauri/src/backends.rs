@@ -605,7 +605,7 @@ pub async fn save_export(
     extension: String,
     text: String,
 ) -> Res<Option<String>> {
-    if !matches!(extension.as_str(), "json" | "csv") || text.len() > 64 * 1024 * 1024 {
+    if !matches!(extension.as_str(), "json" | "csv" | "ts") || text.len() > 64 * 1024 * 1024 {
         return Err("That export is not allowed.".to_string());
     }
     let safe_name: String = file_name

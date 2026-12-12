@@ -173,6 +173,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /test-snapshot': 'admin',
   'GET /openapi': 'viewer',
   'GET /export/postman': 'viewer',
+  'GET /types': 'viewer',
   'POST /import/preview': 'editor',
   'POST /import/apply': 'editor',
 };

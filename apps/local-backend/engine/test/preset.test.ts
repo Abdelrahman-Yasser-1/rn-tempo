@@ -40,7 +40,30 @@ describe('presets list', () => {
       expect(preset.name.length).toBeGreaterThan(0);
       expect(preset.description.length).toBeGreaterThan(0);
     }
-    expect(presets.find((preset) => preset.id === 'tempo-template')?.name).toBe(`${BRAND.product.templateAppShortName} template`);
+    expect(presets.map((preset) => preset.name)).toEqual(['Blank', 'CRUD starter', 'Mobile app', 'Products']);
+    expect(presets.find((preset) => preset.id === 'tempo-template')?.description).toContain(BRAND.product.templateAppName);
+  });
+});
+
+describe('CRUD starter preset (T17.F4)', () => {
+  it('seeds three tasks and answers list, search, get, create, update, patch and delete', async () => {
+    const dir = join(tempDir(), 'backend');
+    createBackend(dir, { name: 'Starter', preset: 'crud-starter' });
+    const { url } = await open(dir);
+    const list = await json(await send(`${url}/tasks`));
+    expect(list.total).toBe(3);
+    const search = await json(await send(`${url}/tasks/search?q=Add`));
+    expect(search.total).toBe(1);
+    const created = await send(`${url}/tasks`, 'POST', { title: 'Ship it' });
+    expect(created.status).toBe(201);
+    const task = await json(created);
+    expect(task).toMatchObject({ title: 'Ship it', done: false, priority: 2, notes: '' });
+    const id = String(task.id);
+    expect((await json(await send(`${url}/tasks/${id}`))).title).toBe('Ship it');
+    expect((await json(await send(`${url}/tasks/${id}`, 'PATCH', { done: true }))).done).toBe(true);
+    expect((await json(await send(`${url}/tasks/${id}`, 'PUT', { title: 'Shipped', done: true }))).title).toBe('Shipped');
+    expect((await send(`${url}/tasks/${id}`, 'DELETE')).status).toBeLessThan(300);
+    expect((await send(`${url}/tasks/${id}`)).status).toBe(404);
   });
 });
 
