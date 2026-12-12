@@ -648,3 +648,89 @@ describe('Tests', () => {
     expect(calls('POST', '/runner/send')).toHaveLength(1);
   });
 });
+
+describe('Environments', () => {
+  const manage = () => userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
+  const nav = () => screen.getByRole('navigation', { name: 'Environment list' });
+
+  it('edits an environment, keeping a stored secret, and sets it active', async () => {
+    const { calls } = setup({
+      'PUT /runner/environments/:name': (request) => ({
+        name: 'Staging',
+        variables: (json(request) as { variables: unknown[] }).variables,
+      }),
+    });
+    await manage();
+    expect(screen.getByRole('heading', { name: 'Local' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Value of baseUrl' })).toHaveAttribute('readonly');
+    await userEvent.click(within(nav()).getByRole('button', { name: /Staging/ }));
+    expect(screen.getByLabelText('Value of token')).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Add variable' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name of row 3' }), {
+      target: { value: 'locale' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Value of locale' }), {
+      target: { value: 'ar-EG' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(json(calls('PUT', '/runner/environments/Staging')[0] as HttpRequest)).toEqual({
+      variables: [
+        { name: 'baseUrl', value: 'https://staging.example.com' },
+        { name: 'token', secret: true },
+        { name: 'locale', value: 'ar-EG' },
+      ],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Set active' }));
+    expect(screen.getByRole('button', { name: 'Active' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to requests' }));
+    expect(
+      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+        name: /Staging/,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('adds variables from pasted .env lines and asks before dropping edits', async () => {
+    setup();
+    await manage();
+    await userEvent.click(within(nav()).getByRole('button', { name: /Staging/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Paste .env' }));
+    fireEvent.change(screen.getByRole('textbox', { name: '.env lines' }), {
+      target: { value: 'baseUrl=http://localhost:4401\nlocale=ar-EG' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Add these' }));
+    expect(screen.getByRole('textbox', { name: 'Value of baseUrl' })).toHaveValue(
+      'http://localhost:4401',
+    );
+    expect(screen.getByRole('textbox', { name: 'Value of locale' })).toHaveValue('ar-EG');
+    await userEvent.click(within(nav()).getByRole('button', { name: /Local/ }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Discard your edits?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep' }));
+    expect(screen.getByRole('heading', { name: 'Staging' })).toBeInTheDocument();
+  });
+
+  it('creates a new environment and lists variables the open requests miss', async () => {
+    const { calls } = setup({
+      'PUT /runner/environments/:name': () => ({ name: 'QA', variables: [] }),
+    });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{apiHost}}/v1' },
+    });
+    await manage();
+    await userEvent.click(screen.getByRole('button', { name: 'New environment' }));
+    const dialog = screen.getByRole('dialog', { name: 'New environment' });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Environment name' }), 'QA');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    expect(await screen.findByRole('heading', { name: 'QA' })).toBeInTheDocument();
+    expect(json(calls('PUT', '/runner/environments/QA')[0] as HttpRequest)).toEqual({
+      variables: [],
+    });
+    expect(
+      screen.getByText(/Open requests use a variable not set here: apiHost/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add the 1 missing' }));
+    expect(screen.getByRole('textbox', { name: 'Name of apiHost' })).toBeInTheDocument();
+  });
+});

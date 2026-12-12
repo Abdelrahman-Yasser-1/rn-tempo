@@ -811,3 +811,117 @@
   color: var(--md-dim);
   font-size: var(--md-fs-xs);
 }
+
+/* Environments (R9). */
+.runner-manage {
+  margin-top: var(--md-s3);
+  background: none;
+  border: none;
+  color: var(--md-dim);
+  padding: var(--md-s2) var(--md-s4);
+  text-align: left;
+}
+.runner-manage:hover {
+  color: var(--md-chalk);
+}
+.runner-envs {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) minmax(220px, 280px);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.runner-env-nav {
+  display: grid;
+  align-content: start;
+  gap: var(--md-s3);
+  padding: var(--md-s6) var(--md-s4);
+  border-right: 1px solid var(--md-line);
+}
+.runner-env-nav ul {
+  display: grid;
+  gap: var(--md-s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runner-env-nav li button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+  width: 100%;
+  padding: var(--md-s3) var(--md-s4);
+  border: none;
+  border-radius: var(--md-r2);
+  background: none;
+  color: var(--md-chalk);
+  text-align: left;
+}
+.runner-env-nav li button .runner-count {
+  margin-left: auto;
+}
+.runner-env-nav li button[aria-current='true'] {
+  background: var(--md-elev2);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.runner-env-nav li button[aria-current='true'] .runner-env-dot {
+  background: var(--md-healthy);
+}
+.runner-env-main {
+  display: grid;
+  align-content: start;
+  gap: var(--md-s4);
+  padding: var(--md-s6) var(--md-s8);
+  min-width: 0;
+}
+.runner-env-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--md-s4);
+}
+.runner-env-head h2 {
+  margin: 0;
+}
+.runner-env-head p {
+  margin: var(--md-s2) 0 0;
+}
+.runner-env-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+}
+.runner-env-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.runner-env-table th {
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.runner-env-table th,
+.runner-env-table td {
+  padding: var(--md-s2) var(--md-s3);
+  border-bottom: 1px solid var(--md-line);
+}
+.runner-env-table input:not([type='checkbox']) {
+  width: 100%;
+}
+.runner-env-used {
+  color: var(--md-dim);
+}
+.runner-env-paste textarea {
+  width: 100%;
+  font-family: var(--md-mono);
+}
+.runner-envs > .runner-aside {
+  padding: var(--md-s6) var(--md-s4);
+  border-left: 1px solid var(--md-line);
+}

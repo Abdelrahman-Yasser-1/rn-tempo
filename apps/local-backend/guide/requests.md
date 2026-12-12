@@ -9,7 +9,7 @@ level: testing
 
 Requests sends HTTP requests from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command and Enter on a Mac (Control and Enter elsewhere).
 
-Write `{{name}}` to use a variable. The chips under the URL say what each one stands for in the active environment, and a missing one shows in red. The built-in Local environment sets `baseUrl` to this backend's address.
+Write `{{name}}` to use a variable. The chips under the URL say what each one stands for in the active environment, and a missing one shows in red. Local sets `baseUrl` to this backend's address. Manage environments edits the others, and a secret stays masked.
 
 Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it also shows under Headers. Use a `{{variable}}` to keep a token out of the saved file. Headers warns about duplicates.
 
