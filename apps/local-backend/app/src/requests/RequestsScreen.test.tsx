@@ -417,6 +417,96 @@ describe('Requests', () => {
     expect(screen.queryByRole('region', { name: 'Run of Shop' })).not.toBeInTheDocument();
   });
 
+  it('shows History with filters, restores a send and clears it after asking', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    let kept: RunnerHistoryEntry[] = [
+      {
+        at: new Date().toISOString(),
+        environment: 'Staging',
+        status: 402,
+        totalMs: 1204,
+        request: {
+          method: 'POST',
+          url: '{{baseUrl}}/v1/checkout',
+          headers: [],
+          body: { kind: 'json', text: '{"cartId":"crt_77"}' },
+        },
+      },
+      {
+        at: new Date().toISOString(),
+        status: 200,
+        totalMs: 11,
+        request: { method: 'GET', url: '{{baseUrl}}/v1/products', headers: [] },
+      },
+    ];
+    const { calls } = setup({
+      'GET /runner/history': () => kept,
+      'DELETE /runner/history': () => {
+        kept = [];
+        return { ok: true };
+      },
+      'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl checkout' }),
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Show all' }));
+    const view = screen.getByRole('region', { name: 'History' });
+    expect(within(view).getByText('2 of 200 kept · newest first')).toBeInTheDocument();
+    const card = within(view).getByRole('complementary', { name: 'Send' });
+    expect(within(card).getByLabelText('Body')).toHaveTextContent('{"cartId":"crt_77"}');
+
+    await userEvent.selectOptions(within(view).getByRole('combobox', { name: 'Status' }), 'ok');
+    expect(within(view).queryByRole('button', { name: /v1\/checkout/ })).not.toBeInTheDocument();
+    await userEvent.selectOptions(within(view).getByRole('combobox', { name: 'Status' }), 'any');
+    await userEvent.type(
+      within(view).getByRole('searchbox', { name: 'Search URL and body' }),
+      'crt',
+    );
+    expect(within(view).queryByRole('button', { name: /v1\/products/ })).not.toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Copy as cURL' }));
+    expect(await within(view).findByText('Copied as cURL.')).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('curl checkout');
+
+    await userEvent.click(within(view).getByRole('button', { name: 'Clear history…' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Clear history?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Clear history' }));
+    await waitFor(() => {
+      expect(calls('DELETE', '/runner/history')).toHaveLength(1);
+    });
+    expect(
+      await within(view).findByText('Nothing sent yet. Each send adds a row here.'),
+    ).toBeInTheDocument();
+  });
+
+  it('restores a send from History into the editor with its environment', async () => {
+    setup({
+      'GET /runner/history': () => [
+        {
+          at: new Date().toISOString(),
+          environment: 'Staging',
+          status: 402,
+          request: { method: 'POST', url: '{{baseUrl}}/v1/checkout', headers: [] },
+        },
+      ],
+    });
+    await screen.findByRole('button', { name: 'Show all' });
+    fireEvent.keyDown(screen.getByRole('navigation', { name: 'Collections' }), {
+      key: 'y',
+      ctrlKey: true,
+    });
+    const view = await screen.findByRole('region', { name: 'History' });
+    await userEvent.click(within(view).getByRole('button', { name: 'Restore into editor' }));
+    expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(
+      '{{baseUrl}}/v1/checkout',
+    );
+    expect(screen.queryByRole('region', { name: 'History' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+        name: /Staging/,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('offers no run to a viewer', async () => {
     setup({}, 'viewer');
     await screen.findByRole('button', { name: /List products/ });
