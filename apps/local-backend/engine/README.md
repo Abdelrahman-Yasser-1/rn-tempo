@@ -39,7 +39,7 @@ root, or absolute). Apply writes only changed files.
 ## Commands
 
 ```sh
-node src/cli.ts create <dir> [--name shop] [--preset empty|crud-starter|products|tempo-template] [--port 8443]
+node src/cli.ts create <dir> [--name shop] [--preset empty|crud-starter|products|tempo-template|shop-demo] [--port 8443]
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
 node src/cli.ts types  <dir> [--out <file>]   # TypeScript types for an app that calls the backend
@@ -323,7 +323,7 @@ several entries.
 
 ## Presets
 
-`create <dir> --preset empty|crud-starter|products|tempo-template`. The engine exports `presets` (`{ id, name, description }[]`)
+`create <dir> --preset empty|crud-starter|products|tempo-template|shop-demo`. The engine exports `presets` (`{ id, name, description }[]`)
 so the desktop app can list them. A preset is plain data written at create time: a `backend.json`, optionally
 `seed/*.json` and `handlers/*.js`; nothing is hidden in the engine, and the owner edits all of it afterwards.
 
@@ -331,6 +331,14 @@ The app lists four starting points (T17.F4): **Blank** (`empty`), **From OpenAPI
 dialog with the chosen file), **Mobile app** (`tempo-template`, below) and **CRUD starter** (`crud-starter`: a
 `tasks` collection with three rows and list, search, get, create, update, patch and delete at `/tasks`).
 `products` stays for scripts that already use it.
+
+**Shop API demo** (`shop-demo`, `src/demo-preset.ts`, T17.J3) is the sample project: a small shop at `/api/v1`
+that uses each feature once with realistic data, so a new user can try every screen. It has categories, 20 products
+(`seed/products.json`) and orders (signed in); `GET /products` with the scenarios `empty` (also picked by
+`?q=nothing`), `unauthorized`, `server-error` and `slow`; the handler `POST /cart/quote`; the app user `sam` /
+`sampass`; a localized `banner` content type in English and Arabic; upload and download; SSE at
+`/orders/stream`; a WebSocket support chat at `/support/chat`; GraphQL at `/graphql`; a disabled `order-created`
+webhook and a disabled proxy to dummyjson.
 
 **Tempo template** (`src/presets.ts`) is the C13 contract of the template app, with the mock data of
 `template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`):

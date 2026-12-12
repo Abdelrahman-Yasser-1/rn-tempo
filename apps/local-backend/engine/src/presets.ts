@@ -1,4 +1,5 @@
 import { BRAND } from './brand.ts';
+import { SHOP_DEMO_PRESET, shopDemo } from './demo-preset.ts';
 import type { BackendInput } from './schema.ts';
 
 /** A starting point for a new backend, as the desktop app lists it. */
@@ -22,6 +23,12 @@ export const presets: readonly PresetInfo[] = [
       `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
   },
   { id: 'products', name: 'Products', description: 'A small products collection with list, search, get and create endpoints.' },
+  {
+    id: SHOP_DEMO_PRESET,
+    name: 'Shop API demo',
+    description:
+      'A sample shop that uses every feature once: scenarios, a handler, app users, content in English and Arabic, media, realtime, GraphQL, saved requests with tests and two environments. Sign in as sam / sampass.',
+  },
 ];
 
 /** What a preset writes next to `backend.json`: a path inside the backend folder and its text. */
@@ -274,5 +281,6 @@ function crudStarter(name: string): { definition: BackendInput; files: PresetFil
 export function presetBundle(id: string, name: string): { definition: BackendInput; files: PresetFile[] } | undefined {
   if (id === 'tempo-template') return tempoTemplate(name);
   if (id === 'crud-starter') return crudStarter(name);
+  if (id === SHOP_DEMO_PRESET) return shopDemo(name);
   return undefined;
 }
