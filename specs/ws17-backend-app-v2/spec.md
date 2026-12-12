@@ -483,6 +483,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - `send_request`, `run_collection` and `generate_code`
   - network and faults; push, webhooks, SSE and WebSocket emits; snapshots; docs
   - every tool annotated as read-only or destructive
+  - Done as (definition tools): `get_endpoint`, `create_endpoint` and `update_endpoint` (shape checked against the endpoint schema, `dry_run`, changed fields in the answer), `delete_endpoint` (`confirm`), `reset_scenarios`, `set_handler` (scope `handlers`; plain names in `handlers/`, written to a temporary file and renamed), `export_openapi`, `preview_openapi_import` and `import_openapi` (text, or a URL the MCP server downloads after the SSRF guard), `list_snapshots`, `create_snapshot`, `restore_snapshot` (`confirm`, the automatic snapshot as undo) and `get_docs` (JSON Schema per top-level field and endpoint type). Left: OpenAPI sync and projects; records, users, content and logs; the runner; network, faults and realtime.
 - [ ] **T17.G3** Permissions:
   - profiles: read only, standard and full
   - scopes: read, write, destructive, handlers and external HTTP; `--disable-tools`

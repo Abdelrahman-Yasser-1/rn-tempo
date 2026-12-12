@@ -519,8 +519,25 @@ The MCP endpoint is never on the public port or a share link.
 claude mcp add mockyard -- npx @rn-tempo/local-backend mcp
 ```
 
-Tools so far: `status` (name, base URL, counts, reload errors), `list_endpoints`, `get_logs`, `set_active_scenario`
-and `create_record`. Each is annotated read-only or destructive; phase G2 adds the rest of the tool set.
+Tools so far, each annotated read-only or destructive (phase G2 adds the rest of the tool set):
+
+| Tool | Scope | What it does |
+|---|---|---|
+| `status`, `list_endpoints`, `get_endpoint` | read | name, base URL, counts and reload errors; the endpoints; one endpoint's full JSON |
+| `get_logs` | read | the request log as untrusted data |
+| `set_active_scenario`, `reset_scenarios` | write | switch one endpoint's scenario, or all back to their defaults |
+| `create_record` | write | add a record to a collection |
+| `create_endpoint`, `update_endpoint` | write | add an endpoint, or set and remove (`null`) its top-level fields; `dry_run` checks the shape only |
+| `delete_endpoint` | destructive | remove an endpoint (`confirm: true`) |
+| `set_handler` | handlers | write `handlers/<name>.js` (plain names, 256 KB at most, `overwrite` to replace); the pool reloads it |
+| `export_openapi`, `preview_openapi_import` | read | OpenAPI of the backend; what an import would change |
+| `import_openapi` | write | import OpenAPI, Swagger, Postman or HAR, with `expect_hash` and per-endpoint `choices` |
+| `list_snapshots`, `create_snapshot` | read, write | the snapshots; save a named one |
+| `restore_snapshot` | destructive | restore one (`confirm: true`); the automatic snapshot saved first is the `undo` |
+| `get_docs` | read | the JSON Schema of a part of `backend.json`, or of one endpoint type |
+
+An import by `url` is downloaded by the MCP server, never the backend: the backend's own address always works, other
+public hosts need `external-http`, and private addresses are refused.
 
 ### Permissions (T17.G3)
 
