@@ -483,7 +483,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 - [ ] **T17.G5** MCP contract tests: tool schemas, permission denials and snapshot and undo, plus a smoke test with a real MCP client.
 
 ### Phase H: power features (`ws17/h-power`)
-- [ ] **T17.H1** Snapshots: named snapshots, restore, and "Reset to seed", built on the existing `snapshot.ts` archive format.
+- [x] **T17.H1** Snapshots: named snapshots, restore, and "Reset to seed", built on the existing `snapshot.ts` archive format. Done as (engine): snapshots are kept in `.data/snapshots/` as backend archives with a name beside each, behind `GET`/`POST /__admin/snapshots`, `POST /__admin/snapshots/:id/restore`, `DELETE /__admin/snapshots/:id` (admin) and `POST /__admin/reset-to-seed`. A restore brings back the definition, `handlers/`, `seed/`, all data and uploaded files, and signs everyone out; "Reset to seed" gives each collection its seed rows and the app users `auth.seedUsers`, and leaves the definition, files and content entries. Both save an automatic snapshot first (the newest 20 are kept), which is the undo for the D9 screen and the agent Undo in G4. The Snapshots screen (D9) is added with phase D2, per the phase D rule.
 - [ ] **T17.H2** Proxy mode: unmatched routes are forwarded to a real API URL. **Record** turns proxied traffic into endpoints and scenarios, with secret headers stripped.
 - [ ] **T17.H3** Request checks: "Expect requests" (method, path, body match, count, time window), available from the UI, the test kit, `mockyard` CLI and MCP.
 - [ ] **T17.H4** OpenAPI request validation: incoming requests that break the spec are flagged in Traffic, with an optional strict 400. Generate TypeScript types from collections, content types and OpenAPI.

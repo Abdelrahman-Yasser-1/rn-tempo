@@ -506,6 +506,27 @@ export class Engine {
     });
   }
 
+  /**
+   * "Reset to seed": every collection gets its seed rows again (ids start again) and the app users are replaced by
+   * `auth.seedUsers`, which also signs everyone out. One transaction: a bad seed file leaves everything as it was.
+   * The definition, uploaded files, content entries and logs stay. Runs between definition changes.
+   */
+  resetToSeed(): Promise<{ rows: Record<string, number>; users: number }> {
+    return this.serialize(() => {
+      const definition = this.state.definition;
+      const rows = this.store.transaction(() => {
+        const counts: Record<string, number> = {};
+        for (const collection of definition.collections) counts[collection.name] = this.store.replaceWithSeed(collection.name, seedRows(this.folder.dir, collection));
+        // Sessions go with their users (ON DELETE CASCADE).
+        this.store.db.exec('DELETE FROM _users');
+        this.store.db.prepare("DELETE FROM _meta WHERE key = 'seeded_users'").run();
+        return counts;
+      });
+      this.seedUsers();
+      return { rows, users: this.auth.accounts.list({ limit: 1 }).total };
+    });
+  }
+
   // ---- scenarios
 
   activeScenarios(): Record<string, string> {

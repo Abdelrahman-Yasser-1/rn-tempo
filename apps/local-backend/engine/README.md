@@ -406,6 +406,36 @@ symbolic links or special files found while walking are skipped, never followed.
   checked as it is written (files are created with `wx`, mode 0600, in real folders only);
 - the database passes `PRAGMA quick_check`. On any failure what was written is removed.
 
+### Named snapshots and "Reset to seed" (T17.H1)
+
+A running engine keeps named snapshots of its backend in `.data/snapshots/`: `<id>.zip` in the format above and
+`<id>.json` beside it (`name`, `createdAt`, `automatic`). The ids look like `20261212T080000Z-1a2b3c`; anything else is
+refused before it becomes a path. A backend archive never includes this folder.
+
+| Route | Role | Does |
+|---|---|---|
+| `GET /__admin/snapshots` | viewer | `{ snapshots }`, newest first: `id`, `name`, `createdAt`, `bytes`, `automatic` |
+| `POST /__admin/snapshots` `{ name }` | editor | saves the backend as it is now (201). Names are trimmed, 1 to 100 characters, no control characters |
+| `POST /__admin/snapshots/:id/restore` | editor | brings the snapshot back; answers `{ restored, before }` |
+| `DELETE /__admin/snapshots/:id` | admin | deletes one |
+| `POST /__admin/reset-to-seed` | editor | gives every collection its seed rows again; answers `{ before, rows, users }` |
+
+- **Restore** brings back everything the archive holds: `backend.json` (applied with confirm, so collections the
+  snapshot lacks are dropped), `handlers/`, `seed/`, every table's rows (records, app users, media records, content
+  entries and versions, with ids carrying on from the snapshot) and the files in `.data/media`. The archive is
+  unpacked and checked in full first, with the import checks above. If the definition cannot be applied, the old
+  `handlers/` and `seed/` are put back and nothing else changes. Everyone is signed out. The logs of webhook
+  deliveries, captured requests and push sends stay as they are. A `handlers/` or `seed/` that is a symbolic link
+  stops a restore (409).
+- **Reset to seed** empties each collection, starts its ids again and inserts its `seed` rows, checked like the first
+  seeding, and replaces the app users with `auth.seedUsers` (everyone is signed out). One transaction: a bad seed row
+  changes nothing (409). The definition, uploaded files and content entries stay.
+- **Undo**: both save an automatic snapshot first (`Before restoring "<name>"`, `Before reset to seed`), and the answer
+  names it as `before`. The newest 20 automatic snapshots are kept; named ones stay until deleted, up to 50 (then
+  saving answers 409).
+- One snapshot operation runs at a time. Saving takes a consistent copy of the database, so requests keep being
+  answered.
+
 ## Migrations
 
 A definition change migrates the database in one transaction: add column, drop column, rename (an explicit

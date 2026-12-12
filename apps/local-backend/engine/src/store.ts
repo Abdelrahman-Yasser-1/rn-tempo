@@ -372,6 +372,20 @@ export class Store {
     this.insertRow(collection, checked.values, checked.id);
   }
 
+  /**
+   * Empties a collection, starts its ids again and inserts `rows` as seed rows (checked like the first seeding). Sends
+   * no change events. Run it inside `transaction` so a bad seed row leaves the old rows in place. Returns the row count.
+   */
+  replaceWithSeed(collectionName: string, rows: readonly Record<string, unknown>[]): number {
+    const collection = this.collection(collectionName);
+    this.db.exec(`DELETE FROM ${quoteIdent(collection.name)}`);
+    if (this.db.prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'").get() !== undefined) {
+      this.db.prepare('DELETE FROM sqlite_sequence WHERE name = ?').run(collection.name);
+    }
+    rows.forEach((row, index) => this.insertSeed(collection, row, index));
+    return this.countRows(collection.name);
+  }
+
   // ---- data
 
   /** Tells the listener about a write, once nothing is left to roll back: inside a transaction it waits for the commit. */
