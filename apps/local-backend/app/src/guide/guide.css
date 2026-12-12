@@ -56,3 +56,9 @@
 .guide-tour-actions { display: flex; align-items: center; gap: var(--md-s3); }
 .guide-tour-actions .primary { margin-left: auto; }
 .guide-show-me { margin: var(--md-s4) var(--md-s6) 0; justify-self: start; }
+
+.guide-demo { margin: var(--md-s4) 0; padding: var(--md-s4) var(--md-s5); border: 1px solid var(--md-line); border-radius: var(--md-r3); background: var(--md-panel); }
+.guide-demo h2 { margin: 0 0 var(--md-s2); font-size: var(--md-fs-md); }
+.guide-demo ul { list-style: none; margin: var(--md-s3) 0; padding: 0; }
+.guide-demo li { display: flex; align-items: baseline; gap: var(--md-s3); padding: var(--md-s2) 0; border-top: 1px solid var(--md-line); }
+.guide-demo li > span { flex: 1; }
