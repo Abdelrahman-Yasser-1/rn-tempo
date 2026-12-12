@@ -95,7 +95,7 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
   const api = httpAdminClient(`http://127.0.0.1:${String(running.admin.port)}`, running.admin.token);
   const settings = readMcpSettings(home);
   const permissions = permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
-  const server = createMcpServer({ api, batches: new BatchTracker(), permissions, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}` });
+  const server = createMcpServer({ api, batches: new BatchTracker(), permissions, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}`, dir: running.engine.folder.dir });
   await server.connect(local);
   return {
     mode: 'headless',
