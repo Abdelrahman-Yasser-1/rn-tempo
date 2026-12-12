@@ -559,6 +559,10 @@ environment's readable values and `variables` first; an address that still holds
 `run_collection` runs only when every saved request in it goes to the backend's own address, and `trigger_webhook` only
 when the receiver is the backend itself.
 
+The tool contract (T17.G5) is kept in `test/fixtures/mcp-tools.contract.json`: names, scopes, annotations and input
+schemas. `test/mcp-contract.test.ts` fails when it changes, so update it on purpose (`npx vitest run -u
+test/mcp-contract.test.ts`) and say so in the PR.
+
 ### Permissions (T17.G3)
 
 Every tool has one scope: `read`, `write` (a change a snapshot undoes), `destructive`, `handlers` (code that runs in the
