@@ -133,6 +133,24 @@ export function mergeRows(
   return out;
 }
 
+/**
+ * The environment's variables with values copied by a request's checks put in (T17.E5): a name already there takes the
+ * new value (a secret stays a secret), a new name is added at the end, and every other variable is kept as it is.
+ */
+export function withCopied(
+  environment: RunnerEnvironment,
+  values: Readonly<Record<string, string>>,
+): { variables: RunnerVariable[]; added: number; updated: number } {
+  const rows = rowsOf(environment);
+  const entries = Object.entries(values).map(([name, value]) => ({ name, value }));
+  const updated = entries.filter((entry) => rows.some((row) => row.name === entry.name)).length;
+  return {
+    variables: variablesInput(mergeRows(rows, entries)),
+    added: entries.length - updated,
+    updated,
+  };
+}
+
 const quoteValue = (value: string): string =>
   value === '' || /^[^\s"'#\\]*$/.test(value)
     ? value
