@@ -405,6 +405,36 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
+## Proxy mode (T17.H2)
+
+"Mock some routes, proxy the rest": with `proxy` set in `backend.json`, a request that no endpoint answers is sent to
+a real API, and its response goes back to the app. Mocked routes keep their mocks.
+
+```json
+"proxy": { "target": "https://api.example.com", "enabled": true, "timeoutMs": 30000, "acceptAnyCertificate": false }
+```
+
+- **What goes:** a path with no endpoint, and a method that a mocked path does not have (what would be a 404 or a
+  405). The public content API, OAuth routes and `/__…` engine routes never go.
+- **Where:** the target's origin and path, then the request's whole path and query: `https://api.example.com/v2` and
+  `/api/orders?page=2` give `https://api.example.com/v2/api/orders?page=2`. The target has no query, `#` or user name.
+- **Request:** method, body and headers as sent (cookies and `Authorization` included), without connection headers,
+  `Accept-Encoding` and the engine's own `x-tempo-*` headers. It carries `x-tempo-proxied: 1`, so a target that points
+  back at the backend answers 508 instead of looping.
+- **Response:** status, headers and body as the target sent them, with three changes: a compressed body is unpacked,
+  `Access-Control-*` headers are left out (this backend's `cors` answers the app), and a `Location` on the target's own
+  address becomes a path on this backend. Redirects are not followed. A body over 16 MB is a 502.
+- **Failures:** a target that cannot be reached is a 502 and one that does not answer within `timeoutMs` (1 to 300
+  seconds, default 30) a 504, each with the reason in `detail`.
+- **Where it runs:** the engine's outbound rules apply. A local engine calls any address and, with
+  `acceptAnyCertificate`, a server with a self-signed certificate. A team server calls public `https:` addresses only
+  and never accepts an untrusted certificate.
+- **Request log:** the entry has `proxied: true` and the response body, redacted like any other.
+- **Settings:** `GET`/`PUT /__admin/settings/proxy` (`{ "proxy": {...} }`, an empty object removes it). The proxy is a
+  setting, so changing it, here or through `PUT /definition`, takes the admin role.
+
+Record (turning proxied traffic into endpoints and scenarios) comes next.
+
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and

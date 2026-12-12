@@ -30,6 +30,8 @@ export interface RequestEntry {
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
   operation?: string;
+  /** No endpoint answered, so the request went to the proxy target (T17.H2). */
+  proxied?: true;
   req: { headers: unknown } & BodyView;
   res: BodyView;
 }
@@ -58,6 +60,7 @@ export interface EntryInput {
   missingHeaders?: string[] | undefined;
   network?: NetworkNote | undefined;
   operation?: string | undefined;
+  proxied?: true | undefined;
   reqHeaders: unknown;
   reqBody: unknown;
   resBody: unknown;
@@ -102,6 +105,7 @@ export class RequestLog {
       ...(input.missingHeaders === undefined || input.missingHeaders.length === 0 ? {} : { missingHeaders: [...input.missingHeaders] }),
       ...(input.network === undefined ? {} : { network: input.network }),
       ...(input.operation === undefined ? {} : { operation: input.operation }),
+      ...(input.proxied === true ? { proxied: true as const } : {}),
       req: { headers: redactDeep(input.reqHeaders), ...req },
       res,
     };

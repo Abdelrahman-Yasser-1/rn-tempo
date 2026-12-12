@@ -63,6 +63,8 @@ export interface Reply {
   matchedBy?: MatchedBy;
   /** The GraphQL operation this reply answered, for the request log and the stats. */
   operation?: string;
+  /** The reply came from the proxy target (T17.H2), or the proxy refused to send the request on. */
+  proxied?: true;
   /** Send the body at this many kilobits per second. */
   downloadKbps?: number;
   /** An open stream (SSE) that lives as long as the client does: no throttling applies to it. */

@@ -6339,6 +6339,38 @@
         "description": "An outgoing call on events, signed with HMAC-SHA256."
       }
     },
+    "proxy": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "The real API. The request's whole path and query are added to it: `https://api.example.com` gets `/api/v1/products?page=2` as `https://api.example.com/api/v1/products?page=2`."
+        },
+        "enabled": {
+          "default": true,
+          "description": "Turn the proxy off without losing the target.",
+          "type": "boolean"
+        },
+        "timeoutMs": {
+          "default": 30000,
+          "description": "Give up on the real API after this many milliseconds and respond 504.",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 300000
+        },
+        "acceptAnyCertificate": {
+          "default": false,
+          "description": "Accept a self-signed or untrusted TLS certificate from the target, for a server on this machine or network. Ignored on a team server.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false,
+      "description": "Proxy mode: a request that no endpoint answers (no path, or no method on that path) is sent to `target`, and its response goes back to the app. Mocked routes keep their mocks."
+    },
     "imports": {
       "default": [],
       "description": "API files imported into this backend, newest last.",

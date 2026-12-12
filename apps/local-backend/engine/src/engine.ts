@@ -46,6 +46,7 @@ import { Inbox } from './inbox.ts';
 import { OauthService } from './oauth.ts';
 import { PushService, type PushTransport } from './push.ts';
 import { httpTransport } from './outbound.ts';
+import { forwardToTarget } from './proxy.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
@@ -784,6 +785,8 @@ export class Engine {
         reply = oauthReply;
       } else if (publicContent !== undefined) {
         reply = this.finalize(publicContent, undefined, this.placeholders(ctx, undefined, {}));
+      } else if ((match?.kind === 'none' || match?.kind === 'method') && this.proxyOn()) {
+        reply = await this.proxyRequest(ctx);
       } else if (match?.kind === 'none') {
         reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'method') {
@@ -831,11 +834,25 @@ export class Engine {
         reqBody: loggableBody(ctx),
         resBody: reply.body,
         operation: reply.operation,
+        proxied: reply.proxied,
       },
       this.options.now(),
     );
     this.stats.record(endpointId, reply.status, ms, reply.operation);
     this.options.onRequest?.(entry, endpointId);
+    return reply;
+  }
+
+  /** Proxy mode is set and turned on (T17.H2). */
+  private proxyOn(): boolean {
+    return this.state.definition.proxy?.enabled === true;
+  }
+
+  /** Sends a request no endpoint answers to the proxy target. Only a local engine accepts an untrusted certificate. */
+  private async proxyRequest(ctx: RequestCtx): Promise<Reply> {
+    const proxy = this.state.definition.proxy;
+    if (proxy === undefined) return problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` });
+    const { reply } = await forwardToTarget(ctx, proxy, this.outbound, this.outbound.allowPrivate);
     return reply;
   }
 

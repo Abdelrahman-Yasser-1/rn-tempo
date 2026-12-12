@@ -129,6 +129,8 @@ export interface RequestEntry {
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
   operation?: string;
+  /** No endpoint answered, so the request went to the proxy target (T17.H2). */
+  proxied?: true;
   req: { headers?: unknown } & BodyView;
   res: BodyView;
 }
