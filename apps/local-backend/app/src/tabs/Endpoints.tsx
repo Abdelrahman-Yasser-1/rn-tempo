@@ -117,7 +117,7 @@ export function Endpoints({ backend }: { backend: string }) {
         </p>
       )}
       {endpoints.length === 0 ? (
-        <EmptyState>No endpoints yet. Choose Add endpoint to make the first one, or Import API file to make them from an OpenAPI or Swagger file.</EmptyState>
+        <EmptyState>No endpoints yet. Choose Add endpoint to make the first one, or Import API file to make them from an API file, a collection, a HAR file or cURL commands.</EmptyState>
       ) : (
         <table className="table">
           <thead>

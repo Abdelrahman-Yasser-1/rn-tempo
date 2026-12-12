@@ -4,7 +4,8 @@ import type { Manager } from '../manager.ts';
 import { DefinitionError } from '../schema.ts';
 
 import { fetchApiFile } from './fetch-url.ts';
-import { importApiText, type ImportedApi } from './openapi.ts';
+import { importAnyText } from './detect.ts';
+import type { ImportedApi } from './openapi.ts';
 import { applyImport, CHANGE_CHOICES, diffImport, type ChangeChoice, type ImportChoices } from './sync.ts';
 
 export interface ImportRouteOptions {
@@ -43,11 +44,11 @@ async function load(body: Json, options: ImportRouteOptions): Promise<{ imported
   if (typeof body.url === 'string' && body.url !== '') {
     const got = await fetchApiFile(body.url, { allowPrivate: options.allowPrivate });
     // The record keeps the address without its query string, which may hold a token.
-    return { imported: importApiText(got.text, new URL(got.url).pathname), source: safeImportUrl(got.url) };
+    return { imported: importAnyText(got.text, new URL(got.url).pathname), source: safeImportUrl(got.url) };
   }
   if (typeof body.text !== 'string' || body.text === '') throw new DefinitionError('Send the file as "text" (with its "name"), or a "url".');
   const name = typeof body.name === 'string' && body.name !== '' ? body.name.slice(0, 200) : 'uploaded file';
-  return { imported: importApiText(body.text, name), source: name };
+  return { imported: importAnyText(body.text, name), source: name };
 }
 
 const countByTag = (imported: ImportedApi): Record<string, number> => {
