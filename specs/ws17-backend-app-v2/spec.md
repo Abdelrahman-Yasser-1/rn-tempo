@@ -475,6 +475,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - **stdio:** `mockyard mcp`, which attaches to the running app with a per-install token, or runs headless on the project files.
   - **Streamable HTTP:** at `127.0.0.1:<port>/mcp`, with Origin and Host checks, bound to localhost; in team mode it sits behind team API keys.
   - **Before building:** check the transports and auth against the current MCP specification and the pinned SDK version (context7). Never from memory.
+  - Done as (local): `@modelcontextprotocol/sdk` 1.32.2 checked against the 2026-07-28 MCP specification ([ADR-022](../../docs/content/docs/adr/022-mcp-server.mdx)). `serve` opens a stateless Streamable HTTP listener on `127.0.0.1` (kept port, loopback socket, Host and Origin checks, per-install bearer token in `~/.tempo-local-backend/mcp/token`); `mcp` attaches over stdio to a running backend or serves a folder headless. Tools call the admin API; `status` and `list_endpoints` so far. Left: team mode behind team API keys, and the hosted web mode.
 - [ ] **T17.G2** Tools, from `research.md` §2.2:
   - status and projects; endpoints, scenarios and handlers; OpenAPI import, sync and export
   - records and seed data; users and tokens; content; logs and `assert_request_received`
