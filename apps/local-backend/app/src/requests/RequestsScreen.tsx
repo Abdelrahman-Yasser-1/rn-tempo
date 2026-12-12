@@ -14,6 +14,7 @@ import type {
   RunnerResponse,
   RunnerSavedScenario,
   RunnerTree,
+  RunnerVariable,
   SavedRequest,
 } from '../api/admin-api.gen';
 import { adminGet, adminSend } from '../api/client';
@@ -30,6 +31,8 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
+import { usageOf } from './environments';
+import { EnvironmentsEditor } from './EnvironmentsEditor';
 import {
   fingerprint,
   isDirty,
@@ -124,6 +127,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const [saving, setSaving] = useState<string | null>(null);
   const [closing, setClosing] = useState<readonly string[] | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [managing, setManaging] = useState(false);
 
   useEffect(() => {
     saveDrafts(backend, drafts);
@@ -219,6 +223,24 @@ export function RequestsScreen({ backend }: { backend: string }) {
       pickEnvironment(entry.environment);
   };
 
+  const saveEnvironmentFile = async (
+    name: string,
+    variables: RunnerVariable[],
+  ): Promise<RunnerEnvironment> => {
+    const saved = await adminSend<RunnerEnvironment>(
+      api,
+      backend,
+      'PUT',
+      `/runner/environments/${encodeURIComponent(name)}`,
+      { variables },
+    );
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+    return saved;
+  };
+  const removeEnvironmentFile = async (name: string): Promise<void> => {
+    await adminSend(api, backend, 'DELETE', `/runner/environments/${encodeURIComponent(name)}`);
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+  };
   const pickEnvironment = (name: string) => {
     setEnvironmentName(name);
     saveEnvironment(backend, name);
@@ -472,126 +494,145 @@ export function RequestsScreen({ backend }: { backend: string }) {
         }}
         onNew={newRequest}
         onEnvironment={pickEnvironment}
+        onManage={() => {
+          setManaging(true);
+        }}
         onRestore={restore}
       />
-      <div className="runner-work">
-        {drafts.tabs.length > 0 && (
-          <Tabs
-            id={TAB_GROUP}
-            variant="underline"
-            tabs={drafts.tabs.map((item) => ({
-              id: item.id,
-              title: item.name,
-              icon: (
-                <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
-                  {item.input.request.method}
-                </span>
-              ),
-              dirty: item.path !== undefined && isDirty(item),
-              running: send.isPending && send.variables.id === item.id,
-              ...(item.pinned === true ? { pinned: true } : {}),
-            }))}
-            activeId={drafts.active}
-            labels={TAB_LABELS}
-            onActivate={(id) => {
-              setDrafts((previous) => ({ ...previous, active: id }));
-            }}
-            onClose={askClose}
-            onPin={(id, pinned) => {
-              update(id, (item) => ({ ...item, pinned }));
-            }}
-            onReorder={(ids) => {
-              setDrafts((previous) => ({
-                ...previous,
-                tabs: ids.flatMap((id) => previous.tabs.filter((item) => item.id === id)),
-              }));
-            }}
-          />
-        )}
-        {tab === undefined ? (
-          <div className="runner-empty">
-            <h2>No request open</h2>
-            <p>
-              Open a saved request from the list, or start a new one. Requests are sent by this
-              backend's engine, so CORS does not apply.
-            </p>
-            {canWrite && (
-              <button type="button" className="primary" onClick={newRequest}>
-                New request
-              </button>
-            )}
-          </div>
-        ) : (
-          <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
-            <UrlBar
-              method={tab.input.request.method}
-              url={tab.input.request.url}
-              environment={environment}
-              environmentName={shownEnvironment}
-              sending={send.isPending && send.variables.id === tab.id}
-              canSend={canWrite}
-              canSave={canWrite}
-              dirty={isDirty(tab)}
-              onMethod={(method) => {
-                setRequest({ ...tab.input.request, method });
+      {managing ? (
+        <EnvironmentsEditor
+          environments={list}
+          active={shownEnvironment}
+          initial={shownEnvironment}
+          canWrite={canWrite}
+          usage={usageOf(drafts.tabs.map((item) => item.input.request))}
+          save={saveEnvironmentFile}
+          remove={removeEnvironmentFile}
+          onSetActive={pickEnvironment}
+          onClose={() => {
+            setManaging(false);
+          }}
+        />
+      ) : (
+        <div className="runner-work">
+          {drafts.tabs.length > 0 && (
+            <Tabs
+              id={TAB_GROUP}
+              variant="underline"
+              tabs={drafts.tabs.map((item) => ({
+                id: item.id,
+                title: item.name,
+                icon: (
+                  <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
+                    {item.input.request.method}
+                  </span>
+                ),
+                dirty: item.path !== undefined && isDirty(item),
+                running: send.isPending && send.variables.id === item.id,
+                ...(item.pinned === true ? { pinned: true } : {}),
+              }))}
+              activeId={drafts.active}
+              labels={TAB_LABELS}
+              onActivate={(id) => {
+                setDrafts((previous) => ({ ...previous, active: id }));
               }}
-              onUrl={(url) => {
-                setRequest({ ...tab.input.request, url });
+              onClose={askClose}
+              onPin={(id, pinned) => {
+                update(id, (item) => ({ ...item, pinned }));
               }}
-              onCurl={(command) => {
-                curl.mutate({ target: tab, command });
+              onReorder={(ids) => {
+                setDrafts((previous) => ({
+                  ...previous,
+                  tabs: ids.flatMap((id) => previous.tabs.filter((item) => item.id === id)),
+                }));
               }}
-              onSend={sendNow}
-              onSave={save}
             />
-            {warnings.length > 0 && (
-              <ul className="runner-warnings" aria-label="Before you send">
-                {warnings.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            )}
-            {outcome?.curlWarnings !== undefined && outcome.curlWarnings.length > 0 && (
-              <div className="runner-note" role="status">
-                <p>Read from the pasted cURL command, leaving out:</p>
-                <ul>
-                  {outcome.curlWarnings.map((text) => (
+          )}
+          {tab === undefined ? (
+            <div className="runner-empty">
+              <h2>No request open</h2>
+              <p>
+                Open a saved request from the list, or start a new one. Requests are sent by this
+                backend's engine, so CORS does not apply.
+              </p>
+              {canWrite && (
+                <button type="button" className="primary" onClick={newRequest}>
+                  New request
+                </button>
+              )}
+            </div>
+          ) : (
+            <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
+              <UrlBar
+                method={tab.input.request.method}
+                url={tab.input.request.url}
+                environment={environment}
+                environmentName={shownEnvironment}
+                sending={send.isPending && send.variables.id === tab.id}
+                canSend={canWrite}
+                canSave={canWrite}
+                dirty={isDirty(tab)}
+                onMethod={(method) => {
+                  setRequest({ ...tab.input.request, method });
+                }}
+                onUrl={(url) => {
+                  setRequest({ ...tab.input.request, url });
+                }}
+                onCurl={(command) => {
+                  curl.mutate({ target: tab, command });
+                }}
+                onSend={sendNow}
+                onSave={save}
+              />
+              {warnings.length > 0 && (
+                <ul className="runner-warnings" aria-label="Before you send">
+                  {warnings.map((text) => (
                     <li key={text}>{text}</li>
                   ))}
                 </ul>
+              )}
+              {outcome?.curlWarnings !== undefined && outcome.curlWarnings.length > 0 && (
+                <div className="runner-note" role="status">
+                  <p>Read from the pasted cURL command, leaving out:</p>
+                  <ul>
+                    {outcome.curlWarnings.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {write.error !== null && saving === null && (
+                <p role="alert">{errorMessage(write.error)}</p>
+              )}
+              <div className="runner-split">
+                <SplitPane
+                  label="Request and response"
+                  first={sections}
+                  second={
+                    <ResponsePane
+                      response={outcome?.response}
+                      error={outcome?.error ?? null}
+                      sending={send.isPending && send.variables.id === tab.id}
+                      method={tab.input.request.method}
+                      tests={outcome?.tests}
+                      checking={checkingTab}
+                      hasChecks={
+                        (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
+                      }
+                      {...(canWrite ? { saveMock } : {})}
+                    />
+                  }
+                  size={split}
+                  minSize={30}
+                  maxSize={75}
+                  defaultSize={55}
+                  onChange={setSplit}
+                />
               </div>
-            )}
-            {write.error !== null && saving === null && (
-              <p role="alert">{errorMessage(write.error)}</p>
-            )}
-            <div className="runner-split">
-              <SplitPane
-                label="Request and response"
-                first={sections}
-                second={
-                  <ResponsePane
-                    response={outcome?.response}
-                    error={outcome?.error ?? null}
-                    sending={send.isPending && send.variables.id === tab.id}
-                    method={tab.input.request.method}
-                    tests={outcome?.tests}
-                    checking={checkingTab}
-                    hasChecks={
-                      (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
-                    }
-                    {...(canWrite ? { saveMock } : {})}
-                  />
-                }
-                size={split}
-                minSize={30}
-                maxSize={75}
-                defaultSize={55}
-                onChange={setSplit}
-              />
-            </div>
-          </TabPanel>
-        )}
-      </div>
+            </TabPanel>
+          )}
+        </div>
+      )}
       {savingTab !== undefined && (
         <SaveDialog
           tree={tree.data}

@@ -25,6 +25,8 @@ export type CollectionsPaneProps = Readonly<{
   onOpen: (summary: RunnerRequestSummary) => void;
   onNew: () => void;
   onEnvironment: (name: string) => void;
+  /** Opens the environments editor. */
+  onManage?: () => void;
   onRestore: (entry: RunnerHistoryEntry) => void;
 }>;
 
@@ -192,6 +194,11 @@ export function CollectionsPane(props: CollectionsPaneProps) {
           </li>
         ))}
       </ul>
+      {props.onManage !== undefined && (
+        <button type="button" className="runner-manage" onClick={props.onManage}>
+          Manage environments
+        </button>
+      )}
       {props.environmentProblems !== undefined && props.environmentProblems.length > 0 && (
         <p className="runner-muted">
           Could not read{' '}
