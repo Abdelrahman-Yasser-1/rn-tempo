@@ -322,3 +322,29 @@ export interface LiveLine {
   event?: string;
   text: string;
 }
+
+// ---- snapshots
+
+/** A named snapshot kept in the backend's `.data/snapshots/`: the whole backend archive (`snapshot.ts` format). */
+export interface SnapshotInfo {
+  id: string;
+  name: string;
+  createdAt: string;
+  /** Size of the archive file. */
+  bytes: number;
+  /** Saved by the engine before a restore or a reset, not by a person. */
+  automatic: boolean;
+}
+
+/** The answer of a restore: the snapshot that now runs, and the automatic one saved just before (to undo). */
+export interface SnapshotRestore {
+  restored: SnapshotInfo;
+  before: SnapshotInfo;
+}
+
+/** The answer of "Reset to seed": rows now in each collection, app users after seeding, and the snapshot saved first. */
+export interface SeedReset {
+  before: SnapshotInfo;
+  rows: Record<string, number>;
+  users: number;
+}
