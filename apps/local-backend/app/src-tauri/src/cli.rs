@@ -14,6 +14,7 @@ use crate::engine::Launch;
 #[serde(rename_all = "kebab-case")]
 pub enum Preset {
     TempoTemplate,
+    CrudStarter,
     Empty,
 }
 
@@ -21,6 +22,7 @@ impl Preset {
     pub fn arg(self) -> &'static str {
         match self {
             Self::TempoTemplate => "tempo-template",
+            Self::CrudStarter => "crud-starter",
             Self::Empty => "empty",
         }
     }
@@ -307,6 +309,10 @@ mod tests {
         assert_eq!(
             strings(create_args(Path::new("/b"), "", Preset::Empty, None))[3],
             "backend"
+        );
+        assert_eq!(
+            strings(create_args(Path::new("/b"), "x", Preset::CrudStarter, None))[5],
+            "crud-starter"
         );
         assert_eq!(
             strings(snapshot_export_args(Path::new("/b"), Path::new("/s.zip"))),

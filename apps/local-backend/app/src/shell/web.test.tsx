@@ -92,7 +92,7 @@ describe('web mode rendering (AC-LP-1)', () => {
     expect(within(dialog).getByText(/backends directory/)).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText('Name'), 'My Shop');
     expect(within(dialog).getByText('my-shop')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('radio', { name: /Empty/ }));
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Blank/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
     await waitFor(() => {
       expect(api.createBackend).toHaveBeenCalledWith('my-shop', 'My Shop', 'empty', null);

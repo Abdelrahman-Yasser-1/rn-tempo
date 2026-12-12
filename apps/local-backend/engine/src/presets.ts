@@ -9,14 +9,19 @@ export interface PresetInfo {
 }
 
 export const presets: readonly PresetInfo[] = [
-  { id: 'empty', name: 'Empty', description: 'No collections and no endpoints. Start from scratch.' },
-  { id: 'products', name: 'Products', description: 'A small products collection with list, search, get and create endpoints.' },
+  { id: 'empty', name: 'Blank', description: 'No collections and no endpoints. Start from scratch.' },
+  {
+    id: 'crud-starter',
+    name: 'CRUD starter',
+    description: 'A tasks collection with three rows and the usual endpoints: list, search, get, create, update and delete.',
+  },
   {
     id: 'tempo-template',
-    name: `${BRAND.product.templateAppShortName} template`,
+    name: 'Mobile app',
     description:
       `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
   },
+  { id: 'products', name: 'Products', description: 'A small products collection with list, search, get and create endpoints.' },
 ];
 
 /** What a preset writes next to `backend.json`: a path inside the backend folder and its text. */
@@ -213,7 +218,61 @@ function tempoTemplate(name: string): { definition: BackendInput; files: PresetF
   };
 }
 
+/** The usual five endpoints of a collection: list, search, get, create (plus `/add`), update and delete. */
+export function crudEndpoints(collection: string, options: { basePath: string; addAlias?: boolean }): NonNullable<BackendInput['endpoints']> {
+  const base = options.basePath;
+  const id = (suffix: string): string => `${collection}.${suffix}`;
+  return [
+    { id: id('list'), type: 'crud', collection, action: 'list', method: 'GET', path: base, tags: [collection] },
+    { id: id('search'), type: 'crud', collection, action: 'list', method: 'GET', path: `${base}/search`, tags: [collection] },
+    { id: id('get'), type: 'crud', collection, action: 'get', method: 'GET', path: `${base}/:id`, tags: [collection] },
+    {
+      id: id('create'),
+      type: 'crud',
+      collection,
+      action: 'create',
+      method: 'POST',
+      path: base,
+      ...(options.addAlias === true ? { aliases: [`${base}/add`] } : {}),
+      tags: [collection],
+    },
+    { id: id('update'), type: 'crud', collection, action: 'update', method: 'PUT', path: `${base}/:id`, tags: [collection] },
+    { id: id('patch'), type: 'crud', collection, action: 'update', method: 'PATCH', path: `${base}/:id`, tags: [collection] },
+    { id: id('delete'), type: 'crud', collection, action: 'delete', method: 'DELETE', path: `${base}/:id`, tags: [collection] },
+  ];
+}
+
+// ---- CRUD starter: one collection with every CRUD route, so a new backend answers a full set of calls at once.
+
+function crudStarter(name: string): { definition: BackendInput; files: PresetFile[] } {
+  const definition: BackendInput = {
+    name,
+    port: 8443,
+    https: true,
+    collections: [
+      {
+        name: 'tasks',
+        fields: [
+          { name: 'title', type: 'string', required: true },
+          { name: 'notes', type: 'string', default: '' },
+          { name: 'done', type: 'boolean', default: false },
+          { name: 'priority', type: 'number', default: 2 },
+        ],
+        seed: [
+          { title: 'Try the list endpoint', notes: 'GET /tasks', done: true, priority: 1 },
+          { title: 'Add a task', notes: 'POST /tasks with a title', done: false, priority: 2 },
+          { title: 'Mark it done', notes: 'PATCH /tasks/:id with done: true', done: false, priority: 3 },
+        ],
+      },
+    ],
+    endpoints: crudEndpoints('tasks', { basePath: '/tasks' }),
+  };
+  return { definition, files: [] };
+}
+
 /** The definition and the extra files (seed data, handlers) of a preset that needs them; `undefined` for the others. */
 export function presetBundle(id: string, name: string): { definition: BackendInput; files: PresetFile[] } | undefined {
-  return id === 'tempo-template' ? tempoTemplate(name) : undefined;
+  if (id === 'tempo-template') return tempoTemplate(name);
+  if (id === 'crud-starter') return crudStarter(name);
+  return undefined;
 }
