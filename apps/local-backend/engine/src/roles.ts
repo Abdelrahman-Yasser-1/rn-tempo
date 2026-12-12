@@ -166,6 +166,10 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /snapshots/:id/restore': 'editor',
   'DELETE /snapshots/:id': 'admin',
   'POST /reset-to-seed': 'editor',
+  /** The share link opens the backend to people outside this machine, and its status holds the share key. */
+  'GET /share': 'owner',
+  'POST /share': 'owner',
+  'DELETE /share': 'owner',
   'GET /test-snapshot': 'admin',
   'GET /openapi': 'viewer',
   'POST /import/preview': 'editor',

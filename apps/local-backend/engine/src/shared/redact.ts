@@ -19,6 +19,7 @@ const SENSITIVE_KEYS = new Set([
   'apikey',
   'accesskey',
   'xtempoaccesskey',
+  'xtemposharekey',
   'totpsecret',
   'recoverycode',
   'recoverycodes',

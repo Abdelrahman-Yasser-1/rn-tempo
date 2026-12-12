@@ -32,6 +32,8 @@ export interface RequestEntry {
   operation?: string;
   /** No endpoint answered, so the request went to the proxy target (T17.H2). */
   proxied?: true;
+  /** The request came through the backend's share link. Absent for requests on the backend's own port. */
+  source?: 'shared';
   req: { headers: unknown } & BodyView;
   res: BodyView;
 }
@@ -61,6 +63,7 @@ export interface EntryInput {
   network?: NetworkNote | undefined;
   operation?: string | undefined;
   proxied?: true | undefined;
+  source?: 'shared' | undefined;
   reqHeaders: unknown;
   reqBody: unknown;
   resBody: unknown;
@@ -106,6 +109,7 @@ export class RequestLog {
       ...(input.network === undefined ? {} : { network: input.network }),
       ...(input.operation === undefined ? {} : { operation: input.operation }),
       ...(input.proxied === true ? { proxied: true as const } : {}),
+      ...(input.source === undefined ? {} : { source: input.source }),
       req: { headers: redactDeep(input.reqHeaders), ...req },
       res,
     };

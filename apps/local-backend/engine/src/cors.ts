@@ -2,7 +2,9 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 import type { Cors } from './schema.ts';
 
-const DEFAULT_REQUEST_HEADERS = ['content-type', 'authorization', 'accept', 'x-tempo-scenario', 'x-tempo-test-mode', 'x-tempo-test-delays', 'x-tempo-test-faults', 'x-tempo-access-key', 'x-tempo-csrf'];
+const DEFAULT_REQUEST_HEADERS = ['content-type', 'authorization', 'accept', 'x-tempo-scenario', 'x-tempo-test-mode', 'x-tempo-test-delays', 'x-tempo-test-faults', 'x-tempo-access-key', 'x-tempo-csrf', 'x-tempo-share-key'];
+/** The rules for the share link's own origin when the backend has no `cors` setting: the schema's defaults. */
+const SHARE_CORS: Cors = { origins: '*', methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], credentials: false, maxAge: 600 };
 const DEFAULT_EXPOSED = ['retry-after', 'ratelimit', 'ratelimit-limit', 'ratelimit-remaining', 'ratelimit-reset', 'ratelimit-policy'];
 
 export interface CorsResult {
@@ -19,10 +21,13 @@ const one = (value: string | string[] | undefined): string | undefined => (Array
  * browser app on another origin is blocked). An origin list reflects the matching origin and says `Vary: Origin`; `*` never
  * goes with credentials (the schema refuses that combination).
  */
-export function corsFor(cors: Cors | undefined, method: string, headers: IncomingHttpHeaders): CorsResult {
+export function corsFor(cors: Cors | undefined, method: string, headers: IncomingHttpHeaders, extraOrigins: readonly string[] = []): CorsResult {
   const none: CorsResult = { headers: {}, preflight: false };
   const origin = one(headers.origin);
-  if (cors === undefined || origin === undefined) return none;
+  if (origin === undefined) return none;
+  // The backend's share link counts as an allowed origin (ADR-019), with or without a `cors` setting.
+  if (extraOrigins.includes(origin)) return corsFor({ ...(cors ?? SHARE_CORS), origins: [origin] }, method, headers);
+  if (cors === undefined) return none;
   const preflight = method === 'OPTIONS' && one(headers['access-control-request-method']) !== undefined;
   const allowed = cors.origins === '*' || cors.origins.includes(origin);
   if (!allowed) return { headers: { vary: 'Origin' }, preflight };

@@ -44,6 +44,8 @@ export interface RequestCtx {
   csrfRefused?: boolean;
   /** Aborts when the client goes away, so waiting stops at once. */
   signal?: AbortSignal;
+  /** The request came through the backend's share link (ADR-019). */
+  source?: 'shared';
 }
 
 export interface Reply {
