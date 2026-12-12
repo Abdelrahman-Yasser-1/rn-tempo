@@ -9,6 +9,7 @@ import type {
   RunnerRequest,
   RunnerRequestSummary,
   RunnerResponse,
+  RunnerSavedScenario,
   RunnerTree,
   SavedRequest,
 } from '../api/admin-api.gen';
@@ -121,6 +122,31 @@ export function RequestsScreen({ backend }: { backend: string }) {
         ? {}
         : { rows: { ...item.rows, [table]: rows } }),
     }));
+  };
+  const saveMock = async (name: string, replace: boolean): Promise<RunnerSavedScenario> => {
+    const response = tab === undefined ? undefined : outcomes[tab.id]?.response;
+    if (tab === undefined || response === undefined) throw new Error('Send the request first.');
+    const saved = await adminSend<RunnerSavedScenario>(
+      api,
+      backend,
+      'POST',
+      '/runner/save-scenario',
+      {
+        method: tab.input.request.method,
+        url: response.url,
+        name,
+        response: {
+          status: response.status,
+          headers: response.headers,
+          encoding: response.encoding,
+          body: response.body,
+          truncated: response.truncated,
+        },
+        ...(replace ? { replace: true } : {}),
+      },
+    );
+    void queries.invalidateQueries({ queryKey: keys.of(backend) });
+    return saved;
   };
   const setAuth = (request: RunnerRequest, auth: AuthState) => {
     if (tab === undefined) return;
@@ -457,6 +483,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
                     response={outcome?.response}
                     error={outcome?.error ?? null}
                     sending={send.isPending && send.variables.id === tab.id}
+                    method={tab.input.request.method}
+                    {...(canWrite ? { saveMock } : {})}
                   />
                 }
                 size={split}

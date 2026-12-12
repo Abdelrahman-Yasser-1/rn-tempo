@@ -671,3 +671,92 @@
   font-size: var(--md-fs-xs);
   color: var(--md-dim);
 }
+
+/* Response body (R8). */
+.runner-response-body {
+  display: grid;
+  gap: var(--md-s4);
+  min-width: 0;
+}
+.runner-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  margin-left: auto;
+}
+.runner-search input {
+  width: 180px;
+}
+.runner-mark {
+  background: var(--md-live-dim);
+  color: inherit;
+  border-radius: 2px;
+}
+.runner-mark.current {
+  outline: 1px solid var(--md-live);
+}
+.runner-head-action {
+  margin-left: auto;
+}
+.runner-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  overflow: auto;
+}
+.runner-tree li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md-s2);
+  padding: 1px 0;
+}
+.runner-tree li.hit {
+  background: var(--md-live-dim);
+}
+.runner-tree-toggle {
+  display: inline-block;
+  width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-dim);
+  font: inherit;
+}
+.runner-tree-key {
+  color: inherit;
+}
+.runner-tree-value {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: copy;
+  color: var(--md-healthy);
+}
+.runner-tree-value.number,
+.runner-tree-value.boolean,
+.runner-tree-value.null {
+  color: var(--md-live);
+}
+.runner-tree-value:hover {
+  text-decoration: underline;
+}
+.runner-tree-type {
+  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
+}
+.runner-preview {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  background: white;
+}
+.runner-preview-image {
+  max-width: 100%;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+}
