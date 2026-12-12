@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { EngineInfo, RequestEntry, Stats } from '../shared/admin-api.ts';
-import { admin, defineTool, type McpTool } from './define.ts';
+import { admin, defineTool, ToolError, type McpTool } from './define.ts';
 import { untrusted } from './guard.ts';
 import { listRunning } from './home.ts';
 import { logRow } from './log-view.ts';
@@ -46,6 +46,24 @@ const CORE_TOOLS: readonly McpTool[] = [
       if (home === undefined) return { summary: 'This server does not know the other backends.', data: [] };
       const rows = listRunning(home).map((record) => ({ name: record.name, folder: record.dir, mcpUrl: record.url, startedAt: record.startedAt, current: dir !== undefined && resolve(record.dir) === resolve(dir) }));
       return { summary: `${String(rows.length)} backend(s) serve MCP on this computer.`, data: rows };
+    },
+  }),
+  defineTool({
+    name: 'switch_project',
+    title: 'Switch to another backend',
+    description:
+      'Moves this session to another running backend, by the name or folder that list_projects gives. Over the `mcp` command attached to the app, the session then drives that backend and the tool list is sent again. A Streamable HTTP endpoint always controls its own backend, so there the answer gives the other backend\'s MCP address to connect to with the same token.',
+    scope: 'read',
+    input: { backend: z.string().min(1).max(1000).describe('The name or folder of a running backend, from list_projects.') },
+    async run({ home, dir }, { backend }) {
+      if (home === undefined) throw new ToolError('This server does not know the other backends.');
+      const running = listRunning(home);
+      const target = running.find((record) => record.name === backend) ?? running.find((record) => resolve(record.dir) === resolve(backend));
+      if (target === undefined) throw new ToolError(`No running backend called "${backend}". Running: ${running.map((record) => record.name).join(', ') || 'none'}.`);
+      const current = dir !== undefined && resolve(target.dir) === resolve(dir);
+      const data = { name: target.name, folder: target.dir, mcpUrl: target.url, current };
+      if (current) return { summary: `This server already controls ${target.name}.`, data };
+      return { summary: `To work on ${target.name}, connect to ${target.url} with the same token.`, data: { ...data, switchTo: target.url } };
     },
   }),
   defineTool({

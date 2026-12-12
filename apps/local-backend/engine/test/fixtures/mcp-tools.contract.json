@@ -34,6 +34,33 @@
     }
   },
   {
+    "name": "switch_project",
+    "scope": "read",
+    "title": "Switch to another backend",
+    "annotations": {
+      "title": "Switch to another backend",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "The name or folder of a running backend, from list_projects."
+        }
+      },
+      "required": [
+        "backend"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "list_endpoints",
     "scope": "read",
     "title": "List endpoints",

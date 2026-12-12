@@ -57,6 +57,27 @@ function undelivered(message: JSONRPCMessage, reason: string): JSONRPCMessage | 
   return { jsonrpc: '2.0', id: message.id, error: { code: -32000, message: reason } };
 }
 
+/** The running backend a successful switch_project answer points at, if any. */
+function switchTarget(message: JSONRPCMessage, running: readonly RunningBackendRecord[]): RunningBackendRecord | undefined {
+  const result = (message as { result?: { isError?: boolean; content?: { type?: string; text?: string }[] } }).result;
+  if (result === undefined || result.isError === true) return undefined;
+  try {
+    const body = JSON.parse(result.content?.[0]?.text ?? '') as { data?: { switchTo?: unknown } };
+    const url = body.data?.switchTo;
+    // Only a backend the home folder lists, so an answer can never point the relay anywhere else.
+    return typeof url === 'string' ? running.find((record) => record.url === url) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The same tool answer with another summary. */
+function withSummary(message: JSONRPCMessage, summary: string): JSONRPCMessage {
+  const result = (message as unknown as { result: { content: { type: string; text: string }[] } }).result;
+  const body = JSON.parse(result.content[0]?.text ?? '{}') as Record<string, unknown>;
+  return { ...message, result: { ...result, content: [{ type: 'text', text: JSON.stringify({ ...body, summary }) }] } } as JSONRPCMessage;
+}
+
 /**
  * the `mcp` command: MCP over stdio. It relays to a running backend's Streamable HTTP endpoint with the per-install token,
  * so the agent drives the same live backend the app shows. With a folder that no engine serves, it starts the backend
@@ -70,20 +91,54 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
     const headers: Record<string, string> = { authorization: `Bearer ${readOrCreateToken(home)}` };
     if (options.profile !== undefined) headers[PROFILE_HEADER] = options.profile;
     if (options.disableTools !== undefined && options.disableTools.length > 0) headers[DISABLE_TOOLS_HEADER] = options.disableTools.join(',');
-    const remote = new StreamableHTTPClientTransport(new URL(record.url), { requestInit: { headers } });
+    let current = record;
+    let remote = new StreamableHTTPClientTransport(new URL(record.url), { requestInit: { headers } });
+    /** Ids of switch_project calls on their way, to move the relay when one answers. */
+    const switching = new Set<string | number>();
+    const wire = (transport: StreamableHTTPClientTransport): void => {
+      transport.onmessage = (message) => {
+        if ('id' in message && message.id !== undefined && switching.delete(message.id)) {
+          void moveTo(message)
+            .catch(() => ({ answer: message, moved: false }))
+            .then(async ({ answer, moved }) => {
+              await local.send(answer);
+              // The other backend may allow other tools, so the agent should list them again.
+              if (moved) await local.send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
+            });
+          return;
+        }
+        void local.send(message);
+      };
+      transport.onerror = (error) => void process.stderr.write(`mcp relay: ${error.message}\n`);
+    };
+    /** Follows a switch_project answer: relays to the backend it names from now on and rewrites the answer to say so. */
+    const moveTo = async (message: JSONRPCMessage): Promise<{ answer: JSONRPCMessage; moved: boolean }> => {
+      const target = switchTarget(message, listRunning(home));
+      if (target === undefined || target.url === current.url) return { answer: message, moved: false };
+      const next = new StreamableHTTPClientTransport(new URL(target.url), { requestInit: { headers } });
+      wire(next);
+      await next.start();
+      const previous = remote;
+      remote = next;
+      current = target;
+      void previous.close();
+      return { answer: withSummary(message, `This session now drives ${target.name}.`), moved: true };
+    };
+    wire(remote);
     local.onmessage = (message) => {
+      if (isJSONRPCRequest(message) && message.method === 'tools/call' && (message.params as { name?: unknown } | undefined)?.name === 'switch_project') switching.add(message.id);
       remote.send(message).catch((error: unknown) => {
-        const answer = undelivered(message, `${record.name} did not answer: ${error instanceof Error ? error.message : String(error)}`);
+        const answer = undelivered(message, `${current.name} did not answer: ${error instanceof Error ? error.message : String(error)}`);
         if (answer !== undefined) void local.send(answer);
       });
     };
-    remote.onmessage = (message) => void local.send(message);
-    remote.onerror = (error) => void process.stderr.write(`mcp relay: ${error.message}\n`);
     await remote.start();
     await local.start();
     return {
       mode: 'attach',
-      name: record.name,
+      get name() {
+        return current.name;
+      },
       close: async () => {
         await local.close();
         await remote.close();
