@@ -13,6 +13,7 @@ import { EmptyState, ErrorNote } from '../ui/bits';
 
 import { EndpointDetail, hasDetail } from './EndpointDetail';
 import { EndpointDialog } from './EndpointDialog';
+import { ExportMenu } from './ExportMenu';
 import { ImportDialog } from './ImportDialog';
 import { GraphqlRunner } from './GraphqlRunner';
 import { LivePanel } from './LivePanel';
@@ -92,6 +93,7 @@ export function Endpoints({ backend }: { backend: string }) {
       <div className="row">
         <h2>Endpoints</h2>
         <span className="spacer" />
+        <ExportMenu backend={backend} name={definition.data.name} />
         <Write><button
           type="button"
           onClick={() => {
