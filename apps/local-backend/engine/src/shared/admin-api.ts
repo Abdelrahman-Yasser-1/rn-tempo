@@ -885,6 +885,10 @@ export interface ActiveShare {
   url: string;
   /** The address to hand out: `url` with `?key=` for a private link, else `url`. */
   link: string;
+  /** The provider carrying the link: `cloudflared`, or `team-relay` for a team link. */
+  provider: string;
+  /** The team server's origin for a team link (the team token is never shown), else null. */
+  relay: string | null;
   visibility: ShareVisibility;
   /** The share key of a private link, or null. Only the owner can read it. */
   key: string | null;

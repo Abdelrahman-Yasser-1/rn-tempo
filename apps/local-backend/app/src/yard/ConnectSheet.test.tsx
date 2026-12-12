@@ -1,15 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { DeviceList } from '../api/types';
-import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
+import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { ConnectSheet } from './ConnectSheet';
 it('AC-1 lists the four client addresses and the phone QR on the Your app tab', async () => {
   renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
+  const addresses = within(await screen.findByRole('list', { name: 'Addresses' }));
   for (const name of ['This Mac', 'iOS simulator', 'Android emulator', 'Phone on Wi-Fi'])
-    expect(await screen.findByText(name)).toBeInTheDocument();
-  expect(screen.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
-  expect(screen.getByText('https://192.168.1.20:8556')).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
+    expect(await addresses.findByText(name)).toBeInTheDocument();
+  expect(addresses.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
+  expect(await addresses.findByText('https://192.168.1.20:8556')).toBeInTheDocument();
+  expect(addresses.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
   expect(screen.getByRole('img', { name: /QR/ })).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Your app' })).toHaveAttribute('aria-selected', 'true');
 });
@@ -95,4 +96,43 @@ it('AC-8 needs no certificate on an HTTP backend, and moves between tabs with th
   expect(await screen.findByText('This backend uses plain HTTP, so devices need no certificate.')).toBeInTheDocument();
   expect(screen.queryByText('Not installed')).toBeNull();
   expect(screen.queryByRole('button', { name: /Install CA/ })).toBeNull();
+});
+
+const DEFINITION = { name: 'shop', port: 8556, https: true, endpoints: [{ method: 'GET', path: '/tasks' }], collections: [] };
+
+it('AC-8 builds the snippet for the picked framework and where the app runs (T17.F3)', async () => {
+  const api = makeApi({ admin: adminRoutes({ 'GET /definition': () => DEFINITION, 'GET /settings/faults': () => ({ faults: {} }) }) });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  const snippet = within(await screen.findByRole('region', { name: 'Snippet' }));
+  expect(await snippet.findByText(/EXPO_PUBLIC_API_URL=https:\/\/localhost:8556/)).toBeInTheDocument();
+  expect(await snippet.findByText(/\$\{API_URL\}\/tasks/)).toBeInTheDocument();
+  fireEvent.change(snippet.getByRole('combobox', { name: 'Framework' }), { target: { value: 'kotlin' } });
+  expect(snippet.getByRole('combobox', { name: 'Runs on' })).toHaveValue('android-emulator');
+  expect(snippet.getAllByText(/https:\/\/10\.0\.2\.2:8556/).length).toBeGreaterThan(0);
+  fireEvent.change(snippet.getByRole('combobox', { name: 'Runs on' }), { target: { value: 'phone' } });
+  expect((await snippet.findAllByText(/https:\/\/192\.168\.1\.20:8556/)).length).toBeGreaterThan(0);
+});
+
+it('AC-9 a web snippet shows the CORS rule and adds the dev origin, keeping the faults', async () => {
+  const puts: unknown[] = [];
+  const faults = { latencyMs: 200 };
+  const api = makeApi({
+    admin: adminRoutes({
+      'GET /definition': () => DEFINITION,
+      'GET /settings/faults': () => ({ faults, cors: { origins: ['https://app.test'] } }),
+      'PUT /settings/faults': (request) => {
+        puts.push(JSON.parse(request.body ?? '{}'));
+        return { ok: true };
+      },
+    }),
+  });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  const snippet = within(await screen.findByRole('region', { name: 'Snippet' }));
+  fireEvent.change(snippet.getByRole('combobox', { name: 'Framework' }), { target: { value: 'web-vite' } });
+  expect(await snippet.findByText(/VITE_API_URL=https:\/\/localhost:8556/)).toBeInTheDocument();
+  expect(await snippet.findByText(/not http:\/\/localhost:5173/)).toBeInTheDocument();
+  fireEvent.click(snippet.getByRole('button', { name: 'Allow http://localhost:5173' }));
+  await waitFor(() => {
+    expect(puts).toEqual([{ faults, cors: { origins: ['https://app.test', 'http://localhost:5173'] } }]);
+  });
 });

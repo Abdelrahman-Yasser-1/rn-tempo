@@ -27,6 +27,7 @@ describe('Signal commands', () => {
         'backend:start-stop',
         'backend:restart',
         'backend:connect',
+        'backend:device-qr',
         'backend:copy-address',
         'backend:show-in-finder',
         'backend:stop-all',
@@ -88,6 +89,7 @@ describe('Signal commands', () => {
       'backend:start-stop',
       'backend:restart',
       'backend:connect',
+      'backend:device-qr',
       'backend:copy-address',
       'backend:show-in-finder',
       'go:settings',
@@ -148,6 +150,7 @@ describe('Signal commands', () => {
     for (const [id, action] of [
       ['backend:restart', actions.restart],
       ['backend:connect', actions.connect],
+      ['backend:device-qr', actions.deviceQr],
       ['backend:copy-address', actions.copyAddress],
       ['backend:show-in-finder', actions.reveal],
       ['go:home', actions.home],

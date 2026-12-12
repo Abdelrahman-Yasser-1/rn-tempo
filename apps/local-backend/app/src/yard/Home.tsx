@@ -12,6 +12,7 @@ import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
+import { DeviceQrSheet } from './DeviceQrSheet';
 import type { Place } from './signalStore';
 export type HomeProps = Readonly<{
   onOpen: (path: string, place?: Place) => void;
@@ -35,6 +36,7 @@ export function Home({
   const backends = useBackends();
   const list = backends.data ?? [];
   const [error, setError] = useState<string | null>(null);
+  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [menu, setMenu] = useState<{
     backend: BackendStatus;
     position: MenuPosition;
@@ -177,6 +179,17 @@ export function Home({
                           Settings
                         </button>
                       )}
+                      {api.team === null && backend.state === 'running' && (
+                        <button
+                          type="button"
+                          aria-label={`Device QR for ${backend.name}`}
+                          onClick={() => {
+                            setQrFor(backend);
+                          }}
+                        >
+                          QR
+                        </button>
+                      )}
                       <span className="signal-grow" />
                       <button
                         type="button"
@@ -294,6 +307,14 @@ export function Home({
           </p>
         ))}
       </section>
+      {qrFor && (
+        <DeviceQrSheet
+          backend={qrFor}
+          onClose={() => {
+            setQrFor(null);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { CopyButton } from '../ui/CopyButton';
 import { Modal } from '../ui/Modal';
 import { QrCode } from '../ui/QrCode';
 import { DevicesPanel } from './DevicesPanel';
+import { SnippetsPanel } from './SnippetsPanel';
 
 type Tab = 'app' | 'devices';
 const TABS: readonly { id: Tab; title: string }[] = [
@@ -118,7 +119,7 @@ export function ConnectSheet({
             <>
               <p className="signal-muted">Use one of these as the API address in your app.</p>
               {certs.isError && <p role="alert">{certs.error.message}</p>}
-              <ul className="signal-addresses">
+              <ul className="signal-addresses" aria-label="Addresses">
                 {rows.map((row) => (
                   <li key={row.label}>
                     <strong>{row.label}</strong>
@@ -141,6 +142,7 @@ export function ConnectSheet({
                   <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
                 </div>
               )}
+              {tabbed && <SnippetsPanel backend={backend} lan={certs.data?.lan ?? null} />}
             </>
           )}
           <HelpLink page="connect">Learn more</HelpLink>

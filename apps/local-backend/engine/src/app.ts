@@ -35,6 +35,7 @@ import { adminShareRoutes } from './share/admin-routes.ts';
 import { CloudflaredProvider } from './share/cloudflared.ts';
 import { ShareManager } from './share/manager.ts';
 import type { ShareProvider } from './share/provider.ts';
+import type { TeamRelaySettings } from './share/team-relay.ts';
 
 export interface StartOptions extends EngineOptions {
   /** Overrides `port` of backend.json. `0` picks a free port (tests). */
@@ -70,6 +71,8 @@ export interface StartOptions extends EngineOptions {
   debounceMs?: number;
   /** Opens the share link's tunnel (ADR-019). Defaults to Cloudflare quick tunnels through a `cloudflared` on the PATH. */
   shareProvider?: ShareProvider;
+  /** Makes the provider of a team link from its settings (tests pass a stand-in). Defaults to the team relay. */
+  shareRelay?: (settings: TeamRelaySettings) => ShareProvider;
 }
 
 export interface RunningBackend {
@@ -132,6 +135,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   // The share link answers with the same public handler, which also lets the link's own origin through CORS.
   const shares: ShareManager = new ShareManager({
     provider: options.shareProvider ?? new CloudflaredProvider(),
+    ...(options.shareRelay === undefined ? {} : { relay: options.shareRelay }),
     handle: createPublicHandler(engine, docsHandler(engine), { ...publicOptions, corsOrigins: () => shares.origins() }),
     ...(engineNow === undefined ? {} : { now: () => engineNow().getTime() }),
     corsHeaders: (req) => corsFor(engine.definition.cors, req.method ?? 'GET', req.headers, shares.origins()).headers,

@@ -8,7 +8,8 @@ import { atLeast, isKeyScope, isMemberRole, type Role } from './roles.ts';
 import { DefinitionError } from './schema.ts';
 import type { TeamAuth } from './team-auth.ts';
 import { emailOk, normalizeEmail } from './team-auth.ts';
-import type { AccountRow, ApiKeyRow, TeamStore } from './team-store.ts';
+import type { AccountRow, ApiKeyRow, TeamStore, TeamTokenRow } from './team-store.ts';
+import { MAX_TEAM_TOKENS, type TeamTokens } from './team-tokens.ts';
 import type { Sessions } from './web-auth.ts';
 
 /** The signed-in account behind a `/__hub` call. */
@@ -34,6 +35,8 @@ export interface TeamServices {
   store: TeamStore;
   auth: TeamAuth;
   keys: ApiKeys;
+  /** Each account's own team tokens, for team share links and the relay. */
+  tokens: TeamTokens;
   registry: BackendRegistry;
   sessions: Sessions;
   audit: AuditLog;
@@ -54,6 +57,8 @@ export const accountJson = (services: TeamServices, account: AccountRow): Record
   createdAt: account.createdAt,
   lastLoginAt: account.lastLoginAt,
 });
+
+const tokenJson = (token: TeamTokenRow): Record<string, unknown> => ({ id: token.id, name: token.name, prefix: token.prefix, createdAt: token.createdAt, lastUsedAt: token.lastUsedAt, revokedAt: token.revokedAt });
 
 const keyJson = (key: ApiKeyRow): Record<string, unknown> => ({ id: key.id, name: key.name, scope: key.scope, prefix: key.prefix, createdBy: key.createdBy, createdAt: key.createdAt, lastUsedAt: key.lastUsedAt, revokedAt: key.revokedAt });
 
@@ -244,6 +249,32 @@ export function teamRoutes(services: TeamServices): TeamRoute[] {
         if (!(await auth.passwordMatches(who.account, text(body.password)))) return no('The password is wrong.', 403);
         return jsonReply(200, { recoveryCodes: auth.newRecoveryCodes(who.account.id) });
       }),
+    },
+
+    // ---- the account's own team tokens (team share links and the relay, ADR-019)
+    { method: 'GET', pattern: '/me/tokens', handler: (_ctx, _params, who) => jsonReply(200, services.tokens.list(who.account.id).map(tokenJson)) },
+    {
+      method: 'POST',
+      pattern: '/me/tokens',
+      handler: guard((ctx, _params, who) => {
+        const body = bodyOf(ctx);
+        if (isReply(body)) return body;
+        const name = text(body.name, 80).trim();
+        if (name === '') return no('Give the token a name, such as the computer or app it is for.');
+        if (services.tokens.liveCount(who.account.id) >= MAX_TEAM_TOKENS) return no(`You already have ${String(MAX_TEAM_TOKENS)} team tokens. Revoke one first.`, 409);
+        const made = services.tokens.create(who.account.id, name);
+        who.note(`token ${made.record.prefix}`);
+        return jsonReply(201, { token: made.token, record: tokenJson(made.record) });
+      }),
+    },
+    {
+      method: 'DELETE',
+      pattern: '/me/tokens/:tokenId',
+      handler: (_ctx, params, who) => {
+        const id = wantId(params.tokenId);
+        if (id === undefined || !services.tokens.revoke(who.account.id, id)) return no('You have no such team token.', 404);
+        return jsonReply(200, { ok: true });
+      },
     },
 
     // ---- everyone on the server (owner)

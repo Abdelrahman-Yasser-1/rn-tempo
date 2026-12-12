@@ -8,6 +8,7 @@ import type { ActiveShare, ShareEndReason, ShareExpiry, ShareStatus, ShareVisibi
 
 import { addCookie, clientIp, isSharedPath, keyOf, sameKey, SHARE_COOKIE, SHARE_KEY_HEADER, SHARE_KEY_QUERY, withoutShareCookie } from './gate.ts';
 import { ShareError, type ShareProvider, type ShareTunnel } from './provider.ts';
+import { TeamRelayProvider, type TeamRelaySettings } from './team-relay.ts';
 
 export const DEFAULT_RATE_LIMIT = 600;
 export const MAX_RATE_LIMIT = 6000;
@@ -21,6 +22,8 @@ export interface ShareSettings {
   expiry: ShareExpiry;
   readOnly: boolean;
   rateLimitPerMinute: number;
+  /** The team server and the sharing person's team token: required for a team link, and only for one. */
+  team?: TeamRelaySettings;
 }
 
 export interface ShareManagerOptions {
@@ -29,15 +32,18 @@ export interface ShareManagerOptions {
   handle: PublicHandler;
   /** The CORS headers for a request (the gate's own refusals carry them too, so a browser can read them). */
   corsHeaders: (req: IncomingMessage) => Record<string, string>;
-  /** Checks a team sign-in. Only the team relay can; without it a team link is refused. */
-  teamCheck?: (req: IncomingMessage) => boolean;
+  /** Makes the provider of a team link (tests pass a stand-in; the default is the team relay). */
+  relay?: (settings: TeamRelaySettings) => ShareProvider;
   /** Set when this backend can't be shared (a backend a team server mounts is already reachable through it). */
   unavailable?: string;
   now?: () => number;
 }
 
 interface Share {
-  settings: ShareSettings;
+  settings: Omit<ShareSettings, 'team'>;
+  provider: string;
+  /** The team server's origin, for a team link. */
+  relay: string | null;
   key: string | null;
   tunnel: ShareTunnel;
   listener: Server;
@@ -87,11 +93,12 @@ export class ShareManager {
     if (this.closed) throw new ShareError(409, 'The backend is stopping.');
     this.expireIfDue();
     if (this.current !== undefined || this.starting) throw new ShareError(409, 'This backend already has a share link. Revoke it first.');
-    if (settings.visibility === 'team' && this.options.teamCheck === undefined) {
-      throw new ShareError(409, 'A team link needs the team relay, and this backend is not connected to one. Choose a private or public link.');
+    if ((settings.visibility === 'team') !== (settings.team !== undefined)) {
+      throw new ShareError(400, settings.team === undefined ? 'A team link needs your team server and team token.' : 'Only a team link goes through the team server.');
     }
-    const provider = await this.options.provider.status();
-    if (!provider.available) throw new ShareError(503, provider.reason);
+    const chosen = settings.team === undefined ? this.options.provider : (this.options.relay ?? ((team) => new TeamRelayProvider(team)))(settings.team);
+    const provider = await chosen.status();
+    if (!provider.available) throw new ShareError(settings.team === undefined ? 503 : 400, provider.reason);
     this.starting = true;
     const listener = createServer((req, res) => this.serve(req, res));
     listener.on('upgrade', (_req, socket) => {
@@ -100,7 +107,7 @@ export class ShareManager {
     });
     try {
       const port = await listenOn(listener, 0, '127.0.0.1');
-      const tunnel = await this.options.provider.start(`http://127.0.0.1:${String(port)}`);
+      const tunnel = await chosen.start(`http://127.0.0.1:${String(port)}`);
       if (this.closed) {
         await tunnel.stop();
         throw new ShareError(409, 'The backend is stopping.');
@@ -108,8 +115,16 @@ export class ShareManager {
       const url = tunnel.publicUrl.replace(/\/+$/, '');
       const startedAt = this.now();
       const lifetime = EXPIRY_MS[settings.expiry];
+      if (settings.visibility === 'team' && tunnel.vouches === undefined) {
+        await tunnel.stop();
+        throw new ShareError(409, 'This provider cannot check a team sign-in.');
+      }
+      // The token is the person's own credential: it stays with the provider and is never kept or shown here.
+      const { team, ...kept } = settings;
       const share: Share = {
-        settings,
+        settings: kept,
+        provider: chosen.name,
+        relay: team === undefined ? null : new URL(team.server).origin,
         key: settings.visibility === 'private' ? randomBytes(24).toString('base64url') : null,
         tunnel,
         listener,
@@ -170,6 +185,8 @@ export class ShareManager {
     return {
       url: share.url,
       link,
+      provider: share.provider,
+      relay: share.relay,
       visibility: share.settings.visibility,
       key: share.key,
       expiry: share.settings.expiry,
@@ -205,7 +222,7 @@ export class ShareManager {
       if (share.settings.visibility === 'private') {
         if (given === undefined) return refuse(problemReply(401, { detail: `This link needs its share key: open the full link, or send the key in the ${SHARE_KEY_HEADER} header.` }));
         if (share.key === null || !sameKey(given.key, share.key)) return refuse(problemReply(401, { detail: 'The share key is wrong.' }));
-      } else if (share.settings.visibility === 'team' && this.options.teamCheck?.(req) !== true) {
+      } else if (share.settings.visibility === 'team' && share.tunnel.vouches?.(req) !== true) {
         return refuse(problemReply(401, { detail: 'This link needs a team sign-in.' }));
       }
       if (share.settings.readOnly && method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {

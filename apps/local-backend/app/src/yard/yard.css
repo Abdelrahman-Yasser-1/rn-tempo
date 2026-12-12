@@ -301,6 +301,44 @@
 .signal-connect {
   padding-top: 16px;
 }
+.signal-snippets {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.signal-snippets .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.signal-snippets label {
+  display: grid;
+  gap: 4px;
+}
+.signal-snippet {
+  margin: 0;
+}
+.signal-snippet figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.signal-snippet pre {
+  overflow-x: auto;
+  margin: 0;
+}
+.signal-web-checks p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.signal-device-qr {
+  display: grid;
+  gap: 20px;
+}
 @media (max-width: 650px) {
   .signal-home {
     padding: 20px 16px;

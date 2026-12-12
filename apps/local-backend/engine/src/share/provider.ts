@@ -1,6 +1,6 @@
 /**
  * A share provider opens a public tunnel to a local address (ADR-019). The default is Cloudflare quick tunnels; the
- * team relay will be another provider. The engine depends only on this interface, so the default can change.
+ * team relay (`team-relay.ts`) is the provider for team links. The engine depends only on this interface, so the default can change.
  */
 export interface ShareProvider {
   /** A short name for the app and the logs, for example `cloudflared`. */
@@ -20,6 +20,11 @@ export interface ShareTunnel {
   stop(): Promise<void>;
   /** Settles when the tunnel ends by itself (the provider's program quit), with the reason; never after `stop()`. */
   readonly closed: Promise<string>;
+  /**
+   * True when a request came through this tunnel after its provider checked a team sign-in. Only the team relay has
+   * it; a team link refuses every request it does not vouch for.
+   */
+  vouches?(req: import('node:http').IncomingMessage): boolean;
 }
 
 export class ShareError extends Error {
