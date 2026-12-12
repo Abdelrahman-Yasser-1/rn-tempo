@@ -338,7 +338,9 @@ that uses each feature once with realistic data, so a new user can try every scr
 `?q=nothing`), `unauthorized`, `server-error` and `slow`; the handler `POST /cart/quote`; the app user `sam` /
 `sampass`; a localized `banner` content type in English and Arabic; upload and download; SSE at
 `/orders/stream`; a WebSocket support chat at `/support/chat`; GraphQL at `/graphql`; a disabled `order-created`
-webhook and a disabled proxy to dummyjson.
+webhook and a disabled proxy to dummyjson. It also writes the saved requests `requests/Shop API/` (five requests
+with checks that pass against the backend itself, run in the `Local` environment) and the environments `Staging`
+and `Production`, each with a secret `apiKey`.
 
 **Tempo template** (`src/presets.ts`) is the C13 contract of the template app, with the mock data of
 `template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`):

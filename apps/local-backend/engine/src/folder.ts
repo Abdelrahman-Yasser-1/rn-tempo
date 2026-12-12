@@ -137,7 +137,11 @@ export function createBackend(dir: string, options: { name: string; preset?: Pre
   // Preset files (seed data, handlers) have fixed names; they never overwrite anything (`wx`).
   for (const file of presetBundle(options.preset ?? 'empty', options.name)?.files ?? []) {
     const target = join(root, file.path);
-    ensureRealDir(resolve(target, '..'), file.path.split('/')[0] ?? '', true);
+    // Each folder on the way (`requests/Shop API/`) is made in turn, and none may be a link.
+    const folders = file.path.split('/').slice(0, -1);
+    folders.forEach((_, index) => {
+      ensureRealDir(join(root, ...folders.slice(0, index + 1)), folders.slice(0, index + 1).join('/'), true);
+    });
     writeFileSync(target, file.text, { flag: 'wx', mode: 0o600 });
   }
   writeFileSync(definitionPath, serializeDefinition(input), { flag: 'wx' });

@@ -1,4 +1,5 @@
 import type { BackendInput } from './schema.ts';
+import { demoRunnerFiles } from './demo-requests.ts';
 import type { PresetFile } from './presets.ts';
 
 /**
@@ -220,6 +221,7 @@ export function shopDemo(name: string): { definition: BackendInput; files: Prese
     files: [
       { path: 'seed/products.json', text: json(demoProducts()) },
       { path: 'handlers/cart-quote.js', text: CART_HANDLER },
+      ...demoRunnerFiles(),
     ],
   };
 }
