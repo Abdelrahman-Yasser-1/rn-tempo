@@ -497,6 +497,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - on/off, transports, the token, and the profile
   - copy snippets for Claude Code, Codex and Cursor, plus "Copy AGENTS.md snippet"
   - a feed of tool calls with Undo, which restores the batch's snapshot
+  - Engine done as: `GET /__admin/mcp` (the address, the folder and each tool with whether the settings allow it), `PUT /__admin/mcp/settings` (`enabled`, which opens or closes the endpoint at once, `profile` and `disabledTools`) and `GET /__admin/mcp/token`, all for the owner; every tool call goes into an in-memory feed of the newest 200 (`GET /__admin/mcp/activity`) with its batch's snapshot as the undo. The page comes next, so the box stays open.
 - [x] **T17.G5** MCP contract tests: tool schemas, permission denials and snapshot and undo, plus a smoke test with a real MCP client.
   - Done as: `test/mcp-contract.test.ts`. Every tool's name, scope, annotations and input schema are kept in `test/fixtures/mcp-tools.contract.json`, so a change to what agents see shows in the diff. Each tool is checked for the same shape (snake_case name, title, description, annotations that match its scope, `confirm: true` on destructive tools). Each profile lists exactly its tools, and a read-only client's write, destructive, handler and external calls are refused with nothing changed. One snapshot covers a batch across records, endpoints and faults, and restoring it undoes all three. The `mcp` command runs as its own process for a real stdio client.
 
