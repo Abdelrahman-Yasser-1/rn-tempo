@@ -7,10 +7,11 @@ import { parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
+import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -41,6 +42,9 @@ function errorReply(error: unknown): Reply {
   if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
   if (error instanceof RunnerFileNotFound) return problemReply(404, { detail: error.message });
   if (error instanceof RunnerFileConflict) return problemReply(409, { detail: error.message, ...(error.confirmRequired ? { extra: { confirmRequired: true } } : {}) });
+  if (error instanceof RunnerNetworkError) return problemReply(502, { detail: error.message });
+  if (error instanceof LiveNotFound) return problemReply(404, { detail: error.message });
+  if (error instanceof LiveLimit) return problemReply(409, { detail: error.message });
   throw error;
 }
 
@@ -65,9 +69,12 @@ const isTarget = (value: unknown): value is CodeTarget => typeof value === 'stri
  * not apply: a local engine sends to any URL, and a team server only to this backend's own API, answered in process, so
  * the server cannot be used to reach other addresses.
  */
-export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string; manager: Manager; errorReply: (error: unknown) => Reply }): AdminRoute[] {
+export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string; manager: Manager; errorReply: (error: unknown) => Reply; live?: LiveClients }): AdminRoute[] {
   const files = new RunnerFiles({ dir: engine.folder.dir, dataDir: engine.folder.dataDir, secrets: engine.secrets, baseUrl: options.baseUrl });
   const local = engine.publicPrefix === '';
+  const live = local ? options.live : undefined;
+  /** Live connections run on a local engine only: a team server would hold sockets to any address for anyone. */
+  const withLive = (run: (clients: LiveClients) => Reply | Promise<Reply>): Reply | Promise<Reply> => (live === undefined ? problemReply(400, { detail: 'Live connections (WebSocket and event streams) run on a local engine only.' }) : run(live));
   return [
     {
       method: 'POST',
@@ -199,6 +206,56 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         }
         return jsonReply(created ? 201 : 200, { endpointId, name: input.name, created, scenario: made.scenario, droppedHeaders: made.droppedHeaders } satisfies RunnerSavedScenario);
       },
+    },
+    // ---- live connections (T17.E7): WebSockets and event streams the engine opens and holds; read with ?after=<seq>
+    {
+      method: 'POST',
+      pattern: '/runner/live',
+      handler: (ctx) =>
+        withLive(async (clients) => {
+          const parsed = readJson(ctx);
+          if (!parsed.ok) return parsed.reply;
+          try {
+            return jsonReply(201, (await clients.open(parseLiveOpen(parsed.value, (name) => files.values(name)))) satisfies RunnerLiveSession);
+          } catch (error) {
+            return errorReply(error);
+          }
+        }),
+    },
+    { method: 'GET', pattern: '/runner/live', handler: () => withLive((clients) => jsonReply(200, clients.list() satisfies RunnerLiveSession[])) },
+    {
+      method: 'GET',
+      pattern: '/runner/live/:id',
+      handler: (ctx, params) =>
+        withLive((clients) => {
+          const raw = ctx.query.get('after') ?? '0';
+          const after = Number(raw);
+          if (!/^\d+$/.test(raw) || !Number.isSafeInteger(after)) return problemReply(400, { detail: '"after" is the seq of the last message read (0 for all).' });
+          return fileReply(() => jsonReply(200, clients.read(params.id ?? '', after) satisfies RunnerLiveRead));
+        }),
+    },
+    {
+      method: 'POST',
+      pattern: '/runner/live/:id/send',
+      handler: (ctx, params) =>
+        withLive((clients) =>
+          withJson(ctx, (value) => {
+            const text = typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as { text?: unknown }).text : undefined;
+            if (typeof text !== 'string' || Object.keys(value as object).some((key) => key !== 'text')) throw new RunnerSendError('Send { "text": "…" }.');
+            return jsonReply(200, clients.send(params.id ?? '', text) satisfies RunnerLiveMessage);
+          }),
+        ),
+    },
+    {
+      method: 'DELETE',
+      pattern: '/runner/live/:id',
+      handler: (_ctx, params) =>
+        withLive((clients) =>
+          fileReply(() => {
+            clients.close(params.id ?? '');
+            return jsonReply(200, { ok: true });
+          }),
+        ),
     },
     // ---- saved requests (T17.E1): one file per request under requests/, folders are real folders
     { method: 'GET', pattern: '/runner/requests', handler: () => fileReply(() => jsonReply(200, files.tree() satisfies RunnerTree)) },

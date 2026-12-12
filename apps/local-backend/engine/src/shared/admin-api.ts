@@ -685,3 +685,68 @@ export interface RunnerSavedScenario {
   scenario: RunnerScenario;
   droppedHeaders: string[];
 }
+
+/** The kinds of live connection the runner opens (T17.E7). */
+export type RunnerLiveKind = 'websocket' | 'sse';
+
+/**
+ * `POST /runner/live`: opens a WebSocket or an event stream (SSE) from the engine. `request` gives the URL (`ws:`, `wss:`,
+ * `http:` or `https:`) and headers; an event stream also uses its method and body. `environment` and `variables` fill in
+ * `{{variables}}` as a send does.
+ */
+export interface RunnerLiveOpen {
+  kind: RunnerLiveKind;
+  request: RunnerRequest;
+  /** WebSocket subprotocols to offer. */
+  protocols?: string[];
+  environment?: string;
+  variables?: Record<string, string>;
+  /** `timeoutMs` limits the handshake; `insecureTls` accepts any certificate. */
+  settings?: RunnerSendSettings;
+}
+
+/** A live connection the engine holds for the runner. */
+export interface RunnerLiveSession {
+  id: string;
+  kind: RunnerLiveKind;
+  /** The URL as connected, variables filled in. */
+  url: string;
+  state: 'open' | 'closed';
+  openedAt: string;
+  closedAt?: string;
+  /** Why it closed: the close code and reason, the server ending the stream, an error, or a close from the runner. */
+  closeReason?: string;
+  /** The HTTP status of the handshake (101) or the stream's response. */
+  status: number;
+  /** The response headers of the handshake or the stream. */
+  headers: RunnerHeader[];
+  /** The subprotocol the server picked. */
+  protocol?: string;
+  sent: number;
+  received: number;
+  /** The `seq` of the newest message. */
+  lastSeq: number;
+}
+
+/** One message of a live connection, numbered from 1 in arrival order. */
+export interface RunnerLiveMessage {
+  seq: number;
+  at: string;
+  /** `in` from the server, `out` from the runner, `info` for the connection itself (opened, closed). */
+  direction: 'in' | 'out' | 'info';
+  /** `binary` data is base64. An SSE message is `event`, with its `event` name and `eventId` when the server sent them. */
+  type: 'text' | 'binary' | 'event' | 'info';
+  data: string;
+  event?: string;
+  eventId?: string;
+  /** The data was cut at 1 MB. */
+  truncated?: boolean;
+}
+
+/** `GET /runner/live/:id?after=<seq>`: the connection and its messages after `after` (the newest 1000 are kept). */
+export interface RunnerLiveRead {
+  session: RunnerLiveSession;
+  messages: RunnerLiveMessage[];
+  /** Messages after `after` that were no longer kept. */
+  dropped: number;
+}

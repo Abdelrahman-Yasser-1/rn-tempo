@@ -18,8 +18,8 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  * whole policy, and it is deny by default: a route that is missing here is open to the owner only. A test lists the
  * routes of a running backend and fails on any route without an entry (and on any entry without a route).
  *
- * - viewer: reads, including logs, request checks, "Try it", the runner's cURL import and Code sheet, and its saved requests, environments (never a secret value) and history.
- * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, sends requests from the runner, one at a time or a whole collection, and fetches a GraphQL server's schema (they can change data, and a local engine reaches any URL), saves the runner's requests, folders and environments, and saves a runner response as a scenario.
+ * - viewer: reads, including logs, request checks, "Try it", the runner's cURL import and Code sheet, and its saved requests, environments (never a secret value), history, and the messages of its live connections.
+ * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, sends requests from the runner, one at a time or a whole collection, and fetches a GraphQL server's schema (they can change data, and a local engine reaches any URL), saves the runner's requests, folders and environments, saves a runner response as a scenario, and opens, sends on and closes the runner's live connections (WebSocket and event streams).
  * - admin: also the snapshot export (a backup), deleting a named snapshot and the backend-wide settings (public access, delays and network presets, the response wrapper, error format and templates). Members, API keys, settings and certificates are hub routes (below).
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
@@ -62,6 +62,11 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /runner/run': 'editor',
   'POST /runner/graphql-schema': 'editor',
   'POST /runner/save-scenario': 'editor',
+  'POST /runner/live': 'editor',
+  'GET /runner/live': 'viewer',
+  'GET /runner/live/:id': 'viewer',
+  'POST /runner/live/:id/send': 'editor',
+  'DELETE /runner/live/:id': 'editor',
   'GET /runner/requests': 'viewer',
   'GET /runner/request': 'viewer',
   'PUT /runner/request': 'editor',
