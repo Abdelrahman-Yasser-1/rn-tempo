@@ -17,6 +17,7 @@ import type {
   SavedRequest,
   SavedRequestInput,
 } from '../shared/admin-api.ts';
+import { parseChecks, parseExtracts } from './checks.ts';
 import { parseRunnerRequest, RunnerRequestSchema } from './request.ts';
 import { parseSendSettings, RunnerSendError } from './send.ts';
 
@@ -73,7 +74,7 @@ export function splitPath(path: unknown, kind: 'request' | 'folder'): string[] {
 export const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
 const SettingsSchema = z.strictObject({ followRedirects: z.boolean().optional(), timeoutMs: z.number().positive().finite().optional(), insecureTls: z.boolean().optional() });
-const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional() });
+const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional(), checks: z.unknown().optional(), extract: z.unknown().optional() });
 const VariableFileSchema = z.union([z.strictObject({ name: z.string(), value: z.string() }), z.strictObject({ name: z.string(), secret: z.literal(true) })]);
 const EnvironmentFileSchema = z.strictObject({ variables: z.array(VariableFileSchema).max(MAX_VARIABLES) });
 
@@ -188,10 +189,20 @@ export class RunnerFiles {
     }
     const parsed = RequestFileSchema.safeParse(json);
     if (!parsed.success) throw new RunnerSendError(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'file'}: ${issue.message}`).join('; '));
-    const { settings, description, ...rest } = parsed.data;
+    const { settings, description, checks: rawChecks, extract: rawExtract, ...rest } = parsed.data;
     const request = parseRunnerRequest(rest);
     if (!request.ok) throw new RunnerSendError(request.problems.join('; '));
-    return { path, name: path.split('/').at(-1) ?? '', request: request.request, ...(settings === undefined ? {} : { settings: settings as RunnerSendSettings }), ...(description === undefined ? {} : { description }) };
+    const checks = parseChecks(rawChecks);
+    const extract = parseExtracts(rawExtract);
+    return {
+      path,
+      name: path.split('/').at(-1) ?? '',
+      request: request.request,
+      ...(settings === undefined ? {} : { settings: settings as RunnerSendSettings }),
+      ...(description === undefined ? {} : { description }),
+      ...(checks.length === 0 ? {} : { checks }),
+      ...(extract.length === 0 ? {} : { extract }),
+    };
   }
 
   private requestFile(parts: string[]): string | undefined {
@@ -209,13 +220,15 @@ export class RunnerFiles {
   /** Creates or replaces a saved request. Returns whether it is new. */
   writeRequest(path: unknown, input: unknown): { saved: SavedRequest; created: boolean } {
     const parts = splitPath(path, 'request');
-    if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new RunnerSendError('Send { "request": { … }, "settings"?: { … }, "description"?: "…" }.');
+    if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new RunnerSendError('Send { "request": { … }, "settings"?: { … }, "description"?: "…", "checks"?: [ … ], "extract"?: [ … ] }.');
     const raw = input as Partial<SavedRequestInput> & Record<string, unknown>;
-    for (const key of Object.keys(raw)) if (key !== 'request' && key !== 'settings' && key !== 'description') throw new RunnerSendError(`"${key}" is not part of a saved request.`);
+    for (const key of Object.keys(raw)) if (!['request', 'settings', 'description', 'checks', 'extract'].includes(key)) throw new RunnerSendError(`"${key}" is not part of a saved request.`);
     const request = parseRunnerRequest(raw.request);
     if (!request.ok) throw new RunnerSendError(`Invalid request: ${request.problems.join('; ')}`);
     const settings = parseSendSettings(raw.settings);
     if (raw.description !== undefined && (typeof raw.description !== 'string' || raw.description.length > 10_000)) throw new RunnerSendError('"description" is text of at most 10000 characters.');
+    const checks = parseChecks(raw.checks);
+    const extract = parseExtracts(raw.extract);
     const folder = this.folderAt(this.requestsRoot, parts.slice(0, -1), true, `The ${REQUESTS_DIR} folder`) ?? '';
     const file = join(folder, `${parts.at(-1) ?? ''}.json`);
     const kind = kindOf(file);
@@ -223,6 +236,8 @@ export class RunnerFiles {
     const content: Record<string, unknown> = { ...request.request };
     if (Object.keys(settings).length > 0) content.settings = settings;
     if (raw.description !== undefined && raw.description !== '') content.description = raw.description;
+    if (checks.length > 0) content.checks = checks;
+    if (extract.length > 0) content.extract = extract;
     writeFileAtomic(file, `${JSON.stringify(content, null, 2)}\n`);
     return { saved: this.parseRequestFile(readNoFollow(file), parts.join('/')), created: kind === 'none' };
   }
