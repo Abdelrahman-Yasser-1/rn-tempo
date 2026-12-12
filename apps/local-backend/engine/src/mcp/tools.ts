@@ -1,6 +1,8 @@
 import type { EngineInfo, RequestEntry, Stats } from '../shared/admin-api.ts';
 import { admin, defineTool, type McpTool } from './define.ts';
-import { capText, redactHeaders, untrusted } from './guard.ts';
+import { untrusted } from './guard.ts';
+import { logRow } from './log-view.ts';
+import { DATA_TOOLS } from './tools-data.ts';
 import { DEFINITION_TOOLS } from './tools-definition.ts';
 import { z } from 'zod';
 
@@ -12,32 +14,6 @@ interface EndpointSummary {
   path?: unknown;
   scenarios?: unknown;
   handler?: unknown;
-}
-
-/** Bodies longer than this reach the agent cut, with a note. */
-const MAX_LOGGED_BODY = 4000;
-
-function bodyView(view: { body?: unknown; truncated?: true }): unknown {
-  if (view.body === undefined) return undefined;
-  const raw = typeof view.body === 'string' ? view.body : JSON.stringify(view.body);
-  if (raw.length <= MAX_LOGGED_BODY && view.truncated !== true) return view.body;
-  return capText(raw, MAX_LOGGED_BODY);
-}
-
-/** One request log entry as an agent sees it: headers redacted again, bodies cut. */
-function logRow(entry: RequestEntry): Record<string, unknown> {
-  return {
-    id: entry.id,
-    at: entry.at,
-    method: entry.method,
-    url: entry.url,
-    status: entry.status,
-    ms: entry.ms,
-    ...(entry.scenario === undefined ? {} : { scenario: entry.scenario }),
-    ...(entry.proxied === true ? { proxied: true } : {}),
-    request: { headers: redactHeaders(entry.req.headers), body: bodyView(entry.req) },
-    response: { body: bodyView(entry.res) },
-  };
 }
 
 /** The core tools: status, endpoints, the log, scenarios and records. */
@@ -95,7 +71,7 @@ const CORE_TOOLS: readonly McpTool[] = [
           (path === undefined || entry.url.includes(path)) &&
           (status === undefined || entry.status === status),
       );
-      const rows = matching.slice(-limit).map(logRow);
+      const rows = matching.slice(-limit).map((entry) => logRow(entry));
       return { summary: `${String(rows.length)} of ${String(matching.length)} matching request${matching.length === 1 ? '' : 's'}.`, data: untrusted('request log', rows) };
     },
   }),
@@ -132,4 +108,4 @@ const CORE_TOOLS: readonly McpTool[] = [
 ];
 
 /** Every tool, in the order an agent sees them. Phase G2 adds the rest of research §2.2. */
-export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS];
+export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS, ...DATA_TOOLS];
