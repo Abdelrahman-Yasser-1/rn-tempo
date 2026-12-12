@@ -224,6 +224,48 @@ describe('Requests', () => {
     });
   });
 
+  it('copies the request as a cURL command, with its variables as written', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const command =
+      "curl 'https://{{baseUrl}}/v1/products' \\\n  -H 'Authorization: Bearer {{token}}'";
+    const { calls } = setup({
+      'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: command }),
+    });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/v1/products' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(command);
+    expect(json(calls('POST', '/runner/code')[0] as HttpRequest)).toEqual({
+      request: { method: 'GET', url: '{{baseUrl}}/v1/products', headers: [] },
+      target: 'curl',
+    });
+
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), {
+      key: 'C',
+      shiftKey: true,
+      ctrlKey: true,
+    });
+    await waitFor(() => {
+      expect(calls('POST', '/runner/code')).toHaveLength(2);
+    });
+  });
+
+  it('says so when the clipboard refuses the cURL command', async () => {
+    const writeText = vi.fn(() => Promise.reject(new Error('denied')));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    setup({ 'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl x' }) });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: 'https://example.com' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    expect(await screen.findByRole('button', { name: 'Copy failed' })).toBeInTheDocument();
+  });
+
   it('saves a new request as a file in a collection', async () => {
     const { calls } = setup({
       'PUT /runner/request': (request) => ({

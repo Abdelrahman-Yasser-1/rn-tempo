@@ -3,6 +3,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
+  GeneratedCode,
   RunnerCheck,
   RunnerChecksOutcome,
   RunnerExtract,
@@ -370,6 +371,32 @@ export function RequestsScreen({ backend }: { backend: string }) {
     },
   });
 
+  /** How the last Copy as cURL went, for the tab it was made on. */
+  const [copied, setCopied] = useState<{ id: string; state: 'copying' | 'done' | 'failed' }>();
+  const copyCurl = () => {
+    if (tab === undefined || tab.input.request.url.trim() === '') return;
+    const id = tab.id;
+    setCopied({ id, state: 'copying' });
+    adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {
+      request: tab.input.request,
+      target: 'curl',
+    })
+      .then((generated) => navigator.clipboard.writeText(generated.code))
+      .then(
+        () => {
+          setCopied({ id, state: 'done' });
+          window.setTimeout(() => {
+            setCopied((current) =>
+              current?.id === id && current.state === 'done' ? undefined : current,
+            );
+          }, 1500);
+        },
+        () => {
+          setCopied({ id, state: 'failed' });
+        },
+      );
+  };
+
   const save = () => {
     if (tab === undefined || !canWrite) return;
     write.reset();
@@ -399,7 +426,14 @@ export function RequestsScreen({ backend }: { backend: string }) {
   };
 
   const keyDown = (event: KeyboardEvent) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+    if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+    if (event.shiftKey) {
+      if (event.key.toLowerCase() === 'c') {
+        event.preventDefault();
+        copyCurl();
+      }
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
       sendNow();
@@ -619,6 +653,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 }}
                 onSend={sendNow}
                 onSave={save}
+                onCopyCurl={copyCurl}
+                copied={copied?.id === tab.id ? copied.state : undefined}
               />
               {warnings.length > 0 && (
                 <ul className="runner-warnings" aria-label="Before you send">
