@@ -731,6 +731,33 @@ export const ImportRecordSchema = z
   })
   .meta({ title: 'ImportRecord' });
 
+/** Proxy mode (T17.H2): requests that no endpoint answers go on to a real API. */
+export const ProxySchema = z
+  .strictObject({
+    target: z
+      .string()
+      .max(2000)
+      .refine(
+        (value) => {
+          try {
+            const url = new URL(value);
+            return (url.protocol === 'http:' || url.protocol === 'https:') && url.username === '' && url.password === '' && url.search === '' && url.hash === '';
+          } catch {
+            return false;
+          }
+        },
+        { message: 'The proxy target is an http: or https: URL like "https://api.example.com", without a user name, password, query or "#".' },
+      )
+      .meta({ description: 'The real API. The request\'s whole path and query are added to it: `https://api.example.com` gets `/api/v1/products?page=2` as `https://api.example.com/api/v1/products?page=2`.' }),
+    enabled: z.boolean().default(true).meta({ description: 'Turn the proxy off without losing the target.' }),
+    timeoutMs: z.number().int().min(1000).max(300_000).default(30_000).meta({ description: 'Give up on the real API after this many milliseconds and respond 504.' }),
+    acceptAnyCertificate: z
+      .boolean()
+      .default(false)
+      .meta({ description: 'Accept a self-signed or untrusted TLS certificate from the target, for a server on this machine or network. Ignored on a team server.' }),
+  })
+  .meta({ description: 'Proxy mode: a request that no endpoint answers (no path, or no method on that path) is sent to `target`, and its response goes back to the app. Mocked routes keep their mocks.' });
+
 export const BackendSchema = z
   .strictObject({
     $schema: z.string().optional(),
@@ -770,6 +797,7 @@ export const BackendSchema = z
     content: ContentConfig.default(() => ContentConfig.parse({})),
     contentTypes: z.array(ContentTypeSchema).default([]),
     webhooks: z.array(WebhookSchema).default([]).meta({ description: 'Outgoing webhooks: signed calls to a URL when events happen.' }),
+    proxy: ProxySchema.optional(),
     imports: z.array(ImportRecordSchema).default([]).meta({ description: 'API files imported into this backend, newest last.' }),
   })
   .superRefine((def, ctx) => {
@@ -874,6 +902,7 @@ export const BackendSchema = z
 export type ContentField = z.infer<typeof ContentFieldSchema>;
 export type ContentType = z.infer<typeof ContentTypeSchema>;
 export type ContentConfigValue = z.infer<typeof ContentConfig>;
+export type Proxy = z.infer<typeof ProxySchema>;
 export type Backend = z.infer<typeof BackendSchema>;
 export type BackendInput = z.input<typeof BackendSchema>;
 export type Field = z.infer<typeof FieldSchema>;

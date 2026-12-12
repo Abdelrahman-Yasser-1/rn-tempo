@@ -20,7 +20,7 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  *
  * - viewer: reads, including logs, request checks, "Try it", the runner's cURL import, Code sheet and checks on a response, and its saved requests, environments (never a secret value), history, and the messages of its live connections.
  * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, sends requests from the runner, one at a time or a whole collection, and fetches a GraphQL server's schema (they can change data, and a local engine reaches any URL), saves the runner's requests, folders and environments, saves a runner response as a scenario, and opens, sends on and closes the runner's live connections (WebSocket and event streams).
- * - admin: also the snapshot export (a backup), deleting a named snapshot and the backend-wide settings (public access, delays and network presets, the response wrapper, error format and templates). Members, API keys, settings and certificates are hub routes (below).
+ * - admin: also the snapshot export (a backup), deleting a named snapshot and the backend-wide settings (public access, delays and network presets, the response wrapper, error format and templates, the proxy). Members, API keys, settings and certificates are hub routes (below).
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /events': 'viewer',
@@ -125,6 +125,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'PUT /settings/faults': 'admin',
   'GET /settings/responses': 'viewer',
   'PUT /settings/responses': 'admin',
+  'GET /settings/proxy': 'viewer',
+  'PUT /settings/proxy': 'admin',
   'POST /graphql/generate': 'viewer',
   'GET /realtime/:endpointId/clients': 'viewer',
   'GET /realtime/:endpointId/messages': 'viewer',
@@ -174,7 +176,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
 export const READ_DEFINITION_ROUTES: ReadonlySet<string> = new Set(['GET /definition', 'GET /test-snapshot']);
 
 /** Fields of `backend.json` that are settings, not content: changing them takes an admin. */
-const SETTINGS_FIELDS = ['publicAccess', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth'] as const;
+const SETTINGS_FIELDS = ['publicAccess', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
 const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   publicAccess: 'open',
   port: 8443,
@@ -188,6 +190,7 @@ const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   faults: undefined,
   cors: undefined,
   oauth: undefined,
+  proxy: undefined,
 };
 
 /** True when a new definition changes a setting (access, port, certificates, delays) compared with the current one. */
