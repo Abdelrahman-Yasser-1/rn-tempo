@@ -126,6 +126,8 @@ export interface RequestEntry {
   matchedBy?: MatchedBy;
   /** The headers the endpoint marks `required` that the request left out. Absent when none were. */
   missingHeaders?: string[];
+  /** The fields that break the endpoint's `request` schemas (the imported API spec), when the endpoint answered anyway (T17.H4). */
+  requestIssues?: { path: string; message: string }[];
   /** Absent when the network settings did nothing to this request. */
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */

@@ -26,6 +26,8 @@ export interface RequestEntry {
   matchedBy?: MatchedBy;
   /** The headers the endpoint marks `required` that the request left out. Absent when none were. */
   missingHeaders?: string[];
+  /** The fields that break the endpoint's `request` schemas (the imported API spec), when the endpoint answered anyway (T17.H4). */
+  requestIssues?: { path: string; message: string }[];
   /** Network simulation of the engine: what was applied to this request (absent when nothing was). */
   network?: NetworkNote;
   /** The GraphQL operation name (or `anonymous`) when the request was a GraphQL operation. */
@@ -58,6 +60,7 @@ export interface EntryInput {
   scenario?: string | undefined;
   matchedBy?: MatchedBy | undefined;
   missingHeaders?: string[] | undefined;
+  requestIssues?: { path: string; message: string }[] | undefined;
   network?: NetworkNote | undefined;
   operation?: string | undefined;
   proxied?: true | undefined;
@@ -103,6 +106,7 @@ export class RequestLog {
       ...(input.scenario === undefined ? {} : { scenario: input.scenario }),
       ...(input.matchedBy === undefined ? {} : { matchedBy: input.matchedBy }),
       ...(input.missingHeaders === undefined || input.missingHeaders.length === 0 ? {} : { missingHeaders: [...input.missingHeaders] }),
+      ...(input.requestIssues === undefined || input.requestIssues.length === 0 ? {} : { requestIssues: input.requestIssues.map((issue) => ({ path: issue.path, message: issue.message })) }),
       ...(input.network === undefined ? {} : { network: input.network }),
       ...(input.operation === undefined ? {} : { operation: input.operation }),
       ...(input.proxied === true ? { proxied: true as const } : {}),

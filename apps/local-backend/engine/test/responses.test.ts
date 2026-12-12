@@ -26,7 +26,7 @@ const definition = (extra: Partial<BackendInput> = {}): BackendInput => ({
     { id: 'config', type: 'static', method: 'GET', path: '/config', body: { theme: 'dark' }, headers: { 'x-own': 'static' } },
     { id: 'nowrap', type: 'static', method: 'GET', path: '/nowrap', wrap: 'none', body: { raw: true } },
     { id: 'empty', type: 'static', method: 'DELETE', path: '/empty', status: 204 },
-    { id: 'checked', type: 'static', method: 'POST', path: '/checked', body: {}, request: { body: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } }, bodyRequired: true } },
+    { id: 'checked', type: 'static', method: 'POST', path: '/checked', body: {}, request: { body: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } }, bodyRequired: true, invalidRequests: 'reject' } },
     { id: 'items.list', type: 'crud', collection: 'items', action: 'list', method: 'GET', path: '/items', headers: { 'x-endpoint': 'crud' } },
     { id: 'items.get', type: 'crud', collection: 'items', action: 'get', method: 'GET', path: '/items/:id' },
     { id: 'secure', type: 'static', method: 'GET', path: '/secure', auth: 'bearer', body: { id: 1 } },

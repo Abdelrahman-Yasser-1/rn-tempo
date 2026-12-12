@@ -33,7 +33,7 @@ import { fill, PlaceholderError, type PlaceholderContext } from './placeholders.
 import { cleanHeaders, errorBody, expandTemplate, isTemplateRef, wrapBody, wrapperOf } from './responses.ts';
 import { mountPath, Router, type Handler, type Params } from './router.ts';
 import { toCtx } from './server.ts';
-import { buildRequestValidator, invalidRequest, missingHeadersMode, missingRequiredHeaders } from './import/request-validation.ts';
+import { buildRequestValidator, invalidRequest, invalidRequestsMode, missingHeadersMode, missingRequiredHeaders } from './import/request-validation.ts';
 import type { Backend, Collection, Endpoint, GraphqlEndpoint, StaticEndpoint } from './schema.ts';
 import { Stats } from './stats.ts';
 import { Store, type Plan, type RenameHints } from './store.ts';
@@ -343,14 +343,21 @@ export class Engine {
       case 'static': {
         const validator = buildRequestValidator(endpoint.request);
         const headersMode = missingHeadersMode(endpoint.request, definition.missingHeaders);
+        const invalidMode = invalidRequestsMode(endpoint.request, definition.invalidRequests);
         return (ctx, params) => {
           if (headersMode === 'reject' && ctx.missingHeaders !== undefined && ctx.missingHeaders.length > 0) {
             return invalidRequest(ctx.missingHeaders.map((name) => ({ path: `headers.${name}`, message: 'This header is required.' })));
           }
           if (validator !== undefined) {
             const found = validator.check(ctx, params);
-            if (!Array.isArray(found)) return found;
-            if (found.length > 0) return invalidRequest(found);
+            if (invalidMode === 'reject') {
+              if (!Array.isArray(found)) return found;
+              if (found.length > 0) return invalidRequest(found);
+            } else if (!Array.isArray(found)) {
+              ctx.requestIssues = [{ path: 'body', message: 'The request body is not valid JSON.' }];
+            } else if (found.length > 0) {
+              ctx.requestIssues = found;
+            }
           }
           return this.staticReply(endpoint, ctx.values ?? this.placeholders(ctx, endpoint, params));
         };
@@ -832,6 +839,7 @@ export class Engine {
         scenario: reply.scenario,
         matchedBy: reply.matchedBy,
         missingHeaders: ctx.missingHeaders,
+        requestIssues: ctx.requestIssues,
         network,
         reqHeaders: ctx.headers,
         reqBody: loggableBody(ctx),

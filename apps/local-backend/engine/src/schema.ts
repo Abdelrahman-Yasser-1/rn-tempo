@@ -356,9 +356,13 @@ export const RequestSchemas = z
       .enum(['inherit', 'log', 'reject'])
       .optional()
       .meta({ description: 'When a required header is missing. `inherit` (the default): the backend\'s `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
+    invalidRequests: z
+      .enum(['inherit', 'log', 'reject'])
+      .optional()
+      .meta({ description: "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names." }),
     example: z.unknown().optional().meta({ description: 'An example request body, used by Try it.' }),
   })
-  .meta({ title: 'RequestSchemas', description: 'A request that does not match answers 400 with the names of the wrong fields.' });
+  .meta({ title: 'RequestSchemas', description: 'What a request must look like. A request that does not match is noted in the request log or answered 400, as `invalidRequests` says.' });
 
 const StaticEndpoint = z.strictObject({
   ...common,
@@ -790,6 +794,10 @@ export const BackendSchema = z
       .enum(['log', 'reject'])
       .optional()
       .meta({ description: 'When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
+    invalidRequests: z
+      .enum(['log', 'reject'])
+      .optional()
+      .meta({ description: 'When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.' }),
     testMode: z.boolean().default(false).meta({ description: 'Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-tempo-test-delays: 1`.' }),
     auth: AuthConfig.default(() => AuthConfig.parse({})),
     media: z.strictObject({ maxBytes: z.number().int().positive().default(104_857_600) }).default({ maxBytes: 104_857_600 }),

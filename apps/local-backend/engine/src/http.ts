@@ -34,6 +34,8 @@ export interface RequestCtx {
   values?: PlaceholderContext;
   /** The headers the endpoint marks `required` that this request left out (static endpoints). */
   missingHeaders?: string[];
+  /** The fields that break the endpoint's `request` schemas when it only notes them (`invalidRequests: "log"`, T17.H4). */
+  requestIssues?: FieldIssue[];
   /** What the request log shows for a body the endpoint read itself (an inbox): a length, never the bytes. */
   bodyNote?: string;
   /** The access token came from the session cookie, not an `Authorization` header (so CSRF rules apply). */
