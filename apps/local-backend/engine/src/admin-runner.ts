@@ -103,7 +103,11 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         if (!isTarget(input.target)) return problemReply(400, { detail: `"target" is one of ${CODE_TARGETS.join(', ')}.` });
         const request = parseRunnerRequest(input.request);
         if (!request.ok) return problemReply(400, { detail: `Invalid request: ${request.problems.join('; ')}` });
-        return jsonReply(200, generateCode(request.request, input.target) satisfies GeneratedCode);
+        try {
+          return jsonReply(200, generateCode(request.request, input.target) satisfies GeneratedCode);
+        } catch (error) {
+          return errorReply(error);
+        }
       },
     },
     {
