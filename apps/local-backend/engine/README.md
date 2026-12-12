@@ -575,7 +575,7 @@ backend) or `external-http` (hosts outside the backend). A profile picks the sco
 | `full` | all five |
 
 The profile and the tools turned off by name live in `~/.tempo-local-backend/mcp/settings.json`
-(`{ "profile": "standard", "disabledTools": [] }`), read on every request, so a change applies at once. `serve
+(`{ "enabled": true, "profile": "standard", "disabledTools": [] }`), read on every request, so a change applies at once. `serve
 --mcp-profile` and `--mcp-disable-tools a,b` replace them for one run, as do `mcp --profile` and `--disable-tools` when
 `mcp` serves a folder itself. Attached to a running backend, `mcp` sends its flags as `x-tempo-mcp-profile` and
 `x-tempo-mcp-disable-tools`, which can only narrow what that backend allows. A tool outside the profile is not listed,
@@ -593,6 +593,21 @@ bodies cut at 4,000 characters. The server's instructions tell agents never to f
 **SSRF guard.** URLs an agent asks the backend to call (`checkAgentUrl`, used by the G2 request tools) may always be the
 backend's own address. Anything else needs `external-http` and must resolve to a public address: never this computer,
 the LAN, link-local or cloud metadata.
+
+### AI & MCP page and Agent activity (T17.G4)
+
+The admin routes behind the app's AI & MCP page. The settings and the token belong to this computer, so the first three
+are for the owner only:
+
+| Route | What it does |
+|---|---|
+| `GET /mcp` | The endpoint address (`null` while closed), the backend folder for `mcp <dir>`, the settings, and every tool with its scope and whether the settings allow it. A backend started with `--no-mcp` or on a team server answers `available: false` with the reason. |
+| `PUT /mcp/settings` | Changes `enabled`, `profile` and `disabledTools` (any of them) in `settings.json`. `enabled: false` closes the endpoint at once and keeps it closed on the next start; `true` opens it again on the same port when it is free. An unknown profile or tool name is a 400. |
+| `GET /mcp/token` | The token clients send as `Authorization: Bearer <token>`. |
+| `GET /mcp/activity?limit=` | The Agent activity feed (viewer): the newest 200 tool calls, newest first, each with the tool, its scope, whether it worked, the one-line answer, and `undo`, the snapshot of its batch when it changed something. |
+
+Every tool reports its call to `POST /mcp/activity` without waiting for it. The feed lives in memory, so a restart starts
+a new one. Undo is `POST /snapshots/:id/restore` with the entry's `undo`, which undoes every change of that batch.
 
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
