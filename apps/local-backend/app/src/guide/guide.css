@@ -46,3 +46,13 @@
 .guide-did-you-know p { margin: 0 0 var(--md-s3); }
 .guide-whats-new { display: grid; gap: var(--md-s4); padding: 0; margin: 0; list-style: none; }
 .guide-whats-new li { display: grid; gap: var(--md-s1); }
+/* Tours (X6, J5): the window dims, one part stays lit, and a small card sits beside it. */
+.guide-tour { position: fixed; inset: 0; z-index: 60; }
+.guide-tour-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--md-chalk) 45%, transparent); }
+.guide-tour-hole { position: absolute; border-radius: var(--md-r3); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--md-chalk) 45%, transparent); outline: 2px solid var(--md-focus); pointer-events: none; }
+.guide-tour-card { position: absolute; width: min(300px, calc(100vw - 16px)); padding: var(--md-s5); border: 1px solid var(--md-line); border-radius: var(--md-r4); background: var(--md-panel); box-shadow: var(--md-shadow-modal); }
+.guide-tour-card h2 { margin: var(--md-s1) 0 var(--md-s2); font-size: var(--md-fs-md); }
+.guide-tour-card p { margin: 0 0 var(--md-s3); }
+.guide-tour-actions { display: flex; align-items: center; gap: var(--md-s3); }
+.guide-tour-actions .primary { margin-left: auto; }
+.guide-show-me { margin: var(--md-s4) var(--md-s6) 0; justify-self: start; }
