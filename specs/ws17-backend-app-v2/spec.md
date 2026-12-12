@@ -453,7 +453,8 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - physical devices seen on the LAN through recent traffic
   - browsers through the Mac trust store
   - each one with the correct base URL (`localhost`, `10.0.2.2`, or the LAN IP)
-- [ ] **T17.F2** CA trust per device:
+  - Done as (app): `list_devices` in `src-tauri/src/devices.rs` lists the booted simulators (`simctl`), every device `adb devices -l` sees (the AVD name and API level, an unauthorized or offline device marked as not ready) and, on macOS, the Mac's browsers, each with its host (`localhost`, `10.0.2.2`, or `null` for the network address). A missing `xcrun` or `adb` is reported, not shown as an empty list. The Connect sheet's Devices tab shows each one with its base URL. Left: physical devices seen on the LAN through recent traffic, which needs the client address in the request log (`engine.ts`).
+- [x] **T17.F2** CA trust per device:
   - **Detect** the state: Trusted, Installed but not trusted, Not installed, or Unknown.
   - **Install CA:**
     - iOS simulator: `simctl keychain add-root-cert`.
@@ -461,6 +462,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - Physical device: QR download plus written steps.
   - **Honest next steps:** each flow states its remaining manual step.
   - **Status everywhere:** the overall state shows on Home and in the Connect sheet's Devices tab (A7, C2).
+  - Done as (app): the CA is mkcert's (`mkcert -CAROOT`), named by its SHA-256 and old subject hash (`openssl`). A simulator's state comes from its `TrustStore.sqlite3` (read only, with `sqlite3`), the Mac's from `security find-certificate` and `verify-cert`, and an Android device's from `/data/misc/user/0/cacerts-added` when the device lets adb read it, otherwise Unknown. Install reuses the engine's `trust ios`, `trust android` and `trust mac` (the Mac asks first), and `open_android_security_settings` opens the security screen. A phone gets the CA QR and written steps and stays Unknown. Home and the Devices tab show each state and a summary line.
 - [ ] **T17.F3** "Connect your app":
   - a framework picker (Web Vite/Next.js/fetch, React Native/Expo, Flutter, Swift, Kotlin, Node, curl) and a client-target picker, with a copyable snippet for the project's port
   - CORS settings in the engine (allowed origins, credentials, preflight) and the browser trust status
