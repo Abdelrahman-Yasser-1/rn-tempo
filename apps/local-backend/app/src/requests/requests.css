@@ -1,0 +1,472 @@
+/* Requests (R1, R2): the collections column, the open requests, the request line, its parts and the response.
+   Values come from the Night Yard tokens (src/design/tokens.css). */
+.signal-place.runner-place {
+  padding: 0;
+  height: 100%;
+}
+.runner {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: var(--md-fs-base);
+}
+.runner-muted {
+  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+}
+.runner-count {
+  margin-left: auto;
+  color: var(--md-faint);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.runner-count.bad,
+.runner-error {
+  color: var(--md-failed);
+}
+.runner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--md-live);
+  flex: none;
+}
+
+/* Methods, coloured as in the design: GET green, POST blue, PUT purple, PATCH amber, DELETE red. */
+.runner-method {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+  min-width: 42px;
+  color: var(--md-dim);
+}
+.m-get {
+  color: var(--md-healthy);
+}
+.m-post {
+  color: var(--md-machine);
+}
+.m-put {
+  color: var(--md-mock);
+}
+.m-patch {
+  color: var(--md-live);
+}
+.m-delete {
+  color: var(--md-failed);
+}
+
+/* The collections column. */
+.runner-collections {
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+  overflow: auto;
+  padding: var(--md-s6) var(--md-s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+}
+.runner-collections-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.runner-collections h2 {
+  margin: 0;
+  font-size: var(--md-fs-lg);
+  font-weight: var(--md-fw-semibold);
+}
+.runner-filter {
+  width: 100%;
+}
+.runner-collections ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.runner-collections button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  text-align: left;
+  padding: var(--md-s3) var(--md-s4);
+  border-radius: var(--md-r2);
+}
+.runner-collections button:hover:not(:disabled) {
+  background: var(--md-elev);
+}
+.runner-collections button[aria-current='true'] {
+  background: var(--md-elev2);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.runner-request-name,
+.runner-folder-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.runner-chevron {
+  color: var(--md-faint);
+  width: 10px;
+}
+.runner-section {
+  margin: var(--md-s6) 0 var(--md-s2);
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.runner-env-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--md-ghost);
+}
+.runner-environments button[aria-pressed='true'] .runner-env-dot {
+  background: var(--md-healthy);
+}
+
+/* The work area: tabs, the request line, warnings, then the parts beside the response. */
+.runner-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.runner-work > .md-tab-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.runner-empty {
+  margin: auto;
+  max-width: 420px;
+  text-align: center;
+  color: var(--md-dim);
+}
+.runner-empty h2 {
+  color: var(--md-chalk);
+  font-size: var(--md-fs-xl);
+}
+.runner-urlbar-wrap {
+  padding: var(--md-s6) var(--md-s6) var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+}
+.runner-urlbar {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.runner-method-pick {
+  font-family: var(--md-mono);
+  font-weight: var(--md-fw-semibold);
+  width: auto;
+}
+.runner-url {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.runner-url input,
+.runner-url-mirror {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-md);
+  letter-spacing: 0;
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid transparent;
+  white-space: pre;
+}
+.runner-url input {
+  width: 100%;
+  color: transparent;
+  caret-color: var(--md-chalk);
+  background: transparent;
+  position: relative;
+  border-color: var(--md-control-border);
+}
+.runner-url input::selection {
+  color: var(--md-chalk);
+  background: var(--md-machine-dim);
+}
+.runner-url input::placeholder {
+  color: var(--md-faint);
+}
+.runner-url-mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--md-chalk);
+  background: var(--md-input);
+  border-radius: var(--md-r2);
+  pointer-events: none;
+}
+.runner-var {
+  color: var(--md-live);
+  background: var(--md-live-dim);
+  border-radius: var(--md-r1);
+}
+.runner-var.missing {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+  text-decoration: underline wavy;
+}
+.runner-send kbd {
+  margin-left: var(--md-s4);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  opacity: 0.75;
+}
+.runner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+  list-style: none;
+  margin: var(--md-s4) 0 0;
+  padding: 0;
+}
+.runner-chips li {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  padding: var(--md-s1) var(--md-s4);
+  border-radius: var(--md-r1);
+  color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.runner-chips li.missing {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
+.runner-warnings,
+.runner-note {
+  margin: 0;
+  padding: var(--md-s4) var(--md-s6);
+  border-bottom: 1px solid var(--md-line);
+  color: var(--md-live);
+  background: var(--md-live-dim);
+  font-size: var(--md-fs-sm);
+}
+.runner-warnings {
+  list-style: none;
+}
+.runner-note p,
+.runner-note ul {
+  margin: 0;
+}
+.runner-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.runner-split > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The request's parts: a list of sections beside the one shown. */
+.runner-parts {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.runner-section-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--md-s4);
+  border-right: 1px solid var(--md-line);
+}
+.runner-section-list button {
+  display: flex;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--md-dim);
+  padding: var(--md-s4) var(--md-s5);
+  border-radius: var(--md-r2);
+  text-align: left;
+}
+.runner-section-list button[aria-selected='true'] {
+  color: var(--md-chalk);
+  background: var(--md-elev);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.runner-part {
+  overflow: auto;
+  padding: var(--md-s6);
+  min-width: 0;
+}
+.runner-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s5);
+  height: 100%;
+}
+.runner-body-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s6);
+}
+.runner-body-kinds label {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s2);
+}
+.runner-text {
+  width: 100%;
+  min-height: 240px;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  resize: vertical;
+}
+.runner-graphql {
+  display: grid;
+  gap: var(--md-s5);
+}
+.runner-graphql label {
+  display: grid;
+  gap: var(--md-s2);
+  color: var(--md-dim);
+}
+.runner-graphql label + label .runner-text {
+  min-height: 120px;
+}
+
+/* The response. */
+.runner-response {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: var(--md-s6);
+  border-left: 1px solid var(--md-line);
+  gap: var(--md-s4);
+}
+.runner-response-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md-s4);
+  font-family: var(--md-mono);
+  color: var(--md-dim);
+}
+.runner-status {
+  font-size: var(--md-fs-lg);
+}
+.runner-status.ok {
+  color: var(--md-healthy);
+}
+.runner-status.redirect {
+  color: var(--md-machine);
+}
+.runner-status.bad {
+  color: var(--md-failed);
+}
+.runner-views {
+  display: flex;
+  gap: var(--md-s6);
+  border-bottom: 1px solid var(--md-line);
+}
+.runner-views button {
+  display: flex;
+  gap: var(--md-s3);
+  border: 0;
+  background: transparent;
+  color: var(--md-dim);
+  padding: var(--md-s3) 0;
+  border-radius: 0;
+}
+.runner-views button[aria-selected='true'] {
+  color: var(--md-chalk);
+  box-shadow: inset 0 -2px 0 var(--md-live);
+}
+.runner-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.runner-view-tools {
+  display: flex;
+  gap: var(--md-s6);
+  align-items: center;
+  margin-bottom: var(--md-s4);
+}
+.runner-pre {
+  margin: 0;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--md-chalk);
+}
+.runner-headers {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.runner-headers th,
+.runner-headers td {
+  text-align: left;
+  padding: var(--md-s3) var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+  vertical-align: top;
+  word-break: break-word;
+}
+.runner-headers th {
+  color: var(--md-faint);
+  font-weight: var(--md-fw-medium);
+}
+.runner-timeline dl {
+  margin: 0;
+  display: grid;
+  gap: var(--md-s4);
+}
+.runner-timeline dl > div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--md-s4);
+}
+.runner-timeline dt {
+  color: var(--md-dim);
+}
+.runner-timeline dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  font-family: var(--md-mono);
+}
+.runner-bar {
+  display: inline-block;
+  height: 8px;
+  border-radius: var(--md-r1);
+  background: var(--md-machine);
+}
+.runner-total {
+  border-top: 1px solid var(--md-line);
+  padding-top: var(--md-s4);
+}
+.runner-redirects {
+  margin: 0;
+  padding-left: var(--md-s8);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.runner-code {
+  color: var(--md-machine);
+}
+
+@media (max-width: 959px) {
+  .runner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .runner-collections {
+    display: none;
+  }
+}

@@ -1,0 +1,476 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type KeyboardEvent } from 'react';
+
+import type {
+  CurlParse,
+  RunnerEnvironment,
+  RunnerHistoryEntry,
+  RunnerRequest,
+  RunnerRequestSummary,
+  RunnerResponse,
+  RunnerTree,
+  SavedRequest,
+} from '../api/admin-api.gen';
+import { adminGet, adminSend } from '../api/client';
+import { useApi } from '../api/context';
+import { atLeast } from '../api/team';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { SplitPane } from '../components/SplitPane';
+import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
+import { keys, useAdminQuery } from '../hooks/lb';
+import { useRole } from '../hooks/team';
+import { errorMessage } from '../lib/errors';
+import { CollectionsPane } from './CollectionsPane';
+import {
+  fingerprint,
+  isDirty,
+  loadDrafts,
+  loadEnvironment,
+  newTab,
+  saveDrafts,
+  saveEnvironment,
+  suggestedName,
+  warningsFor,
+  type Drafts,
+  type RequestTab,
+  type Row,
+  type RowTable,
+} from './model';
+import {
+  BodySection,
+  HeadersSection,
+  ParamsSection,
+  SECTION_NAMES,
+  SECTIONS,
+  sectionCount,
+  type Section,
+} from './RequestSections';
+import { ResponsePane } from './ResponsePane';
+import { SaveDialog } from './SaveDialog';
+import { UrlBar } from './UrlBar';
+import './requests.css';
+
+const TAB_GROUP = 'runner-tabs';
+const TAB_LABELS: TabLabels = {
+  list: 'Open requests',
+  more: 'More open requests',
+  close: (title) => `Close ${title}`,
+  menu: (title) => `Actions for ${title}`,
+  closeTab: 'Close',
+  closeOthers: 'Close others',
+  closeAll: 'Close all',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  pinnedReason: 'Pinned requests stay open',
+  running: 'Sending',
+  unsaved: 'Unsaved edits',
+};
+
+type Outcome = { response?: RunnerResponse; error: string | null; curlWarnings?: string[] };
+
+/** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
+export function RequestsScreen({ backend }: { backend: string }) {
+  const api = useApi();
+  const queries = useQueryClient();
+  const canWrite = atLeast(useRole(), 'editor');
+  const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
+  const environments = useAdminQuery<RunnerEnvironment[]>(backend, '/runner/environments');
+  const history = useAdminQuery<RunnerHistoryEntry[]>(backend, '/runner/history');
+  const [drafts, setDrafts] = useState<Drafts>(() => loadDrafts(backend));
+  const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
+  const [section, setSection] = useState<Section>('params');
+  const [split, setSplit] = useState(55);
+  const [outcomes, setOutcomes] = useState<Readonly<Record<string, Outcome>>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+  const [closing, setClosing] = useState<readonly string[] | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+
+  useEffect(() => {
+    saveDrafts(backend, drafts);
+  }, [backend, drafts]);
+
+  const list = environments.data ?? [];
+  const environment =
+    list.find((item) => item.name === environmentName) ??
+    list.find((item) => item.builtIn === true);
+  const shownEnvironment = environment?.name ?? environmentName;
+  const tab = drafts.tabs.find((item) => item.id === drafts.active);
+  const outcome = tab === undefined ? undefined : outcomes[tab.id];
+
+  const update = (id: string, change: (tab: RequestTab) => RequestTab) => {
+    setDrafts((previous) => ({
+      ...previous,
+      tabs: previous.tabs.map((item) => (item.id === id ? change(item) : item)),
+    }));
+  };
+  const setRequest = (request: RunnerRequest, table?: RowTable, rows?: readonly Row[]) => {
+    if (tab === undefined) return;
+    update(tab.id, (item) => ({
+      ...item,
+      input: { ...item.input, request },
+      ...(table === undefined || rows === undefined
+        ? {}
+        : { rows: { ...item.rows, [table]: rows } }),
+    }));
+  };
+  const openTab = (next: RequestTab) => {
+    setDrafts((previous) => ({ tabs: [...previous.tabs, next], active: next.id }));
+  };
+  const newRequest = () => {
+    openTab(newTab());
+  };
+
+  const open = async (summary: RunnerRequestSummary) => {
+    const existing = drafts.tabs.find((item) => item.path === summary.path);
+    if (existing) {
+      setDrafts((previous) => ({ ...previous, active: existing.id }));
+      return;
+    }
+    setOpenError(null);
+    try {
+      const saved = await adminGet<SavedRequest>(
+        api,
+        backend,
+        `/runner/request?path=${encodeURIComponent(summary.path)}`,
+      );
+      const { path, name, ...input } = saved;
+      openTab({ ...newTab(input, name), path, saved: fingerprint(input) });
+    } catch (error) {
+      setOpenError(errorMessage(error));
+    }
+  };
+
+  const restore = (entry: RunnerHistoryEntry) => {
+    openTab(newTab({ request: entry.request }, suggestedName(entry.request)));
+    if (entry.environment !== undefined && list.some((item) => item.name === entry.environment))
+      pickEnvironment(entry.environment);
+  };
+
+  const pickEnvironment = (name: string) => {
+    setEnvironmentName(name);
+    saveEnvironment(backend, name);
+  };
+
+  const send = useMutation({
+    mutationFn: (target: RequestTab) =>
+      adminSend<RunnerResponse>(api, backend, 'POST', '/runner/send', {
+        request: target.input.request,
+        ...(environment === undefined ? {} : { environment: environment.name }),
+        ...(target.input.settings === undefined ? {} : { settings: target.input.settings }),
+      }),
+    onMutate: (target) => {
+      setOutcomes((previous) => ({ ...previous, [target.id]: { error: null } }));
+    },
+    onSuccess: (response, target) => {
+      setOutcomes((previous) => ({ ...previous, [target.id]: { response, error: null } }));
+    },
+    onError: (error, target) => {
+      setOutcomes((previous) => ({ ...previous, [target.id]: { error: errorMessage(error) } }));
+    },
+    onSettled: () => {
+      void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+    },
+  });
+
+  const write = useMutation({
+    mutationFn: ({ target, path }: { target: RequestTab; path: string }) =>
+      adminSend<SavedRequest>(
+        api,
+        backend,
+        'PUT',
+        `/runner/request?path=${encodeURIComponent(path)}`,
+        target.input,
+      ),
+    onSuccess: (saved, { target }) => {
+      const { path, name, ...input } = saved;
+      update(target.id, (item) => ({ ...item, path, name, input, saved: fingerprint(input) }));
+      setSaving(null);
+      void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/requests') });
+    },
+  });
+
+  const curl = useMutation({
+    mutationFn: ({ command }: { target: RequestTab; command: string }) =>
+      adminSend<CurlParse>(api, backend, 'POST', '/runner/parse-curl', { command }),
+    onSuccess: (parsed, { target }) => {
+      update(target.id, (item) => ({
+        ...item,
+        input: { ...item.input, request: parsed.request },
+        rows: {},
+      }));
+      setOutcomes((previous) => ({
+        ...previous,
+        [target.id]: { ...previous[target.id], error: null, curlWarnings: parsed.warnings },
+      }));
+    },
+    onError: (error, { target }) => {
+      setOutcomes((previous) => ({
+        ...previous,
+        [target.id]: { ...previous[target.id], error: errorMessage(error) },
+      }));
+    },
+  });
+
+  const save = () => {
+    if (tab === undefined || !canWrite) return;
+    write.reset();
+    if (tab.path === undefined) setSaving(tab.id);
+    else write.mutate({ target: tab, path: tab.path });
+  };
+  const sendNow = () => {
+    if (tab !== undefined && canWrite && !send.isPending && tab.input.request.url.trim() !== '')
+      send.mutate(tab);
+  };
+
+  const close = (ids: readonly string[]) => {
+    setDrafts((previous) => {
+      const tabs = previous.tabs.filter((item) => !ids.includes(item.id));
+      const index = previous.tabs.findIndex((item) => item.id === previous.active);
+      const active = tabs.some((item) => item.id === previous.active)
+        ? previous.active
+        : (tabs[Math.min(index, tabs.length - 1)]?.id ?? null);
+      return { tabs, active };
+    });
+    setClosing(null);
+  };
+  const askClose = (ids: readonly string[]) => {
+    const unsaved = drafts.tabs.filter((item) => ids.includes(item.id) && isDirty(item));
+    if (unsaved.length === 0) close(ids);
+    else setClosing(ids);
+  };
+
+  const keyDown = (event: KeyboardEvent) => {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      sendNow();
+    } else if (event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      save();
+    }
+  };
+
+  const edited = new Set(
+    drafts.tabs
+      .filter((item) => item.path !== undefined && isDirty(item))
+      .map((item) => item.path ?? ''),
+  );
+  const warnings =
+    tab === undefined ? [] : warningsFor(tab.input.request, environment, shownEnvironment);
+  const savingTab = drafts.tabs.find((item) => item.id === saving);
+  const sections =
+    tab === undefined ? null : (
+      <div className="runner-parts">
+        <ul
+          className="runner-section-list"
+          role="tablist"
+          aria-label="Request parts"
+          aria-orientation="vertical"
+        >
+          {SECTIONS.map((item) => (
+            <li key={item} role="presentation">
+              <button
+                type="button"
+                role="tab"
+                id={`runner-part-${item}`}
+                aria-selected={section === item}
+                aria-controls="runner-part-panel"
+                onClick={() => {
+                  setSection(item);
+                }}
+              >
+                {SECTION_NAMES[item]}
+                <span className="runner-count">{sectionCount(item, tab.input.request)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div
+          className="runner-part"
+          id="runner-part-panel"
+          role="tabpanel"
+          aria-labelledby={`runner-part-${section}`}
+        >
+          {(() => {
+            const props = {
+              request: tab.input.request,
+              rows: tab.rows ?? {},
+              onChange: setRequest,
+            };
+            return section === 'params' ? (
+              <ParamsSection {...props} />
+            ) : section === 'headers' ? (
+              <HeadersSection {...props} />
+            ) : (
+              <BodySection {...props} />
+            );
+          })()}
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="runner" onKeyDown={keyDown}>
+      <CollectionsPane
+        tree={tree.data}
+        environments={list}
+        environment={shownEnvironment}
+        history={history.data ?? []}
+        {...(tab?.path === undefined ? {} : { current: tab.path })}
+        edited={edited}
+        canWrite={canWrite}
+        error={openError ?? (tree.error === null ? null : errorMessage(tree.error))}
+        onOpen={(summary) => {
+          void open(summary);
+        }}
+        onNew={newRequest}
+        onEnvironment={pickEnvironment}
+        onRestore={restore}
+      />
+      <div className="runner-work">
+        {drafts.tabs.length > 0 && (
+          <Tabs
+            id={TAB_GROUP}
+            variant="underline"
+            tabs={drafts.tabs.map((item) => ({
+              id: item.id,
+              title: item.name,
+              icon: (
+                <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
+                  {item.input.request.method}
+                </span>
+              ),
+              dirty: item.path !== undefined && isDirty(item),
+              running: send.isPending && send.variables.id === item.id,
+              ...(item.pinned === true ? { pinned: true } : {}),
+            }))}
+            activeId={drafts.active}
+            labels={TAB_LABELS}
+            onActivate={(id) => {
+              setDrafts((previous) => ({ ...previous, active: id }));
+            }}
+            onClose={askClose}
+            onPin={(id, pinned) => {
+              update(id, (item) => ({ ...item, pinned }));
+            }}
+            onReorder={(ids) => {
+              setDrafts((previous) => ({
+                ...previous,
+                tabs: ids.flatMap((id) => previous.tabs.filter((item) => item.id === id)),
+              }));
+            }}
+          />
+        )}
+        {tab === undefined ? (
+          <div className="runner-empty">
+            <h2>No request open</h2>
+            <p>
+              Open a saved request from the list, or start a new one. Requests are sent by this
+              backend's engine, so CORS does not apply.
+            </p>
+            {canWrite && (
+              <button type="button" className="primary" onClick={newRequest}>
+                New request
+              </button>
+            )}
+          </div>
+        ) : (
+          <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
+            <UrlBar
+              method={tab.input.request.method}
+              url={tab.input.request.url}
+              environment={environment}
+              environmentName={shownEnvironment}
+              sending={send.isPending && send.variables.id === tab.id}
+              canSend={canWrite}
+              canSave={canWrite}
+              dirty={isDirty(tab)}
+              onMethod={(method) => {
+                setRequest({ ...tab.input.request, method });
+              }}
+              onUrl={(url) => {
+                setRequest({ ...tab.input.request, url });
+              }}
+              onCurl={(command) => {
+                curl.mutate({ target: tab, command });
+              }}
+              onSend={sendNow}
+              onSave={save}
+            />
+            {warnings.length > 0 && (
+              <ul className="runner-warnings" aria-label="Before you send">
+                {warnings.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            )}
+            {outcome?.curlWarnings !== undefined && outcome.curlWarnings.length > 0 && (
+              <div className="runner-note" role="status">
+                <p>Read from the pasted cURL command, leaving out:</p>
+                <ul>
+                  {outcome.curlWarnings.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {write.error !== null && saving === null && (
+              <p role="alert">{errorMessage(write.error)}</p>
+            )}
+            <div className="runner-split">
+              <SplitPane
+                label="Request and response"
+                first={sections}
+                second={
+                  <ResponsePane
+                    response={outcome?.response}
+                    error={outcome?.error ?? null}
+                    sending={send.isPending && send.variables.id === tab.id}
+                  />
+                }
+                size={split}
+                minSize={30}
+                maxSize={75}
+                defaultSize={55}
+                onChange={setSplit}
+              />
+            </div>
+          </TabPanel>
+        )}
+      </div>
+      {savingTab !== undefined && (
+        <SaveDialog
+          tree={tree.data}
+          suggested={
+            savingTab.name === 'New request'
+              ? suggestedName(savingTab.input.request)
+              : savingTab.name
+          }
+          busy={write.isPending}
+          error={write.error === null ? null : errorMessage(write.error)}
+          onSave={(path) => {
+            write.mutate({ target: savingTab, path });
+          }}
+          onClose={() => {
+            setSaving(null);
+            write.reset();
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={closing !== null}
+        title="Close without saving?"
+        description="The unsaved edits in the requests you're closing will be lost."
+        confirmLabel="Close"
+        cancelLabel="Keep open"
+        danger
+        onConfirm={() => {
+          if (closing !== null) close(closing);
+        }}
+        onCancel={() => {
+          setClosing(null);
+        }}
+      />
+    </div>
+  );
+}

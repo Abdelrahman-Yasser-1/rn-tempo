@@ -183,7 +183,6 @@ it('AC-7 shows all six places on the rail and opens each one (T17.C14)', async (
   ]);
   await screen.findByRole('button', { name: 'shop, Stopped' });
   for (const [name, about] of [
-    ['Requests', 'Build and send requests'],
     ['Agents', 'Let coding agents read your routes'],
     ['Share', 'public, read-only link'],
   ] as const) {
@@ -193,6 +192,10 @@ it('AC-7 shows all six places on the rail and opens each one (T17.C14)', async (
     expect(screen.getByText(new RegExp(about))).toBeInTheDocument();
     expect(screen.getByText("This place isn't built yet. A later part of the plan adds it.")).toBeInTheDocument();
   }
+  fireEvent.click(within(rail).getByRole('button', { name: 'Requests' }));
+  expect(within(rail).getByRole('button', { name: 'Requests' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('heading', { level: 1, name: 'Requests' })).toBeInTheDocument();
+  expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
   fireEvent.click(within(rail).getByRole('button', { name: 'Content' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Content' })).toBeInTheDocument();
   expect(within(screen.getByRole('banner')).getByText('shop')).toBeInTheDocument();
@@ -294,7 +297,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
     ['content', 'Content'],
     ['traffic', 'Traffic'],
     ['settings', 'Settings'],
-    ['requests', 'Requests'],
+    ['runner', 'Requests'],
     ['agents', 'Agents'],
     ['share', 'Share'],
   ] as const;

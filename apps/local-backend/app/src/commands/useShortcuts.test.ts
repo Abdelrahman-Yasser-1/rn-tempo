@@ -13,6 +13,7 @@ describe('registry keyboard handling', () => {
     for (const [key, id] of [
       ['0', 'go:home'],
       ['1', 'go:mocks'],
+      ['2', 'go:runner'],
       ['3', 'go:content'],
       ['4', 'go:traffic'],
       ['5', 'go:settings'],

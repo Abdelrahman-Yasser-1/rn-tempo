@@ -101,6 +101,7 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'backend:open-folder': { key: 'o' },
   'go:home': { key: '0' },
   'go:mocks': { key: '1' },
+  'go:runner': { key: '2' },
   'go:content': { key: '3' },
   'go:traffic': { key: '4' },
   'go:settings': { key: '5' },
@@ -229,10 +230,10 @@ export function createRegistry(
       ),
     ),
     command('go:home', 'Home', 'View', actions.home),
-    ...(['mocks', 'content', 'traffic'] as const).map((place) =>
+    ...(['mocks', 'runner', 'content', 'traffic'] as const).map((place) =>
       command(
         `go:${place}`,
-        { mocks: 'Mocks', content: 'Content', traffic: 'Traffic' }[place],
+        { mocks: 'Mocks', runner: 'Requests', content: 'Content', traffic: 'Traffic' }[place],
         'View',
         () => {
           actions.place(place);

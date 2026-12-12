@@ -4,7 +4,7 @@ import { Modal } from '../ui/Modal';
 import { guidePages, pageFor, searchGuide, type GuideScreen } from './index';
 import { useTips } from './Tip';
 import './guide.css';
-const TITLES: Record<GuideScreen, string> = { home: 'Home', endpoints: 'Endpoints', data: 'Data', traffic: 'Traffic', settings: 'Settings', connect: 'Connect' };
+const TITLES: Record<GuideScreen, string> = { home: 'Home', endpoints: 'Endpoints', data: 'Data', requests: 'Requests', traffic: 'Traffic', settings: 'Settings', connect: 'Connect' };
 export function HelpSheet({ screen, pageId, onClose }: Readonly<{ screen: GuideScreen; pageId?: string; onClose: () => void }>) {
   const [selected, setSelected] = useState(pageId);
   const [query, setQuery] = useState('');
