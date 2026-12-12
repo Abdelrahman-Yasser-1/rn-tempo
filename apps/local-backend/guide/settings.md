@@ -13,4 +13,4 @@ The server section controls the port, HTTPS, token lifetimes and media size limi
 
 Other sections configure delays and network behavior, shared response settings, fault simulation, webhooks, push and OAuth. Each section has its own controls and save actions. Read the question-mark help beside unfamiliar options before changing them.
 
-Certificates shows whether a certificate is ready and offers creation and device trust actions. Local trust controls are available in the desktop app. Backend tools include exporting a backup, restoring into a new folder and checking an OpenAPI file. Restoring leaves the current backend unchanged. Read confirmations before changing a trust store.
+Certificates shows whether a certificate is ready and offers creation and device trust actions. Local trust controls are available in the desktop app. Backend tools include exporting a backup, restoring into a new folder, checking an OpenAPI file and saving TypeScript types for your app's requests and responses. Restoring leaves the current backend unchanged. Read confirmations before changing a trust store.

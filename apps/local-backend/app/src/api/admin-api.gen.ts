@@ -354,6 +354,15 @@ export interface SeedReset {
   users: number;
 }
 
+// ---- generated types (T17.H4)
+
+/** `GET /types`: TypeScript types for an app that calls this backend, as one file. */
+export interface GeneratedTypes {
+  /** A suggested file name, `api-types.ts`. */
+  fileName: string;
+  text: string;
+}
+
 // ---- proxy recordings (T17.H2)
 
 /**

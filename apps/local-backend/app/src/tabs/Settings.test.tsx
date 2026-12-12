@@ -13,7 +13,7 @@ const definition = { name: 'shop', port: 8556, https: true, auth: { accessTtlMin
 function setup(backend = RUNNING) {
   const puts: HttpRequest[] = [];
   const api = makeApi({
-    admin: adminRoutes({ 'GET /webhooks': () => [], 'GET /webhook-deliveries': () => [], 'GET /push': () => ({ fcm: { configured: false }, apns: { configured: false }, history: [] }), 'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }), 'GET /stats': () => ({}), 'GET /definition': () => definition, 'PUT /definition': (request) => (puts.push(request), { ok: true }) }),
+    admin: adminRoutes({ 'GET /webhooks': () => [], 'GET /webhook-deliveries': () => [], 'GET /push': () => ({ fcm: { configured: false }, apns: { configured: false }, history: [] }), 'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }), 'GET /stats': () => ({}), 'GET /definition': () => definition, 'GET /types': () => ({ fileName: 'api-types.ts', text: 'export interface Products {}\n' }), 'PUT /definition': (request) => (puts.push(request), { ok: true }) }),
     listSimulators: () => Promise.resolve([{ udid: 'AB12-34', name: 'iPhone 16', runtime: 'iOS 18.0' }]),
   });
   const onOpen = vi.fn();
@@ -104,6 +104,14 @@ describe('Settings', () => {
     await waitFor(() => {
       expect(onOpen).toHaveBeenCalledWith('/work/restored');
     });
+  });
+
+  it('saves the TypeScript types the engine generates', async () => {
+    const { api } = setup();
+    vi.mocked(api.saveExport).mockResolvedValue('/Users/me/api-types.ts');
+    await userEvent.click(await screen.findByRole('button', { name: 'Save TypeScript types…' }));
+    expect(await screen.findByText('Saved to /Users/me/api-types.ts.')).toBeInTheDocument();
+    expect(vi.mocked(api.saveExport)).toHaveBeenCalledWith('api-types', 'ts', 'export interface Products {}\n');
   });
 
   it('lists what differs from an OpenAPI file, and says plainly when nothing does', async () => {
