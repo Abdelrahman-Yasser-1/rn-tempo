@@ -4,6 +4,7 @@ summary: Respond with a scenario when the request matches, without a header.
 screen: [endpoints]
 keywords: [scenario, condition, when, match, header, query, body, request]
 level: advanced
+questions: [How do I show an error state in my app?, How do I pick a response by header or query?]
 ---
 # Pick a scenario from the request
 

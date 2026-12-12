@@ -4,6 +4,7 @@ summary: Let a scenario hand over to another one after a few requests or a match
 screen: [endpoints]
 keywords: [scenario, then, stateful, after, retry, fail, succeed, sequence]
 level: advanced
+questions: [How do I test a retry?]
 ---
 # Fail a few times, then succeed
 

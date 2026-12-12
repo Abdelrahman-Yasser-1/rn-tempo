@@ -4,6 +4,7 @@ summary: The addresses your app calls, and what each one sends back.
 screen: [endpoints]
 keywords: [route, api, path, scenario, response]
 level: basics
+questions: [How do I add an endpoint?]
 ---
 # Work with endpoints
 

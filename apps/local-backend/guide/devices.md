@@ -4,6 +4,7 @@ summary: See each simulator, emulator, phone and browser, its address and whethe
 screen: [connect]
 keywords: [devices, simulator, emulator, android, ios, certificate, trust, ca]
 level: basics
+questions: [How do I see which devices trust HTTPS?]
 ---
 # Devices
 
