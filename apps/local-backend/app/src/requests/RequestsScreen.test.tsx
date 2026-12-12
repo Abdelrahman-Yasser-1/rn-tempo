@@ -734,3 +734,26 @@ describe('Environments', () => {
     expect(screen.getByRole('textbox', { name: 'Name of apiHost' })).toBeInTheDocument();
   });
 });
+
+describe('Settings', () => {
+  it('sends the request with the settings changed from their defaults', async () => {
+    const { calls } = setup();
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: 'https://example.com' },
+    });
+    const parts = screen.getByRole('tablist', { name: 'Request parts' });
+    await userEvent.click(within(parts).getByRole('tab', { name: /^Settings/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Follow redirects (up to 10)' }));
+    const timeout = screen.getByRole('textbox', { name: 'Timeout in seconds' });
+    fireEvent.change(timeout, { target: { value: '400' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('at most 300 seconds');
+    fireEvent.change(timeout, { target: { value: '2.5' } });
+    expect(within(parts).getByRole('tab', { name: /^Settings/ })).toHaveTextContent('2');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
+      settings: { followRedirects: false, timeoutMs: 2500 },
+    });
+  });
+});

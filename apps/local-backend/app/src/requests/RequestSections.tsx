@@ -15,7 +15,7 @@ import {
   type RowTable,
 } from './model';
 
-export const SECTIONS = ['params', 'auth', 'headers', 'body', 'tests'] as const;
+export const SECTIONS = ['params', 'auth', 'headers', 'body', 'tests', 'settings'] as const;
 export type Section = (typeof SECTIONS)[number];
 export const SECTION_NAMES: Record<Section, string> = {
   params: 'Params',
@@ -23,6 +23,7 @@ export const SECTION_NAMES: Record<Section, string> = {
   headers: 'Headers',
   body: 'Body',
   tests: 'Tests',
+  settings: 'Settings',
 };
 
 const labels = (what: string): KeyValueLabels => ({
@@ -44,8 +45,10 @@ export function sectionCount(
   request: RunnerRequest,
   auth: AuthState,
   tests = 0,
+  settings = 0,
 ): string {
   if (section === 'tests') return String(tests);
+  if (section === 'settings') return String(settings);
   if (section === 'params') return String(paramsOf(request.url).length);
   if (section === 'auth') return authLabel(auth);
   if (section === 'headers') return String(request.headers.length);
