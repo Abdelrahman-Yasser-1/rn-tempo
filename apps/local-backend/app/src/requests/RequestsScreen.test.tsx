@@ -385,3 +385,87 @@ describe('Request bodies', () => {
     });
   });
 });
+
+describe('Authorization and headers', () => {
+  const openPart = async (name: RegExp) => {
+    await userEvent.click(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name }),
+    );
+  };
+
+  it('signs in with a Bearer token, shown masked, and sends it as a header', async () => {
+    const { calls } = setup();
+    await newRequest();
+    await openPart(/^Authorization/);
+    await userEvent.click(screen.getByRole('radio', { name: 'Bearer' }));
+    const token = screen.getByLabelText('Token');
+    expect(token).toHaveAttribute('type', 'password');
+    fireEvent.change(token, { target: { value: 'eyJhbGciOi' } });
+    const wire = screen.getByRole('complementary', { name: 'On the wire' });
+    expect(within(wire).getByText('Authorization: Bearer eyJh••••')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show secrets' }));
+    expect(within(wire).getByText('Authorization: Bearer eyJhbGciOi')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Authorization/,
+      }),
+    ).toHaveTextContent('Bearer');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    const sent = json(calls('POST', '/runner/send')[0] as HttpRequest) as {
+      request: { headers: unknown };
+    };
+    expect(sent.request.headers).toEqual([{ name: 'Authorization', value: 'Bearer eyJhbGciOi' }]);
+  });
+
+  it('moves an API key from a header to the query string', async () => {
+    setup();
+    await newRequest();
+    await openPart(/^Authorization/);
+    await userEvent.click(screen.getByRole('radio', { name: 'API key' }));
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'k1' } });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add to' }), 'query');
+    expect(screen.getByRole('textbox', { name: 'URL' })).toHaveValue('{{baseUrl}}/?X-API-Key=k1');
+    await openPart(/^Headers/);
+    expect(screen.getByText('0 headers')).toBeInTheDocument();
+  });
+
+  it('reads Basic sign-in back from a request that has the header', async () => {
+    setup();
+    await newRequest();
+    await openPart(/^Headers/);
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name 1' }), {
+      target: { value: 'Authorization' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Value 1' }), {
+      target: { value: 'Basic YWRhOnNlY3JldA==' },
+    });
+    await openPart(/^Authorization/);
+    expect(screen.getByRole('radio', { name: 'Basic' })).toBeChecked();
+    expect(screen.getByLabelText('Username')).toHaveValue('ada');
+    expect(screen.getByLabelText('Password')).toHaveValue('secret');
+  });
+
+  it('warns about a header sent twice, adds a preset and lists what the engine adds', async () => {
+    setup();
+    await newRequest();
+    await openPart(/^Headers/);
+    const presets = screen.getByRole('complementary', { name: 'Header presets' });
+    await userEvent.click(within(presets).getByRole('button', { name: /JSON API/ }));
+    expect(screen.getByRole('textbox', { name: 'Name 1' })).toHaveValue('Accept');
+    expect(screen.getByRole('textbox', { name: 'Name 2' })).toHaveValue('Content-Type');
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name 3' }), {
+      target: { value: 'accept' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Value 3' }), {
+      target: { value: '*/*' },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Accept is sent more than once');
+    expect(screen.getByText('3 headers · 1 duplicate')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sort A to Z' }));
+    expect(screen.getByRole('textbox', { name: 'Name 3' })).toHaveValue('Content-Type');
+    expect(within(presets).getByText('Host: from the URL')).toBeInTheDocument();
+  });
+});

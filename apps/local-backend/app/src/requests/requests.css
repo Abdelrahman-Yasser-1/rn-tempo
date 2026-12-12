@@ -616,3 +616,58 @@
 .runner-graphql label.runner-inline {
   display: flex;
 }
+
+/* Authorization (R6) and Headers (R5). */
+.runner-auth {
+  display: grid;
+  gap: var(--md-s5);
+}
+.runner-auth-fields {
+  display: grid;
+  gap: var(--md-s4);
+  max-width: 560px;
+}
+.runner-auth-fields label {
+  display: grid;
+  gap: var(--md-s2);
+  color: var(--md-dim);
+}
+.runner-problems {
+  display: grid;
+  gap: var(--md-s2);
+  margin-top: var(--md-s4);
+  padding-left: var(--md-s8);
+}
+.runner-presets {
+  display: grid;
+  gap: var(--md-s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.runner-presets button {
+  display: grid;
+  gap: var(--md-s1);
+  width: 100%;
+  padding: var(--md-s3) var(--md-s4);
+  text-align: left;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  background: transparent;
+  color: inherit;
+}
+.runner-presets button:hover {
+  border-color: var(--md-live);
+}
+.runner-presets span {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
+}
+.runner-rules-list {
+  margin: 0;
+  padding-left: var(--md-s5);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
+}

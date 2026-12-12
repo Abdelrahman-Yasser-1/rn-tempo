@@ -6,6 +6,8 @@ import type {
   SavedRequestInput,
 } from '../api/admin-api.gen';
 
+import type { AuthState } from './auth';
+
 /** The methods the picker offers, in the design's order (R2). */
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 
@@ -45,6 +47,11 @@ export type RequestTab = Readonly<{
    * here (never in the file); the rest always match the request, which stays the source of truth.
    */
   rows?: Readonly<Partial<Record<RowTable, readonly Row[]>>>;
+  /**
+   * How the tab signs in, once picked under Authorization. The file holds only the header or query parameter it
+   * writes, so a request opened from a file reads its Authorization header instead.
+   */
+  auth?: AuthState;
 }>;
 
 export type RowTable = 'params' | 'headers' | 'form';
@@ -236,6 +243,25 @@ const storage = (port?: StoragePort): StoragePort | undefined => {
   }
 };
 
+const isAuth = (value: unknown): value is AuthState => {
+  if (typeof value !== 'object' || value === null) return false;
+  const auth = value as { kind?: unknown; name?: unknown; place?: unknown };
+  if (auth.kind === 'none' || auth.kind === 'bearer' || auth.kind === 'basic') return true;
+  return (
+    auth.kind === 'apikey' &&
+    typeof auth.name === 'string' &&
+    (auth.place === 'header' || auth.place === 'query')
+  );
+};
+
+/** A stored tab with its auth choice kept only when it is one this version knows. */
+function withKnownAuth(tab: RequestTab): RequestTab {
+  if (tab.auth === undefined || isAuth(tab.auth)) return tab;
+  const rest: { -readonly [K in keyof RequestTab]?: RequestTab[K] } = { ...tab };
+  delete rest.auth;
+  return rest as RequestTab;
+}
+
 const isTab = (value: unknown): value is RequestTab => {
   if (typeof value !== 'object' || value === null) return false;
   const tab = value as Partial<RequestTab>;
@@ -256,7 +282,7 @@ export function loadDrafts(backend: string, port?: StoragePort): Drafts {
     const raw = storage(port)?.getItem(DRAFTS_KEY + backend);
     if (raw === null || raw === undefined) return { tabs: [], active: null };
     const value = JSON.parse(raw) as { tabs?: unknown; active?: unknown };
-    const tabs = Array.isArray(value.tabs) ? value.tabs.filter(isTab) : [];
+    const tabs = Array.isArray(value.tabs) ? value.tabs.filter(isTab).map(withKnownAuth) : [];
     const active =
       typeof value.active === 'string' && tabs.some((tab) => tab.id === value.active)
         ? value.active

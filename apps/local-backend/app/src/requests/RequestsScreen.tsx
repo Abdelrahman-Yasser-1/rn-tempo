@@ -21,6 +21,8 @@ import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
+import { AuthSection } from './AuthSection';
+import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CollectionsPane } from './CollectionsPane';
 import {
@@ -119,6 +121,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
         ? {}
         : { rows: { ...item.rows, [table]: rows } }),
     }));
+  };
+  const setAuth = (request: RunnerRequest, auth: AuthState) => {
+    if (tab === undefined) return;
+    update(tab.id, (item) => ({ ...item, input: { ...item.input, request }, auth }));
   };
   const openTab = (next: RequestTab) => {
     setDrafts((previous) => ({ tabs: [...previous.tabs, next], active: next.id }));
@@ -265,6 +271,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const warnings =
     tab === undefined ? [] : warningsFor(tab.input.request, environment, shownEnvironment);
   const savingTab = drafts.tabs.find((item) => item.id === saving);
+  const auth: AuthState = tab === undefined ? NO_AUTH : (tab.auth ?? inferAuth(tab.input.request));
   const sections =
     tab === undefined ? null : (
       <div className="runner-parts">
@@ -287,7 +294,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 }}
               >
                 {SECTION_NAMES[item]}
-                <span className="runner-count">{sectionCount(item, tab.input.request)}</span>
+                <span className="runner-count">{sectionCount(item, tab.input.request, auth)}</span>
               </button>
             </li>
           ))}
@@ -306,6 +313,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
             };
             return section === 'params' ? (
               <ParamsSection {...props} />
+            ) : section === 'auth' ? (
+              <AuthSection
+                key={`${tab.id}-auth`}
+                request={tab.input.request}
+                auth={auth}
+                onChange={setAuth}
+              />
             ) : section === 'headers' ? (
               <HeadersSection {...props} />
             ) : (
