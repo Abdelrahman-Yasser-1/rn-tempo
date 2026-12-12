@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 
 import type { SnapshotInfo, SnapshotRestore } from '../shared/admin-api.ts';
+import { safeImportUrl } from '../import/admin-import.ts';
 import { fetchApiFile } from '../import/fetch-url.ts';
 import { OutboundError } from '../outbound.ts';
 import { BackendSchema, DefinitionError, EndpointSchema } from '../schema.ts';
@@ -55,7 +56,8 @@ async function importBody(context: RequestContext, input: { text?: string | unde
     const url = await checkAgentUrl(input.url ?? '', { ownOrigins: context.baseUrl === undefined ? [] : [context.baseUrl], allowExternal: context.permissions.scopes.has('external-http') });
     const own = context.baseUrl !== undefined && url.origin === new URL(context.baseUrl).origin;
     const got = await fetchApiFile(url.href, { allowPrivate: own });
-    return { text: got.text, name: input.name ?? new URL(got.url).pathname };
+    // The address (without its query) becomes the import's source, so sync_openapi can download it again.
+    return { text: got.text, name: input.name ?? safeImportUrl(got.url) };
   } catch (error) {
     if (error instanceof OutboundError || error instanceof DefinitionError) throw new ToolError(error.message);
     throw error;
@@ -225,6 +227,45 @@ export const DEFINITION_TOOLS: readonly McpTool[] = [
       const body = await importBody(context, input);
       const result = (await admin(context.api, 'POST', '/import/apply', { ...body, ...(expectHash === undefined ? {} : { expectHash }), ...(choices === undefined ? {} : { choices }) })) as { applied?: unknown };
       return { summary: 'Imported.', data: result };
+    },
+  }),
+  defineTool({
+    name: 'sync_openapi',
+    title: 'Sync an imported file',
+    description:
+      "Downloads an API file this backend imported from an address again and compares it with backend.json. With dry_run (the default) nothing is saved and the answer lists what would be added, changed and removed, with a hash. Run again with dry_run: false, that hash as expect_hash and any choices to apply it. Endpoints people edited keep their version unless a choice says take-new.",
+    scope: 'write',
+    input: {
+      source: z.string().min(1).max(2000).optional().describe('The address of the import to sync. Defaults to the newest import that came from an address.'),
+      dry_run: z.boolean().default(true).describe('True (the default) only compares. False applies the sync.'),
+      expect_hash: z.string().max(200).optional().describe('The hash from the dry run; the sync stops if the file changed since.'),
+      choices: z
+        .object({
+          add: z.record(z.string(), z.boolean()).optional(),
+          remove: z.record(z.string(), z.boolean()).optional(),
+          change: z.record(z.string(), z.enum(['take-new', 'keep-mine', 'merge'])).optional(),
+        })
+        .optional()
+        .describe('Per endpoint id: add (true or false), remove (true or false) and change (take-new, keep-mine or merge).'),
+    },
+    async run(context, { source, dry_run: dryRun, expect_hash: expectHash, choices }) {
+      const definition = (await admin(context.api, 'GET', '/definition')) as { imports?: { source: string; importedAt: string }[] };
+      const fromAddress = (definition.imports ?? []).filter((record) => /^https?:\/\//i.test(record.source));
+      if (fromAddress.length === 0) throw new ToolError('Nothing to sync: this backend has no import that came from an address. Use import_openapi with the file.');
+      const record = source === undefined ? fromAddress[fromAddress.length - 1] : fromAddress.find((entry) => entry.source === source);
+      if (record === undefined) throw new ToolError(`No import came from ${source ?? ''}. These can be synced: ${fromAddress.map((entry) => entry.source).join(', ')}.`);
+      const body = await importBody(context, { url: record.source });
+      if (dryRun) {
+        const preview = (await admin(context.api, 'POST', '/import/preview', body)) as { hash?: unknown; diff?: { added?: unknown[]; changed?: unknown[]; removed?: unknown[] } };
+        const count = (list: unknown[] | undefined): number => list?.length ?? 0;
+        const diff = preview.diff;
+        return {
+          summary: `${record.source}: ${String(count(diff?.added))} to add, ${String(count(diff?.changed))} changed, ${String(count(diff?.removed))} gone from the file. Nothing saved.`,
+          data: { source: record.source, lastImported: record.importedAt, ...preview },
+        };
+      }
+      const result = (await admin(context.api, 'POST', '/import/apply', { ...body, ...(expectHash === undefined ? {} : { expectHash }), ...(choices === undefined ? {} : { choices }) })) as { applied?: unknown };
+      return { summary: `Synced ${record.source}.`, data: result };
     },
   }),
   defineTool({

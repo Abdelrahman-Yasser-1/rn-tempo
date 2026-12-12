@@ -34,6 +34,8 @@ export interface ToolContext {
   baseUrl?: string;
   /** The backend's folder, for the tools that write files in it (handlers). Unset when the host has no folder. */
   dir?: string;
+  /** The MCP home with the records of the backends that serve MCP (`home.ts`), for list_projects. Unset in tests. */
+  home?: string;
 }
 
 /** A tool's context for one request: the shared context and that request's permissions. */
