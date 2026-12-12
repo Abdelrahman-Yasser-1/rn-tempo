@@ -5,6 +5,7 @@ import { Tip } from '../guide/Tip';
 import { HelpLink } from '../guide/HelpLink';
 import { GetStarted } from '../guide/GetStarted';
 import { createDemo, demoPaths, DEMO_NAME } from '../guide/demo';
+import { saveOnboarding, showsOnboarding, useOnboarding } from '../guide/onboardingState';
 import type { ShowTarget } from '../guide/checklist';
 import { useUsage, type UsageFlag } from '../guide/usage';
 import { useApi } from '../api/context';
@@ -20,6 +21,7 @@ import { DeviceQrSheet } from './DeviceQrSheet';
 import type { Place } from './signalStore';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
+const Onboarding = lazy(() => import('../guide/Onboarding').then((module) => ({ default: module.Onboarding })));
 const DemoCard = lazy(() => import('../guide/DemoCard').then((module) => ({ default: module.DemoCard })));
 export type HomeProps = Readonly<{
   onOpen: (path: string, place?: Place) => void;
@@ -69,6 +71,8 @@ export function Home({
     },
     onError: report,
   });
+  const setup = useOnboarding();
+  const setupShown = showsOnboarding(setup, backends.data);
   const demos = demoPaths();
   const demoBackend = list.find((backend) => demos.has(backend.path));
   const running = list.filter((backend) => backend.state === 'running');
@@ -91,7 +95,24 @@ export function Home({
               {list.length - running.length} stopped
             </p>
           </div>
+          {!setupShown && (
+            <button type="button" className="signal-quiet" onClick={() => { saveOnboarding({ step: 0, done: false }); }}>
+              Set up
+            </button>
+          )}
         </div>
+        {setupShown && (
+          <Suspense fallback={null}>
+            <Onboarding
+              state={setup ?? { step: 0, done: false, framework: null }}
+              backends={list}
+              canCreate={canCreate}
+              onCreate={onCreate}
+              onOpenFolder={onOpenFolder}
+              onShowMe={onShowMe}
+            />
+          </Suspense>
+        )}
         {list.length > 0 && <Suspense fallback={null}><DidYouKnow used={used} onShowMe={onShowMe} /></Suspense>}
         {demoBackend !== undefined && (
           <Suspense fallback={null}>

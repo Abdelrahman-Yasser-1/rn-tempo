@@ -123,6 +123,18 @@ newest version in `mockyard.whatsnew.seen`, so only later updates show it. The
 shortcuts sheet (⌘/) is `yard/ShortcutsSheet.tsx`. Both Did you know and What's
 new load as their own chunks to keep the first paint small.
 
+## First-run setup
+
+`Onboarding.tsx` with `onboardingState.ts` (T17.J2) is a card on Home with five
+steps: Welcome (the Shop API demo, recommended, or your own backend), your
+framework, HTTPS on your devices, Connect your app (the snippet, a QR for a
+phone, and the first request named when it arrives) and Next steps, which offers
+the Mocks tour once. It opens by itself only on a first run (no saved state and
+no backends) and stays, at the step it was left on, until Finish or Skip. Set up
+in Home's header brings it back. State is `mockyard.onboarding` on this computer;
+the framework picked there is the first snippet Connect shows. The card loads as
+its own chunk.
+
 ## Shop API demo
 
 The engine preset `shop-demo` (T17.J3) makes the sample; its definition is

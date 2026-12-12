@@ -553,12 +553,13 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - **Settings:** "Show tips" (on/off) and "Reset tips and tours".
   - **Tests:** every guide page parses, every `screen` exists, every screen has at least one page, and every `HelpLink` resolves (a CI check).
   - Done as (A5, A6): the Guide panel opens beside the place (Help for this screen, ⌘? or Ctrl+Shift+/, or any Learn more), follows the screen until the user picks a page there, and closes with Esc back to its opener; inside Connect help stays a dialog. Pages may list `questions` ("How do I…"), which search and ⌘K match and show; in ⌘K, `?` limits results to the guide and `>` to actions. Show tips and Reset tips and tours sit in the guide's footer and in the Help menu and ⌘K (reset also clears tours). An unknown front matter field now fails loading.
-- [ ] **T17.J2** First-run onboarding (skippable, resumable from Home):
+- [x] **T17.J2** First-run onboarding (skippable, resumable from Home):
   1. Welcome, with a choice: "Start with a sample project" (recommended) or "Create / open my own".
   2. Framework picker (Web, React Native/Expo, Flutter, iOS, Android, other). It sets the defaults for snippets and CORS.
   3. HTTPS check: it trusts the CA on the Mac and shows the device list with each device's CA state and a fix action.
   4. "Connect your app": the snippet for the chosen framework, plus the QR for a physical device. It waits for the first request and celebrates it ("Your app just called GET /api/v1/products").
   5. Next steps: the Get started checklist on Home.
+  - Done as: `guide/Onboarding.tsx` on Home, opened by itself only on a first run and resumed at its step until Finish or Skip; Set up on Home starts it again. The sample start makes the Shop API demo. The framework choice is the first snippet in Connect, and web choices bring Connect's CORS check. The HTTPS step uses the Devices list with its Install actions, and nothing changes until one is pressed. Connect names the first request that arrives after the step opens. Next steps offers the Mocks tour once.
 - [x] **T17.J3** Sample project "Shop API demo", created in one click. It shows every feature with realistic data:
   - endpoints with scenarios (normal, empty, 401, 500, slow), a JS handler, data collections, app users and login
   - CMS content in English and Arabic, media, webhooks, SSE, WebSocket and GraphQL

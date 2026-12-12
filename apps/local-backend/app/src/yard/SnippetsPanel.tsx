@@ -21,6 +21,7 @@ import {
   type ClientTarget,
   type Framework,
 } from '../lib/snippets';
+import { preferredFramework } from '../guide/onboardingState';
 import { CopyButton } from '../ui/CopyButton';
 
 interface Cors {
@@ -123,8 +124,9 @@ function QuickStart({ framework }: { framework: Framework }) {
 /** "Connect your app" (T17.F3): pick the framework and where the app runs, then copy the snippet. */
 export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
   const id = useId();
-  const [framework, setFramework] = useState<Framework>('react-native');
-  const [target, setTarget] = useState<ClientTarget>('ios-simulator');
+  // Setup's framework choice (T17.J2) picks the first snippet; the person can change it here.
+  const [framework, setFramework] = useState<Framework>(() => preferredFramework() ?? 'react-native');
+  const [target, setTarget] = useState<ClientTarget>(() => FRAMEWORKS.find((item) => item.id === framework)?.target ?? 'ios-simulator');
   const definition = useAdminQuery<Definition>(backend.path, '/definition');
   const scheme = backend.scheme ?? 'https';
   const port = backend.port ?? backend.configuredPort ?? 8443;
