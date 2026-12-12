@@ -78,7 +78,7 @@ describe('App', () => {
     });
   });
 
-  it('T17.F4 offers Blank, From OpenAPI, Mobile app and CRUD starter', async () => {
+  it('T17.F4 offers Blank, From OpenAPI, Mobile app, CRUD starter and the Shop API demo', async () => {
     const created = { ...STOPPED, path: '/work/new', name: 'new' };
     const api = makeApi({
       pickNewFolder: () => Promise.resolve({ path: '/work/new', empty: true, hasBackend: false }),
@@ -94,13 +94,31 @@ describe('App', () => {
     const names = within(dialog)
       .getAllByRole('radio')
       .map((radio) => radio.closest('label')?.querySelector('strong')?.textContent);
-    expect(names).toEqual(['Blank', 'From OpenAPI', 'Mobile app', 'CRUD starter']);
+    expect(names).toEqual(['Blank', 'From OpenAPI', 'Mobile app', 'CRUD starter', 'Shop API demo']);
     await userEvent.click(within(dialog).getByRole('radio', { name: /CRUD starter/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
     await waitFor(() => {
       expect(api.createBackend).toHaveBeenCalledWith('/work/new', 'new', 'crud-starter', null);
     });
     expect(api.startBackend).not.toHaveBeenCalled();
+  });
+
+  it('AC-11: creates the Shop API demo from New backend', async () => {
+    const api = makeApi({
+      pickNewFolder: () => Promise.resolve({ path: '/work/shop', empty: true, hasBackend: false }),
+      createBackend: () => Promise.resolve({ ...STOPPED, path: '/work/shop', name: 'shop' }),
+    });
+    renderWithApi(<App />, api);
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'New backend' })[0] as HTMLButtonElement,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'New backend' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
+    await userEvent.click(await within(dialog).findByRole('radio', { name: /Shop API demo/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
+    await waitFor(() => {
+      expect(api.createBackend).toHaveBeenCalledWith('/work/shop', 'shop', 'shop-demo', null);
+    });
   });
 
   it('T17.F4 From OpenAPI creates a blank backend, starts it and opens the import dialog', async () => {

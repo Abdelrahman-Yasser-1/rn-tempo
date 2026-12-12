@@ -38,6 +38,12 @@ const STARTS: { value: Start; title: string; note: string; hint: string }[] = [
     hint: '',
     note: 'A tasks collection with three rows, and list, search, get, create, update and delete at /tasks.',
   },
+  {
+    value: 'shop-demo',
+    title: 'Shop API demo',
+    hint: ' (a sample to explore)',
+    note: 'A small shop that uses every feature once, with saved requests and tests. Sign in as sam / sampass.',
+  },
 ];
 
 const presetOf = (start: Start): Preset => (start === 'openapi' ? 'empty' : start);
