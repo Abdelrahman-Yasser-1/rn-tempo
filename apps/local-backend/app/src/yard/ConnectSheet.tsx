@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { HelpLink } from '../guide/HelpLink';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../api/context';
@@ -9,6 +9,13 @@ import { addressRows, type AddressRow } from '../lib/addresses';
 import { CopyButton } from '../ui/CopyButton';
 import { Modal } from '../ui/Modal';
 import { QrCode } from '../ui/QrCode';
+import { DevicesPanel } from './DevicesPanel';
+
+type Tab = 'app' | 'devices';
+const TABS: readonly { id: Tab; title: string }[] = [
+  { id: 'app', title: 'Your app' },
+  { id: 'devices', title: 'Devices' },
+];
 export function ConnectSheet({
   backend,
   onClose,
@@ -20,6 +27,9 @@ export function ConnectSheet({
 }) {
   const api = useApi();
   const me = useMe();
+  const [tab, setTab] = useState<Tab>('app');
+  // A team server's backends are reached on its public address, so there are no local devices to set up.
+  const tabbed = api.team === null;
   const certs = useQuery({
     queryKey: keys.admin(backend.path, 'certs'),
     queryFn: () => api.certInfo(backend.path),
@@ -37,46 +47,105 @@ export function ConnectSheet({
           ]
         : addressRows(backend, certs.data?.lan ?? null);
   const phone = rows.find((row) => row.label === 'Phone on Wi-Fi')?.url ?? null;
+  const pick = (next: Tab) => {
+    setTab(next);
+    document.getElementById(`signal-connect-tab-${next}`)?.focus();
+  };
+  const onTabKey = (event: KeyboardEvent) => {
+    const index = TABS.findIndex((item) => item.id === tab);
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const next =
+      event.key === 'Home'
+        ? TABS[0]
+        : event.key === 'End'
+          ? TABS.at(-1)
+          : step
+            ? TABS[(index + step + TABS.length) % TABS.length]
+            : undefined;
+    if (next) {
+      event.preventDefault();
+      pick(next.id);
+    }
+  };
   return (
     <Modal title={`Connect to ${backend.name}`} onClose={onClose} wide>
-      <div className="signal-connect">
-        <div className="signal-section-heading">
-          <h3>Your app</h3>
-
+      {tabbed && (
+        <div className="tabs small" role="tablist" aria-label="Connect" onKeyDown={onTabKey}>
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              id={`signal-connect-tab-${item.id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              aria-controls={`signal-connect-panel-${item.id}`}
+              tabIndex={tab === item.id ? 0 : -1}
+              onClick={() => {
+                setTab(item.id);
+              }}
+            >
+              {item.title}
+            </button>
+          ))}
         </div>
-        {backend.state !== 'running' ? (
-          <p>Start {backend.name} to connect your app.</p>
-        ) : (
-          <>
-            <p className="signal-muted">Use one of these as the API address in your app.</p>
-            {certs.isError && <p role="alert">{certs.error.message}</p>}
-            <ul className="signal-addresses">
-              {rows.map((row) => (
-                <li key={row.label}>
-                  <strong>{row.label}</strong>
-                  {row.url ? (
-                    <>
-                      <code>{row.url}</code>
-                      <CopyButton text={row.url} />
-                    </>
-                  ) : (
-                    <span className="signal-muted">
-                      {certs.isPending ? 'Checking network address…' : row.note}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {phone && (
-              <div className="signal-qr">
-                <QrCode text={phone} label="QR code for the phone API address" />
-                <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
-              </div>
-            )}
-          </>
-        )}
-        <HelpLink page="connect">Learn more</HelpLink>
-      </div>
+      )}
+      {tabbed && tab === 'devices' ? (
+        <div
+          id="signal-connect-panel-devices"
+          role="tabpanel"
+          aria-labelledby="signal-connect-tab-devices"
+          className="signal-connect"
+        >
+          <DevicesPanel backend={backend} lan={certs.data?.lan ?? null} />
+        </div>
+      ) : (
+        <div
+          className="signal-connect"
+          {...(tabbed
+            ? {
+                id: 'signal-connect-panel-app',
+                role: 'tabpanel',
+                'aria-labelledby': 'signal-connect-tab-app',
+              }
+            : {})}
+        >
+          <div className="signal-section-heading">
+            <h3>Your app</h3>
+          </div>
+          {backend.state !== 'running' ? (
+            <p>Start {backend.name} to connect your app.</p>
+          ) : (
+            <>
+              <p className="signal-muted">Use one of these as the API address in your app.</p>
+              {certs.isError && <p role="alert">{certs.error.message}</p>}
+              <ul className="signal-addresses">
+                {rows.map((row) => (
+                  <li key={row.label}>
+                    <strong>{row.label}</strong>
+                    {row.url ? (
+                      <>
+                        <code>{row.url}</code>
+                        <CopyButton text={row.url} />
+                      </>
+                    ) : (
+                      <span className="signal-muted">
+                        {certs.isPending ? 'Checking network address…' : row.note}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {phone && (
+                <div className="signal-qr">
+                  <QrCode text={phone} label="QR code for the phone API address" />
+                  <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
+                </div>
+              )}
+            </>
+          )}
+          <HelpLink page="connect">Learn more</HelpLink>
+        </div>
+      )}
       {children}
     </Modal>
   );

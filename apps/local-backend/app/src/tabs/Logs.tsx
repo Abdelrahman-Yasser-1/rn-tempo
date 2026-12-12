@@ -29,6 +29,19 @@ function Detail({ entry, onClose }: { entry: RequestEntry; onClose: () => void }
         {entry.scenario === undefined ? '' : ` (scenario ${entry.scenario})`}
       </p>
       {networkNote(entry.network) === null ? null : <p className="muted">Network: {networkNote(entry.network)}.</p>}
+      {entry.requestIssues === undefined ? null : (
+        <section aria-label="Breaks the API spec">
+          <h3>Breaks the API spec</h3>
+          <p className="muted">The endpoint answered anyway. Set invalidRequests to reject in backend.json to answer 400 instead.</p>
+          <ul>
+            {entry.requestIssues.map((issue) => (
+              <li key={issue.path}>
+                <code>{issue.path}</code>: {issue.message}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <h3>Request headers</h3>
       <pre>{bodyText(entry.req.headers, undefined)}</pre>
       <h3>Request body</h3>
@@ -170,6 +183,14 @@ export function Logs({ backend }: { backend: BackendStatus }) {
                       {entry.url}
                     </button>
                     {entry.operation === undefined ? null : <span className="muted"> {entry.operation}</span>}
+                    {entry.requestIssues === undefined ? null : (
+                      <>
+                        {' '}
+                        <span className="badge flagged" title="This request breaks the API spec">
+                          breaks spec
+                        </span>
+                      </>
+                    )}
                   </td>
                   <td className={entry.status > 0 && entry.status < 400 ? 'ok' : 'bad'}>{entry.status === 0 ? 'closed' : entry.status}</td>
                   <td>{entry.ms}</td>

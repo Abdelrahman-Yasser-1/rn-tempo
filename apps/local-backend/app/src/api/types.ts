@@ -50,6 +50,36 @@ export interface Simulator {
   runtime: string;
 }
 
+/** Where an app can run (T17.F1). `browsers` is the Mac's own trust store, which Safari, Chrome and Edge use. */
+export type DeviceKind = 'iosSimulator' | 'androidEmulator' | 'androidDevice' | 'browsers';
+
+/** Whether a device accepts the local CA (T17.F2). `unknown` when the device does not say. */
+export type DeviceTrust = 'trusted' | 'installedNotTrusted' | 'notInstalled' | 'unknown';
+
+export interface Device {
+  /** The simulator udid, the adb serial, or `browsers`. */
+  id: string;
+  kind: DeviceKind;
+  name: string;
+  /** The runtime (`iOS 18.0`), the API level (`API 35`), or a state such as `unauthorized`. */
+  detail: string | null;
+  /** The host the device reaches this computer on. `null` means the computer's network address. */
+  host: string | null;
+  trust: DeviceTrust;
+  /** Why the state is what it is, or the step left to do. */
+  trustNote: string | null;
+  /** `false` for an Android device that is unauthorized or offline: nothing can be installed on it yet. */
+  ready: boolean;
+}
+
+export interface DeviceList {
+  devices: Device[];
+  /** Tools that could not be used, such as adb missing, so an empty list is not read as "no devices". */
+  problems: string[];
+  /** Whether the local CA exists. Without it every state is unknown. */
+  hasCa: boolean;
+}
+
 export interface HttpRequest {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
@@ -129,7 +159,7 @@ export interface Scenario {
   schema?: JsonSchema;
 }
 
-/** What a request must look like (from an imported API file). A request that does not match answers 400. */
+/** What a request must look like (from an imported API file). A request that does not match is flagged or answered 400, as `invalidRequests` says. */
 export interface RequestSchemas {
   params?: JsonSchema;
   query?: JsonSchema;
@@ -139,6 +169,8 @@ export interface RequestSchemas {
   headers?: { name: string; required?: boolean; example?: string }[];
   /** When a required header is missing: `inherit` (the backend's setting), `log` or `reject` (400). */
   missingHeaders?: 'inherit' | 'log' | 'reject';
+  /** When a request breaks `params`, `query` or `body`: `inherit` (the backend's setting), `log` or `reject` (400). */
+  invalidRequests?: 'inherit' | 'log' | 'reject';
   /** An example request body, used by Try it. */
   example?: unknown;
 }
@@ -278,6 +310,8 @@ export interface Definition {
   network?: NetworkDef;
   /** When a request leaves out a required header: `log` (the default) or `reject` (400). */
   missingHeaders?: 'log' | 'reject';
+  /** When a request breaks its endpoint's request schemas: `log` (the default, flagged in Traffic) or `reject` (400). */
+  invalidRequests?: 'log' | 'reject';
   testMode?: boolean;
   responses?: ResponsesDef;
   responseTemplates?: Record<string, ResponseTemplateDef>;

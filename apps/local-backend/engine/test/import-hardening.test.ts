@@ -90,7 +90,7 @@ describe('AC-LP-5 patterns from a file never run', () => {
     const { url } = await serve({
       name: 'long',
       endpoints: [
-        { id: 'echo', type: 'static', method: 'POST', path: '/echo/:id', body: { ok: true }, request: { body: { type: 'object', properties: { name: { type: 'string' } } }, query: { type: 'object', properties: { q: { type: 'string' } } } } },
+        { id: 'echo', type: 'static', method: 'POST', path: '/echo/:id', body: { ok: true }, request: { body: { type: 'object', properties: { name: { type: 'string' } } }, query: { type: 'object', properties: { q: { type: 'string' } } }, invalidRequests: 'reject' } },
       ],
     });
     const post = (query: string, body: unknown): Promise<Response> => fetch(`${url}/echo/1${query}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

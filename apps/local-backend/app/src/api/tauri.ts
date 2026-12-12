@@ -38,6 +38,8 @@ export function createTauriTransport({ invoke, listen }: TauriDeps): Backend {
     exportSnapshot: (path) => invoke('export_snapshot', { path }),
     restoreSnapshot: () => invoke('restore_snapshot'),
     listSimulators: () => invoke('list_simulators'),
+    listDevices: () => invoke('list_devices'),
+    openAndroidSecurity: (serial) => invoke('open_android_security_settings', { serial }),
     reveal: (path, target) => invoke('reveal', { path, target }),
     openDocs: (path, target) => invoke('open_docs', { path, target }),
     createHandler: (path, name) => invoke('create_handler', { path, name }),

@@ -789,6 +789,10 @@ fieldset.plain-fieldset legend {
   color: var(--ok);
   border-color: var(--ok);
 }
+.badge.flagged {
+  color: var(--warn);
+  border-color: var(--warn);
+}
 .badge.scheduled {
   color: var(--warn);
   border-color: var(--warn);

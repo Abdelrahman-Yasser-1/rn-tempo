@@ -15,6 +15,8 @@ export interface RecordedRequest {
   matchedBy?: 'header' | 'then' | 'forced' | 'when' | 'normal';
   /** The headers the endpoint marks `required` that the request left out. Absent when none were. */
   missingHeaders?: string[];
+  /** The fields that break the endpoint's `request` schemas, when the endpoint answered anyway. */
+  requestIssues?: { path: string; message: string }[];
   /** No endpoint answered, so the request went to the proxy target. */
   proxied?: true;
   req: { headers: unknown; body: unknown; truncated?: true };

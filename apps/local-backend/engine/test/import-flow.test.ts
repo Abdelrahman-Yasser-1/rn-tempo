@@ -57,7 +57,7 @@ describe('AC-LP-5 serving an imported Swagger 2.0 file', () => {
   });
 
   it('AC-LP-5 answers 400 with the names of the wrong fields when a request does not match', async () => {
-    const { url, apply, token } = await setup();
+    const { url, apply, token } = await setup({ name: 'shop', invalidRequests: 'reject' });
     await apply(fixture('petstore-swagger2.json'));
     const bearer = await token();
     expect(bearer).not.toBe('');
@@ -113,7 +113,7 @@ describe('AC-LP-5 serving an imported Swagger 2.0 file', () => {
 
 describe('AC-LP-5 importing an OpenAPI 3.1 file', () => {
   it('AC-LP-5 serves each documented response and validates the oneOf body', async () => {
-    const { url, apply } = await setup();
+    const { url, apply } = await setup({ name: 'shop', invalidRequests: 'reject' });
     await apply(fixture('oas31-features.json'));
     const created = await fetch(`${url}/api/v1/shapes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     expect(created.status).toBe(401);

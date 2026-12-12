@@ -63,14 +63,22 @@ it('AC-3 explains an empty backend list without unbuilt actions', async () => {
   expect(screen.queryByText(/Did you know|soon|coming later/i)).toBeNull();
 });
 
-it('AC-4 lists devices without claiming certificate trust detection', async () => {
+it('AC-4 lists devices with their CA state', async () => {
   renderWithApi(<Home {...props()} />, makeApi({
-    listSimulators: () => Promise.resolve([{ udid: 'phone', name: 'iPhone', runtime: 'iOS 26' }]),
+    listDevices: () => Promise.resolve({
+      hasCa: true,
+      problems: [],
+      devices: [
+        { id: 'phone', kind: 'iosSimulator', name: 'iPhone', detail: 'iOS 26', host: 'localhost', trust: 'trusted', trustNote: null, ready: true },
+        { id: 'emulator-5554', kind: 'androidEmulator', name: 'Pixel', detail: 'API 35', host: '10.0.2.2', trust: 'notInstalled', trustNote: null, ready: true },
+      ],
+    }),
   }));
   expect(await screen.findByText('iPhone')).toBeInTheDocument();
-  expect(screen.getByText('iOS 26')).toBeInTheDocument();
-  expect(screen.getByText('Simulators and phones that can reach this Mac.')).toBeInTheDocument();
-  expect(screen.queryByText(/CA state|certificate/)).toBeNull();
+  expect(screen.getByText('iOS simulator · iOS 26')).toBeInTheDocument();
+  expect(screen.getByText('Trusted')).toBeInTheDocument();
+  expect(screen.getByText('Not installed')).toBeInTheDocument();
+  expect(screen.getByText('1 of 2 devices trust HTTPS.')).toBeInTheDocument();
 });
 
 it('AC-5 names its heading, list, states and progress for assistive technology', async () => {

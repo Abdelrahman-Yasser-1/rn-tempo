@@ -90,6 +90,16 @@ describe('Logs', () => {
     expect(screen.queryByRole('complementary', { name: 'Request detail' })).not.toBeInTheDocument();
   });
 
+  it('marks a request that breaks the API spec and lists the wrong fields in the drawer', async () => {
+    const { send } = setup();
+    send({ ...entry(1, 'POST', '/pets', 201), requestIssues: [{ path: 'body.name', message: 'Invalid input: expected string, received number' }] });
+    send(entry(2, 'GET', '/pets', 200));
+    expect(screen.getAllByText('breaks spec')).toHaveLength(1);
+    await userEvent.click(within(screen.getByRole('row', { name: /breaks spec/ })).getByRole('button', { name: '/pets' }));
+    const issues = screen.getByRole('region', { name: 'Breaks the API spec' });
+    expect(issues).toHaveTextContent('body.name: Invalid input: expected string, received number');
+  });
+
   it('exports the shown requests as JSON through Rust', async () => {
     const { api, send } = setup();
     vi.mocked(api.saveExport).mockResolvedValue('/Users/me/log.json');

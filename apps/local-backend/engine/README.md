@@ -125,6 +125,13 @@ and lists the missing headers in the request log entry (`missingHeaders`); `reje
 (`request.missingHeaders`: `inherit`, `log` or `reject`); the endpoint's own setting wins. Like the other
 request checks, it applies to static endpoints when the endpoint itself responds, not when a scenario does.
 
+`request.params`, `request.query` and `request.body` (JSON Schemas, filled in by an API import) say what a valid
+request looks like (T17.H4). When a request breaks them, `invalidRequests` decides: `log` (the default) responds as
+usual and lists the wrong fields in the request log entry (`requestIssues`: `{ path, message }`, such as
+`body.name`), which Traffic marks; `reject` responds 400 with the same list in `errors`. A body that is not JSON is
+noted as `body` or refused the same way. Set it for the whole backend (top-level `invalidRequests`) or for one
+endpoint (`request.invalidRequests`: `inherit`, `log` or `reject`); the endpoint's own setting wins.
+
 ## App users and auth
 
 Built-in tables (their names start with `_`, which no collection name can) live in the same SQLite file:

@@ -5,6 +5,7 @@ import type {
   CertInfo,
   CliAction,
   CliOutput,
+  DeviceList,
   DocsTarget,
   EventsState,
   FolderPick,
@@ -99,6 +100,10 @@ export interface Backend {
   exportSnapshot: (path: string) => Promise<string | null>;
   restoreSnapshot: () => Promise<BackendStatus | null>;
   listSimulators: () => Promise<Simulator[]>;
+  /** Simulators, emulators, USB devices and the Mac's browsers, each with its CA trust state. Desktop only. */
+  listDevices: () => Promise<DeviceList>;
+  /** Opens the security settings on an Android device, where the copied CA is installed. Desktop only. */
+  openAndroidSecurity: (serial: string) => Promise<void>;
   reveal: (path: string, target: RevealTarget) => Promise<void>;
   openDocs: (path: string, target: DocsTarget) => Promise<void>;
   createHandler: (path: string, name: string) => Promise<string>;
