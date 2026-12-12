@@ -1,6 +1,8 @@
+import { resolve } from 'node:path';
 import type { EngineInfo, RequestEntry, Stats } from '../shared/admin-api.ts';
 import { admin, defineTool, type McpTool } from './define.ts';
 import { untrusted } from './guard.ts';
+import { listRunning } from './home.ts';
 import { logRow } from './log-view.ts';
 import { DATA_TOOLS } from './tools-data.ts';
 import { RUNNER_TOOLS } from './tools-runner.ts';
@@ -31,6 +33,19 @@ const CORE_TOOLS: readonly McpTool[] = [
       const baseUrl = known ?? `${info.https ? 'https' : 'http'}://127.0.0.1:${String(info.port)}`;
       const broken = info.lastReloadError === null ? '' : ' The last edit of backend.json did not load.';
       return { summary: `${info.name} runs at ${baseUrl}.${broken}`, data: { ...info, baseUrl, stats } };
+    },
+  }),
+  defineTool({
+    name: 'list_projects',
+    title: 'List running backends',
+    description:
+      'The backends on this computer that serve MCP right now: name, folder and MCP address, with the one this server controls marked current. This server always controls the same backend; to work on another, connect to its address with the same token.',
+    scope: 'read',
+    input: {},
+    async run({ home, dir }) {
+      if (home === undefined) return { summary: 'This server does not know the other backends.', data: [] };
+      const rows = listRunning(home).map((record) => ({ name: record.name, folder: record.dir, mcpUrl: record.url, startedAt: record.startedAt, current: dir !== undefined && resolve(record.dir) === resolve(dir) }));
+      return { summary: `${String(rows.length)} backend(s) serve MCP on this computer.`, data: rows };
     },
   }),
   defineTool({
