@@ -175,8 +175,11 @@ describe('AC-LB-5 a handler endpoint runs its JS with db access', () => {
   }, 60_000);
 
   it('serves several requests at once, more than there are workers', async () => {
-    const { url } = await start({ 'slowish.js': `export default async (ctx) => { await new Promise((r) => setTimeout(r, 100)); return { n: ctx.req.body.n }; };` });
-    const answers = await Promise.all(Array.from({ length: 10 }, (_, n) => post(`${url}/h/slowish`, { n }).then(json)));
+    // Not named `slow…`: those get a 400 ms limit, which a worker that is still starting can use up on a busy machine.
+    const { url } = await start({ 'busy.js': `export default async (ctx) => { await new Promise((r) => setTimeout(r, 100)); return { n: ctx.req.body.n }; };` });
+    const responses = await Promise.all(Array.from({ length: 10 }, (_, n) => post(`${url}/h/busy`, { n })));
+    expect(responses.map((response) => response.status)).toEqual(Array.from({ length: 10 }, () => 200));
+    const answers = await Promise.all(responses.map(json));
     expect(answers.map((answer) => answer.n)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 });
