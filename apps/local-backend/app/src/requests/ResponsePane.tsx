@@ -29,10 +29,86 @@ export type ResponsePaneProps = Readonly<{
   checking?: boolean;
   /** Whether the request has checks or variables, so the Tests view is offered. */
   hasChecks?: boolean;
+  /** Where the copied variables can be kept; left out when the user can't edit. */
+  copyTo?: CopyTarget | undefined;
 }>;
 
+/**
+ * The active environment the copied variables can be put into. `save` answers what it did, in words; it is left out for
+ * a built-in environment, which can't be changed.
+ */
+export type CopyTarget = Readonly<{
+  environment: string;
+  save?: (values: Record<string, string>) => Promise<string>;
+}>;
+
+/** Puts the variables a request's checks copied into the active environment, so the next request can use them. */
+function CopyToEnvironment({
+  target,
+  values,
+}: {
+  target: CopyTarget;
+  values: Record<string, string>;
+}) {
+  const [state, setState] = useState<
+    | { kind: 'idle' }
+    | { kind: 'saving' }
+    | { kind: 'done'; text: string }
+    | { kind: 'failed'; text: string }
+  >({ kind: 'idle' });
+  const { save } = target;
+  if (save === undefined)
+    return (
+      <p className="runner-muted">
+        {target.environment} can’t be changed. Pick another environment to keep these values.
+      </p>
+    );
+  return (
+    <div className="runner-copy-env">
+      <button
+        type="button"
+        disabled={state.kind === 'saving'}
+        onClick={() => {
+          setState({ kind: 'saving' });
+          save(values).then(
+            (text) => {
+              setState({ kind: 'done', text });
+            },
+            (reason: unknown) => {
+              setState({
+                kind: 'failed',
+                text: reason instanceof Error ? reason.message : String(reason),
+              });
+            },
+          );
+        }}
+      >
+        {state.kind === 'saving' ? 'Saving…' : `Put in ${target.environment}`}
+      </button>
+      {state.kind === 'done' && (
+        <span role="status" className="runner-copy-done">
+          {state.text}
+        </span>
+      )}
+      {state.kind === 'failed' && (
+        <span role="alert" className="runner-error">
+          The values were not saved: {state.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** The checks' results (T17.E5): pass or fail for each, then the variables copied from the response. */
-function TestsView({ tests, checking }: { tests: TestsOutcome | undefined; checking: boolean }) {
+function TestsView({
+  tests,
+  checking,
+  copyTo,
+}: {
+  tests: TestsOutcome | undefined;
+  checking: boolean;
+  copyTo: CopyTarget | undefined;
+}) {
   if (checking) return <p className="runner-muted">Running checks…</p>;
   if (tests?.error !== undefined)
     return (
@@ -91,6 +167,13 @@ function TestsView({ tests, checking }: { tests: TestsOutcome | undefined; check
                 ))}
               </tbody>
             </table>
+          )}
+          {variables.length > 0 && copyTo !== undefined && (
+            <CopyToEnvironment
+              key={`${copyTo.environment} ${JSON.stringify(outcome.variables)}`}
+              target={copyTo}
+              values={outcome.variables}
+            />
           )}
           {outcome.missing.length > 0 && (
             <p className="runner-problem">Found nothing for {outcome.missing.join(', ')}.</p>
@@ -184,6 +267,7 @@ export function ResponsePane({
   tests,
   checking = false,
   hasChecks = false,
+  copyTo,
 }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
@@ -292,7 +376,7 @@ export function ResponsePane({
             </tbody>
           </table>
         ) : shown === 'tests' ? (
-          <TestsView tests={tests} checking={checking} />
+          <TestsView tests={tests} checking={checking} copyTo={copyTo} />
         ) : (
           <Timeline response={response} />
         )}

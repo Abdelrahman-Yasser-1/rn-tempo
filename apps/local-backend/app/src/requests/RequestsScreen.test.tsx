@@ -647,6 +647,53 @@ describe('Tests', () => {
     });
     expect(calls('POST', '/runner/send')).toHaveLength(1);
   });
+
+  it('puts the copied variables into the active environment', async () => {
+    const { calls } = setup({
+      'POST /runner/send': () => orderResponse,
+      'POST /runner/checks': () => ({
+        passed: true,
+        results: [],
+        variables: { orderId: '4471', token: 'tok_9' },
+        missing: [],
+      }),
+      'PUT /runner/environments/:name': (request) => ({
+        name: 'Staging',
+        variables: (json(request) as { variables: unknown[] }).variables,
+      }),
+    });
+    await newRequest();
+    await userEvent.click(part(/^Tests/));
+    await userEvent.click(screen.getByRole('button', { name: 'Add variable' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Variable 1 name' }), {
+      target: { value: 'orderId' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Variable 1 JSON path' }), {
+      target: { value: 'order.orderId' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const views = screen.getByRole('tablist', { name: 'Response views' });
+    await userEvent.click(await within(views).findByRole('tab', { name: /^Tests/ }));
+    await screen.findByRole('table', { name: 'Variables copied' });
+    expect(
+      screen.getByText('Local can’t be changed. Pick another environment to keep these values.'),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+        name: /Staging/,
+      }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Put in Staging' }));
+    expect(await screen.findByText('Saved to Staging: 1 updated, 1 added.')).toBeInTheDocument();
+    expect(json(calls('PUT', '/runner/environments/Staging')[0] as HttpRequest)).toEqual({
+      variables: [
+        { name: 'baseUrl', value: 'https://staging.example.com' },
+        { name: 'token', secret: true, value: 'tok_9' },
+        { name: 'orderId', value: '4471' },
+      ],
+    });
+  });
 });
 
 describe('Environments', () => {
