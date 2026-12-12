@@ -2,13 +2,19 @@ import { useState } from 'react';
 
 import type { RunnerResponse, RunnerSavedScenario } from '../api/admin-api.gen';
 
+import { describeCheck, type TestsOutcome } from './checks';
 import { formatSize, statusTone } from './model';
 import { ResponseBody } from './ResponseBody';
 import { SaveMockDialog } from './SaveMockDialog';
 
-const VIEWS = ['body', 'headers', 'timeline'] as const;
+const VIEWS = ['body', 'headers', 'timeline', 'tests'] as const;
 type View = (typeof VIEWS)[number];
-const VIEW_NAMES: Record<View, string> = { body: 'Body', headers: 'Headers', timeline: 'Timeline' };
+const VIEW_NAMES: Record<View, string> = {
+  body: 'Body',
+  headers: 'Headers',
+  timeline: 'Timeline',
+  tests: 'Tests',
+};
 
 export type ResponsePaneProps = Readonly<{
   response: RunnerResponse | undefined;
@@ -18,7 +24,82 @@ export type ResponsePaneProps = Readonly<{
   method?: string;
   /** Saves the response as a scenario of the endpoint that answers it; left out when the user can't edit. */
   saveMock?: (name: string, replace: boolean) => Promise<RunnerSavedScenario>;
+  /** The checks run on this response, when the request has any. */
+  tests?: TestsOutcome | undefined;
+  checking?: boolean;
+  /** Whether the request has checks or variables, so the Tests view is offered. */
+  hasChecks?: boolean;
 }>;
+
+/** The checks' results (T17.E5): pass or fail for each, then the variables copied from the response. */
+function TestsView({ tests, checking }: { tests: TestsOutcome | undefined; checking: boolean }) {
+  if (checking) return <p className="runner-muted">Running checks…</p>;
+  if (tests?.error !== undefined)
+    return (
+      <p role="alert" className="runner-error">
+        The checks could not run: {tests.error}
+      </p>
+    );
+  const outcome = tests?.outcome;
+  if (outcome === undefined)
+    return <p className="runner-muted">Send the request again to run its checks.</p>;
+  const failed = outcome.results.filter((result) => !result.passed).length;
+  const total = outcome.results.length;
+  const variables = Object.entries(outcome.variables);
+  return (
+    <div className="runner-test-results">
+      {total > 0 && (
+        <p className={`runner-test-summary ${failed === 0 ? 'ok' : 'bad'}`} role="status">
+          {failed === 0
+            ? `All ${String(total)} ${total === 1 ? 'check' : 'checks'} passed.`
+            : `${String(failed)} of ${String(total)} ${total === 1 ? 'check' : 'checks'} failed.`}
+        </p>
+      )}
+      {total > 0 && (
+        <ul className="runner-test-list" aria-label="Check results">
+          {outcome.results.map((result, index) => (
+            <li key={index} className={result.passed ? 'ok' : 'bad'}>
+              <strong>{result.passed ? 'Passed' : 'Failed'}</strong>{' '}
+              <span className="runner-code">{describeCheck(result.check)}</span>
+              {!result.passed && (
+                <span className="runner-test-detail">
+                  {result.message ?? ''}
+                  {result.actual !== undefined && ` Got ${result.actual}.`}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {(variables.length > 0 || outcome.missing.length > 0) && (
+        <>
+          <h3 className="runner-section">Variables</h3>
+          {variables.length > 0 && (
+            <table className="runner-headers" aria-label="Variables copied">
+              <thead>
+                <tr>
+                  <th scope="col">Variable</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {variables.map(([name, value]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {outcome.missing.length > 0 && (
+            <p className="runner-problem">Found nothing for {outcome.missing.join(', ')}.</p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 /** A scenario name from the path the response came from and its status (`checkout-200`). */
 export function suggestedScenario(url: string, status: number): string {
@@ -94,7 +175,16 @@ function Timeline({ response }: { response: RunnerResponse }) {
 }
 
 /** The response (R1, R8): status, time and size, then the body, the headers or the timing breakdown. */
-export function ResponsePane({ response, error, sending, method, saveMock }: ResponsePaneProps) {
+export function ResponsePane({
+  response,
+  error,
+  sending,
+  method,
+  saveMock,
+  tests,
+  checking = false,
+  hasChecks = false,
+}: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
   if (sending)
@@ -118,6 +208,10 @@ export function ResponsePane({ response, error, sending, method, saveMock }: Res
       </section>
     );
   const tone = statusTone(response.status);
+  const views = VIEWS.filter((item) => item !== 'tests' || hasChecks || tests !== undefined);
+  const shown: View = views.includes(view) ? view : 'body';
+  const results = tests?.outcome?.results ?? [];
+  const passedCount = results.filter((result) => result.passed).length;
   return (
     <section className="runner-response" aria-label="Response">
       <div className="runner-response-head">
@@ -150,13 +244,13 @@ export function ResponsePane({ response, error, sending, method, saveMock }: Res
         />
       )}
       <div className="runner-views" role="tablist" aria-label="Response views">
-        {VIEWS.map((item) => (
+        {views.map((item) => (
           <button
             key={item}
             type="button"
             role="tab"
             id={`runner-view-${item}`}
-            aria-selected={view === item}
+            aria-selected={shown === item}
             aria-controls="runner-view-panel"
             onClick={() => {
               setView(item);
@@ -164,18 +258,23 @@ export function ResponsePane({ response, error, sending, method, saveMock }: Res
           >
             {VIEW_NAMES[item]}
             {item === 'headers' && <span className="runner-count">{response.headers.length}</span>}
+            {item === 'tests' && results.length > 0 && (
+              <span className={`runner-count ${passedCount === results.length ? 'ok' : 'bad'}`}>
+                {passedCount}/{results.length}
+              </span>
+            )}
           </button>
         ))}
       </div>
       <div
         id="runner-view-panel"
         role="tabpanel"
-        aria-labelledby={`runner-view-${view}`}
+        aria-labelledby={`runner-view-${shown}`}
         className="runner-view"
       >
-        {view === 'body' ? (
+        {shown === 'body' ? (
           <ResponseBody response={response} />
-        ) : view === 'headers' ? (
+        ) : shown === 'headers' ? (
           <table className="runner-headers" aria-label="Response headers">
             <thead>
               <tr>
@@ -192,6 +291,8 @@ export function ResponsePane({ response, error, sending, method, saveMock }: Res
               ))}
             </tbody>
           </table>
+        ) : shown === 'tests' ? (
+          <TestsView tests={tests} checking={checking} />
         ) : (
           <Timeline response={response} />
         )}

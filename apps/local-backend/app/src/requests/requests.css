@@ -760,3 +760,54 @@
   border: 1px solid var(--md-line);
   border-radius: var(--md-r2);
 }
+
+/* Tests (T17.E5). */
+.runner-check-list {
+  display: grid;
+  gap: var(--md-s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runner-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s2);
+}
+.runner-check-row input {
+  min-width: 8rem;
+  flex: 1;
+}
+.runner-check-row .runner-problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+.runner-row-actions {
+  margin: var(--md-s3) 0 var(--md-s6);
+}
+.runner-test-summary {
+  font-family: var(--md-mono);
+}
+.runner-test-summary.ok,
+.runner-test-list .ok strong,
+.runner-count.ok {
+  color: var(--md-healthy);
+}
+.runner-test-summary.bad,
+.runner-test-list .bad strong,
+.runner-count.bad {
+  color: var(--md-failed);
+}
+.runner-test-list {
+  display: grid;
+  gap: var(--md-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runner-test-detail {
+  display: block;
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+}
