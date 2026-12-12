@@ -15,6 +15,7 @@ use crate::engine::Launch;
 pub enum Preset {
     TempoTemplate,
     CrudStarter,
+    ShopDemo,
     Empty,
 }
 
@@ -23,6 +24,7 @@ impl Preset {
         match self {
             Self::TempoTemplate => "tempo-template",
             Self::CrudStarter => "crud-starter",
+            Self::ShopDemo => "shop-demo",
             Self::Empty => "empty",
         }
     }
@@ -313,6 +315,10 @@ mod tests {
         assert_eq!(
             strings(create_args(Path::new("/b"), "x", Preset::CrudStarter, None))[5],
             "crud-starter"
+        );
+        assert_eq!(
+            strings(create_args(Path::new("/b"), "x", Preset::ShopDemo, None))[5],
+            "shop-demo"
         );
         assert_eq!(
             strings(snapshot_export_args(Path::new("/b"), Path::new("/s.zip"))),

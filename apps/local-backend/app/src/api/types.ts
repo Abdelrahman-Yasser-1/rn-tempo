@@ -17,7 +17,7 @@ export interface BackendStatus {
   logTail: string[];
 }
 
-export type Preset = 'tempo-template' | 'crud-starter' | 'empty';
+export type Preset = 'tempo-template' | 'crud-starter' | 'shop-demo' | 'empty';
 
 export interface FolderPick {
   path: string;
