@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import type { Backend } from './api/client';
 import { ApiProvider } from './api/context';
 import { browserDeps, createWebTransport } from './api/web';
+import { withUsage } from './guide/usage';
 import { App } from './shell/App';
 import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
@@ -36,7 +37,7 @@ void pickTransport().then((api) => {
   createRoot(mount).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <ApiProvider api={api}>
+        <ApiProvider api={withUsage(api)}>
           <WebGate session={api.session}>
             <App />
           </WebGate>
