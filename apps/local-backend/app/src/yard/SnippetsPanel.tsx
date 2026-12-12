@@ -1,0 +1,188 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+
+import { adminSend } from '../api/client';
+import { useApi, useCapabilities } from '../api/context';
+import type { BackendStatus, Definition } from '../api/types';
+import { StatusChip } from '../components/StatusChip';
+import { useAdminQuery, useRefresh } from '../hooks/lb';
+import { DEVICES_KEY, TRUST } from '../lib/devices';
+import { errorMessage } from '../lib/errors';
+import {
+  baseUrl,
+  examplePath,
+  FRAMEWORKS,
+  isWeb,
+  snippetFor,
+  TARGETS,
+  WEB_ORIGINS,
+  type ClientTarget,
+  type Framework,
+} from '../lib/snippets';
+import { CopyButton } from '../ui/CopyButton';
+
+interface Cors {
+  origins?: '*' | string[];
+  credentials?: boolean;
+  maxAge?: number;
+}
+interface FaultsPage {
+  faults?: unknown;
+  cors?: Cors;
+}
+
+/** Whether a page on `origin` may call the backend, in words. */
+function corsLine(
+  cors: Cors | undefined,
+  origin: string | undefined,
+): { text: string; allowed: boolean } {
+  if (cors === undefined)
+    return {
+      text: 'CORS is off, so a web page on another origin cannot call this backend.',
+      allowed: false,
+    };
+  const origins = cors.origins ?? '*';
+  if (origins === '*') return { text: 'CORS allows every origin.', allowed: true };
+  if (origin !== undefined && origins.includes(origin))
+    return { text: `CORS allows ${origin}.`, allowed: true };
+  return {
+    text: `CORS allows ${origins.join(', ')}${origin === undefined ? '' : `, not ${origin}`}.`,
+    allowed: origin === undefined,
+  };
+}
+
+/** The web frameworks' extra lines: the CORS setting for the dev server's origin, and whether this Mac's browsers trust the CA. */
+function WebChecks({ backend, framework }: { backend: BackendStatus; framework: Framework }) {
+  const api = useApi();
+  const { trustLocalDevices } = useCapabilities();
+  const refresh = useRefresh(backend.path);
+  const page = useAdminQuery<FaultsPage>(backend.path, '/settings/faults');
+  const devices = useQuery({
+    queryKey: DEVICES_KEY,
+    queryFn: () => api.listDevices(),
+    enabled: trustLocalDevices && backend.scheme === 'https',
+  });
+  const origin = WEB_ORIGINS[framework];
+  const line = corsLine(page.data?.cors, origin);
+  const allow = useMutation({
+    mutationFn: async () => {
+      if (origin === undefined || page.data === undefined) return;
+      const cors = page.data.cors;
+      const list = cors?.origins === undefined || cors.origins === '*' ? [] : cors.origins;
+      // The page owns both keys: send the faults back as they are, and the CORS rules with the origin added.
+      await adminSend(api, backend.path, 'PUT', '/settings/faults', {
+        ...(page.data.faults === undefined ? {} : { faults: page.data.faults }),
+        cors: { ...cors, origins: [...list, origin] },
+      });
+    },
+    onSuccess: refresh,
+  });
+  const browsers = devices.data?.devices.find((device) => device.kind === 'browsers');
+  const trust = browsers === undefined ? null : TRUST[browsers.trust];
+  return (
+    <div className="signal-web-checks">
+      {page.data !== undefined && (
+        <p>
+          {line.text}{' '}
+          {!line.allowed && origin !== undefined && (
+            <button
+              type="button"
+              disabled={allow.isPending}
+              onClick={() => {
+                allow.mutate();
+              }}
+            >
+              Allow {origin}
+            </button>
+          )}
+        </p>
+      )}
+      {allow.isError && <p role="alert">{errorMessage(allow.error)}</p>}
+      {trust && (
+        <p className="signal-web-trust">
+          Browsers on this Mac: <StatusChip tone={trust.tone} icon={trust.icon} text={trust.text} />
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** "Connect your app" (T17.F3): pick the framework and where the app runs, then copy the snippet. */
+export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
+  const id = useId();
+  const [framework, setFramework] = useState<Framework>('react-native');
+  const [target, setTarget] = useState<ClientTarget>('ios-simulator');
+  const definition = useAdminQuery<Definition>(backend.path, '/definition');
+  const scheme = backend.scheme ?? 'https';
+  const port = backend.port ?? backend.configuredPort ?? 8443;
+  const url = baseUrl(target, scheme, port, lan);
+  const path = examplePath(definition.data?.endpoints ?? []);
+  const snippet = url === null ? null : snippetFor(framework, url, path, scheme === 'https');
+  return (
+    <section className="signal-snippets" aria-labelledby={`${id}-heading`}>
+      <div className="signal-section-heading">
+        <h3 id={`${id}-heading`}>Snippet</h3>
+      </div>
+      <div className="row">
+        <label>
+          Framework
+          <select
+            value={framework}
+            onChange={(event) => {
+              const next = FRAMEWORKS.find((item) => item.id === event.target.value);
+              if (next === undefined) return;
+              setFramework(next.id);
+              setTarget(next.target);
+            }}
+          >
+            {FRAMEWORKS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Runs on
+          <select
+            value={target}
+            onChange={(event) => {
+              const next = TARGETS.find((item) => item.id === event.target.value);
+              if (next !== undefined) setTarget(next.id);
+            }}
+          >
+            {TARGETS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {snippet === null ? (
+        <p className="signal-muted">
+          The phone address appears once this Mac is on a Wi-Fi or wired network.
+        </p>
+      ) : (
+        <>
+          {snippet.blocks.map((block) => (
+            <figure className="signal-snippet" key={block.caption}>
+              <figcaption>
+                {block.caption} <CopyButton text={block.code} />
+              </figcaption>
+              <pre>
+                <code>{block.code}</code>
+              </pre>
+            </figure>
+          ))}
+          {snippet.notes.map((note) => (
+            <p className="signal-muted" key={note}>
+              {note}
+            </p>
+          ))}
+        </>
+      )}
+      {isWeb(framework) && <WebChecks backend={backend} framework={framework} />}
+    </section>
+  );
+}

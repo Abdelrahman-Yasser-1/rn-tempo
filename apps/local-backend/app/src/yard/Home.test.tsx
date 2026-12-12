@@ -90,3 +90,10 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '3');
 });
+it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
+  renderWithApi(<Home {...props()} />, api);
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Device QR for shop' }));
+  expect(await screen.findByRole('dialog', { name: 'Device QR for shop' })).toBeInTheDocument();
+});

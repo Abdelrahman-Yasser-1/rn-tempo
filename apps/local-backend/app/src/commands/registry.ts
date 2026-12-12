@@ -56,6 +56,7 @@ export type CommandActions = Readonly<{
   stop: () => void;
   restart: () => void | Promise<void>;
   connect: () => void;
+  deviceQr: () => void;
   copyAddress: () => void | Promise<void>;
   reveal: () => void | Promise<void>;
   stopAll: () => void;
@@ -270,6 +271,14 @@ export function createRegistry(
       'Start a backend you can manage and wait for pending actions',
     ),
     command('backend:connect', 'Connect a device…', 'Backend', actions.connect, project),
+    command(
+      'backend:device-qr',
+      'Show device QR…',
+      'Backend',
+      actions.deviceQr,
+      (c) => c.desktop && c.hasProject && c.running,
+      'Start a backend in the desktop app to show its device QR',
+    ),
     command(
       'backend:copy-address',
       'Copy address',

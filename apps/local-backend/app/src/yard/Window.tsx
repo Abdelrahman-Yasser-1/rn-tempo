@@ -24,6 +24,7 @@ import { TeamTab } from '../tabs/Team';
 import { Home } from './Home';
 import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
+import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
@@ -56,6 +57,7 @@ function SignalWindow() {
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
+  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -158,7 +160,7 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || removing !== null || shortcuts || helpPage !== null,
+    modalOpen: dialog !== null || connecting !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
     helpAvailable: connecting !== null && helpPage === null,
   };
   const commands = createRegistry(
@@ -183,6 +185,9 @@ function SignalWindow() {
       },
       connect: () => {
         if (backend) setConnecting(backend);
+      },
+      deviceQr: () => {
+        if (backend) setQrFor(backend);
       },
       copyAddress: async () => {
         if (backend)
@@ -468,6 +473,14 @@ function SignalWindow() {
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>
+        )}
+        {qrFor && (
+          <DeviceQrSheet
+            backend={qrFor}
+            onClose={() => {
+              setQrFor(null);
+            }}
+          />
         )}
         <ConfirmDialog
           open={removing !== null}

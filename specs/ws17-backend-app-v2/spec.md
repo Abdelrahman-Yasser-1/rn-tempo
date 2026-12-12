@@ -463,11 +463,12 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - **Honest next steps:** each flow states its remaining manual step.
   - **Status everywhere:** the overall state shows on Home and in the Connect sheet's Devices tab (A7, C2).
   - Done as (app): the CA is mkcert's (`mkcert -CAROOT`), named by its SHA-256 and old subject hash (`openssl`). A simulator's state comes from its `TrustStore.sqlite3` (read only, with `sqlite3`), the Mac's from `security find-certificate` and `verify-cert`, and an Android device's from `/data/misc/user/0/cacerts-added` when the device lets adb read it, otherwise Unknown. Install reuses the engine's `trust ios`, `trust android` and `trust mac` (the Mac asks first), and `open_android_security_settings` opens the security screen. A phone gets the CA QR and written steps and stays Unknown. Home and the Devices tab show each state and a summary line.
-- [ ] **T17.F3** "Connect your app":
+- [x] **T17.F3** "Connect your app":
   - a framework picker (Web Vite/Next.js/fetch, React Native/Expo, Flutter, Swift, Kotlin, Node, curl) and a client-target picker, with a copyable snippet for the project's port
   - CORS settings in the engine (allowed origins, credentials, preflight) and the browser trust status
-- [ ] **T17.F4** Device QR on the toolbar, in the Backend menu and on Home. New project templates: Blank, From OpenAPI, Mobile app preset (the old Tempo preset), and CRUD starter.
-  - Done as (engine, app): New backend offers Blank (`empty`), From OpenAPI (`empty`, started, then the import dialog), Mobile app (`tempo-template`, id kept) and CRUD starter (new `crud-starter`: a `tasks` collection with full CRUD at `/tasks`). Left: the device QR.
+  - Done as (app): Connect's "Your app" tab has a Snippet section (`lib/snippets.ts`) with Framework and "Runs on" pickers; the snippet uses the address for that target (`localhost`, `10.0.2.2` or the LAN address), the first plain GET endpoint as its example, and, over HTTPS, the CA steps curl, Node and Android need. The engine's CORS settings already existed (`cors` in `/__admin/settings/faults`, edited in Settings); for a web framework the section shows whether they allow the dev server's origin, with "Allow <origin>" to add it, and whether this Mac's browsers trust the CA.
+- [x] **T17.F4** Device QR on the toolbar, in the Backend menu and on Home. New project templates: Blank, From OpenAPI, Mobile app preset (the old Tempo preset), and CRUD starter.
+  - Done as (engine, app): New backend offers Blank (`empty`), From OpenAPI (`empty`, started, then the import dialog), Mobile app (`tempo-template`, id kept) and CRUD starter (new `crud-starter`: a `tasks` collection with full CRUD at `/tasks`). The device QR (app) opens from Device QR in the toolbar, "Show device QR…" in the Backend menu (`backend:device-qr`) and the backend's context menu, and QR on a running Home card; it shows the phone address as a QR, and over HTTPS a second QR that downloads the CA.
 
 ### Phase G: MCP server (`ws17/g-mcp`)
 - [ ] **T17.G1** The engine hosts one MCP tool set over two transports:

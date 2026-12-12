@@ -21,6 +21,7 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
 | `backend:connect`        | Connect a device…          | —                           | —                          |
+| `backend:device-qr`      | Show device QR…            | —                           | —                          |
 | `backend:copy-address`   | Copy address               | —                           | —                          |
 | `backend:show-in-finder` | Show in Finder; Show in File Explorer (Windows); Show in file manager (Linux) | — | — |
 | `backend:stop-all`       | Stop all backends          | —                           | —                          |
@@ -53,7 +54,7 @@ menu contains contextual Help, the API documentation link and Keyboard shortcuts
 Home, sidebar visibility, Search, Appearance and backend destinations are always
 available. Places require an open backend and `available()` access. Start/Stop
 requires management permission and no pending engine operation; Restart also
-requires a running backend. Connect requires an open backend, Copy address a
+requires a running backend. Connect requires an open backend, Show device QR a running backend in the desktop app, Copy address a
 running backend, and Show in Finder the desktop app. Stop all stops running
 backends the user can manage, including from Home. Desktop creation/opening is
 always available; web creation keeps the owner rule and opening uses the existing
