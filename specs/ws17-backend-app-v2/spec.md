@@ -489,6 +489,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - an automatic snapshot before each write batch
   - an SSRF guard on outbound URLs
   - logs and records returned as labelled untrusted data, with auth headers redacted
+  - Done as: profiles read only, standard (default) and full pick the scopes; the profile and disabled tools are kept in `~/.tempo-local-backend/mcp/settings.json`, read per request, and `serve --mcp-profile`/`--mcp-disable-tools` and `mcp --profile`/`--disable-tools` set them for a run (attached, `mcp` can only narrow). Tools outside the profile are not listed. Before the first change of a batch (changes under a minute apart) the server saves an automatic snapshot and names it in the answer; no snapshot, no change. `get_logs` returns labelled untrusted data with sign-in headers redacted and bodies cut. `checkAgentUrl` allows the backend's own address and needs `external-http` for public hosts, never private ones. New tools for this: `get_logs`, `set_active_scenario`, `create_record`. Left: records get the same wrapper when G2 adds the tools that read them.
 - [ ] **T17.G4** AI & MCP page and Agent activity:
   - on/off, transports, the token, and the profile
   - copy snippets for Claude Code, Codex and Cursor, plus "Copy AGENTS.md snippet"

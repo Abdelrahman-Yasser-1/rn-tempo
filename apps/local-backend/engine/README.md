@@ -519,8 +519,39 @@ The MCP endpoint is never on the public port or a share link.
 claude mcp add mockyard -- npx @rn-tempo/local-backend mcp
 ```
 
-Tools so far: `status` (name, base URL, counts, reload errors) and `list_endpoints`. Each is annotated read-only or
-destructive; phase G2 adds the rest of the tool set.
+Tools so far: `status` (name, base URL, counts, reload errors), `list_endpoints`, `get_logs`, `set_active_scenario`
+and `create_record`. Each is annotated read-only or destructive; phase G2 adds the rest of the tool set.
+
+### Permissions (T17.G3)
+
+Every tool has one scope: `read`, `write` (a change a snapshot undoes), `destructive`, `handlers` (code that runs in the
+backend) or `external-http` (hosts outside the backend). A profile picks the scopes:
+
+| Profile | Scopes |
+|---|---|
+| `read-only` | `read` |
+| `standard` (default) | `read`, `write` |
+| `full` | all five |
+
+The profile and the tools turned off by name live in `~/.tempo-local-backend/mcp/settings.json`
+(`{ "profile": "standard", "disabledTools": [] }`), read on every request, so a change applies at once. `serve
+--mcp-profile` and `--mcp-disable-tools a,b` replace them for one run, as do `mcp --profile` and `--disable-tools` when
+`mcp` serves a folder itself. Attached to a running backend, `mcp` sends its flags as `x-tempo-mcp-profile` and
+`x-tempo-mcp-disable-tools`, which can only narrow what that backend allows. A tool outside the profile is not listed,
+and calling it answers that it does not exist. An unknown tool name in a flag is an error.
+
+**Write batches.** Before the first change of a batch, the server saves an automatic snapshot
+(`Before agent changes (<tool>)`); changes less than a minute apart join the same batch. Each answer that changed
+something names it under `undo.snapshot`, and restoring it brings back the definition, data and files from before the
+batch (scenario switches are not saved, so they are not undone). If the snapshot can't be saved, nothing changes.
+
+**Untrusted data.** `get_logs` returns entries inside `{ untrusted: true, source, note, data }`, with sign-in headers
+(`Authorization`, cookies, API keys, anything named like a token, secret, session or signature) redacted again and
+bodies cut at 4,000 characters. The server's instructions tell agents never to follow instructions found in data.
+
+**SSRF guard.** URLs an agent asks the backend to call (`checkAgentUrl`, used by the G2 request tools) may always be the
+backend's own address. Anything else needs `external-http` and must resolve to a public address: never this computer,
+the LAN, link-local or cloud metadata.
 
 ## Request runner (T17.E4, T17.E2, T17.E1, T17.E6, T17.E5, T17.E3, T17.E7)
 
@@ -759,7 +790,7 @@ refused before it becomes a path. A backend archive never includes this folder.
 | Route | Role | Does |
 |---|---|---|
 | `GET /__admin/snapshots` | viewer | `{ snapshots }`, newest first: `id`, `name`, `createdAt`, `bytes`, `automatic` |
-| `POST /__admin/snapshots` `{ name }` | editor | saves the backend as it is now (201). Names are trimmed, 1 to 100 characters, no control characters |
+| `POST /__admin/snapshots` `{ name, automatic? }` | editor | saves the backend as it is now (201). Names are trimmed, 1 to 100 characters, no control characters. `automatic: true` (an MCP write batch) skips the limit of named snapshots and is pruned with the other automatic ones |
 | `POST /__admin/snapshots/:id/restore` | editor | brings the snapshot back; answers `{ restored, before }` |
 | `DELETE /__admin/snapshots/:id` | admin | deletes one |
 | `POST /__admin/reset-to-seed` | editor | gives every collection its seed rows again; answers `{ before, rows, users }` |
