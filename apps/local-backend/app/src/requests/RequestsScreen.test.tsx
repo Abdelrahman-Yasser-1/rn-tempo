@@ -285,3 +285,103 @@ describe('Requests', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
 });
+
+describe('Request bodies', () => {
+  const openBody = async () => {
+    await newRequest();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'POST');
+    await userEvent.click(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Body/,
+      }),
+    );
+  };
+
+  it('edits a URL-encoded body as rows with an encoded preview, and sends it with its Content-Type', async () => {
+    const { calls } = setup();
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'URL-encoded' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add field' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Field 1' }), { target: { value: 'q' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Value 1' }), {
+      target: { value: 'red shoes' },
+    });
+    expect(
+      within(screen.getByRole('complementary', { name: 'Encoded preview' })).getByText(
+        'q=red+shoes',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    const sent = json(calls('POST', '/runner/send')[0] as HttpRequest) as { request: unknown };
+    expect(sent.request).toEqual({
+      method: 'POST',
+      url: '{{baseUrl}}/',
+      headers: [{ name: 'Content-Type', value: 'application/x-www-form-urlencoded' }],
+      body: { kind: 'text', text: 'q=red+shoes' },
+    });
+    expect(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Body/,
+      }),
+    ).toHaveTextContent('URL-encoded');
+  });
+
+  it('points at a mistake in a JSON body, and accepts bare variables', async () => {
+    setup();
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'JSON' }));
+    const editor = screen.getByRole('textbox', { name: 'JSON body' });
+    fireEvent.change(editor, { target: { value: '{\n  "a": 1\n  "b": 2\n}' } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('line 3, column 3.');
+    fireEvent.change(editor, { target: { value: '{"coupon": {{coupon}}}' } });
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/Valid JSON\./)).toBeInTheDocument();
+  });
+
+  it('sets the Content-Type of a raw body', async () => {
+    setup();
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'Raw' }));
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Content type' }),
+      'application/xml',
+    );
+    await userEvent.click(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Headers/,
+      }),
+    );
+    expect(screen.getByRole('textbox', { name: 'Name 1' })).toHaveValue('Content-Type');
+    expect(screen.getByRole('textbox', { name: 'Value 1' })).toHaveValue('application/xml');
+  });
+
+  it('loads a GraphQL schema from the request’s URL and lists its operations', async () => {
+    const { calls } = setup({
+      'POST /runner/graphql-schema': () => ({
+        sdl: 'type Query {\n  cart(id: ID!): Cart\n}',
+        queryType: 'Query',
+        operations: { query: ['cart'], mutation: ['placeOrder'], subscription: [] },
+        typeCount: 62,
+      }),
+    });
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'GraphQL' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Variables (JSON)' }), {
+      target: { value: '[1]' },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Variables must be a JSON object');
+    const schema = screen.getByRole('complementary', { name: 'Schema' });
+    await userEvent.click(within(schema).getByRole('button', { name: 'Load schema' }));
+    expect(await within(schema).findByText('62 types')).toBeInTheDocument();
+    expect(
+      within(within(schema).getByRole('list', { name: 'Operations' })).getByText('placeOrder'),
+    ).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/graphql-schema')[0] as HttpRequest)).toMatchObject({
+      request: { url: '{{baseUrl}}/' },
+      environment: 'Local',
+    });
+  });
+});

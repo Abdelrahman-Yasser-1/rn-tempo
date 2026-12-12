@@ -4,6 +4,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import type {
   CurlParse,
   RunnerEnvironment,
+  RunnerGraphqlSchema,
   RunnerHistoryEntry,
   RunnerRequest,
   RunnerRequestSummary,
@@ -20,6 +21,7 @@ import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
+import { BodyEditor } from './BodyEditor';
 import { CollectionsPane } from './CollectionsPane';
 import {
   fingerprint,
@@ -37,7 +39,6 @@ import {
   type RowTable,
 } from './model';
 import {
-  BodySection,
   HeadersSection,
   ParamsSection,
   SECTION_NAMES,
@@ -308,7 +309,16 @@ export function RequestsScreen({ backend }: { backend: string }) {
             ) : section === 'headers' ? (
               <HeadersSection {...props} />
             ) : (
-              <BodySection {...props} />
+              <BodyEditor
+                key={tab.id}
+                {...props}
+                introspect={(request) =>
+                  adminSend<RunnerGraphqlSchema>(api, backend, 'POST', '/runner/graphql-schema', {
+                    request,
+                    ...(environment === undefined ? {} : { environment: environment.name }),
+                  })
+                }
+              />
             );
           })()}
         </div>

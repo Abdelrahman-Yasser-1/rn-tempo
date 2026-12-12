@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { RunnerEnvironment, RunnerResponse } from '../api/admin-api.gen';
 
 import {
-  bodyAs,
   fingerprint,
   formatSize,
   headersOf,
@@ -116,17 +115,6 @@ describe('query parameters', () => {
     expect(
       headersOf([row(' Accept ', 'json'), row('X-Off', '1', { enabled: false }), row('', 'x')]),
     ).toEqual([{ name: 'Accept', value: 'json' }]);
-  });
-});
-
-describe('bodies', () => {
-  it('switches kinds, keeping the text where it fits', () => {
-    expect(bodyAs('none', { kind: 'json', text: '{}' })).toBeUndefined();
-    expect(bodyAs('text', { kind: 'json', text: '{"a":1}' })).toEqual({
-      kind: 'text',
-      text: '{"a":1}',
-    });
-    expect(bodyAs('form', undefined)).toEqual({ kind: 'form', fields: [] });
   });
 });
 

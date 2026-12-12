@@ -1,0 +1,380 @@
+import { useState } from 'react';
+
+import type { RunnerGraphqlBody, RunnerGraphqlSchema, RunnerRequest } from '../api/admin-api.gen';
+import { KeyValueTable, type KeyValueLabels } from '../components/KeyValueTable';
+import { errorMessage } from '../lib/errors';
+import { JsonEditor } from '../ui/JsonEditor';
+
+import {
+  BODY_MODES,
+  contentTypeHeader,
+  decodeForm,
+  emptyField,
+  encodeForm,
+  fieldsOf,
+  FILE_NOTE,
+  formRows,
+  jsonProblem,
+  modeOf,
+  RAW_TYPES,
+  switchMode,
+  URLENCODED,
+  variablesProblem,
+  withContentType,
+} from './body';
+import { reconcile, type Row, type RowTable } from './model';
+
+export type BodyEditorProps = Readonly<{
+  request: RunnerRequest;
+  rows: Readonly<Partial<Record<RowTable, readonly Row[]>>>;
+  onChange: (request: RunnerRequest, table?: RowTable, rows?: readonly Row[]) => void;
+  /** Fetches the GraphQL schema from the request's URL (the engine sends the introspection query). */
+  introspect?: (request: RunnerRequest) => Promise<RunnerGraphqlSchema>;
+}>;
+
+const fieldLabels = (what: string, add: string): KeyValueLabels => ({
+  table: what,
+  enabled: 'On',
+  key: 'Field',
+  value: 'Value',
+  description: 'Note',
+  add,
+  rowMenu: 'Row actions',
+  delete: 'Delete',
+  bulk: 'Bulk edit',
+  bulkInput: `${what}, one per line as name: value`,
+});
+
+/** The body (R3, R4, R7): a mode switch, then the editor for that mode. */
+export function BodyEditor({ request, rows, onChange, introspect }: BodyEditorProps) {
+  const mode = modeOf(request);
+  const body = request.body;
+  return (
+    <div className="runner-body">
+      <div className="runner-body-bar">
+        <div className="runner-body-kinds" role="radiogroup" aria-label="Body type">
+          {BODY_MODES.map((item) => (
+            <label key={item.id} className={mode === item.id ? 'on' : undefined}>
+              <input
+                type="radio"
+                name="runner-body-kind"
+                checked={mode === item.id}
+                onChange={() => {
+                  onChange(switchMode(request, item.id), 'form', []);
+                }}
+              />
+              {item.label}
+            </label>
+          ))}
+        </div>
+        {mode === 'raw' && <RawType request={request} onChange={onChange} />}
+        {(mode === 'json' || mode === 'urlencoded') && (
+          <code className="runner-type-chip">
+            {contentTypeHeader(request) || 'application/json'}
+          </code>
+        )}
+      </div>
+      {body === undefined ? (
+        <p className="runner-muted">This request has no body. Pick a type above to add one.</p>
+      ) : body.kind === 'json' ? (
+        <JsonBody
+          text={body.text}
+          onText={(text) => {
+            onChange({ ...request, body: { kind: 'json', text } });
+          }}
+        />
+      ) : mode === 'urlencoded' && body.kind === 'text' ? (
+        <UrlEncodedBody request={request} text={body.text} rows={rows.form} onChange={onChange} />
+      ) : body.kind === 'text' ? (
+        <textarea
+          className="runner-text"
+          aria-label="Raw body"
+          spellCheck={false}
+          value={body.text}
+          onChange={(event) => {
+            onChange({ ...request, body: { kind: 'text', text: event.target.value } });
+          }}
+        />
+      ) : body.kind === 'form' ? (
+        <MultipartBody request={request} rows={rows.form} onChange={onChange} />
+      ) : (
+        <GraphqlBody
+          request={request}
+          body={body}
+          onChange={onChange}
+          {...(introspect === undefined ? {} : { introspect })}
+        />
+      )}
+    </div>
+  );
+}
+
+function RawType({ request, onChange }: Pick<BodyEditorProps, 'request' | 'onChange'>) {
+  const type = contentTypeHeader(request);
+  const known = RAW_TYPES.some((item) => item.type === type);
+  return (
+    <label className="runner-inline">
+      Content type
+      <select
+        value={type}
+        onChange={(event) => {
+          onChange({
+            ...request,
+            headers: withContentType(
+              request.headers,
+              event.target.value === '' ? null : event.target.value,
+            ),
+          });
+        }}
+      >
+        {!known && <option value={type}>{type === '' ? 'None' : type}</option>}
+        {RAW_TYPES.map((item) => (
+          <option key={item.type} value={item.type}>
+            {item.label} ({item.type})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function JsonBody({ text, onText }: { text: string; onText: (text: string) => void }) {
+  const problem = jsonProblem(text);
+  return (
+    <>
+      <JsonEditor
+        label="JSON body"
+        value={text}
+        height={320}
+        invalid={problem !== null}
+        onChange={onText}
+      />
+      {problem === null ? (
+        <p className="runner-status-line ok">
+          {text.trim() === '' ? 'Empty: nothing is sent.' : 'Valid JSON.'} Bare {'{{variables}}'}{' '}
+          are filled in when you send.
+        </p>
+      ) : (
+        <p className="runner-problem" role="alert">
+          {problem.message}, line {problem.line}, column {problem.column}.
+        </p>
+      )}
+    </>
+  );
+}
+
+function UrlEncodedBody({
+  request,
+  text,
+  rows,
+  onChange,
+}: Pick<BodyEditorProps, 'request' | 'onChange'> & {
+  text: string;
+  rows: readonly Row[] | undefined;
+}) {
+  const derived = formRows(decodeForm(text));
+  const shown = reconcile(rows, derived);
+  const off = shown.filter((row) => !row.enabled).length;
+  return (
+    <div className="runner-form-split">
+      <div>
+        <KeyValueTable
+          rows={shown}
+          createRow={emptyField}
+          labels={fieldLabels('Form fields', 'Add field')}
+          onChange={(next) => {
+            const pairs = next
+              .filter((row) => row.enabled && row.key.trim() !== '')
+              .map((row) => ({ name: row.key.trim(), value: row.value }));
+            onChange(
+              {
+                ...request,
+                headers: withContentType(request.headers, contentTypeHeader(request) || URLENCODED),
+                body: { kind: 'text', text: encodeForm(pairs) },
+              },
+              'form',
+              next,
+            );
+          }}
+        />
+        <p className="runner-status-line">
+          {derived.length} on{off > 0 ? `, ${String(off)} off` : ''}.
+        </p>
+      </div>
+      <aside className="runner-aside" aria-label="Encoded preview">
+        <h3 className="runner-section">Encoded preview</h3>
+        <pre className="runner-encoded">{text === '' ? ' ' : text}</pre>
+        <p className="runner-muted">
+          Values are percent-encoded. {'{{variables}}'} stay as written and are filled in, as they
+          are, when you send.
+        </p>
+        <h3 className="runner-section">Rules</h3>
+        <dl className="runner-rules">
+          <dt>Repeated names</dt>
+          <dd>kept, in order</dd>
+          <dt>Empty value</dt>
+          <dd>sent as name=</dd>
+          <dt>Row switched off</dt>
+          <dd>left out</dd>
+        </dl>
+      </aside>
+    </div>
+  );
+}
+
+function MultipartBody({
+  request,
+  rows,
+  onChange,
+}: Pick<BodyEditorProps, 'request' | 'onChange'> & { rows: readonly Row[] | undefined }) {
+  const fields = request.body?.kind === 'form' ? request.body.fields : [];
+  const hasFile = fields.some((field) => 'file' in field);
+  return (
+    <>
+      <KeyValueTable
+        rows={reconcile(rows, formRows(fields))}
+        createRow={emptyField}
+        labels={fieldLabels('Form fields', 'Add field')}
+        onChange={(next) => {
+          onChange({ ...request, body: { kind: 'form', fields: fieldsOf(next) } }, 'form', next);
+        }}
+      />
+      <p className="runner-muted">
+        Sent as multipart form data. The engine adds the Content-Type header with its boundary.
+      </p>
+      {hasFile && (
+        <p className="runner-problem">
+          A field with the note “{FILE_NOTE}” is a file. Files can’t be sent yet, so Send stops
+          until it is sent as text or left out.
+        </p>
+      )}
+    </>
+  );
+}
+
+function GraphqlBody({
+  request,
+  body,
+  onChange,
+  introspect,
+}: Pick<BodyEditorProps, 'request' | 'onChange' | 'introspect'> & { body: RunnerGraphqlBody }) {
+  const [schema, setSchema] = useState<RunnerGraphqlSchema | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const set = (change: Partial<RunnerGraphqlBody>) => {
+    const next: RunnerGraphqlBody = { ...body, ...change };
+    if (next.operationName === '') delete next.operationName;
+    onChange({ ...request, body: next });
+  };
+  const load = async () => {
+    if (introspect === undefined) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setSchema(await introspect(request));
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setLoading(false);
+    }
+  };
+  const problem = variablesProblem(body.variables ?? '');
+  const operations =
+    schema === null
+      ? []
+      : (['query', 'mutation', 'subscription'] as const).flatMap((kind) =>
+          schema.operations[kind].map((name) => ({ kind, name })),
+        );
+  return (
+    <div className="runner-graphql-split">
+      <div className="runner-graphql">
+        <label>
+          Query
+          <textarea
+            className="runner-text"
+            spellCheck={false}
+            value={body.query}
+            placeholder="query { … }"
+            onChange={(event) => {
+              set({ query: event.target.value });
+            }}
+          />
+        </label>
+        <label>
+          Variables (JSON)
+          <textarea
+            className="runner-text runner-text-short"
+            spellCheck={false}
+            aria-invalid={problem !== null}
+            value={body.variables ?? ''}
+            onChange={(event) => {
+              set({ variables: event.target.value });
+            }}
+          />
+        </label>
+        {problem !== null && (
+          <p className="runner-problem" role="alert">
+            {problem}
+          </p>
+        )}
+        <label className="runner-inline">
+          Operation name
+          <input
+            value={body.operationName ?? ''}
+            placeholder="Only for a query with more than one operation"
+            onChange={(event) => {
+              set({ operationName: event.target.value });
+            }}
+          />
+        </label>
+        <p className="runner-muted">
+          A GET sends the query in the URL. Any other method sends it as JSON.
+        </p>
+      </div>
+      {introspect !== undefined && (
+        <aside className="runner-aside" aria-label="Schema">
+          <div className="runner-aside-head">
+            <h3 className="runner-section">Schema</h3>
+            {schema !== null && (
+              <span className="runner-type-chip ok">{schema.typeCount} types</span>
+            )}
+            <button
+              type="button"
+              disabled={loading || request.url.trim() === ''}
+              onClick={() => {
+                void load();
+              }}
+            >
+              {loading ? 'Loading…' : schema === null ? 'Load schema' : 'Reload'}
+            </button>
+          </div>
+          {error !== null && <p role="alert">{error}</p>}
+          {schema === null ? (
+            error === null && (
+              <p className="runner-muted">
+                Load the schema from this URL to see its types and operations. The engine sends the
+                introspection query with this request’s headers.
+              </p>
+            )
+          ) : (
+            <>
+              {operations.length > 0 && (
+                <ul className="runner-operations" aria-label="Operations">
+                  {operations.map((item) => (
+                    <li key={`${item.kind}:${item.name}`}>
+                      <span>{item.name}</span>
+                      <span className="runner-muted">{item.kind}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <pre className="runner-sdl" aria-label="Schema definition">
+                {schema.sdl}
+              </pre>
+            </>
+          )}
+        </aside>
+      )}
+    </div>
+  );
+}

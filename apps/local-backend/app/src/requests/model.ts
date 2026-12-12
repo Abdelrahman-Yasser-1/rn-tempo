@@ -1,5 +1,4 @@
 import type {
-  RunnerBody,
   RunnerEnvironment,
   RunnerHeader,
   RunnerRequest,
@@ -186,26 +185,6 @@ export function reconcile(stored: readonly Row[] | undefined, derived: readonly 
 
 export function headersOf(rows: readonly Row[]): RunnerHeader[] {
   return rows.filter(live).map((row) => ({ name: row.key.trim(), value: row.value }));
-}
-
-/** The body kinds the editor offers. `none` leaves the body out. */
-export const BODY_KINDS = [
-  { id: 'none', label: 'None' },
-  { id: 'json', label: 'JSON' },
-  { id: 'text', label: 'Text' },
-  { id: 'form', label: 'Form' },
-  { id: 'graphql', label: 'GraphQL' },
-] as const;
-export type BodyKind = (typeof BODY_KINDS)[number]['id'];
-
-/** A body of another kind, keeping what can be kept: JSON and text swap their text, a form starts from one empty row. */
-export function bodyAs(kind: BodyKind, body: RunnerBody | undefined): RunnerBody | undefined {
-  if (kind === 'none') return undefined;
-  if (body?.kind === kind) return body;
-  const text = body?.kind === 'json' || body?.kind === 'text' ? body.text : '';
-  if (kind === 'json' || kind === 'text') return { kind, text };
-  if (kind === 'form') return { kind: 'form', fields: [] };
-  return { kind: 'graphql', query: '', variables: '' };
 }
 
 export const blankRequest = (): SavedRequestInput => ({
