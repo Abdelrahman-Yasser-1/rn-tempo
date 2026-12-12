@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -7,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { readOrCreateToken } from '../src/mcp/home.ts';
 import { SETTINGS_FILE } from '../src/mcp/permissions.ts';
+import { runMcpStdio } from '../src/mcp/stdio.ts';
 import type { BackendInput } from '../src/schema.ts';
 
 import { serve, stopAll, tempDir } from './helpers.ts';
@@ -96,4 +98,64 @@ describe('AC-G2: OpenAPI sync and projects', () => {
     const other = await connect(home, rows[1]?.mcpUrl ?? '');
     expect((await call(other, 'status')).summary).toContain('second');
   });
+
+  it('switch_project gives another backend\'s address over HTTP and refuses unknown names', async () => {
+    const home = standardHome();
+    const first = await setup(home, 'first');
+    const second = await setup(home, 'second');
+    expect(await call(first.client, 'switch_project', { backend: 'first' })).toMatchObject({ isError: false, summary: 'This server already controls first.', data: { current: true } });
+    const moved = await call(first.client, 'switch_project', { backend: second.dir });
+    expect(moved).toMatchObject({ isError: false, summary: expect.stringMatching(/^To work on second, connect to http:\/\/127\.0\.0\.1:\d+\/mcp with the same token\.$/), data: { name: 'second', current: false } });
+    // The HTTP endpoint stays on its own backend.
+    expect((await call(first.client, 'status')).summary).toContain('first');
+    expect(await call(first.client, 'switch_project', { backend: 'nope' })).toMatchObject({ isError: true, summary: expect.stringContaining('Running: first, second') });
+  });
+
+  it('switch_project moves a stdio session to the other backend', async () => {
+    const home = standardHome();
+    await setup(home, 'first');
+    await setup(home, 'second');
+    const pipes = stdioPipes();
+    const session = await runMcpStdio({ home, backend: 'first', stdin: pipes.stdin, stdout: pipes.stdout });
+    await pipes.ask({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'stdio-test', version: '1.0.0' } } });
+    const status = async (id: number): Promise<string> => summaryOf(await pipes.ask({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'status', arguments: {} } }));
+    expect(await status(2)).toContain('first');
+    const switched = await pipes.ask({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'switch_project', arguments: { backend: 'second' } } });
+    expect(summaryOf(switched)).toBe('This session now drives second.');
+    await expect.poll(() => pipes.notices).toContain('notifications/tools/list_changed');
+    expect(session.name).toBe('second');
+    expect(await status(4)).toContain('second');
+    await session.close();
+  });
 });
+
+const summaryOf = (message: Record<string, unknown>): string => {
+  const result = message.result as { content: { text: string }[] };
+  return (JSON.parse(result.content[0]?.text ?? '{}') as { summary: string }).summary;
+};
+
+/** Sends JSON-RPC lines into a stdio session and collects the answers and the notifications it writes back. */
+function stdioPipes(): { stdin: PassThrough; stdout: PassThrough; notices: string[]; ask: (message: object) => Promise<Record<string, unknown>> } {
+  const stdin = new PassThrough();
+  const stdout = new PassThrough();
+  const notices: string[] = [];
+  let buffer = '';
+  const waiting = new Map<unknown, (value: Record<string, unknown>) => void>();
+  stdout.on('data', (chunk: Buffer) => {
+    buffer += chunk.toString('utf8');
+    let index = buffer.indexOf('\n');
+    while (index >= 0) {
+      const message = JSON.parse(buffer.slice(0, index)) as Record<string, unknown>;
+      buffer = buffer.slice(index + 1);
+      if (message.id === undefined && typeof message.method === 'string') notices.push(message.method);
+      else waiting.get(message.id)?.(message);
+      index = buffer.indexOf('\n');
+    }
+  });
+  const ask = (message: object): Promise<Record<string, unknown>> =>
+    new Promise((resolve) => {
+      waiting.set((message as { id: unknown }).id, resolve);
+      stdin.write(`${JSON.stringify(message)}\n`);
+    });
+  return { stdin, stdout, notices, ask };
+}

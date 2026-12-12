@@ -525,7 +525,8 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | Tool | Scope | What it does |
 |---|---|---|
 | `status`, `list_endpoints`, `get_endpoint` | read | name, base URL, counts and reload errors; the endpoints; one endpoint's full JSON |
-| `list_projects` | read | the backends that serve MCP on this computer (name, folder, MCP address), the current one marked; one server always controls one backend, so an agent connects to another's address with the same token |
+| `list_projects` | read | the backends that serve MCP on this computer (name, folder, MCP address), the current one marked |
+| `switch_project` | read | move to another running backend, by name or folder. Over `mockyard mcp` the session follows it; a direct HTTP connection gets the other backend's address to connect to with the same token |
 | `get_logs` | read | the request log as untrusted data |
 | `set_active_scenario`, `reset_scenarios` | write | switch one endpoint's scenario, or all back to their defaults |
 | `create_record` | write | add a record to a collection |
