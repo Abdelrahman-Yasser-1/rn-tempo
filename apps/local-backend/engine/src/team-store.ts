@@ -31,6 +31,29 @@ export interface MembershipRow {
   role: MemberRole;
 }
 
+/** A person's own team token (`tlt_...`): it opens team share links and the relay, and nothing else. */
+export interface TeamTokenRow {
+  id: number;
+  accountId: number;
+  name: string;
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+const toTeamToken = (row: Record<string, unknown>): TeamTokenRow => ({
+  id: Number(row.id),
+  accountId: Number(row.accountId),
+  name: String(row.name),
+  prefix: String(row.prefix),
+  createdAt: String(row.createdAt),
+  lastUsedAt: row.lastUsedAt === null ? null : String(row.lastUsedAt),
+  revokedAt: row.revokedAt === null ? null : String(row.revokedAt),
+});
+
+const TEAM_TOKEN_COLUMNS = 'id, accountId, name, prefix, createdAt, lastUsedAt, revokedAt';
+
 export interface ApiKeyRow {
   id: number;
   backendId: string;
@@ -134,6 +157,17 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS audit_at ON audit (at);
   CREATE INDEX IF NOT EXISTS audit_backend ON audit (backendId, at);
+  CREATE TABLE IF NOT EXISTS team_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    accountId INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    prefix TEXT NOT NULL,
+    hash TEXT NOT NULL UNIQUE,
+    createdAt TEXT NOT NULL,
+    lastUsedAt TEXT,
+    revokedAt TEXT
+  );
+  CREATE INDEX IF NOT EXISTS team_tokens_account ON team_tokens (accountId);
   CREATE TABLE IF NOT EXISTS login_failures (
     key TEXT PRIMARY KEY,
     count INTEGER NOT NULL,
@@ -145,7 +179,7 @@ const SCHEMA = `
 /**
  * `server.sqlite`: the team server's own database, separate from every backend's. Accounts, memberships, recovery
  * codes, setup links, API keys, the audit log and the login lockout counters. Every statement is fixed text with
- * bound parameters. Secrets are stored as hashes (setup tokens, API keys, recovery codes) or encrypted (TOTP).
+ * bound parameters. Secrets are stored as hashes (setup tokens, API keys, team tokens, recovery codes) or encrypted (TOTP).
  */
 export class TeamStore {
   readonly db: DatabaseSync;
@@ -352,6 +386,33 @@ export class TeamStore {
 
   touchKey(id: number, now: string): void {
     this.run('UPDATE api_keys SET lastUsedAt = ? WHERE id = ?', now, id);
+  }
+
+  // ---- team tokens
+
+  insertTeamToken(input: { accountId: number; name: string; prefix: string; hash: string; now: string }): TeamTokenRow {
+    const { id } = this.run('INSERT INTO team_tokens (accountId, name, prefix, hash, createdAt) VALUES (?, ?, ?, ?, ?)', input.accountId, input.name, input.prefix, input.hash, input.now);
+    const row = this.one(`SELECT ${TEAM_TOKEN_COLUMNS} FROM team_tokens WHERE id = ?`, id);
+    if (row === undefined) throw new Error('The token was not saved.');
+    return toTeamToken(row);
+  }
+
+  teamTokenByHash(hash: string): TeamTokenRow | undefined {
+    const row = this.one(`SELECT ${TEAM_TOKEN_COLUMNS} FROM team_tokens WHERE hash = ?`, hash);
+    return row === undefined ? undefined : toTeamToken(row);
+  }
+
+  teamTokensOf(accountId: number): TeamTokenRow[] {
+    return this.db.prepare(`SELECT ${TEAM_TOKEN_COLUMNS} FROM team_tokens WHERE accountId = ? ORDER BY id`).all(accountId).map(toTeamToken);
+  }
+
+  /** Revokes one of an account's own tokens. False when it has no such live token. */
+  revokeTeamToken(accountId: number, id: number, now: string): boolean {
+    return this.run('UPDATE team_tokens SET revokedAt = ? WHERE id = ? AND accountId = ? AND revokedAt IS NULL', now, id, accountId).changes > 0;
+  }
+
+  touchTeamToken(id: number, now: string): void {
+    this.run('UPDATE team_tokens SET lastUsedAt = ? WHERE id = ?', now, id);
   }
 
   // ---- login failures
