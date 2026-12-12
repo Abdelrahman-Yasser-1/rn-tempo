@@ -19,7 +19,7 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  * routes of a running backend and fails on any route without an entry (and on any entry without a route).
  *
  * - viewer: reads, including logs, request checks, "Try it" and the runner's cURL import and Code sheet.
- * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users.
+ * - editor: imports API files (preview and apply), saves and restores named snapshots and resets the data to its seed, changes endpoints (including their own delays and wrapper), collections, data, scenarios, media, content and the backend's app users, and sends requests from the runner (they can change data, and a local engine reaches any URL).
  * - admin: also the snapshot export (a backup), deleting a named snapshot and the backend-wide settings (public access, delays and network presets, the response wrapper, error format and templates). Members, API keys, settings and certificates are hub routes (below).
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
@@ -58,6 +58,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /requests/check': 'viewer',
   'POST /runner/parse-curl': 'viewer',
   'POST /runner/code': 'viewer',
+  'POST /runner/send': 'editor',
   'GET /users': 'viewer',
   'POST /users': 'editor',
   'GET /users/:id': 'viewer',

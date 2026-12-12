@@ -426,6 +426,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - Params, Authorization (Bearer, Basic, API key, OAuth2 against the mock, "Act as app user"), Headers, Body (none, form-data, urlencoded, raw JSON/Text/XML, binary, GraphQL), and Settings (redirects, TLS, timeout, proxy)
   - Cookies (a cookie jar)
   - requests are sent by the engine or the Rust side, not the webview, so CORS does not apply
+  - Done as (engine): `POST /__admin/runner/send` (editor) sends a request with `{{variables}}` filled in, follows redirects, unpacks compressed bodies and returns headers, body, size and a timing breakdown. A local engine sends to any URL; a team server only to the backend's own API, answered in process. Left: the builder screen, the auth helpers, cookies, proxy, binary and GraphQL bodies, and form file fields.
 - [ ] **T17.E3** Response:
   - Pretty, Raw and Preview views, Headers, Cookies and Test Results
   - status, time and size with a timing breakdown

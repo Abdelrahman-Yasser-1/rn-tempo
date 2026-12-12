@@ -44,7 +44,7 @@ export function checkOutboundUrl(raw: string, policy: OutboundPolicy): URL {
 }
 
 /** Resolves the host and refuses a private answer (unless allowed). Returns the address to connect to. */
-async function safeAddress(url: URL, policy: OutboundPolicy): Promise<string> {
+export async function safeAddress(url: URL, policy: OutboundPolicy): Promise<string> {
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) !== 0) return host;
   let addresses: string[];

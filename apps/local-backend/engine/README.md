@@ -404,7 +404,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner: cURL import and code (T17.E4)
+## Request runner (T17.E4, T17.E2)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -424,6 +424,28 @@ are a list, so a repeated header stays repeated.
   `curl`, `fetch`, `axios`, `python` (requests), `swift` (URLSession), `kotlin` (OkHttp) and `dart` (http). JSON
   bodies become native values where the language has them, and form files are read from their path. The cURL output
   reads back to the same request.
+
+### Sending (T17.E2)
+
+`POST /__admin/runner/send` with `{ request, variables?, settings? }` sends a runner request from the engine, so CORS
+does not apply, and answers `{ url, status, statusText, headers, encoding, body, size, truncated, timing, redirects, via }`.
+It needs the editor role, since a request can change data.
+
+- **Variables:** `{{name}}` in the URL, header values and body is filled in from `variables`. A name without a value is a
+  400 that lists it (`No value for {{token}}.`). Environments come with the request files (T17.E1).
+- **Body:** `json` and `text` are sent as written (JSON gets `Content-Type: application/json` when none is set), and `form`
+  as multipart. Form file fields are refused for now.
+- **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and
+  `Authorization` and `Cookie` are dropped when a redirect leaves the origin), `timeoutMs` (default 30000, at most
+  300000, for the whole exchange) and `insecureTls` (accept a self-signed certificate).
+- **Response:** headers in order, with `set-cookie` repeated as it came; a gzip, deflate or brotli body is unpacked;
+  text is `utf8` and other bytes `base64`; the body is cut at 16 MB (`truncated`); `size` is the bytes on the wire; and
+  `timing` splits the time into DNS, connect, TLS, first byte and download where those steps happened.
+- **Where it can send:** a local engine sends to any `http:` or `https:` URL, following the same outbound rules as
+  webhooks (so an engine started with private addresses off cannot reach them). On a team server the runner only reaches
+  this backend's own API: the URL's path must start with `/b/<id>/`, the backend answers in process with no network call
+  (`via: "in-process"`), and admin paths are refused, so the server cannot be used to reach other addresses.
+- A network failure (refused, no response in time, too many redirects, untrusted certificate) is a 502 with the reason.
 
 ## Snapshots (AC-LB-9)
 
