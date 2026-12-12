@@ -469,6 +469,8 @@ export interface RunnerSendSettings {
 /** `POST /runner/send`: the request, the values for its `{{variables}}`, and how to send it. */
 export interface RunnerSend {
   request: RunnerRequest;
+  /** The name of an environment whose variables fill in the request (`Local` is built in). `variables` win over it. */
+  environment?: string;
   variables?: Record<string, string>;
   settings?: RunnerSendSettings;
 }
@@ -509,4 +511,87 @@ export interface RunnerResponse {
   redirects: RunnerRedirect[];
   /** `network` from a local engine; `in-process` on a team server, where the backend answers its own API without a network call. */
   via: 'network' | 'in-process';
+}
+
+/**
+ * A saved request (T17.E1): one file in the project, `requests/<collection>/<folders…>/<name>.json`. `path` is that
+ * file's path inside `requests/` without `.json` (`Todos/Auth/Sign in`); its first part is the collection.
+ */
+export interface SavedRequest {
+  path: string;
+  name: string;
+  request: RunnerRequest;
+  settings?: RunnerSendSettings;
+  description?: string;
+}
+
+/** `PUT /runner/request?path=…`: what the file holds. */
+export interface SavedRequestInput {
+  request: RunnerRequest;
+  settings?: RunnerSendSettings;
+  description?: string;
+}
+
+/** One request in the tree, without its headers and body. */
+export interface RunnerRequestSummary {
+  path: string;
+  name: string;
+  method: string;
+  url: string;
+}
+
+/** A collection (top level) or a folder inside one: a real folder under `requests/`. Entries are sorted by name, numbers in order (`2 …` before `10 …`). */
+export interface RunnerFolder {
+  path: string;
+  name: string;
+  folders: RunnerFolder[];
+  requests: RunnerRequestSummary[];
+}
+
+/** `GET /runner/requests`: the collections, and the files that could not be read (they are left as they are). */
+export interface RunnerTree {
+  collections: RunnerFolder[];
+  problems: { path: string; message: string }[];
+}
+
+/** `POST /runner/move`: renames or moves a saved request or a folder. Nothing is overwritten. */
+export interface RunnerMove {
+  from: string;
+  to: string;
+}
+
+/**
+ * One variable of an environment. A secret's value is never written to the project's files or sent back: it is kept in
+ * the backend's `.data/secrets.json`, and answers say only whether it has one (`hasValue`).
+ */
+export interface RunnerVariable {
+  name: string;
+  value?: string;
+  secret?: boolean;
+  /** In answers, for a secret: a value is stored. */
+  hasValue?: boolean;
+}
+
+/** An environment, a file `environments/<name>.json`. `Local` is built in (`builtIn`): `baseUrl` is this backend's address. */
+export interface RunnerEnvironment {
+  name: string;
+  builtIn?: boolean;
+  variables: RunnerVariable[];
+}
+
+/** `PUT /runner/environments/:name`. A secret sent without a value keeps the value it has. */
+export interface RunnerEnvironmentInput {
+  variables: RunnerVariable[];
+}
+
+/** One request sent from a local engine, newest first in `GET /runner/history` (the last 200 are kept). The request is stored as written, before its variables are filled in. */
+export interface RunnerHistoryEntry {
+  at: string;
+  request: RunnerRequest;
+  environment?: string;
+  status?: number;
+  totalMs?: number;
+  size?: number;
+  /** Why it got no answer, when it got none. */
+  error?: string;
 }

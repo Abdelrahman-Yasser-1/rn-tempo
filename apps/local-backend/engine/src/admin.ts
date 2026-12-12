@@ -8,6 +8,7 @@ import { adminContentRoutes, contentErrorReply } from './admin-content.ts';
 import { adminMediaRoutes } from './admin-media.ts';
 import { adminSettingsRoutes } from './admin-settings.ts';
 import { webhookAuditBody } from './admin-webhooks.ts';
+import { runnerAuditBody } from './admin-runner.ts';
 import { redactWebhookSecrets } from './webhooks.ts';
 import { pushSendAudit, pushUploadAudit } from './admin-push.ts';
 import { importAuditBody } from './import/admin-import.ts';
@@ -59,8 +60,8 @@ export function loopbackHost(req: IncomingMessage): boolean {
   return name === '127.0.0.1' || name === 'localhost' || name === '[::1]';
 }
 
-/** Routes whose request body holds a file or an address that may carry a secret: the audit keeps a redacted copy. */
-const auditBodyOf = (route: string, body: unknown): unknown => (route.startsWith('PUT /push/') ? pushUploadAudit(body) : route === 'POST /push/send' ? pushSendAudit(body) : route === 'POST /import/preview' || route === 'POST /import/apply' ? importAuditBody(webhookAuditBody(body)) : webhookAuditBody(body));
+/** Routes whose request body holds a file, an address or a header that may carry a secret: the audit keeps a redacted copy. */
+const auditBodyOf = (route: string, body: unknown): unknown => (route.startsWith('PUT /push/') ? pushUploadAudit(body) : route === 'POST /push/send' ? pushSendAudit(body) : route === 'POST /import/preview' || route === 'POST /import/apply' ? importAuditBody(webhookAuditBody(body)) : route.startsWith('POST /runner/') || route.startsWith('PUT /runner/') ? runnerAuditBody(route, body) : webhookAuditBody(body));
 
 function parseJsonOr(text: string): unknown {
   if (text === '') return undefined;

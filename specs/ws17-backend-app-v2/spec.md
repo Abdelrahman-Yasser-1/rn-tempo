@@ -421,6 +421,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - collections and folders as plain files in the project (`requests/*.json`, git-diffable)
   - history (local, capped), environments with `{{variables}}`, and secrets in the OS keychain (shown masked)
   - an auto-created "Local" environment per project: `baseUrl`, plus a token after login
+  - Done as (engine): one file per request under `requests/<collection>/<folders>/<name>.json` and environments under `environments/<name>.json`, with admin routes to list, read, save, move and delete them (`src/runner/files.ts`); secret values in `.data/secrets.json`, never in the project; a built-in `Local` environment whose `baseUrl` is the backend's address; a local history of the last 200 sends; `POST /runner/send` takes `environment`. Left: the OS keychain for secrets and the token after login (app side), and the collections sidebar in the app.
 - [ ] **T17.E2** Builder:
   - method and URL with variable highlighting and hover values
   - Params, Authorization (Bearer, Basic, API key, OAuth2 against the mock, "Act as app user"), Headers, Body (none, form-data, urlencoded, raw JSON/Text/XML, binary, GraphQL), and Settings (redirects, TLS, timeout, proxy)

@@ -404,7 +404,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner (T17.E4, T17.E2)
+## Request runner (T17.E4, T17.E2, T17.E1)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -427,12 +427,13 @@ are a list, so a repeated header stays repeated.
 
 ### Sending (T17.E2)
 
-`POST /__admin/runner/send` with `{ request, variables?, settings? }` sends a runner request from the engine, so CORS
+`POST /__admin/runner/send` with `{ request, environment?, variables?, settings? }` sends a runner request from the engine, so CORS
 does not apply, and answers `{ url, status, statusText, headers, encoding, body, size, truncated, timing, redirects, via }`.
 It needs the editor role, since a request can change data.
 
 - **Variables:** `{{name}}` in the URL, header values and body is filled in from `variables`. A name without a value is a
-  400 that lists it (`No value for {{token}}.`). Environments come with the request files (T17.E1).
+  400 that lists it (`No value for {{token}}.`). `environment` names an environment whose values come first; `variables`
+  win over them.
 - **Body:** `json` and `text` are sent as written (JSON gets `Content-Type: application/json` when none is set), and `form`
   as multipart. Form file fields are refused for now.
 - **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and
@@ -448,6 +449,40 @@ It needs the editor role, since a request can change data.
 - **Host addresses:** when a host name has more than one address (`localhost` is often `::1` and `127.0.0.1`), the
   next one is tried if nothing listens at the first, as browsers do.
 - A network failure (refused, no response in time, too many redirects, untrusted certificate) is a 502 with the reason.
+
+### Saved requests and environments (T17.E1)
+
+Saved requests are plain files in the backend folder, so they can be committed and reviewed:
+
+```text
+requests/
+  Todos/                  a collection (top-level folder)
+    List todos.json       one file per request
+    Auth/                 a folder inside it
+      Sign in.json
+environments/
+  Staging.json            { "variables": [ { "name": "baseUrl", "value": "…" }, { "name": "token", "secret": true } ] }
+```
+
+- **A request file** holds the runner request as it is written (`method`, `url`, `headers`, `body`, with `{{variables}}`
+  left in), and optionally `settings` and `description`. Its path inside `requests/`, without `.json`, names it
+  (`Todos/Auth/Sign in`). Entries are listed by name with numbers in order (`2 …` before `10 …`), so a number prefix
+  sets the order.
+- **Routes:** `GET /runner/requests` (the tree, plus `problems` for files that could not be read), `GET`, `PUT` and
+  `DELETE /runner/request?path=…`, `POST /runner/folders` `{ path }`, `DELETE /runner/folders?path=…` (a folder that
+  holds anything needs `&confirm=true`), and `POST /runner/move` `{ from, to }`, which never overwrites. Reading needs the
+  viewer role and changing the editor role.
+- **Names** are ones every system can store: no `/ \ : * ? " < > |`, no leading dot, no `..`, at most 8 levels. No
+  symbolic link is followed, so nothing outside these folders is read or written.
+- **Environments:** `GET /runner/environments`, `PUT` and `DELETE /runner/environments/:name`. `Local` is built in: its
+  `baseUrl` is this backend's address (`/b/<id>` on a team server). A secret variable's value is never written to the
+  project or sent back (`hasValue` says whether one is stored); it is kept in `.data/secrets.json`, and a secret sent
+  without a value keeps the one it has. The app can keep secrets in the OS keychain instead and pass them as `variables`.
+- **History:** a local engine keeps the last 200 sent requests in `.data/runner-history.json`, as written (variables not
+  filled in), with the status, time and size or the error: `GET /runner/history`, `DELETE /runner/history`. A team
+  server keeps none.
+- The audit of a team server hides the values of sensitive headers, of `variables` and of secret variables in runner
+  requests.
 
 ## Snapshots (AC-LB-9)
 
