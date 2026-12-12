@@ -1,0 +1,61 @@
+{
+  "info": {
+    "_postman_id": "8c1f0d6e-1d3a-4c5e-9b3f-2f0b7a1c9d10",
+    "name": "Shop API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [{ "key": "baseUrl", "value": "https://shop.example.com/api/v1" }],
+  "event": [{ "listen": "prerequest", "script": { "exec": ["console.log('hi')"], "type": "text/javascript" } }],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/products?limit=10&skip=0", "host": ["{{baseUrl}}"], "path": ["products"], "query": [{ "key": "limit", "value": "10" }, { "key": "skip", "value": "0" }, { "key": "old", "value": "1", "disabled": true }] }
+          },
+          "response": [
+            { "name": "Two products", "code": 200, "status": "OK", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": "{\n  \"products\": [{ \"id\": 1, \"title\": \"Mug\" }, { \"id\": 2, \"title\": \"Lamp\" }],\n  \"total\": 2\n}" }
+          ]
+        },
+        {
+          "name": "Get a product",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/products/:id", "host": ["{{baseUrl}}"], "path": ["products", ":id"], "variable": [{ "key": "id", "value": "1" }] }
+          },
+          "response": [
+            { "name": "Found", "code": 200, "body": "{ \"id\": 1, \"title\": \"Mug\" }" },
+            { "name": "Not found", "code": 404, "body": "{ \"message\": \"Product 9 not found\" }" },
+            { "name": "Plain text error", "code": 500, "body": "Internal Server Error" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create an order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"productId\": 1, \"quantity\": 2 }" },
+            "url": "{{baseUrl}}/orders"
+          },
+          "response": [{ "name": "Created", "code": 201, "body": "{ \"id\": 7, \"status\": \"pending\" }" }]
+        },
+        {
+          "name": "Cancel an order",
+          "request": { "method": "DELETE", "auth": { "type": "apikey" }, "url": { "raw": "{{baseUrl}}/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}"] } },
+          "response": []
+        }
+      ]
+    },
+    { "name": "Check health", "request": { "method": "HEAD", "url": "{{baseUrl}}/health" }, "response": [] }
+  ]
+}

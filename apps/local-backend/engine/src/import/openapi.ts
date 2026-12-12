@@ -3,14 +3,16 @@ import { createHash } from 'node:crypto';
 import { endpointId } from '../shared/problem.ts';
 import { parse as parseYaml } from 'yaml';
 
-import { DefinitionError, EndpointSchema, type HttpMethod } from '../schema.ts';
+import { DefinitionError, EndpointSchema, type HttpMethod, type IMPORT_FORMATS } from '../schema.ts';
 
 import { generateFromSchema } from './generate.ts';
 import { swagger2ToOpenApi3 } from './swagger2.ts';
 
 type Json = Record<string, unknown>;
 
-export type ImportFormat = 'openapi-3.0' | 'openapi-3.1' | 'swagger-2.0';
+export type ImportFormat = (typeof IMPORT_FORMATS)[number];
+/** The formats an OpenAPI or Swagger file can have. */
+export type OpenApiFormat = Extract<ImportFormat, 'openapi-3.0' | 'openapi-3.1' | 'swagger-2.0'>;
 
 /** One endpoint as an import makes it, before it is stored. `importedFrom` is its fingerprint. */
 export type ImportedEndpoint = Json & { id: string; type: 'static'; method: HttpMethod; path: string; importedFrom: string };
@@ -237,7 +239,7 @@ function needsAuth(requirements: unknown, schemes: Json, label: string, warnings
   return objects.length > 0;
 }
 
-const camel = (text: string): string => {
+export const camel = (text: string): string => {
   const words = text.replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
   return words.map((word, index) => (index === 0 ? word.charAt(0).toLowerCase() + word.slice(1) : word.charAt(0).toUpperCase() + word.slice(1))).join('');
 };
@@ -308,7 +310,7 @@ export function fingerprint(endpoint: Json): string {
 }
 
 /** What kind of file this is, or an error naming what is wrong. */
-export function detectFormat(doc: unknown): ImportFormat {
+export function detectFormat(doc: unknown): OpenApiFormat {
   if (!isObject(doc)) throw new DefinitionError('This is not an API description: expected a JSON or YAML object.');
   if (typeof doc.swagger === 'string') {
     if (!doc.swagger.startsWith('2.')) throw new DefinitionError(`Swagger ${doc.swagger} is not supported; use 2.0.`);

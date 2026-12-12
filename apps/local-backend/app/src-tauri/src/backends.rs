@@ -574,16 +574,17 @@ pub async fn pick_import_file(app: AppHandle) -> Res<Option<ImportFile>> {
     .await?
 }
 
-/// A file dialog for importing an API description (OpenAPI 3.x or Swagger 2.0, JSON or YAML). The text comes back;
-/// the path never does. Files over 10 MB are refused here, before the engine sees them.
+/// A file dialog for importing an API description (OpenAPI 3.x or Swagger 2.0), a Postman, Insomnia or Bruno
+/// collection, a Mockoon environment, a HAR file or cURL commands. The text comes back; the path never does. Files
+/// over 10 MB are refused here, before the engine sees them.
 #[tauri::command]
 pub async fn pick_api_file(app: AppHandle) -> Res<Option<ImportFile>> {
     blocking(move || {
         let Some(file) = pick_file(
             &app,
-            "Choose an OpenAPI or Swagger file",
-            "API description",
-            &["json", "yaml", "yml"],
+            "Choose an API file",
+            "API description or collection",
+            &["json", "yaml", "yml", "har", "txt", "sh", "curl"],
         ) else {
             return Ok(None);
         };

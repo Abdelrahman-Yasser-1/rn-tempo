@@ -9,7 +9,7 @@ level: basics
 
 Start the backend, then open Endpoints in the sidebar. Each row shows a method, path, endpoint type, sign-in requirement and description. The Scenario selector changes the active scenario for that endpoint when scenarios are available.
 
-Choose Add endpoint to define a route, or Import API file to review an OpenAPI or Swagger file before importing it. Edit changes an existing definition. Duplicate starts a copy; Delete asks for confirmation before removing the endpoint. Editing actions depend on your access to the backend.
+Choose Add endpoint to define a route, or Import API file to review an OpenAPI or Swagger file, a collection from Postman, Mockoon, Insomnia or Bruno, a HAR file or cURL commands before importing them. Edit changes an existing definition. Duplicate starts a copy; Delete asks for confirmation before removing the endpoint. Editing actions depend on your access to the backend.
 
 Choose Try on an ordinary endpoint to send a request and inspect the response. GraphQL endpoints also offer Query. WebSocket and server-sent event endpoints offer Live. Some endpoint types have a Details action for their definitions.
 

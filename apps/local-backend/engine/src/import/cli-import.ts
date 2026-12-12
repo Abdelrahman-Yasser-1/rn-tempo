@@ -7,7 +7,8 @@ import { DefinitionError, parseBackend } from '../schema.ts';
 
 import { safeImportUrl } from './admin-import.ts';
 import { fetchApiFile } from './fetch-url.ts';
-import { importApiText, MAX_IMPORT_BYTES, type ImportedApi } from './openapi.ts';
+import { FORMAT_LABELS, importAnyText } from './detect.ts';
+import { MAX_IMPORT_BYTES, type ImportedApi } from './openapi.ts';
 import { applyImport, diffImport, type ApplyResult, type ImportDiff } from './sync.ts';
 
 export interface CliImportResult {
@@ -22,7 +23,7 @@ export interface CliImportResult {
 const isUrl = (value: string): boolean => /^[a-z][a-z0-9+.-]*:\/\//i.test(value);
 
 /**
- * `import <dir> --openapi <file|url>`: creates the backend when the folder has none, else updates it. Without choices it
+ * `import <dir> --from <file|url>` (or `--openapi`): creates the backend when the folder has none, else updates it. Without choices it
  * adds new endpoints, takes changes to endpoints you never edited, keeps the ones you edited and deletes nothing.
  * `preview` only reports. A URL is fetched with the same limits as in the dashboard; the command runs on your own
  * machine, so private addresses are allowed.
@@ -47,7 +48,7 @@ export async function importFromCli(dir: string, source: string, options: { prev
     text = readFileSync(file, 'utf8');
     label = basename(file);
   }
-  const imported = importApiText(text, isUrl(source) ? new URL(source).pathname : source);
+  const imported = importAnyText(text, isUrl(source) ? new URL(source).pathname : source);
   const definitionPath = join(root, DEFINITION_FILE);
   const created = !existsSync(definitionPath);
   if (created && options.preview !== true) createBackend(root, { name: options.name ?? imported.title ?? basename(root), preset: 'empty' });
@@ -63,7 +64,7 @@ export async function importFromCli(dir: string, source: string, options: { prev
 /** A short report of an import for the terminal. */
 export function formatImport(result: CliImportResult, preview: boolean): string {
   const { diff, imported } = result;
-  const lines = [`${preview ? 'Would import' : 'Imported'} ${String(imported.endpoints.length)} endpoint(s) from a ${imported.format} file.`];
+  const lines = [`${preview ? 'Would import' : 'Imported'} ${String(imported.endpoints.length)} endpoint(s) from a ${FORMAT_LABELS[imported.format]}.`];
   const list = (title: string, entries: { method: string; path: string }[]): void => {
     if (entries.length > 0) lines.push(`  ${title} (${String(entries.length)}): ${entries.slice(0, 8).map((entry) => `${entry.method} ${entry.path}`).join(', ')}${entries.length > 8 ? ', ...' : ''}`);
   };

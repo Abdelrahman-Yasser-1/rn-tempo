@@ -161,6 +161,24 @@ Endpoints you made yourself are never listed as removed. A new operation whose m
 
 On a team server, previewing and importing need the **editor** role, and both are written to the audit log.
 
+**Collections, recorded traffic and cURL.** The same dialog and command also read files from other tools. The kind is found from the file itself, so there is nothing to choose. In a terminal, `--from` takes any of them (`--openapi` still works):
+
+```bash
+npx @rn-tempo/local-backend import ./backends/shop --from ./shop.postman_collection.json
+npx @rn-tempo/local-backend import ./backends/shop --from ./traffic.har --preview
+```
+
+| File | What becomes an endpoint |
+| --- | --- |
+| Postman collection v2.0 or v2.1 | Each request. Saved examples become scenarios, folders become tags, bearer and OAuth 2 sign-in (also inherited from a folder) becomes bearer. `{{baseUrl}}` and other collection variables are taken out of the path. Scripts are not run. |
+| Mockoon environment | Each HTTP route, with its responses as scenarios, the route's latency as the delay and the endpoint prefix as the base path. Rules, templates (`{{...}}`), file and data bucket bodies and proxy mode are not converted, and a warning says which routes have them. |
+| Insomnia export v4 (JSON) or v5 (YAML) | Each HTTP request, with folders as tags. Insomnia keeps no saved responses, so each endpoint answers `200` with `{}` until you edit it. |
+| Bruno collection | Each HTTP request, with saved examples as scenarios. Only the JSON export of a whole collection is read (the collection menu, **Export**); single `.bru` files are refused. |
+| HAR file (browser network log) | Each request that was answered with JSON, once per method and path, with one scenario per status seen. Number, UUID and long hex segments become `:id`. Request and response headers and cookies are never kept, because they can hold sign-in data. |
+| cURL commands | Each `curl` command in a text file, one after another; `\` continues a line and `#` starts a comment. Bodies sent with `-d` become the request example. |
+
+Every endpoint made this way is a fixed-answer endpoint with a JSON body, so the import-again review above works the same. Methods other than `GET`, `POST`, `PUT`, `PATCH` and `DELETE`, non-JSON bodies and paths with a variable inside a segment are left out, and the warnings count them.
+
 ### 4.2 Delays and network presets
 
 Make the backend as slow as a real connection. Set it for the whole backend in **Settings, Network**, or for one endpoint in its form under **Speed**.
