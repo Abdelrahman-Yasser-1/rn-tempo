@@ -442,6 +442,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
 - [ ] **T17.E6** Collection runner with a pass/fail report (JSON and JUnit), and `mockyard run <collection> --env <name>` for CI.
   - Done as (engine): `POST /__admin/runner/run` (editor) runs a collection or folder's saved requests in name order and answers a JSON report; a request passes on a status below 400 (`src/runner/collection.ts`). The CLI's `run <dir> <collection> [--env <name>] [--var name=value] [--junit <file>] [--json]` does the same from the command line and exits 1 when one fails. Left: the Runner screen in the app, and assertions, which come with T17.E5.
 - [ ] **T17.E7** Realtime clients: GraphQL (schema fetch, variables), WebSocket and SSE.
+  - Done as (engine, GraphQL): a `graphql` body (query, variables as JSON text with `{{variables}}`, operation name) is sent as GraphQL over HTTP asks, a GET in the query string and any other method as a JSON body, and written the same in the Code sheet; `POST /__admin/runner/graphql-schema` (editor) fetches a server's schema with the introspection query and answers its SDL and the fields of its root types (`src/runner/graphql.ts`). Left: WebSocket and SSE clients, and the GraphQL editor in the app.
 
 ### Phase F: devices and connecting an app (`ws17/f-devices`)
 - [ ] **T17.F1** Device discovery:

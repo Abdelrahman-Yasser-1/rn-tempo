@@ -10,6 +10,7 @@ import type { Engine } from '../engine.ts';
 import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
 import { publicPathOk } from '../public-path.ts';
 import type { RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
+import { graphqlAsHttp } from './graphql.ts';
 import { parseRunnerRequest } from './request.ts';
 
 /** A request that cannot be sent, with a reason for a person (a 400). */
@@ -43,15 +44,26 @@ export function resolveVariables(request: RunnerRequest, variables: Record<strin
     headers: request.headers.map((header) => ({ name: header.name, value: fill(header.value) })),
     ...(body === undefined
       ? {}
-      : { body: body.kind === 'form' ? { kind: 'form', fields: body.fields.map((field) => ('file' in field ? field : { name: field.name, value: fill(field.value) })) } : { kind: body.kind, text: fill(body.text) } }),
+      : {
+          body:
+            body.kind === 'form'
+              ? { kind: 'form', fields: body.fields.map((field) => ('file' in field ? field : { name: field.name, value: fill(field.value) })) }
+              : body.kind === 'graphql'
+                ? { kind: 'graphql', query: fill(body.query), ...(body.variables === undefined ? {} : { variables: fill(body.variables) }), ...(body.operationName === undefined ? {} : { operationName: fill(body.operationName) }) }
+                : { kind: body.kind, text: fill(body.text) },
+        }),
   };
   return { request: resolved, missing: [...missing] };
 }
 
 /** The bytes to send and the headers to send them with (a form becomes multipart; JSON without a Content-Type gets one). */
-export function encodeBody(request: RunnerRequest): { headers: RunnerHeader[]; bytes: Buffer | undefined } {
+export function encodeBody(given: RunnerRequest): { headers: RunnerHeader[]; bytes: Buffer | undefined } {
+  const http = graphqlAsHttp(given, true);
+  if (!http.ok) throw new RunnerSendError(http.problem);
+  const request = http.request;
   const body = request.body;
   if (body === undefined) return { headers: request.headers, bytes: undefined };
+  if (body.kind === 'graphql') throw new RunnerSendError('A GraphQL body was not turned into JSON.');
   const hasType = request.headers.some((header) => header.name.toLowerCase() === 'content-type');
   if (body.kind !== 'form') {
     const headers = body.kind === 'json' && !hasType ? [...request.headers, { name: 'Content-Type', value: 'application/json' }] : request.headers;
@@ -447,5 +459,7 @@ export function prepareSend(value: unknown, lookup: (environment: string) => Rec
   if (missing.length > 0) throw new RunnerSendError(`No value for ${missing.map((name) => `{{${name}}}`).join(', ')}.`);
   const again = parseRunnerRequest(request);
   if (!again.ok) throw new RunnerSendError(`After filling in the variables, the request is invalid: ${again.problems.join('; ')}`);
-  return { request: again.request, written: parsed.request, settings, ...(environment === undefined ? {} : { environment }) };
+  const http = graphqlAsHttp(again.request, true);
+  if (!http.ok) throw new RunnerSendError(http.problem);
+  return { request: http.request, written: parsed.request, settings, ...(environment === undefined ? {} : { environment }) };
 }
