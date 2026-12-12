@@ -455,3 +455,58 @@ export interface GeneratedCode {
   label: string;
   code: string;
 }
+
+/** How `POST /runner/send` sends. Every field is optional. */
+export interface RunnerSendSettings {
+  /** Follow redirects, up to 10 (default true). */
+  followRedirects?: boolean;
+  /** Give up after this many milliseconds for the whole exchange, redirects included (default 30000, at most 300000). */
+  timeoutMs?: number;
+  /** Accept any TLS certificate, for local servers with a self-signed one (default false). Not used on a team server. */
+  insecureTls?: boolean;
+}
+
+/** `POST /runner/send`: the request, the values for its `{{variables}}`, and how to send it. */
+export interface RunnerSend {
+  request: RunnerRequest;
+  variables?: Record<string, string>;
+  settings?: RunnerSendSettings;
+}
+
+/** Where the time of the last exchange went, in milliseconds. A step that did not happen (no DNS for an IP, no TLS for http) is left out. */
+export interface RunnerTiming {
+  totalMs: number;
+  dnsMs?: number;
+  connectMs?: number;
+  tlsMs?: number;
+  /** From the request being written to the first byte of the response. */
+  firstByteMs?: number;
+  downloadMs?: number;
+}
+
+/** One redirect that was followed. */
+export interface RunnerRedirect {
+  status: number;
+  url: string;
+}
+
+/** `POST /runner/send`: what came back. */
+export interface RunnerResponse {
+  /** The URL that answered, after redirects. */
+  url: string;
+  status: number;
+  statusText: string;
+  /** In order, repeated headers (`set-cookie`) as separate entries. */
+  headers: RunnerHeader[];
+  /** `utf8` for text, `base64` for other bytes. A compressed body is decompressed first. */
+  encoding: 'utf8' | 'base64';
+  body: string;
+  /** The body's size in bytes as it came over the wire (before decompressing). */
+  size: number;
+  /** The body was cut at 16 MB. */
+  truncated: boolean;
+  timing: RunnerTiming;
+  redirects: RunnerRedirect[];
+  /** `network` from a local engine; `in-process` on a team server, where the backend answers its own API without a network call. */
+  via: 'network' | 'in-process';
+}

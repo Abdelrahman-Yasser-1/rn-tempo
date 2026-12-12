@@ -1,0 +1,395 @@
+import { randomBytes } from 'node:crypto';
+import { closeSync, openSync, readSync } from 'node:fs';
+import { request as httpRequest, type IncomingMessage, type OutgoingHttpHeaders } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { isIP, type Socket } from 'node:net';
+import { performance } from 'node:perf_hooks';
+import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
+
+import type { Engine } from '../engine.ts';
+import { checkOutboundUrl, safeAddress, type OutboundPolicy } from '../outbound.ts';
+import { publicPathOk } from '../public-path.ts';
+import type { RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
+import { parseRunnerRequest } from './request.ts';
+
+/** A request that cannot be sent, with a reason for a person (a 400). */
+export class RunnerSendError extends Error {}
+
+/** A request that was sent but failed on the way (no answer, refused, timed out): a 502 with the reason. */
+export class RunnerNetworkError extends Error {}
+
+export const MAX_RUNNER_RESPONSE = 16 * 1024 * 1024;
+export const DEFAULT_TIMEOUT_MS = 30_000;
+export const MAX_TIMEOUT_MS = 300_000;
+const MAX_REDIRECTS = 10;
+const VARIABLE = /\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g;
+
+/** Replaces `{{name}}` in the URL, header values and body. Returns the names that have no value. */
+export function resolveVariables(request: RunnerRequest, variables: Record<string, string>): { request: RunnerRequest; missing: string[] } {
+  const missing = new Set<string>();
+  const fill = (text: string): string =>
+    text.replace(VARIABLE, (whole, name: string) => {
+      const value = variables[name];
+      if (value === undefined) {
+        missing.add(name);
+        return whole;
+      }
+      return value;
+    });
+  const body = request.body;
+  const resolved: RunnerRequest = {
+    method: request.method,
+    url: fill(request.url),
+    headers: request.headers.map((header) => ({ name: header.name, value: fill(header.value) })),
+    ...(body === undefined
+      ? {}
+      : { body: body.kind === 'form' ? { kind: 'form', fields: body.fields.map((field) => ('file' in field ? field : { name: field.name, value: fill(field.value) })) } : { kind: body.kind, text: fill(body.text) } }),
+  };
+  return { request: resolved, missing: [...missing] };
+}
+
+/** The bytes to send and the headers to send them with (a form becomes multipart; JSON without a Content-Type gets one). */
+export function encodeBody(request: RunnerRequest): { headers: RunnerHeader[]; bytes: Buffer | undefined } {
+  const body = request.body;
+  if (body === undefined) return { headers: request.headers, bytes: undefined };
+  const hasType = request.headers.some((header) => header.name.toLowerCase() === 'content-type');
+  if (body.kind !== 'form') {
+    const headers = body.kind === 'json' && !hasType ? [...request.headers, { name: 'Content-Type', value: 'application/json' }] : request.headers;
+    return { headers, bytes: Buffer.from(body.text, 'utf8') };
+  }
+  const boundary = `----RunnerBoundary${randomBytes(12).toString('hex')}`;
+  const parts: Buffer[] = [];
+  for (const field of body.fields) {
+    if ('file' in field) throw new RunnerSendError(`The form field "${field.name}" is a file, and files are not sent yet. Send it as text, or leave it out.`);
+    const name = field.name.replace(/["\r\n]/g, (char) => (char === '"' ? '%22' : ' '));
+    parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${field.value}\r\n`, 'utf8'));
+  }
+  parts.push(Buffer.from(`--${boundary}--\r\n`, 'utf8'));
+  const headers = [...request.headers.filter((header) => header.name.toLowerCase() !== 'content-type'), { name: 'Content-Type', value: `multipart/form-data; boundary=${boundary}` }];
+  return { headers, bytes: Buffer.concat(parts) };
+}
+
+/** Header list to Node's object: repeated names become a list, except Cookie, which is joined with "; ". */
+function nodeHeaders(headers: RunnerHeader[]): OutgoingHttpHeaders {
+  const out: Record<string, string | string[]> = {};
+  for (const { name, value } of headers) {
+    const key = name.toLowerCase();
+    const existing = out[key];
+    if (existing === undefined) out[key] = value;
+    else if (key === 'cookie') out[key] = `${String(existing)}; ${value}`;
+    else out[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];
+  }
+  return out;
+}
+
+const TEXT_TYPE = /^text\/|json|xml|javascript|ecmascript|x-www-form-urlencoded|graphql|yaml|csv/i;
+
+/** Text when the type says so, or when the bytes are valid UTF-8 without NUL; otherwise base64. */
+export function bodyEncoding(bytes: Buffer, contentType: string | undefined): 'utf8' | 'base64' {
+  if (contentType !== undefined && TEXT_TYPE.test(contentType)) return 'utf8';
+  if (bytes.includes(0)) return 'base64';
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return 'utf8';
+  } catch {
+    return 'base64';
+  }
+}
+
+function decompress(bytes: Buffer, encoding: string | undefined): Buffer {
+  const name = (encoding ?? '').trim().toLowerCase();
+  try {
+    if (name === 'gzip' || name === 'x-gzip') return gunzipSync(bytes, { maxOutputLength: MAX_RUNNER_RESPONSE });
+    if (name === 'br') return brotliDecompressSync(bytes, { maxOutputLength: MAX_RUNNER_RESPONSE });
+    if (name === 'deflate') {
+      try {
+        return inflateSync(bytes, { maxOutputLength: MAX_RUNNER_RESPONSE });
+      } catch {
+        return inflateRawSync(bytes, { maxOutputLength: MAX_RUNNER_RESPONSE });
+      }
+    }
+  } catch {
+    // Too large to unpack or not really compressed: show the bytes as they came.
+  }
+  return bytes;
+}
+
+interface Hop {
+  status: number;
+  statusText: string;
+  headers: RunnerHeader[];
+  raw: Buffer;
+  wireSize: number;
+  truncated: boolean;
+  timing: Omit<RunnerTiming, 'totalMs'>;
+}
+
+function rawHeaders(response: IncomingMessage): RunnerHeader[] {
+  const list: RunnerHeader[] = [];
+  for (let index = 0; index + 1 < response.rawHeaders.length; index += 2) list.push({ name: response.rawHeaders[index] ?? '', value: response.rawHeaders[index + 1] ?? '' });
+  return list;
+}
+
+const ms = (from: number, to: number | undefined): number | undefined => (to === undefined ? undefined : Math.max(0, Math.round((to - from) * 10) / 10));
+
+/** One exchange over the network: connects to the address that was checked, never follows a redirect itself. */
+async function exchange(url: URL, method: string, headers: OutgoingHttpHeaders, bytes: Buffer | undefined, policy: OutboundPolicy, insecure: boolean, deadline: number): Promise<Hop> {
+  const started = performance.now();
+  const bare = url.hostname.replace(/^\[|\]$/g, '');
+  let address: string;
+  try {
+    address = await safeAddress(url, policy);
+  } catch (error) {
+    throw new RunnerNetworkError(error instanceof Error ? error.message : `Could not find the host ${url.hostname}.`);
+  }
+  const resolvedAt = isIP(bare) === 0 ? performance.now() : undefined;
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new RunnerNetworkError('No response before the time limit.');
+  return new Promise<Hop>((resolve, reject) => {
+    let connectedAt: number | undefined;
+    let secureAt: number | undefined;
+    let firstByteAt: number | undefined;
+    let writtenAt: number | undefined;
+    const secure = url.protocol === 'https:';
+    const send = secure ? httpsRequest : httpRequest;
+    const request = send(
+      {
+        hostname: address,
+        port: url.port === '' ? undefined : Number(url.port),
+        path: `${url.pathname}${url.search}`,
+        method,
+        agent: false,
+        headers: { host: url.host, ...headers, ...(bytes === undefined ? {} : { 'content-length': String(bytes.length) }) },
+        ...(secure ? { servername: isIP(bare) === 0 ? bare : undefined, rejectUnauthorized: !insecure } : {}),
+      },
+      (response) => {
+        firstByteAt = performance.now();
+        const chunks: Buffer[] = [];
+        let size = 0;
+        let kept = 0;
+        let truncated = false;
+        response.on('data', (chunk: Buffer) => {
+          size += chunk.length;
+          if (kept < MAX_RUNNER_RESPONSE) {
+            const part = chunk.subarray(0, MAX_RUNNER_RESPONSE - kept);
+            chunks.push(part);
+            kept += part.length;
+          }
+          if (size > MAX_RUNNER_RESPONSE) {
+            truncated = true;
+            response.destroy();
+          }
+        });
+        const finish = (): void => {
+          clearTimeout(timer);
+          const doneAt = performance.now();
+          const writeStart = writtenAt ?? secureAt ?? connectedAt ?? started;
+          resolve({
+            status: response.statusCode ?? 0,
+            statusText: response.statusMessage ?? '',
+            headers: rawHeaders(response),
+            raw: Buffer.concat(chunks),
+            wireSize: Math.min(size, MAX_RUNNER_RESPONSE),
+            truncated,
+            timing: {
+              ...(resolvedAt === undefined ? {} : { dnsMs: ms(started, resolvedAt) }),
+              ...(connectedAt === undefined ? {} : { connectMs: ms(resolvedAt ?? started, connectedAt) }),
+              ...(secureAt === undefined || connectedAt === undefined ? {} : { tlsMs: ms(connectedAt, secureAt) }),
+              firstByteMs: ms(writeStart, firstByteAt),
+              downloadMs: ms(firstByteAt ?? doneAt, doneAt),
+            },
+          });
+        };
+        response.on('end', finish);
+        response.on('close', finish);
+      },
+    );
+    request.on('socket', (socket: Socket) => {
+      socket.once('connect', () => {
+        connectedAt = performance.now();
+      });
+      socket.once('secureConnect', () => {
+        secureAt = performance.now();
+      });
+    });
+    request.on('finish', () => {
+      writtenAt = performance.now();
+    });
+    const timer = setTimeout(() => request.destroy(new RunnerNetworkError(`No response within ${String(Math.round(remaining / 1000))} seconds.`)), remaining);
+    request.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error instanceof RunnerNetworkError ? error : new RunnerNetworkError(networkReason(error, url)));
+    });
+    request.end(bytes);
+  });
+}
+
+function networkReason(error: Error, url: URL): string {
+  const code = (error as NodeJS.ErrnoException).code;
+  if (code === 'ECONNREFUSED') return `${url.host} refused the connection. Is the server running?`;
+  if (code === 'ECONNRESET') return `${url.host} closed the connection.`;
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return `Could not find the host ${url.hostname}.`;
+  if (code !== undefined && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY/.test(code)) return `The TLS certificate of ${url.host} is not trusted (${code}). Turn on "accept any certificate" for a local server.`;
+  return error.message === '' ? `The request to ${url.host} failed.` : error.message;
+}
+
+function finishResponse(url: string, hop: Hop, startedAt: number, redirects: RunnerRedirect[], via: RunnerResponse['via']): RunnerResponse {
+  const header = (name: string): string | undefined => hop.headers.find((entry) => entry.name.toLowerCase() === name)?.value;
+  const bytes = decompress(hop.raw, header('content-encoding'));
+  const encoding = bodyEncoding(bytes, header('content-type'));
+  return {
+    url,
+    status: hop.status,
+    statusText: hop.statusText,
+    headers: hop.headers,
+    encoding,
+    body: bytes.toString(encoding),
+    size: hop.wireSize,
+    truncated: hop.truncated,
+    timing: { totalMs: Math.round((performance.now() - startedAt) * 10) / 10, ...hop.timing },
+    redirects,
+    via,
+  };
+}
+
+/** Sends a runner request from this machine, following redirects as browsers do (each address checked against `policy`). */
+export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy): Promise<RunnerResponse> {
+  const startedAt = performance.now();
+  const deadline = Date.now() + clampTimeout(settings.timeoutMs);
+  const encoded = encodeBody(request);
+  let url = checkUrl(request.url, policy);
+  let method = request.method;
+  let headers = encoded.headers;
+  let bytes = encoded.bytes;
+  const redirects: RunnerRedirect[] = [];
+  for (;;) {
+    const hop = await exchange(url, method, nodeHeaders(headers), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline);
+    const location = hop.headers.find((entry) => entry.name.toLowerCase() === 'location')?.value;
+    if (settings.followRedirects === false || location === undefined || ![301, 302, 303, 307, 308].includes(hop.status)) return finishResponse(url.href, hop, startedAt, redirects, 'network');
+    if (redirects.length >= MAX_REDIRECTS) throw new RunnerNetworkError(`More than ${String(MAX_REDIRECTS)} redirects.`);
+    let next: URL;
+    try {
+      next = checkUrl(new URL(location, url).href, policy);
+    } catch (error) {
+      throw new RunnerNetworkError(`The response redirects to an address that is not followed: ${error instanceof Error ? error.message : location}`);
+    }
+    redirects.push({ status: hop.status, url: next.href });
+    if (hop.status === 303 || ((hop.status === 301 || hop.status === 302) && method === 'POST')) {
+      if (method !== 'HEAD') method = 'GET';
+      bytes = undefined;
+      headers = headers.filter((header) => !['content-type', 'content-length'].includes(header.name.toLowerCase()));
+    }
+    // Like browsers: credentials do not follow a redirect to another origin.
+    if (next.origin !== url.origin) headers = headers.filter((header) => !['authorization', 'cookie', 'proxy-authorization'].includes(header.name.toLowerCase()));
+    url = next;
+  }
+}
+
+function checkUrl(raw: string, policy: OutboundPolicy): URL {
+  try {
+    return checkOutboundUrl(raw, policy);
+  } catch (error) {
+    throw new RunnerSendError(error instanceof Error ? error.message : 'That URL cannot be called.');
+  }
+}
+
+export function clampTimeout(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value) || value <= 0) return DEFAULT_TIMEOUT_MS;
+  return Math.min(Math.round(value), MAX_TIMEOUT_MS);
+}
+
+/**
+ * Team server: the backend answers its own API in process. The URL's path must be under the backend's public prefix
+ * (`/b/<id>/...`); any host is accepted because no connection is made, and nothing else can be reached.
+ */
+export async function sendInProcess(engine: Engine, request: RunnerRequest): Promise<RunnerResponse> {
+  const startedAt = performance.now();
+  const prefix = engine.publicPrefix;
+  let url: URL;
+  try {
+    url = new URL(request.url, 'http://in-process.invalid');
+  } catch {
+    throw new RunnerSendError('That is not a valid URL.');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new RunnerSendError('Only http: and https: URLs are sent.');
+  const inside = url.pathname === prefix || url.pathname.startsWith(`${prefix}/`);
+  const path = inside ? url.pathname.slice(prefix.length) || '/' : '';
+  if (!inside || !publicPathOk(`${path}${url.search}`)) {
+    throw new RunnerSendError(`On a team server the runner sends only to this backend's own API: a URL whose path starts with ${prefix}/.`);
+  }
+  const encoded = encodeBody(request);
+  const headers: Record<string, string> = {};
+  for (const [name, value] of Object.entries(nodeHeaders(encoded.headers))) headers[name] = Array.isArray(value) ? value.join(', ') : String(value);
+  const reply = await engine.handle({
+    method: request.method,
+    path,
+    url: `${path}${url.search}`,
+    query: url.searchParams,
+    headers,
+    bodyText: encoded.bytes?.toString('utf8') ?? '',
+  });
+  let raw: Buffer;
+  if (reply.raw !== undefined) raw = typeof reply.raw === 'string' ? Buffer.from(reply.raw, 'utf8') : Buffer.from(reply.raw);
+  else if (reply.body !== undefined) raw = Buffer.from(JSON.stringify(reply.body), 'utf8');
+  else if (reply.file !== undefined) raw = readRange(reply.file.path, reply.file.start, reply.file.end);
+  else {
+    reply.stream?.destroy();
+    raw = Buffer.alloc(0);
+  }
+  const truncated = raw.length > MAX_RUNNER_RESPONSE;
+  if (truncated) raw = raw.subarray(0, MAX_RUNNER_RESPONSE);
+  const replyHeaders: RunnerHeader[] = Object.entries(reply.headers).map(([name, value]) => ({ name, value }));
+  if (reply.body !== undefined && reply.raw === undefined && !replyHeaders.some((header) => header.name.toLowerCase() === 'content-type')) replyHeaders.push({ name: 'content-type', value: 'application/json' });
+  for (const cookie of reply.cookies ?? []) replyHeaders.push({ name: 'set-cookie', value: cookie });
+  return finishResponse(url.href, { status: reply.status, statusText: '', headers: replyHeaders, raw, wireSize: raw.length, truncated, timing: {} }, startedAt, [], 'in-process');
+}
+
+function readRange(path: string, start: number, end: number): Buffer {
+  const length = Math.max(0, Math.min(end - start + 1, MAX_RUNNER_RESPONSE + 1));
+  const buffer = Buffer.alloc(length);
+  const fd = openSync(path, 'r');
+  try {
+    const read = readSync(fd, buffer, 0, length, start);
+    return buffer.subarray(0, read);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Checks a `POST /runner/send` body, fills in its variables and tells where it goes. */
+export function prepareSend(value: unknown): { request: RunnerRequest; settings: RunnerSendSettings } {
+  if (typeof value !== 'object' || value === null) throw new RunnerSendError('Send { "request": { … } }.');
+  const input = value as { request?: unknown; variables?: unknown; settings?: unknown };
+  const parsed = parseRunnerRequest(input.request);
+  if (!parsed.ok) throw new RunnerSendError(`Invalid request: ${parsed.problems.join('; ')}`);
+  const variables: Record<string, string> = {};
+  if (input.variables !== undefined) {
+    if (typeof input.variables !== 'object' || input.variables === null || Array.isArray(input.variables)) throw new RunnerSendError('"variables" is an object of names to text values.');
+    for (const [name, text] of Object.entries(input.variables)) {
+      if (typeof text !== 'string') throw new RunnerSendError(`The variable "${name}" is not text.`);
+      variables[name] = text;
+    }
+  }
+  const settings: RunnerSendSettings = {};
+  if (input.settings !== undefined) {
+    if (typeof input.settings !== 'object' || input.settings === null) throw new RunnerSendError('"settings" is an object.');
+    const raw = input.settings as Record<string, unknown>;
+    if (raw.followRedirects !== undefined) {
+      if (typeof raw.followRedirects !== 'boolean') throw new RunnerSendError('settings.followRedirects is true or false.');
+      settings.followRedirects = raw.followRedirects;
+    }
+    if (raw.insecureTls !== undefined) {
+      if (typeof raw.insecureTls !== 'boolean') throw new RunnerSendError('settings.insecureTls is true or false.');
+      settings.insecureTls = raw.insecureTls;
+    }
+    if (raw.timeoutMs !== undefined) {
+      if (typeof raw.timeoutMs !== 'number' || !Number.isFinite(raw.timeoutMs) || raw.timeoutMs <= 0) throw new RunnerSendError('settings.timeoutMs is a number of milliseconds above 0.');
+      settings.timeoutMs = raw.timeoutMs;
+    }
+  }
+  const { request, missing } = resolveVariables(parsed.request, variables);
+  if (missing.length > 0) throw new RunnerSendError(`No value for ${missing.map((name) => `{{${name}}}`).join(', ')}.`);
+  const again = parseRunnerRequest(request);
+  if (!again.ok) throw new RunnerSendError(`After filling in the variables, the request is invalid: ${again.problems.join('; ')}`);
+  return { request: again.request, settings };
+}

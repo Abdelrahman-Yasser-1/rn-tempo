@@ -15,6 +15,9 @@ import type { BackendHost } from './hub.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { DefinitionError } from './schema.ts';
 import { importSnapshot } from './snapshot.ts';
+import { publicPathOk } from './public-path.ts';
+
+export { publicPathOk };
 
 /** A backend's folder name: it is the backend's id in the dashboard and in `/__admin/b/<id>`. */
 export const BACKEND_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/;
@@ -555,14 +558,6 @@ export class BackendRegistry implements BackendHost {
   }
 }
 
-/** A path for "Try it": an ordinary path (and query) on the public API, never an admin or internal route. */
-export function publicPathOk(path: string): boolean {
-  if (!path.startsWith('/') || path.startsWith('//') || path.includes('#') || path.includes('\\') || path.length > 4096) return false;
-  if ([...path].some((char) => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)) return false;
-  const [route = ''] = path.split('?', 1);
-  if (route.split('/').some((segment) => segment === '..' || segment === '.') || /%2e|%2f|%5c|%00/i.test(route)) return false;
-  return !route.startsWith('/__admin');
-}
 
 export class ConflictError extends Error {}
 export class NotListedError extends Error {}
