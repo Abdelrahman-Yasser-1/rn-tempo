@@ -484,8 +484,13 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/jso
 - **Admin API:** `GET`, `POST` and `DELETE /__admin/share`, for the owner only. The status gives the provider, the
   active link (its `url`, the `link` to hand out and, for a private link, its `key`) and how the last link ended.
 - **Private links** need the key in the `x-tempo-share-key` header, or once as `?key=`, after which a cookie keeps it.
-  The key, its header and its cookie never reach your endpoints or the request log. **Team links** need the team
-  relay, so the engine refuses them for now. **Public links** come with a warning.
+  The key, its header and its cookie never reach your endpoints or the request log. **Public links** come with a
+  warning.
+- **Team links** go through your own team server: send `"visibility": "team"` with
+  `"team": { "server": "https://team.example.com", "token": "tlt_..." }`, a team token made under your profile there.
+  The engine connects out to `/__relay`, the server gives the link (`/r/<id>/`), and visitors send their own token in
+  `x-tempo-team-token`. The status shows `provider: "team-relay"` and the `relay` origin, never the token. A request
+  that reaches the share listener without the relay's per-tunnel proof gets 401.
 - The link has its own listener on `127.0.0.1`. It serves your endpoints, `/__health` and `/__docs`, and answers 404
   for `/__admin`, `/mcp` and every other `/__` path. It carries HTTP requests only, no WebSocket upgrades.
 - Requests through the link show `source: "shared"` in the request log, and the link's own address counts as an
