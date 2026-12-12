@@ -67,6 +67,8 @@ export function makeApi(overrides: Partial<Api> = {}): Api {
     exportSnapshot: vi.fn(() => Promise.resolve(null)),
     restoreSnapshot: vi.fn(() => Promise.resolve(null)),
     listSimulators: vi.fn(() => Promise.resolve([])),
+    listDevices: vi.fn(() => Promise.resolve({ devices: [], problems: [], hasCa: true })),
+    openAndroidSecurity: vi.fn(() => Promise.resolve()),
     reveal: vi.fn(() => Promise.resolve()),
     openDocs: vi.fn(() => Promise.resolve()),
     createHandler: vi.fn(unexpected('createHandler')),

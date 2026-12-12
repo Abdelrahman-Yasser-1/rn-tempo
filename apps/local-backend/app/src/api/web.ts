@@ -277,6 +277,8 @@ export function createWebTransport(deps: WebDeps): Backend {
       return JSON.parse(text) as BackendStatus;
     },
     listSimulators: () => Promise.resolve([]),
+    listDevices: () => Promise.resolve({ devices: [], problems: [], hasCa: false }),
+    openAndroidSecurity: unsupported('Opening Android settings'),
     reveal: unsupported('Showing a folder'),
     openDocs: async (path, target) => {
       const found = (await hub<BackendStatus[]>('GET', '/backends')).find((backend) => backend.path === path);

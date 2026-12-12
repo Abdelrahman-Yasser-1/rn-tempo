@@ -7,6 +7,7 @@ mod backends;
 #[allow(dead_code)]
 mod brand;
 mod cli;
+mod devices;
 #[cfg(test)]
 mod e2e;
 mod engine;
@@ -60,6 +61,8 @@ pub fn run() {
             backends::download_media,
             backends::subscribe_requests,
             backends::unsubscribe_requests,
+            devices::list_devices,
+            devices::open_android_security_settings,
         ])
         .on_menu_event(menu::on_command)
         .setup(|app| {

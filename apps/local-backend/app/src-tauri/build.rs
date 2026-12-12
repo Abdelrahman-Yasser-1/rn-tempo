@@ -74,6 +74,8 @@ fn main() {
         "download_media",
         "subscribe_requests",
         "unsubscribe_requests",
+        "list_devices",
+        "open_android_security_settings",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

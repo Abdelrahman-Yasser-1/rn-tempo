@@ -36,6 +36,8 @@
     "allow-media-preview",
     "allow-download-media",
     "allow-subscribe-requests",
-    "allow-unsubscribe-requests"
+    "allow-unsubscribe-requests",
+    "allow-list-devices",
+    "allow-open-android-security-settings"
   ]
 }

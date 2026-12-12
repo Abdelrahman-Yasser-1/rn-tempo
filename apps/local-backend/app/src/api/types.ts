@@ -50,6 +50,36 @@ export interface Simulator {
   runtime: string;
 }
 
+/** Where an app can run (T17.F1). `browsers` is the Mac's own trust store, which Safari, Chrome and Edge use. */
+export type DeviceKind = 'iosSimulator' | 'androidEmulator' | 'androidDevice' | 'browsers';
+
+/** Whether a device accepts the local CA (T17.F2). `unknown` when the device does not say. */
+export type DeviceTrust = 'trusted' | 'installedNotTrusted' | 'notInstalled' | 'unknown';
+
+export interface Device {
+  /** The simulator udid, the adb serial, or `browsers`. */
+  id: string;
+  kind: DeviceKind;
+  name: string;
+  /** The runtime (`iOS 18.0`), the API level (`API 35`), or a state such as `unauthorized`. */
+  detail: string | null;
+  /** The host the device reaches this computer on. `null` means the computer's network address. */
+  host: string | null;
+  trust: DeviceTrust;
+  /** Why the state is what it is, or the step left to do. */
+  trustNote: string | null;
+  /** `false` for an Android device that is unauthorized or offline: nothing can be installed on it yet. */
+  ready: boolean;
+}
+
+export interface DeviceList {
+  devices: Device[];
+  /** Tools that could not be used, such as adb missing, so an empty list is not read as "no devices". */
+  problems: string[];
+  /** Whether the local CA exists. Without it every state is unknown. */
+  hasCa: boolean;
+}
+
 export interface HttpRequest {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
