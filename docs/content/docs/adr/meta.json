@@ -24,6 +24,7 @@
     "018-mockyard",
     "019-share-links",
     "020-native-mac-window",
-    "021-cross-platform-window"
+    "021-cross-platform-window",
+    "022-mcp-server"
   ]
 }
