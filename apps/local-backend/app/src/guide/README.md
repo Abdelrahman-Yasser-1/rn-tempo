@@ -120,6 +120,20 @@ newest version in `mockyard.whatsnew.seen`, so only later updates show it. The
 shortcuts sheet (⌘/) is `yard/ShortcutsSheet.tsx`. Both Did you know and What's
 new load as their own chunks to keep the first paint small.
 
+## Shop API demo
+
+The engine preset `shop-demo` (T17.J3) makes the sample; its definition is
+`engine/src/demo-preset.ts` and its saved requests and environments are
+`engine/src/demo-requests.ts`. The app side is `demo.ts` and `DemoCard.tsx`.
+"Try the Shop API demo" on an empty Home, or Shop API demo in New backend, makes
+it; the one-click path also starts it and saves the "Fresh demo" snapshot.
+Backends made as the demo are kept in `mockyard.demo.paths`, and Home shows the
+demo card for the first one in the list. Each entry in `DEMO_ITEMS` names its
+guide page (a test checks it exists) and, where it has one, the place it opens.
+Reset demo restores "Fresh demo"; the engine saves the state before it as an
+automatic snapshot, so a reset can be undone from Snapshots. A demo found
+running without "Fresh demo" gets one saved the first time the card shows.
+
 Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,

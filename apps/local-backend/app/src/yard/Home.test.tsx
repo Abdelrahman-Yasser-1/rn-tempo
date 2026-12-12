@@ -1,7 +1,8 @@
 import { fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { revealTitle } from '../commands/registry';
-import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
+import { markDemo } from '../guide/demo';
+import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { Home } from './Home';
 const props = () => ({
   onOpen: vi.fn(),
@@ -9,6 +10,7 @@ const props = () => ({
   onOpenFolder: vi.fn(),
   onForget: vi.fn(),
   onShowMe: vi.fn(),
+  onGuide: vi.fn(),
   canCreate: true,
   canManage: () => true,
 });
@@ -121,4 +123,27 @@ it('AC-9: J6 shows one Did you know on Home for a feature not tried yet', async 
   const banner = await screen.findByRole('complementary', { name: 'Did you know' });
   fireEvent.click(within(banner).getByRole('button', { name: 'Show me' }));
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'scenario-conditions', place: 'mocks' });
+});
+it('AC-11: J3 makes the Shop API demo from the empty list and opens it', async () => {
+  localStorage.clear();
+  const callbacks = props();
+  const api = makeApi({
+    pickNewFolder: () => Promise.resolve({ path: '/work/demo', empty: true, hasBackend: false }),
+    createBackend: () => Promise.resolve({ ...STOPPED, path: '/work/demo' }),
+    startBackend: () => Promise.resolve({ ...RUNNING, path: '/work/demo' }),
+    admin: adminRoutes({ 'GET /snapshots': () => ({ snapshots: [] }), 'POST /snapshots': () => ({ id: 's', name: 'Fresh demo', createdAt: '', bytes: 1, automatic: false }) }),
+  });
+  renderWithApi(<Home {...callbacks} />, api);
+  fireEvent.click(await screen.findByRole('button', { name: 'Try the Shop API demo' }));
+  await waitFor(() => { expect(callbacks.onOpen).toHaveBeenCalledWith('/work/demo'); });
+});
+it('AC-11: J3 shows the demo card for a backend made as the demo', async () => {
+  localStorage.clear();
+  markDemo(RUNNING.path);
+  const callbacks = props();
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin: adminRoutes({ 'GET /snapshots': () => ({ snapshots: [] }), 'POST /snapshots': () => ({}) }) });
+  renderWithApi(<Home {...callbacks} />, api);
+  fireEvent.click(await screen.findByRole('button', { name: 'Learn more: Traffic' }));
+  expect(callbacks.onGuide).toHaveBeenCalledWith('traffic');
+  localStorage.clear();
 });

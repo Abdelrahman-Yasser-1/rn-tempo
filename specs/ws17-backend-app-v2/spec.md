@@ -559,12 +559,13 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   3. HTTPS check: it trusts the CA on the Mac and shows the device list with each device's CA state and a fix action.
   4. "Connect your app": the snippet for the chosen framework, plus the QR for a physical device. It waits for the first request and celebrates it ("Your app just called GET /api/v1/products").
   5. Next steps: the Get started checklist on Home.
-- [ ] **T17.J3** Sample project "Shop API demo", created in one click. It shows every feature with realistic data:
+- [x] **T17.J3** Sample project "Shop API demo", created in one click. It shows every feature with realistic data:
   - endpoints with scenarios (normal, empty, 401, 500, slow), a JS handler, data collections, app users and login
   - CMS content in English and Arabic, media, webhooks, SSE, WebSocket and GraphQL
   - a saved request collection with tests, two environments, a snapshot, a disabled proxy target
   
   Each item links to its guide page. "Reset demo" restores it.
+  - Done as: the engine preset `shop-demo` (Sam signs in with sampass) holds 20 products, categories and orders; scenarios on GET /products, including empty by a condition; a cart handler; content in English and Arabic; media; SSE; a WebSocket chat; GraphQL; a webhook and a proxy target, both switched off; and the Shop API collection (five requests with tests) with Staging and Production, each with a secret. Home's empty state makes it in one click, starts it and saves the "Fresh demo" snapshot; New backend also offers it. The demo card on Home links each part to its place and guide page, and Reset demo restores "Fresh demo" (the state before is kept as an automatic snapshot).
 - [x] **T17.J4** Get started checklist on Home, grouped by level. It tracks progress locally, from real use rather than clicks on the checklist:
   - **Basics:** create or open a project, connect your app, trust HTTPS on a device, switch a scenario, send a request.
   - **Testing:** save a collection, add a test, run the collection, use an environment secret.
