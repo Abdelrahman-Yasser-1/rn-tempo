@@ -40,7 +40,7 @@ describe('presets list', () => {
       expect(preset.name.length).toBeGreaterThan(0);
       expect(preset.description.length).toBeGreaterThan(0);
     }
-    expect(presets.map((preset) => preset.name)).toEqual(['Blank', 'CRUD starter', 'Mobile app', 'Products']);
+    expect(presets.map((preset) => preset.name)).toEqual(['Blank', 'CRUD starter', 'Mobile app', 'Products', 'Shop API demo']);
     expect(presets.find((preset) => preset.id === 'tempo-template')?.description).toContain(BRAND.product.templateAppName);
   });
 });

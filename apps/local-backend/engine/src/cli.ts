@@ -29,7 +29,7 @@ import { MCP_TOOLS } from './mcp/tools.ts';
 
 const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
-  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|tempo-template] [--port <n>]
+  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|tempo-template|shop-demo] [--port <n>]
   ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
   ${BRAND.packages.cliUsageName} types  <dir> [--out <file>]   TypeScript types for an app that calls the backend (stdout, or the file)

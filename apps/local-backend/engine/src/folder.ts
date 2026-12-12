@@ -82,7 +82,7 @@ export function openBackend(dir: string): BackendFolder {
   return { dir: root, definitionPath, dataDir: prepareDataDir(root), definition, text };
 }
 
-export const PRESETS = ['empty', 'crud-starter', 'tempo-template', 'products'] as const;
+export const PRESETS = ['empty', 'crud-starter', 'tempo-template', 'products', 'shop-demo'] as const;
 export type Preset = (typeof PRESETS)[number];
 
 /** The text of a definition, as written to disk. */
