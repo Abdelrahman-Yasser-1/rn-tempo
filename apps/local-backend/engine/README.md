@@ -516,6 +516,12 @@ and send the per-install token from `~/.tempo-local-backend/mcp/token` (0600, ma
 `Authorization: Bearer <token>`. Running backends record their endpoint in `~/.tempo-local-backend/mcp/running/`.
 The MCP endpoint is never on the public port or a share link.
 
+**Team mode.** The team server serves MCP for each backend at `POST /b/<id>/__mcp`, behind that backend's API keys
+(`Authorization: Bearer tlb_...`). An `admin` key gets the standard profile (no deletes, handler code or outside
+hosts), a `read-definition` key the read-only one, still limited to what the key may read; other scopes get `403`.
+The tools call the team server's own admin route with the same key, so its rules apply and the audit log records
+each change under the key. A client may narrow its profile with `x-tempo-mcp-profile`, never widen it.
+
 ```bash
 claude mcp add mockyard -- npx @rn-tempo/local-backend mcp
 ```

@@ -36,6 +36,8 @@ export interface ToolContext {
   dir?: string;
   /** The MCP home with the records of the backends that serve MCP (`home.ts`), for list_projects. Unset in tests. */
   home?: string;
+  /** False leaves out the Agent activity feed: the team server's audit log already records every change under the key. Default true. */
+  activity?: boolean;
 }
 
 /** A tool's context for one request: the shared context and that request's permissions. */
@@ -95,6 +97,7 @@ export async function admin(api: AdminClient, method: string, path: string, body
 
 /** Adds a tool call to the backend's Agent activity feed. The call's answer never waits for it or fails because of it. */
 function report(context: RequestContext, entry: AgentActivityReport): void {
+  if (context.activity === false) return;
   void context.api('POST', '/mcp/activity', entry).catch(() => undefined);
 }
 
