@@ -431,6 +431,14 @@
         "reject"
       ]
     },
+    "invalidRequests": {
+      "description": "When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.",
+      "type": "string",
+      "enum": [
+        "log",
+        "reject"
+      ]
+    },
     "testMode": {
       "default": false,
       "description": "Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-tempo-test-delays: 1`.",
@@ -1668,13 +1676,22 @@
                       "reject"
                     ]
                   },
+                  "invalidRequests": {
+                    "description": "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.",
+                    "type": "string",
+                    "enum": [
+                      "inherit",
+                      "log",
+                      "reject"
+                    ]
+                  },
                   "example": {
                     "description": "An example request body, used by Try it."
                   }
                 },
                 "additionalProperties": false,
                 "title": "RequestSchemas",
-                "description": "A request that does not match answers 400 with the names of the wrong fields."
+                "description": "What a request must look like. A request that does not match is noted in the request log or answered 400, as `invalidRequests` says."
               },
               "status": {
                 "default": 200,

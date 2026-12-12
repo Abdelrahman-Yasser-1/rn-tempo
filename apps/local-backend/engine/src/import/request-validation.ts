@@ -172,6 +172,16 @@ export function missingHeadersMode(request: RequestSchemasValue | undefined, bac
   return backendMode ?? 'log';
 }
 
+/** What a request that breaks the endpoint's `request` schemas gets when neither the endpoint nor the backend says. */
+export const DEFAULT_INVALID_REQUESTS = 'log';
+
+/** What to do with a request that breaks the `request` schemas (T17.H4): the endpoint's setting, else the backend's, else the default. */
+export function invalidRequestsMode(request: RequestSchemasValue | undefined, backendMode: 'log' | 'reject' | undefined): 'log' | 'reject' {
+  const own = request?.invalidRequests;
+  if (own === 'log' || own === 'reject') return own;
+  return backendMode ?? DEFAULT_INVALID_REQUESTS;
+}
+
 /** The 400 answer for a list of problems, naming the first in `detail` and every one in `errors`. */
 export function invalidRequest(issues: FieldIssue[]): Reply {
   const first = issues[0];
