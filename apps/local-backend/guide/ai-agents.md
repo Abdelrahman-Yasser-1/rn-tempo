@@ -2,7 +2,7 @@
 title: Connect an AI agent
 summary: Let Claude Code, Codex or Cursor read a running backend over MCP.
 screen: [connect]
-keywords: [mcp, ai, agent, claude, codex, cursor, token, stdio, profile, permissions, snapshot, openapi, handler]
+keywords: [mcp, ai, agent, claude, codex, cursor, token, stdio, profile, permissions, snapshot, openapi, handler, records, users]
 level: advanced
 ---
 # Connect an AI agent over MCP
@@ -15,4 +15,4 @@ Agents that speak HTTP can use the address shown in the engine's start-up line, 
 
 The standard profile lets the agent read and make changes. Before each batch of changes it saves a snapshot, so you can restore it to undo them. Pass `--profile read-only` to keep an agent to reading, or `--profile full` to let it delete and call other hosts. Request logs reach the agent marked as data, with sign-in headers hidden.
 
-With those tools an agent can add and change endpoints, switch scenarios, import an OpenAPI file and read the schema of `backend.json`. Writing handler code needs the full profile.
+With those tools an agent can change endpoints and records, import an OpenAPI file, add test users and check which requests your app sent. Writing handler code needs the full profile.
