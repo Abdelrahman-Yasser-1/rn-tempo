@@ -2,19 +2,21 @@
 title: Requests
 summary: Build a request, send it from the engine and keep it as a file in the backend's folder.
 screen: [requests]
-keywords: [request, send, curl, collection, environment, variable, history, runner, postman]
+keywords: [request, send, curl, collection, environment, variable, history, runner, postman, tests, checks]
 level: testing
 ---
 # Send requests to any API
 
-Requests sends HTTP requests from this backend's engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command and Enter on a Mac (Control and Enter elsewhere).
+Requests sends HTTP requests from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command and Enter on a Mac (Control and Enter elsewhere).
 
 Write `{{name}}` to use a variable. The chips under the URL say what each one stands for in the active environment, and a missing one shows in red. The built-in Local environment sets `baseUrl` to this backend's address.
 
-Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it also shows under Headers. Use a `{{variable}}` to keep a token out of the saved file. Headers warns about a name sent twice and offers presets.
+Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it also shows under Headers. Use a `{{variable}}` to keep a token out of the saved file. Headers warns about duplicates.
 
 Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL. For GraphQL, Load schema lists the server's operations.
 
-The response shows its status, time and size, and the body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps the response as a scenario of the endpoint that answers the request.
+Under Tests, add checks on the response and copy values into variables. They run after each send.
+
+The response shows its status, time and size, and the body as Pretty, Raw, Tree or Preview. In Tree, choose a value to copy its path. Save as mock keeps it as a scenario of the endpoint that answered.
 
 Paste a cURL command into the URL field to turn it into a request. Save keeps the request as a file under `requests/` in the backend's folder, so it can be reviewed in git. History lists the latest sends.

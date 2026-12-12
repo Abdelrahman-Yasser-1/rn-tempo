@@ -550,3 +550,101 @@ describe('Response views', () => {
     expect(bodies[1]).toMatchObject({ replace: true });
   });
 });
+
+describe('Tests', () => {
+  const orderResponse: RunnerResponse = {
+    ...okResponse,
+    body: '{"order":{"id":"ord_4471","orderId":"4471"}}',
+  };
+  const part = (name: RegExp) =>
+    within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name });
+
+  it('runs the checks after a send and shows each result and the variables', async () => {
+    const { calls } = setup({
+      'POST /runner/send': () => orderResponse,
+      'POST /runner/checks': () => ({
+        passed: false,
+        results: [
+          { check: { source: 'status', op: 'equals', value: '200' }, passed: true, actual: '200' },
+          {
+            check: { source: 'json', path: 'order.id', op: 'equals', value: 'ord_1' },
+            passed: false,
+            actual: 'ord_4471',
+            message: 'Expected ord_1.',
+          },
+        ],
+        variables: { orderId: '4471' },
+        missing: [],
+      }),
+    });
+    await newRequest();
+    await userEvent.click(part(/^Tests/));
+    await userEvent.click(screen.getByRole('button', { name: 'Add check' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add check' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Check 2 reads' }), 'json');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Check 2 JSON path' }), {
+      target: { value: 'order.id' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Check 2 value' }), {
+      target: { value: 'ord_1' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Add check' }));
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Check 3 reads' }),
+      'header',
+    );
+    expect(screen.getByText('Name the header.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add variable' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Variable 1 name' }), {
+      target: { value: 'orderId' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Variable 1 JSON path' }), {
+      target: { value: 'order.orderId' },
+    });
+    expect(part(/^Tests/)).toHaveTextContent('4');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const views = screen.getByRole('tablist', { name: 'Response views' });
+    await waitFor(() => {
+      expect(within(views).getByRole('tab', { name: /^Tests/ })).toHaveTextContent('1/2');
+    });
+    await userEvent.click(within(views).getByRole('tab', { name: /^Tests/ }));
+    expect(screen.getByText('1 of 2 checks failed.')).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/checks')[0] as HttpRequest)).toEqual({
+      response: {
+        status: 200,
+        headers: orderResponse.headers,
+        encoding: 'utf8',
+        body: orderResponse.body,
+        timing: { totalMs: orderResponse.timing.totalMs },
+      },
+      checks: [
+        { source: 'status', op: 'equals', value: '200' },
+        { source: 'json', path: 'order.id', op: 'equals', value: 'ord_1' },
+      ],
+      extract: [{ variable: 'orderId', source: 'json', path: 'order.orderId' }],
+    });
+    const results = screen.getByRole('list', { name: 'Check results' });
+    expect(results).toHaveTextContent('Failed JSON value order.id equals ord_1');
+    expect(results).toHaveTextContent('Got ord_4471.');
+    expect(screen.getByRole('table', { name: 'Variables copied' })).toHaveTextContent('4471');
+  });
+
+  it('runs the checks again on the last response without sending', async () => {
+    const { calls } = setup({
+      'POST /runner/send': () => orderResponse,
+      'POST /runner/checks': () => ({ passed: true, results: [], variables: {}, missing: [] }),
+    });
+    await newRequest();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    expect(calls('POST', '/runner/checks')).toHaveLength(0);
+    await userEvent.click(part(/^Tests/));
+    await userEvent.click(screen.getByRole('button', { name: 'Add check' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
+    await waitFor(() => {
+      expect(calls('POST', '/runner/checks')).toHaveLength(1);
+    });
+    expect(calls('POST', '/runner/send')).toHaveLength(1);
+  });
+});

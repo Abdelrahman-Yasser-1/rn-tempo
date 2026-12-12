@@ -3,6 +3,9 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
+  RunnerCheck,
+  RunnerChecksOutcome,
+  RunnerExtract,
   RunnerEnvironment,
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
@@ -25,6 +28,7 @@ import { errorMessage } from '../lib/errors';
 import { AuthSection } from './AuthSection';
 import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
+import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
 import {
   fingerprint,
@@ -51,6 +55,7 @@ import {
 } from './RequestSections';
 import { ResponsePane } from './ResponsePane';
 import { SaveDialog } from './SaveDialog';
+import { TestsSection } from './TestsSection';
 import { UrlBar } from './UrlBar';
 import './requests.css';
 
@@ -76,7 +81,32 @@ type EnvironmentList = {
   problems: { name: string; message: string }[];
 };
 
-type Outcome = { response?: RunnerResponse; error: string | null; curlWarnings?: string[] };
+type Outcome = {
+  response?: RunnerResponse;
+  error: string | null;
+  curlWarnings?: string[];
+  tests?: TestsOutcome;
+};
+
+/** What is saved to the file: unfinished checks and variables are left out, as the engine would refuse them. */
+function savable(input: RequestTab['input']): RequestTab['input'] {
+  const ready = readyChecks(input.checks, input.extract);
+  return withTests(input, ready.checks, ready.extract);
+}
+
+/** The input with these checks and variables, leaving the fields out when the lists are empty. */
+function withTests(
+  input: RequestTab['input'],
+  checks: readonly RunnerCheck[],
+  extract: readonly RunnerExtract[],
+): RequestTab['input'] {
+  const next = { ...input };
+  delete next.checks;
+  delete next.extract;
+  if (checks.length > 0) next.checks = [...checks];
+  if (extract.length > 0) next.extract = [...extract];
+  return next;
+}
 
 /** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
 export function RequestsScreen({ backend }: { backend: string }) {
@@ -152,6 +182,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
     if (tab === undefined) return;
     update(tab.id, (item) => ({ ...item, input: { ...item.input, request }, auth }));
   };
+  const setTests = (checks: readonly RunnerCheck[], extract: readonly RunnerExtract[]) => {
+    if (tab === undefined) return;
+    update(tab.id, (item) => ({ ...item, input: withTests(item.input, checks, extract) }));
+  };
   const openTab = (next: RequestTab) => {
     setDrafts((previous) => ({ tabs: [...previous.tabs, next], active: next.id }));
   };
@@ -202,12 +236,47 @@ export function RequestsScreen({ backend }: { backend: string }) {
     },
     onSuccess: (response, target) => {
       setOutcomes((previous) => ({ ...previous, [target.id]: { response, error: null } }));
+      const ready = readyChecks(target.input.checks, target.input.extract);
+      if (ready.checks.length > 0 || ready.extract.length > 0)
+        runChecks.mutate({ id: target.id, response, ...ready });
     },
     onError: (error, target) => {
       setOutcomes((previous) => ({ ...previous, [target.id]: { error: errorMessage(error) } }));
     },
     onSettled: () => {
       void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+    },
+  });
+
+  const runChecks = useMutation({
+    mutationFn: ({
+      response,
+      checks,
+      extract,
+    }: {
+      id: string;
+      response: RunnerResponse;
+      checks: RunnerCheck[];
+      extract: RunnerExtract[];
+    }) =>
+      adminSend<RunnerChecksOutcome>(
+        api,
+        backend,
+        'POST',
+        '/runner/checks',
+        checksInput(response, checks, extract),
+      ),
+    onSuccess: (result, { id }) => {
+      setOutcomes((previous) => ({
+        ...previous,
+        [id]: { error: null, ...previous[id], tests: { outcome: result } },
+      }));
+    },
+    onError: (error, { id }) => {
+      setOutcomes((previous) => ({
+        ...previous,
+        [id]: { error: null, ...previous[id], tests: { error: errorMessage(error) } },
+      }));
     },
   });
 
@@ -218,7 +287,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
         backend,
         'PUT',
         `/runner/request?path=${encodeURIComponent(path)}`,
-        target.input,
+        savable(target.input),
       ),
     onSuccess: (saved, { target }) => {
       const { path, name, ...input } = saved;
@@ -297,6 +366,12 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const warnings =
     tab === undefined ? [] : warningsFor(tab.input.request, environment, shownEnvironment);
   const savingTab = drafts.tabs.find((item) => item.id === saving);
+  const rerunChecks = () => {
+    const response = outcome?.response;
+    if (tab === undefined || response === undefined) return;
+    runChecks.mutate({ id: tab.id, response, ...readyChecks(tab.input.checks, tab.input.extract) });
+  };
+  const checkingTab = tab !== undefined && runChecks.isPending && runChecks.variables.id === tab.id;
   const auth: AuthState = tab === undefined ? NO_AUTH : (tab.auth ?? inferAuth(tab.input.request));
   const sections =
     tab === undefined ? null : (
@@ -320,7 +395,14 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 }}
               >
                 {SECTION_NAMES[item]}
-                <span className="runner-count">{sectionCount(item, tab.input.request, auth)}</span>
+                <span className="runner-count">
+                  {sectionCount(
+                    item,
+                    tab.input.request,
+                    auth,
+                    (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0),
+                  )}
+                </span>
               </button>
             </li>
           ))}
@@ -348,6 +430,14 @@ export function RequestsScreen({ backend }: { backend: string }) {
               />
             ) : section === 'headers' ? (
               <HeadersSection {...props} />
+            ) : section === 'tests' ? (
+              <TestsSection
+                checks={tab.input.checks ?? []}
+                extract={tab.input.extract ?? []}
+                onChange={setTests}
+                running={checkingTab}
+                {...(outcome?.response === undefined ? {} : { onRun: rerunChecks })}
+              />
             ) : (
               <BodyEditor
                 key={tab.id}
@@ -484,6 +574,11 @@ export function RequestsScreen({ backend }: { backend: string }) {
                     error={outcome?.error ?? null}
                     sending={send.isPending && send.variables.id === tab.id}
                     method={tab.input.request.method}
+                    tests={outcome?.tests}
+                    checking={checkingTab}
+                    hasChecks={
+                      (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
+                    }
                     {...(canWrite ? { saveMock } : {})}
                   />
                 }
