@@ -1189,3 +1189,27 @@
 .runner-section-more:hover {
   color: var(--md-chalk);
 }
+.runner-collections .runner-chevron-button {
+  width: auto;
+  flex: none;
+  padding: var(--md-s3) var(--md-s1) var(--md-s3) var(--md-s3);
+}
+.runner-folder-row .runner-folder {
+  padding-left: var(--md-s2);
+}
+.runner-folder-row.dropping {
+  border-radius: var(--md-r2);
+  box-shadow: inset 0 -2px 0 var(--md-live);
+  background: var(--md-elev);
+}
+.runner-folder-file {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
+}
+.runner-folder-view .runner-run-table th:last-child {
+  width: auto;
+}
+.runner-folder-view .runner-run-table select {
+  max-width: 220px;
+}

@@ -34,6 +34,8 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CodeSheet } from './CodeSheet';
 import { mergeRerun, reportFileName } from './runs';
+import { FolderView } from './FolderView';
+import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { HistoryView } from './HistoryView';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
@@ -143,6 +145,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const [managing, setManaging] = useState(false);
   /** History (R11) is on show in place of the editor. */
   const [viewing, setViewing] = useState(false);
+  /** The collection or folder on show (R10) in place of the editor. */
+  const [folderOn, setFolderOn] = useState<string | null>(null);
+  /** A tab made from the folder view, and the folder its Save starts in. */
+  const [saveFolder, setSaveFolder] = useState<{ tab: string; folder: string }>();
 
   useEffect(() => {
     saveDrafts(backend, drafts);
@@ -224,6 +230,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const open = async (summaryPath: string) => {
     setRun(null);
     setViewing(false);
+    setFolderOn(null);
     const existing = drafts.tabs.find((item) => item.path === summaryPath);
     if (existing) {
       setDrafts((previous) => ({ ...previous, active: existing.id }));
@@ -243,6 +250,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
     }
   };
 
+  /** The runs this session made, one per collection or folder, newest first (R10's last run). */
+  const [runs, setRuns] = useState<readonly RunnerRunReport[]>([]);
   /** The collection or folder run on show (R13), with its report once it arrives. */
   const [run, setRun] = useState<{
     collection: string;
@@ -267,6 +276,16 @@ export function RequestsScreen({ backend }: { backend: string }) {
       );
     },
     onSuccess: (report, input) => {
+      setRuns((previous) => {
+        const base =
+          input.only === undefined
+            ? undefined
+            : previous.find((item) => item.collection === input.collection);
+        return [
+          base === undefined ? report : mergeRerun(base, report),
+          ...previous.filter((item) => item.collection !== input.collection),
+        ];
+      });
       setRun((current) => {
         if (current?.collection !== input.collection) return current;
         return {
@@ -290,6 +309,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     if (!canWrite) return;
     setManaging(false);
     setViewing(false);
+    setFolderOn(null);
     runner.mutate({ collection });
   };
   const exportRun = async (kind: 'json' | 'junit'): Promise<string | null> => {
@@ -306,6 +326,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     const next = newTab({ request: entry.request }, suggestedName(entry.request));
     openTab(next);
     setViewing(false);
+    setFolderOn(null);
     setRun(null);
     setManaging(false);
     if (entry.environment !== undefined && list.some((item) => item.name === entry.environment))
@@ -315,7 +336,66 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const showHistory = () => {
     setManaging(false);
     setRun(null);
+    setFolderOn(null);
     setViewing(true);
+  };
+  const showFolder = (path: string) => {
+    setManaging(false);
+    setRun(null);
+    setViewing(false);
+    setFolderOn(path);
+  };
+
+  const refreshTree = () =>
+    queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/requests') });
+  /** Keeps open tabs pointing at their files after a rename or move. */
+  const followMove = (from: string, to: string) => {
+    setDrafts((previous) => ({
+      ...previous,
+      tabs: previous.tabs.map((item) =>
+        item.path !== undefined && isUnder(item.path, from)
+          ? { ...item, path: movedPath(item.path, from, to) }
+          : item,
+      ),
+    }));
+  };
+  const moveEntry = async (from: string, to: string): Promise<void> => {
+    await adminSend(api, backend, 'POST', '/runner/move', { from, to });
+    followMove(from, to);
+    await refreshTree();
+  };
+  const moveRequest = (from: string, toFolder: string) =>
+    moveEntry(from, `${toFolder}/${lastName(from)}`);
+  const createFolder = async (path: string): Promise<void> => {
+    await adminSend(api, backend, 'POST', '/runner/folders', { path });
+    await refreshTree();
+  };
+  const renameFolder = async (from: string, name: string): Promise<void> => {
+    const parent = parentOf(from);
+    const to = parent === '' ? name : `${parent}/${name}`;
+    await moveEntry(from, to);
+    setFolderOn((current) => (current === null ? current : movedPath(current, from, to)));
+  };
+  const deleteFolder = async (path: string): Promise<void> => {
+    await adminSend(
+      api,
+      backend,
+      'DELETE',
+      `/runner/folders?path=${encodeURIComponent(path)}&confirm=true`,
+    );
+    setDrafts((previous) => ({
+      ...previous,
+      tabs: previous.tabs.map((item) => {
+        if (item.path === undefined || !isUnder(item.path, path)) return item;
+        const unsaved: { -readonly [Key in keyof RequestTab]: RequestTab[Key] } = { ...item };
+        delete unsaved.path;
+        delete unsaved.saved;
+        return unsaved;
+      }),
+    }));
+    const parent = parentOf(path);
+    setFolderOn(parent === '' ? null : parent);
+    await refreshTree();
   };
   const copyHistoryCurl = async (entry: RunnerHistoryEntry): Promise<void> => {
     const generated = await adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {
@@ -570,6 +650,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const warnings =
     tab === undefined ? [] : warningsFor(tab.input.request, environment, shownEnvironment);
   const savingTab = drafts.tabs.find((item) => item.id === saving);
+  const shownFolder = folderOn === null ? undefined : findFolder(tree.data, folderOn);
   const rerunChecks = () => {
     const response = outcome?.response;
     if (tab === undefined || response === undefined) return;
@@ -691,10 +772,23 @@ export function RequestsScreen({ backend }: { backend: string }) {
         onEnvironment={pickEnvironment}
         onManage={() => {
           setViewing(false);
+          setFolderOn(null);
           setManaging(true);
         }}
         onRestore={restore}
         onHistory={showHistory}
+        onFolder={showFolder}
+        {...(folderOn === null ? {} : { currentFolder: folderOn })}
+        {...(canWrite
+          ? {
+              onDropRequest: (from: string, toFolder: string) => {
+                setOpenError(null);
+                moveRequest(from, toFolder).catch((failure: unknown) => {
+                  setOpenError(`Could not move ${lastName(from)}: ${errorMessage(failure)}`);
+                });
+              },
+            }
+          : {})}
       />
       {managing ? (
         <EnvironmentsEditor
@@ -726,6 +820,40 @@ export function RequestsScreen({ backend }: { backend: string }) {
           }}
           onClose={() => {
             setRun(null);
+          }}
+        />
+      ) : folderOn !== null && shownFolder !== undefined ? (
+        <FolderView
+          key={shownFolder.path}
+          folder={shownFolder}
+          runs={runs}
+          folders={folderPaths(tree.data)}
+          siblings={(parentOf(shownFolder.path) === ''
+            ? (tree.data?.collections ?? [])
+            : (findFolder(tree.data, parentOf(shownFolder.path))?.folders ?? [])
+          )
+            .map((item) => item.name)
+            .filter((name) => name !== shownFolder.name)}
+          canWrite={canWrite}
+          onOpenRequest={(path) => {
+            void open(path);
+          }}
+          onOpenFolder={showFolder}
+          onNewRequest={() => {
+            const next = newTab();
+            setSaveFolder({ tab: next.id, folder: shownFolder.path });
+            setFolderOn(null);
+            openTab(next);
+          }}
+          onRun={() => {
+            startRun(shownFolder.path);
+          }}
+          onNewFolder={(name) => createFolder(`${shownFolder.path}/${name}`)}
+          onRename={(name) => renameFolder(shownFolder.path, name)}
+          onMove={moveRequest}
+          onDelete={() => deleteFolder(shownFolder.path)}
+          onClose={() => {
+            setFolderOn(null);
           }}
         />
       ) : viewing ? (
@@ -896,6 +1024,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       {savingTab !== undefined && (
         <SaveDialog
           tree={tree.data}
+          {...(saveFolder?.tab === savingTab.id ? { folder: saveFolder.folder } : {})}
           suggested={
             savingTab.name === 'New request'
               ? suggestedName(savingTab.input.request)
