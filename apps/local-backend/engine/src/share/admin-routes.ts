@@ -8,12 +8,14 @@ import type { ShareStatus } from '../shared/admin-api.ts';
 import { DEFAULT_RATE_LIMIT, MAX_RATE_LIMIT, type ShareManager } from './manager.ts';
 import { ShareError } from './provider.ts';
 
-/** `POST /share`: every field is optional; the defaults are a private link for 1 hour that can write. */
+/** `POST /share`: every field is optional; the defaults are a private link for 1 hour that can write. A team link also needs `team`. */
 export const ShareSettingsSchema = z.strictObject({
   visibility: z.enum(['private', 'team', 'public']).default('private'),
   expiry: z.enum(['1h', '8h', '24h', 'never']).default('1h'),
   readOnly: z.boolean().default(false),
   rateLimitPerMinute: z.number().int().min(1).max(MAX_RATE_LIMIT).default(DEFAULT_RATE_LIMIT),
+  /** A team link only: your team server and your own team token (made under your profile there). */
+  team: z.strictObject({ server: z.string().min(1).max(2048), token: z.string().min(1).max(256) }).optional(),
 });
 
 /**

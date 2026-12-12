@@ -179,7 +179,7 @@ describe('T17.I2 and T17.I4 share links', () => {
 
   it('AC-8: a public link needs no key and comes with a warning; a team link needs the team relay', async () => {
     const { admin } = await setup();
-    expect((await admin('POST', { visibility: 'team' })).status).toBe(409);
+    expect((await admin('POST', { visibility: 'team' })).status).toBe(400);
     const status = await start(admin, { visibility: 'public' });
     expect(status.share?.key).toBeNull();
     expect(status.share?.link).toBe(PUBLIC_URL);

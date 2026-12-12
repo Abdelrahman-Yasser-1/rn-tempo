@@ -19,7 +19,9 @@ import { refuseUpgrade } from './websocket.ts';
 import { TeamAuth, type TeamAuthOptions } from './team-auth.ts';
 import { teamRoutes, type TeamRoute, type TeamServices, type Who } from './team-routes.ts';
 import { loadServerSecret } from './team-secret.ts';
+import { MAX_RELAYS_PER_ACCOUNT, passHeaders, readRawBody, RELAY_ID, RELAY_PATH, RELAY_PROOF_HEADER, RelayHub, TEAM_TOKEN_HEADER, withoutCookie } from './team-relay.ts';
 import { TeamStore, type AccountRow } from './team-store.ts';
+import { TeamTokens } from './team-tokens.ts';
 import { ProxyTrust } from './trust-proxy.ts';
 import { APP_CSRF_COOKIE, APP_SESSION_COOKIE } from './constants.ts';
 import { trustedPages } from './server.ts';
@@ -65,6 +67,8 @@ export interface TeamOptions {
   sessionSweepMs?: number;
   /** Requests per minute a key may make to `__definition` and `__sessions` (default 30). */
   controlRatePerMinute?: number;
+  /** How long a team link request may wait for the sharing engine (default 30 s; tests lower it). */
+  relayTimeoutMs?: number;
 }
 
 export interface RunningTeam {
@@ -73,6 +77,10 @@ export interface RunningTeam {
   readonly store: TeamStore;
   readonly auth: TeamAuth;
   readonly keys: ApiKeys;
+  /** Each account's own team tokens (team share links and the relay). */
+  readonly tokens: TeamTokens;
+  /** The engines connected to share team links through this server. */
+  readonly relays: RelayHub;
   readonly registry: BackendRegistry;
   readonly sessions: Sessions;
   readonly audit: AuditLog;
@@ -92,6 +100,8 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
   const secret = loadServerSecret(options.dataDir);
   const auth = new TeamAuth(store, secret, { clock, ...(options.auth ?? {}) });
   const keys = new ApiKeys(store, clock);
+  const tokens = new TeamTokens(store, clock);
+  const relays = new RelayHub(options.relayTimeoutMs === undefined ? {} : { timeoutMs: options.relayTimeoutMs });
   const audit = new AuditLog(store, { clock, retentionDays: options.auditDays ?? DEFAULT_AUDIT_DAYS });
   const sessions = new Sessions({ clock, maxSessions: 1000, ...(options.idleMs === undefined ? {} : { idleMs: options.idleMs }) });
   const trust = new ProxyTrust(options.trustProxy ?? []);
@@ -119,7 +129,7 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     controlHits.set(keyId, recent);
     return 0;
   };
-  const services: TeamServices = { store, auth, keys, registry, sessions, audit, now: clock, publicOrigin };
+  const services: TeamServices = { store, auth, keys, tokens, registry, sessions, audit, now: clock, publicOrigin };
 
   const replaced = new Set(['GET /info', 'GET /backends', 'POST /backends', 'POST /backends/open', 'POST /restore', 'DELETE /backends/:id']);
   const own = teamRoutes(services);
@@ -417,6 +427,44 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     running.handlePublic(req, res, { scheme: https ? 'https' : 'http', ip: trust.client(req).ip });
   }
 
+  // ---- team links under /r/<id> (ADR-019): only a signed-in team account gets through to the sharing engine
+
+  /** The account a team link request signs in as: its team token, or the dashboard cookie when the APIs share its origin. */
+  function teamVisitor(req: IncomingMessage, https: boolean): { account: AccountRow } | { denied: Reply } {
+    const given = req.headers[TEAM_TOKEN_HEADER];
+    if (typeof given === 'string') {
+      const account = tokens.verify(given);
+      return account === undefined ? { denied: problemReply(401, { detail: 'That team token is wrong or was revoked.' }) } : { account };
+    }
+    const current = publicHost === null ? accountSession(req) : undefined;
+    if (current === undefined) return { denied: problemReply(401, { detail: `This team link needs a team sign-in: send your team token in the ${TEAM_TOKEN_HEADER} header.` }) };
+    // The cookie is ambient, so a change must come from this origin.
+    if (isMutating(req.method) && (req.headers.origin === undefined || !originOk(req, https))) return { denied: problemReply(403, { detail: 'A change must come from this origin (Origin check).' }) };
+    return { account: current.account };
+  }
+
+  async function relayRoute(req: IncomingMessage, res: ServerResponse, https: boolean): Promise<void> {
+    const found = /^\/r\/([^/?]+)(\/[^?]*)?(\?.*)?$/.exec(req.url ?? '/');
+    const id = found?.[1] ?? '';
+    if (found === null || !RELAY_ID.test(id) || !relays.has(id)) return reply(res, problemReply(404, { detail: 'This team link is not open (the person sharing it may have stopped).' }));
+    // What the sharing engine answers is untrusted here, like a backend's: sandboxed, no cookies.
+    hardenPublic(res, false);
+    const preflight = req.method === 'OPTIONS' && req.headers['access-control-request-method'] !== undefined;
+    if (!preflight) {
+      const visitor = teamVisitor(req, https);
+      if ('denied' in visitor) return reply(res, visitor.denied);
+    }
+    const body = await readRawBody(req);
+    if (body === undefined) return reply(res, problemReply(413, { title: 'Payload Too Large' }));
+    // The sign-in stays here; the engine learns the visitor's address from the relay, never from what they sent.
+    const headers = passHeaders(req.headers, [TEAM_TOKEN_HEADER, RELAY_PROOF_HEADER, 'cf-connecting-ip']);
+    const cookie = withoutCookie(req.headers.cookie, SESSION_COOKIE);
+    if (cookie === undefined) delete headers.cookie;
+    else headers.cookie = cookie;
+    headers['cf-connecting-ip'] = trust.client(req).ip;
+    relays.forward(id, req, res, `${found[2] ?? '/'}${found[3] ?? ''}`, headers, body, reply);
+  }
+
   // ---- a backend's public API under /b/<id>
 
   function publicRoute(req: IncomingMessage, res: ServerResponse, https: boolean): void {
@@ -448,8 +496,10 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
       if (pathname === '/__health') return reply(res, jsonReply(200, { ok: true, service: 'tempo-local-backend', mode: 'team' }), req.method === 'HEAD');
       const onPublicHost = publicHost !== null && String(req.headers.host ?? '').toLowerCase() === publicHost.toLowerCase();
       const isSessionPath = pathname.startsWith('/s/');
-      const isPublicPath = pathname === '/b' || pathname.startsWith('/b/') || isSessionPath;
+      const isRelayPath = pathname.startsWith('/r/');
+      const isPublicPath = pathname === '/b' || pathname.startsWith('/b/') || isSessionPath || isRelayPath;
       if (publicHost !== null && isPublicPath !== onPublicHost) return reply(res, problemReply(404, { detail: isPublicPath ? `The public APIs are at ${publicOrigin ?? ''}.` : 'Not found.' }));
+      if (isRelayPath) return relayRoute(req, res, client.https);
       if (isSessionPath) return tempSessionRoute(req, res, client.https);
       if (isPublicPath) return publicRoute(req, res, client.https);
       if (pathname === '/__session') return sessionRoute(req, res, client.https, client.ip);
@@ -475,6 +525,8 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     const client = trust.client(req);
     const pathname = new URL(req.url ?? '/', 'http://local').pathname;
     const onPublicHost = publicHost !== null && String(req.headers.host ?? '').toLowerCase() === publicHost.toLowerCase();
+    if (pathname === RELAY_PATH && !onPublicHost) return relayUpgrade(req, socket, head, client.https);
+    if (pathname.startsWith('/r/')) return refuseUpgrade(socket, 403, 'Team links carry HTTP requests only.');
     const isSessionPath = pathname.startsWith('/s/');
     const isPublicPath = pathname === '/b' || pathname.startsWith('/b/') || isSessionPath;
     if (!isPublicPath || (publicHost !== null && isPublicPath !== onPublicHost)) return refuseUpgrade(socket, 404, 'Not found.');
@@ -500,6 +552,18 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     req.url = rest;
     running.handleUpgrade(req, socket, head, { scheme: client.https ? 'https' : 'http', ip: client.ip });
   }
+  /** An engine connecting a team link: its account's own team token, sent as `Authorization: Bearer tlt_...`. */
+  function relayUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, https: boolean): void {
+    const account = tokens.verify(tokenOf(req));
+    if (account === undefined) return refuseUpgrade(socket, 401, 'Send your team token: Authorization: Bearer tlt_...');
+    if (relays.countOf(account.id) >= MAX_RELAYS_PER_ACCOUNT) return refuseUpgrade(socket, 429, `An account can share ${String(MAX_RELAYS_PER_ACCOUNT)} team links at once. Stop one first.`);
+    const host = req.headers.host;
+    const origin = publicOrigin ?? (host === undefined ? '' : `${https ? 'https' : 'http'}://${host}`);
+    // An upgraded socket leaves the HTTP server's list, so it is tracked for stop() like the others.
+    relays.accept(req, socket, head, account, (id) => `${origin}/r/${id}`);
+    audit.record({ actor: actorOf(account), backend: null, action: 'relay.open', target: '', status: 101 });
+  }
+
   server.on('upgrade', (req, socket, head) => {
     void upgradeRoute(req, socket, head).catch(() => socket.destroy());
   });
@@ -522,6 +586,8 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     store,
     auth,
     keys,
+    tokens,
+    relays,
     registry,
     sessions,
     audit,
@@ -530,6 +596,7 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     stop() {
       stopping ??= (async (): Promise<void> => {
         clearInterval(pruneTimer);
+        relays.closeAll();
         for (const socket of upgraded) socket.destroy();
         await closeServer(server);
         await tempSessions.stopAll();
