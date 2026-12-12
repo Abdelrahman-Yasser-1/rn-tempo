@@ -4,6 +4,7 @@ summary: Make endpoints from a Postman, Insomnia or Bruno collection, a Mockoon 
 screen: [endpoints]
 keywords: [import, postman, insomnia, bruno, mockoon, har, curl, collection]
 level: basics
+questions: [How do I import a Postman collection?]
 ---
 # Import a collection
 

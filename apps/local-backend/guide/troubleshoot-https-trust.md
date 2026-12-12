@@ -4,6 +4,7 @@ summary: Use Certificates in Settings when a device rejects the local HTTPS cert
 screen: [connect]
 keywords: [https, certificate, trust, android, ios, error]
 level: basics
+questions: [How do I use real HTTPS on a physical device?]
 ---
 # When HTTPS fails on a device
 

@@ -4,6 +4,7 @@ summary: Build a request, send it from the engine and keep it as a file in the b
 screen: [requests]
 keywords: [request, send, curl, collection, environment, variable, history, runner, postman, tests, checks]
 level: testing
+questions: [How do I send a request?]
 ---
 # Send requests to any API
 

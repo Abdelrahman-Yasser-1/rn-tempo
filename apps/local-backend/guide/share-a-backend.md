@@ -4,6 +4,7 @@ summary: Give someone outside your network a link to the API of a running backen
 screen: [connect]
 keywords: [share, link, tunnel, public, cloudflare, key, expiry, read-only, qa]
 level: advanced
+questions: [How do I share my backend with QA?]
 ---
 # Share a backend with a link
 

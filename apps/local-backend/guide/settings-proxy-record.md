@@ -4,6 +4,7 @@ summary: Turn what the proxy sent back into endpoints and scenarios.
 screen: [settings]
 keywords: [proxy, record, recording, capture, real api, scenarios]
 level: advanced
+questions: [How do I turn real responses into mocks?]
 ---
 # Record real responses as mocks
 

@@ -4,6 +4,7 @@ summary: Save the endpoints as an OpenAPI document or a Postman collection, or t
 screen: [endpoints]
 keywords: [export, postman, openapi, swagger, archive, backup, collection, download]
 level: basics
+questions: [How do I export OpenAPI?]
 ---
 # Export the backend
 

@@ -4,6 +4,7 @@ summary: Inspect live requests, filter the list and read the engine log.
 screen: [traffic]
 keywords: [log, request, status, response, error, openapi, spec, invalid]
 level: observe
+questions: [How do I see what my app called?]
 ---
 # See what reached the backend
 

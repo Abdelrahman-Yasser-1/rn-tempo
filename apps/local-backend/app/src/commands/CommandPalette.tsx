@@ -5,7 +5,7 @@ import { disabledReason, shortcutLabel } from './registry';
 import type { Command, CommandContext } from './registry';
 import './commands.css';
 import { matchScore } from '../guide/matching';
-import { searchGuide } from '../guide';
+import { searchGuideHits } from '../guide';
 
 /** Exact prefixes, then substrings, then ordered character matches. Stable ties preserve registry order. */
 export function rankCommands(commands: readonly Command[], query: string): readonly Command[] {
@@ -39,10 +39,13 @@ export function CommandPalette({
   );
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const actions = rankCommands(commands.filter(command => !command.nativeRole), query);
-  const guides: readonly Command[] = onGuide ? searchGuide(query).map(page => ({
-    id: `guide:${page.id}`, title: page.title, summary: page.summary, group: 'Guide', when: () => true,
-    run: () => { onGuide(page.id); },
+  // A5: ">" limits the list to actions and "?" to guide pages.
+  const scope = query.startsWith('?') ? 'guide' : query.startsWith('>') ? 'actions' : 'all';
+  const text = scope === 'all' ? query : query.slice(1);
+  const actions = scope === 'guide' ? [] : rankCommands(commands.filter(command => !command.nativeRole), text);
+  const guides: readonly Command[] = onGuide && scope !== 'actions' ? searchGuideHits(text).map(({ page, question }) => ({
+    id: `guide:${page.id}`, title: question ?? page.title, summary: question ? page.title : page.summary, group: 'Guide',
+    when: () => true, run: () => { onGuide(page.id); },
   })) : [];
   const results = [...actions, ...guides];
   const index = Math.min(active, Math.max(0, results.length - 1));
@@ -186,7 +189,7 @@ export function CommandPalette({
           ))}
         </div>
         {results.length === 0 && <p role="status">No matching backends, actions or guide pages.</p>}
-        <p className="commands-tip">↑ ↓ to navigate · Enter to run · Esc to close</p>
+        <p className="commands-tip">↑ ↓ to navigate · Enter to run · Esc to close · &gt; actions · ? guide</p>
       </div>
     </div>,
     document.body,

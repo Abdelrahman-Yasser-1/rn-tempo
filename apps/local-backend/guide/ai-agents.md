@@ -4,6 +4,7 @@ summary: Let Claude Code, Codex or Cursor read a running backend over MCP.
 screen: [connect]
 keywords: [mcp, ai, agent, agents page, undo, activity, claude, codex, cursor, token, stdio, profile, permissions, snapshot, openapi, handler, records, users, runner, network]
 level: advanced
+questions: [How do I let Claude or Cursor edit my mocks?]
 ---
 # Connect an AI agent over MCP
 

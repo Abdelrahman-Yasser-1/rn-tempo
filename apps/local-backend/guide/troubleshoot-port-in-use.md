@@ -4,6 +4,7 @@ summary: Recover when a backend could not start because its port is occupied.
 screen: [home, settings]
 keywords: [port, start, error, backend]
 level: basics
+questions: [How do I fix a port that is in use?]
 ---
 # When a backend could not start
 

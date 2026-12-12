@@ -4,6 +4,7 @@ summary: Send requests that no endpoint answers on to your real API.
 screen: [settings]
 keywords: [proxy, forward, real api, passthrough, unmatched, target]
 level: advanced
+questions: [How do I mock some routes and proxy the rest?]
 ---
 # Mock some routes and proxy the rest
 
