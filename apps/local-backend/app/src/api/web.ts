@@ -306,7 +306,7 @@ export function createWebTransport(deps: WebDeps): Backend {
     },
     saveExport: (fileName, extension, text) => {
       const name = `${fileName}.${extension}`;
-      deps.saveFile(name, new Blob([text], { type: extension === 'json' ? 'application/json' : 'text/csv' }));
+      deps.saveFile(name, new Blob([text], { type: extension === 'json' ? 'application/json' : extension === 'csv' ? 'text/csv' : 'text/plain' }));
       return Promise.resolve(name);
     },
     uploadMedia: async (path): Promise<UploadSummary | null> => {

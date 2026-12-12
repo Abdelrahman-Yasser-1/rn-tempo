@@ -172,6 +172,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'DELETE /share': 'owner',
   'GET /test-snapshot': 'admin',
   'GET /openapi': 'viewer',
+  'GET /types': 'viewer',
   'POST /import/preview': 'editor',
   'POST /import/apply': 'editor',
 };

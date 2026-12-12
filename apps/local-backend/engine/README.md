@@ -42,6 +42,7 @@ root, or absolute). Apply writes only changed files.
 node src/cli.ts create <dir> [--name shop] [--preset empty|products|tempo-template] [--port 8443]
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
+node src/cli.ts types  <dir> [--out <file>]   # TypeScript types for an app that calls the backend
 node src/cli.ts expect <dir> --file <expectations.json> [--since <iso>] [--json]   # exit 1 when a request check fails
 node src/cli.ts run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]   # exit 1 when a request fails
 node src/cli.ts snapshot export <dir> <file.zip>
@@ -786,6 +787,16 @@ when the copy differs. Keep the engine file to types only, with no imports, so t
 - Request log: ring buffer plus SSE, redacted by key name, and `.data/logs/requests-YYYY-MM-DD.jsonl`
   (7 days, 50 MB cap). Engine log: `.data/logs/engine.log`.
 - `/__docs` is Swagger UI and `/__docs/openapi.json` the OpenAPI 3.1 document, built from the running definition.
+
+### TypeScript types (T17.H4)
+
+`types <dir> [--out <file>]`, `GET /__admin/types` (viewer, `{ "fileName": "api-types.ts", "text": "..." }`) and
+**Save TypeScript types…** in the app's Settings make one TypeScript file for the app that calls the backend. It is
+built from the same document as `/__docs/openapi.json`, so it covers collections (`Products` for `products`, and `ProductsInput` for
+what a create or update takes), content types (`ContentArticle`), and for each operation its path parameters, query,
+request body and first 2xx response (`AddPetParams`, `AddPetQuery`, `AddPetRequest`, `AddPetResponse`), which come
+from an imported API file's schemas where there was one. A schema nested deeper than 12 levels becomes `unknown`.
+The file holds types only, so it adds nothing to the app's bundle.
 
 ## Development
 
