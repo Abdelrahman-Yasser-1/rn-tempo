@@ -348,3 +348,67 @@ export interface SeedReset {
   rows: Record<string, number>;
   users: number;
 }
+
+// ---- request checks (T17.H3)
+
+/** One expected request. Every field but `path` is optional. */
+export interface RequestExpectation {
+  /** A label shown in the result. Default: the method and path. */
+  name?: string;
+  /** `GET`, `POST`, … (any case), or `WS` for a live connection. Default: any method. */
+  method?: string;
+  /**
+   * The path, without the query. `:name` stands for one segment and a final `*` for the rest of the path, so
+   * `/products/:id` matches `/products/7` and `/files/*` matches `/files/a/b.png`. A trailing slash is ignored.
+   */
+  path: string;
+  /** Query values that must be present with exactly these values. Other query values are allowed. */
+  query?: Record<string, string>;
+  /**
+   * Part of the JSON body: an object matches when each key it lists matches (other keys are allowed), an array when it has
+   * the same length and each item matches in order, anything else when it is equal.
+   */
+  body?: unknown;
+  /** How many matching requests: a number for exactly that many, or `{ min, max }` (min 0 when left out). Default: at least one. */
+  count?: number | { min?: number; max?: number };
+  /** Only requests at or after this time (ISO 8601). */
+  since?: string;
+  /** Only requests before this time (ISO 8601). */
+  until?: string;
+}
+
+/** A request that reached the expected path but missed on something else. */
+export interface NearMiss {
+  id: number;
+  method: string;
+  url: string;
+  /** What did not match, in a few words (`method was GET`, `body.quantity was 1, expected 2`). */
+  reason: string;
+}
+
+export interface ExpectationResult {
+  /** The expectation's `name`, or its method and path. */
+  name: string;
+  ok: boolean;
+  /** What was expected, in words: `POST /orders with a matching body, at least once`. */
+  expected: string;
+  /** How many requests matched. */
+  found: number;
+  /** The ids of the matching requests, oldest first. */
+  requestIds: number[];
+  /** Up to three requests to the same path that missed on the method, the query or the body, newest first. Empty when ok. */
+  nearMisses: NearMiss[];
+  /** One line for a person: `ok`, or what went wrong. */
+  message: string;
+}
+
+export interface ExpectationReport {
+  ok: boolean;
+  results: ExpectationResult[];
+}
+
+/** `POST /requests/check`: the expectations, and optionally only requests after this log id. */
+export interface RequestCheck {
+  expectations: RequestExpectation[];
+  after?: number;
+}

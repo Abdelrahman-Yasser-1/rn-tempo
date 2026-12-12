@@ -9,6 +9,8 @@ import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
 import { startBackend } from './app.ts';
 import { checkContract, formatReport, parseOpenApi } from './contract.ts';
 import { formatImport, importFromCli } from './import/cli-import.ts';
+import { expectFromFiles } from './expect-cli.ts';
+import { formatExpectationReport } from './shared/expectations.ts';
 import { exportSnapshot, importSnapshot } from './snapshot.ts';
 import { readFileSync } from 'node:fs';
 import { readDefinitionText, createBackend, PRESETS, prepareDataDir, type Preset } from './folder.ts';
@@ -23,6 +25,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|products|tempo-template] [--port <n>]
   ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
+  ${BRAND.packages.cliUsageName} expect <dir> --file <expectations.json> [--since <iso>] [--json]   check the requests the backend logged against expected ones (exit 1 when one fails)
   ${BRAND.packages.cliUsageName} import <dir> --openapi <file|url> [--name <name>] [--preview]   create or update a backend from an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML)
   ${BRAND.packages.cliUsageName} snapshot export <dir> <file.zip>
   ${BRAND.packages.cliUsageName} snapshot import <file.zip> <dir> [--no-certs]   into a new or empty folder
@@ -123,6 +126,8 @@ async function main(): Promise<void> {
       port: { type: 'string' },
       'admin-port': { type: 'string' },
       openapi: { type: 'string' },
+      file: { type: 'string' },
+      since: { type: 'string' },
       json: { type: 'boolean' },
       preview: { type: 'boolean' },
       'allow-private-import-urls': { type: 'boolean' },
@@ -180,6 +185,14 @@ async function main(): Promise<void> {
       }
       const report = checkContract(readDefinitionText(join(root, 'backend.json')).definition, parseOpenApi(text, values.openapi));
       process.stdout.write(values.json === true ? `${JSON.stringify(report, null, 2)}\n` : formatReport(report));
+      process.exit(report.ok ? 0 : 1);
+      return;
+    }
+    case 'expect': {
+      if (values.file === undefined) throw new DefinitionError('expect needs --file <expectations.json>.');
+      const report = expectFromFiles(root, values.file, values.since);
+      if (report.skipped > 0) err(`${String(report.skipped)} lines of the request files could not be read and were left out.`);
+      process.stdout.write(values.json === true ? `${JSON.stringify({ ok: report.ok, results: report.results }, null, 2)}\n` : `${String(report.checked)} logged requests read.\n${formatExpectationReport(report)}`);
       process.exit(report.ok ? 0 : 1);
       return;
     }
