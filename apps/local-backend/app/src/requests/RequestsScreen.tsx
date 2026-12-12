@@ -549,7 +549,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
   /** How the last Copy as cURL went, for the tab it was made on. */
   const [copied, setCopied] = useState<{ id: string; state: 'copying' | 'done' | 'failed' }>();
   const copyCurl = () => {
-    if (tab === undefined || tab.input.request.url.trim() === '') return;
+    // A live request has no cURL form: the Code sheet writes it with a realtime client instead.
+    if (
+      tab === undefined ||
+      tab.input.request.url.trim() === '' ||
+      liveKind(tab.input.request.method) !== undefined
+    )
+      return;
     const id = tab.id;
     setCopied({ id, state: 'copying' });
     adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {

@@ -9,6 +9,7 @@ import type {
 } from '../api/admin-api.gen';
 import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
+import { liveKind } from './live';
 import { pieces, resolve } from './model';
 
 /** The languages of the Code sheet (R12), in the order the design shows them. */
@@ -17,6 +18,13 @@ export const CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
   { id: 'fetch', label: 'fetch' },
   { id: 'axios', label: 'axios' },
   { id: 'python', label: 'Python' },
+  { id: 'swift', label: 'Swift' },
+  { id: 'kotlin', label: 'Kotlin' },
+  { id: 'dart', label: 'Dart' },
+];
+/** A live request (WS or SSE) is offered in the languages that have a realtime client, as the design says (R12). */
+export const LIVE_CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
+  { id: 'fetch', label: 'JavaScript' },
   { id: 'swift', label: 'Swift' },
   { id: 'kotlin', label: 'Kotlin' },
   { id: 'dart', label: 'Dart' },
@@ -104,11 +112,15 @@ export type CodeSheetProps = Readonly<{
 type Generated = { key: string; code?: GeneratedCode; error?: string };
 
 /**
- * Copy as code (R12, T17.E4): the open request in one of seven languages, written by the engine. "Fill in variables"
+ * Copy as code (R12, T17.E4): the open request in one of seven languages, written by the engine; a live request in
+ * the four with a realtime client (T17.E7). "Fill in variables"
  * swaps each `{{variable}}` for its value in the active environment; a secret always stays as its name.
  */
 export function CodeSheet({ title, request, environment, generate, onClose }: CodeSheetProps) {
-  const [target, setTarget] = useState<CodeTarget>(loadCodeTarget);
+  const [chosen, setTarget] = useState<CodeTarget>(loadCodeTarget);
+  const targets = liveKind(request.method) === undefined ? CODE_TARGETS : LIVE_CODE_TARGETS;
+  // A live request keeps the language picked last when it has a realtime client, and starts in JavaScript otherwise.
+  const target = targets.some((item) => item.id === chosen) ? chosen : 'fetch';
   const [fill, setFill] = useState(false);
   const [generated, setGenerated] = useState<Generated>();
   const [copied, setCopied] = useState<'done' | 'failed'>();
@@ -156,7 +168,7 @@ export function CodeSheet({ title, request, environment, generate, onClose }: Co
       <div className="runner-code-sheet">
         <div className="runner-view-tools">
           <div className="runner-body-kinds" role="radiogroup" aria-label="Language">
-            {CODE_TARGETS.map((item) => (
+            {targets.map((item) => (
               <label key={item.id} className={target === item.id ? 'on' : undefined}>
                 <input
                   type="radio"

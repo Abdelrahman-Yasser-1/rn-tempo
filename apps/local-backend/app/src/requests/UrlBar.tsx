@@ -152,18 +152,20 @@ export function UrlBar(props: UrlBarProps) {
             Save
           </button>
         )}
-        <button
-          type="button"
-          disabled={url.trim() === '' || props.copied === 'copying'}
-          onClick={props.onCopyCurl}
-          title={`Copy as cURL (${shortcutLabel({ key: 'C', shift: true })})`}
-        >
-          {props.copied === 'done'
-            ? 'Copied'
-            : props.copied === 'failed'
-              ? 'Copy failed'
-              : 'Copy as cURL'}
-        </button>
+        {live === undefined && (
+          <button
+            type="button"
+            disabled={url.trim() === '' || props.copied === 'copying'}
+            onClick={props.onCopyCurl}
+            title={`Copy as cURL (${shortcutLabel({ key: 'C', shift: true })})`}
+          >
+            {props.copied === 'done'
+              ? 'Copied'
+              : props.copied === 'failed'
+                ? 'Copy failed'
+                : 'Copy as cURL'}
+          </button>
+        )}
         <button
           type="button"
           disabled={url.trim() === ''}
