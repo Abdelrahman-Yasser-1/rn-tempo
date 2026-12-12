@@ -1,0 +1,55 @@
+{
+  "uuid": "2b6a1c3e-8f7d-4e5a-9c1b-0d2e3f4a5b6c",
+  "lastMigration": 32,
+  "name": "Shop mock",
+  "endpointPrefix": "api",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "",
+  "folders": [{ "uuid": "f-users", "name": "Users", "children": [{ "type": "route", "uuid": "r-user" }] }],
+  "rootChildren": [{ "type": "folder", "uuid": "f-users" }, { "type": "route", "uuid": "r-login" }, { "type": "route", "uuid": "r-crud" }, { "type": "route", "uuid": "r-file" }, { "type": "route", "uuid": "r-all" }],
+  "routes": [
+    {
+      "uuid": "r-user",
+      "type": "http",
+      "documentation": "One user",
+      "method": "get",
+      "endpoint": "users/:id",
+      "responses": [
+        { "uuid": "a", "body": "{ \"error\": \"No such user\" }", "latency": 0, "statusCode": 404, "label": "Missing user", "headers": [], "bodyType": "INLINE", "rules": [{ "target": "params", "modifier": "id", "value": "0", "operator": "equals" }], "default": false },
+        { "uuid": "b", "body": "{ \"id\": 1, \"name\": \"Ada\" }", "latency": 250, "statusCode": 200, "label": "Ada", "headers": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Request-Id", "value": "abc-123" }], "bodyType": "INLINE", "rules": [], "default": true }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "r-login",
+      "type": "http",
+      "documentation": "",
+      "method": "post",
+      "endpoint": "auth/login",
+      "responses": [
+        { "uuid": "c", "body": "{ \"token\": \"{{faker 'string.uuid'}}\" }", "latency": 0, "statusCode": 200, "label": "", "headers": [], "bodyType": "INLINE", "rules": [], "default": true }
+      ]
+    },
+    { "uuid": "r-crud", "type": "crud", "documentation": "", "method": "", "endpoint": "products", "responses": [] },
+    {
+      "uuid": "r-file",
+      "type": "http",
+      "documentation": "A picture",
+      "method": "get",
+      "endpoint": "avatar",
+      "responses": [{ "uuid": "d", "body": "", "latency": 0, "statusCode": 200, "label": "", "headers": [], "bodyType": "FILE", "filePath": "./avatar.png", "rules": [], "default": true }]
+    },
+    {
+      "uuid": "r-all",
+      "type": "http",
+      "documentation": "",
+      "method": "all",
+      "endpoint": "anything",
+      "responses": [{ "uuid": "e", "body": "{}", "latency": 0, "statusCode": 200, "label": "", "headers": [], "bodyType": "INLINE", "rules": [], "default": true }]
+    }
+  ],
+  "proxyMode": false,
+  "headers": [{ "key": "Content-Type", "value": "application/json" }],
+  "data": []
+}

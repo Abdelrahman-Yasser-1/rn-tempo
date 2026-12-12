@@ -1,0 +1,16 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-02T10:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    { "_id": "wrk_1", "_type": "workspace", "parentId": null, "name": "Shop workspace" },
+    { "_id": "env_1", "_type": "environment", "parentId": "wrk_1", "name": "Base", "data": { "base_url": "https://shop.example.com/v2" } },
+    { "_id": "fld_1", "_type": "request_group", "parentId": "wrk_1", "name": "Account", "authentication": { "type": "bearer", "token": "{{ _.token }}" } },
+    { "_id": "req_1", "_type": "request", "parentId": "fld_1", "name": "My profile", "method": "GET", "url": "{{ _.base_url }}/me", "parameters": [{ "name": "fields", "value": "name" }], "authentication": {} },
+    { "_id": "req_2", "_type": "request", "parentId": "fld_1", "name": "One address", "method": "GET", "url": "{{ _.base_url }}/addresses/{{ _.addressId }}", "authentication": { "type": "none" } },
+    { "_id": "req_3", "_type": "request", "parentId": "wrk_1", "name": "Search", "method": "GET", "url": "{{ _.base_url }}/search?q=mug", "authentication": {} },
+    { "_id": "req_4", "_type": "request", "parentId": "wrk_1", "name": "Signed", "method": "POST", "url": "{% base64 'encode', 'normal', 'x' %}/sign", "authentication": {} },
+    { "_id": "ws_1", "_type": "websocket_request", "parentId": "wrk_1", "name": "Live", "url": "wss://shop.example.com/live" }
+  ]
+}

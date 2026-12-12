@@ -1,0 +1,11 @@
+# Requests copied from the shop docs
+curl https://shop.example.com/api/products?category=kitchen
+
+$ curl -X POST 'https://shop.example.com/api/orders' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer abc.def' \
+  --data-raw '{"productId": 1}'
+
+curl -X PUT https://shop.example.com/api/orders/{orderId} -d '{"status":"paid"}'
+curl -I https://shop.example.com/api/health
+curl

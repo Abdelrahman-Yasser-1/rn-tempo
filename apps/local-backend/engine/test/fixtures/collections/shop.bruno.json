@@ -1,0 +1,48 @@
+{
+  "name": "Shop (Bruno)",
+  "version": "1",
+  "items": [
+    {
+      "type": "folder",
+      "name": "Catalog",
+      "items": [
+        {
+          "type": "http-request",
+          "name": "List categories",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/categories?page=1",
+            "method": "GET",
+            "headers": [],
+            "params": [{ "name": "page", "value": "1", "type": "query", "enabled": true }, { "name": "sort", "value": "name", "type": "query", "enabled": false }],
+            "body": { "mode": "none" },
+            "auth": { "mode": "none" }
+          },
+          "examples": [
+            { "name": "Two categories", "response": { "status": 200, "statusText": "OK", "headers": [], "body": { "type": "json", "content": "[{\"id\":1,\"name\":\"Kitchen\"},{\"id\":2,\"name\":\"Garden\"}]" } } }
+          ]
+        },
+        {
+          "type": "http-request",
+          "name": "Update a category",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/categories/:categoryId",
+            "method": "PATCH",
+            "headers": [{ "name": "Authorization", "value": "Bearer {{token}}", "enabled": true }],
+            "params": [{ "name": "categoryId", "value": "1", "type": "path", "enabled": true }],
+            "body": { "mode": "json", "json": "{\"name\":\"Home\"}" },
+            "auth": { "mode": "bearer", "bearer": { "token": "{{token}}" } }
+          },
+          "examples": [
+            { "name": "Updated", "response": { "status": 200, "body": { "type": "json", "content": { "id": 1, "name": "Home" } } } },
+            { "name": "Forbidden", "response": { "status": "403", "body": { "type": "json", "content": "{\"error\":\"forbidden\"}" } } }
+          ]
+        }
+      ]
+    },
+    { "type": "graphql-request", "name": "Graph", "seq": 3, "request": { "url": "{{baseUrl}}/graphql", "method": "POST" } }
+  ],
+  "environments": [{ "name": "Local", "variables": [{ "name": "baseUrl", "value": "http://localhost:8080/api", "enabled": true, "secret": false }] }],
+  "brunoConfig": { "version": "1", "name": "Shop (Bruno)", "type": "collection" }
+}
