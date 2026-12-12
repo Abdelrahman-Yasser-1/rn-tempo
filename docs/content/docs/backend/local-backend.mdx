@@ -598,6 +598,7 @@ Open the **Logs** tab. You see live requests with method, status and path filter
 - **Network.** The default delay, the network preset and test mode. See step 4.2.
 - **Responses.** The success wrapper, the error format, common headers and the response templates. See step 4.3.
 - **Certificates.** See step 3.1.
+- **Export.** The **Export** menu on **Endpoints** saves an **OpenAPI document**, a **Postman collection** or the **backend archive** (the backup below). The Postman collection has a request for each endpoint in a folder per tag, the backend's address in `{{baseUrl}}` and a `{{token}}` variable for endpoints that need sign-in. Each scenario is a saved example whose request carries the `x-tempo-scenario` header, and endpoints with no example get one made from their schema. From a terminal: `npx @rn-tempo/local-backend export ./backends/shop --to postman --out shop.postman_collection.json` (`--to openapi` for the document, `--base-url` for another address).
 - **Backup.** **Export backup…** writes one `.zip` with the definitions, the data and the media. **Restore into new folder…** unpacks a backup into an empty folder and opens it. Secrets and certificates are never in a backup, so a restored backup gets a new certificate and new secrets.
 - **Check against an OpenAPI file…** compares the backend with a file such as `template/api/generated/openapi.json`. It lists what is missing or different, so your local backend does not drift from the real contract.
 - **Open folder** reveals the backend in Finder.
