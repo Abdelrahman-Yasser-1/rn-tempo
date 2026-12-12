@@ -439,6 +439,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - pre-request and post-response scripts in a sandbox (no Node or file access), with a small `my.*` API for variables, request, response and assertions
   - extract a value into a variable (for example to chain the login token)
 - [ ] **T17.E6** Collection runner with a pass/fail report (JSON and JUnit), and `mockyard run <collection> --env <name>` for CI.
+  - Done as (engine): `POST /__admin/runner/run` (editor) runs a collection or folder's saved requests in name order and answers a JSON report; a request passes on a status below 400 (`src/runner/collection.ts`). The CLI's `run <dir> <collection> [--env <name>] [--var name=value] [--junit <file>] [--json]` does the same from the command line and exits 1 when one fails. Left: the Runner screen in the app, and assertions, which come with T17.E5.
 - [ ] **T17.E7** Realtime clients: GraphQL (schema fetch, variables), WebSocket and SSE.
 
 ### Phase F: devices and connecting an app (`ws17/f-devices`)

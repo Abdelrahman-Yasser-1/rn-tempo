@@ -70,7 +70,7 @@ export function splitPath(path: unknown, kind: 'request' | 'folder'): string[] {
   return parts;
 }
 
-const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+export const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
 const SettingsSchema = z.strictObject({ followRedirects: z.boolean().optional(), timeoutMs: z.number().positive().finite().optional(), insecureTls: z.boolean().optional() });
 const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional() });

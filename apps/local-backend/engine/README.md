@@ -43,6 +43,7 @@ node src/cli.ts create <dir> [--name shop] [--preset empty|products|tempo-templa
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
 node src/cli.ts expect <dir> --file <expectations.json> [--since <iso>] [--json]   # exit 1 when a request check fails
+node src/cli.ts run    <dir> <collection> [--env <name>] [--var name=value]... [--base-url <url>] [--junit <file>] [--json]   # exit 1 when a request fails
 node src/cli.ts snapshot export <dir> <file.zip>
 node src/cli.ts snapshot import <file.zip> <dir> [--no-certs]   # into a new or empty folder
 node src/cli.ts trust  mac | ios [--device UDID] | android [--serial ID]   # explicit; mac runs `mkcert -install`
@@ -404,7 +405,7 @@ for size (over 32 KB) is never compared.
   holds a list or `{ "expectations": [...] }`; `--since` fills in each expectation without its own (request ids start
   again at 1 on each run, so use it to check only the last run), and `--json` prints the report as JSON.
 
-## Request runner (T17.E4, T17.E2, T17.E1)
+## Request runner (T17.E4, T17.E2, T17.E1, T17.E6)
 
 The engine half of the runner's cURL import and Code sheet. Both routes only turn text into text: nothing is sent and
 no file is read, so any role can use them. The screen comes later in phase E.
@@ -483,6 +484,30 @@ environments/
   server keeps none.
 - The audit of a team server hides the values of sensitive headers, of `variables` and of secret variables in runner
   requests.
+
+### Collection runs (T17.E6)
+
+A run sends every saved request of a collection or folder, one after the other, in the order the tree lists them: by
+name with numbers in order, a sub-folder run in full where it falls (`1 Sign in`, `2 Orders/…`, `10 Sign out`).
+
+- **Pass or fail:** a request passes when it gets an answer with a status below 400. It fails when it gets 400 or more,
+  gets no answer, has a `{{variable}}` with no value, or its file could not be read; the run goes on to the next one.
+  Assertions and values passed from one request to the next come with scripts (T17.E5).
+- **Route:** `POST /runner/run` `{ collection, environment?, variables? }` (editor) answers the report: `collection`,
+  `environment`, `startedAt`, `totalMs`, `total`, `passed`, `failed` and a result per request (`path`, `name`, `method`,
+  `url` as written, `passed`, `status`, `totalMs`, `size`, `error`). It sends as `POST /runner/send` does (a team server
+  only to its own API, in process) and adds nothing to the history.
+- **CLI, for CI:** `run <dir> <collection>` sends from the machine it runs on, to any URL, and changes nothing in the
+  folder. `--env` names an environment (default `Local`, whose `baseUrl` is the address `serve` uses for the folder, or
+  `--base-url`). Secret values live in `.data/secrets.json`, which a CI checkout does not have, so pass them with
+  `--var name=value`. It prints a line per request, or the report with `--json`, writes JUnit XML with `--junit <file>`
+  (one `<testcase>` per request, the folder path as its class name), and exits 1 when a request fails or the collection
+  has none.
+
+```sh
+node src/cli.ts serve ./shop --http &
+node src/cli.ts run ./shop "Smoke tests" --var token="$API_TOKEN" --junit reports/smoke.xml
+```
 
 ## Snapshots (AC-LB-9)
 

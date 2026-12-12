@@ -2,11 +2,12 @@ import type { AdminRoute } from './admin.ts';
 import type { Engine } from './engine.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { generateCode } from './runner/codegen.ts';
+import { parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerHistoryEntry, RunnerResponse, RunnerRunReport, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|x-api-key)$|token|secret|key|password/i;
@@ -30,15 +31,19 @@ export function runnerAuditBody(route: string, body: unknown): unknown {
   return copy;
 }
 
-/** Turns what the runner's files throw into problem+json. */
+/** Turns what the runner's files throw into problem+json; anything else is thrown again. */
+function errorReply(error: unknown): Reply {
+  if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
+  if (error instanceof RunnerFileNotFound) return problemReply(404, { detail: error.message });
+  if (error instanceof RunnerFileConflict) return problemReply(409, { detail: error.message, ...(error.confirmRequired ? { extra: { confirmRequired: true } } : {}) });
+  throw error;
+}
+
 function fileReply(run: () => Reply): Reply {
   try {
     return run();
   } catch (error) {
-    if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
-    if (error instanceof RunnerFileNotFound) return problemReply(404, { detail: error.message });
-    if (error instanceof RunnerFileConflict) return problemReply(409, { detail: error.message, ...(error.confirmRequired ? { extra: { confirmRequired: true } } : {}) });
-    throw error;
+    return errorReply(error);
   }
 }
 
@@ -114,6 +119,22 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
             return problemReply(502, { detail: error.message });
           }
           throw error;
+        }
+      },
+    },
+    {
+      // A collection run (T17.E6): every saved request of a collection or folder, one after the other, sent as /runner/send
+      // sends them. It adds nothing to the history.
+      method: 'POST',
+      pattern: '/runner/run',
+      handler: async (ctx) => {
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        try {
+          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound) : sendInProcess(engine, request)));
+          return jsonReply(200, report satisfies RunnerRunReport);
+        } catch (error) {
+          return errorReply(error);
         }
       },
     },

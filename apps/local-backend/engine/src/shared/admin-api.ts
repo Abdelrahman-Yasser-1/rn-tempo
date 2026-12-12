@@ -595,3 +595,36 @@ export interface RunnerHistoryEntry {
   /** Why it got no answer, when it got none. */
   error?: string;
 }
+
+/** `POST /runner/run`: runs every saved request of a collection or folder, one after the other. `variables` win over the environment's values. */
+export interface RunnerRun {
+  collection: string;
+  environment?: string;
+  variables?: Record<string, string>;
+}
+
+/** One request of a run. It passes when it gets an answer with a status below 400. `url` is as written, before its variables are filled in. */
+export interface RunnerRunResult {
+  path: string;
+  name: string;
+  method?: string;
+  url?: string;
+  passed: boolean;
+  status?: number;
+  totalMs?: number;
+  size?: number;
+  /** Why it failed: no answer, a status of 400 or more, a missing variable or a file that could not be read. */
+  error?: string;
+}
+
+/** What `POST /runner/run` (and the CLI's `run`) answers. Results are in the order they ran. */
+export interface RunnerRunReport {
+  collection: string;
+  environment?: string;
+  startedAt: string;
+  totalMs: number;
+  total: number;
+  passed: number;
+  failed: number;
+  results: RunnerRunResult[];
+}
