@@ -1,5 +1,7 @@
 import { GuideContext } from '../guide/context';
+import { GuidePanel } from '../guide/GuidePanel';
 import { HelpSheet } from '../guide/HelpSheet';
+import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
 import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -63,6 +65,9 @@ function SignalWindow() {
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guidePick, setGuidePick] = useState<Readonly<{ page: string; screen: GuideScreen }> | null>(null);
+  const tips = useTips();
   const [shortcuts, setShortcuts] = useState(false);
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
   const [narrow, setNarrow] = useState(
@@ -148,6 +153,23 @@ function SignalWindow() {
       : available(route.place, backend, roleFor(backend.path))
         ? PLACE_GUIDE[route.place]
         : 'endpoints';
+  /** Help from inside Connect stays a dialog over it; everywhere else pages open in the Guide panel. */
+  const showGuide = (page: string) => {
+    if (connecting) {
+      setHelpPage(page);
+      return;
+    }
+    setGuidePick({ page, screen: helpScreen });
+    setGuideOpen(true);
+  };
+  const toggleGuide = () => {
+    if (connecting) {
+      setHelpPage(pageFor('connect')?.id ?? 'connect');
+      return;
+    }
+    setGuidePick(null);
+    setGuideOpen((value) => !value);
+  };
   const context: CommandContext = {
     platform: currentPlatform(),
     name: backend?.name ?? '',
@@ -165,6 +187,7 @@ function SignalWindow() {
     desktop: api.capabilities.mode === 'desktop',
     modalOpen: dialog !== null || connecting !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
     helpAvailable: connecting !== null && helpPage === null,
+    tipsEnabled: tips.enabled,
   };
   const commands = createRegistry(
     {
@@ -218,7 +241,11 @@ function SignalWindow() {
       search: () => {
         setPalette('search');
       },
-      help: () => { setHelpPage(pageFor(helpScreen)?.id ?? helpScreen); },
+      help: toggleGuide,
+      tips: () => {
+        tips.setEnabled(!tips.enabled);
+      },
+      resetGuide: tips.reset,
       shortcuts: () => {
         setShortcuts(true);
       },
@@ -270,9 +297,9 @@ function SignalWindow() {
     }
   }
   return (
-    <GuideContext value={setHelpPage}>
+    <GuideContext value={showGuide}>
     <div className="signal-app">
-      <div className="signal-window yard-window" data-sidebar={sidebarVisible}>
+      <div className="signal-window yard-window" data-sidebar={sidebarVisible} data-guide={guideOpen}>
         <Toolbar
           sidebarVisible={sidebarVisible}
           backend={backend}
@@ -288,9 +315,7 @@ function SignalWindow() {
           onConnect={() => {
             if (backend) setConnecting(backend);
           }}
-          onHelp={() => {
-            setHelpPage(pageFor(helpScreen)?.id ?? helpScreen);
-          }}
+          onHelp={toggleGuide}
           onSearch={() => {
             setPalette('search');
           }}
@@ -438,7 +463,19 @@ function SignalWindow() {
             </div>
           )}
         </div>
-        {helpPage !== null && !connectBackend && <HelpSheet key={helpPage} screen={helpScreen} pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
+        {guideOpen && (
+          <GuidePanel
+            screen={helpScreen}
+            pageId={guidePick?.screen === helpScreen ? guidePick.page : undefined}
+            shortcut={commands.find((command) => command.id === 'app:help')?.shortcut}
+            onChoose={(page) => {
+              setGuidePick({ page, screen: helpScreen });
+            }}
+            onClose={() => {
+              setGuideOpen(false);
+            }}
+          />
+        )}
         {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
         {palette && (
           <CommandPalette
@@ -449,7 +486,7 @@ function SignalWindow() {
               setPalette(null);
             }}
             onRun={run}
-            onGuide={setHelpPage}
+            onGuide={showGuide}
           />
         )}
         {dialog === 'create' && (

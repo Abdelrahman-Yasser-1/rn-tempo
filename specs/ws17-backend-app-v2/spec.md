@@ -546,11 +546,12 @@ The goal is that a developer who opens Mockyard for the first time can connect t
 
 **Single source for the content:** the guide lives as Markdown in `apps/local-backend/guide/` (it moves with the repo). It has one page per feature and per task, with front matter: `title`, `summary`, `screen` (the app screens it explains), `keywords`, `level` (basics, testing, observe, advanced). The same files are bundled into the app (so they work offline), published on the docs site, and served to agents through the MCP `docs` tool and an `llms.txt`.
 
-- [ ] **T17.J1** Guide kit (the contract the other phases rely on; build it early, in phase C, then complete it here):
+- [x] **T17.J1** Guide kit (the contract the other phases rely on; build it early, in phase C, then complete it here):
   - **Components:** a `guide/` loader and index, `<HelpLink page>`, `<Tip id screen>` (shown once, then remembered locally), `<HelpIcon>` for settings, and the right-bar **Guide** panel, which shows the page for the current screen with search.
   - **Search:** ⌘K finds guide pages and "How do I…" questions, ranked together with actions.
   - **Settings:** "Show tips" (on/off) and "Reset tips and tours".
   - **Tests:** every guide page parses, every `screen` exists, every screen has at least one page, and every `HelpLink` resolves (a CI check).
+  - Done as (A5, A6): the Guide panel opens beside the place (Help for this screen, ⌘? or Ctrl+Shift+/, or any Learn more), follows the screen until the user picks a page there, and closes with Esc back to its opener; inside Connect help stays a dialog. Pages may list `questions` ("How do I…"), which search and ⌘K match and show; in ⌘K, `?` limits results to the guide and `>` to actions. Show tips and Reset tips and tours sit in the guide's footer and in the Help menu and ⌘K (reset also clears tours). An unknown front matter field now fails loading.
 - [ ] **T17.J2** First-run onboarding (skippable, resumable from Home):
   1. Welcome, with a choice: "Start with a sample project" (recommended) or "Create / open my own".
   2. Framework picker (Web, React Native/Expo, Flutter, iOS, Android, other). It sets the defaults for snippets and CORS.

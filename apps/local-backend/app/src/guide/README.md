@@ -1,6 +1,12 @@
 # Guide kit
 
-The Help sheet is the app's contextual guide. It uses local Markdown and works
+The Guide panel is the app's contextual guide (A6, T17.J1). It opens beside the
+place with Help for this screen (⌘? on macOS, Ctrl+Shift+/ on Windows and Linux)
+or any Learn more link, never over it. It shows the page for the current screen
+and follows the user as they move; a page they pick stays until they leave that
+screen. Esc closes it and gives focus back to whatever opened it. Inside the
+Connect sheet, help stays a dialog (`HelpSheet`) so Escape returns to Connect.
+Both use `GuideContent`. It uses local Markdown and works
 without a docs site. `index.ts` eagerly imports `apps/local-backend/guide/*.md`
 as raw text in Vite. No network request or Markdown dependency is needed.
 
@@ -16,6 +22,7 @@ summary: The addresses your app calls, and what each one sends back.
 screen: [endpoints]
 keywords: [route, api, path, scenario, response]
 level: basics
+questions: [How do I add an endpoint?]
 ---
 ```
 
@@ -24,6 +31,11 @@ level: basics
 - `screen`: one or more of `home`, `endpoints`, `data`, `traffic`, `settings`, `connect`.
 - `keywords`: related terms used by search and the Related list.
 - `level`: `basics`, `testing`, `observe` or `advanced`.
+- `questions` (optional): "How do I…" questions this page answers. Search and the
+  palette match them and show the question in place of the title. A question
+  cannot contain a comma, because list values are comma-separated.
+
+Any other field fails loading, so a typo cannot hide a page's metadata.
 
 The built-in parser supports single-line strings and inline comma-separated lists,
 including simple quoted values and trailing comments. It is deliberately not a
@@ -35,7 +47,8 @@ supported by `ui/Markdown.tsx`. Never describe planned controls as available.
 filename order, and `searchGuide(query)` ranked results. Keep the introductory
 page before task pages in that order. Search shares command matching: title
 prefix, title substring, then ordered characters across title and page text.
-Guide results follow ranked actions in the palette.
+Guide results follow ranked actions in the palette. In the palette, `?` limits the
+list to guide pages and `>` to actions (A5).
 
 Use `<HelpLink page="endpoints">Learn more</HelpLink>` to open a page, or
 `<HelpIcon text="A route is an address." page="endpoints" />` for a popover
@@ -54,11 +67,13 @@ C6 contains exactly two tips: Home selection and Endpoints actions.
 Dismissals use `mockyard.tips.dismissed` (a JSON list of ids). The
 `mockyard.tips.enabled` preference defaults to on. Storage reads and writes are
 caught; controls still work in the current window when storage is blocked.
-The Help footer toggles tips and resets dismissals. Reset keeps the enabled
-preference; choose Show tips if tips are hidden. Updates reach mounted tips
+The guide's footer has Show tips (a toggle) and Reset tips and tours, and the
+Help menu and palette have the same two commands (Hide tips or Show tips, and
+Reset tips and tours). Reset clears dismissals and `mockyard.tours.seen`, and
+keeps the enabled preference. Updates reach mounted tips
 immediately and storage events keep other windows in sync.
 
 Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
-Help search and palette navigation. Only T17.C6 is complete; J1 remains open.
+the Guide panel following the screen, Help search and palette navigation. T17.C6 and T17.J1 are complete.

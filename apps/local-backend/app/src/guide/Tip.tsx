@@ -5,6 +5,8 @@ type Tips = Readonly<{ enabled: boolean; dismissed: readonly string[] }>;
 const DISMISSED = 'mockyard.tips.dismissed';
 const ENABLED = 'mockyard.tips.enabled';
 const EVENT = 'mockyard.tips.changed';
+/** Tours a user has finished or left (J5). Reset clears them with the tips. */
+export const TOURS_SEEN = 'mockyard.tours.seen';
 function readTips(): Tips {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(DISMISSED) ?? '[]');
@@ -28,7 +30,10 @@ export function useTips() {
     window.dispatchEvent(new CustomEvent(EVENT, { detail: next }));
   };
   return { ...tips, setEnabled: (enabled: boolean) => { save({ ...tips, enabled }); },
-    reset: () => { save({ ...tips, dismissed: [] }); },
+    reset: () => {
+      try { localStorage.removeItem(TOURS_SEEN); } catch { /* Tours fall back to unseen in this window. */ }
+      save({ ...tips, dismissed: [] });
+    },
     dismiss: (id: string) => { save({ ...tips, dismissed: [...new Set([...tips.dismissed, id])] }); } };
 }
 export function Tip({ id, screen, children }: Readonly<{ id: string; screen: GuideScreen; children: ReactNode }>) {
