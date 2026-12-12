@@ -412,3 +412,46 @@ export interface RequestCheck {
   expectations: RequestExpectation[];
   after?: number;
 }
+
+// ---- request runner (phase E)
+
+/** One header of a runner request, in order. Names keep the case they were written in. */
+export interface RunnerHeader {
+  name: string;
+  value: string;
+}
+
+/** One field of a multipart form body: a value, or a file named by its path (the file is read only when sent). */
+export type RunnerFormField = { name: string; value: string } | { name: string; file: string };
+
+/**
+ * A runner request's body. `json` and `text` keep the exact text (the Content-Type header says what it is);
+ * `form` is a multipart body. A urlencoded body is `text` with its Content-Type header.
+ */
+export type RunnerBody = { kind: 'json'; text: string } | { kind: 'text'; text: string } | { kind: 'form'; fields: RunnerFormField[] };
+
+/** A request of the request runner. `{{variables}}` stay as written until the request is sent. */
+export interface RunnerRequest {
+  method: string;
+  url: string;
+  headers: RunnerHeader[];
+  body?: RunnerBody;
+}
+
+/** `POST /runner/parse-curl`: the request a cURL command describes, and what was left out of it. */
+export interface CurlParse {
+  request: RunnerRequest;
+  /** One line per option that was ignored or could not be followed (`--compressed is ignored`). */
+  warnings: string[];
+}
+
+/** The languages the Code sheet writes. */
+export type CodeTarget = 'curl' | 'fetch' | 'axios' | 'python' | 'swift' | 'kotlin' | 'dart';
+
+/** `POST /runner/code`: the request as code. */
+export interface GeneratedCode {
+  target: CodeTarget;
+  /** A label for the sheet: `cURL`, `JavaScript (fetch)`, `Python (requests)` … */
+  label: string;
+  code: string;
+}
