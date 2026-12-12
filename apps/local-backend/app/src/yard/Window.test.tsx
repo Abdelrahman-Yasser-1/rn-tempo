@@ -182,10 +182,11 @@ it('AC-7 shows all six places on the rail and opens each one (T17.C14)', async (
     'Share',
   ]);
   await screen.findByRole('button', { name: 'shop, Stopped' });
-  for (const [name, about] of [
-    ['Agents', 'Let coding agents read your routes'],
-    ['Share', 'public, read-only link'],
-  ] as const) {
+  fireEvent.click(within(rail).getByRole('button', { name: 'Agents' }));
+  expect(within(rail).getByRole('button', { name: 'Agents' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeInTheDocument();
+  expect(await screen.findByText('Start a backend to connect an agent to it.')).toBeInTheDocument();
+  for (const [name, about] of [['Share', 'public, read-only link']] as const) {
     fireEvent.click(within(rail).getByRole('button', { name }));
     expect(within(rail).getByRole('button', { name })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();

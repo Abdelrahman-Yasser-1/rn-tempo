@@ -1,0 +1,292 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import type { AgentActivityEntry, AgentActivityList, McpProfileName, McpSettingsInfo, McpStatus, McpToken } from '../api/admin-api.gen';
+import { adminGet, adminSend } from '../api/client';
+import { useApi } from '../api/context';
+import type { BackendStatus } from '../api/types';
+import { HelpLink } from '../guide/HelpLink';
+import { keys, useAdminQuery, useBackends, useRefresh } from '../hooks/lb';
+import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, maskedSnippet, type AgentTarget } from '../lib/agentSnippets';
+import { errorMessage } from '../lib/errors';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+
+const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
+  { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
+  { id: 'standard', name: 'Standard', about: 'Agents can also make changes. Each batch saves a snapshot first, so you can undo it below.' },
+  { id: 'full', name: 'Full', about: 'Agents can also delete, write handler code and call hosts outside this backend.' },
+];
+
+/** The running backends, the most recently opened first. */
+function runningFirst(list: readonly BackendStatus[], recent: readonly string[]): BackendStatus[] {
+  const rank = (path: string): number => {
+    const index = recent.indexOf(path);
+    return index === -1 ? recent.length : index;
+  };
+  return list.filter((backend) => backend.state === 'running').sort((a, b) => rank(a.path) - rank(b.path));
+}
+
+/** Copies text that the button only fetches when pressed, such as a snippet holding the token. */
+function CopyFetched({ label, read }: { label: string; read: () => Promise<string> }) {
+  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const copy = () => {
+    read()
+      .then((text) => navigator.clipboard.writeText(text))
+      .then(
+        () => {
+          setState('done');
+          window.setTimeout(() => setState('idle'), 1200);
+        },
+        () => {
+          setState('failed');
+        },
+      );
+  };
+  return (
+    <button type="button" className="ghost" onClick={copy}>
+      {state === 'done' ? 'Copied' : state === 'failed' ? 'Copy failed' : label}
+    </button>
+  );
+}
+
+/** Tool calls that share an undo snapshot are one batch: Undo restores the snapshot saved before the first of them. */
+export function batchesOf(entries: readonly AgentActivityEntry[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const entry of entries) if (entry.undo !== undefined && entry.ok) counts.set(entry.undo, (counts.get(entry.undo) ?? 0) + 1);
+  return counts;
+}
+
+function Activity({ backend }: { backend: BackendStatus }) {
+  const api = useApi();
+  const refresh = useRefresh(backend.path);
+  const feed = useAdminQuery<AgentActivityList>(backend.path, '/mcp/activity', { refetchInterval: 2000 });
+  const [confirm, setConfirm] = useState<{ snapshot: string; changes: number } | undefined>();
+  const [undone, setUndone] = useState<ReadonlySet<string>>(new Set());
+  const undo = useMutation({
+    mutationFn: (snapshot: string) => adminSend(api, backend.path, 'POST', `/snapshots/${encodeURIComponent(snapshot)}/restore`),
+    onSuccess: async (_answer, snapshot) => {
+      setUndone((previous) => new Set([...previous, snapshot]));
+      setConfirm(undefined);
+      await refresh();
+    },
+  });
+  const entries = feed.data?.entries ?? [];
+  const batches = batchesOf(entries);
+  const offered = new Set<string>();
+
+  return (
+    <section className="card" aria-label="Agent activity">
+      <h2>Agent activity</h2>
+      {feed.isError ? (
+        <p role="alert">{errorMessage(feed.error)}</p>
+      ) : entries.length === 0 ? (
+        <p className="muted">No agent has used {backend.name} since it started. Tool calls show up here as they happen.</p>
+      ) : (
+        <ol className="agents-feed">
+          {entries.map((entry) => {
+            // Undo sits on the newest call of each batch.
+            const first = entry.undo !== undefined && entry.ok && !offered.has(entry.undo);
+            if (first && entry.undo !== undefined) offered.add(entry.undo);
+            const changes = entry.undo === undefined ? 0 : (batches.get(entry.undo) ?? 0);
+            return (
+              <li key={entry.id} className="agents-entry">
+                <time dateTime={entry.at} className="muted">
+                  {new Date(entry.at).toLocaleTimeString()}
+                </time>
+                <div>
+                  <strong>{entry.title}</strong>
+                  {!entry.ok && <span className="agents-failed"> failed</span>}
+                  <p className="muted">{entry.summary}</p>
+                </div>
+                {first && entry.undo !== undefined && (
+                  undone.has(entry.undo) ? (
+                    <span className="muted">Undone</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (entry.undo !== undefined) setConfirm({ snapshot: entry.undo, changes });
+                      }}
+                    >
+                      {changes === 1 ? 'Undo this change' : `Undo these ${String(changes)} changes`}
+                    </button>
+                  )
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {confirm !== undefined && (
+        <ConfirmDialog
+          title="Undo the agent's changes?"
+          confirmLabel="Undo"
+          busy={undo.isPending}
+          onCancel={() => {
+            setConfirm(undefined);
+            undo.reset();
+          }}
+          onConfirm={() => {
+            undo.mutate(confirm.snapshot);
+          }}
+        >
+          <p>
+            {backend.name} goes back to how it was before this batch of {String(confirm.changes)} {confirm.changes === 1 ? 'change' : 'changes'}. Anything
+            changed since then, by you or an agent, goes back too. A snapshot of how it is now is saved first, so you can restore it from Snapshots.
+          </p>
+          {undo.isError && <p role="alert">{errorMessage(undo.error)}</p>}
+        </ConfirmDialog>
+      )}
+    </section>
+  );
+}
+
+function Connect({ backend, status }: { backend: BackendStatus; status: McpStatus }) {
+  const api = useApi();
+  const [target, setTarget] = useState<AgentTarget>('claude-code');
+  const [shown, setShown] = useState<string | undefined>();
+  const readToken = async (): Promise<string> => (await adminGet<McpToken>(api, backend.path, '/mcp/token')).token;
+  const url = status.url;
+
+  return (
+    <section className="card" aria-label="Connect an agent">
+      <h2>Connect an agent</h2>
+      {url === null ? (
+        <p className="muted">Turn agent access on to get the address and setup.</p>
+      ) : (
+        <>
+          <p>
+            Address <code>{url}</code>. It answers on this computer only, and stays the same between runs.
+          </p>
+          <div className="row">
+            <span>
+              Token <code>{shown ?? '•'.repeat(16)}</code>
+            </span>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                if (shown !== undefined) setShown(undefined);
+                else void readToken().then(setShown, () => undefined);
+              }}
+            >
+              {shown === undefined ? 'Show' : 'Hide'}
+            </button>
+            <CopyFetched label="Copy token" read={readToken} />
+          </div>
+          <div role="tablist" aria-label="Agent" className="row">
+            {AGENT_TARGETS.map((id) => (
+              <button key={id} type="button" role="tab" aria-selected={target === id} className={target === id ? 'selected' : 'ghost'} onClick={() => setTarget(id)}>
+                {AGENT_TARGET_NAMES[id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted">{AGENT_TARGET_WHERE[target]}</p>
+          <pre className="agents-snippet" aria-label={`${AGENT_TARGET_NAMES[target]} setup`}>
+            {maskedSnippet(target, { backend: backend.name, url, token: '' })}
+          </pre>
+          <CopyFetched
+            key={target}
+            label={target === 'agents-md' ? 'Copy AGENTS.md snippet' : `Copy for ${AGENT_TARGET_NAMES[target]}`}
+            read={async () => agentSnippet(target, { backend: backend.name, url, token: target === 'agents-md' ? '' : await readToken() })}
+          />
+          {target !== 'agents-md' && <p className="muted">The copy holds the token. Keep it out of files you commit.</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Access({ status, running }: { status: McpStatus; running: readonly BackendStatus[] }) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  // The settings belong to this computer, so every running backend applies them, and each opens or closes its endpoint.
+  const save = useMutation({
+    mutationFn: async (change: Partial<McpSettingsInfo>) => {
+      for (const backend of running) await adminSend(api, backend.path, 'PUT', '/mcp/settings', change);
+    },
+    onSettled: async () => {
+      await Promise.all(running.map((backend) => queryClient.invalidateQueries({ queryKey: keys.of(backend.path) })));
+    },
+  });
+  const change = (value: Partial<McpSettingsInfo>) => {
+    save.mutate(value);
+  };
+  const settings = status.settings;
+  const on = status.tools.filter((tool) => tool.allowed).length;
+
+  return (
+    <section className="card" aria-label="Agent access">
+      <h2>Agent access</h2>
+      <label className="row">
+        <input type="checkbox" checked={settings.enabled} disabled={save.isPending} onChange={(event) => change({ enabled: event.target.checked })} />
+        Let coding agents connect over MCP
+      </label>
+      <fieldset disabled={save.isPending}>
+        <legend>What agents may do</legend>
+        {PROFILES.map((profile) => (
+          <label key={profile.id} className="row">
+            <input type="radio" name="mcp-profile" checked={settings.profile === profile.id} onChange={() => change({ profile: profile.id })} />
+            <span>
+              <strong>{profile.name}</strong> <span className="muted">{profile.about}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="muted">
+        {String(on)} of {String(status.tools.length)} tools are on. These settings apply to every backend on this computer.
+      </p>
+      {save.isError && <p role="alert">{errorMessage(save.error)}</p>}
+    </section>
+  );
+}
+
+/** The Agents place: the AI & MCP page (T17.G4). Settings, setup snippets and the activity feed of one running backend. */
+export function AgentsScreen({ recent }: { recent: readonly string[] }) {
+  const backends = useBackends();
+  const running = runningFirst(backends.data ?? [], recent);
+  const [chosen, setChosen] = useState<string | undefined>();
+  const backend = running.find((candidate) => candidate.path === chosen) ?? running[0];
+  const status = useAdminQuery<McpStatus>(backend?.path ?? '', '/mcp', { enabled: backend !== undefined });
+
+  return (
+    <div className="screen agents-screen">
+      <h1>Agents</h1>
+      <p>
+        Let a coding agent such as Claude Code, Codex or Cursor read a running backend and change it while it writes your app.{' '}
+        <HelpLink page="ai-agents">How agents connect</HelpLink>
+      </p>
+      {backend === undefined ? (
+        <p className="muted">{backends.isLoading ? 'Loading backends…' : 'Start a backend to connect an agent to it.'}</p>
+      ) : (
+        <>
+          {running.length > 1 && (
+            <label className="row">
+              Backend
+              <select value={backend.path} onChange={(event) => setChosen(event.target.value)}>
+                {running.map((candidate) => (
+                  <option key={candidate.path} value={candidate.path}>
+                    {candidate.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {status.isError ? (
+            <p role="alert">{errorMessage(status.error)}</p>
+          ) : status.data === undefined ? (
+            <p className="muted">Loading…</p>
+          ) : !status.data.available ? (
+            <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
+          ) : (
+            <>
+              <Access status={status.data} running={running} />
+              <Connect backend={backend} status={status.data} />
+              <Activity backend={backend} />
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
