@@ -266,6 +266,62 @@ describe('Requests', () => {
     expect(await screen.findByRole('button', { name: 'Copy failed' })).toBeInTheDocument();
   });
 
+  it('writes the request in another language, remembering the pick and keeping secrets', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { calls } = setup({
+      'POST /runner/code': (request) => {
+        const body = json(request) as { request: { url: string }; target: string };
+        return {
+          target: body.target,
+          label: `${body.target} label`,
+          code: `${body.target}:${body.request.url}`,
+        };
+      },
+    });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/v1/products?t={{token}}' },
+    });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), {
+      key: 'K',
+      shiftKey: true,
+      ctrlKey: true,
+    });
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByLabelText('Code')).toHaveTextContent(
+      'curl:{{baseUrl}}/v1/products?t={{token}}',
+    );
+
+    await userEvent.click(within(sheet).getByRole('radio', { name: 'Python' }));
+    expect(
+      await within(sheet).findByText('python:{{baseUrl}}/v1/products?t={{token}}'),
+    ).toBeInTheDocument();
+    expect(within(sheet).getByText('python label')).toBeInTheDocument();
+
+    await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Fill in variables' }));
+    const filled = 'python:https://127.0.0.1:8556/v1/products?t={{token}}';
+    expect(await within(sheet).findByText(filled)).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Copy' }));
+    expect(await within(sheet).findByText('Copied.')).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(filled);
+    expect(json(calls('POST', '/runner/code').at(-1) as HttpRequest)).toEqual({
+      request: {
+        method: 'GET',
+        url: 'https://127.0.0.1:8556/v1/products?t={{token}}',
+        headers: [],
+      },
+      target: 'python',
+    });
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    expect(
+      within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Python' }),
+    ).toBeChecked();
+  });
+
   it('saves a new request as a file in a collection', async () => {
     const { calls } = setup({
       'PUT /runner/request': (request) => ({

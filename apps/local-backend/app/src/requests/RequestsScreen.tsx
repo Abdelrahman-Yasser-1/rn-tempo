@@ -31,6 +31,7 @@ import { errorMessage } from '../lib/errors';
 import { AuthSection } from './AuthSection';
 import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
+import { CodeSheet } from './CodeSheet';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
 import { usageOf, withCopied } from './environments';
@@ -397,6 +398,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
       );
   };
 
+  /** The tab whose Code sheet is open (R12). */
+  const [coding, setCoding] = useState<string | null>(null);
+  const codingTab = drafts.tabs.find((item) => item.id === coding);
+  const openCode = () => {
+    if (tab !== undefined && tab.input.request.url.trim() !== '') setCoding(tab.id);
+  };
+
   const save = () => {
     if (tab === undefined || !canWrite) return;
     write.reset();
@@ -431,6 +439,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
       if (event.key.toLowerCase() === 'c') {
         event.preventDefault();
         copyCurl();
+      } else if (event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openCode();
       }
       return;
     }
@@ -655,6 +666,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 onSave={save}
                 onCopyCurl={copyCurl}
                 copied={copied?.id === tab.id ? copied.state : undefined}
+                onCode={openCode}
               />
               {warnings.length > 0 && (
                 <ul className="runner-warnings" aria-label="Before you send">
@@ -722,6 +734,19 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onClose={() => {
             setSaving(null);
             write.reset();
+          }}
+        />
+      )}
+      {codingTab !== undefined && (
+        <CodeSheet
+          title={`${codingTab.input.request.method} ${codingTab.name}`}
+          request={codingTab.input.request}
+          environment={environment}
+          generate={(request, target) =>
+            adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', { request, target })
+          }
+          onClose={() => {
+            setCoding(null);
           }}
         />
       )}

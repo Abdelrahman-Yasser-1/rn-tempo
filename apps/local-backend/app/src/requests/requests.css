@@ -936,3 +936,36 @@
   color: var(--md-healthy);
   font-size: var(--md-fs-xs);
 }
+
+/* Copy as code (R12). */
+.runner-code-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+}
+.runner-code-sheet .runner-view-tools {
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.runner-code-fill {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s2);
+}
+.runner-code-out {
+  max-height: 50vh;
+  overflow: auto;
+  padding: var(--md-s4);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  background: var(--md-input);
+}
+.runner-code-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--md-s4);
+}
+.runner-code-label {
+  margin-right: auto;
+}
