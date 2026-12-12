@@ -1,6 +1,7 @@
 import { toCurl } from './curl.ts';
+import { dart, headerMap, indent, js, kotlin, swift } from './codegen-text.ts';
 import { graphqlAsHttp } from './graphql.ts';
-import { headerOf, type CodeTarget, type GeneratedCode, type RunnerFormField, type RunnerHeader, type RunnerRequest } from './request.ts';
+import { headerOf, type CodeTarget, type GeneratedCode, type RunnerFormField, type RunnerRequest } from './request.ts';
 
 /** The label each language has in the Code sheet. */
 export const CODE_LABELS: Record<CodeTarget, string> = {
@@ -12,30 +13,6 @@ export const CODE_LABELS: Record<CodeTarget, string> = {
   kotlin: 'Kotlin (OkHttp)',
   dart: 'Dart (http)',
 };
-
-// ---- string literals per language
-
-const controlEscape = (char: string, style: 'u4' | 'swift'): string => {
-  const code = char.charCodeAt(0);
-  return style === 'swift' ? `\\u{${code.toString(16)}}` : `\\u${code.toString(16).padStart(4, '0')}`;
-};
-
-/** A double-quoted string literal that JavaScript, Python and JSON all read the same way. */
-const js = (text: string): string => JSON.stringify(text);
-
-/** A Swift string literal: `\(` would start an interpolation, so every backslash is escaped. */
-const swift = (text: string): string =>
-  `"${text.replace(/[\\"\n\r\t]|[\u0000-\u001f\u007f]/g, (char) => ({ '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char] ?? controlEscape(char, 'swift'))}"`;
-
-/** A Kotlin string literal: `$` would start a template. */
-const kotlin = (text: string): string =>
-  `"${text.replace(/[\\"$\n\r\t]|[\u0000-\u001f\u007f]/g, (char) => ({ '\\': '\\\\', '"': '\\"', $: '\\$', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char] ?? controlEscape(char, 'u4'))}"`;
-
-/** A Dart string literal in single quotes: `$` would start an interpolation. */
-const dart = (text: string): string =>
-  `'${text.replace(/[\\'$\n\r\t]|[\u0000-\u001f\u007f]/g, (char) => ({ '\\': '\\\\', "'": "\\'", $: '\\$', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char] ?? controlEscape(char, 'u4'))}'`;
-
-const indent = (text: string, spaces: number): string => text.replace(/\n/g, `\n${' '.repeat(spaces)}`);
 
 /** The JSON body as a value, or undefined when its text is not JSON (it is then sent as text). */
 function jsonValue(request: RunnerRequest): { value: unknown } | undefined {
@@ -59,22 +36,6 @@ function python(value: unknown, depth = 0): string {
   if (Array.isArray(value)) return value.length === 0 ? '[]' : `[\n${value.map((item) => `${pad}${python(item, depth + 1)}`).join(',\n')},\n${close}]`;
   const entries = Object.entries(value as Record<string, unknown>);
   return entries.length === 0 ? '{}' : `{\n${entries.map(([key, item]) => `${pad}${js(key)}: ${python(item, depth + 1)}`).join(',\n')},\n${close}}`;
-}
-
-/**
- * Headers for languages that keep them in a map: repeated names are joined (`, `, or `; ` for Cookie), as HTTP allows.
- * `skip` leaves out headers the library sets itself (a multipart Content-Type with its boundary).
- */
-function headerMap(headers: readonly RunnerHeader[], skip: (name: string) => boolean = () => false): [string, string][] {
-  const merged = new Map<string, { name: string; values: string[] }>();
-  for (const header of headers) {
-    if (skip(header.name)) continue;
-    const key = header.name.toLowerCase();
-    const entry = merged.get(key) ?? { name: header.name, values: [] };
-    entry.values.push(header.value);
-    merged.set(key, entry);
-  }
-  return [...merged.values()].map((entry) => [entry.name, entry.values.join(entry.name.toLowerCase() === 'cookie' ? '; ' : ', ')]);
 }
 
 const isContentType = (name: string): boolean => name.toLowerCase() === 'content-type';
