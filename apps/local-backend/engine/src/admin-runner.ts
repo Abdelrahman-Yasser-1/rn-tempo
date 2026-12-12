@@ -4,7 +4,7 @@ import type { Manager } from './manager.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { generateCode } from './runner/codegen.ts';
 import { parseChecksInput, runChecks } from './runner/checks.ts';
-import { parseRun, runCollection } from './runner/collection.ts';
+import { junitReport, parseReport, parseRun, runCollection } from './runner/collection.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
@@ -12,7 +12,7 @@ import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runn
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -168,6 +168,20 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         try {
           const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound) : sendInProcess(engine, request)));
           return jsonReply(200, report satisfies RunnerRunReport);
+        } catch (error) {
+          return errorReply(error);
+        }
+      },
+    },
+    {
+      // A run's report as JUnit XML (T17.E6), for Export in the app. Nothing is sent or run.
+      method: 'POST',
+      pattern: '/runner/junit',
+      handler: (ctx) => {
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        try {
+          return jsonReply(200, { xml: junitReport(parseReport(parsed.value)) } satisfies RunnerJunit);
         } catch (error) {
           return errorReply(error);
         }

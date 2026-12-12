@@ -734,11 +734,16 @@ export interface RunnerHistoryEntry {
   error?: string;
 }
 
-/** `POST /runner/run`: runs every saved request of a collection or folder, one after the other. `variables` win over the environment's values. */
+/**
+ * `POST /runner/run`: runs every saved request of a collection or folder, one after the other. `variables` win over the
+ * environment's values. `only` runs just the requests at those paths (Re-run failed), in the same order; the requests
+ * skipped don't run, so values they would have copied are not set.
+ */
 export interface RunnerRun {
   collection: string;
   environment?: string;
   variables?: Record<string, string>;
+  only?: string[];
 }
 
 /**
@@ -772,6 +777,11 @@ export interface RunnerRunReport {
   passed: number;
   failed: number;
   results: RunnerRunResult[];
+}
+
+/** `POST /runner/junit`: a run's report, as `POST /runner/run` answered it, written as JUnit XML. */
+export interface RunnerJunit {
+  xml: string;
 }
 
 /**

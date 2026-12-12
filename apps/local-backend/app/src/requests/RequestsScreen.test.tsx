@@ -6,6 +6,7 @@ import type {
   RunnerEnvironment,
   RunnerHistoryEntry,
   RunnerResponse,
+  RunnerRunReport,
   RunnerTree,
   SavedRequest,
 } from '../api/admin-api.gen';
@@ -92,7 +93,7 @@ function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owne
         ([, request]) => request.method === method && request.path.split('?')[0] === path,
       )
       .map(([, request]) => request);
-  return { admin, calls };
+  return { admin, api, calls };
 }
 
 const newRequest = () =>
@@ -320,6 +321,106 @@ describe('Requests', () => {
     expect(
       within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Python' }),
     ).toBeChecked();
+  });
+
+  it('runs a collection, re-runs what failed, exports JUnit and copies the CLI command', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const first: RunnerRunReport = {
+      collection: 'Shop',
+      environment: 'Local',
+      startedAt: '2026-12-12T10:00:00.000Z',
+      totalMs: 60,
+      total: 2,
+      passed: 1,
+      failed: 1,
+      results: [
+        {
+          path: 'Shop/List products',
+          name: 'List products',
+          method: 'GET',
+          passed: true,
+          status: 200,
+          totalMs: 20,
+          checks: [{ check: { source: 'status', op: 'equals', value: '200' }, passed: true }],
+        },
+        {
+          path: 'Shop/Checkout',
+          name: 'Checkout',
+          method: 'POST',
+          passed: false,
+          status: 402,
+          totalMs: 40,
+          error: 'Answered 402 Payment Required.',
+        },
+      ],
+    };
+    const again: RunnerRunReport = {
+      ...first,
+      startedAt: '2026-12-12T10:01:00.000Z',
+      totalMs: 30,
+      total: 1,
+      passed: 1,
+      failed: 0,
+      results: [
+        {
+          path: 'Shop/Checkout',
+          name: 'Checkout',
+          method: 'POST',
+          passed: true,
+          status: 201,
+          totalMs: 30,
+        },
+      ],
+    };
+    let runs = 0;
+    const { api, calls } = setup({
+      'POST /runner/run': () => (runs++ === 0 ? first : again),
+      'POST /runner/junit': () => ({ xml: '<testsuites/>' }),
+    });
+    vi.mocked(api.saveExport).mockResolvedValue('/tmp/Shop-run.xml');
+    await userEvent.click(await screen.findByRole('button', { name: 'Run Shop' }));
+    const report = await screen.findByRole('region', { name: 'Run of Shop' });
+    expect(await within(report).findByText('Answered 402 Payment Required.')).toBeInTheDocument();
+    expect(within(report).getByText('1 of 1')).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/run')[0] as HttpRequest)).toEqual({
+      collection: 'Shop',
+      environment: 'Local',
+    });
+
+    await userEvent.click(within(report).getByRole('button', { name: 'Re-run failed' }));
+    await waitFor(() => {
+      expect(within(report).queryByText('Answered 402 Payment Required.')).not.toBeInTheDocument();
+    });
+    expect(json(calls('POST', '/runner/run')[1] as HttpRequest)).toEqual({
+      collection: 'Shop',
+      environment: 'Local',
+      only: ['Shop/Checkout'],
+    });
+    expect(within(report).getByRole('button', { name: 'Re-run failed' })).toBeDisabled();
+
+    await userEvent.click(within(report).getByRole('button', { name: 'Export JUnit' }));
+    expect(await within(report).findByText('Saved /tmp/Shop-run.xml.')).toBeInTheDocument();
+    expect(api.saveExport).toHaveBeenCalledWith('Shop-run', 'xml', '<testsuites/>');
+    expect(
+      (json(calls('POST', '/runner/junit')[0] as HttpRequest) as { report: RunnerRunReport }).report
+        .passed,
+    ).toBe(2);
+
+    await userEvent.click(within(report).getByRole('button', { name: 'Copy CLI command' }));
+    expect(writeText).toHaveBeenCalledWith('mockyard run /work/shop Shop --junit report.xml');
+
+    await userEvent.click(within(report).getByRole('button', { name: /List products/ }));
+    expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(
+      '{{baseUrl}}/v1/products?page=1',
+    );
+    expect(screen.queryByRole('region', { name: 'Run of Shop' })).not.toBeInTheDocument();
+  });
+
+  it('offers no run to a viewer', async () => {
+    setup({}, 'viewer');
+    await screen.findByRole('button', { name: /List products/ });
+    expect(screen.queryByRole('button', { name: 'Run Shop' })).not.toBeInTheDocument();
   });
 
   it('saves a new request as a file in a collection', async () => {
