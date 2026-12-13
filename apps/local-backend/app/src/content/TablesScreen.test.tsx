@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Api } from '../api/client';
 import type { CollectionDef, HttpRequest } from '../api/types';
+import { ToastProvider } from '../components';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, renderWithApi, reply } from '../test/fakeApi';
 import { TablesScreen } from './TablesScreen';
@@ -38,9 +39,11 @@ function setup(options: { role?: 'viewer' | 'owner'; api?: Partial<Api>; routes?
     ...options.api,
   });
   renderWithApi(
-    <RoleProvider role={options.role ?? 'owner'}>
-      <TablesScreen backend="/work/shop" table={products} tables={['products']} />
-    </RoleProvider>,
+    <ToastProvider label="Notices" dismissLabel="Dismiss">
+      <RoleProvider role={options.role ?? 'owner'}>
+        <TablesScreen backend="/work/shop" table={products} tables={['products']} />
+      </RoleProvider>
+    </ToastProvider>,
     api,
   );
   return { api, seen };
@@ -197,8 +200,8 @@ describe('Tables (T17.D2, design D2)', () => {
     const id = await screen.findByRole('gridcell', { name: '2' });
     id.focus();
     await userEvent.keyboard('{Enter}');
-    expect(screen.getByRole('dialog', { name: 'Edit record 2' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('complementary', { name: 'Record 2 of products' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Close record 2' }));
     await userEvent.click(screen.getByRole('button', { name: 'price' }));
     await waitFor(() => { expect(vi.mocked(api.admin).mock.calls.some(([, request]) => request.path.endsWith('&sort=price'))).toBe(true); });
     expect(screen.getByRole('columnheader', { name: /price/ })).toHaveAttribute('aria-sort', 'ascending');
