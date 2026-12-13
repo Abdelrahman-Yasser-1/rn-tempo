@@ -2,11 +2,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useApi } from '../api/context';
-import type { BackendStatus, CliAction, CliOutput, Device } from '../api/types';
+import { adminGet } from '../api/client';
+import type { BackendStatus, CliAction, CliOutput, Device, NetworkDeviceList } from '../api/types';
 import { BRAND } from '../brand';
 import { StatusChip } from '../components/StatusChip';
 import { HelpLink } from '../guide/HelpLink';
-import { DEVICES_KEY, deviceUrl, installStep, KIND, TRUST, trustSummary } from '../lib/devices';
+import {
+  DEVICES_KEY,
+  deviceUrl,
+  installStep,
+  KIND,
+  networkDeviceRow,
+  networkDevicesKey,
+  TRUST,
+  trustSummary,
+} from '../lib/devices';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { CopyButton } from '../ui/CopyButton';
@@ -40,6 +50,18 @@ export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: st
     queryFn: () => api.listDevices(),
     enabled: desktop,
   });
+
+  const running = backend.state === 'running';
+  // Phones and other computers that called this backend over Wi-Fi lately (T17.F1). The engine keeps them while it runs.
+  const network = useQuery({
+    queryKey: networkDevicesKey(backend.path),
+    queryFn: () => adminGet<NetworkDeviceList>(api, backend.path, '/devices/network'),
+    enabled: desktop && running,
+    refetchInterval: 15_000,
+  });
+  const onNetwork = running
+    ? (network.data?.devices ?? []).map((device) => networkDeviceRow(device, new Date()))
+    : [];
 
   const install = useMutation({
     mutationFn: async ({ action }: { device: string; action: CliAction }) =>
@@ -161,7 +183,7 @@ export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: st
             : devices.data === undefined
               ? 'Looking for devices…'
               : devices.data.hasCa
-                ? trustSummary(devices.data.devices)
+                ? trustSummary([...devices.data.devices, ...onNetwork])
                 : 'There is no local CA yet. Create a certificate in Settings first.'}
         </p>
         <button
@@ -169,6 +191,7 @@ export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: st
           disabled={devices.isFetching}
           onClick={() => {
             void devices.refetch();
+            if (running) void network.refetch();
           }}
         >
           Refresh
@@ -189,8 +212,16 @@ export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: st
           ))}
         </>
       )}
+      {onNetwork.length > 0 && (
+        <ul className="signal-device-list" aria-label="Devices on your network">
+          {onNetwork.map(row)}
+        </ul>
+      )}
       <section aria-labelledby="signal-phone-heading" className="signal-phone">
         <h3 id="signal-phone-heading">Phone or tablet on Wi-Fi</h3>
+        <p className="signal-muted">
+          Once a phone on the same Wi-Fi calls this backend, it shows in the list for an hour.
+        </p>
         {!https ? (
           <p className="signal-muted">
             Use the Phone on Wi-Fi address from Your app. It needs the same Wi-Fi network as this
