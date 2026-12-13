@@ -95,6 +95,9 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** Messages arrive with the pane's next read (every 500 ms), which a busy test run can push past the default 1 s. */
+const POLLED = { timeout: 3000 };
+
 describe('Live requests', () => {
   it('connects a WebSocket, shows and sends messages, and disconnects', async () => {
     const live = fakeLive('websocket');
@@ -109,12 +112,14 @@ describe('Live requests', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^Connect/ }));
     const pane = screen.getByRole('region', { name: 'Messages' });
-    expect(await within(pane).findByText('Connected', { selector: 'strong' })).toBeInTheDocument();
+    expect(
+      await within(pane).findByText('Connected', { selector: 'strong' }, POLLED),
+    ).toBeInTheDocument();
     expect(json(calls('POST', '/runner/live')[0] as HttpRequest)).toEqual({
       kind: 'websocket',
       request: { method: 'GET', url: 'wss://example.com/live', headers: [] },
     });
-    expect(await within(pane).findByText('{"order":7}')).toBeInTheDocument();
+    expect(await within(pane).findByText('{"order":7}', {}, POLLED)).toBeInTheDocument();
 
     await userEvent.click(within(pane).getByText('{"order":7}'));
     expect(within(pane).getByText(/"order": 7/)).toBeInTheDocument();
@@ -135,7 +140,7 @@ describe('Live requests', () => {
     await waitFor(() => {
       expect(calls('POST', '/runner/live/live-1/send')).toHaveLength(1);
     });
-    expect(await within(pane).findByText('"hi"')).toBeInTheDocument();
+    expect(await within(pane).findByText('"hi"', {}, POLLED)).toBeInTheDocument();
     // The shortcut in the message box sends the message; it does not disconnect.
     expect(calls('DELETE', '/runner/live/live-1')).toHaveLength(0);
 
@@ -144,7 +149,7 @@ describe('Live requests', () => {
     await userEvent.click(within(pane).getByRole('button', { name: 'All' }));
 
     await userEvent.click(screen.getByRole('button', { name: /^Disconnect/ }));
-    expect(await within(pane).findByText('Closed')).toBeInTheDocument();
+    expect(await within(pane).findByText('Closed', {}, POLLED)).toBeInTheDocument();
     expect(calls('DELETE', '/runner/live/live-1')).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^Connect/ })).toBeEnabled();
   });
@@ -159,7 +164,7 @@ describe('Live requests', () => {
     expect(screen.queryByRole('tab', { name: /Tests/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^Connect/ }));
     const pane = screen.getByRole('region', { name: 'Messages' });
-    expect(await within(pane).findByText('shipped')).toBeInTheDocument();
+    expect(await within(pane).findByText('shipped', {}, POLLED)).toBeInTheDocument();
     expect(within(pane).getByText('order')).toBeInTheDocument();
     expect(within(pane).queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument();
     expect((json(calls('POST', '/runner/live')[0] as HttpRequest) as { kind: string }).kind).toBe(
