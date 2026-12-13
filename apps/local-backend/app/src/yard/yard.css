@@ -806,3 +806,62 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* Share links (T17.I3): the Share place, the dialog and the one-line summary on Home and in Connect. */
+.share-screen {
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 24px 28px;
+}
+.share-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.share-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--md-line);
+}
+.share-row-head,
+.share-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.share-summary {
+  margin: 8px 0;
+}
+.share-choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.share-choices legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.share-link code {
+  overflow-wrap: anywhere;
+}
+.share-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.share-warning {
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.share-active .actions,
+.share-form .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

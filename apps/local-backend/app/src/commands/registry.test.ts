@@ -29,6 +29,7 @@ describe('Signal commands', () => {
         'backend:restart',
         'backend:connect',
         'backend:device-qr',
+        'backend:share',
         'backend:copy-address',
         'backend:show-in-finder',
         'backend:stop-all',
@@ -91,6 +92,7 @@ describe('Signal commands', () => {
       'backend:restart',
       'backend:connect',
       'backend:device-qr',
+      'backend:share',
       'backend:copy-address',
       'backend:show-in-finder',
       'go:settings',
@@ -139,7 +141,7 @@ describe('Signal commands', () => {
   });
   it('AC-4 stop all remains accessible from Home and every action dispatches', async () => {
     const actions = makeActions();
-    const live = { ...context, running: true, desktop: true, anyRunning: true };
+    const live = { ...context, running: true, desktop: true, anyRunning: true, canShare: true };
     const commands = createRegistry(actions, projects, live);
     expect(
       await executeCommand(commands, 'backend:stop-all', {
@@ -152,6 +154,7 @@ describe('Signal commands', () => {
       ['backend:restart', actions.restart],
       ['backend:connect', actions.connect],
       ['backend:device-qr', actions.deviceQr],
+      ['backend:share', actions.share],
       ['backend:copy-address', actions.copyAddress],
       ['backend:show-in-finder', actions.reveal],
       ['go:home', actions.home],

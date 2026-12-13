@@ -190,13 +190,12 @@ it('AC-7 shows all six places on the rail and opens each one (T17.C14)', async (
   expect(within(rail).getByRole('button', { name: 'Agents' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeInTheDocument();
   expect(await screen.findByText('Start a backend to connect an agent to it.')).toBeInTheDocument();
-  for (const [name, about] of [['Share', 'public, read-only link']] as const) {
-    fireEvent.click(within(rail).getByRole('button', { name }));
-    expect(within(rail).getByRole('button', { name })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(about))).toBeInTheDocument();
-    expect(screen.getByText("This place isn't built yet. A later part of the plan adds it.")).toBeInTheDocument();
-  }
+  fireEvent.click(within(rail).getByRole('button', { name: 'Share' }));
+  expect(within(rail).getByRole('button', { name: 'Share' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('heading', { level: 1, name: 'Share' })).toBeInTheDocument();
+  expect(screen.getByText(/Give someone outside your network a link/)).toBeInTheDocument();
+  expect(within(await screen.findByRole('list', { name: 'Backends' })).getByRole('button', { name: 'Share a link…' })).toBeDisabled();
+  expect(screen.queryByText("This place isn't built yet. A later part of the plan adds it.")).toBeNull();
   fireEvent.click(within(rail).getByRole('button', { name: 'Requests' }));
   expect(within(rail).getByRole('button', { name: 'Requests' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('heading', { level: 1, name: 'Requests' })).toBeInTheDocument();

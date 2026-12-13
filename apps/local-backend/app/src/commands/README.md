@@ -22,6 +22,7 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 | `backend:restart`        | Restart {name}             | —                           | —                          |
 | `backend:connect`        | Connect a device…          | —                           | —                          |
 | `backend:device-qr`      | Show device QR…            | —                           | —                          |
+| `backend:share`          | Share a link…              | —                           | —                          |
 | `backend:copy-address`   | Copy address               | —                           | —                          |
 | `backend:show-in-finder` | Show in Finder; Show in File Explorer (Windows); Show in file manager (Linux) | — | — |
 | `backend:stop-all`       | Stop all backends          | —                           | —                          |

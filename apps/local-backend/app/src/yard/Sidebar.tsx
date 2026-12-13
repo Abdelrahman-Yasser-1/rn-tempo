@@ -28,6 +28,8 @@ export type SidebarProps = Readonly<{
   backends: readonly BackendStatus[];
   onCreate: () => void;
   onConnect: (backend: BackendStatus) => void;
+  /** Opens Share a link for a backend on this computer (T17.I3). */
+  onShare?: (backend: BackendStatus) => void;
   onForget: (backend: BackendStatus) => void;
   canCreate: boolean;
   roleFor: (path: string) => Role;
@@ -39,6 +41,7 @@ export function Sidebar({
   backends,
   onCreate,
   onConnect,
+  onShare,
   onForget,
   canCreate,
   roleFor,
@@ -148,6 +151,18 @@ export function Sidebar({
           onConnect(backend);
         },
       },
+      ...(api.team === null && onShare
+        ? [
+            {
+              id: 'share',
+              label: 'Share a link…',
+              disabledReason: backend.state === 'running' ? undefined : 'Start the backend first',
+              onSelect: () => {
+                onShare(backend);
+              },
+            },
+          ]
+        : []),
       ...(api.team === null
         ? [
             {
