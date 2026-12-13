@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
+import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
 import { AREAS, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
@@ -218,6 +218,15 @@ it('AC-7 opens Traffic from a backend card on Home', async () => {
   fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
   expect(within(screen.getByRole('navigation', { name: 'Places' })).queryByRole('button', { current: 'page' })).toBeNull();
+});
+
+it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one click away', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'traffic' }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  const sections = await screen.findByRole('navigation', { name: 'Traffic sections' });
+  expect(screen.getByRole('heading', { level: 2, name: 'Live requests' })).toBeInTheDocument();
+  fireEvent.click(within(sections).getByRole('button', { name: 'Settings' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
 });
 
 it.each(['mocks', 'content', 'traffic', 'settings'] as const)(
