@@ -548,6 +548,11 @@ export interface RunnerSendSettings {
   timeoutMs?: number;
   /** Accept any TLS certificate, for local servers with a self-signed one (default false). Not used on a team server. */
   insecureTls?: boolean;
+  /**
+   * Send the cookie jar's cookies that match each address and keep the ones the responses set (default true). A local
+   * engine only: a team server keeps no jar.
+   */
+  cookies?: boolean;
 }
 
 /** `POST /runner/send`: the request, the values for its `{{variables}}`, and how to send it. */
@@ -785,6 +790,28 @@ export interface RunnerHistoryEntry {
   size?: number;
   /** Why it got no answer, when it got none. */
   error?: string;
+}
+
+/**
+ * A cookie in the runner's jar (`GET /runner/cookies`), set by a server's Set-Cookie and sent back on later requests to
+ * addresses it matches. `hostOnly` cookies (set without a Domain) go to that exact host only. `expires` is absent for a
+ * session cookie, which the jar keeps until it is cleared.
+ */
+export interface RunnerCookie {
+  name: string;
+  value: string;
+  domain: string;
+  hostOnly: boolean;
+  path: string;
+  expires?: string;
+  secure: boolean;
+  httpOnly: boolean;
+  sameSite?: 'Strict' | 'Lax' | 'None';
+}
+
+/** `GET /runner/cookies`: the jar's live cookies, by domain, path and name. */
+export interface RunnerCookieList {
+  cookies: RunnerCookie[];
 }
 
 /**

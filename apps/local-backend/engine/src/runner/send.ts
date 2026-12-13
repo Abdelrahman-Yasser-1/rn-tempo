@@ -328,8 +328,28 @@ function finishResponse(url: string, hop: Hop, startedAt: number, redirects: Run
   };
 }
 
-/** Sends a runner request from this machine, following redirects as browsers do (each address checked against `policy`). */
-export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy): Promise<RunnerResponse> {
+/** The part of the cookie jar a send uses: the Cookie header for an address, and keeping what a response set. */
+export interface SendCookies {
+  header(url: URL): string | undefined;
+  store(setCookies: readonly string[], url: URL): number;
+}
+
+/** A request's own Cookie header with the jar's cookies added, leaving out any name the request already sends. */
+function withJarCookies(own: string | undefined, jar: string | undefined): string | undefined {
+  if (jar === undefined) return own;
+  if (own === undefined || own.trim() === '') return jar;
+  const names = new Set(own.split(';').map((pair) => pair.split('=')[0]?.trim() ?? ''));
+  const extra = jar.split('; ').filter((pair) => !names.has(pair.split('=')[0] ?? ''));
+  return extra.length === 0 ? own : `${own}; ${extra.join('; ')}`;
+}
+
+/**
+ * Sends a runner request from this machine, following redirects as browsers do (each address checked against `policy`).
+ * With `jar` (and `settings.cookies` not false), each hop sends the jar's cookies for its address and keeps the ones
+ * its response sets, so a login's session cookie reaches the next hop and the next send.
+ */
+export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy, jar?: SendCookies): Promise<RunnerResponse> {
+  const cookies = settings.cookies === false ? undefined : jar;
   const startedAt = performance.now();
   const deadline = Date.now() + clampTimeout(settings.timeoutMs);
   const encoded = encodeBody(request);
@@ -339,7 +359,15 @@ export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSe
   let bytes = encoded.bytes;
   const redirects: RunnerRedirect[] = [];
   for (;;) {
-    const hop = await exchange(url, method, nodeHeaders(headers), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline);
+    let sent = headers;
+    if (cookies !== undefined) {
+      const own = headers.filter((header) => header.name.toLowerCase() === 'cookie').map((header) => header.value).join('; ');
+      const merged = withJarCookies(own === '' ? undefined : own, cookies.header(url));
+      sent = headers.filter((header) => header.name.toLowerCase() !== 'cookie');
+      if (merged !== undefined) sent = [...sent, { name: 'Cookie', value: merged }];
+    }
+    const hop = await exchange(url, method, nodeHeaders(sent), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline);
+    cookies?.store(hop.headers.filter((entry) => entry.name.toLowerCase() === 'set-cookie').map((entry) => entry.value), url);
     const location = hop.headers.find((entry) => entry.name.toLowerCase() === 'location')?.value;
     if (settings.followRedirects === false || location === undefined || ![301, 302, 303, 307, 308].includes(hop.status)) return finishResponse(url.href, hop, startedAt, redirects, 'network');
     if (redirects.length >= MAX_REDIRECTS) throw new RunnerNetworkError(`More than ${String(MAX_REDIRECTS)} redirects.`);
@@ -438,7 +466,7 @@ export function parseSendSettings(value: unknown, label = 'settings'): RunnerSen
   if (value === undefined) return settings;
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError(`"${label}" is an object.`);
   const raw = value as Record<string, unknown>;
-  for (const key of Object.keys(raw)) if (key !== 'followRedirects' && key !== 'insecureTls' && key !== 'timeoutMs') throw new RunnerSendError(`${label}.${key} is not a setting.`);
+  for (const key of Object.keys(raw)) if (key !== 'followRedirects' && key !== 'insecureTls' && key !== 'timeoutMs' && key !== 'cookies') throw new RunnerSendError(`${label}.${key} is not a setting.`);
   if (raw.followRedirects !== undefined) {
     if (typeof raw.followRedirects !== 'boolean') throw new RunnerSendError(`${label}.followRedirects is true or false.`);
     settings.followRedirects = raw.followRedirects;
@@ -446,6 +474,10 @@ export function parseSendSettings(value: unknown, label = 'settings'): RunnerSen
   if (raw.insecureTls !== undefined) {
     if (typeof raw.insecureTls !== 'boolean') throw new RunnerSendError(`${label}.insecureTls is true or false.`);
     settings.insecureTls = raw.insecureTls;
+  }
+  if (raw.cookies !== undefined) {
+    if (typeof raw.cookies !== 'boolean') throw new RunnerSendError(`${label}.cookies is true or false.`);
+    settings.cookies = raw.cookies;
   }
   if (raw.timeoutMs !== undefined) {
     if (typeof raw.timeoutMs !== 'number' || !Number.isFinite(raw.timeoutMs) || raw.timeoutMs <= 0) throw new RunnerSendError(`${label}.timeoutMs is a number of milliseconds above 0.`);

@@ -666,7 +666,15 @@ It needs the editor role, since a request can change data.
   as multipart. Form file fields are refused for now.
 - **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and
   `Authorization` and `Cookie` are dropped when a redirect leaves the origin), `timeoutMs` (default 30000, at most
-  300000, for the whole exchange) and `insecureTls` (accept a self-signed certificate).
+  300000, for the whole exchange), `insecureTls` (accept a self-signed certificate) and `cookies` (default true: use
+  the cookie jar below).
+- **Cookie jar:** a local engine keeps the cookies servers set, in `.data/runner-cookies.json` (local, never in the
+  project), and sends them back to the addresses they match, as a browser would, on every hop of a redirect, on later
+  sends and in collection runs. A `Cookie` header the request writes itself comes first; the jar adds only names it
+  leaves out. Domain, path, `Secure` (plain http only to localhost), `Max-Age` and `Expires` follow RFC 6265; a session
+  cookie stays until the jar is cleared. It keeps at most 300 cookies, 50 a domain. `GET /runner/cookies` (viewer)
+  lists them; `DELETE /runner/cookies` (editor) clears them, or only those of `?domain=`, `&path=` and `&name=`. A team
+  server keeps no jar (`src/runner/cookies.ts`).
 - **Response:** headers in order, with `set-cookie` repeated as it came; a gzip, deflate or brotli body is unpacked;
   text is `utf8` and other bytes `base64`; the body is cut at 16 MB (`truncated`); `size` is the bytes on the wire; and
   `timing` splits the time into DNS, connect, TLS, first byte and download where those steps happened.
