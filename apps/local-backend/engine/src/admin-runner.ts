@@ -5,6 +5,7 @@ import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from '
 import { generateCode } from './runner/codegen.ts';
 import { parseChecksInput, runChecks } from './runner/checks.ts';
 import { junitReport, parseReport, parseRun, runCollection } from './runner/collection.ts';
+import { cookieJarIn } from './runner/cookies.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
@@ -12,7 +13,7 @@ import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runn
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -73,6 +74,8 @@ const isTarget = (value: unknown): value is CodeTarget => typeof value === 'stri
 export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string; manager: Manager; errorReply: (error: unknown) => Reply; live?: LiveClients }): AdminRoute[] {
   const files = new RunnerFiles({ dir: engine.folder.dir, dataDir: engine.folder.dataDir, secrets: engine.secrets, baseUrl: options.baseUrl });
   const local = engine.publicPrefix === '';
+  /** The cookie jar: a local engine's sends keep and send cookies as a browser would. A team server keeps none. */
+  const jar = local ? cookieJarIn(engine.folder.dataDir) : undefined;
   const live = local ? options.live : undefined;
   /** Live connections run on a local engine only: a team server would hold sockets to any address for anyone. */
   const withLive = (run: (clients: LiveClients) => Reply | Promise<Reply>): Reply | Promise<Reply> => (live === undefined ? problemReply(400, { detail: 'Live connections (WebSocket and event streams) run on a local engine only.' }) : run(live));
@@ -126,7 +129,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const { request, settings, written, environment } = prepared;
         const entry: RunnerHistoryEntry = { at: new Date().toISOString(), request: written, ...(environment === undefined ? {} : { environment }) };
         try {
-          const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
+          const response = local ? await sendOverNetwork(request, settings, engine.outbound, jar) : await sendInProcess(engine, request);
           if (local) files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
           return jsonReply(200, response satisfies RunnerResponse);
         } catch (error) {
@@ -170,7 +173,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const parsed = readJson(ctx);
         if (!parsed.ok) return parsed.reply;
         try {
-          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound) : sendInProcess(engine, request)));
+          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound, jar) : sendInProcess(engine, request)));
           return jsonReply(200, report satisfies RunnerRunReport);
         } catch (error) {
           return errorReply(error);
@@ -355,6 +358,20 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           files.deleteEnvironment(params.name ?? '');
           return jsonReply(200, { ok: true });
         }),
+    },
+    // ---- cookies: the jar a local engine's sends keep (a team server keeps none)
+    { method: 'GET', pattern: '/runner/cookies', handler: () => jsonReply(200, { cookies: jar?.list() ?? [] } satisfies RunnerCookieList) },
+    {
+      method: 'DELETE',
+      pattern: '/runner/cookies',
+      handler: (ctx) => {
+        const filter: { domain?: string; path?: string; name?: string } = {};
+        for (const key of ['domain', 'path', 'name'] as const) {
+          const value = ctx.query.get(key);
+          if (value !== null) filter[key] = value;
+        }
+        return jsonReply(200, { removed: jar?.remove(filter) ?? 0 });
+      },
     },
     // ---- history: requests sent from a local engine (a team server keeps none)
     { method: 'GET', pattern: '/runner/history', handler: () => jsonReply(200, files.history() satisfies RunnerHistoryEntry[]) },
