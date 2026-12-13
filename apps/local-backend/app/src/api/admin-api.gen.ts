@@ -47,6 +47,8 @@ export interface EndpointStat {
   errors: number;
   p50: number;
   p95: number;
+  /** The status of the latest request (0 when the connection closed without a response). Endpoints only. */
+  lastStatus?: number;
 }
 
 /** The same, for one GraphQL operation of an endpoint. */
