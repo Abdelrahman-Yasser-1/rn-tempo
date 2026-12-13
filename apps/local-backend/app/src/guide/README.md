@@ -141,3 +141,12 @@ Run `corepack yarn test` in the app. `content.test.ts` validates metadata,
 coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
 the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1, T17.J4, T17.J5 and T17.J6 are complete.
+
+## Recipe screenshots
+
+Each `recipe-*.md` page has a screenshot taken from the web build by
+`scripts/guide-shots.mjs` (run as `yarn screenshots --guide <dir>`), so it stays
+current. Add an entry to `RECIPE_SHOTS` when you add a recipe. The Local Backend
+screenshots workflow takes them on each pull request that changes a recipe, and
+keeps them in its artifact under `guide/`. The app itself does not show them; the
+docs site built from `guide/` does.

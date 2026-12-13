@@ -7,7 +7,7 @@
 //
 // Build the web dashboard first (`yarn workspace @rn-tempo/local-backend build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). A screen that cannot be reached is logged and left out; the run fails only
-// when no screenshot was taken at all.
+// when no screenshot was taken at all. With --guide <dir> it also takes the guide recipes' screenshots (guide-shots.mjs).
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,10 +17,15 @@ import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
+import { shootRecipes } from './guide-shots.mjs';
+
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cli = resolve(appDir, '../engine/src/cli.ts');
-const { values } = parseArgs({ options: { out: { type: 'string', default: 'screenshots' } } });
+const { values } = parseArgs({
+  options: { out: { type: 'string', default: 'screenshots' }, guide: { type: 'string' } },
+});
 const out = resolve(values.out);
+const guideOut = values.guide === undefined ? undefined : resolve(values.guide);
 
 const BACKEND = 'Shop';
 /** Places the rail opens for the backend, then the drill-downs on its Home card, then the rail's other places. */
@@ -183,6 +188,15 @@ try {
   for (const [index, tone] of TONES.entries()) {
     await page.emulateMedia({ colorScheme: tone });
     await walk(page, web.origin, tone, index === 0);
+  }
+  if (guideOut !== undefined) {
+    mkdirSync(guideOut, { recursive: true });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.evaluate(() => localStorage.setItem('studio.theme.v1', 'light'));
+    await page.goto(`${web.origin}/`);
+    const recipes = await shootRecipes({ page, out: guideOut, step, goHome, rail, card, heading });
+    writeFileSync(join(guideOut, 'guide-shots.json'), `${JSON.stringify(recipes, null, 2)}\n`);
+    console.log(`${recipes.length} guide screenshots in ${guideOut}`);
   }
 } finally {
   await browser.close();

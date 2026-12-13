@@ -11,6 +11,8 @@ on:
       - 'apps/local-backend/app/src/**'
       - 'apps/local-backend/app/index.html'
       - 'apps/local-backend/app/scripts/screenshots.mjs'
+      - 'apps/local-backend/app/scripts/guide-shots.mjs'
+      - 'apps/local-backend/guide/recipe-*.md'
       - '.github/workflows/local-backend-screenshots.yml'
   workflow_dispatch:
 
@@ -43,7 +45,7 @@ jobs:
       - name: Build the web dashboard
         run: yarn workspace @rn-tempo/local-backend build:dashboard
       - name: Take the screenshots
-        run: yarn workspace @rn-tempo/local-backend-app screenshots --out "$GITHUB_WORKSPACE/shots"
+        run: yarn workspace @rn-tempo/local-backend-app screenshots --out "$GITHUB_WORKSPACE/shots" --guide "$GITHUB_WORKSPACE/shots/guide"
       - uses: actions/upload-artifact@v7
         with:
           name: app-screenshots
