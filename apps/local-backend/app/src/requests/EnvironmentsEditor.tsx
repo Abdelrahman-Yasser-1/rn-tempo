@@ -133,7 +133,18 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
     setError(null);
     try {
       const variables = naming === 'duplicate' ? variablesInput(rows) : [];
-      const saved = await props.save(name, variables);
+      let saved = await props.save(name, variables);
+      // A copy also gets the headers and auth the environment gives its requests (T17.E2).
+      if (
+        naming === 'duplicate' &&
+        props.saveDefaults !== undefined &&
+        (environment.headers !== undefined || environment.auth !== undefined)
+      ) {
+        saved = await props.saveDefaults(saved.name, {
+          ...(environment.headers === undefined ? {} : { headers: environment.headers }),
+          ...(environment.auth === undefined ? {} : { auth: environment.auth }),
+        });
+      }
       setNaming(null);
       setAdded((previous) => [...previous, saved]);
       setRemoved((previous) => previous.filter((name) => name !== saved.name));
