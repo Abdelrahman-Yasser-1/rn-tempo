@@ -79,12 +79,18 @@ const NOT_FOUND = 44;
 /** The item's service, the name the item has in Keychain Access. */
 export const KEYCHAIN_SERVICE = `${BRAND.packages.cliBin}.request-runner`;
 
+/** Base64 characters in one keychain item. `security -i` reads a line of at most a few thousand characters. */
+const CHUNK = 2000;
+/** The most an environment's values take in the keychain (base64), so a read stays a handful of calls. */
+const MAX_KEYCHAIN = 256 * 1024;
+
 /**
- * The values in the Mac keychain: one generic password per environment, its data the environment's values as JSON in
- * base64. The account is this backend's own id (kept in `.data/secrets.json`, so a moved folder keeps its secrets) and
- * the environment's name in hex. A value never goes on a command line: `security -i` reads the command from its input,
- * with the data in hex (`-X`). That mode always exits 0, so every write is read back and compared.
- * Values kept in `.data/secrets.json` before the keychain was on are still read, and move to the keychain on the next save.
+ * The values in the Mac keychain: an environment's values as JSON in base64, split over generic passwords of at most
+ * 2,000 characters each (`security -i` reads short lines). Each item's account is this backend's own id (kept in
+ * `.data/secrets.json`, so a moved folder keeps its secrets), the environment's name in hex and the part's number.
+ * A value never goes on a command line: `security -i` reads the commands from its input. That mode always exits 0,
+ * so every write is read back and compared. Values kept in `.data/secrets.json` before the keychain was on are still
+ * read, and move to the keychain on the next save.
  */
 export class KeychainEnvironmentSecrets implements EnvironmentSecrets {
   readonly where = 'keychain';
@@ -113,21 +119,32 @@ export class KeychainEnvironmentSecrets implements EnvironmentSecrets {
     return id;
   }
 
-  private account(id: string, environment: string): string {
-    return `${id}.${Buffer.from(environment, 'utf8').toString('hex')}`;
+  private account(id: string, environment: string, part: number): string {
+    return `${id}.${Buffer.from(environment, 'utf8').toString('hex')}.${String(part)}`;
   }
 
   private withKeychain(args: string[]): string[] {
     return this.keychain === undefined ? args : [...args, this.keychain];
   }
 
-  private read(account: string): Record<string, string> | undefined {
-    const result = this.run(this.withKeychain(['find-generic-password', '-s', KEYCHAIN_SERVICE, '-a', account, '-w']));
-    if (result.status === NOT_FOUND) return undefined;
-    if (result.status !== 0) throw new KeychainError(`The keychain could not be read (security exited with ${String(result.status)}).`);
+  /** The parts of an environment's item, in order, as written. Empty when there are none. */
+  private parts(id: string, environment: string): string[] {
+    const parts: string[] = [];
+    for (let part = 0; part * CHUNK <= MAX_KEYCHAIN; part += 1) {
+      const result = this.run(this.withKeychain(['find-generic-password', '-s', KEYCHAIN_SERVICE, '-a', this.account(id, environment, part), '-w']));
+      if (result.status === NOT_FOUND) break;
+      if (result.status !== 0) throw new KeychainError(`The keychain could not be read (security exited with ${String(result.status)}).`);
+      parts.push(result.stdout.trim());
+    }
+    return parts;
+  }
+
+  private read(id: string, environment: string): Record<string, string> | undefined {
+    const parts = this.parts(id, environment);
+    if (parts.length === 0) return undefined;
     let parsed: unknown;
     try {
-      parsed = JSON.parse(Buffer.from(result.stdout.trim(), 'base64').toString('utf8'));
+      parsed = JSON.parse(Buffer.from(parts.join(''), 'base64').toString('utf8'));
     } catch {
       throw new KeychainError('A keychain item of this backend could not be read as its values.');
     }
@@ -135,36 +152,42 @@ export class KeychainEnvironmentSecrets implements EnvironmentSecrets {
     return parsed;
   }
 
-  private remove(account: string): void {
-    const result = this.run(this.withKeychain(['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', account]));
-    if (result.status !== 0 && result.status !== NOT_FOUND) throw new KeychainError(`The keychain item could not be removed (security exited with ${String(result.status)}).`);
+  /** Writes the parts (base64, never on a command line) and removes the ones after them. */
+  private write(id: string, environment: string, data: string): void {
+    const before = this.parts(id, environment).length;
+    const lines: string[] = [];
+    const count = Math.ceil(data.length / CHUNK);
+    for (let part = 0; part < count; part += 1) {
+      lines.push(this.withKeychain(['add-generic-password', '-U', '-s', KEYCHAIN_SERVICE, '-a', this.account(id, environment, part), '-w', data.slice(part * CHUNK, (part + 1) * CHUNK)]).join(' '));
+    }
+    for (let part = count; part < before; part += 1) {
+      lines.push(this.withKeychain(['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', this.account(id, environment, part)]).join(' '));
+    }
+    if (lines.length > 0) this.run(['-i'], `${lines.join('\n')}\n`);
   }
 
   get(environment: string): Record<string, string> | undefined {
     const id = this.id(false);
-    const kept = id === undefined ? undefined : this.read(this.account(id, environment));
+    const kept = id === undefined ? undefined : this.read(id, environment);
     return kept ?? this.file.get(environment);
   }
 
   set(environment: string, values: Record<string, string>): void {
     const id = this.id(true) ?? '';
-    const account = this.account(id, environment);
-    if (Object.keys(values).length === 0) {
-      this.remove(account);
-    } else {
-      const text = JSON.stringify(values);
-      const data = Buffer.from(Buffer.from(text, 'utf8').toString('base64'), 'ascii').toString('hex');
-      const command = this.withKeychain(['add-generic-password', '-U', '-s', KEYCHAIN_SERVICE, '-a', account, '-X', data]).join(' ');
-      this.run(['-i'], `${command}\n`);
-      const back = this.read(account);
-      if (back === undefined || JSON.stringify(back) !== text) throw new KeychainError(`The keychain did not keep the secrets of "${environment}". Nothing was changed.`);
+    const text = Object.keys(values).length === 0 ? '' : JSON.stringify(values);
+    const data = Buffer.from(text, 'utf8').toString('base64');
+    if (data.length > MAX_KEYCHAIN) throw new KeychainError(`The secrets of "${environment}" are more than the keychain keeps for one environment (192 KB). Nothing was changed.`);
+    this.write(id, environment, data);
+    const back = this.read(id, environment);
+    if (text === '' ? back !== undefined : back === undefined || JSON.stringify(back) !== text) {
+      throw new KeychainError(`The keychain did not keep the secrets of "${environment}". Nothing was changed.`);
     }
     this.file.delete(environment);
   }
 
   delete(environment: string): void {
     const id = this.id(false);
-    if (id !== undefined) this.remove(this.account(id, environment));
+    if (id !== undefined) this.write(id, environment, '');
     this.file.delete(environment);
   }
 }
