@@ -20,6 +20,12 @@ describe('fillVariables', () => {
     );
   });
 
+  it('keeps dynamic variables as written, since each send gets a new value', () => {
+    expect(fillText('{{baseUrl}}/{{$uuid}}', staging)).toBe(
+      'https://staging.example.com/{{$uuid}}',
+    );
+  });
+
   it('fills the URL, headers and every kind of body', () => {
     const request = {
       method: 'POST',

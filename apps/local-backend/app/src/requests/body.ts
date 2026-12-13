@@ -235,7 +235,7 @@ function standIns(text: string, quote = false): string {
       out += char;
       continue;
     }
-    const match = /^\{\{\s*[A-Za-z0-9_.-]+\s*\}\}/.exec(text.slice(index));
+    const match = /^\{\{\s*\$?[A-Za-z0-9_.-]+\s*\}\}/.exec(text.slice(index));
     if (match !== null) {
       out += quote ? JSON.stringify(match[0]) : `0${' '.repeat(match[0].length - 1)}`;
       index += match[0].length - 1;
