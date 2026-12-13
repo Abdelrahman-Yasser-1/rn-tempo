@@ -2,7 +2,7 @@
 title: Faults, CORS and sessions
 summary: Add rate limits, random failures, dropped connections and offline mode, and set CORS and the sign-in mode.
 screen: [settings]
-keywords: [faults, rate limit, 429, failure rate, dropped, offline, cors, session, cookie, csrf]
+keywords: [faults, rate limit, "429", failure rate, dropped, offline, cors, session, cookie, csrf]
 level: advanced
 questions: [How do I make random requests fail?]
 ---
