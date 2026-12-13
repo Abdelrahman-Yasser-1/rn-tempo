@@ -1,10 +1,11 @@
 import { useState, type DragEvent, type KeyboardEvent } from 'react';
 
-import type { RunnerFolder, RunnerRunReport } from '../api/admin-api.gen';
+import type { RunnerFolder, RunnerFolderSettings, RunnerRunReport } from '../api/admin-api.gen';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ContextMenu, menuPosition } from '../components/ContextMenu';
 import type { MenuItem, MenuPosition } from '../components/ContextMenu';
 import { Modal } from '../ui/Modal';
+import { FolderSettings } from './FolderSettings';
 import {
   countRequests,
   lastName,
@@ -39,6 +40,9 @@ export type FolderViewProps = Readonly<{
   onReveal?: (path: string, kind: 'request' | 'folder') => Promise<void>;
   /** Sets the order of what the folder holds: its folders' and requests' names, in the order shown. */
   onReorder: (order: string[]) => Promise<void>;
+  /** The folder's own variables and auth, or undefined while they load. */
+  settings: RunnerFolderSettings | undefined;
+  onSaveSettings: (settings: RunnerFolderSettings) => Promise<void>;
   onClose: () => void;
 }>;
 
@@ -144,6 +148,8 @@ export function FolderView({
   onDuplicate,
   onReveal,
   onReorder,
+  settings,
+  onSaveSettings,
   onClose,
 }: FolderViewProps) {
   const [asking, setAsking] = useState<'folder' | 'rename' | 'delete' | null>(null);
@@ -583,6 +589,12 @@ export function FolderView({
           </tbody>
         </table>
       )}
+      <FolderSettings
+        key={settings === undefined ? 'loading' : settings.path}
+        settings={settings}
+        canWrite={canWrite}
+        onSave={onSaveSettings}
+      />
       {asking === 'folder' && (
         <NameDialog
           title={`New folder in ${folder.name}`}

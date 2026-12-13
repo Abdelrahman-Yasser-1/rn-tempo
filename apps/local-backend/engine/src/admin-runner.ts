@@ -12,7 +12,7 @@ import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runn
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerGraphqlSchema, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
@@ -118,7 +118,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         if (!parsed.ok) return parsed.reply;
         let prepared: ReturnType<typeof prepareSend>;
         try {
-          prepared = prepareSend(parsed.value, (name) => files.values(name));
+          prepared = prepareSend(parsed.value, (name) => files.values(name), (path) => files.inherited(path, 'request'));
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
           throw error;
@@ -151,7 +151,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const given = parseRunnerRequest(input.request);
         if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
         try {
-          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name));
+          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'));
           const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
           return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
         } catch (error) {
@@ -324,6 +324,17 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
     },
     { method: 'POST', pattern: '/runner/move', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.move(value))) },
     { method: 'POST', pattern: '/runner/duplicate', handler: (ctx) => withJson(ctx, (value) => jsonReply(201, files.duplicate(value))) },
+    {
+      method: 'GET',
+      pattern: '/runner/folder-settings',
+      handler: (ctx) =>
+        fileReply(() => {
+          const path = ctx.query.get('path');
+          if (ctx.query.get('inherited') === 'true') return jsonReply(200, files.inherited(path ?? '', ctx.query.get('kind') === 'folder' ? 'folder' : 'request') satisfies RunnerInherited);
+          return jsonReply(200, files.folderSettings(path) satisfies RunnerFolderSettings);
+        }),
+    },
+    { method: 'PUT', pattern: '/runner/folder-settings', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.writeFolderSettings(value))) },
     { method: 'PUT', pattern: '/runner/order', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.setOrder(value))) },
     // ---- environments: files under environments/; secret values stay in .data/secrets.json
     { method: 'GET', pattern: '/runner/environments', handler: () => fileReply(() => jsonReply(200, files.environments())) },

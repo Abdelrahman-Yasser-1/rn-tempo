@@ -9,7 +9,7 @@ import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'n
 import type { Engine } from '../engine.ts';
 import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
 import { publicPathOk } from '../public-path.ts';
-import type { RunnerHeader, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
+import type { RunnerFolderAuth, RunnerHeader, RunnerInherited, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
 import { graphqlAsHttp } from './graphql.ts';
 import { parseRunnerRequest } from './request.ts';
 
@@ -429,16 +429,65 @@ export function parseSendSettings(value: unknown, label = 'settings'): RunnerSen
   return settings;
 }
 
+const sameHeader = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+/** Whether a URL's query already has a parameter of this name (before any `#`). */
+function hasQueryParam(url: string, name: string): boolean {
+  const query = url.split('#')[0]?.split('?').slice(1).join('?') ?? '';
+  return query.split('&').some((pair) => {
+    const key = pair.split('=')[0] ?? '';
+    try {
+      return decodeURIComponent(key.replace(/\+/g, ' ')) === name;
+    } catch {
+      return key === name;
+    }
+  });
+}
+
+/** Base64 of UTF-8 text, as Basic auth sends it. */
+const base64 = (text: string): string => Buffer.from(text, 'utf8').toString('base64');
+
+/**
+ * A request with a folder's auth written in, unless it sets its own: an `Authorization` header for Bearer and Basic,
+ * or a header or query parameter of the key's name for an API key. Values keep their `{{variables}}`.
+ */
+export function withFolderAuth(request: RunnerRequest, auth: RunnerFolderAuth | undefined): RunnerRequest {
+  if (auth === undefined) return request;
+  const has = (name: string) => request.headers.some((header) => sameHeader(header.name, name));
+  if (auth.kind === 'apikey') {
+    if (has(auth.name) || hasQueryParam(request.url, auth.name)) return request;
+    if (auth.place === 'header') return { ...request, headers: [...request.headers, { name: auth.name, value: auth.value }] };
+    const [base = '', fragment] = request.url.split(/#(.*)/s);
+    const pair = `${encodeURIComponent(auth.name)}=${auth.value}`;
+    const url = `${base}${base.includes('?') ? (base.endsWith('?') || base.endsWith('&') ? '' : '&') : '?'}${pair}${fragment === undefined ? '' : `#${fragment}`}`;
+    return { ...request, url };
+  }
+  if (has('Authorization')) return request;
+  const value = auth.kind === 'bearer' ? `Bearer ${auth.token}` : `Basic ${base64(`${auth.username}:${auth.password}`)}`;
+  return { ...request, headers: [...request.headers, { name: 'Authorization', value }] };
+}
+
 /**
  * Checks a send and fills in its variables. `environment` names an environment whose values come first; `variables`
- * win over them. `lookup` returns an environment's values, or undefined when there is no such environment.
+ * win over them. `lookup` returns an environment's values, or undefined when there is no such environment. A send that
+ * names its saved request's `path` gets its folders' variables (under the environment's) and auth from `inherit`.
  */
-export function prepareSend(value: unknown, lookup: (environment: string) => Record<string, string> | undefined = () => undefined): { request: RunnerRequest; written: RunnerRequest; settings: RunnerSendSettings; environment?: string } {
+export function prepareSend(
+  value: unknown,
+  lookup: (environment: string) => Record<string, string> | undefined = () => undefined,
+  inherit?: (path: string) => RunnerInherited,
+): { request: RunnerRequest; written: RunnerRequest; settings: RunnerSendSettings; environment?: string } {
   if (typeof value !== 'object' || value === null) throw new RunnerSendError('Send { "request": { … } }.');
-  const input = value as { request?: unknown; environment?: unknown; variables?: unknown; settings?: unknown };
-  const parsed = parseRunnerRequest(input.request);
+  const input = value as { request?: unknown; environment?: unknown; variables?: unknown; settings?: unknown; path?: unknown };
+  let parsed = parseRunnerRequest(input.request);
   if (!parsed.ok) throw new RunnerSendError(`Invalid request: ${parsed.problems.join('; ')}`);
   const variables: Record<string, string> = {};
+  if (input.path !== undefined && inherit !== undefined) {
+    if (typeof input.path !== 'string') throw new RunnerSendError('"path" is the saved request\'s path, like "Todos/List todos".');
+    const inherited = inherit(input.path);
+    Object.assign(variables, inherited.variables);
+    parsed = { ok: true, request: withFolderAuth(parsed.request, inherited.auth) };
+  }
   let environment: string | undefined;
   if (input.environment !== undefined) {
     if (typeof input.environment !== 'string' || input.environment === '') throw new RunnerSendError('"environment" is the name of an environment.');

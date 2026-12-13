@@ -712,6 +712,37 @@ export interface RunnerOrder {
   order: string[];
 }
 
+/**
+ * How a folder signs in its requests. A request that sets no auth of its own (no `Authorization` header, or for an API
+ * key no header or query parameter of that name) gets the nearest folder's. Values may hold `{{variables}}`.
+ */
+export type RunnerFolderAuth =
+  | { kind: 'bearer'; token: string }
+  | { kind: 'basic'; username: string; password: string }
+  | { kind: 'apikey'; name: string; place: 'header' | 'query'; value: string };
+
+/**
+ * `GET /runner/folder-settings?path=…` and `PUT /runner/folder-settings`: a collection's or folder's own variables
+ * and auth, kept in its hidden `.folder.json` (so they are committed with it: put a real token in an environment's
+ * secret and write `{{token}}` here). A send names its saved request's `path`, and a run its folder, to use them:
+ * an environment's values win over a folder's, and an inner folder's over an outer one's.
+ */
+export interface RunnerFolderSettings {
+  path: string;
+  variables: { name: string; value: string }[];
+  auth?: RunnerFolderAuth;
+}
+
+/**
+ * `GET /runner/folder-settings?path=…&inherited=true`: what a saved request (or folder) gets from the folders around
+ * it: their variables merged, inner over outer, and the nearest auth with the folder it comes from.
+ */
+export interface RunnerInherited {
+  variables: Record<string, string>;
+  auth?: RunnerFolderAuth;
+  authFrom?: string;
+}
+
 /** The answer of `POST /runner/move` and `POST /runner/duplicate`: where the entry is now. */
 export interface RunnerMoved {
   path: string;
