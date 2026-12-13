@@ -341,3 +341,61 @@ label.settings-inline,
 .settings-seg input:disabled + span {
   opacity: 0.5;
 }
+
+/* Sign-in and OAuth (S4): a client as one bordered block, the addresses to paste and a config snippet. */
+.settings-client {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+  padding: var(--md-s4);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+}
+.settings-client-label {
+  flex: 0 0 auto;
+  min-width: 72px;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.settings-addresses {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--md-s2) var(--md-s5);
+  align-items: center;
+}
+.settings-addresses > div {
+  display: contents;
+}
+.settings-addresses dt {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.settings-addresses dd {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+  margin: 0;
+  min-width: 0;
+}
+.settings-addresses code,
+.settings-secret {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  color: var(--md-chalk);
+}
+.settings-snippet pre {
+  margin: var(--md-s2) 0 0;
+  padding: var(--md-s4);
+  overflow: auto;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  background: var(--md-panel);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-chalk);
+}
