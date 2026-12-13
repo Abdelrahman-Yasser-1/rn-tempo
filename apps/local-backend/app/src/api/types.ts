@@ -421,6 +421,8 @@ export type {
   MediaItem,
   MediaPage,
   MediaUsage,
+  MediaUse,
+  MediaUsedBy,
   MethodMismatch,
   NetworkNote,
   OperationStat,
