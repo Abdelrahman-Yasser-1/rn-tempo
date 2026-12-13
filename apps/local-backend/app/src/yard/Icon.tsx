@@ -28,6 +28,7 @@ const paths: Record<string, string> = {
   info: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0M8 7v4M8 5v.2',
   code: 'm5 4-4 4 4 4m6-8 4 4-4 4M9 2 7 14',
   theme: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0M8 2v12',
+  bolt: 'M9 1 3 9h5l-1 6 6-8H8z',
 };
 export function Icon({ name }: Readonly<{ name: string }>) {
   return (
