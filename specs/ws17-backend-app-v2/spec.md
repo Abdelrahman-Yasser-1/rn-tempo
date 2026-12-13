@@ -341,7 +341,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - **Commits:**
     - `feat(mockyard): match scenarios to the request with conditions`
     - `feat(mockyard): describe request headers and an example body`
-- [ ] **T17.D1** Endpoints in Signal.
+- [x] **T17.D1** Endpoints in Signal.
   - **List:**
     - Each row shows its hit count and the last status, using the engine's endpoint stats.
     - Selection works with ↑↓ and ↵. The context menu has Send, Duplicate, Copy URL, Copy as cURL and Delete with Undo (E12).
@@ -377,8 +377,9 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
     - E1–E16 (except the parts of later phases) match the design at 1280 and 800 px, in light and dark.
     - Response and request headers and bodies round-trip to `backend.json`.
     - Every guide kit item exists.
+    - Checked as: the design check workflow (`local-backend-design-check.yml`, `scripts/design-shots.mjs`) takes every phase D screen of Mocks, Content, Traffic and Settings at 1280 and 800 px, in dark and light. Its run on main after PRs 214–216 took all 124 shots; the fixes it led to are hidden Settings sections, Traffic's section tabs below 960 px and the entry editor covering the list below 960 px.
   - **Commits:** one each for the list, Request, Responses, Try it, Checks, and the kinds.
-- [ ] **T17.D2** Data (D1–D8, D10, D11).
+- [x] **T17.D2** Data (D1–D8, D10, D11).
   - The tables grid, with inline edit and multi-select.
   - The record editor beside the table, with every field type.
   - The fields sheet, including who can read and write.
@@ -389,7 +390,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - Content types.
   - The stopped state.
   - Snapshots (D9) wait for H1.
-- [ ] **T17.D3** Traffic (T1, T3, T5, T6, T7).
+- [x] **T17.D3** Traffic (T1, T3, T5, T6, T7).
   - The live list, with filters by source and status.
   - The detail, with Replay and Save response as scenario. "Open in Requests" waits for phase E.
   - The last-hour summary line, which replaces Overview's numbers.
@@ -397,7 +398,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - The readable server log: time, level and message, with the raw log one click away.
   - Send to app: push, webhook and realtime.
   - T2 waits for H4. T4 waits for G.
-- [ ] **T17.D4** Settings (S1–S6, S8–S10, X4).
+- [x] **T17.D4** Settings (S1–S6, S8–S10, X4).
   - One page with a section list and a single save bar that appears only when something changed.
   - **HTTPS:** "HTTPS is off" with Create certificate, which replaces the CLI hint.
   - CORS, responses, simulate (network presets, failures, session mode), sign-in and the OAuth mock, push, webhooks, automated tests (with the frozen `x-tempo-*` names), and team (members, roles, two-step reset, API keys, audit log, CI sessions).
