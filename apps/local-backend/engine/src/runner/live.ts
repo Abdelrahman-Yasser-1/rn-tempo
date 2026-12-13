@@ -6,7 +6,7 @@ import { isIP, type LookupFunction } from 'node:net';
 import { WebSocket, type RawData } from 'ws';
 
 import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
-import type { RunnerHeader, RunnerLiveKind, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerSendSettings } from '../shared/admin-api.ts';
+import type { RunnerHeader, RunnerInherited, RunnerLiveKind, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerSendSettings } from '../shared/admin-api.ts';
 import { MAX_RUNNER_TEXT } from './request.ts';
 import { clampTimeout, encodeBody, MAX_RUNNER_RESPONSE, prepareSend, RunnerNetworkError, RunnerSendError } from './send.ts';
 
@@ -40,7 +40,11 @@ export interface LiveOpen {
 }
 
 /** Reads the body of `POST /runner/live`, or throws a reason (`RunnerSendError`). `lookup` returns an environment's values. */
-export function parseLiveOpen(value: unknown, lookup: (environment: string) => Record<string, string> | undefined = () => undefined): LiveOpen {
+export function parseLiveOpen(
+  value: unknown,
+  lookup: (environment: string) => Record<string, string> | undefined = () => undefined,
+  environmentDefaults?: (environment: string) => Pick<RunnerInherited, 'headers' | 'auth'>,
+): LiveOpen {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError('Send { "kind": "websocket" or "sse", "request": { … } }.');
   const { kind, protocols, ...rest } = value as Record<string, unknown>;
   for (const key of Object.keys(rest)) if (!['request', 'environment', 'variables', 'settings'].includes(key)) throw new RunnerSendError(`"${key}" is not part of a live connection.`);
@@ -54,7 +58,7 @@ export function parseLiveOpen(value: unknown, lookup: (environment: string) => R
       if (!offered.includes(protocol)) offered.push(protocol);
     }
   }
-  const prepared = prepareSend(rest, lookup);
+  const prepared = prepareSend(rest, lookup, undefined, environmentDefaults);
   if (kind === 'websocket' && prepared.request.body !== undefined) throw new RunnerSendError('A WebSocket has no body: send messages once it is open.');
   return { kind, request: prepared.request, protocols: offered, settings: prepared.settings };
 }

@@ -111,7 +111,6 @@ export const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'b
 const SettingsSchema = z.strictObject({ followRedirects: z.boolean().optional(), timeoutMs: z.number().positive().finite().optional(), insecureTls: z.boolean().optional() });
 const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional(), checks: z.unknown().optional(), extract: z.unknown().optional(), examples: z.unknown().optional() });
 const VariableFileSchema = z.union([z.strictObject({ name: z.string(), value: z.string() }), z.strictObject({ name: z.string(), secret: z.literal(true) })]);
-const EnvironmentFileSchema = z.strictObject({ variables: z.array(VariableFileSchema).max(MAX_VARIABLES) });
 
 /** The kind of an entry without following a link: links are never read or written through. */
 function kindOf(path: string): 'file' | 'dir' | 'link' | 'other' | 'none' {
@@ -182,6 +181,13 @@ const MAX_FOLDER_HEADERS = 50;
 const FolderHeadersSchema = z
   .array(z.strictObject({ name: z.string().regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,200}$/), value: z.string().max(10_000) }))
   .max(MAX_FOLDER_HEADERS);
+
+/** An environment file: its variables, and the headers and auth it gives every request sent with it (T17.E2). */
+const EnvironmentFileSchema = z.strictObject({
+  variables: z.array(VariableFileSchema).max(MAX_VARIABLES),
+  headers: FolderHeadersSchema.optional(),
+  auth: FolderAuthSchema.optional(),
+});
 
 /** A folder's variables and auth as stored. A part that doesn't parse is left out, so one bad edit doesn't stop sends. */
 function folderSettingsAt(folder: string): Omit<RunnerFolderSettings, 'path'> {
@@ -745,7 +751,58 @@ export class RunnerFiles {
     return {
       name,
       variables: parsed.data.variables.map((variable): RunnerVariable => ('secret' in variable ? { name: variable.name, secret: true, hasValue: typeof stored[variable.name] === 'string' } : { name: variable.name, value: variable.value })),
+      ...(parsed.data.headers === undefined || parsed.data.headers.length === 0 ? {} : { headers: parsed.data.headers }),
+      ...(parsed.data.auth === undefined ? {} : { auth: parsed.data.auth }),
     };
+  }
+
+  /** The headers and auth an environment gives every request sent with it; none for `Local` or one that can't be read. */
+  environmentDefaults(name: string): Pick<RunnerInherited, 'headers' | 'auth'> {
+    if (name === LOCAL_ENVIRONMENT) return {};
+    try {
+      checkName(name, 'environment');
+      if (kindOf(join(this.environmentsRoot, `${name}.json`)) !== 'file') return {};
+      const environment = this.readEnvironmentFile(name);
+      return {
+        ...(environment.headers === undefined ? {} : { headers: environment.headers.map((header) => ({ ...header, from: `environment ${name}` })) }),
+        ...(environment.auth === undefined ? {} : { auth: environment.auth }),
+      };
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * Sets the headers and auth an environment gives every request sent with it (`{ "headers": [...], "auth": {...} }`),
+   * keeping its variables. A request's own headers and auth, and its folders', come first.
+   */
+  setEnvironmentDefaults(name: string, input: unknown): RunnerEnvironment {
+    checkName(name, 'environment');
+    if (name.toLowerCase() === LOCAL_ENVIRONMENT.toLowerCase()) throw new RunnerSendError(`"${LOCAL_ENVIRONMENT}" is built in: duplicate it to give its requests headers or auth.`);
+    const file = join(this.environmentsRoot, `${name}.json`);
+    if (kindOf(this.environmentsRoot) !== 'dir' || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No environment "${name}".`);
+    const raw = typeof input === 'object' && input !== null && !Array.isArray(input) ? (input as Record<string, unknown>) : undefined;
+    if (raw === undefined || Object.keys(raw).some((key) => key !== 'headers' && key !== 'auth')) throw new RunnerSendError('Send { "headers": [ { "name": "…", "value": "…" } ], "auth": { "kind": "bearer", "token": "{{token}}" } }.');
+    const headers = FolderHeadersSchema.safeParse(raw.headers ?? []);
+    if (!headers.success) throw new RunnerSendError(`Invalid headers: ${headers.error.issues.map((issue) => `${issue.path.join('.') || 'headers'}: ${issue.message}`).join('; ')}`);
+    const seen = new Set<string>();
+    for (const header of headers.data) {
+      const key = header.name.toLowerCase();
+      if (seen.has(key)) throw new RunnerSendError(`The header ${header.name} is listed twice.`);
+      seen.add(key);
+    }
+    const auth = raw.auth === undefined || raw.auth === null ? undefined : FolderAuthSchema.safeParse(raw.auth);
+    if (auth !== undefined && !auth.success) throw new RunnerSendError(`Invalid auth: ${auth.error.issues.map((issue) => `${issue.path.join('.') || 'auth'}: ${issue.message}`).join('; ')}`);
+    const current: unknown = JSON.parse(readNoFollow(file));
+    const parsed = EnvironmentFileSchema.safeParse(current);
+    if (!parsed.success) throw new RunnerSendError(`environments/${name}.json can't be read: fix it first.`);
+    const next = {
+      variables: parsed.data.variables,
+      ...(headers.data.length === 0 ? {} : { headers: headers.data }),
+      ...(auth === undefined ? {} : { auth: auth.data }),
+    };
+    writeFileAtomic(file, `${JSON.stringify(next, null, 2)}\n`);
+    return this.withOverrides(this.readEnvironmentFile(name));
   }
 
   /** Every environment, `Local` first, then the files by name. Secret values are left out. */
@@ -896,7 +953,17 @@ export class RunnerFiles {
     const file = join(root, `${name}.json`);
     const kind = kindOf(file);
     if (kind !== 'none' && kind !== 'file') throw new RunnerFileConflict(`environments/${name}.json is a folder or a link.`);
-    writeFileAtomic(file, `${JSON.stringify({ variables: fileVariables }, null, 2)}\n`);
+    // The headers and auth it gives its requests stay as they are: they have their own route.
+    const kept = ((): ReturnType<typeof EnvironmentFileSchema.safeParse> | undefined => {
+      if (kind !== 'file') return undefined;
+      try {
+        return EnvironmentFileSchema.safeParse(JSON.parse(readNoFollow(file)));
+      } catch {
+        return undefined;
+      }
+    })();
+    const extras = kept?.success === true ? { ...(kept.data.headers === undefined ? {} : { headers: kept.data.headers }), ...(kept.data.auth === undefined ? {} : { auth: kept.data.auth }) } : {};
+    writeFileAtomic(file, `${JSON.stringify({ variables: fileVariables, ...extras }, null, 2)}\n`);
     const before = this.storedSecrets(name);
     const after: Record<string, string> = {};
     for (const [variable, value] of Object.entries(secretValues)) {

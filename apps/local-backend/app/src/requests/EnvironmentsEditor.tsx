@@ -1,10 +1,15 @@
 import { useState } from 'react';
 
-import type { RunnerEnvironment, RunnerVariable } from '../api/admin-api.gen';
+import type {
+  RunnerEnvironment,
+  RunnerEnvironmentDefaults,
+  RunnerVariable,
+} from '../api/admin-api.gen';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 
+import { EnvironmentDefaults } from './EnvironmentDefaults';
 import { MyValues } from './MyValues';
 
 import {
@@ -38,6 +43,8 @@ export type EnvironmentsEditorProps = Readonly<{
   forgetToken?: () => Promise<void>;
   /** Saves the values this machine sends with over an environment's own (local overrides). */
   saveOverrides?: (name: string, overrides: Record<string, string>) => Promise<RunnerEnvironment>;
+  /** Saves the headers and auth an environment gives every request sent with it. */
+  saveDefaults?: (name: string, defaults: RunnerEnvironmentDefaults) => Promise<RunnerEnvironment>;
 }>;
 
 type Pending = { kind: 'switch'; name: string } | { kind: 'close' } | { kind: 'delete' };
@@ -493,6 +500,14 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
               </button>
             </div>
           </div>
+        )}
+        {props.saveDefaults !== undefined && !builtIn && (
+          <EnvironmentDefaults
+            key={`${environment.name}:${JSON.stringify([environment.headers, environment.auth])}`}
+            environment={environment}
+            canWrite={canWrite}
+            save={props.saveDefaults}
+          />
         )}
         {props.saveOverrides !== undefined && !dirty && (
           <MyValues

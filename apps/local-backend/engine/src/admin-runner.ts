@@ -140,7 +140,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         if (!parsed.ok) return parsed.reply;
         let prepared: ReturnType<typeof prepareSend>;
         try {
-          prepared = prepareSend(parsed.value, (name) => files.values(name), (path) => files.inherited(path, 'request'));
+          prepared = prepareSend(parsed.value, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name));
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
           throw error;
@@ -177,7 +177,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const given = parseRunnerRequest(input.request);
         if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
         try {
-          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'));
+          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name));
           const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
           return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
         } catch (error) {
@@ -294,7 +294,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           const parsed = readJson(ctx);
           if (!parsed.ok) return parsed.reply;
           try {
-            return jsonReply(201, (await clients.open(parseLiveOpen(parsed.value, (name) => files.values(name)))) satisfies RunnerLiveSession);
+            return jsonReply(201, (await clients.open(parseLiveOpen(parsed.value, (name) => files.values(name), (name) => files.environmentDefaults(name)))) satisfies RunnerLiveSession);
           } catch (error) {
             return errorReply(error);
           }
@@ -392,6 +392,11 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           const { environment, created } = files.writeEnvironment(params.name ?? '', value);
           return jsonReply(created ? 201 : 200, environment satisfies RunnerEnvironment);
         }),
+    },
+    {
+      method: 'PUT',
+      pattern: '/runner/environments/:name/defaults',
+      handler: (ctx, params) => withJson(ctx, (value) => jsonReply(200, files.setEnvironmentDefaults(params.name ?? '', value) satisfies RunnerEnvironment)),
     },
     {
       method: 'PUT',

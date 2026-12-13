@@ -859,6 +859,19 @@ export interface RunnerEnvironment {
   name: string;
   builtIn?: boolean;
   variables: RunnerVariable[];
+  /**
+   * Headers every request sent with it gets, unless it or its folders set one of the same name (T17.E2). Set with
+   * `PUT /runner/environments/:name/defaults`; `Local` has none.
+   */
+  headers?: RunnerHeader[];
+  /** The auth every request sent with it gets, unless it or its folders set their own. */
+  auth?: RunnerFolderAuth;
+}
+
+/** `PUT /runner/environments/:name/defaults`: replaces the headers and auth an environment gives its requests. */
+export interface RunnerEnvironmentDefaults {
+  headers?: RunnerHeader[];
+  auth?: RunnerFolderAuth;
 }
 
 /** `PUT /runner/environments/:name`. A secret sent without a value keeps the value it has. */

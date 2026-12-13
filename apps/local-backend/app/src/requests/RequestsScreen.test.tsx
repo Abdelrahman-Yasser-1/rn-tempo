@@ -1764,6 +1764,54 @@ describe('Environments', () => {
     expect(await screen.findByText(/Type a value to send with it instead/)).toBeInTheDocument();
   });
 
+  it('gives every request of an environment its headers and auth', async () => {
+    let saved: Pick<RunnerEnvironment, 'headers' | 'auth'> = {};
+    const staging = (): RunnerEnvironment => ({
+      name: 'Staging',
+      variables: [{ name: 'token', secret: true, hasValue: true }],
+      ...saved,
+    });
+    const { calls } = setup({
+      'GET /runner/environments': () => ({
+        environments: [environments[0], staging()],
+        problems: [],
+      }),
+      'PUT /runner/environments/:name/defaults': (request) => {
+        saved = json(request) as typeof saved;
+        return staging();
+      },
+    });
+    await manage();
+    expect(screen.queryByRole('form', { name: 'Headers and auth for every request' })).toBeNull();
+    await userEvent.click(within(nav()).getByRole('button', { name: /Staging/ }));
+    const form = await screen.findByRole('form', { name: 'Headers and auth for every request' });
+    const save = within(form).getByRole('button', { name: 'Save headers and auth' });
+    expect(save).toBeDisabled();
+    await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Type' }), 'bearer');
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Token' }), {
+      target: { value: '{{token}}' },
+    });
+    await userEvent.click(within(form).getByRole('button', { name: 'Add header' }));
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Header 1 name' }), {
+      target: { value: 'X-Tenant' },
+    });
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Header 1 value' }), {
+      target: { value: 'acme' },
+    });
+    await userEvent.click(save);
+    const put = calls('PUT', '/runner/environments/Staging/defaults');
+    expect(put).toHaveLength(1);
+    expect(json(put[0] as HttpRequest)).toEqual({
+      headers: [{ name: 'X-Tenant', value: 'acme' }],
+      auth: { kind: 'bearer', token: '{{token}}' },
+    });
+    const again = await screen.findByRole('form', { name: 'Headers and auth for every request' });
+    await waitFor(() => {
+      expect(within(again).getByRole('textbox', { name: 'Header 1 value' })).toHaveValue('acme');
+    });
+    expect(within(again).getByRole('textbox', { name: 'Token' })).toHaveValue('{{token}}');
+  });
+
   it('edits an environment, keeping a stored secret, and sets it active', async () => {
     const { calls } = setup({
       'PUT /runner/environments/:name': (request) => ({
