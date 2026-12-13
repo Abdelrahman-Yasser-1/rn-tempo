@@ -90,7 +90,7 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
-  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '14');
+  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '15');
 });
 it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
@@ -98,6 +98,32 @@ it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
   const card = await screen.findByRole('listitem', { name: 'shop' });
   fireEvent.click(within(card).getByRole('button', { name: 'Device QR for shop' }));
   expect(await screen.findByRole('dialog', { name: 'Device QR for shop' })).toBeInTheDocument();
+});
+it('AC-10 shares a running backend from its menu and shows the open link on its card (T17.I3)', async () => {
+  const callbacks = { ...props(), onShare: vi.fn() };
+  const share = {
+    url: 'https://calm-river.trycloudflare.com',
+    link: 'https://calm-river.trycloudflare.com?key=k1',
+    provider: 'cloudflared',
+    relay: null,
+    visibility: 'private',
+    key: 'k1',
+    expiry: 'never',
+    expiresAt: null,
+    readOnly: true,
+    rateLimitPerMinute: 120,
+    startedAt: '2026-12-13T17:00:00.000Z',
+    requests: 2,
+  };
+  const admin = adminRoutes({ 'GET /share': () => ({ provider: { name: 'cloudflared', available: true }, share, lastEnded: null }) });
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin }));
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  const summary = await within(card).findByRole('group', { name: 'Share link of shop' });
+  expect(summary).toHaveTextContent('Anyone with the link, read only, stops when you stop it or stop the backend');
+  expect(within(summary).getByRole('button', { name: 'Stop sharing shop' })).toBeInTheDocument();
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Share a link…' }));
+  expect(callbacks.onShare).toHaveBeenCalledWith(RUNNING);
 });
 it('AC-8: J4 groups Get started by level, ticks items from real use and leaves unbuilt features off', async () => {
   localStorage.setItem('mockyard.usage', JSON.stringify(['send-request', 'mcp']));
@@ -107,11 +133,11 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(screen.getByRole('list', { name: 'Testing' })).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'Observe and simulate' })).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'Power' })).toBeInTheDocument();
-  expect(screen.getByText('3 of 14 done')).toBeInTheDocument();
+  expect(screen.getByText('3 of 15 done')).toBeInTheDocument();
   const send = within(basics).getByText('Send a request').closest('li');
   expect(send).toHaveTextContent('Done');
   expect(within(basics).getByText('Switch a scenario').closest('li')).toHaveTextContent('Not done yet');
-  expect(screen.queryByText('Share a link')).toBeNull();
+  expect(within(screen.getByRole('list', { name: 'Power' })).getByText('Share a link').closest('li')).toHaveTextContent('Not done yet');
   expect(screen.queryByText('Run the collection')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show me: Send a request' }));
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });

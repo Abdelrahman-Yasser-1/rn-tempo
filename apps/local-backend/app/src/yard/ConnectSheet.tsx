@@ -10,12 +10,15 @@ import { CopyButton } from '../ui/CopyButton';
 import { Modal } from '../ui/Modal';
 import { QrCode } from '../ui/QrCode';
 import { DevicesPanel } from './DevicesPanel';
+import { SharePanel } from '../share/SharePanel';
+import { ShareSummary } from '../share/ShareSummary';
 import { SnippetsPanel } from './SnippetsPanel';
 
-type Tab = 'app' | 'devices';
+type Tab = 'app' | 'devices' | 'share';
 const TABS: readonly { id: Tab; title: string }[] = [
   { id: 'app', title: 'Your app' },
   { id: 'devices', title: 'Devices' },
+  { id: 'share', title: 'Share a link' },
 ];
 export function ConnectSheet({
   backend,
@@ -90,7 +93,16 @@ export function ConnectSheet({
           ))}
         </div>
       )}
-      {tabbed && tab === 'devices' ? (
+      {tabbed && tab === 'share' ? (
+        <div
+          id="signal-connect-panel-share"
+          role="tabpanel"
+          aria-labelledby="signal-connect-tab-share"
+          className="signal-connect"
+        >
+          <SharePanel backend={backend} />
+        </div>
+      ) : tabbed && tab === 'devices' ? (
         <div
           id="signal-connect-panel-devices"
           role="tabpanel"
@@ -141,6 +153,14 @@ export function ConnectSheet({
                   <QrCode text={phone} label="QR code for the phone API address" />
                   <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
                 </div>
+              )}
+              {tabbed && (
+                <ShareSummary
+                  backend={backend}
+                  onDetails={() => {
+                    pick('share');
+                  }}
+                />
               )}
               {tabbed && <SnippetsPanel backend={backend} lan={certs.data?.lan ?? null} />}
             </>

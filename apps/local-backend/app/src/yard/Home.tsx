@@ -18,6 +18,7 @@ import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
 import { DeviceQrSheet } from './DeviceQrSheet';
+import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
@@ -28,6 +29,8 @@ export type HomeProps = Readonly<{
   onCreate: () => void;
   onOpenFolder: () => void;
   onForget: (backend: BackendStatus) => void;
+  /** Opens Share a link for a backend on this computer (T17.I3). */
+  onShare?: (backend: BackendStatus) => void;
   onShowMe: (target: ShowTarget) => void;
   onGuide: (page: string) => void;
   canCreate: boolean;
@@ -38,6 +41,7 @@ export function Home({
   onCreate,
   onOpenFolder,
   onForget,
+  onShare,
   onShowMe,
   onGuide,
   canCreate,
@@ -180,6 +184,18 @@ export function Home({
                       {backend.path}
                     </div>
                     {backend.error && <p className="signal-row-error">{backend.error}</p>}
+                    {api.team === null && (
+                      <ShareSummary
+                        backend={backend}
+                        {...(onShare
+                          ? {
+                              onDetails: () => {
+                                onShare(backend);
+                              },
+                            }
+                          : {})}
+                      />
+                    )}
                     <div className="yard-card-foot">
                       <button
                         type="button"
@@ -251,6 +267,18 @@ export function Home({
                               label: revealTitle(),
                               onSelect: () => {
                                 void api.reveal(menu.backend.path, 'folder').catch(report);
+                              },
+                            },
+                          ]
+                        : []),
+                      ...(api.team === null && onShare
+                        ? [
+                            {
+                              id: 'share',
+                              label: 'Share a link…',
+                              disabledReason: menu.backend.state === 'running' ? undefined : 'Start the backend first',
+                              onSelect: () => {
+                                onShare(menu.backend);
                               },
                             },
                           ]

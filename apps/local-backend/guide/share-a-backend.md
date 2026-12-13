@@ -10,8 +10,10 @@ questions: [How do I share my backend with QA?]
 
 A share link lets a tester, a designer or a phone on mobile data reach a running backend, like port forwarding in a code editor. It opens a Cloudflare quick tunnel, so `cloudflared` has to be installed on your computer. You don't need a Cloudflare account.
 
+Choose **Share a link…** from a backend's menu, the Backend menu or Connect, or open **Share** on the rail. An open link shows on the backend's Home card, with **Stop sharing**.
+
 A private link is the default. Its address carries a key the first time someone opens it, and their browser keeps it after that. An app or a script can send the key in the `x-tempo-share-key` header. A team link goes through your team server instead, and only people with an account there can open it, with their own team token. A public link needs no key, so anyone with the address can use it.
 
-Choose how long the link lives: 1 hour, 8 hours, 24 hours or until you stop it. Read-only mode lets through only requests that read. The link also has its own limit of requests a minute.
+Pick how long it lives: 1, 8 or 24 hours, or until you stop it. Read-only mode lets through only requests that read. The link also has its own limit of requests a minute.
 
 The link reaches your endpoints and the API docs, never the admin API or the AI agent connection. Requests through it show as shared in Traffic. Revoke the link, or stop the backend, and it stops working at once. Event streams don't go through quick tunnels.

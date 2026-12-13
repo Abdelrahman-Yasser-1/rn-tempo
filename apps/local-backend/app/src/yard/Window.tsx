@@ -29,6 +29,9 @@ import { BackendOnly } from './BackendOnly';
 import { Home } from './Home';
 import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
+import { ShareDialog } from '../share/ShareDialog';
+import { ShareScreen } from '../share/ShareScreen';
+import { canShare } from '../share/useShare';
 import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
@@ -74,6 +77,7 @@ function SignalWindow() {
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
+  const [sharing, setSharing] = useState<BackendStatus | null>(null);
   /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
   const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
   const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
@@ -222,9 +226,10 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
+    modalOpen: dialog !== null || connecting !== null || sharing !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
     helpAvailable: connecting !== null && helpPage === null,
     tipsEnabled: tips.enabled,
+    canShare: canShare(api),
   };
   const commands = createRegistry(
     {
@@ -251,6 +256,9 @@ function SignalWindow() {
       },
       deviceQr: () => {
         if (backend) setQrFor(backend);
+      },
+      share: () => {
+        if (backend) setSharing(backend);
       },
       copyAddress: async () => {
         if (backend)
@@ -367,6 +375,7 @@ function SignalWindow() {
             setDialog('create');
           }}
           onConnect={setConnecting}
+          onShare={setSharing}
           onForget={setRemoving}
         />
         <div className="signal-main">
@@ -426,6 +435,8 @@ function SignalWindow() {
           <main className="signal-page">
             {route.kind === 'area' && route.area === 'agents' ? (
               <AgentsScreen recent={state.recentBackends} />
+            ) : route.kind === 'area' && route.area === 'share' ? (
+              <ShareScreen />
             ) : route.kind === 'area' ? (
               <div className="signal-empty yard-area">
                 <h1>{AREA_NAMES[route.area]}</h1>
@@ -440,6 +451,7 @@ function SignalWindow() {
                 }}
                 onOpenFolder={openFolder}
                 onForget={setRemoving}
+                onShare={setSharing}
                 onShowMe={showMe}
                 onGuide={showGuide}
                 canCreate={canCreate}
@@ -599,6 +611,14 @@ function SignalWindow() {
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>
+        )}
+        {sharing && (
+          <ShareDialog
+            backend={list.find((b) => b.path === sharing.path) ?? sharing}
+            onClose={() => {
+              setSharing(null);
+            }}
+          />
         )}
         {qrFor && (
           <DeviceQrSheet

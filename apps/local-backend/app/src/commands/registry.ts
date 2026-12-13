@@ -33,6 +33,8 @@ export type CommandContext = Readonly<{
   helpAvailable?: boolean;
   /** Whether first-visit tips show (T17.J1); names the tips command. */
   tipsEnabled?: boolean;
+  /** Backends on this computer can get a share link; a team server's cannot (T17.I3). */
+  canShare?: boolean;
   availablePlaces: readonly Place[];
 }>;
 export type Command = Readonly<{
@@ -59,6 +61,8 @@ export type CommandActions = Readonly<{
   restart: () => void | Promise<void>;
   connect: () => void;
   deviceQr: () => void;
+  /** Opens Share a link for the selected backend (T17.I3). */
+  share: () => void;
   copyAddress: () => void | Promise<void>;
   reveal: () => void | Promise<void>;
   stopAll: () => void;
@@ -285,6 +289,14 @@ export function createRegistry(
       actions.deviceQr,
       (c) => c.desktop && c.hasProject && c.running,
       'Start a backend in the desktop app to show its device QR',
+    ),
+    command(
+      'backend:share',
+      'Share a link…',
+      'Backend',
+      actions.share,
+      (c) => c.canShare === true && c.hasProject && c.running,
+      'Start a backend on this computer to share a link to it',
     ),
     command(
       'backend:copy-address',

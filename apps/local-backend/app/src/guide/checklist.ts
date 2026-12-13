@@ -33,7 +33,7 @@ export const CHECKLIST: readonly ChecklistLevel[] = [
   { name: 'Power', items: [
     { flag: 'snapshot', label: 'Take and restore a snapshot', target: { page: 'settings', place: 'settings' }, built: true },
     { flag: 'mcp', label: 'Connect an AI agent', target: { page: 'ai-agents', area: 'agents' }, built: true },
-    { flag: 'share', label: 'Share a link', target: { page: 'share-a-backend', area: 'share' }, built: false },
+    { flag: 'share', label: 'Share a link', target: { page: 'share-a-backend', area: 'share' }, built: true },
     { flag: 'export-openapi', label: 'Export OpenAPI', target: { page: 'export-backend', place: 'mocks' }, built: true },
   ] },
 ];

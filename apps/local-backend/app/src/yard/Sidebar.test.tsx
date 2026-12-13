@@ -63,6 +63,7 @@ it.each(['mouse', 'keyboard'])('AC-2 opens the backend actions via %s', (method)
       backends={[STOPPED]}
       onCreate={vi.fn()}
       onConnect={vi.fn()}
+      onShare={vi.fn()}
       onForget={vi.fn()}
       canCreate
       roleFor={() => 'owner'}
@@ -79,11 +80,12 @@ it.each(['mouse', 'keyboard'])('AC-2 opens the backend actions via %s', (method)
     'Start shop',
     'Restart',
     'Connect a device…',
+    'Share a link…',
     'Copy address',
     revealTitle(),
     'Remove from list',
     'Stop all backends',
   ])
     expect(screen.getByRole('menuitem', { name })).toBeInTheDocument();
-  expect(screen.queryByRole('menuitem', { name: /Share/ })).toBeNull();
+  expect(screen.getByRole('menuitem', { name: 'Share a link…' })).toHaveAttribute('aria-disabled', 'true');
 });

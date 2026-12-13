@@ -24,7 +24,7 @@ export const AREA_NAMES: Record<Area, string> = {
 /** What each area will hold, said plainly, for the page shown until its phase is built. */
 export const AREA_ABOUT: Record<Area, string> = {
   agents: 'Let coding agents read a running backend and change it over MCP, with every batch of changes one click to undo.',
-  share: 'Give someone a public, read-only link to a backend while the app runs, and revoke it at any time.',
+  share: 'Give someone outside your network a link to a running backend, and stop it at any time.',
 };
 /** The rail, in the design's order. */
 export const RAIL = [
