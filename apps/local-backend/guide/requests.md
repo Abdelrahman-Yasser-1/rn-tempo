@@ -8,13 +8,13 @@ questions: [How do I send a request?]
 ---
 # Send requests to any API
 
-Requests sends HTTP requests from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command (Control off a Mac) and Enter.
+Requests sends HTTP from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command (Control off a Mac) and Enter.
 
 Write `{{name}}` to use a variable. Chips under the URL show each value in the active environment; a missing one is red. Local sets `baseUrl` to this backend's address. Manage environments edits the others; secrets stay masked.
 
-Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it shows under Headers. A `{{variable}}` keeps a token out of the saved file. 
+Authorization writes a Bearer, Basic or API key header (or query parameter) into the request, so it shows under Headers. A `{{variable}}` keeps tokens out of saved files. 
 
-Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL, where Load schema lists the operations.
+Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL, where Load schema lists operations and Ctrl+Space suggests fields.
 
 Under Tests, add checks on the response and copy values into variables. They run after each send, and Put in keeps the copied values in the active environment. Settings covers redirects, timeouts and self-signed certificates.
 
