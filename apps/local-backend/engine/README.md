@@ -1012,6 +1012,12 @@ when the copy differs. Keep the engine file to types only, with no imports, so t
   requests already running finish on the old table.
 - Request log: ring buffer plus SSE, redacted by key name, and `.data/logs/requests-YYYY-MM-DD.jsonl`
   (7 days, 50 MB cap). Engine log: `.data/logs/engine.log`.
+- Devices on the network (T17.F1): a local engine notes each device that calls its own port from a local network
+  address (private or link-local IPv4, unique or link-local IPv6), with a label read from its User-Agent (`iPhone`,
+  `Pixel 8`, `Android device`), how many requests it sent and when. Loopback calls, this computer's own addresses,
+  public addresses and share-link traffic are left out. `GET /__admin/devices/network` (viewer) lists those heard from
+  in the last hour, at most 50, the most recent first. They are kept in memory only, and a team server lists none
+  (`src/network-clients.ts`).
 - `/__docs` is Swagger UI and `/__docs/openapi.json` the OpenAPI 3.1 document, built from the running definition.
 
 ### TypeScript types (T17.H4)

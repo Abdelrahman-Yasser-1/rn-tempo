@@ -20,7 +20,7 @@ import { DefinitionError, type Collection } from './schema.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
 import { validateRecord } from './values.ts';
-import type { DataPage, EngineInfo, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
+import type { DataPage, EngineInfo, NetworkDeviceList, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
 
 /** Every admin route starts with this. The public listener has no route under it. */
 export const ADMIN_PREFIX = '/__admin';
@@ -326,6 +326,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
       },
     },
     { method: 'GET', pattern: '/requests', handler: (ctx) => jsonReply(200, engine.requests.snapshot(Number(ctx.query.get('after') ?? 0) || 0) satisfies RequestEntry[]) },
+    { method: 'GET', pattern: '/devices/network', handler: () => jsonReply(200, engine.networkDeviceList() satisfies NetworkDeviceList) },
     ...adminAuthRoutes(engine),
     ...adminMediaRoutes(engine),
     ...adminContentRoutes(engine, manager, errorReply),
@@ -449,7 +450,7 @@ export function adminRouteList(extras: AdminExtras = {}): string[] {
     'DELETE /endpoints/x', 'GET /collections', 'POST /collections', 'GET /collections/x', 'DELETE /collections/x', 'POST /collections/x/rename',
     'POST /collections/x/fields', 'PUT /collections/x/fields/y', 'DELETE /collections/x/fields/y', 'POST /collections/x/fields/y/rename',
     'GET /data/x', 'GET /data/x/1', 'POST /data/x', 'PUT /data/x/1', 'PATCH /data/x/1', 'DELETE /data/x/1', 'GET /scenarios', 'PUT /scenarios/x',
-    'DELETE /scenarios/x', 'DELETE /scenarios', 'GET /requests', 'GET /oauth', 'PUT /oauth', 'POST /oauth/clients/x/secret', 'DELETE /oauth/clients/x/secret', 'GET /push', 'PUT /push/fcm', 'PUT /push/apns', 'DELETE /push/fcm', 'DELETE /push/apns', 'POST /push/send', 'GET /inbox', 'GET /inbox/1', 'POST /inbox/1/replay', 'DELETE /inbox', 'GET /webhooks', 'POST /webhooks', 'GET /webhooks/x', 'GET /webhooks/x/full', 'PUT /webhooks/x', 'DELETE /webhooks/x', 'POST /webhooks/x/rotate-secret', 'POST /webhooks/x/test', 'GET /webhook-deliveries', 'GET /webhook-deliveries/x', 'POST /webhook-deliveries/x/redeliver', 'POST /graphql/generate', 'GET /realtime/x/clients', 'GET /realtime/x/messages', 'POST /realtime/x/send', 'DELETE /realtime/x/clients/y', 'GET /events', 'GET /settings/network', 'PUT /settings/network', 'GET /settings/faults', 'PUT /settings/faults', 'GET /settings/responses', 'PUT /settings/responses', 'GET /settings/proxy', 'PUT /settings/proxy', 'GET /proxy/recordings', 'POST /proxy/recordings/apply', 'DELETE /proxy/recordings',
+    'DELETE /scenarios/x', 'DELETE /scenarios', 'GET /requests', 'GET /devices/network', 'GET /oauth', 'PUT /oauth', 'POST /oauth/clients/x/secret', 'DELETE /oauth/clients/x/secret', 'GET /push', 'PUT /push/fcm', 'PUT /push/apns', 'DELETE /push/fcm', 'DELETE /push/apns', 'POST /push/send', 'GET /inbox', 'GET /inbox/1', 'POST /inbox/1/replay', 'DELETE /inbox', 'GET /webhooks', 'POST /webhooks', 'GET /webhooks/x', 'GET /webhooks/x/full', 'PUT /webhooks/x', 'DELETE /webhooks/x', 'POST /webhooks/x/rotate-secret', 'POST /webhooks/x/test', 'GET /webhook-deliveries', 'GET /webhook-deliveries/x', 'POST /webhook-deliveries/x/redeliver', 'POST /graphql/generate', 'GET /realtime/x/clients', 'GET /realtime/x/messages', 'POST /realtime/x/send', 'DELETE /realtime/x/clients/y', 'GET /events', 'GET /settings/network', 'PUT /settings/network', 'GET /settings/faults', 'PUT /settings/faults', 'GET /settings/responses', 'PUT /settings/responses', 'GET /settings/proxy', 'PUT /settings/proxy', 'GET /proxy/recordings', 'POST /proxy/recordings/apply', 'DELETE /proxy/recordings',
     'GET /users', 'POST /users', 'GET /users/1', 'PUT /users/1', 'PATCH /users/1', 'DELETE /users/1', 'POST /users/1/password', 'POST /users/1/disable',
     'POST /users/1/enable', 'POST /users/1/revoke', 'POST /users/1/token', 'GET /sessions', 'DELETE /sessions/1',
     'GET /media', 'POST /media', 'GET /media/usage', 'GET /media/1', 'GET /media/1/file', 'GET /media/1/used-by', 'DELETE /media/1',
