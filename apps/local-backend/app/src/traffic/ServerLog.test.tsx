@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BackendStatus } from '../api/types';
 import { makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
-import { logClock } from './serverLog';
+import { logClock } from './logLines';
 import { ServerLog } from './ServerLog';
 
 const AT = Date.parse('2026-12-13T22:41:00.000Z');

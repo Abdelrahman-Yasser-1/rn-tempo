@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterLog, loadLevelFilter, logClock, logSummary, parseLogLine, readLog, saveLevelFilter } from './serverLog';
+import { filterLog, loadLevelFilter, logClock, logSummary, parseLogLine, readLog, saveLevelFilter } from './logLines';
 
 const AT = Date.parse('2026-12-13T22:41:06.000Z');
 const pino = (level: number, msg: string, extra: Record<string, unknown> = {}): string =>
