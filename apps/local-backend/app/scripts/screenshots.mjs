@@ -8,19 +8,17 @@
 // Build the web dashboard first (`yarn workspace @rn-tempo/local-backend build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). A screen that cannot be reached is logged and left out; the run fails only
 // when no screenshot was taken at all. With --guide <dir> it also takes the guide recipes' screenshots (guide-shots.mjs).
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
 import { shootRecipes } from './guide-shots.mjs';
+import { cli, signIn, startWeb } from './web-session.mjs';
 
-const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const cli = resolve(appDir, '../engine/src/cli.ts');
 const { values } = parseArgs({
   options: { out: { type: 'string', default: 'screenshots' }, guide: { type: 'string' } },
 });
@@ -34,37 +32,6 @@ const CARD_PLACES = ['Traffic', 'Settings'];
 const AREAS = ['Agents', 'Share'];
 const TONES = ['dark', 'light'];
 const STEP_TIMEOUT = 15_000;
-
-/** Runs `web` and resolves once the engine has printed its address and the one-time login code. */
-function startWeb(backendsDir) {
-  const child = spawn(
-    process.execPath,
-    [cli, 'web', '--backends-dir', backendsDir, '--admin-port', '0', '--no-open'],
-    {
-      stdio: ['ignore', 'pipe', 'inherit'],
-    },
-  );
-  return new Promise((resolveStart, reject) => {
-    let text = '';
-    const timer = setTimeout(() => {
-      reject(new Error(`The engine did not print its login code:\n${text}`));
-    }, 60_000);
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (chunk) => {
-      text += chunk;
-      const url = /Dashboard:\s+(\S+)/.exec(text)?.[1];
-      const code = /Login code:\s+(\S+)/.exec(text)?.[1];
-      if (url !== undefined && code !== undefined) {
-        clearTimeout(timer);
-        resolveStart({ child, origin: new URL(url).origin, code });
-      }
-    });
-    child.on('exit', (status) => {
-      clearTimeout(timer);
-      reject(new Error(`The engine stopped (exit ${status}):\n${text}`));
-    });
-  });
-}
 
 const screens = new Map();
 let taken = 0;
@@ -95,15 +62,10 @@ async function step(label, action) {
   }
 }
 
-async function signIn(page, origin, code) {
-  await page.goto(`${origin}/login`);
-  await page.getByLabel('Login code').fill(code, { timeout: STEP_TIMEOUT });
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('heading', { name: 'Workspace' }).waitFor({ timeout: 30_000 });
-}
-
 function rail(page, name) {
-  return page.getByRole('navigation', { name: 'Places' }).getByRole('button', { name, exact: true });
+  return page
+    .getByRole('navigation', { name: 'Places' })
+    .getByRole('button', { name, exact: true });
 }
 
 async function goHome(page) {
@@ -119,12 +81,16 @@ async function startBackend(page) {
   const start = card(page).getByRole('button', { name: 'Start', exact: true });
   if (await start.isVisible()) {
     await start.click();
-    await card(page).getByRole('button', { name: 'Stop', exact: true }).waitFor({ timeout: 30_000 });
+    await card(page)
+      .getByRole('button', { name: 'Stop', exact: true })
+      .waitFor({ timeout: 30_000 });
   }
 }
 
 async function heading(page, name) {
-  await page.getByRole('heading', { name, level: 1 }).waitFor({ state: 'attached', timeout: STEP_TIMEOUT });
+  await page
+    .getByRole('heading', { name, level: 1 })
+    .waitFor({ state: 'attached', timeout: STEP_TIMEOUT });
 }
 
 async function walk(page, origin, tone, first) {
@@ -152,7 +118,9 @@ async function walk(page, origin, tone, first) {
   for (const place of CARD_PLACES) {
     await step(`${place} (${tone})`, async () => {
       await goHome(page);
-      await card(page).getByRole('button', { name: place, exact: true }).click({ timeout: STEP_TIMEOUT });
+      await card(page)
+        .getByRole('button', { name: place, exact: true })
+        .click({ timeout: STEP_TIMEOUT });
       await heading(page, place);
       await shoot(page, place, tone);
     });

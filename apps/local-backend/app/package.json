@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "design-shots": "node scripts/design-shots.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",

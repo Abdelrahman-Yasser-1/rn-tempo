@@ -1,0 +1,112 @@
+name: Local Backend design check
+
+# Every phase D screen (Mocks, Content, Traffic and Settings, with their drill-downs) at 1280 × 800 and at the
+# 800 × 600 minimum, in dark and light, for the reviewer checklist's "the screens match the design at 1280 and 800 px,
+# in light and dark". `apps/local-backend/app/scripts/design-shots.mjs` takes them from the web build with sample
+# backends. It runs when the script or this file changes, and by hand (workflow_dispatch) for any branch. The JPEG
+# files go to the `screenshots` branch under `design-<pr or run>/`, and on a pull request one comment shows them in a
+# table, updated by each run. Pull requests from forks get the files as an artifact only.
+on:
+  pull_request:
+    paths:
+      - 'apps/local-backend/app/scripts/design-shots.mjs'
+      - 'apps/local-backend/app/scripts/web-session.mjs'
+      - '.github/workflows/local-backend-design-check.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: local-backend-design-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  design:
+    name: Design check (1280 and 800 px, dark and light)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn install --immutable
+      - name: Install the design fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-jetbrains-mono
+      - name: Install Chromium for Playwright
+        run: yarn workspace @rn-tempo/local-backend-app exec playwright install --with-deps chromium
+      - name: Build the web dashboard
+        run: yarn workspace @rn-tempo/local-backend build:dashboard
+      - name: Take the screenshots
+        run: yarn workspace @rn-tempo/local-backend-app design-shots --out "$GITHUB_WORKSPACE/design"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: design-check
+          path: design
+          if-no-files-found: error
+      - name: Keep the screenshots on the screenshots branch
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PR:-}" ]; then dir="design-pr-$PR"; else dir="design-run-$GITHUB_RUN_ID"; fi
+          branch="$RUNNER_TEMP/screenshots-branch"
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          # Another workflow may push to the branch at the same moment, so a rejected push starts again from the
+          # branch as it is now.
+          for attempt in 1 2 3; do
+            rm -rf "$branch"
+            git worktree prune
+            if git fetch --quiet --depth 1 origin screenshots; then
+              git worktree add --quiet --detach "$branch" FETCH_HEAD
+            else
+              git worktree add --quiet --orphan -b "screenshots-$attempt" "$branch"
+            fi
+            rm -rf "${branch:?}/$dir"
+            mkdir -p "$branch/$dir"
+            cp design/*.jpg design/design-shots.json "$branch/$dir/"
+            git -C "$branch" add -A
+            git -C "$branch" commit --quiet -m "chore: design check screenshots ($dir) at ${HEAD_SHA:0:7}" || true
+            if git -C "$branch" push --quiet origin HEAD:refs/heads/screenshots; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 5
+          done
+          echo "Saved under $dir on the screenshots branch."
+
+          if [ -z "${PR:-}" ]; then exit 0; fi
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git -C "$branch" rev-parse HEAD)/$dir"
+          cell='if . == null then "not taken" else "<img src=\"\($base)/\(.)\" width=\"220\" alt=\"\(.)\">" end'
+          {
+            echo '<!-- design-check -->'
+            echo '### Design check, 1280 and 800 px, dark and light'
+            echo
+            echo "From commit ${HEAD_SHA:0:7}, taken by the Local Backend design check workflow from the web build with sample backends."
+            echo
+            echo '| Visit | Screens | 1280 dark | 1280 light | 800 dark | 800 light |'
+            echo '| --- | --- | --- | --- | --- | --- |'
+            jq -r --arg base "$base" ".visits[] | \"| \(.id) | \(.screens) | \(.shots[\"1280-dark\"] | $cell) | \(.shots[\"1280-light\"] | $cell) | \(.shots[\"800-dark\"] | $cell) | \(.shots[\"800-light\"] | $cell) |\"" design/design-shots.json
+            skipped=$(jq '.skipped | length' design/design-shots.json)
+            if [ "$skipped" != 0 ]; then
+              echo
+              echo "<details><summary>$skipped not taken</summary>"
+              echo
+              jq -r '.skipped[] | "- \(.visit) at \(.size), \(.tone): \(.reason)"' design/design-shots.json
+              echo
+              echo '</details>'
+            fi
+          } > "$RUNNER_TEMP/comment.md"
+
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- design-check -->"))) | .id' | head -n 1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+          fi
