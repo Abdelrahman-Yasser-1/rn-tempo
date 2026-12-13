@@ -19,8 +19,12 @@ function fakeSecurity(options: { keep?: boolean; failReads?: boolean } = {}): { 
   const run: SecurityRunner = (args, input) => {
     argv.push(args);
     if (args[0] === '-i') {
-      const line = (input ?? '').trim().split(' ');
-      if (line[0] === 'add-generic-password' && options.keep !== false) items.set(`${flag(line, '-s')}|${flag(line, '-a')}`, Buffer.from(flag(line, '-X'), 'hex').toString('utf8'));
+      for (const text of (input ?? '').trim().split('\n')) {
+        const line = text.split(' ');
+        const key = `${flag(line, '-s')}|${flag(line, '-a')}`;
+        if (line[0] === 'add-generic-password' && options.keep !== false) items.set(key, flag(line, '-w'));
+        if (line[0] === 'delete-generic-password') items.delete(key);
+      }
       return { status: 0, stdout: 'security> ' };
     }
     const key = `${flag(args, '-s')}|${flag(args, '-a')}`;
@@ -65,11 +69,25 @@ describe('environment secrets', () => {
     const [key] = [...fake.items.keys()];
     expect(key?.startsWith(`${KEYCHAIN_SERVICE}|`)).toBe(true);
     // The account is the backend's id and the name in hex; no value is in any argument.
-    expect(key).toMatch(/\|[0-9a-f]{24}\.[0-9a-f]+$/);
+    expect(key).toMatch(/\|[0-9a-f]{24}\.[0-9a-f]+\.0$/);
     expect(JSON.stringify(fake.argv)).not.toContain('tk-secret-1');
     expect(readFileSync(join(dir, 'secrets.json'), 'utf8')).not.toContain('tk-secret-1');
     store.set('My Staging', {});
     expect(fake.items.size).toBe(0);
+  });
+
+  it('splits a long value over several items and removes the ones no longer needed', () => {
+    const fake = fakeSecurity();
+    const store = new KeychainEnvironmentSecrets(new SecretStore(temp()), { run: fake.run });
+    store.set('Staging', { certificate: 'c'.repeat(5000) });
+    expect(fake.items.size).toBe(4);
+    expect([...fake.items.values()].every((part) => part.length <= 2000)).toBe(true);
+    expect(store.get('Staging')).toEqual({ certificate: 'c'.repeat(5000) });
+    store.set('Staging', { token: 'short' });
+    expect(fake.items.size).toBe(1);
+    expect(store.get('Staging')).toEqual({ token: 'short' });
+    expect(() => store.set('Staging', { big: 'b'.repeat(200 * 1024) })).toThrow(/more than the keychain keeps/);
+    expect(store.get('Staging')).toEqual({ token: 'short' });
   });
 
   it('reads values kept in the file before, and moves them on the next save', () => {
@@ -136,7 +154,15 @@ describe.runIf(process.platform === 'darwin')('environment secrets in a real key
     const data = join(dir, 'data');
     mkdirSync(data);
     writeFileSync(join(data, 'secrets.json'), '{}\n', { mode: 0o600 });
-    const store = new KeychainEnvironmentSecrets(new SecretStore(data), { keychain });
+    // What `security -i` answers is printed, so a failure on CI says why (only test values pass through here).
+    const run: SecurityRunner = (args, input) => {
+      const result = spawnSync('/usr/bin/security', args, { input, encoding: 'utf8', timeout: 15_000 });
+      if (args[0] === '-i') console.log(`security -i exited ${String(result.status)}: ${result.stdout.slice(0, 2000)} ${result.stderr.slice(0, 2000)}`);
+      return { status: result.status, stdout: result.stdout };
+    };
+    const store = new KeychainEnvironmentSecrets(new SecretStore(data), { keychain, run });
+    store.set('Short', { token: 'tk-0' });
+    expect(store.get('Short')).toEqual({ token: 'tk-0' });
     store.set('Staging env', { token: 'tk-1', note: 'café ✓', long: 'x'.repeat(5000) });
     expect(store.get('Staging env')).toEqual({ token: 'tk-1', note: 'café ✓', long: 'x'.repeat(5000) });
     store.set('Staging env', { token: 'tk-2' });
