@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { WEB_CAPABILITIES } from '../api/client';
-import type { Me, Member, MemberRole, Role, TeamApi } from '../api/team';
+import type { AuditEntry, AuditFilter, Me, Member, MemberRole, Role, TeamApi } from '../api/team';
 import { RoleProvider } from '../hooks/team';
-import { makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+
+import { SettingsPage } from './SettingsPage';
 
 import { TeamSection } from './TeamSection';
 
@@ -45,12 +47,14 @@ function makeTeam(over: Partial<TeamApi> = {}, me: Me = { publicOrigin: null, ac
 }
 
 function renderTeam(team: TeamApi, role: Role = 'admin') {
+  const api = makeApi({ capabilities: WEB_CAPABILITIES, team });
   renderWithApi(
     <RoleProvider role={role}>
       <TeamSection backend={RUNNING} />
     </RoleProvider>,
-    makeApi({ capabilities: WEB_CAPABILITIES, team }),
+    api,
   );
+  return api;
 }
 
 const members = () => screen.findByRole('table', { name: 'Members' });
@@ -238,5 +242,83 @@ describe('Team: API keys (T17.D4, S7)', () => {
     await waitFor(() => {
       expect(team.revokeApiKey).toHaveBeenCalledWith(RUNNING.path, 1);
     });
+  });
+});
+
+describe('Team: the audit log (T17.D4, S7)', () => {
+  const entry = (id: number, over: Partial<AuditEntry> = {}): AuditEntry => ({ id, at: '2026-12-13T10:00:00Z', actor: { kind: 'account', id: '2', label: 'ed@example.com' }, backend: RUNNING.path, action: 'PATCH /data/:collection/:id', target: `products/${String(id)}`, status: 200, denied: false, summary: null, ...over });
+
+  it('AC-D4-63: lists who did what, marks API keys and refusals, and filters by who and action on the server', async () => {
+    const audit = vi.fn(() => Promise.resolve({ entries: [entry(2, { summary: { after: { title: 'New' } } }), entry(1, { actor: { kind: 'key', id: '7', label: 'ci-bot' }, action: 'DELETE /data/:collection/:id', status: 403, denied: true })], total: 2 }));
+    renderTeam(makeTeam({ audit }));
+    const table = await screen.findByRole('table', { name: 'Audit log' });
+    expect(row(table, 'products/2')).toHaveTextContent('ed@example.com');
+    expect(within(row(table, 'products/2')).getByText('Details')).toBeInTheDocument();
+    expect(row(table, 'products/1')).toHaveTextContent('ci-botAPI key');
+    expect(row(table, 'products/1')).toHaveTextContent('Refused (403)');
+    expect(screen.getByText('2 entries')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Who'), 'ed@');
+    await userEvent.type(screen.getByLabelText('Action'), '/data');
+    await waitFor(() => {
+      expect(audit).toHaveBeenLastCalledWith(RUNNING.path, { actor: 'ed@', action: '/data', limit: 100, skip: 0 });
+    });
+  });
+
+  it('AC-D4-64: shows the newest 100 and reads the next ones on Show more', async () => {
+    const page = (skip: number, count: number) => Array.from({ length: count }, (_v, i) => entry(1000 - skip - i));
+    const audit = vi.fn((_backend: string, filter: AuditFilter) => Promise.resolve({ entries: page(filter.skip ?? 0, (filter.skip ?? 0) === 0 ? 100 : 20), total: 120 }));
+    renderTeam(makeTeam({ audit }));
+    expect(await screen.findByText('The newest 100 of 120 entries')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show 20 more' }));
+    expect(await screen.findByText('120 entries')).toBeInTheDocument();
+    expect(audit).toHaveBeenLastCalledWith(RUNNING.path, { actor: '', action: '', limit: 100, skip: 100 });
+    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).toBeNull();
+  });
+
+  it('AC-D4-65: exports every entry that fits the filters as CSV and says where it went', async () => {
+    const audit = vi.fn((_backend: string, filter: AuditFilter) => Promise.resolve({ entries: (filter.skip ?? 0) === 0 ? [entry(2), entry(1)] : [], total: 2 }));
+    const api = renderTeam(makeTeam({ audit }));
+    vi.mocked(api.saveExport).mockResolvedValue('shop-audit.csv');
+    await screen.findByRole('table', { name: 'Audit log' });
+    await userEvent.click(screen.getByRole('button', { name: 'Export CSV…' }));
+    await waitFor(() => {
+      expect(api.saveExport).toHaveBeenCalledWith(`${RUNNING.path}-audit`, 'csv', expect.stringMatching(/^time,who,kind,action,target,result\n.*products\/2,200\n.*products\/1,200\n$/));
+    });
+    expect(audit).toHaveBeenCalledWith(RUNNING.path, { actor: '', action: '', limit: 500, skip: 0 });
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved 2 entries to shop-audit.csv.');
+  });
+});
+
+describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
+  const settings = (team: TeamApi | null, role: Role) =>
+    renderWithApi(
+      <RoleProvider role={role}>
+        <SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'team', seq: 1 }} />
+      </RoleProvider>,
+      makeApi({ capabilities: WEB_CAPABILITIES, ...(team === null ? {} : { team }), admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', port: 8556, https: true, endpoints: [], collections: [] }), 'GET /stats': () => ({}) }) }),
+    );
+
+  it('AC-D4-66: opens Team for an admin, saves a role change at once and never shows the save bar for it', async () => {
+    const team = makeTeam();
+    settings(team, 'admin');
+    const section = await screen.findByRole('region', { name: 'Team' });
+    expect(screen.getByText('who can open this backend and what they may do; changes save at once')).toBeInTheDocument();
+    await userEvent.selectOptions(await within(section).findByLabelText('Role of p2@example.com'), 'viewer');
+    await waitFor(() => {
+      expect(team.setRole).toHaveBeenCalledWith(RUNNING.path, 2, 'viewer');
+    });
+    expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
+    expect(within(section).getByRole('form', { name: 'New API key' })).toBeInTheDocument();
+    expect(await within(section).findByText('Nothing recorded yet.')).toBeInTheDocument();
+  });
+
+  it('AC-D4-67: leaves Team out for an editor, who sees Settings view-only, and outside a team server', () => {
+    const first = settings(makeTeam(), 'editor');
+    const nav = screen.getByRole('navigation', { name: 'Settings sections' });
+    expect(screen.getByRole('status', { name: 'View only' })).toHaveTextContent('You are an editor');
+    expect(within(nav).queryByRole('button', { name: 'Team' })).toBeNull();
+    first.unmount();
+    settings(null, 'owner');
+    expect(within(screen.getByRole('navigation', { name: 'Settings sections' })).queryByRole('button', { name: 'Team' })).toBeNull();
   });
 });
