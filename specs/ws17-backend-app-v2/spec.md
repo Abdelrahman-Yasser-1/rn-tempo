@@ -595,7 +595,8 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - **Reference:** one page per screen and setting, and the CLI.
   - **Troubleshooting:** CA trust on iOS and Android, `10.0.2.2`, port conflicts, CORS, firewalls and LAN, proxy errors.
   - Each recipe has short screenshots taken from the app by a script, so they stay current.
-- [ ] **T17.J8** Docs site: a Mockyard section built from `guide/` (moved with the repo in phase L), with search and per-framework quick starts linked from the app.
+- [x] **T17.J8** Docs site: a Mockyard section built from `guide/` (moved with the repo in phase L), with search and per-framework quick starts linked from the app.
+  - Done as: `/docs/mockyard` on the docs site reads `apps/local-backend/guide/*.md` in place (a second Fumadocs collection; `docs/src/lib/mockyard-guide.ts`), grouped by `level` with quick starts first, in site search and `llms.txt`. In the app, Connect's snippet picker links the picked framework to its quick start, the guide page `quickstart-<framework id>` (for example `quickstart-react-native`, `quickstart-web-vite`), opening it in the Guide panel offline; the link shows once J7 writes that page, and a test fails if a quick start id names no Connect framework. A link out to the public site waits until the site has an address (it is not deployed yet).
 - [ ] **T17.J9** Usability check before release: five first-time users (the owner plus colleagues) do five tasks without help: connect an app, show an error state, send and save a request, connect an AI agent, and share a link. Record the time and where they got stuck, then fix the top issues. Done when four of five finish "connect your app" in under 5 minutes.
 
 ### Phase K: production readiness (`ws17/k-release`)
