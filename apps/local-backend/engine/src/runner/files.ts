@@ -32,6 +32,8 @@ export const REQUESTS_DIR = 'requests';
 export const ENVIRONMENTS_DIR = 'environments';
 /** The history of sent requests, in `.data` (local, never in a snapshot). */
 export const HISTORY_FILE = 'runner-history.json';
+/** Values set on this machine only, over an environment's own (T17.E1 local overrides). */
+export const OVERRIDES_FILE = 'runner-overrides.json';
 /** The built-in environment. */
 export const LOCAL_ENVIRONMENT = 'Local';
 /** The variables a sign-in fills in `Local`: `{{token}}` and `{{refreshToken}}`. */
@@ -224,6 +226,7 @@ export class RunnerFiles {
   private readonly requestsRoot: string;
   private readonly environmentsRoot: string;
   private readonly historyPath: string;
+  private readonly overridesPath: string;
   private readonly options: RunnerFilesOptions;
   private readonly envSecrets: EnvironmentSecrets;
 
@@ -233,6 +236,7 @@ export class RunnerFiles {
     this.requestsRoot = join(options.dir, REQUESTS_DIR);
     this.environmentsRoot = join(options.dir, ENVIRONMENTS_DIR);
     this.historyPath = join(options.dataDir, HISTORY_FILE);
+    this.overridesPath = join(options.dataDir, OVERRIDES_FILE);
   }
 
   // ---- files a request sends
@@ -746,7 +750,7 @@ export class RunnerFiles {
 
   /** Every environment, `Local` first, then the files by name. Secret values are left out. */
   environments(): { environments: RunnerEnvironment[]; problems: { name: string; message: string }[]; secretsIn: SecretsIn } {
-    const list: RunnerEnvironment[] = [this.localEnvironment()];
+    const list: RunnerEnvironment[] = [this.withOverrides(this.localEnvironment())];
     const problems: { name: string; message: string }[] = [];
     const root = this.folderAt(this.environmentsRoot, [], false, `The ${ENVIRONMENTS_DIR} folder`);
     if (root !== undefined) {
@@ -757,7 +761,7 @@ export class RunnerFiles {
         .sort(collator.compare);
       for (const name of names) {
         try {
-          list.push(this.readEnvironmentFile(name));
+          list.push(this.withOverrides(this.readEnvironmentFile(name)));
         } catch (error) {
           problems.push({ name, message: error instanceof Error ? error.message : 'Could not be read.' });
         }
@@ -768,7 +772,7 @@ export class RunnerFiles {
 
   /** The values of an environment, secrets included, for sending. Undefined when there is no such environment. */
   values(name: string): Record<string, string> | undefined {
-    if (name === LOCAL_ENVIRONMENT) return { baseUrl: this.options.baseUrl(), ...this.localTokens() };
+    if (name === LOCAL_ENVIRONMENT) return { baseUrl: this.overridesOf(LOCAL_ENVIRONMENT).baseUrl ?? this.options.baseUrl(), ...this.localTokens() };
     try {
       checkName(name, 'environment');
     } catch {
@@ -777,12 +781,89 @@ export class RunnerFiles {
     if (kindOf(join(this.environmentsRoot, `${name}.json`)) !== 'file') return undefined;
     const environment = this.readEnvironmentFile(name);
     const stored = this.storedSecrets(name);
+    const overrides = this.overridesOf(name);
     const values: Record<string, string> = {};
     for (const variable of environment.variables) {
-      const value = variable.secret === true ? stored[variable.name] : variable.value;
+      const value = variable.secret === true ? stored[variable.name] : (overrides[variable.name] ?? variable.value);
       if (typeof value === 'string') values[variable.name] = value;
     }
     return values;
+  }
+
+  // ---- local overrides (T17.E1): values on this machine only, kept in .data, never in the project
+
+  private readOverrides(): Record<string, Record<string, string>> {
+    if (kindOf(this.overridesPath) !== 'file') return {};
+    try {
+      const parsed: unknown = JSON.parse(readNoFollow(this.overridesPath));
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+      const all: Record<string, Record<string, string>> = {};
+      for (const [environment, values] of Object.entries(parsed as Record<string, unknown>)) {
+        if (typeof values !== 'object' || values === null || Array.isArray(values)) continue;
+        const kept: Record<string, string> = {};
+        for (const [name, value] of Object.entries(values as Record<string, unknown>)) if (typeof value === 'string' && isVariableName(name)) kept[name] = value;
+        all[environment] = kept;
+      }
+      return all;
+    } catch {
+      return {};
+    }
+  }
+
+  /** The values set on this machine over an environment's own. */
+  overridesOf(name: string): Record<string, string> {
+    return this.readOverrides()[name] ?? {};
+  }
+
+  /** An environment as answered: each plain variable with the value set on this machine, if any, as `override`. */
+  private withOverrides(environment: RunnerEnvironment): RunnerEnvironment {
+    const overrides = this.overridesOf(environment.name);
+    if (Object.keys(overrides).length === 0) return environment;
+    return {
+      ...environment,
+      variables: environment.variables.map((variable) => {
+        const override = variable.secret === true ? undefined : overrides[variable.name];
+        return override === undefined ? variable : { ...variable, override };
+      }),
+    };
+  }
+
+  /**
+   * Replaces the values this machine sets over an environment's plain variables (`{ "overrides": { "baseUrl": "…" } }`).
+   * A secret is already kept on this machine, so it takes none; an empty value removes the override.
+   */
+  setOverrides(name: string, input: unknown): RunnerEnvironment {
+    const environment = name === LOCAL_ENVIRONMENT ? this.localEnvironment() : undefined;
+    let target = environment;
+    if (target === undefined) {
+      checkName(name, 'environment');
+      if (kindOf(this.environmentsRoot) !== 'dir' || kindOf(join(this.environmentsRoot, `${name}.json`)) !== 'file') throw new RunnerFileNotFound(`No environment "${name}".`);
+      target = this.readEnvironmentFile(name);
+    }
+    const raw = typeof input === 'object' && input !== null && !Array.isArray(input) ? (input as { overrides?: unknown }).overrides : undefined;
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new RunnerSendError('Send { "overrides": { "name": "value" } }.');
+    const kept: Record<string, string> = {};
+    for (const [variable, value] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof value !== 'string' || value.length > 64 * 1024) throw new RunnerSendError(`The value for "${variable}" is text of at most 64 KB.`);
+      const known = target.variables.find((item) => item.name === variable);
+      if (known === undefined) throw new RunnerSendError(`${name} has no variable "${variable}".`);
+      if (known.secret === true) throw new RunnerSendError(`"${variable}" is a secret, already kept only on this machine.`);
+      if (value !== '') kept[variable] = value;
+    }
+    const all = this.readOverrides();
+    if (Object.keys(kept).length === 0) delete all[name];
+    else all[name] = kept;
+    this.writeOverrides(all);
+    return this.withOverrides(target);
+  }
+
+  private writeOverrides(all: Record<string, Record<string, string>>): void {
+    if (Object.keys(all).length === 0) {
+      if (kindOf(this.overridesPath) === 'file') rmSync(this.overridesPath);
+      return;
+    }
+    mkdirSync(this.options.dataDir, { recursive: true });
+    writeFileAtomic(this.overridesPath, `${JSON.stringify(all, null, 2)}\n`);
   }
 
   /** Creates or replaces an environment. A secret's value goes to the keychain or `.data/secrets.json`; one sent without a value keeps its value. */
@@ -827,7 +908,7 @@ export class RunnerFiles {
     } catch (error) {
       throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
     }
-    return { environment: this.readEnvironmentFile(name), created: kind === 'none' };
+    return { environment: this.withOverrides(this.readEnvironmentFile(name)), created: kind === 'none' };
   }
 
   deleteEnvironment(name: string): void {
@@ -836,6 +917,11 @@ export class RunnerFiles {
     const file = join(this.environmentsRoot, `${name}.json`);
     if (kindOf(this.environmentsRoot) !== 'dir' || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No environment "${name}".`);
     rmSync(file);
+    const overrides = this.readOverrides();
+    if (overrides[name] !== undefined) {
+      delete overrides[name];
+      this.writeOverrides(overrides);
+    }
     try {
       this.envSecrets.delete(name);
     } catch (error) {

@@ -5,6 +5,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 
+import { MyValues } from './MyValues';
+
 import {
   environmentNameProblem,
   mergeRows,
@@ -34,6 +36,8 @@ export type EnvironmentsEditorProps = Readonly<{
   onClose: () => void;
   /** Forgets the token a sign-in kept in Local. */
   forgetToken?: () => Promise<void>;
+  /** Saves the values this machine sends with over an environment's own (local overrides). */
+  saveOverrides?: (name: string, overrides: Record<string, string>) => Promise<RunnerEnvironment>;
 }>;
 
 type Pending = { kind: 'switch'; name: string } | { kind: 'close' } | { kind: 'delete' };
@@ -489,6 +493,16 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
               </button>
             </div>
           </div>
+        )}
+        {props.saveOverrides !== undefined && !dirty && (
+          <MyValues
+            key={`${environment.name}:${JSON.stringify(
+              environment.variables.map(({ name, value, secret }) => [name, value, secret]),
+            )}`}
+            environment={environment}
+            canWrite={canWrite}
+            save={props.saveOverrides}
+          />
         )}
         {unset.length > 0 && (
           <p className="runner-muted">

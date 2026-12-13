@@ -375,6 +375,15 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         }),
     },
     {
+      method: 'PUT',
+      pattern: '/runner/environments/:name/overrides',
+      handler: (ctx, params) =>
+        withJson(ctx, (value) => {
+          if (!local) return problemReply(400, { detail: 'A team server keeps no values for one machine: change the environment instead.' });
+          return jsonReply(200, files.setOverrides(params.name ?? '', value) satisfies RunnerEnvironment);
+        }),
+    },
+    {
       method: 'DELETE',
       pattern: '/runner/environments/:name',
       handler: (_ctx, params) =>

@@ -569,6 +569,20 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
     return saved;
   };
+  const saveOverrides = async (
+    name: string,
+    overrides: Record<string, string>,
+  ): Promise<RunnerEnvironment> => {
+    const saved = await adminSend<RunnerEnvironment>(
+      api,
+      backend,
+      'PUT',
+      `/runner/environments/${encodeURIComponent(name)}/overrides`,
+      { overrides },
+    );
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+    return saved;
+  };
   const removeEnvironmentFile = async (name: string): Promise<void> => {
     await adminSend(api, backend, 'DELETE', `/runner/environments/${encodeURIComponent(name)}`);
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
@@ -987,6 +1001,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           remove={removeEnvironmentFile}
           onSetActive={pickEnvironment}
           forgetToken={forgetLocalToken}
+          saveOverrides={saveOverrides}
           onClose={() => {
             setManaging(false);
           }}

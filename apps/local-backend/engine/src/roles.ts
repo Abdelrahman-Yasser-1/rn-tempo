@@ -84,6 +84,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'PUT /runner/folder-settings': 'editor',
   'GET /runner/environments': 'viewer',
   'PUT /runner/environments/:name': 'editor',
+  'PUT /runner/environments/:name/overrides': 'editor',
   'DELETE /runner/environments/:name': 'editor',
   'GET /runner/cookies': 'viewer',
   'DELETE /runner/cookies': 'editor',

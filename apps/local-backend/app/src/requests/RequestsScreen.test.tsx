@@ -1667,6 +1667,53 @@ describe('Environments', () => {
     expect(screen.queryByRole('button', { name: 'Forget the token' })).toBeNull();
   });
 
+  it('keeps my own values on this machine, over the environment’s', async () => {
+    let mine: Record<string, string> = {};
+    const staging = (): RunnerEnvironment => ({
+      name: 'Staging',
+      variables: [
+        {
+          name: 'baseUrl',
+          value: 'https://staging.example.com',
+          ...(mine.baseUrl === undefined ? {} : { override: mine.baseUrl }),
+        },
+        { name: 'token', secret: true, hasValue: true },
+      ],
+    });
+    const { calls } = setup({
+      'GET /runner/environments': () => ({
+        environments: [environments[0], staging()],
+        problems: [],
+      }),
+      'PUT /runner/environments/:name/overrides': (request) => {
+        const sent = (json(request) as { overrides: Record<string, string> }).overrides;
+        mine = Object.fromEntries(Object.entries(sent).filter(([, value]) => value !== ''));
+        return staging();
+      },
+    });
+    await manage();
+    await userEvent.click(within(nav()).getByRole('button', { name: /Staging/ }));
+    const mineBox = await screen.findByRole('textbox', { name: 'My value for baseUrl' });
+    expect(mineBox).toHaveAttribute('placeholder', 'https://staging.example.com');
+    expect(screen.queryByRole('textbox', { name: 'My value for token' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save my values' })).toBeDisabled();
+    fireEvent.change(mineBox, { target: { value: 'http://192.168.1.4:8556' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save my values' }));
+    const put = calls('PUT', '/runner/environments/Staging/overrides');
+    expect(put).toHaveLength(1);
+    expect(json(put[0] as HttpRequest)).toEqual({ overrides: { baseUrl: 'http://192.168.1.4:8556' } });
+    expect(await screen.findByText(/1 value is set here/)).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'My value for baseUrl' })).toHaveValue(
+      'http://192.168.1.4:8556',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Clear my values' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save my values' }));
+    await waitFor(() => {
+      expect(calls('PUT', '/runner/environments/Staging/overrides')).toHaveLength(2);
+    });
+    expect(await screen.findByText(/Type a value to send with it instead/)).toBeInTheDocument();
+  });
+
   it('edits an environment, keeping a stored secret, and sets it active', async () => {
     const { calls } = setup({
       'PUT /runner/environments/:name': (request) => ({
