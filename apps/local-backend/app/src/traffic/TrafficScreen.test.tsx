@@ -251,7 +251,7 @@ describe('TrafficScreen', () => {
     setup(onSettings);
     const nav = screen.getByRole('navigation', { name: 'Traffic sections' });
     fireEvent.click(within(nav).getByRole('button', { name: 'Server log' }));
-    expect(await screen.findByText('{"msg":"engine started"}')).toBeInTheDocument();
+    expect(await screen.findByText('engine started')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Live requests', hidden: true })).not.toBeVisible();
     fireEvent.click(within(nav).getByRole('button', { name: 'Settings' }));
     expect(onSettings).toHaveBeenCalledTimes(1);

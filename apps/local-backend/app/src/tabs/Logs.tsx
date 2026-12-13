@@ -53,7 +53,7 @@ function Detail({ entry, onClose }: { entry: RequestEntry; onClose: () => void }
   );
 }
 
-/** The engine's own output, read every three seconds. Traffic shows it as the Server log until T3 rebuilds it. */
+/** The engine's own output, read every three seconds, for the old Logs tab. Traffic has its own Server log. */
 export function EngineLog({ backend }: { backend: BackendStatus }) {
   const api = useApi();
   const log = useQuery({ queryKey: keys.admin(backend.path, 'engine-log'), queryFn: () => api.engineLog(backend.path), refetchInterval: 3000 });
