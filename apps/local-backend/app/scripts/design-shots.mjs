@@ -252,10 +252,12 @@ async function goHome(page) {
   await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
 }
 
+/** Starts a backend from its Home card. Waits for the card first, because Home draws its cards after the first load. */
 async function start(page, backend) {
-  const button = card(page, backend).getByRole('button', { name: 'Start', exact: true });
-  if (await button.isVisible()) {
-    await button.click();
+  const toggle = card(page, backend).getByRole('button', { name: /^(Start|Stop)$/ });
+  await toggle.waitFor({ timeout: 30_000 });
+  if ((await toggle.textContent())?.trim() === 'Start') {
+    await toggle.click({ timeout: 30_000 });
     await card(page, backend)
       .getByRole('button', { name: 'Stop', exact: true })
       .waitFor({ timeout: 30_000 });
