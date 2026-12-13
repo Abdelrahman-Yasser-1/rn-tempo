@@ -78,6 +78,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /runner/move': 'editor',
   'POST /runner/duplicate': 'editor',
   'PUT /runner/order': 'editor',
+  'GET /runner/folder-settings': 'viewer',
+  'PUT /runner/folder-settings': 'editor',
   'GET /runner/environments': 'viewer',
   'PUT /runner/environments/:name': 'editor',
   'DELETE /runner/environments/:name': 'editor',

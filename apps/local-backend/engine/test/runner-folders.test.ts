@@ -4,8 +4,10 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { runCollection } from '../src/runner/collection.ts';
 import { RunnerFileNotFound, RunnerFiles } from '../src/runner/files.ts';
 import { SecretStore } from '../src/secrets.ts';
+import type { RunnerResponse } from '../src/shared/admin-api.ts';
 
 const listTodos = { request: { method: 'GET', url: '{{baseUrl}}/todos', headers: [] } };
 
@@ -98,5 +100,60 @@ describe('ordering what a folder holds', () => {
     expect(() => runner.setOrder({ folder: 'Shop', order: 'A' })).toThrow('Send { "folder"');
     expect(() => runner.setOrder({ folder: 'Shop', order: [] })).toThrow(RunnerFileNotFound);
     expect(() => runner.setOrder({ folder: '../x', order: [] })).toThrow();
+  });
+});
+
+describe('folder variables and auth', () => {
+  it('keeps variables and auth in .folder.json beside the order, and refuses bad ones', () => {
+    const { files: runner, dir } = files();
+    runner.writeRequest('Shop/B', listTodos);
+    runner.writeRequest('Shop/A', listTodos);
+    runner.setOrder({ folder: 'Shop', order: ['B', 'A'] });
+    const saved = runner.writeFolderSettings({ path: 'Shop', variables: [{ name: 'cartId', value: 'crt_77' }], auth: { kind: 'bearer', token: '{{token}}' } });
+    expect(saved).toEqual({ path: 'Shop', variables: [{ name: 'cartId', value: 'crt_77' }], auth: { kind: 'bearer', token: '{{token}}' } });
+    expect(JSON.parse(readFileSync(join(dir, 'requests/Shop/.folder.json'), 'utf8'))).toEqual({ order: ['B', 'A'], variables: [{ name: 'cartId', value: 'crt_77' }], auth: { kind: 'bearer', token: '{{token}}' } });
+    expect(runner.folderSettings('Shop')).toEqual(saved);
+    expect(runner.writeFolderSettings({ path: 'Shop', variables: [] })).toEqual({ path: 'Shop', variables: [] });
+    expect(JSON.parse(readFileSync(join(dir, 'requests/Shop/.folder.json'), 'utf8'))).toEqual({ order: ['B', 'A'] });
+    expect(() => runner.writeFolderSettings({ path: 'Shop', variables: [{ name: 'bad name', value: '' }] })).toThrow('not a variable name');
+    expect(() => runner.writeFolderSettings({ path: 'Shop', variables: [{ name: 'a', value: '' }, { name: 'a', value: '' }] })).toThrow('listed twice');
+    expect(() => runner.writeFolderSettings({ path: 'Shop', variables: [], auth: { kind: 'oauth' } })).toThrow('"auth" is');
+    expect(() => runner.writeFolderSettings({ path: 'Nope', variables: [] })).toThrow(RunnerFileNotFound);
+    expect(() => runner.writeFolderSettings({ path: 'Shop', extra: 1 })).toThrow('"extra" is not part');
+  });
+
+  it('merges variables inner over outer and takes the nearest auth', () => {
+    const { files: runner, dir } = files();
+    runner.writeRequest('Shop/Cart/Add', listTodos);
+    runner.writeFolderSettings({ path: 'Shop', variables: [{ name: 'currency', value: 'EGP' }, { name: 'cartId', value: 'outer' }], auth: { kind: 'basic', username: 'u', password: 'p' } });
+    runner.writeFolderSettings({ path: 'Shop/Cart', variables: [{ name: 'cartId', value: 'crt_77' }], auth: { kind: 'apikey', name: 'X-Key', place: 'header', value: '{{key}}' } });
+    expect(runner.inherited('Shop/Cart/Add', 'request')).toEqual({
+      variables: { currency: 'EGP', cartId: 'crt_77' },
+      auth: { kind: 'apikey', name: 'X-Key', place: 'header', value: '{{key}}' },
+      authFrom: 'Shop/Cart',
+    });
+    expect(runner.inherited('Shop', 'folder')).toEqual({ variables: { currency: 'EGP', cartId: 'outer' }, auth: { kind: 'basic', username: 'u', password: 'p' }, authFrom: 'Shop' });
+    writeFileSync(join(dir, 'requests/Shop/Cart/.folder.json'), '{ not json');
+    expect(runner.inherited('Shop/Cart/Add', 'request').authFrom).toBe('Shop');
+  });
+});
+
+describe('a collection run with folder settings', () => {
+  it('sends each request with its folders variables and auth', async () => {
+    const { files: runner } = files();
+    runner.writeRequest('Shop/Cart/Add', { request: { method: 'POST', url: 'https://api.test/carts/{{cartId}}', headers: [] } });
+    runner.writeRequest('Shop/List', { request: { method: 'GET', url: 'https://api.test/{{currency}}', headers: [{ name: 'Authorization', value: 'Bearer mine' }] } });
+    runner.writeFolderSettings({ path: 'Shop', variables: [{ name: 'currency', value: 'EGP' }], auth: { kind: 'bearer', token: 'shop' } });
+    runner.writeFolderSettings({ path: 'Shop/Cart', variables: [{ name: 'cartId', value: 'crt_77' }] });
+    const sent: { url: string; auth: string | undefined }[] = [];
+    const report = await runCollection(runner, { collection: 'Shop' }, (request) => {
+      sent.push({ url: request.url, auth: request.headers.find((header) => header.name === 'Authorization')?.value });
+      return Promise.resolve({ status: 200, statusText: 'OK', headers: [], body: '', size: 0, timing: { totalMs: 1 } } as unknown as RunnerResponse);
+    });
+    expect(report.passed).toBe(2);
+    expect(sent).toEqual([
+      { url: 'https://api.test/carts/crt_77', auth: 'Bearer shop' },
+      { url: 'https://api.test/EGP', auth: 'Bearer mine' },
+    ]);
   });
 });

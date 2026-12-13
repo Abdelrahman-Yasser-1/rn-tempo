@@ -10,6 +10,8 @@ import type {
   RunnerEnvironment,
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
+  RunnerFolderSettings,
+  RunnerInherited,
   RunnerJunit,
   RunnerMoved,
   RunnerRequest,
@@ -35,6 +37,7 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CodeSheet } from './CodeSheet';
 import { mergeRerun, reportFileName } from './runs';
+import { authSummary } from './FolderSettings';
 import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { HistoryView } from './HistoryView';
@@ -127,6 +130,23 @@ function withTests(
   return next;
 }
 
+const settingsRoute = (path: string, inherited = false) =>
+  `/runner/folder-settings?path=${encodeURIComponent(path)}${inherited ? '&inherited=true' : ''}`;
+
+/** `environment` with the folder variables it lacks added as plain values, so a request's chips show them. */
+export function withFolderVariables(
+  environment: RunnerEnvironment | undefined,
+  name: string,
+  variables: Readonly<Record<string, string>> | undefined,
+): RunnerEnvironment | undefined {
+  if (variables === undefined || Object.keys(variables).length === 0) return environment;
+  const own = environment?.variables ?? [];
+  const added = Object.entries(variables)
+    .filter(([key]) => !own.some((variable) => variable.name === key))
+    .map(([key, value]) => ({ name: key, value }));
+  return { ...(environment ?? { name }), variables: [...own, ...added] };
+}
+
 /** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
 export function RequestsScreen({ backend }: { backend: string }) {
   const api = useApi();
@@ -163,6 +183,20 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const shownEnvironment = environment?.name ?? environmentName;
   const tab = drafts.tabs.find((item) => item.id === drafts.active);
   const outcome = tab === undefined ? undefined : outcomes[tab.id];
+  const folderSettings = useAdminQuery<RunnerFolderSettings>(
+    backend,
+    settingsRoute(folderOn ?? ''),
+    { enabled: folderOn !== null },
+  );
+  const inherited = useAdminQuery<RunnerInherited>(backend, settingsRoute(tab?.path ?? '', true), {
+    enabled: tab?.path !== undefined,
+  });
+  /** The environment as a request's chips see it: folder variables fill in what the environment doesn't set. */
+  const chipEnvironment = withFolderVariables(
+    environment,
+    shownEnvironment,
+    tab?.path === undefined ? undefined : inherited.data?.variables,
+  );
 
   const update = (id: string, change: (tab: RequestTab) => RequestTab) => {
     setDrafts((previous) => ({
@@ -404,6 +438,15 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await refreshTree();
     return copy.path;
   };
+  const saveFolderSettings = async (settings: RunnerFolderSettings): Promise<void> => {
+    await adminSend(api, backend, 'PUT', '/runner/folder-settings', settings);
+    await queries.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[1] === backend &&
+        typeof query.queryKey[2] === 'string' &&
+        query.queryKey[2].startsWith('/runner/folder-settings'),
+    });
+  };
   const reorderFolder = async (folder: string, order: string[]): Promise<void> => {
     await adminSend(api, backend, 'PUT', '/runner/order', { folder, order });
     await refreshTree();
@@ -468,6 +511,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     mutationFn: (target: RequestTab) =>
       adminSend<RunnerResponse>(api, backend, 'POST', '/runner/send', {
         request: target.input.request,
+        ...(target.path === undefined ? {} : { path: target.path }),
         ...(environment === undefined ? {} : { environment: environment.name }),
         ...(target.input.settings === undefined ? {} : { settings: target.input.settings }),
       }),
@@ -667,7 +711,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       .map((item) => item.path ?? ''),
   );
   const warnings =
-    tab === undefined ? [] : warningsFor(tab.input.request, environment, shownEnvironment);
+    tab === undefined ? [] : warningsFor(tab.input.request, chipEnvironment, shownEnvironment);
   const savingTab = drafts.tabs.find((item) => item.id === saving);
   const shownFolder = folderOn === null ? undefined : findFolder(tree.data, folderOn);
   const rerunChecks = () => {
@@ -732,12 +776,22 @@ export function RequestsScreen({ backend }: { backend: string }) {
             return part === 'params' ? (
               <ParamsSection {...props} />
             ) : part === 'auth' ? (
-              <AuthSection
-                key={`${tab.id}-auth`}
-                request={tab.input.request}
-                auth={auth}
-                onChange={setAuth}
-              />
+              <>
+                {auth.kind === 'none' &&
+                  inherited.data?.auth !== undefined &&
+                  inherited.data.authFrom !== undefined && (
+                    <p className="runner-muted" role="note">
+                      With no auth of its own, this request uses {inherited.data.authFrom}&apos;s:{' '}
+                      {authSummary(inherited.data.auth)}
+                    </p>
+                  )}
+                <AuthSection
+                  key={`${tab.id}-auth`}
+                  request={tab.input.request}
+                  auth={auth}
+                  onChange={setAuth}
+                />
+              </>
             ) : part === 'headers' ? (
               <HeadersSection {...props} />
             ) : part === 'settings' ? (
@@ -873,6 +927,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onDelete={() => deleteFolder(shownFolder.path)}
           onDuplicate={duplicateEntry}
           onReorder={(order) => reorderFolder(shownFolder.path, order)}
+          settings={folderSettings.data}
+          onSaveSettings={saveFolderSettings}
           {...(capabilities.reveal ? { onReveal: revealEntry } : {})}
           onClose={() => {
             setFolderOn(null);
@@ -946,7 +1002,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
               <UrlBar
                 method={tab.input.request.method}
                 url={tab.input.request.url}
-                environment={environment}
+                environment={chipEnvironment}
                 environmentName={shownEnvironment}
                 sending={send.isPending && send.variables.id === tab.id}
                 canSend={canWrite}
