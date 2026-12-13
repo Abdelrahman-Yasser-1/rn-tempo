@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { RunnerRunReport } from '../api/admin-api.gen';
 import { formatSize, statusTone } from './model';
-import { checkCount, checksText, failedPaths, runCommand } from './runs';
+import { checkCount, checksText, failedPaths, isFailure, runCommand } from './runs';
 
 export type RunReportProps = Readonly<{
   /** The backend's folder, for the CLI command. */
@@ -157,6 +157,11 @@ export function RunReport({
             <div>
               <strong className="runner-run-big bad">{report.failed}</strong> failed
             </div>
+            {report.skipped !== undefined && (
+              <div title="Live requests stay open, so a run does not send them.">
+                <strong className="runner-run-big">{report.skipped}</strong> skipped
+              </div>
+            )}
             <div>
               <strong className="runner-run-big">{checkCount(report)}</strong> checks
             </div>
@@ -184,7 +189,7 @@ export function RunReport({
             </thead>
             <tbody>
               {report.results.map((result, index) => (
-                <tr key={result.path} className={result.passed ? undefined : 'failed'}>
+                <tr key={result.path} className={isFailure(result) ? 'failed' : undefined}>
                   <td>{index + 1}</td>
                   <td>
                     <button
@@ -204,7 +209,11 @@ export function RunReport({
                     </button>
                   </td>
                   <td>
-                    {result.status === undefined ? (
+                    {result.skipped === true ? (
+                      <span className="runner-muted" title={result.error}>
+                        skipped
+                      </span>
+                    ) : result.status === undefined ? (
                       <span className="runner-muted">no answer</span>
                     ) : (
                       <span className={`runner-status ${statusTone(result.status)}`}>
@@ -228,7 +237,7 @@ export function RunReport({
                   <td>
                     <div className="runner-run-timing" aria-hidden="true">
                       <i
-                        className={result.passed ? undefined : 'bad'}
+                        className={isFailure(result) ? 'bad' : undefined}
                         style={{ width: `${String(((result.totalMs ?? 0) / slowest) * 100)}%` }}
                       />
                     </div>
@@ -237,24 +246,22 @@ export function RunReport({
               ))}
             </tbody>
           </table>
-          {report.results
-            .filter((result) => !result.passed)
-            .map((result) => (
-              <div key={result.path} className="runner-run-failure" role="note">
-                <span>
-                  <b>{result.name}:</b> {result.error ?? 'Failed.'}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Open ${result.name}`}
-                  onClick={() => {
-                    onOpen(result.path);
-                  }}
-                >
-                  Open request
-                </button>
-              </div>
-            ))}
+          {report.results.filter(isFailure).map((result) => (
+            <div key={result.path} className="runner-run-failure" role="note">
+              <span>
+                <b>{result.name}:</b> {result.error ?? 'Failed.'}
+              </span>
+              <button
+                type="button"
+                aria-label={`Open ${result.name}`}
+                onClick={() => {
+                  onOpen(result.path);
+                }}
+              >
+                Open request
+              </button>
+            </div>
+          ))}
         </>
       )}
     </section>
