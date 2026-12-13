@@ -132,7 +132,12 @@ describe('Mocks', () => {
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
     await userEvent.click(screen.getByRole('menuitem', { name: 'Send' }));
     await waitFor(() => {
-      expect(api.tryIt).toHaveBeenCalledWith('/work/shop', { method: 'POST', path: '/orders', headers: [], body: null });
+      expect(api.tryIt).toHaveBeenCalledWith('/work/shop', {
+        method: 'POST',
+        path: '/api/orders',
+        headers: [['Content-Type', 'application/json']],
+        body: JSON.stringify({ qty: 1 }, null, 2),
+      });
     });
     expect(await screen.findByLabelText('Response')).toHaveTextContent('201');
   });

@@ -4,10 +4,10 @@ import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
 import { Tip } from '../guide/Tip';
 import { Write } from '../hooks/team';
-import { TryIt } from '../tabs/TryIt';
 import { SchemaView } from '../ui/SchemaView';
 import { RequestTab } from './RequestTab';
 import { ResponsesTab } from './ResponsesTab';
+import { TryItTab } from './TryItTab';
 import { isLive, KIND_LABELS } from './routes';
 
 export type DetailTab = 'request' | 'responses' | 'try' | 'checks';
@@ -69,6 +69,8 @@ export interface RouteDetailProps {
   definition: Definition;
   scenarios: Scenarios | undefined;
   spec: string | null;
+  /** The backend's address as the app reaches it, before the base path. */
+  origin: string;
   /** The route's hits and last status, as the list shows them. */
   stat: { hits: number; last: number | null } | null;
   tab: DetailTab;
@@ -89,13 +91,14 @@ export interface RouteDetailProps {
 
 const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
 
-/** The selected route (E2): its heading and actions, then Request, Responses, Try it and Checks as a segmented control. */
+/** The selected route (E2): its heading and actions, then Request, Responses, Try it (E4) and Checks as a segmented control. */
 export function RouteDetail({
   backend,
   endpoint,
   definition,
   scenarios,
   spec,
+  origin,
   stat,
   tab,
   onTab,
@@ -181,7 +184,17 @@ export function RouteDetail({
               onSaved={onSaved}
             />
           ) : id === 'try' ? (
-            <TryIt key={`${endpoint.id}:${String(sends)}`} backend={backend} endpoint={endpoint} sendOnOpen={sendPending} />
+            <TryItTab
+              key={`${endpoint.id}:${String(sends)}`}
+              backend={backend}
+              endpoint={endpoint}
+              origin={origin}
+              basePath={typeof definition.basePath === 'string' ? definition.basePath : undefined}
+              canWrite={canWrite}
+              sendOnOpen={sendPending}
+              onSaved={onSaved}
+              onOpenResponses={() => { onTab('responses'); }}
+            />
           ) : spec === null ? null : (
             <ChecksView endpoint={endpoint} definition={definition} spec={spec} />
           )}
