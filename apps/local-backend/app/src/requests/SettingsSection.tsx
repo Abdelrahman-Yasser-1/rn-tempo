@@ -10,6 +10,7 @@ export function cleanSettings(settings: RunnerSendSettings): RunnerSendSettings 
   const out: RunnerSendSettings = {};
   if (settings.followRedirects === false) out.followRedirects = false;
   if (settings.insecureTls === true) out.insecureTls = true;
+  if (settings.cookies === false) out.cookies = false;
   if (settings.timeoutMs !== undefined && settings.timeoutMs !== DEFAULT_TIMEOUT_MS)
     out.timeoutMs = settings.timeoutMs;
   return Object.keys(out).length === 0 ? undefined : out;
@@ -34,7 +35,7 @@ export type SettingsSectionProps = Readonly<{
   onChange: (settings: RunnerSendSettings | undefined) => void;
 }>;
 
-/** Settings (R1, T17.E2): redirects, the timeout and self-signed certificates, saved with the request. */
+/** Settings (R1, T17.E2): redirects, the timeout, self-signed certificates and cookies, saved with the request. */
 export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
   const current = settings ?? {};
   const [seconds, setSeconds] = useState(() =>
@@ -90,6 +91,16 @@ export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
           />
           Accept any TLS certificate
         </label>
+        <label className="runner-inline">
+          <input
+            type="checkbox"
+            checked={current.cookies !== false}
+            onChange={(event) => {
+              set({ cookies: event.target.checked });
+            }}
+          />
+          Send and keep cookies
+        </label>
       </div>
       <aside className="runner-aside" aria-label="About settings">
         <h3 className="runner-section">Saved with the request</h3>
@@ -100,6 +111,10 @@ export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
         <p className="runner-muted">
           Accept any certificate only for a local server with a self-signed one. A team server
           ignores it.
+        </p>
+        <p className="runner-muted">
+          With cookies on, the cookies servers set are kept in the jar and sent back to the
+          addresses they match. The response’s Cookies view shows the jar.
         </p>
       </aside>
     </div>
