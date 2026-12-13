@@ -12,7 +12,11 @@ type Section = 'live' | 'log';
  * engine's raw output, as the old Logs tab showed it, until T3 rebuilds it. Live requests stays mounted while the log
  * is open, so Pause, Clear and the filters keep their state.
  */
-export function TrafficScreen({ backend, onSettings }: Readonly<{ backend: BackendStatus; onSettings?: () => void }>) {
+export function TrafficScreen({
+  backend,
+  onSettings,
+  onOpenRequests,
+}: Readonly<{ backend: BackendStatus; onSettings?: () => void; onOpenRequests?: () => void }>) {
   const [section, setSection] = useState<Section>('live');
   const [kept, setKept] = useState(0);
   const item = (id: Section, label: string, count?: number) => (
@@ -55,7 +59,7 @@ export function TrafficScreen({ backend, onSettings }: Readonly<{ backend: Backe
         )}
       </nav>
       <div className="traffic-main" hidden={section !== 'live'}>
-        <LiveRequests backend={backend} onKept={setKept} />
+        <LiveRequests backend={backend} onKept={setKept} onOpenRequests={onOpenRequests} />
       </div>
       {section === 'log' ? (
         <div className="traffic-main">

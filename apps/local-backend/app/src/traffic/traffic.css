@@ -338,6 +338,116 @@
   font-size: var(--md-fs-xs);
 }
 
+/* The detail's parts (T2): why this response, the view tabs, label and value rows, folded headers, the actions. */
+.traffic-banner {
+  margin: 0;
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r3);
+  font-size: var(--md-fs-xs);
+  line-height: 1.5;
+}
+.traffic-banner.info {
+  color: var(--md-machine);
+  background: var(--md-machine-dim);
+}
+.traffic-banner.warn {
+  color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.traffic-views {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--md-line);
+}
+.traffic-views [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  height: 30px;
+  padding: 0 var(--md-s5);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--md-faint);
+}
+.traffic-views [role='tab'][aria-selected='true'] {
+  color: var(--md-chalk);
+  border-bottom-color: var(--md-live);
+}
+.traffic-count.bad {
+  color: var(--md-failed);
+}
+.traffic-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  min-width: 0;
+}
+.traffic-label {
+  display: block;
+  margin-bottom: var(--md-s2);
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.traffic-kv {
+  display: flex;
+  gap: var(--md-s4);
+  min-height: 24px;
+  align-items: center;
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+}
+.traffic-kv > :last-child {
+  margin-left: auto;
+  color: var(--md-chalk);
+  font-family: var(--md-mono);
+}
+.traffic-fold-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md-s4);
+}
+.traffic-kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.traffic-kv-table th,
+.traffic-kv-table td {
+  padding: var(--md-s2) var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+  text-align: left;
+  vertical-align: top;
+  word-break: break-all;
+}
+.traffic-kv-table th {
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-medium);
+}
+.traffic-kv-table td {
+  color: var(--md-dim);
+}
+.traffic-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+}
+.traffic-detail-actions kbd {
+  margin-left: var(--md-s2);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  opacity: 0.75;
+}
+.traffic-detail p {
+  margin: 0;
+}
+
 @media (max-width: 959px) {
   .traffic {
     grid-template-columns: minmax(0, 1fr);

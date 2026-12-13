@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useApi } from '../api/context';
 import type { BackendStatus, RequestEntry } from '../api/types';
 import { useToast } from '../components';
+import { markUsed } from '../guide/usage';
 import { useRequestLog } from '../hooks/useRequestLog';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { replayOf, replayRow } from './detail';
 import { LastHourBars } from './LastHourBars';
 import { RequestDetail } from './RequestDetail';
 import {
@@ -50,11 +52,19 @@ function Status({ status }: Readonly<{ status: number }>) {
   );
 }
 
+/** A replay sent and waiting for its row: the newest id before it was sent, and what was sent. */
+type Awaited = Readonly<{ after: number; method: string; url: string }>;
+
 /**
  * Live requests (T1): the backend's request log, newest first, with who served each one, filters by source, status,
- * text and minute, the last-hour line, Pause, Clear with Undo and Export HAR. The engine redacts entries first.
+ * text and minute, the last-hour line, Pause, Clear with Undo and Export HAR. The engine redacts entries first. A row
+ * opens the request detail (T2) beside the list; Replay there sends the request again and selects the new row.
  */
-export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendStatus; onKept?: (count: number) => void }>) {
+export function LiveRequests({
+  backend,
+  onKept,
+  onOpenRequests,
+}: Readonly<{ backend: BackendStatus; onKept?: (count: number) => void; onOpenRequests?: () => void }>) {
   const api = useApi();
   const { addToast } = useToast();
   const log = useRequestLog(backend.path);
@@ -64,6 +74,7 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
   const [filters, setFilters] = useState<TrafficFilters>(NO_TRAFFIC_FILTERS);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [awaited, setAwaited] = useState<Awaited | null>(null);
   const rows = useRef(new Map<string, HTMLButtonElement>());
 
   const visible = useMemo(() => log.entries.filter((entry) => !hidden.has(keyOf(entry))), [log.entries, hidden]);
@@ -76,6 +87,15 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
   useEffect(() => {
     onKept?.(visible.length);
   }, [onKept, visible.length]);
+  // The replay's row, once it arrives: shown live and unfiltered, and selected (state set while rendering, as React
+  // allows for a change that follows from new props or state, so no effect re-renders the list first).
+  const arrived = awaited === null ? undefined : replayRow(visible, awaited.after, awaited.method, awaited.url);
+  if (arrived !== undefined) {
+    setAwaited(null);
+    setPaused(null);
+    if (filterTraffic([arrived], filters).length === 0) setFilters(NO_TRAFFIC_FILTERS);
+    setSelectedKey(keyOf(arrived));
+  }
   const filtered = filters.source !== 'all' || filters.status !== 'all' || filters.text.trim() !== '' || filters.minute !== null;
 
   const save = useMutation({
@@ -87,6 +107,27 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
       if (path !== null) setNote(`Saved ${String(shown.length)} ${shown.length === 1 ? 'request' : 'requests'} to ${path}.`);
     },
   });
+
+  const replay = useMutation({
+    mutationFn: async (entry: RequestEntry) => {
+      const prepared = replayOf(entry);
+      if (!prepared.ok) throw new Error(prepared.reason);
+      const after = log.entries.reduce((max, item) => Math.max(max, item.id), 0);
+      setAwaited({ after, method: prepared.request.method, url: prepared.request.path });
+      return api.tryIt(backend.path, prepared.request);
+    },
+    onSuccess: () => {
+      markUsed('replay');
+    },
+    onError: () => {
+      setAwaited(null);
+    },
+  });
+  const sendAgain = (event: KeyboardEvent) => {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'r') return;
+    event.preventDefault();
+    if (selected !== undefined && replayOf(selected).ok && !replay.isPending) replay.mutate(selected);
+  };
 
   const clear = () => {
     const before = hidden;
@@ -210,6 +251,7 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
       </div>
       {note === null ? null : <p className="ok">{note}</p>}
       <ErrorNote error={log.error ?? (save.error === null ? null : errorMessage(save.error))} />
+      <ErrorNote error={replay.error === null ? null : `Replay failed: ${errorMessage(replay.error)}`} />
       {visible.length === 0 ? (
         <p className="traffic-empty">No requests yet. Use your app, or send one with Try in Mocks.</p>
       ) : shown.length === 0 ? (
@@ -226,7 +268,7 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
           </button>
         </p>
       ) : (
-        <div className={selected === undefined ? 'traffic-body' : 'traffic-body split'}>
+        <div className={selected === undefined ? 'traffic-body' : 'traffic-body split'} onKeyDown={sendAgain}>
           <div className="traffic-table-wrap">
             <table className="traffic-table" aria-label="Requests" onKeyDown={step}>
               <thead>
@@ -292,10 +334,16 @@ export function LiveRequests({ backend, onKept }: Readonly<{ backend: BackendSta
           </div>
           {selected === undefined ? null : (
             <RequestDetail
+              backend={backend.path}
               entry={selected}
               onClose={() => {
                 setSelectedKey(null);
               }}
+              onReplay={() => {
+                replay.mutate(selected);
+              }}
+              replaying={replay.isPending}
+              onOpenRequests={onOpenRequests}
             />
           )}
         </div>
