@@ -68,12 +68,31 @@ jobs:
       - run: yarn test:ai-sync
       - run: yarn test:assets
       - run: yarn assets:check
-      - name: Bundle dry run (iOS and Android)
-        run: yarn verify:bundle
       # Advisory: flags dependency versions outside the React Native profile. Never blocks the PR.
       - name: Align dependencies with the React Native profile
         run: yarn lint:align-deps
         continue-on-error: true
+
+  # The bundle dry run takes about two minutes, so it runs beside the Template job instead of after `yarn verify`.
+  template-bundle:
+    name: Template bundle (iOS and Android)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: template
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      # Same install as the Template job: the template links packages from the root workspace.
+      - name: Install workspace packages
+        working-directory: .
+        run: yarn install --immutable
+      - name: Build the tempo and local backend tools
+        working-directory: .
+        run: yarn build:tools
+      - run: yarn install --immutable
+      - name: Bundle dry run (iOS and Android)
+        run: yarn verify:bundle
 
   commitlint:
     name: Commit messages
