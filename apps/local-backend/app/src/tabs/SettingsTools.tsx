@@ -7,16 +7,8 @@ import { useApi, useCapabilities } from '../api/context';
 import type { BackendStatus, ContractReport } from '../api/types';
 import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
+import { parseReport } from '../settings/backup';
 import { ErrorNote } from '../ui/bits';
-
-export function parseReport(stdout: string): ContractReport | null {
-  try {
-    const value = JSON.parse(stdout) as Partial<ContractReport>;
-    return Array.isArray(value.missing) && Array.isArray(value.differences) ? (value as ContractReport) : null;
-  } catch {
-    return null;
-  }
-}
 
 function ReportView({ report }: { report: ContractReport }) {
   const problems = report.missing.length + report.methodMismatches.length + report.differences.length;

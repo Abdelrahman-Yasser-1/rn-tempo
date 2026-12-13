@@ -431,3 +431,22 @@ it('AC-D1-16: "Fields from" on a crud route opens its table in Content', async (
   const list = await screen.findByRole('navigation', { name: 'Content sections' });
   expect(within(list).getByRole('button', { current: 'page' })).toHaveTextContent('cart_items');
 });
+it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it off the list', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'settings' }));
+  let list = [STOPPED];
+  const api = makeApi({
+    listBackends: () => Promise.resolve(list),
+    removeBackend: (path: string) => {
+      list = list.filter((backend) => backend.path !== path);
+      return Promise.resolve();
+    },
+  });
+  renderWithApi(<Window />, api);
+  const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
+  await userEvent.click(within(sections).getByRole('button', { name: 'Backup' }));
+  await userEvent.click(within(screen.getByRole('group', { name: 'Remove this backend' })).getByRole('button', { name: 'Remove…' }));
+  await userEvent.type(within(screen.getByRole('dialog', { name: 'Remove shop?' })).getByLabelText('Type shop to confirm'), 'shop{Enter}');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
+  expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
+});

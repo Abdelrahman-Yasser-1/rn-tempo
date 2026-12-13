@@ -477,7 +477,7 @@ function SignalWindow() {
                       )}
                     />
                   ) : place === 'settings' ? (
-                    <SettingsPage backend={backend} onOpen={open} request={settingsRequest ?? undefined} />
+                    <SettingsPage backend={backend} onOpen={open} onRemoved={() => { dispatch({ type: 'forget', backend: backend.path }); }} request={settingsRequest ?? undefined} />
                   ) : (
                     <ContentPlace
                       key={contentTable?.backend === backend.path ? `${backend.path}:${contentTable.name}` : backend.path}

@@ -459,3 +459,22 @@ label.settings-field {
   flex-wrap: wrap;
   gap: var(--md-s2);
 }
+
+/* Backup (S8): Remove in its own red block. */
+.settings-danger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s2);
+  margin-top: var(--md-s7);
+  padding: var(--md-s5);
+  border: 1px solid var(--md-failed);
+  border-radius: var(--md-r3);
+  background: var(--md-failed-dim);
+}
+.settings-danger strong {
+  color: var(--md-failed);
+}
+.settings-danger p {
+  margin: 0;
+  color: var(--md-dim);
+}
