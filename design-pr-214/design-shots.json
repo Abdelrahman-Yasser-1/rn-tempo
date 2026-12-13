@@ -41,7 +41,12 @@
     {
       "id": "mocks-checks",
       "screens": "E5",
-      "shots": {}
+      "shots": {
+        "1280-dark": "mocks-checks-1280-dark.jpg",
+        "800-dark": "mocks-checks-800-dark.jpg",
+        "1280-light": "mocks-checks-1280-light.jpg",
+        "800-light": "mocks-checks-800-light.jpg"
+      }
     },
     {
       "id": "mocks-add",
@@ -176,17 +181,32 @@
     {
       "id": "content-entries",
       "screens": "D1",
-      "shots": {}
+      "shots": {
+        "1280-dark": "content-entries-1280-dark.jpg",
+        "800-dark": "content-entries-800-dark.jpg",
+        "1280-light": "content-entries-1280-light.jpg",
+        "800-light": "content-entries-800-light.jpg"
+      }
     },
     {
       "id": "content-entry",
       "screens": "D1",
-      "shots": {}
+      "shots": {
+        "1280-dark": "content-entry-1280-dark.jpg",
+        "800-dark": "content-entry-800-dark.jpg",
+        "1280-light": "content-entry-1280-light.jpg",
+        "800-light": "content-entry-800-light.jpg"
+      }
     },
     {
       "id": "content-types",
       "screens": "D7",
-      "shots": {}
+      "shots": {
+        "1280-dark": "content-types-1280-dark.jpg",
+        "800-dark": "content-types-800-dark.jpg",
+        "1280-light": "content-types-1280-light.jpg",
+        "800-light": "content-types-800-light.jpg"
+      }
     },
     {
       "id": "traffic-live",
@@ -299,102 +319,5 @@
       }
     }
   ],
-  "skipped": [
-    {
-      "visit": "mocks-checks",
-      "size": "1280",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entries",
-      "size": "1280",
-      "tone": "dark",
-      "reason": "locator.waitFor: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entry",
-      "size": "1280",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-types",
-      "size": "1280",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "mocks-checks",
-      "size": "800",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entries",
-      "size": "800",
-      "tone": "dark",
-      "reason": "locator.waitFor: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entry",
-      "size": "800",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-types",
-      "size": "800",
-      "tone": "dark",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "mocks-checks",
-      "size": "1280",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entries",
-      "size": "1280",
-      "tone": "light",
-      "reason": "locator.waitFor: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entry",
-      "size": "1280",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-types",
-      "size": "1280",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "mocks-checks",
-      "size": "800",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entries",
-      "size": "800",
-      "tone": "light",
-      "reason": "locator.waitFor: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-entry",
-      "size": "800",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    },
-    {
-      "visit": "content-types",
-      "size": "800",
-      "tone": "light",
-      "reason": "locator.click: Timeout 10000ms exceeded."
-    }
-  ]
+  "skipped": []
 }
