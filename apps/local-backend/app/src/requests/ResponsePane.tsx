@@ -5,13 +5,15 @@ import type { RunnerResponse, RunnerSavedScenario } from '../api/admin-api.gen';
 import { describeCheck, type TestsOutcome } from './checks';
 import { formatSize, statusTone } from './model';
 import { ResponseBody } from './ResponseBody';
+import { ResponseCookies, setCookiesOf, type CookieJarAccess } from './ResponseCookies';
 import { SaveMockDialog } from './SaveMockDialog';
 
-const VIEWS = ['body', 'headers', 'timeline', 'tests'] as const;
+const VIEWS = ['body', 'headers', 'cookies', 'timeline', 'tests'] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_NAMES: Record<View, string> = {
   body: 'Body',
   headers: 'Headers',
+  cookies: 'Cookies',
   timeline: 'Timeline',
   tests: 'Tests',
 };
@@ -31,6 +33,8 @@ export type ResponsePaneProps = Readonly<{
   hasChecks?: boolean;
   /** Where the copied variables can be kept; left out when the user can't edit. */
   copyTo?: CopyTarget | undefined;
+  /** The backend's cookie jar, shown under Cookies. */
+  jar?: CookieJarAccess | undefined;
 }>;
 
 /**
@@ -268,6 +272,7 @@ export function ResponsePane({
   checking = false,
   hasChecks = false,
   copyTo,
+  jar,
 }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
@@ -342,6 +347,9 @@ export function ResponsePane({
           >
             {VIEW_NAMES[item]}
             {item === 'headers' && <span className="runner-count">{response.headers.length}</span>}
+            {item === 'cookies' && setCookiesOf(response.headers).length > 0 && (
+              <span className="runner-count">{setCookiesOf(response.headers).length}</span>
+            )}
             {item === 'tests' && results.length > 0 && (
               <span className={`runner-count ${passedCount === results.length ? 'ok' : 'bad'}`}>
                 {passedCount}/{results.length}
@@ -375,6 +383,8 @@ export function ResponsePane({
               ))}
             </tbody>
           </table>
+        ) : shown === 'cookies' ? (
+          <ResponseCookies headers={response.headers} jar={jar} />
         ) : shown === 'tests' ? (
           <TestsView tests={tests} checking={checking} copyTo={copyTo} />
         ) : (

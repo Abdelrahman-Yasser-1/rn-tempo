@@ -529,6 +529,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     },
     onSettled: () => {
       void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+      void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/cookies') });
     },
   });
 
@@ -1084,6 +1085,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                           (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
                         }
                         copyTo={copyTo}
+                        jar={{ backend, canEdit: canWrite }}
                         {...(canWrite ? { saveMock } : {})}
                       />
                     )

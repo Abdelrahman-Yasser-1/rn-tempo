@@ -1158,6 +1158,66 @@ describe('Response views', () => {
     await screen.findByText('200 OK');
   };
 
+  it('shows the cookies a response set and the jar, and removes them', async () => {
+    let cookies = [
+      {
+        name: 'sid',
+        value: 's1',
+        domain: 'shop.test',
+        hostOnly: true,
+        path: '/',
+        secure: false,
+        httpOnly: true,
+      },
+      {
+        name: 'theme',
+        value: 'dark',
+        domain: 'shop.test',
+        hostOnly: false,
+        path: '/',
+        expires: '2031-01-01T00:00:00.000Z',
+        secure: true,
+        httpOnly: false,
+      },
+    ];
+    const { calls } = setup({
+      'POST /runner/send': () => ({
+        ...orderResponse,
+        headers: [
+          ...orderResponse.headers,
+          { name: 'Set-Cookie', value: 'sid=s1; Path=/; HttpOnly' },
+        ],
+      }),
+      'GET /runner/cookies': () => ({ cookies }),
+      'DELETE /runner/cookies': (request) => {
+        const query = new URLSearchParams(request.path.split('?')[1] ?? '');
+        const name = query.get('name');
+        const before = cookies.length;
+        cookies = name === null ? [] : cookies.filter((cookie) => cookie.name !== name);
+        return { removed: before - cookies.length };
+      },
+    });
+    await sendIt();
+    await userEvent.click(screen.getByRole('tab', { name: /Cookies/ }));
+    const set = screen.getByRole('table', { name: 'Cookies set by this response' });
+    expect(within(set).getByText('Path=/; HttpOnly')).toBeInTheDocument();
+    const jar = await screen.findByRole('table', { name: 'Cookie jar' });
+    expect(
+      within(jar).getByText('shop.test and its subdomains · HTTPS only', { exact: false }),
+    ).toBeInTheDocument();
+    expect(within(jar).getByText('When the jar is cleared')).toBeInTheDocument();
+    await userEvent.click(within(jar).getByRole('button', { name: 'Remove sid for shop.test/' }));
+    expect(calls('DELETE', '/runner/cookies')[0]?.path).toBe(
+      '/runner/cookies?domain=shop.test&path=%2F&name=sid',
+    );
+    await waitFor(() => {
+      expect(within(jar).queryByText('s1')).not.toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Clear jar' }));
+    expect(await screen.findByText('Empty')).toBeInTheDocument();
+    expect(calls('DELETE', '/runner/cookies')[1]?.path).toBe('/runner/cookies');
+  });
+
   it('searches the body and counts the matches', async () => {
     setup({ 'POST /runner/send': () => orderResponse });
     await sendIt();
