@@ -46,5 +46,5 @@ export async function runFromCli(dir: string, collection: string, options: RunCl
   const files = new RunnerFiles({ dir, dataDir: join(dir, DATA_DIR), secrets: new SecretStore(join(dir, DATA_DIR)), baseUrl: () => baseUrl });
   const variables = parseVars(options.vars ?? []);
   const run = parseRun({ collection, environment: options.environment ?? LOCAL_ENVIRONMENT, ...(Object.keys(variables).length === 0 ? {} : { variables }) });
-  return runCollection(files, run, (request, settings) => sendOverNetwork(request, settings, { allowPrivate: true, requireHttps: false }));
+  return runCollection(files, run, (request, settings) => sendOverNetwork(request, settings, { allowPrivate: true, requireHttps: false }, undefined, files.bodyFiles));
 }

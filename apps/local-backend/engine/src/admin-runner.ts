@@ -128,7 +128,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const { request, settings, written, environment } = prepared;
         const entry: RunnerHistoryEntry = { at: new Date().toISOString(), request: written, ...(environment === undefined ? {} : { environment }) };
         try {
-          const response = local ? await sendOverNetwork(request, settings, engine.outbound, jar) : await sendInProcess(engine, request);
+          const response = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : await sendInProcess(engine, request);
           if (local) files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
           return jsonReply(200, response satisfies RunnerResponse);
         } catch (error) {
@@ -172,7 +172,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const parsed = readJson(ctx);
         if (!parsed.ok) return parsed.reply;
         try {
-          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound, jar) : sendInProcess(engine, request)));
+          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : sendInProcess(engine, request)));
           return jsonReply(200, report satisfies RunnerRunReport);
         } catch (error) {
           return errorReply(error);

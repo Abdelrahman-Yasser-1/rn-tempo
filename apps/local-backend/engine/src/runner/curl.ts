@@ -176,6 +176,7 @@ export function parseCurl(command: string): CurlParse {
     if (value === '') return;
     headers.push({ name, value });
   };
+  const binaryFiles: string[] = [];
   const fromFile = (option: string, value: string): void => {
     warnings.push(`${option} ${value} reads a file, which is not followed here; the text was kept as written.`);
   };
@@ -190,7 +191,8 @@ export function parseCurl(command: string): CurlParse {
     },
     '--data-raw': (value) => data.push(value),
     '--data-binary': (value) => {
-      if (value.startsWith('@')) fromFile('--data-binary', value);
+      // A lone --data-binary @file is a binary body (a file in the backend folder); anything else keeps the text.
+      if (value.startsWith('@') && value.length > 1) binaryFiles.push(value.slice(1));
       data.push(value);
     },
     '--data-urlencode': (value) => {
@@ -313,7 +315,11 @@ export function parseCurl(command: string): CurlParse {
   } else if (form.length > 0) {
     if (data.length > 0) warnings.push('-d and -F were both given; curl refuses that, so the -d text was left out.');
     body = { kind: 'form', fields: form };
+  } else if (data.length === 1 && binaryFiles.length === 1 && binaryFiles[0] !== undefined && binaryFiles[0] !== '-') {
+    body = { kind: 'file', file: binaryFiles[0] };
+    warnings.push(`The body is the file ${binaryFiles[0]}; it is sent from the backend folder, so check the path.`);
   } else if (data.length > 0) {
+    for (const file of binaryFiles) fromFile('--data-binary', `@${file}`);
     const text = data.join('&');
     if (json) {
       if (!has('content-type')) headers.push({ name: 'Content-Type', value: 'application/json' });
@@ -352,6 +358,7 @@ export function toCurl(given: RunnerRequest): string {
       else parts.push(`${/^[@<]|;/.test(field.value) ? '--form-string' : '-F'} ${shellQuote(`${field.name}=${field.value}`)}`);
     }
   }
+  else if (body?.kind === 'file') parts.push(`--data-binary ${shellQuote(`@${body.file}`)}`);
   else if (body !== undefined && 'text' in body) parts.push(`--data-raw ${shellQuote(body.text)}`);
   return parts.join(' \\\n  ');
 }

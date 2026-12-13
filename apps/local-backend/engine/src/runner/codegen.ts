@@ -43,6 +43,8 @@ const isContentType = (name: string): boolean => name.toLowerCase() === 'content
 const fileName = (path: string): string => path.split(/[\\/]/).pop() ?? path;
 const fields = (request: RunnerRequest): RunnerFormField[] => (request.body?.kind === 'form' ? request.body.fields : []);
 const isForm = (request: RunnerRequest): boolean => request.body?.kind === 'form';
+/** The path of a binary body's file, when the body is one. */
+const bodyFile = (request: RunnerRequest): string | undefined => (request.body?.kind === 'file' ? request.body.file : undefined);
 
 // ---- one generator per language
 
@@ -61,7 +63,9 @@ function fetchCode(request: RunnerRequest): string {
   const headers = headerMap(request.headers, form ? isContentType : undefined);
   if (headers.length > 0) options.push(`  headers: {\n${headers.map(([name, value]) => `    ${js(name)}: ${js(value)},`).join('\n')}\n  },`);
   const parsed = jsonValue(request);
+  const file = bodyFile(request);
   if (form) options.push('  body: form,');
+  else if (file !== undefined) options.push(`  body: new Blob([/* the contents of ${file.replace(/\*\//g, '* /')} */]),`);
   else if (parsed !== undefined) options.push(`  body: JSON.stringify(${indent(JSON.stringify(parsed.value, null, 2), 2)}),`);
   else if (request.body !== undefined && 'text' in request.body) options.push(`  body: ${js(request.body.text)},`);
   lines.push(`const response = await fetch(${js(request.url)}, {\n${options.join('\n')}\n});`, 'console.log(response.status, await response.text());');
@@ -83,7 +87,9 @@ function axiosCode(request: RunnerRequest): string {
   const headers = headerMap(request.headers, form ? isContentType : undefined);
   if (headers.length > 0) options.push(`  headers: {\n${headers.map(([name, value]) => `    ${js(name)}: ${js(value)},`).join('\n')}\n  },`);
   const parsed = jsonValue(request);
+  const file = bodyFile(request);
   if (form) options.push('  data: form,');
+  else if (file !== undefined) options.push(`  data: new Blob([/* the contents of ${file.replace(/\*\//g, '* /')} */]),`);
   else if (parsed !== undefined) options.push(`  data: ${indent(JSON.stringify(parsed.value, null, 2), 2)},`);
   else if (request.body !== undefined && 'text' in request.body) options.push(`  data: ${js(request.body.text)},`);
   // axios parses JSON answers and turns text into an object when it can; `transformResponse` would keep the raw text.
@@ -108,6 +114,8 @@ function pythonCode(request: RunnerRequest): string {
     const files = fields(request).filter((field): field is { name: string; file: string } => 'file' in field);
     if (values.length > 0) args.push(`    data={\n${values.map((field) => `        ${js(field.name)}: ${js(field.value)},`).join('\n')}\n    },`);
     args.push(`    files={\n${files.map((field) => `        ${js(field.name)}: open(${js(field.file)}, "rb"),`).join('\n')}\n    },`);
+  } else if (bodyFile(request) !== undefined) {
+    args.push(`    data=open(${js(bodyFile(request) ?? '')}, "rb"),`);
   } else if (parsed !== undefined) {
     args.push(`    json=${indent(python(parsed.value), 4)},`);
   } else if (request.body !== undefined && 'text' in request.body) {
@@ -147,6 +155,8 @@ function swiftCode(request: RunnerRequest): string {
       }
     }
     lines.push('body.append(Data("--\\(boundary)--\\r\\n".utf8))', 'request.httpBody = body');
+  } else if (bodyFile(request) !== undefined) {
+    lines.push(`request.httpBody = try Data(contentsOf: URL(fileURLWithPath: ${swift(bodyFile(request) ?? '')}))`);
   } else if (request.body !== undefined && 'text' in request.body) {
     lines.push(`request.httpBody = Data(${swift(request.body.text)}.utf8)`);
   }
@@ -177,6 +187,12 @@ function kotlinCode(request: RunnerRequest): string {
     parts.push('    .build()');
     lines.push(parts.join('\n'));
     bodyName = 'body';
+  } else if (bodyFile(request) !== undefined && !NO_BODY.has(request.method)) {
+    imports.add('okhttp3.RequestBody.Companion.asRequestBody').add('java.io.File');
+    const type = headerOf(request, 'content-type');
+    if (type !== undefined) imports.add('okhttp3.MediaType.Companion.toMediaType');
+    lines.push(`val body = File(${kotlin(bodyFile(request) ?? '')}).asRequestBody(${type === undefined ? '' : `${kotlin(type)}.toMediaType()`})`);
+    bodyName = 'body';
   } else if (request.body !== undefined && 'text' in request.body && !NO_BODY.has(request.method)) {
     imports.add('okhttp3.RequestBody.Companion.toRequestBody');
     const type = headerOf(request, 'content-type');
@@ -198,7 +214,8 @@ function kotlinCode(request: RunnerRequest): string {
 
 function dartCode(request: RunnerRequest): string {
   const form = isForm(request);
-  const lines = ["import 'package:http/http.dart' as http;", '', 'Future<void> main() async {'];
+  const imports = new Set<string>();
+  const lines = ['Future<void> main() async {'];
   lines.push(`  final request = http.${form ? 'MultipartRequest' : 'Request'}(${dart(request.method)}, Uri.parse(${dart(request.url)}));`);
   const headers = headerMap(request.headers, form ? isContentType : undefined);
   if (headers.length > 0) lines.push(`  request.headers.addAll({\n${headers.map(([name, value]) => `    ${dart(name)}: ${dart(value)},`).join('\n')}\n  });`);
@@ -207,11 +224,14 @@ function dartCode(request: RunnerRequest): string {
       if ('file' in field) lines.push(`  request.files.add(await http.MultipartFile.fromPath(${dart(field.name)}, ${dart(field.file)}));`);
       else lines.push(`  request.fields[${dart(field.name)}] = ${dart(field.value)};`);
     }
+  } else if (bodyFile(request) !== undefined) {
+    imports.add("import 'dart:io';");
+    lines.push(`  request.bodyBytes = await File(${dart(bodyFile(request) ?? '')}).readAsBytes();`);
   } else if (request.body !== undefined && 'text' in request.body) {
     lines.push(`  request.body = ${dart(request.body.text)};`);
   }
   lines.push('  final response = await http.Response.fromStream(await request.send());', "  print('${response.statusCode} ${response.body}');", '}');
-  return lines.join('\n');
+  return [...imports, "import 'package:http/http.dart' as http;", '', ...lines].join('\n');
 }
 
 const GENERATORS: Record<CodeTarget, (request: RunnerRequest) => string> = {

@@ -25,7 +25,7 @@ import type {
 import { parseChecks, parseExtracts } from './checks.ts';
 import { environmentSecrets, type EnvironmentSecrets, KeychainError, type SecretsIn } from './environment-secrets.ts';
 import { parseRunnerRequest, RunnerRequestSchema } from './request.ts';
-import { parseSendSettings, RunnerSendError } from './send.ts';
+import { type BodyFiles, parseSendSettings, RunnerSendError } from './send.ts';
 
 /** The folder of saved requests, inside the backend folder (git-diffable, one file per request). */
 export const REQUESTS_DIR = 'requests';
@@ -37,6 +37,8 @@ export const HISTORY_FILE = 'runner-history.json';
 export const LOCAL_ENVIRONMENT = 'Local';
 
 export const MAX_HISTORY = 200;
+/** The largest file a request sends, as its body or a form field (25 MB). */
+export const MAX_BODY_FILE = 25 * 1024 * 1024;
 const MAX_DEPTH = 8;
 const MAX_ENTRIES = 5000;
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -224,6 +226,43 @@ export class RunnerFiles {
     this.requestsRoot = join(options.dir, REQUESTS_DIR);
     this.environmentsRoot = join(options.dir, ENVIRONMENTS_DIR);
     this.historyPath = join(options.dataDir, HISTORY_FILE);
+  }
+
+  // ---- files a request sends
+
+  /**
+   * A file a request sends (a binary body or a form's file field): a path inside the backend folder such as
+   * `fixtures/avatar.png`, with `/` between folders. A part that starts with a dot (`.data`, `.env`, `.git`) is refused,
+   * so secrets and the backend's own data are never sent, and so is a link or anything over 25 MB.
+   */
+  bodyFile(path: string): { bytes: Buffer; name: string } {
+    const parts = path.split('/');
+    const shown = `"${path}"`;
+    if (path.includes('\\') || parts.some((part) => part === '' || part === '.' || part === '..'))
+      throw new RunnerSendError(`The file ${shown} is not a path inside the backend folder. Write it like fixtures/avatar.png.`);
+    if (parts.some((part) => part.startsWith('.'))) throw new RunnerSendError(`The file ${shown} is in a hidden folder or is hidden, and those are never sent.`);
+    let current = this.options.dir;
+    for (const [index, part] of parts.entries()) {
+      current = join(current, part);
+      const kind = kindOf(current);
+      const last = index === parts.length - 1;
+      if (kind === 'none') throw new RunnerSendError(`There is no file ${shown} in the backend folder.`);
+      if (kind === 'link') throw new RunnerSendError(`The file ${shown} goes through a link, which is not followed.`);
+      if (last ? kind !== 'file' : kind !== 'dir') throw new RunnerSendError(`${shown} is not a file in the backend folder.`);
+    }
+    const fd = openSync(current, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const size = fstatSync(fd).size;
+      if (size > MAX_BODY_FILE) throw new RunnerSendError(`The file ${shown} is larger than 25 MB, the most a request sends.`);
+      return { bytes: readFileSync(fd), name: parts.at(-1) ?? path };
+    } finally {
+      closeSync(fd);
+    }
+  }
+
+  /** Reads the files requests send, for `sendOverNetwork`. */
+  get bodyFiles(): BodyFiles {
+    return { read: (path) => this.bodyFile(path) };
   }
 
   // ---- requests

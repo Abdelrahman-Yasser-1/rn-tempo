@@ -73,6 +73,8 @@ function fillBody(body: RunnerBody, environment: RunnerEnvironment | undefined):
           'value' in field ? { ...field, value: fillText(field.value, environment) } : field,
         ),
       };
+    case 'file':
+      return body;
     case 'graphql':
       return {
         ...body,
