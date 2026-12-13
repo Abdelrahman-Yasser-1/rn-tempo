@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -8,20 +8,17 @@ import type { BackendStatus, Definition, EndpointDef, Scenarios, Stats } from '.
 import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { EmptyState } from '../components/EmptyState';
 import { useToast } from '../components/Toast';
-import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useMe, useRole, Write } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
-import { EndpointDetailBody } from '../tabs/EndpointDetail';
 import { EndpointDialog } from '../tabs/EndpointDialog';
-import { ScenarioPicker } from '../tabs/Endpoints';
 import { ExportMenu } from '../tabs/ExportMenu';
 import { GraphqlRunner } from '../tabs/GraphqlRunner';
 import { ImportDialog } from '../tabs/ImportDialog';
 import { LivePanel } from '../tabs/LivePanel';
-import { TryIt } from '../tabs/TryIt';
-import { curlFor, endpointUrl, isLive, KIND_LABELS, linkedSpec, statFor, statusTone } from './routes';
+import { RouteDetail, type DetailTab } from './RouteDetail';
+import { curlFor, endpointUrl, isLive, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
 
 type Dialog = { kind: 'add' } | { kind: 'edit'; endpoint: EndpointDef } | { kind: 'copy'; endpoint: EndpointDef };
@@ -30,8 +27,11 @@ type Menu = { endpoint: EndpointDef; position: MenuPosition; returnFocus: HTMLEl
 const methodClass = (method: string): string => `mocks-method ${method.toLowerCase()}`;
 const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
 
-/** The Mocks place (E1, E8): the routes of a running backend with their hits and last status, and the selected route beside them. */
-export function MocksScreen({ backend }: { backend: BackendStatus }) {
+/**
+ * The Mocks place (E1, E2, E8): the routes of a running backend with their hits and last status, and the selected route
+ * beside them. `onOpenTable` opens a collection's table in the Content place.
+ */
+export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; onOpenTable?: (collection: string) => void }) {
   const path = backend.path;
   const api = useApi();
   const me = useMe();
@@ -47,8 +47,14 @@ export function MocksScreen({ backend }: { backend: BackendStatus }) {
   const [importing, setImporting] = useState(false);
   const [live, setLive] = useState<EndpointDef | null>(null);
   const [runner, setRunner] = useState<EndpointDef | null>(null);
-  /** Counts the Sends from the menu: each one mounts a fresh Try it that sends at once. */
+  const [tab, setTab] = useState<DetailTab>('request');
+  /** Counts the Sends from the menu: each one mounts a fresh Try it. */
   const [sends, setSends] = useState(0);
+  /** The route a Send from the menu is waiting to send, until its Try it has sent it. */
+  const [pendingSend, setPendingSend] = useState<string | null>(null);
+  const sendStarted = useCallback(() => {
+    setPendingSend(null);
+  }, []);
   const list = useRef<HTMLDivElement>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const canWrite = atLeast(role, 'editor');
@@ -106,6 +112,8 @@ export function MocksScreen({ backend }: { backend: BackendStatus }) {
   const send = (endpoint: EndpointDef) => {
     setChosen(endpoint.id);
     setSends((count) => count + 1);
+    setPendingSend(endpoint.id);
+    setTab('try');
   };
   const removeRoute = (endpoint: EndpointDef) => {
     const index = endpoints.indexOf(endpoint);
@@ -246,42 +254,26 @@ export function MocksScreen({ backend }: { backend: BackendStatus }) {
             />
           </div>
         ) : (
-          <section className="mocks-detail" aria-labelledby="mocks-detail-title">
-            <div className="mocks-detail-head">
-              <h2 id="mocks-detail-title" tabIndex={-1} ref={detailHeading}>
-                <span className={methodClass(selected.method)}>{selected.method}</span> <span className="mocks-path">{selected.path}</span>
-              </h2>
-              <span className="mocks-muted">
-                {KIND_LABELS[selected.type]}
-                {selected.auth === 'bearer' ? ' · Needs sign-in' : ''}
-                {selectedStat === null ? '' : ` · ${hitsWord(selectedStat.hits)}`}
-                {selectedStat === null || selectedStat.last === null ? '' : ` · last status ${String(selectedStat.last)}`}
-              </span>
-              <div className="mocks-actions">
-                {scenarios.data === undefined ? null : (
-                  <Write>
-                    <ScenarioPicker backend={path} endpoint={selected} scenarios={scenarios.data} />
-                  </Write>
-                )}
-                {selected.type === 'graphql' ? (
-                  <button type="button" aria-label={`Query ${selected.path}`} onClick={() => { setRunner(selected); }}>Query</button>
-                ) : null}
-                {isLive(selected) ? (
-                  <button type="button" aria-label={`Live ${selected.path}`} onClick={() => { setLive(selected); }}>Live</button>
-                ) : null}
-                <Write>
-                  <button type="button" aria-label={`Edit ${selected.method} ${selected.path}`} onClick={() => { setDialog({ kind: 'edit', endpoint: selected }); }}>
-                    Edit
-                  </button>
-                </Write>
-              </div>
-            </div>
-            <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
-            <EndpointDetailBody endpoint={selected} />
-            {isLive(selected) ? null : (
-              <TryIt key={`${selected.id}:${String(sends)}`} backend={path} endpoint={selected} sendOnOpen={sends > 0} />
-            )}
-          </section>
+          <RouteDetail
+            backend={path}
+            endpoint={selected}
+            definition={data}
+            scenarios={scenarios.data}
+            spec={spec}
+            stat={selectedStat}
+            tab={tab}
+            onTab={setTab}
+            sends={sends}
+            sendPending={pendingSend === selected.id}
+            onSendStarted={sendStarted}
+            canWrite={canWrite}
+            headingRef={detailHeading}
+            onEdit={() => { setDialog({ kind: 'edit', endpoint: selected }); }}
+            onQuery={() => { setRunner(selected); }}
+            onLive={() => { setLive(selected); }}
+            onSaved={refresh}
+            {...(onOpenTable === undefined ? {} : { onOpenTable })}
+          />
         )}
       </div>
       <ContextMenu
