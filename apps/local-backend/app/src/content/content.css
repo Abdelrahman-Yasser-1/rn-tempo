@@ -495,3 +495,195 @@
     transition: none;
   }
 }
+
+/* Users and tokens (D5): the app users beside the sessions signed in now and the token just issued. */
+.users-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-content: start;
+  gap: var(--md-s8);
+  padding: var(--md-s8) var(--md-s9);
+}
+@media (max-width: 959px) {
+  .users-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.users-col {
+  min-width: 0;
+}
+.users-col-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  margin-bottom: var(--md-s4);
+}
+.users-col-head input {
+  width: 100%;
+}
+.users-label {
+  margin: 0 0 var(--md-s4);
+  font-size: 9.5px;
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-faint);
+}
+.users-col-head .users-label {
+  margin: 0;
+  white-space: nowrap;
+}
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--md-fs-sm);
+}
+.users-table th {
+  padding: var(--md-s3) var(--md-s5);
+  border-bottom: 1px solid var(--md-line);
+  background: var(--md-elev);
+  text-align: left;
+  white-space: nowrap;
+  font-size: 9.5px;
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-faint);
+}
+.users-table td {
+  height: var(--md-row);
+  max-width: 200px;
+  padding: 0 var(--md-s5);
+  border-bottom: 1px solid var(--md-line);
+  color: var(--md-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.users-table td.k {
+  color: var(--md-chalk);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.users-table td.v {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.users-table tr.on td {
+  background: var(--md-live-dim);
+}
+.users-table td.users-act {
+  width: 1%;
+  text-align: right;
+}
+.users-table td.users-act button {
+  min-width: var(--md-controlSm);
+  padding: 0 var(--md-s3);
+}
+.users-more,
+.users-none {
+  margin: var(--md-s4) 0 0;
+  font-size: var(--md-fs-sm);
+}
+.users-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.users-session {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  padding: var(--md-s5) var(--md-s1);
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-xs);
+}
+.users-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--md-full);
+  background: var(--md-healthy);
+}
+.users-session-text {
+  min-width: 0;
+  flex: 1;
+}
+.users-session-name {
+  color: var(--md-chalk);
+  font-size: var(--md-fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.users-token {
+  margin-top: var(--md-s7);
+  padding: var(--md-s6) var(--md-s6);
+  border: 1px solid var(--md-healthy);
+  border-radius: var(--md-r4);
+  background: var(--md-healthy-dim);
+}
+.users-token-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+}
+.users-token-head h4 {
+  margin: 0;
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
+  color: var(--md-healthy);
+}
+.users-token-hide {
+  margin-left: auto;
+  min-width: var(--md-controlSm);
+  padding: 0 var(--md-s3);
+}
+.users-secret {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+  margin-top: var(--md-s5);
+  min-height: var(--md-control);
+  padding: 0 var(--md-s2) 0 var(--md-s5);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r3);
+  background: var(--md-input);
+}
+.users-secret code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
+  user-select: all;
+}
+.users-track {
+  height: 3px;
+  margin: var(--md-s6) 0 var(--md-s3);
+  border-radius: 2px;
+  background: var(--md-healthy-dim);
+  overflow: hidden;
+}
+.users-track i {
+  display: block;
+  height: 3px;
+  background: var(--md-healthy);
+}
+.users-times {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  font-family: var(--md-mono);
+  font-size: 9.5px;
+  color: var(--md-faint);
+}
+.users-token-note {
+  margin: var(--md-s4) 0 0;
+  font-size: var(--md-fs-xs);
+}
