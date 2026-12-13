@@ -1,6 +1,6 @@
 import type { RunnerHeader, RunnerRequest } from '../api/admin-api.gen';
 
-import { paramsOf, pieces, withParams, type Row } from './model';
+import { APP_USER_PREFIX, paramsOf, pieces, withParams, type Row } from './model';
 
 /**
  * The ways a request can sign in (R6). The engine has no auth of its own, so each one is written into the request as
@@ -11,12 +11,14 @@ export const AUTH_KINDS = [
   { id: 'bearer', label: 'Bearer' },
   { id: 'basic', label: 'Basic' },
   { id: 'apikey', label: 'API key' },
+  { id: 'appuser', label: 'Act as app user' },
 ] as const;
 export type AuthKind = (typeof AUTH_KINDS)[number]['id'];
 
 export type KeyPlace = 'header' | 'query';
 export type AuthState = Readonly<
-  { kind: 'none' | 'bearer' | 'basic' } | { kind: 'apikey'; name: string; place: KeyPlace }
+  | { kind: 'none' | 'bearer' | 'basic' | 'appuser' }
+  | { kind: 'apikey'; name: string; place: KeyPlace }
 >;
 export type AuthFields = Readonly<{
   token: string;
@@ -66,11 +68,16 @@ function fromBase64(text: string): string | undefined {
 }
 
 const BEARER = /^bearer\s+/i;
+/** `Bearer {{$appUser:mona}}`: the header Act as app user writes. */
+const APP_USER = /^bearer\s+\{\{\s*\$appUser:([^{}\s]{1,64})\s*\}\}$/i;
+/** An app user to act as: a user name or email, with no spaces or braces. */
+export const APP_USER_NAME = /^[^{}\s]{1,64}$/;
 const BASIC = /^basic\s+/i;
 
 /** What a request's Authorization header says, when no choice was made in this tab (a saved request, a pasted cURL). */
 export function inferAuth(request: RunnerRequest): AuthState {
   const value = headerValue(request.headers, AUTHORIZATION)?.trim() ?? '';
+  if (APP_USER.test(value)) return { kind: 'appuser' };
   if (BEARER.test(value)) return { kind: 'bearer' };
   if (BASIC.test(value) && fromBase64(value.replace(BASIC, ''))?.includes(':') === true)
     return { kind: 'basic' };
@@ -93,6 +100,8 @@ export function readAuth(request: RunnerRequest, state: AuthState): AuthFields {
   const header = headerValue(request.headers, AUTHORIZATION)?.trimStart() ?? '';
   if (state.kind === 'bearer')
     return { ...empty, token: BEARER.test(header) ? header.replace(BEARER, '') : '' };
+  if (state.kind === 'appuser')
+    return { ...empty, username: APP_USER.exec(header.trim())?.[1] ?? '' };
   if (state.kind === 'basic') {
     const decoded = BASIC.test(header) ? fromBase64(header.replace(BASIC, '')) : undefined;
     if (decoded === undefined) return empty;
@@ -143,7 +152,7 @@ function withQuery(url: string, name: string, value: string | null): string {
 
 /** The request without the credential this choice writes (its header or query parameter). */
 export function withoutAuth(request: RunnerRequest, state: AuthState): RunnerRequest {
-  if (state.kind === 'bearer' || state.kind === 'basic')
+  if (state.kind === 'bearer' || state.kind === 'basic' || state.kind === 'appuser')
     return { ...request, headers: withHeader(request.headers, AUTHORIZATION, null) };
   if (state.kind === 'apikey' && state.name.trim() !== '') {
     return state.place === 'header'
@@ -170,6 +179,17 @@ export function applyAuth(
         request.headers,
         AUTHORIZATION,
         token.trim() === '' ? null : `Bearer ${token}`,
+      ),
+    };
+  }
+  if (state.kind === 'appuser') {
+    const user = fields.username.trim();
+    return {
+      ...request,
+      headers: withHeader(
+        request.headers,
+        AUTHORIZATION,
+        APP_USER_NAME.test(user) ? `Bearer {{${APP_USER_PREFIX}${user}}}` : null,
       ),
     };
   }
@@ -216,6 +236,12 @@ export function authProblem(state: AuthState, fields: AuthFields): string | null
     pieces(`${fields.username}${fields.password}`).some((piece) => piece.variable !== undefined)
   )
     return 'Basic sign-in is encoded before the engine fills in variables, so {{names}} here are sent as typed. Use plain values, or a Bearer token with a variable.';
+  if (state.kind === 'appuser') {
+    if (fields.username.trim() === '')
+      return 'Write the user name or email of the app user to act as.';
+    if (!APP_USER_NAME.test(fields.username.trim()))
+      return 'An app user is a user name or email, with no spaces or braces.';
+  }
   if (state.kind === 'apikey') {
     if (state.name.trim() === '') return 'Give the key a name.';
     if (state.place === 'header' && !HEADER_NAME.test(state.name.trim()))
@@ -231,6 +257,10 @@ export function wireLine(request: RunnerRequest, state: AuthState, reveal: boole
   const fields = readAuth(request, state);
   if (state.kind === 'bearer')
     return fields.token === '' ? null : `Authorization: Bearer ${mask(fields.token)}`;
+  if (state.kind === 'appuser')
+    return fields.username === ''
+      ? null
+      : `Authorization: Bearer (a new token for ${fields.username}, each send)`;
   if (state.kind === 'basic') {
     const value = headerValue(request.headers, AUTHORIZATION)?.replace(BASIC, '').trim() ?? '';
     return value === '' ? null : `Authorization: Basic ${mask(value)}`;

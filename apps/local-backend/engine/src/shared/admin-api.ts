@@ -800,7 +800,9 @@ export interface RunnerOrder {
 export type RunnerFolderAuth =
   | { kind: 'bearer'; token: string }
   | { kind: 'basic'; username: string; password: string }
-  | { kind: 'apikey'; name: string; place: 'header' | 'query'; value: string };
+  | { kind: 'apikey'; name: string; place: 'header' | 'query'; value: string }
+  /** Act as app user: a fresh access token for this backend's user (a user name or email), as `{{$appUser:<user>}}`. */
+  | { kind: 'appuser'; user: string };
 
 /**
  * `GET /runner/folder-settings?path=…` and `PUT /runner/folder-settings`: a collection's or folder's own variables,

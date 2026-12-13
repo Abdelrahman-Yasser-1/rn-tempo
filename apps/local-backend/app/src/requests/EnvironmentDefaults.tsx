@@ -8,7 +8,7 @@ import {
   AuthEditor,
   authSummary,
   fieldsOf,
-  HEADER_NAME,
+  authFieldsProblem,
   HeaderRowsEditor,
   headersProblem,
   pairsOf,
@@ -60,11 +60,7 @@ export function EnvironmentDefaults({ environment, canWrite, save }: Environment
       </section>
     );
 
-  const problem =
-    headersProblem(rows) ??
-    (kind === 'apikey' && !HEADER_NAME.test(fields.keyName.trim())
-      ? 'The key needs a name, like X-API-Key.'
-      : null);
+  const problem = headersProblem(rows) ?? authFieldsProblem(kind, fields);
   const changed = () => {
     setDirty(true);
     setState({});

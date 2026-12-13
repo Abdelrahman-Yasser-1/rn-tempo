@@ -58,7 +58,7 @@ export type RowTable = 'params' | 'headers' | 'form';
 
 export type Drafts = Readonly<{ tabs: readonly RequestTab[]; active: string | null }>;
 
-const VARIABLE = /\{\{\s*(\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
+const VARIABLE = /\{\{\s*(\$appUser:[^{}\s]{1,64}|\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
 
 /** A piece of a URL or value: plain text, or a `{{variable}}` with its name. */
 export type Piece = Readonly<{ text: string; variable?: string }>;
@@ -107,6 +107,9 @@ export const DYNAMIC_VARIABLES: Readonly<Record<string, string>> = {
   $randomInt: 'a random whole number from 0 to 1000',
 };
 
+/** `{{$appUser:mona}}`: a fresh access token for this backend's app user `mona`, issued by the engine on each send. */
+export const APP_USER_PREFIX = '$appUser:';
+
 /**
  * What a variable stands for in an environment: its value, a secret that has one, a dynamic variable the engine
  * fills in, or nothing. A name starting with `$` is never read from the environment.
@@ -118,6 +121,11 @@ export type Resolved =
   | { kind: 'missing' };
 
 export function resolve(environment: RunnerEnvironment | undefined, name: string): Resolved {
+  if (name.startsWith(APP_USER_PREFIX))
+    return {
+      kind: 'dynamic',
+      description: `a new token for the app user ${name.slice(APP_USER_PREFIX.length)}, each send`,
+    };
   if (name.startsWith('$')) {
     const description = Object.hasOwn(DYNAMIC_VARIABLES, name)
       ? DYNAMIC_VARIABLES[name]

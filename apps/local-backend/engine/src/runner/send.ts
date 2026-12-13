@@ -36,7 +36,16 @@ export const MAX_RUNNER_RESPONSE = 16 * 1024 * 1024;
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const MAX_TIMEOUT_MS = 300_000;
 const MAX_REDIRECTS = 10;
-const VARIABLE = /\{\{\s*(\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
+const VARIABLE = /\{\{\s*(\$appUser:[^{}\s]{1,64}|\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
+
+/**
+ * `{{$appUser:mona}}` ("Act as app user", T17.E2): an access token for this backend's app user `mona` (a user name or
+ * email), issued fresh for each send. Only the engine that runs the backend fills it, and only for its own server.
+ */
+export const APP_USER_PREFIX = '$appUser:';
+
+/** Issues the token `{{$appUser:<login>}}` stands for, or throws a `RunnerSendError` saying why it can't. */
+export type AppUserToken = (login: string) => string;
 
 /**
  * Dynamic variables, filled in fresh for each send: `{{$uuid}}` (also `{{$guid}}` and `{{$randomUUID}}`, as Postman
@@ -53,11 +62,20 @@ export const DYNAMIC_VARIABLES: Readonly<Record<string, (now: Date) => string>> 
 };
 
 /** Replaces `{{name}}` in the URL, header values and body. Returns the names that have no value. */
-export function resolveVariables(request: RunnerRequest, variables: Record<string, string>, now: Date = new Date()): { request: RunnerRequest; missing: string[] } {
+export function resolveVariables(request: RunnerRequest, variables: Record<string, string>, now: Date = new Date(), appUser?: AppUserToken): { request: RunnerRequest; missing: string[] } {
   const missing = new Set<string>();
   const dynamic = new Map<string, string>();
   const fill = (text: string): string =>
     text.replace(VARIABLE, (whole, name: string) => {
+      if (name.startsWith(APP_USER_PREFIX)) {
+        if (appUser === undefined) {
+          missing.add(name);
+          return whole;
+        }
+        const value = dynamic.get(name) ?? appUser(name.slice(APP_USER_PREFIX.length));
+        dynamic.set(name, value);
+        return value;
+      }
       if (name.startsWith('$')) {
         const make = Object.hasOwn(DYNAMIC_VARIABLES, name) ? DYNAMIC_VARIABLES[name] : undefined;
         if (make === undefined) {
@@ -644,7 +662,8 @@ function hasQueryParam(url: string, name: string): boolean {
 const base64 = (text: string): string => Buffer.from(text, 'utf8').toString('base64');
 
 /**
- * A request with a folder's auth written in, unless it sets its own: an `Authorization` header for Bearer and Basic,
+ * A request with a folder's auth written in, unless it sets its own: an `Authorization` header for Bearer, Basic and
+ * an app user (`Bearer {{$appUser:mona}}`),
  * or a header or query parameter of the key's name for an API key. Values keep their `{{variables}}`.
  */
 export function withFolderAuth(request: RunnerRequest, auth: RunnerFolderAuth | undefined): RunnerRequest {
@@ -659,7 +678,7 @@ export function withFolderAuth(request: RunnerRequest, auth: RunnerFolderAuth | 
     return { ...request, url };
   }
   if (has('Authorization')) return request;
-  const value = auth.kind === 'bearer' ? `Bearer ${auth.token}` : `Basic ${base64(`${auth.username}:${auth.password}`)}`;
+  const value = auth.kind === 'bearer' ? `Bearer ${auth.token}` : auth.kind === 'appuser' ? `Bearer {{${APP_USER_PREFIX}${auth.user}}}` : `Basic ${base64(`${auth.username}:${auth.password}`)}`;
   return { ...request, headers: [...request.headers, { name: 'Authorization', value }] };
 }
 
@@ -690,6 +709,7 @@ export function prepareSend(
   lookup: (environment: string) => Record<string, string> | undefined = () => undefined,
   inherit?: (path: string) => RunnerInherited,
   environmentDefaults?: (environment: string) => Pick<RunnerInherited, 'headers' | 'auth'>,
+  appUser?: (login: string, url: string) => string,
 ): { request: RunnerRequest; written: RunnerRequest; settings: RunnerSendSettings; environment?: string } {
   if (typeof value !== 'object' || value === null) throw new RunnerSendError('Send { "request": { … } }.');
   const input = value as { request?: unknown; environment?: unknown; variables?: unknown; settings?: unknown; path?: unknown };
@@ -721,7 +741,9 @@ export function prepareSend(
   // The environment's headers and auth come after the request's own and its folders' (T17.E2).
   const defaults = environment === undefined || environmentDefaults === undefined ? undefined : environmentDefaults(environment);
   const sent = defaults === undefined ? parsed.request : withEnvironment(parsed.request, defaults);
-  const { request, missing } = resolveVariables(sent, variables);
+  // The address the request goes to decides whether an app user's token may go with it.
+  const target = appUser === undefined ? '' : resolveVariables({ method: sent.method, url: sent.url, headers: [] }, variables).request.url;
+  const { request, missing } = resolveVariables(sent, variables, new Date(), appUser === undefined ? undefined : (login) => appUser(login, target));
   if (settings.proxy !== undefined) {
     const filled = resolveVariables({ method: 'GET', url: settings.proxy, headers: [] }, variables);
     missing.push(...filled.missing.filter((name) => !missing.includes(name)));

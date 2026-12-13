@@ -109,6 +109,26 @@ export function AuthSection({ request, auth, onChange }: AuthSectionProps) {
               />
             </label>
           )}
+          {auth.kind === 'appuser' && (
+            <>
+              <label>
+                App user
+                <input
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={fields.username}
+                  placeholder="User name or email"
+                  onChange={(event) => {
+                    set({ username: event.target.value });
+                  }}
+                />
+              </label>
+              <p className="runner-muted">
+                Each send gets a new access token for this user from this backend, as Log in as does
+                under Users. It only goes to this backend&apos;s own address.
+              </p>
+            </>
+          )}
           {auth.kind === 'basic' && (
             <>
               <label>

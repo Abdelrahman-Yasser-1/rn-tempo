@@ -11,7 +11,7 @@ import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } fro
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER } from './runner/files.ts';
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
 import { bodySchemaOf } from './runner/body-schema.ts';
-import { tokenActionOf, tokensOf } from './runner/local-token.ts';
+import { sameServer, tokenActionOf, tokensOf } from './runner/local-token.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
@@ -93,6 +93,25 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
       return 'failed';
     }
   };
+  /**
+   * `{{$appUser:<login>}}` ("Act as app user", T17.E2): a fresh access token for this backend's user, as the admin
+   * "Log in as" issues. A local engine sends it only to its own server; a team server sends only to itself anyway.
+   */
+  const appUser = (login: string, url: string): string => {
+    if (local) {
+      let own = false;
+      try {
+        own = sameServer(new URL(url), new URL(options.baseUrl()));
+      } catch {
+        own = false;
+      }
+      if (!own) throw new RunnerSendError(`{{$appUser:${login}}} is a token for this backend, so it only goes to its own address (${options.baseUrl()}).`);
+    }
+    const user = engine.auth.accounts.byLogin(login);
+    if (user === undefined) throw new RunnerSendError(`No app user "${login}".`);
+    if (user.disabled) throw new RunnerSendError(`The app user "${login}" is disabled.`);
+    return engine.auth.accessTokenFor(user).accessToken;
+  };
   /** The cookie jar: a local engine's sends keep and send cookies as a browser would. A team server keeps none. */
   const jar = local ? cookieJarIn(engine.folder.dataDir) : undefined;
   const live = local ? options.live : undefined;
@@ -140,7 +159,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         if (!parsed.ok) return parsed.reply;
         let prepared: ReturnType<typeof prepareSend>;
         try {
-          prepared = prepareSend(parsed.value, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name));
+          prepared = prepareSend(parsed.value, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name), appUser);
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
           throw error;
@@ -177,7 +196,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const given = parseRunnerRequest(input.request);
         if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
         try {
-          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name));
+          const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name), appUser);
           const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
           return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
         } catch (error) {
@@ -197,7 +216,8 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
           let filled: RunnerRequest;
           try {
-            filled = prepareSend({ ...input, request: given.request }, (name) => files.values(name), (path) => files.inherited(path, 'request')).request;
+            // An app user's token doesn't change which endpoint the request reaches, so none is issued here.
+            filled = prepareSend({ ...input, request: given.request }, (name) => files.values(name), (path) => files.inherited(path, 'request'), undefined, () => 'token').request;
           } catch {
             // A variable with no value yet: no hint until it has one.
             return jsonReply(200, {} satisfies RunnerBodySchema);
@@ -214,7 +234,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const parsed = readJson(ctx);
         if (!parsed.ok) return parsed.reply;
         try {
-          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : sendInProcess(engine, request)));
+          const report = await runCollection(files, parseRun(parsed.value), (request, settings) => (local ? sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : sendInProcess(engine, request)), appUser);
           return jsonReply(200, report satisfies RunnerRunReport);
         } catch (error) {
           return errorReply(error);
@@ -294,7 +314,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           const parsed = readJson(ctx);
           if (!parsed.ok) return parsed.reply;
           try {
-            return jsonReply(201, (await clients.open(parseLiveOpen(parsed.value, (name) => files.values(name), (name) => files.environmentDefaults(name)))) satisfies RunnerLiveSession);
+            return jsonReply(201, (await clients.open(parseLiveOpen(parsed.value, (name) => files.values(name), (name) => files.environmentDefaults(name), appUser))) satisfies RunnerLiveSession);
           } catch (error) {
             return errorReply(error);
           }

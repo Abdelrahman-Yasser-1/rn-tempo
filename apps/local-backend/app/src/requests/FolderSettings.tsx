@@ -7,7 +7,7 @@ import {
   AuthEditor,
   authSummary,
   fieldsOf,
-  HEADER_NAME,
+  authFieldsProblem,
   HeaderRowsEditor,
   headersProblem,
   newRow,
@@ -55,11 +55,7 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
   if (settings === undefined) return <p className="runner-muted">Loading folder settings…</p>;
 
   const problem =
-    variablesProblem(rows) ??
-    headersProblem(headerRows) ??
-    (kind === 'apikey' && !HEADER_NAME.test(fields.keyName.trim())
-      ? 'The key needs a name, like X-API-Key.'
-      : null);
+    variablesProblem(rows) ?? headersProblem(headerRows) ?? authFieldsProblem(kind, fields);
   const set = (change: Partial<Fields>) => {
     setFields((previous) => ({ ...previous, ...change }));
     setState({});

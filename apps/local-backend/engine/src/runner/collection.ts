@@ -99,7 +99,7 @@ function findFolder(files: RunnerFiles, path: string): { folder: RunnerFolder; p
  * run goes on. Values a request extracts fill in the `{{variables}}` of the requests after it. Throws when the folder or
  * the environment does not exist.
  */
-export async function runCollection(files: RunnerFiles, run: RunnerRun, send: RunnerSender): Promise<RunnerRunReport> {
+export async function runCollection(files: RunnerFiles, run: RunnerRun, send: RunnerSender, appUser?: (login: string, url: string) => string): Promise<RunnerRunReport> {
   const { folder, problems } = findFolder(files, run.collection);
   let values: Record<string, string> = {};
   if (run.environment !== undefined) {
@@ -138,7 +138,7 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     try {
       const inherited = files.inherited(step.path, 'request');
       const variables = { ...inherited.variables, ...values, ...overrides };
-      const { request, settings } = prepareSend({ request: withEnvironment(withFolders(saved.request, inherited), defaults), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
+      const { request, settings } = prepareSend({ request: withEnvironment(withFolders(saved.request, inherited), defaults), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) }, undefined, undefined, undefined, appUser);
       const response = await send(request, settings);
       const answered = { status: response.status, totalMs: response.timing.totalMs, size: response.size };
       const checks = saved.checks ?? [];
