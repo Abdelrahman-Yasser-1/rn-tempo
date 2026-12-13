@@ -9,7 +9,7 @@ import { Modal } from './Modal';
 import { EmptyState, ErrorNote } from './bits';
 
 /** Choose one of the files in the Media tab's library. */
-function PickDialog({ backend, onPick, onClose }: { backend: string; onPick: (item: MediaItem) => void; onClose: () => void }) {
+export function PickDialog({ backend, onPick, onClose }: { backend: string; onPick: (item: MediaItem) => void; onClose: () => void }) {
   const [q, setQ] = useState('');
   const page = useAdminQuery<MediaPage>(backend, `/media?limit=60${q === '' ? '' : `&q=${encodeURIComponent(q)}`}`);
   const items = page.data?.items ?? [];
