@@ -10,6 +10,7 @@ import {
   movedPath,
   nameProblem,
   parentOf,
+  reordered,
 } from './folders';
 
 const request = (path: string) => ({
@@ -77,5 +78,14 @@ describe('folders', () => {
     expect(lastRunOf(runs, 'Shop/Cart')?.collection).toBe('Shop/Cart');
     expect(lastRunOf(runs, 'Shop')?.collection).toBe('Shop');
     expect(lastRunOf(runs, 'Auth')).toBeUndefined();
+  });
+});
+
+describe('reordered', () => {
+  it('puts a name before or after another', () => {
+    expect(reordered(['A', 'B', 'C'], 'C', 'A', false)).toEqual(['C', 'A', 'B']);
+    expect(reordered(['A', 'B', 'C'], 'A', 'B', true)).toEqual(['B', 'A', 'C']);
+    expect(reordered(['A', 'B', 'C'], 'A', 'C', true)).toEqual(['B', 'C', 'A']);
+    expect(reordered(['A', 'B'], 'A', 'Missing', true)).toEqual(['A', 'B']);
   });
 });

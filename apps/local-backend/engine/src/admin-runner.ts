@@ -324,6 +324,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
     },
     { method: 'POST', pattern: '/runner/move', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.move(value))) },
     { method: 'POST', pattern: '/runner/duplicate', handler: (ctx) => withJson(ctx, (value) => jsonReply(201, files.duplicate(value))) },
+    { method: 'PUT', pattern: '/runner/order', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.setOrder(value))) },
     // ---- environments: files under environments/; secret values stay in .data/secrets.json
     { method: 'GET', pattern: '/runner/environments', handler: () => fileReply(() => jsonReply(200, files.environments())) },
     {
