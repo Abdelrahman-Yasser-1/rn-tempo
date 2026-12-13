@@ -1,19 +1,21 @@
 ---
 title: Traffic
-summary: Inspect live requests, filter the list and read the engine log.
+summary: Watch live requests, see who served each one, filter the list and read the server log.
 screen: [traffic]
-keywords: [log, request, status, response, error, openapi, spec, invalid]
+keywords: [log, request, status, response, error, openapi, spec, invalid, har, passthrough, inbox]
 level: observe
 questions: [How do I see what my app called?]
 ---
 # See what reached the backend
 
-Traffic lists requests received by the running backend, with the newest first. Each row shows the time, method, URL, status and duration in milliseconds. A status of closed means the connection ended without a response status.
+Live requests lists every request the running backend received, newest first: time, method, path, status, how long it took and who served it. Served by reads Mock when the backend sent the response, Passthrough when it went to the proxy target, Captured when an inbox endpoint kept it, and No route when no endpoint matched. A status shows a dot for success and a triangle for an error; closed means the connection ended without a response.
 
-Use Method, Status and Path contains to narrow the list. The status line shows whether the live connection is ready, how many requests are kept and how many match the current filters. If nothing appears, send a request from your app or use Try in Endpoints.
+The last-hour line counts requests per minute, with errors in red. Select a bar to show only that minute, and select it again to show every minute.
 
-Select a request to open its detail view. It shows request headers, the request body and the response body, along with timing and any recorded scenario or network information. The engine hides passwords, tokens and similar fields before sending entries to this screen. Large bodies may be truncated.
+Narrow the list with the text filter (it looks in the path, the headers and the bodies), Served by and the status menu. Pause stops the list moving while you read and counts new requests on Resume. Clear empties the list, with Undo. Export HAR saves the shown requests as a HAR file.
 
-A request that breaks your imported API spec is marked breaks spec, and its detail lists the wrong fields. The endpoint still answers, so your app keeps working. To answer 400 instead, set `"invalidRequests": "reject"` in `backend.json`.
+Select a request to see its headers, both bodies, timing and the scenario that matched. The up and down arrows step through the list. The engine hides passwords, tokens and similar fields first.
 
-Export JSON saves the requests matching the current filters. Clear empties the displayed request history. The Engine log below the list shows messages from the backend process and can help explain a startup or runtime problem.
+A request that breaks your imported API spec is marked breaks spec. To send 400 instead, set `"invalidRequests": "reject"` in `backend.json`.
+
+Server log, in the section list, shows the engine's own output.
