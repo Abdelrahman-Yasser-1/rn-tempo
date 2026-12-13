@@ -48,6 +48,8 @@ import { PushService, type PushTransport } from './push.ts';
 import { httpTransport } from './outbound.ts';
 import { forwardToTarget } from './proxy.ts';
 import { ProxyRecorder } from './proxy-record.ts';
+import { NETWORK_WINDOW_MINUTES, NetworkClients } from './network-clients.ts';
+import type { NetworkDeviceList } from './shared/admin-api.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
@@ -119,6 +121,8 @@ export class Engine {
   /** Proxied responses kept while `proxy.record` is on (T17.H2). */
   readonly recordings = new ProxyRecorder();
   readonly stats = new Stats();
+  /** Phones and other devices that sent requests over the local network lately (T17.F1). A team-mounted engine keeps none. */
+  readonly networkDevices = new NetworkClients();
   readonly startedAt = new Date().toISOString();
   /** The SQLite file, or null when the database is in memory. */
   readonly databasePath: string | null;
@@ -655,6 +659,7 @@ export class Engine {
   handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, meta: { scheme?: 'http' | 'https'; ip?: string } = {}): void {
     socket.on('error', () => undefined);
     const ctx = toCtx(req, '', meta.scheme, meta.ip);
+    this.noteDevice(ctx);
     const router = this.state.router;
     const found = router.match('GET', ctx.path);
     const endpoint = found.kind === 'found' ? found.route.endpoint : undefined;
@@ -830,6 +835,7 @@ export class Engine {
     if (outcome === 'ok' && plan.network.downloadKbps !== undefined && reply.live !== true) reply = { ...reply, downloadKbps: plan.network.downloadKbps };
     const ms = Math.round(Number(process.hrtime.bigint() - started) / 1e6);
     const network = noteOf(plan.network, outcome === 'closed' ? 'closed' : 'done');
+    this.noteDevice(ctx);
     const entry = this.requests.record(
       {
         method: ctx.method,
@@ -854,6 +860,17 @@ export class Engine {
     this.stats.record(endpointId, reply.status, ms, reply.operation);
     this.options.onRequest?.(entry, endpointId);
     return reply;
+  }
+
+  /** The devices heard from over the local network lately, the most recent first (`GET /devices/network`). */
+  networkDeviceList(): NetworkDeviceList {
+    return { devices: this.networkDevices.list(this.options.now()), windowMinutes: NETWORK_WINDOW_MINUTES };
+  }
+
+  /** Notes the device behind a request on a local engine's own port. Share-link and team traffic is not from the local network. */
+  private noteDevice(ctx: RequestCtx): void {
+    if (this.publicPrefix !== '' || ctx.source !== undefined) return;
+    this.networkDevices.see(ctx.ip, ctx.headers['user-agent'], this.options.now());
   }
 
   /** Proxy mode is set and turned on (T17.H2). */

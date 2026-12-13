@@ -143,6 +143,37 @@ export interface RequestEntry {
   res: { headers?: Record<string, string> } & BodyView;
 }
 
+// ---- devices on the network (T17.F1)
+
+/** What a device's User-Agent says it runs: `ios` and `android` for phones and tablets, `other` for the rest. */
+export type NetworkPlatform = 'ios' | 'android' | 'other';
+
+/** A device that sent this backend requests over the local network: a phone on the same Wi-Fi, or another computer. */
+export interface NetworkDevice {
+  /** Its address on the local network, as the backend saw it. */
+  address: string;
+  /** From its User-Agent (`iPhone`, `Pixel 8`, `Android device`, `Device`); a label only, never checked. */
+  name: string;
+  platform: NetworkPlatform;
+  /** The system version (`iOS 18.1`, `Android 15`) or what sent the requests (`App (OkHttp)`, `Browser`), when it says. */
+  detail: string | null;
+  /** The first and the last request it sent (ISO 8601). */
+  firstSeen: string;
+  lastSeen: string;
+  /** How many requests it sent since the engine started, or since it was last forgotten. */
+  requests: number;
+}
+
+/**
+ * `GET /devices/network`: the devices heard from over the local network in the last `windowMinutes`, the most recent
+ * first. Loopback calls and this computer's own addresses are left out. Only a local engine keeps them: a team server
+ * answers an empty list.
+ */
+export interface NetworkDeviceList {
+  devices: NetworkDevice[];
+  windowMinutes: number;
+}
+
 // ---- data, media and users
 
 /** `GET /data/:collection`. */
