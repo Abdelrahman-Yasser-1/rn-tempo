@@ -2,7 +2,7 @@
 title: Show an error or empty state
 summary: Make one endpoint answer with an error or an empty list so you can see how your app handles it.
 screen: [endpoints]
-keywords: [scenario, error, empty, empty state, 404, 500, notFound, serverError, recipe]
+keywords: [scenario, error, empty, empty state, "404", "500", notFound, serverError, recipe]
 level: testing
 questions: [How do I show an empty state in my app?, How do I make an endpoint fail?]
 ---
