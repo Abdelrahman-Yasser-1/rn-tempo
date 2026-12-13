@@ -16,4 +16,4 @@ The request keeps its body and headers, including `Authorization` and cookies, a
 
 Set `"enabled": false` to turn the proxy off and keep the target. `timeoutMs` (default 30 seconds) sets how long to wait before the app gets a 504, and a target that can't be reached gives a 502. For a server on your own network with a self-signed certificate, set `"acceptAnyCertificate": true`. A team server ignores that and only calls public `https:` addresses.
 
-Proxied requests show in the request log with a proxied mark. Changing the proxy takes the admin role on a team server.
+Changing the proxy takes the admin role on a team server.
