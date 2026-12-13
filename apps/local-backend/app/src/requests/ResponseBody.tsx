@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 
 import type { RunnerResponse } from '../api/admin-api.gen';
 
+import { queryJsonPath } from './jsonPath';
 import { matchesOf, parseJson, previewKind, treeLines, type TreeLine } from './jsonTree';
 import { contentTypeOf, formatSize, prettyBody } from './model';
 
@@ -142,7 +143,20 @@ export function ResponseBody({ response }: ResponseBodyProps) {
   const [query, setQuery] = useState('');
   const [current, setCurrent] = useState(0);
   const [copied, setCopied] = useState<string | null>(null);
-  const text = view === 'raw' ? response.body : (pretty ?? '');
+  const [filter, setFilter] = useState('');
+  const filtered = useMemo(
+    () =>
+      view === 'pretty' && json !== undefined && filter.trim() !== ''
+        ? queryJsonPath(json.value, filter)
+        : undefined,
+    [view, json, filter],
+  );
+  const text =
+    view === 'raw'
+      ? response.body
+      : filtered !== undefined && 'matches' in filtered
+        ? JSON.stringify(filtered.matches, null, 2)
+        : (pretty ?? '');
   const count = view === 'pretty' || view === 'raw' ? matchesOf(text, query).length : 0;
   const copy = (path: string) => {
     void navigator.clipboard.writeText(path).then(
@@ -209,8 +223,35 @@ export function ResponseBody({ response }: ResponseBodyProps) {
             )}
           </span>
         )}
+        {view === 'pretty' && json !== undefined && (
+          <span className="runner-search runner-jsonpath">
+            <input
+              type="search"
+              aria-label="Filter with a JSONPath"
+              placeholder="$.items[*].id"
+              spellCheck={false}
+              value={filter}
+              onChange={(event) => {
+                setFilter(event.target.value);
+                setCurrent(0);
+              }}
+            />
+          </span>
+        )}
         {response.truncated && <span className="runner-muted">Cut at 16 MB.</span>}
       </div>
+      {filtered !== undefined && (
+        <p
+          className={'error' in filtered ? 'runner-jsonpath-note error' : 'runner-jsonpath-note'}
+          role="status"
+        >
+          {'error' in filtered
+            ? `${filtered.error} Write it like $.items[*].id or $.items[?(@.price < 10)].`
+            : filtered.matches.length === 1
+              ? '1 match, shown as a list.'
+              : `${String(filtered.matches.length)} matches, shown as a list.`}
+        </p>
+      )}
       {view === 'preview' ? (
         <Preview response={response} />
       ) : pretty === null ? (

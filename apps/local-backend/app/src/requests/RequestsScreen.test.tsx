@@ -1172,6 +1172,24 @@ describe('Response views', () => {
     expect(screen.getByLabelText('Response body')).toHaveTextContent(orderResponse.body);
   });
 
+  it('filters a JSON body with a JSONPath and says why a path cannot be read', async () => {
+    setup({ 'POST /runner/send': () => orderResponse });
+    await sendIt();
+    const filter = screen.getByRole('searchbox', { name: 'Filter with a JSONPath' });
+    fireEvent.change(filter, { target: { value: '$..amount' } });
+    expect(screen.getByRole('status')).toHaveTextContent('1 match, shown as a list.');
+    expect(screen.getByLabelText('Response body').textContent).toBe('[\n  510\n]');
+    fireEvent.change(filter, { target: { value: '$.order[' } });
+    expect(screen.getByRole('status')).toHaveTextContent('a [ is not closed');
+    expect(screen.getByLabelText('Response body')).toHaveTextContent('ord_4471');
+    fireEvent.change(filter, { target: { value: '' } });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Raw' }));
+    expect(
+      screen.queryByRole('searchbox', { name: 'Filter with a JSONPath' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows a tree that folds, and copies the path of a value', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
