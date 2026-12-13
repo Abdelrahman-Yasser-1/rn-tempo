@@ -27,7 +27,7 @@ const isLive = (endpoint: EndpointDef): boolean => endpoint.type === 'sse' || en
 
 type Dialog = { kind: 'add' } | { kind: 'edit'; endpoint: EndpointDef } | { kind: 'copy'; endpoint: EndpointDef };
 
-function ScenarioPicker({ backend, endpoint, scenarios }: { backend: string; endpoint: EndpointDef; scenarios: Scenarios }) {
+export function ScenarioPicker({ backend, endpoint, scenarios }: { backend: string; endpoint: EndpointDef; scenarios: Scenarios }) {
   const api = useApi();
   const refresh = useRefresh(backend);
   const names = scenarios.endpoints.find((item) => item.id === endpoint.id)?.scenarios ?? [];
@@ -47,7 +47,7 @@ function ScenarioPicker({ backend, endpoint, scenarios }: { backend: string; end
           pick.mutate(event.target.value);
         }}
       >
-        <option value="">Normal answer</option>
+        <option value="">Normal response</option>
         {names.map((name) => (
           <option key={name} value={name}>
             {name}
