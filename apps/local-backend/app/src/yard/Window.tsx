@@ -26,6 +26,7 @@ import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { MocksScreen } from '../mocks/MocksScreen';
 import { TeamTab } from '../tabs/Team';
+import { TrafficScreen } from '../traffic/TrafficScreen';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
@@ -433,12 +434,22 @@ function SignalWindow() {
               />
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
-                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : 'signal-place'}>
+                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
                     <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} />} />
+                  ) : place === 'traffic' ? (
+                    <BackendOnly
+                      backend={backend}
+                      show={() => (
+                        <TrafficScreen
+                          backend={backend}
+                          onSettings={available('settings', backend, roleFor(backend.path)) ? () => { dispatch({ type: 'place', place: 'settings' }); } : undefined}
+                        />
+                      )}
+                    />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}

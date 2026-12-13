@@ -11,10 +11,9 @@ export const PLACE_NAMES: Record<Place, string> = {
   traffic: 'Traffic',
   settings: 'Settings',
 };
-/** The old tab each place draws. Requests (`RequestsScreen`) and Mocks (`MocksScreen`) have their own screens. */
-export const PLACE_RENDERERS: Record<Exclude<Place, 'runner' | 'mocks'>, TabName> = {
+/** The old tab each place draws. Requests (`RequestsScreen`), Mocks (`MocksScreen`) and Traffic (`TrafficScreen`) have their own screens. */
+export const PLACE_RENDERERS: Record<Exclude<Place, 'runner' | 'mocks' | 'traffic'>, TabName> = {
   content: 'Data',
-  traffic: 'Logs',
   settings: 'Settings',
 };
 /** The guide keeps its own page ids, which still use Signal's place names. */
