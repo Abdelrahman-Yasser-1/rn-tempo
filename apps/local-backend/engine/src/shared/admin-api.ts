@@ -138,7 +138,8 @@ export interface RequestEntry {
   /** The request came through the backend's share link. Absent for requests on the backend's own port. */
   source?: 'shared';
   req: { headers?: unknown } & BodyView;
-  res: BodyView;
+  /** `headers` are the ones the backend set on its response, redacted. Absent on entries with no response of their own (a closed connection, a WebSocket message). */
+  res: { headers?: Record<string, string> } & BodyView;
 }
 
 // ---- data, media and users

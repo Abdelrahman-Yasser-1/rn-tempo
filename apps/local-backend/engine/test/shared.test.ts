@@ -49,6 +49,28 @@ describe('request log entries', () => {
     expect(entry.res.body).toEqual({ accessToken: '[REDACTED]', id: 1 });
   });
 
+  it('keeps the response headers, with secret values hidden', () => {
+    const log = new RequestLog();
+    const entry = log.record({
+      method: 'GET',
+      url: '/me',
+      status: 200,
+      ms: 1,
+      reqHeaders: {},
+      reqBody: undefined,
+      resBody: { id: 1 },
+      resHeaders: { 'x-request-id': 'r1', authorization: 'Bearer hunter2', link: 'key tlb_abcdefgh12345', location: 'app://cb?code=c1&state=s' },
+    });
+    expect(entry.res.headers).toEqual({
+      'x-request-id': 'r1',
+      authorization: '[REDACTED]',
+      link: 'key [REDACTED]',
+      location: 'app://cb?code=%5BREDACTED%5D&state=s',
+    });
+    const bare = log.record({ method: 'GET', url: '/', status: 0, ms: 0, reqHeaders: {}, reqBody: undefined, resBody: undefined });
+    expect(bare.res).not.toHaveProperty('headers');
+  });
+
   it('cuts a big body and marks it truncated', () => {
     const view = viewBody({ text: 'x'.repeat(MAX_BODY_CHARS * 2) });
     expect(view.truncated).toBe(true);
