@@ -112,7 +112,7 @@ it.each(['viewer', 'admin'] as const)(
     renderWithApi(<Window />, makeApi({ team, listBackends: () => Promise.resolve([STOPPED]) }));
     const account = await screen.findByRole('button', { name: 'member@example.test' });
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    const sections = screen.getByRole('navigation', { name: 'Settings sections' });
+    const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
     if (role === 'viewer') {
       // T17.D4: a viewer opens Settings read-only, without the Team section.
       expect(screen.getByRole('status', { name: 'View only' })).toHaveTextContent('You are a viewer');
