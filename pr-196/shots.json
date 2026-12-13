@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Home",
+    "dark": "home-dark.png",
+    "light": "home-light.png"
+  },
+  {
+    "name": "Mocks",
+    "dark": "mocks-dark.png",
+    "light": "mocks-light.png"
+  },
+  {
+    "name": "Content",
+    "dark": "content-dark.png",
+    "light": "content-light.png"
+  },
+  {
+    "name": "Requests",
+    "dark": "requests-dark.png",
+    "light": "requests-light.png"
+  },
+  {
+    "name": "Traffic",
+    "dark": "traffic-dark.png",
+    "light": "traffic-light.png"
+  },
+  {
+    "name": "Settings",
+    "dark": "settings-dark.png",
+    "light": "settings-light.png"
+  },
+  {
+    "name": "Agents",
+    "dark": "agents-dark.png",
+    "light": "agents-light.png"
+  },
+  {
+    "name": "Share",
+    "dark": "share-dark.png",
+    "light": "share-light.png"
+  }
+]
