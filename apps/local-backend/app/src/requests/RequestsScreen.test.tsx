@@ -1394,6 +1394,20 @@ describe('Environments', () => {
   const manage = () => userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
   const nav = () => screen.getByRole('navigation', { name: 'Environment list' });
 
+  it('says secret values are in the .data folder by default', async () => {
+    setup();
+    await manage();
+    expect(screen.getByText(/kept in this backend’s .data folder/)).toBeInTheDocument();
+  });
+
+  it('says secret values are in the keychain when the engine keeps them there', async () => {
+    setup({
+      'GET /runner/environments': () => ({ environments, problems: [], secretsIn: 'keychain' }),
+    });
+    await manage();
+    expect(await screen.findByText(/kept in this Mac’s keychain/)).toBeInTheDocument();
+  });
+
   it('edits an environment, keeping a stored secret, and sets it active', async () => {
     const { calls } = setup({
       'PUT /runner/environments/:name': (request) => ({
