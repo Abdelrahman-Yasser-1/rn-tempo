@@ -1,16 +1,15 @@
 import { useState } from 'react';
 
 import type { BackendStatus } from '../api/types';
-import { EngineLog } from '../tabs/Logs';
 import { LiveRequests } from './LiveRequests';
+import { ServerLog } from './ServerLog';
 import './traffic.css';
 
 type Section = 'live' | 'log';
 
 /**
- * Traffic (T17.D3): its own section list beside Live requests (T1) and the Server log. The server log is still the
- * engine's raw output, as the old Logs tab showed it, until T3 rebuilds it. Live requests stays mounted while the log
- * is open, so Pause, Clear and the filters keep their state.
+ * Traffic (T17.D3): its own section list beside Live requests (T1) and the Server log (T3). Live requests stays
+ * mounted while another section is open, so Pause, Clear and the filters keep their state.
  */
 export function TrafficScreen({
   backend,
@@ -63,10 +62,7 @@ export function TrafficScreen({
       </div>
       {section === 'log' ? (
         <div className="traffic-main">
-          <div className="traffic-head">
-            <h2>Server log</h2>
-          </div>
-          <EngineLog backend={backend} />
+          <ServerLog backend={backend} />
         </div>
       ) : null}
     </div>
