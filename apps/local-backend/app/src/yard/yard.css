@@ -775,3 +775,34 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 .agents-failed {
   color: var(--md-failed);
 }
+
+/* The simulation notice (S3, X5): amber, under the title bar on every place while the backend simulates anything. */
+.yard-simbar {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+  min-height: 28px;
+  padding: var(--md-s1) var(--md-s5);
+  background: var(--md-live-dim);
+  border-bottom: 1px solid var(--md-live);
+  color: var(--md-live);
+  font-size: var(--md-fs-sm);
+}
+.yard-simbar p {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.yard-simbar strong {
+  font-weight: 600;
+}
+.yard-simbar-act {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-live);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

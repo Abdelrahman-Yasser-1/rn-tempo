@@ -24,13 +24,14 @@ import { BackendOnly, backendRenderers } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
-import { SettingsPage } from '../settings/SettingsPage';
+import { SettingsPage, type SectionId } from '../settings/SettingsPage';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
 import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
+import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import {
@@ -78,6 +79,8 @@ function SignalWindow() {
   const tips = useTips();
   const [shortcuts, setShortcuts] = useState(false);
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
+  /** A section Settings should open (the simulation notice's Open Simulate), until the place or backend changes. */
+  const [settingsRequest, setSettingsRequest] = useState<{ backend: string; section: SectionId; seq: number } | null>(null);
   const [narrow, setNarrow] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959px)').matches,
   );
@@ -86,6 +89,7 @@ function SignalWindow() {
   const route = state.route;
   const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
   const canCreate = api.team === null || me.data?.account.owner === true;
+  if (settingsRequest !== null && !(route.kind === 'place' && route.place === 'settings' && route.backend === settingsRequest.backend)) setSettingsRequest(null);
   const roleFor = (path: string): Role =>
     api.team === null || me.data?.account.owner
       ? 'owner'
@@ -358,6 +362,16 @@ function SignalWindow() {
           onForget={setRemoving}
         />
         <div className="signal-main">
+          {backend && route.kind === 'place' && (
+            <SimulationNotice
+              backend={backend}
+              canManage={canManage(backend.path)}
+              onOpen={() => {
+                dispatch({ type: 'place', place: 'settings' });
+                setSettingsRequest({ backend: backend.path, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
+              }}
+            />
+          )}
           {backend && backend.state !== 'running' && (
             <div
               className={`signal-notice ${backend.state}`}
@@ -430,7 +444,7 @@ function SignalWindow() {
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'settings' ? (
-                    <SettingsPage backend={backend} onOpen={open} />
+                    <SettingsPage backend={backend} onOpen={open} request={settingsRequest ?? undefined} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}
