@@ -830,6 +830,67 @@ describe('Requests', () => {
     });
   });
 
+  it('keeps folder headers, and a saved request in it shows the ones it gets', async () => {
+    let stored: RunnerFolderSettings = { path: 'Shop', variables: [] };
+    const { calls } = setup({
+      'GET /runner/request': () => ({
+        ...saved,
+        request: { ...saved.request, headers: [{ name: 'accept', value: 'text/plain' }] },
+      }),
+      'GET /runner/folder-settings': (request) =>
+        request.path.includes('inherited=true')
+          ? {
+              variables: {},
+              ...(stored.headers === undefined
+                ? {}
+                : { headers: stored.headers.map((header) => ({ ...header, from: 'Shop' })) }),
+            }
+          : stored,
+      'PUT /runner/folder-settings': (request) => {
+        stored = json(request) as RunnerFolderSettings;
+        return stored;
+      },
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const form = await screen.findByRole('form', { name: 'Folder settings' });
+    await userEvent.click(within(form).getByRole('button', { name: 'Add header' }));
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Header 1 name' }), 'Accept');
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Header 1 value' }), {
+      target: { value: 'application/json' },
+    });
+    await userEvent.click(within(form).getByRole('button', { name: 'Add header' }));
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Header 2 name' }), 'accept');
+    expect(within(form).getByText('The header accept is listed twice.')).toBeInTheDocument();
+    await userEvent.clear(within(form).getByRole('textbox', { name: 'Header 2 name' }));
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Header 2 name' }), 'X-Tenant');
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Header 2 value' }), {
+      target: { value: '{{tenant}}' },
+    });
+    await userEvent.click(within(form).getByRole('button', { name: 'Save folder settings' }));
+    expect(await within(form).findByText('Saved.')).toBeInTheDocument();
+    expect(json(calls('PUT', '/runner/folder-settings')[0] as HttpRequest)).toEqual({
+      path: 'Shop',
+      variables: [],
+      headers: [
+        { name: 'Accept', value: 'application/json' },
+        { name: 'X-Tenant', value: '{{tenant}}' },
+      ],
+    });
+
+    await userEvent.click(within(pane).getByRole('button', { name: /List products/ }));
+    await userEvent.click(
+      within(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Headers/,
+      }),
+    );
+    const note = await screen.findByRole('note');
+    expect(note).toHaveTextContent('X-Tenant: {{tenant}} from Shop');
+    expect(note).toHaveTextContent(
+      'Accept: application/json from Shop, replaced by this request’s own',
+    );
+  });
+
   it('shows a viewer a folder without changing it', async () => {
     setup(
       {

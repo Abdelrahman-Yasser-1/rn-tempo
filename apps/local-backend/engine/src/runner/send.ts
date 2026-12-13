@@ -664,9 +664,22 @@ export function withFolderAuth(request: RunnerRequest, auth: RunnerFolderAuth | 
 }
 
 /**
+ * A request with its folders' headers added, except those whose name it sets itself (names compare without case).
+ * They go after the request's own headers and before a folder's auth. Values keep their `{{variables}}`.
+ */
+export function withFolderHeaders(request: RunnerRequest, headers: RunnerInherited['headers']): RunnerRequest {
+  const added = (headers ?? []).filter((folder) => !request.headers.some((header) => sameHeader(header.name, folder.name)));
+  if (added.length === 0) return request;
+  return { ...request, headers: [...request.headers, ...added.map(({ name, value }) => ({ name, value }))] };
+}
+
+/** A saved request with what its folders give it: their headers, then their auth. */
+export const withFolders = (request: RunnerRequest, inherited: RunnerInherited): RunnerRequest => withFolderAuth(withFolderHeaders(request, inherited.headers), inherited.auth);
+
+/**
  * Checks a send and fills in its variables. `environment` names an environment whose values come first; `variables`
  * win over them. `lookup` returns an environment's values, or undefined when there is no such environment. A send that
- * names its saved request's `path` gets its folders' variables (under the environment's) and auth from `inherit`.
+ * names its saved request's `path` gets its folders' variables (under the environment's), headers and auth from `inherit`.
  */
 export function prepareSend(
   value: unknown,
@@ -682,7 +695,7 @@ export function prepareSend(
     if (typeof input.path !== 'string') throw new RunnerSendError('"path" is the saved request\'s path, like "Todos/List todos".');
     const inherited = inherit(input.path);
     Object.assign(variables, inherited.variables);
-    parsed = { ok: true, request: withFolderAuth(parsed.request, inherited.auth) };
+    parsed = { ok: true, request: withFolders(parsed.request, inherited) };
   }
   let environment: string | undefined;
   if (input.environment !== undefined) {

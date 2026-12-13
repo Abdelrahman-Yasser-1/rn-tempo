@@ -39,7 +39,7 @@ import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
 import { CodeSheet } from './CodeSheet';
 import { mergeRerun, reportFileName } from './runs';
-import { authSummary } from './FolderSettings';
+import { authSummary, FolderHeadersNote } from './FolderSettings';
 import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { HistoryView } from './HistoryView';
@@ -890,7 +890,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 />
               </>
             ) : part === 'headers' ? (
-              <HeadersSection {...props} />
+              <>
+                <FolderHeadersNote
+                  headers={inherited.data?.headers}
+                  own={tab.input.request.headers}
+                />
+                <HeadersSection {...props} />
+              </>
             ) : part === 'settings' ? (
               <SettingsSection
                 key={`${tab.id}-settings`}

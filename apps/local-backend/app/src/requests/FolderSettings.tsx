@@ -1,6 +1,11 @@
 import { useState } from 'react';
 
-import type { RunnerFolderAuth, RunnerFolderSettings } from '../api/admin-api.gen';
+import type {
+  RunnerFolderAuth,
+  RunnerFolderSettings,
+  RunnerHeader,
+  RunnerInherited,
+} from '../api/admin-api.gen';
 
 type Kind = 'none' | RunnerFolderAuth['kind'];
 type Row = Readonly<{ id: number; name: string; value: string }>;
@@ -52,6 +57,45 @@ export function authSummary(auth: RunnerFolderAuth | undefined): string {
   return `API key ${auth.name} in the ${auth.place === 'header' ? 'headers' : 'query'}.`;
 }
 
+/** Under a request's Headers: the headers its folders add, and those its own headers replace. */
+export function FolderHeadersNote({
+  headers,
+  own,
+}: Readonly<{ headers: RunnerInherited['headers']; own: readonly RunnerHeader[] }>) {
+  if (headers === undefined || headers.length === 0) return null;
+  const replaced = (name: string) =>
+    own.some((header) => header.name.toLowerCase() === name.toLowerCase());
+  return (
+    <div className="runner-muted runner-folder-headers" role="note">
+      <p>Its folders add these headers when they are not set below:</p>
+      <ul>
+        {headers.map((header) => (
+          <li key={header.name.toLowerCase()}>
+            <code>
+              {header.name}: {header.value}
+            </code>{' '}
+            from {header.from}
+            {replaced(header.name) ? ', replaced by this request’s own' : ''}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The first thing wrong with the headers, or null. */
+export function headersProblem(rows: readonly Row[]): string | null {
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const name = row.name.trim();
+    if (name === '' && row.value === '') continue;
+    if (!HEADER_NAME.test(name)) return `"${name}" is not a header name.`;
+    if (seen.has(name.toLowerCase())) return `The header ${name} is listed twice.`;
+    seen.add(name.toLowerCase());
+  }
+  return null;
+}
+
 /** The first thing wrong with the variables, or null. */
 function variablesProblem(rows: readonly Row[]): string | null {
   const seen = new Set<string>();
@@ -67,11 +111,15 @@ function variablesProblem(rows: readonly Row[]): string | null {
 }
 
 let nextId = 0;
-const rowsOf = (settings: RunnerFolderSettings | undefined): Row[] =>
-  (settings?.variables ?? []).map((variable) => {
+const rowsOf = (pairs: readonly { name: string; value: string }[] | undefined): Row[] =>
+  (pairs ?? []).map((pair) => {
     nextId += 1;
-    return { id: nextId, ...variable };
+    return { id: nextId, ...pair };
   });
+const pairsOf = (rows: readonly Row[]) =>
+  rows
+    .filter((row) => row.name.trim() !== '' || row.value !== '')
+    .map((row) => ({ name: row.name.trim(), value: row.value }));
 
 export type FolderSettingsProps = Readonly<{
   /** The folder's settings, or undefined while they load. */
@@ -81,11 +129,12 @@ export type FolderSettingsProps = Readonly<{
 }>;
 
 /**
- * A folder's own variables and auth (R10), kept in its `.folder.json`: every request inside gets the variables (under
- * the environment's) and, unless it sets its own, the auth. Mount it with `key` set to the settings it shows.
+ * A folder's own variables, auth and headers (R10), kept in its `.folder.json`: every request inside gets the variables
+ * (under the environment's) and, unless it sets its own, the auth and each header. Mount it with `key` set to the settings it shows.
  */
 export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsProps) {
-  const [rows, setRows] = useState<Row[]>(() => rowsOf(settings));
+  const [rows, setRows] = useState<Row[]>(() => rowsOf(settings?.variables));
+  const [headerRows, setHeaderRows] = useState<Row[]>(() => rowsOf(settings?.headers));
   const [kind, setKind] = useState<Kind>(settings?.auth?.kind ?? 'none');
   const [fields, setFields] = useState<Fields>(() => fieldsOf(settings?.auth));
   const [state, setState] = useState<{ saving?: boolean; error?: string; saved?: boolean }>({});
@@ -93,6 +142,7 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
 
   const problem =
     variablesProblem(rows) ??
+    headersProblem(headerRows) ??
     (kind === 'apikey' && !HEADER_NAME.test(fields.keyName.trim())
       ? 'The key needs a name, like X-API-Key.'
       : null);
@@ -104,15 +154,21 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
     setRows((previous) => previous.map((row) => (row.id === id ? { ...row, ...change } : row)));
     setState({});
   };
+  const setHeaderRow = (id: number, change: Partial<Row>) => {
+    setHeaderRows((previous) =>
+      previous.map((row) => (row.id === id ? { ...row, ...change } : row)),
+    );
+    setState({});
+  };
   const save = () => {
     const auth = authOf(kind, fields);
+    const headers = pairsOf(headerRows);
     setState({ saving: true });
     onSave({
       path: settings.path,
-      variables: rows
-        .filter((row) => row.name.trim() !== '' || row.value !== '')
-        .map((row) => ({ name: row.name.trim(), value: row.value })),
+      variables: pairsOf(rows),
       ...(auth === undefined ? {} : { auth }),
+      ...(headers.length === 0 ? {} : { headers }),
     }).then(
       () => {
         setState({ saved: true });
@@ -149,6 +205,27 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
         )}
         <h3>Auth for this folder</h3>
         <p>{authSummary(settings.auth)}</p>
+        <h3>Folder headers</h3>
+        {settings.headers === undefined ? (
+          <p className="runner-muted">None.</p>
+        ) : (
+          <table className="runner-env-table">
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {settings.headers.map((header) => (
+                <tr key={header.name}>
+                  <td>{header.name}</td>
+                  <td>{header.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     );
 
@@ -323,6 +400,72 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
           </label>
         </>
       )}
+
+      <h3>Folder headers</h3>
+      <p className="runner-muted">
+        Sent by every request inside that doesn&apos;t set a header of the same name. An inner
+        folder&apos;s win over an outer one&apos;s. Values can use {'{{variables}}'}.
+      </p>
+      {headerRows.length > 0 && (
+        <table className="runner-env-table">
+          <thead>
+            <tr>
+              <th>Header</th>
+              <th>Value</th>
+              <th>
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {headerRows.map((row, index) => (
+              <tr key={row.id}>
+                <td>
+                  <input
+                    aria-label={`Header ${String(index + 1)} name`}
+                    value={row.name}
+                    spellCheck={false}
+                    onChange={(event) => {
+                      setHeaderRow(row.id, { name: event.target.value });
+                    }}
+                  />
+                </td>
+                <td>
+                  <input
+                    aria-label={`Header ${String(index + 1)} value`}
+                    value={row.value}
+                    spellCheck={false}
+                    onChange={(event) => {
+                      setHeaderRow(row.id, { value: event.target.value });
+                    }}
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    aria-label={`Remove header ${row.name === '' ? String(index + 1) : row.name}`}
+                    onClick={() => {
+                      setHeaderRows((previous) => previous.filter((item) => item.id !== row.id));
+                      setState({});
+                    }}
+                  >
+                    ×
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          nextId += 1;
+          setHeaderRows((previous) => [...previous, { id: nextId, name: '', value: '' }]);
+        }}
+      >
+        Add header
+      </button>
       {problem !== null && <p className="runner-error">{problem}</p>}
       {state.error !== undefined && (
         <p role="alert" className="runner-error">

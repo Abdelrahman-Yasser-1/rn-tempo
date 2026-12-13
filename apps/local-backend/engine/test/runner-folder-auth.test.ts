@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { prepareSend, withFolderAuth } from '../src/runner/send.ts';
+import { prepareSend, withFolderAuth, withFolderHeaders } from '../src/runner/send.ts';
 import type { RunnerInherited } from '../src/shared/admin-api.ts';
 
 const request = (headers: { name: string; value: string }[] = [], url = 'https://api.test/items') => ({ method: 'GET', url, headers });
@@ -32,3 +32,33 @@ describe('folder auth', () => {
     expect(prepared.written.headers).toEqual([{ name: 'Authorization', value: 'Bearer {{token}}' }]);
   });
 });
+
+describe('folder headers', () => {
+  it('adds the headers a request doesn\'t set itself, after its own', () => {
+    const own = request([{ name: 'accept', value: 'text/plain' }]);
+    const folders = [
+      { name: 'Accept', value: 'application/json', from: 'Shop' },
+      { name: 'X-Tenant', value: '{{tenant}}', from: 'Shop/Cart' },
+    ];
+    expect(withFolderHeaders(own, folders).headers).toEqual([
+      { name: 'accept', value: 'text/plain' },
+      { name: 'X-Tenant', value: '{{tenant}}' },
+    ]);
+    expect(withFolderHeaders(own, undefined)).toBe(own);
+    expect(withFolderHeaders(own, [{ name: 'ACCEPT', value: 'x', from: 'Shop' }])).toBe(own);
+  });
+
+  it('fills their variables in a send that names its path, before the folder auth', () => {
+    const prepared = prepareSend({ request: request(), path: 'Shop/Cart/Get' }, undefined, (): RunnerInherited => ({
+      variables: { tenant: 'acme', token: 't0k' },
+      headers: [{ name: 'X-Tenant', value: '{{tenant}}', from: 'Shop' }],
+      auth: { kind: 'bearer', token: '{{token}}' },
+      authFrom: 'Shop',
+    }));
+    expect(prepared.request.headers).toEqual([
+      { name: 'X-Tenant', value: 'acme' },
+      { name: 'Authorization', value: 'Bearer t0k' },
+    ]);
+  });
+});
+

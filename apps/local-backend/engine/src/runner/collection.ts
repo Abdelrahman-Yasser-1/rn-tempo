@@ -4,7 +4,7 @@ import type { RunnerFolder, RunnerRequest, RunnerResponse, RunnerRun, RunnerRunR
 import { missingMessage, runChecks } from './checks.ts';
 import { liveKindOf } from './codegen-live.ts';
 import { collator, RunnerFileNotFound, splitPath, type RunnerFiles } from './files.ts';
-import { prepareSend, RunnerNetworkError, RunnerSendError, withFolderAuth } from './send.ts';
+import { prepareSend, RunnerNetworkError, RunnerSendError, withFolders } from './send.ts';
 
 /** Sends one prepared request: over the network on a local engine, in process on a team server. */
 export type RunnerSender = (request: RunnerRequest, settings: RunnerSendSettings) => Promise<RunnerResponse>;
@@ -136,7 +136,7 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     try {
       const inherited = files.inherited(step.path, 'request');
       const variables = { ...inherited.variables, ...values, ...overrides };
-      const { request, settings } = prepareSend({ request: withFolderAuth(saved.request, inherited.auth), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
+      const { request, settings } = prepareSend({ request: withFolders(saved.request, inherited), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
       const response = await send(request, settings);
       const answered = { status: response.status, totalMs: response.timing.totalMs, size: response.size };
       const checks = saved.checks ?? [];

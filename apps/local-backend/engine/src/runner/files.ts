@@ -11,7 +11,6 @@ import type {
   RunnerExample,
   RunnerExampleSaved,
   RunnerFolder,
-  RunnerFolderAuth,
   RunnerFolderSettings,
   RunnerHistoryEntry,
   RunnerInherited,
@@ -175,15 +174,21 @@ const FolderAuthSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('apikey'), name: z.string().regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,200}$/), place: z.enum(['header', 'query']), value: z.string().max(10_000) }),
 ]);
 const FolderVariablesSchema = z.array(z.strictObject({ name: z.string(), value: z.string().max(10_000) })).max(MAX_VARIABLES);
+const MAX_FOLDER_HEADERS = 50;
+const FolderHeadersSchema = z
+  .array(z.strictObject({ name: z.string().regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,200}$/), value: z.string().max(10_000) }))
+  .max(MAX_FOLDER_HEADERS);
 
 /** A folder's variables and auth as stored. A part that doesn't parse is left out, so one bad edit doesn't stop sends. */
-function folderSettingsAt(folder: string): { variables: RunnerFolderSettings['variables']; auth?: RunnerFolderAuth } {
+function folderSettingsAt(folder: string): Omit<RunnerFolderSettings, 'path'> {
   const stored = readFolderFile(folder);
   const variables = FolderVariablesSchema.safeParse(stored.variables ?? []);
   const auth = FolderAuthSchema.safeParse(stored.auth);
+  const headers = FolderHeadersSchema.safeParse(stored.headers ?? []);
   return {
     variables: variables.success ? variables.data.filter((variable) => isVariableName(variable.name)) : [],
     ...(auth.success ? { auth: auth.data } : {}),
+    ...(headers.success && headers.data.length > 0 ? { headers: headers.data } : {}),
   };
 }
 
@@ -520,7 +525,7 @@ export class RunnerFiles {
     return { folder: parts.join('/'), order: kept };
   }
 
-  /** A collection's or folder's own variables and auth (`.folder.json`). */
+  /** A collection's or folder's own variables, auth and headers (`.folder.json`). */
   folderSettings(path: unknown): RunnerFolderSettings {
     const parts = splitPath(path, 'folder');
     const dir = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
@@ -528,10 +533,10 @@ export class RunnerFiles {
     return { path: parts.join('/'), ...folderSettingsAt(dir) };
   }
 
-  /** Replaces a collection's or folder's variables and auth, keeping its order. */
+  /** Replaces a collection's or folder's variables, auth and headers, keeping its order. */
   writeFolderSettings(input: unknown): RunnerFolderSettings {
     const raw = (typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {}) as Record<string, unknown>;
-    for (const key of Object.keys(raw)) if (!['path', 'variables', 'auth'].includes(key)) throw new RunnerSendError(`"${key}" is not part of a folder's settings.`);
+    for (const key of Object.keys(raw)) if (!['path', 'variables', 'auth', 'headers'].includes(key)) throw new RunnerSendError(`"${key}" is not part of a folder's settings.`);
     if (typeof raw.path !== 'string') throw new RunnerSendError('Send { "path": "Collection/Folder", "variables": [ { "name": "…", "value": "…" } ], "auth"?: { … } }.');
     const parts = splitPath(raw.path, 'folder');
     const dir = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
@@ -546,7 +551,17 @@ export class RunnerFiles {
     }
     const auth = raw.auth === undefined || raw.auth === null ? undefined : FolderAuthSchema.safeParse(raw.auth);
     if (auth !== undefined && !auth.success) throw new RunnerSendError('"auth" is { "kind": "bearer", "token" }, { "kind": "basic", "username", "password" } or { "kind": "apikey", "name", "place": "header" | "query", "value" }.');
+    const headers = FolderHeadersSchema.safeParse(raw.headers ?? []);
+    if (!headers.success) throw new RunnerSendError(`"headers" is a list of at most ${String(MAX_FOLDER_HEADERS)} { "name", "value" }, each name a header name and each value at most 10000 characters.`);
+    const headerNames = new Set<string>();
+    for (const header of headers.data) {
+      const key = header.name.toLowerCase();
+      if (headerNames.has(key)) throw new RunnerSendError(`The header "${header.name}" is listed twice.`);
+      headerNames.add(key);
+    }
     const settings = readFolderFile(dir);
+    if (headers.data.length === 0) delete settings.headers;
+    else settings.headers = headers.data;
     if (variables.data.length === 0) delete settings.variables;
     else settings.variables = variables.data;
     if (auth === undefined) delete settings.auth;
@@ -562,24 +577,32 @@ export class RunnerFiles {
   }
 
   /**
-   * What a saved request or folder gets from the folders around it, from its collection inwards: variables merged
-   * (inner over outer) and the nearest auth. A request path leaves out its own name; a folder counts itself.
+   * What a saved request or folder gets from the folders around it, from its collection inwards: variables and headers
+   * merged (inner over outer) and the nearest auth. A request path leaves out its own name; a folder counts itself.
    */
   inherited(path: string, kind: 'request' | 'folder'): RunnerInherited {
     const parts = splitPath(path, kind);
     const chain = kind === 'request' ? parts.slice(0, -1) : parts;
-    const result: { variables: Record<string, string>; auth?: RunnerFolderAuth; authFrom?: string } = { variables: {} };
+    const result: RunnerInherited = { variables: {} };
+    const headers = new Map<string, { name: string; value: string; from: string }>();
     let dir = this.requestsRoot;
     for (const [index, part] of chain.entries()) {
       dir = join(dir, part);
       if (kindOf(dir) !== 'dir') break;
       const settings = folderSettingsAt(dir);
+      const from = chain.slice(0, index + 1).join('/');
       for (const variable of settings.variables) result.variables[variable.name] = variable.value;
       if (settings.auth !== undefined) {
         result.auth = settings.auth;
-        result.authFrom = chain.slice(0, index + 1).join('/');
+        result.authFrom = from;
+      }
+      for (const header of settings.headers ?? []) {
+        const key = header.name.toLowerCase();
+        headers.delete(key);
+        headers.set(key, { ...header, from });
       }
     }
+    if (headers.size > 0) result.headers = [...headers.values()];
     return result;
   }
 

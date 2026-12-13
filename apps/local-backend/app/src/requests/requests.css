@@ -1316,6 +1316,18 @@
   gap: var(--md-s3);
 }
 
+/* Under a request's Headers: what its folders add. */
+.runner-folder-headers {
+  margin-bottom: var(--md-s3);
+}
+.runner-folder-headers p {
+  margin: 0 0 var(--md-s2);
+}
+.runner-folder-headers ul {
+  margin: 0;
+  padding-left: var(--md-s5);
+}
+
 /* The response's Cookies view: what it set, then the jar. */
 .runner-cookie-view {
   display: flex;
