@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RunnerRunReport, RunnerRunResult } from '../api/admin-api.gen';
 
-import { checksText, mergeRerun, reportFileName, runCommand, shellWord } from './runs';
+import { checksText, failedPaths, mergeRerun, reportFileName, runCommand, shellWord } from './runs';
 
 const listed: RunnerRunResult = {
   path: 'Shop/Orders/List',
@@ -75,5 +75,31 @@ describe('run report', () => {
       startedAt: '2026-12-12T10:05:00.000Z',
     });
     expect(merged.results.map((result) => result.status)).toEqual([200, 201]);
+  });
+
+  it('keeps skipped live requests out of the failures and out of Re-run failed', () => {
+    const feed: RunnerRunResult = {
+      path: 'Shop/Orders/Feed',
+      name: 'Feed',
+      method: 'WS',
+      passed: false,
+      skipped: true,
+      error: 'A WebSocket stays open, so a run does not send it. Open it on its own.',
+    };
+    const withLive: RunnerRunReport = {
+      ...report,
+      total: 3,
+      skipped: 1,
+      results: [...report.results, feed],
+    };
+    expect(failedPaths(withLive)).toEqual(['Shop/Orders/Pay']);
+    const merged = mergeRerun(withLive, {
+      ...report,
+      total: 1,
+      passed: 1,
+      failed: 0,
+      results: [{ path: 'Shop/Orders/Pay', name: 'Pay', passed: true, status: 201, totalMs: 25 }],
+    });
+    expect(merged).toMatchObject({ total: 3, passed: 2, failed: 0, skipped: 1 });
   });
 });
