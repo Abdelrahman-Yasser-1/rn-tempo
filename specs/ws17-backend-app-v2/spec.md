@@ -407,6 +407,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - The X5 simulation notice shows on every place while simulation is on.
 - [ ] **T17.D5** Coverage and clean-up.
   - **Coverage test:** it maps every old tab and setting to its Signal screen ID (from the design's Coverage table) and fails when an old feature has no mounted home.
+    - Done as: `app/src/yard/coverage.ts` maps the ten tabs `shell/BackendView` mounted and the old Settings sections to Night Yard IDs and the component that hosts each now; `coverage.test.tsx` (AC-D5-1 to AC-D5-5) opens the window and finds each home. The old Inbox's captured request, Replay and Clear live in Mocks' Captured view (E7). D8, T5, T6, G3, the expectations and Share are listed as deferred with their phase.
   - **Delete:** the old `tabs/` wrappers and `shell/BackendView` once nothing uses them.
   - **Re-run** the unslop review on the built app and attach the report. The target is at least 20/24.
 
