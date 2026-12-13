@@ -134,4 +134,22 @@ describe('Tabs', () => {
     } finally { width.mockRestore(); client.mockRestore(); }
   });
 
+  it('AC-8: fixed tabs have no close buttons, menu, reordering or command-W', async () => {
+    closed.mockClear();
+    reordered.mockClear();
+    const views: readonly TabItem[] = [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }];
+    render(<Tabs id="fixed" variant="segmented" fixed tabs={views} activeId="one" labels={labels}
+      onActivate={vi.fn()} onClose={closed} onPin={vi.fn()} onReorder={reordered} />);
+    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
+    expect(tab('One')).toHaveAttribute('draggable', 'false');
+    tab('One').focus();
+    await userEvent.keyboard('{Alt>}[ArrowRight]{/Alt}');
+    fireEvent.keyDown(tab('One'), { key: 'F10', shiftKey: true });
+    fireEvent.contextMenu(tab('One'));
+    fireEvent.keyDown(document, { key: 'w', metaKey: true });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(reordered).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+  });
+
 });

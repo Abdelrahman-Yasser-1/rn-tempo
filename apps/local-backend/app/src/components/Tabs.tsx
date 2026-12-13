@@ -38,6 +38,8 @@ export type TabsProps = Readonly<{
   onClose: (ids: readonly string[]) => void;
   onPin: (id: string, pinned: boolean) => void;
   onReorder: (ids: readonly string[]) => void;
+  /** A fixed set of views (a detail's tabs): no close buttons, no menu, no reordering and no ⌘W. */
+  fixed?: boolean;
 }>;
 
 export function tabWiring(group: string, id: string) {
@@ -61,7 +63,7 @@ export function TabPanel({ groupId, tabId, active, children, onEdit }: Readonly<
 
 type OpenMenu = Readonly<{ target: string; overflow?: boolean; position: MenuPosition; trigger: HTMLElement }>;
 
-export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose, onPin, onReorder }: TabsProps) {
+export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose, onPin, onReorder, fixed = false }: TabsProps) {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<string | null>(null);
@@ -87,7 +89,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
   }, [id, activeId, tabs]);
   useEffect(() => {
     const close = (event: globalThis.KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'w' || event.altKey || !active) return;
+      if (fixed || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'w' || event.altKey || !active) return;
       const focused = document.activeElement;
       const panel = document.getElementById(tabWiring(id, active.id).panelId);
       if (!root.current?.contains(focused) && !panel?.contains(focused)) return;
@@ -96,13 +98,14 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     };
     document.addEventListener('keydown', close);
     return () => { document.removeEventListener('keydown', close); };
-  }, [active, id, onClose]);
+  }, [active, fixed, id, onClose]);
 
   function activate(target: string) {
     onActivate(target);
     document.getElementById(tabWiring(id, target).tabId)?.focus();
   }
   function reorder(source: string, target: string) {
+    if (fixed) return;
     const sourceIndex = tabs.findIndex((tab) => tab.id === source);
     const targetIndex = tabs.findIndex((tab) => tab.id === target);
     if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return;
@@ -118,6 +121,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     if (source) reorder(source, target);
   }
   function open(target: string, trigger: HTMLElement, position: MenuPosition) {
+    if (fixed) return;
     onActivate(target);
     setMenu({ target, trigger, position });
   }
@@ -138,9 +142,9 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
         return <div className="md-tab-wrap" role="presentation" key={tab.id} data-active={tab.id === activeId}>
           <button type="button" role="tab" id={wiring.tabId} aria-controls={wiring.panelId}
             aria-selected={tab.id === activeId} tabIndex={tab.id === focusId ? 0 : -1}
-            className="md-tab" draggable
+            className="md-tab" draggable={!fixed}
             onClick={() => { onActivate(tab.id); }}
-            onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); if (!tab.pinned) onClose([tab.id]); } }}
+            onAuxClick={(event) => { if (event.button === 1) { event.preventDefault(); if (!tab.pinned && !fixed) onClose([tab.id]); } }}
             onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }}
             onContextMenu={(event) => { event.preventDefault(); open(tab.id, event.currentTarget, { x: event.clientX, y: event.clientY }); }}
             onKeyDown={(event) => {
@@ -158,7 +162,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
             <span className="md-tab-title">{tab.title}</span>
             {tab.dirty && <span className="md-tab-unsaved" role="img" aria-label={labels.unsaved} />}
           </button>
-          {!tab.pinned && <button type="button" className="md-tab-close" aria-label={labels.close(tab.title)}
+          {!tab.pinned && !fixed && <button type="button" className="md-tab-close" aria-label={labels.close(tab.title)}
             onClick={() => { onClose([tab.id]); }}><span aria-hidden="true">×</span></button>}
         </div>;
       })}
