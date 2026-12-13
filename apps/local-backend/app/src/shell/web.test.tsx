@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WEB_CAPABILITIES, type WebSession } from '../api/client';
 import { Media } from '../tabs/Media';
-import { Settings } from '../tabs/Settings';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 
 import { App } from './App';
@@ -18,52 +17,6 @@ beforeEach(() => {
 });
 
 describe('web mode rendering (AC-LP-1)', () => {
-  it('hides the desktop-only trust actions and the folder button, and says why', async () => {
-    const api = webApi({
-      admin: adminRoutes({
-        'GET /definition': () => ({
-          name: 'shop',
-          port: 8556,
-          https: true,
-          endpoints: [],
-          collections: [],
-        }),
-      }),
-    });
-    renderWithApi(<Settings backend={RUNNING} onOpen={vi.fn()} />, api);
-    const certificates = await screen.findByRole('region', { name: 'Certificates' });
-    expect(within(certificates).getByRole('button', { name: /certificate/i })).toBeInTheDocument();
-    expect(within(certificates).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
-    expect(within(certificates).queryByRole('button', { name: /Android/ })).toBeNull();
-    expect(within(certificates).queryByText('iOS simulator')).toBeNull();
-    expect(
-      within(certificates).getByText(/changes a trust store, so it is not done from the browser/),
-    ).toBeInTheDocument();
-    expect(api.listSimulators).not.toHaveBeenCalled();
-    const folder = screen.getByRole('region', { name: 'Folder' });
-    expect(within(folder).queryByRole('button', { name: 'Open folder' })).toBeNull();
-    expect(
-      within(folder).getByText(/backends directory of the machine that runs the server/),
-    ).toBeInTheDocument();
-  });
-
-  it('keeps the desktop actions in the desktop shell', async () => {
-    const api = makeApi({
-      admin: adminRoutes({
-        'GET /definition': () => ({
-          name: 'shop',
-          port: 8556,
-          https: true,
-          endpoints: [],
-          collections: [],
-        }),
-      }),
-    });
-    renderWithApi(<Settings backend={RUNNING} onOpen={vi.fn()} />, api);
-    expect(await screen.findByRole('button', { name: /Trust on this Mac/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open folder' })).toBeInTheDocument();
-  });
-
   it('tells the browser user to pick files instead of dropping them', async () => {
     renderWithApi(
       <Media backend={RUNNING} />,

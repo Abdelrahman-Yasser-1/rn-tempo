@@ -1,0 +1,46 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { RoleProvider } from '../hooks/team';
+import { adminRoutes, makeApi, renderWithApi } from '../test/fakeApi';
+
+import { ExportMenu } from './ExportMenu';
+
+// Mocks (mocks/MocksScreen) still shows this menu above the routes.
+
+const collection = { info: { name: 'shop' }, item: [] };
+const exportApi = () => makeApi({ admin: adminRoutes({ 'GET /openapi': () => ({ openapi: '3.1.0' }), 'GET /export/postman': () => collection }) });
+
+describe('the Export menu', () => {
+  it('T17.H5 exports an OpenAPI document, a Postman collection or the backend archive', async () => {
+    const api = exportApi();
+    vi.mocked(api.saveExport).mockResolvedValue('/Users/me/shop.json');
+    renderWithApi(<ExportMenu backend="/work/shop" name="shop" />, api);
+    const menu = screen.getByRole('combobox', { name: 'Export' });
+    await userEvent.selectOptions(menu, 'Postman collection');
+    await waitFor(() => {
+      expect(api.saveExport).toHaveBeenCalledWith('shop.postman_collection', 'json', `${JSON.stringify(collection, null, 2)}\n`);
+    });
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved to /Users/me/shop.json.');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Export' }), 'OpenAPI document');
+    await waitFor(() => {
+      expect(api.saveExport).toHaveBeenCalledWith('shop-openapi', 'json', expect.stringContaining('"openapi": "3.1.0"'));
+    });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Export' }), 'Backend archive (.zip)');
+    await waitFor(() => {
+      expect(api.exportSnapshot).toHaveBeenCalledWith('/work/shop');
+    });
+  });
+
+  it('T17.H5 offers the backend archive to admins only', () => {
+    renderWithApi(
+      <RoleProvider role="editor">
+        <ExportMenu backend="/work/shop" name="shop" />
+      </RoleProvider>,
+      exportApi(),
+    );
+    expect(screen.getByRole('option', { name: 'Postman collection' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Backend archive (.zip)' })).toBeNull();
+  });
+});
