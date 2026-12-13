@@ -82,6 +82,20 @@
     width: 320px;
   }
 }
+/* Below 960px the list has no room beside the editor, so the editor covers it until it closes. */
+@media (max-width: 959px) {
+  .content-split:has(> .entries-editor) {
+    position: relative;
+  }
+  .content-split > .content-record.entries-editor {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: auto;
+    border-left: 0;
+    background: var(--md-ink);
+  }
+}
 .entries-status {
   display: flex;
   flex-wrap: wrap;
