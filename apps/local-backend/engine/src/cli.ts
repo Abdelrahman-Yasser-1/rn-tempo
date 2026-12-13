@@ -293,7 +293,7 @@ async function main(): Promise<void> {
       const report = await runFromCli(root, collection, { environment: values.env, vars: values.var, baseUrl: values['base-url'] });
       if (values.junit !== undefined) writeFileSync(resolve(values.junit), junitReport(report));
       process.stdout.write(values.json === true ? `${JSON.stringify(report, null, 2)}\n` : formatRunReport(report));
-      process.exit(report.failed === 0 && report.total > 0 ? 0 : 1);
+      process.exit(report.failed === 0 && report.passed > 0 ? 0 : 1); // a run of only skipped live requests checked nothing
       return;
     }
     case 'snapshot': {
