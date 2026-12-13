@@ -8,15 +8,14 @@ import { junitReport, parseReport, parseRun, runCollection } from './runner/coll
 import { cookieJarIn } from './runner/cookies.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
-import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles } from './runner/files.ts';
+import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER } from './runner/files.ts';
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
-const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
 
 /**
  * A copy of a runner body for the audit, with what may carry a credential hidden: the values of sensitive headers (of a
@@ -28,8 +27,8 @@ export function runnerAuditBody(route: string, body: unknown): unknown {
   if (route.startsWith('PUT /runner/environments/') && Array.isArray(copy.variables)) {
     copy.variables = copy.variables.map((variable: unknown) => (typeof variable === 'object' && variable !== null && (variable as { secret?: unknown }).secret === true && 'value' in variable ? { ...variable, value: HIDDEN } : variable));
   }
-  // A request's headers, and the headers of a response saved as a scenario.
-  for (const part of [copy.request, copy.response]) {
+  // A request's headers, and the headers of a response saved as a scenario or an example.
+  for (const part of [copy.request, copy.response, route.startsWith('PUT /runner/example') ? copy : undefined]) {
     if (typeof part === 'object' && part !== null && Array.isArray((part as { headers?: unknown }).headers)) {
       const headers = (part as { headers: unknown[] }).headers;
       (part as { headers: unknown[] }).headers = headers.map((header) => (typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name) ? { ...header, value: HIDDEN } : header));
@@ -306,6 +305,8 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           return jsonReply(created ? 201 : 200, saved satisfies SavedRequest);
         }),
     },
+    { method: 'PUT', pattern: '/runner/example', handler: (ctx) => withJson(ctx, (value) => jsonReply(200, files.saveExample(ctx.query.get('path'), value) satisfies RunnerExampleSaved)) },
+    { method: 'DELETE', pattern: '/runner/example', handler: (ctx) => fileReply(() => jsonReply(200, files.deleteExample(ctx.query.get('path'), ctx.query.get('name')) satisfies SavedRequest)) },
     {
       method: 'DELETE',
       pattern: '/runner/request',

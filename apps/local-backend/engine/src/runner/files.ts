@@ -8,6 +8,8 @@ import type { SecretStore } from '../secrets.ts';
 import type {
   RunnerEnvironment,
   RunnerEnvironmentInput,
+  RunnerExample,
+  RunnerExampleSaved,
   RunnerFolder,
   RunnerFolderAuth,
   RunnerFolderSettings,
@@ -39,6 +41,29 @@ const MAX_DEPTH = 8;
 const MAX_ENTRIES = 5000;
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_VARIABLES = 500;
+const MAX_EXAMPLES = 10;
+const MAX_EXAMPLE_BODY = 256 * 1024;
+
+/** Header names that can carry a session or a key: hidden in the audit and never kept in an example. */
+export const SENSITIVE_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key)$|token|secret|key|password/i;
+
+const ExampleSchema = z.strictObject({
+  name: z.string().trim().min(1, 'An example has a name.').max(100, 'An example name is at most 100 characters.'),
+  status: z.number().int().min(100).max(599),
+  statusText: z.string().max(200),
+  headers: z.array(z.strictObject({ name: z.string().min(1).max(1000), value: z.string().max(16 * 1024) })).max(200),
+  body: z.string().max(MAX_EXAMPLE_BODY, 'An example body is at most 256 KB of text.'),
+  savedAt: z.string().max(40),
+});
+
+/** The examples a request file holds; any that can't be read are left out rather than failing the request. */
+function parseExamples(value: unknown): RunnerExample[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_EXAMPLES).flatMap((item) => {
+    const parsed = ExampleSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
 /** A folder's own settings (the order of what's inside, for now). Hidden, so it is never listed as a request. */
 export const FOLDER_FILE = '.folder.json';
 
@@ -79,7 +104,7 @@ export function splitPath(path: unknown, kind: 'request' | 'folder'): string[] {
 export const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
 const SettingsSchema = z.strictObject({ followRedirects: z.boolean().optional(), timeoutMs: z.number().positive().finite().optional(), insecureTls: z.boolean().optional() });
-const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional(), checks: z.unknown().optional(), extract: z.unknown().optional() });
+const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, settings: SettingsSchema.optional(), description: z.string().max(10_000).optional(), checks: z.unknown().optional(), extract: z.unknown().optional(), examples: z.unknown().optional() });
 const VariableFileSchema = z.union([z.strictObject({ name: z.string(), value: z.string() }), z.strictObject({ name: z.string(), secret: z.literal(true) })]);
 const EnvironmentFileSchema = z.strictObject({ variables: z.array(VariableFileSchema).max(MAX_VARIABLES) });
 
@@ -258,11 +283,12 @@ export class RunnerFiles {
     }
     const parsed = RequestFileSchema.safeParse(json);
     if (!parsed.success) throw new RunnerSendError(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'file'}: ${issue.message}`).join('; '));
-    const { settings, description, checks: rawChecks, extract: rawExtract, ...rest } = parsed.data;
+    const { settings, description, checks: rawChecks, extract: rawExtract, examples: rawExamples, ...rest } = parsed.data;
     const request = parseRunnerRequest(rest);
     if (!request.ok) throw new RunnerSendError(request.problems.join('; '));
     const checks = parseChecks(rawChecks);
     const extract = parseExtracts(rawExtract);
+    const examples = parseExamples(rawExamples);
     return {
       path,
       name: path.split('/').at(-1) ?? '',
@@ -271,6 +297,7 @@ export class RunnerFiles {
       ...(description === undefined ? {} : { description }),
       ...(checks.length === 0 ? {} : { checks }),
       ...(extract.length === 0 ? {} : { extract }),
+      ...(examples.length === 0 ? {} : { examples }),
     };
   }
 
@@ -307,8 +334,70 @@ export class RunnerFiles {
     if (raw.description !== undefined && raw.description !== '') content.description = raw.description;
     if (checks.length > 0) content.checks = checks;
     if (extract.length > 0) content.extract = extract;
+    // Saving the request keeps the examples saved with it.
+    if (kind === 'file') {
+      try {
+        const kept = parseExamples((JSON.parse(readNoFollow(file)) as { examples?: unknown }).examples);
+        if (kept.length > 0) content.examples = kept;
+      } catch {
+        // An unreadable file has no examples to keep.
+      }
+    }
     writeFileAtomic(file, `${JSON.stringify(content, null, 2)}\n`);
     return { saved: this.parseRequestFile(readNoFollow(file), parts.join('/')), created: kind === 'none' };
+  }
+
+  /** The file of a saved request that exists, and its JSON object as written. */
+  private requestObject(path: unknown): { parts: string[]; file: string; object: Record<string, unknown> } {
+    const parts = splitPath(path, 'request');
+    const file = this.requestFile(parts);
+    if (file === undefined || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No saved request "${parts.join('/')}".`);
+    const saved = this.parseRequestFile(readNoFollow(file), parts.join('/'));
+    const object = JSON.parse(readNoFollow(file)) as Record<string, unknown>;
+    return { parts, file, object: { ...object, examples: saved.examples ?? [] } };
+  }
+
+  private writeRequestObject(file: string, path: string, object: Record<string, unknown>): SavedRequest {
+    const examples = object.examples as RunnerExample[];
+    const { examples: _drop, ...rest } = object;
+    const content = examples.length > 0 ? { ...rest, examples } : rest;
+    const text = `${JSON.stringify(content, null, 2)}\n`;
+    if (Buffer.byteLength(text) > MAX_FILE_BYTES) throw new RunnerSendError('The request file would be more than 4 MB. Remove an example first.');
+    writeFileAtomic(file, text);
+    return this.parseRequestFile(readNoFollow(file), path);
+  }
+
+  /** Keeps a response with a saved request as an example (T17.E3); one with the same name is replaced in its place. */
+  saveExample(path: unknown, input: unknown, now: Date = new Date()): RunnerExampleSaved {
+    if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new RunnerSendError('Send { "name": "…", "status": 200, "statusText"?: "…", "headers"?: [ … ], "body": "…" }.');
+    const raw = input as Record<string, unknown>;
+    for (const key of Object.keys(raw)) if (!['name', 'status', 'statusText', 'headers', 'body'].includes(key)) throw new RunnerSendError(`"${key}" is not part of an example.`);
+    const headers = Array.isArray(raw.headers) ? (raw.headers as unknown[]) : [];
+    const leftOut = [...new Set(headers.flatMap((header) => (typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name) ? [(header as { name: string }).name] : [])))];
+    const parsed = ExampleSchema.safeParse({
+      name: raw.name,
+      status: raw.status,
+      statusText: raw.statusText ?? '',
+      headers: headers.filter((header) => !(typeof header === 'object' && header !== null && typeof (header as { name?: unknown }).name === 'string' && SENSITIVE_HEADER.test((header as { name: string }).name))),
+      body: raw.body,
+      savedAt: now.toISOString(),
+    });
+    if (!parsed.success) throw new RunnerSendError(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'example'}: ${issue.message}`).join('; '));
+    const { parts, file, object } = this.requestObject(path);
+    const examples = [...(object.examples as RunnerExample[])];
+    const at = examples.findIndex((example) => example.name === parsed.data.name);
+    if (at >= 0) examples[at] = parsed.data;
+    else if (examples.length >= MAX_EXAMPLES) throw new RunnerSendError(`A request keeps at most ${String(MAX_EXAMPLES)} examples. Remove one first.`);
+    else examples.push(parsed.data);
+    return { saved: this.writeRequestObject(file, parts.join('/'), { ...object, examples }), leftOut };
+  }
+
+  /** Removes an example from a saved request. */
+  deleteExample(path: unknown, name: string | null): SavedRequest {
+    const { parts, file, object } = this.requestObject(path);
+    const examples = object.examples as RunnerExample[];
+    if (name === null || !examples.some((example) => example.name === name)) throw new RunnerFileNotFound(`No example "${name ?? ''}" on "${parts.join('/')}".`);
+    return this.writeRequestObject(file, parts.join('/'), { ...object, examples: examples.filter((example) => example.name !== name) });
   }
 
   deleteRequest(path: unknown): void {

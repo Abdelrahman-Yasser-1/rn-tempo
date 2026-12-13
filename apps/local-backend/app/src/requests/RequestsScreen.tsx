@@ -6,6 +6,8 @@ import type {
   GeneratedCode,
   RunnerCheck,
   RunnerChecksOutcome,
+  RunnerExample,
+  RunnerExampleSaved,
   RunnerExtract,
   RunnerEnvironment,
   RunnerGraphqlSchema,
@@ -116,6 +118,21 @@ type Outcome = {
 };
 
 /** What is saved to the file: unfinished checks and variables are left out, as the engine would refuse them. */
+/** The route that reads or writes one saved request. */
+const requestRoute = (path: string): string => `/runner/request?path=${encodeURIComponent(path)}`;
+
+/** A saved request as a tab holds it: the examples stay in the file and out of what the tab writes back. */
+function splitSaved(saved: SavedRequest): {
+  path: string;
+  name: string;
+  input: RequestTab['input'];
+} {
+  const { path, name, ...rest } = saved;
+  const input = { ...rest };
+  delete input.examples;
+  return { path, name, input };
+}
+
 function savable(input: RequestTab['input']): RequestTab['input'] {
   const ready = readyChecks(input.checks, input.extract);
   return withTests(input, ready.checks, ready.extract);
@@ -249,6 +266,62 @@ export function RequestsScreen({ backend }: { backend: string }) {
     void queries.invalidateQueries({ queryKey: keys.of(backend) });
     return saved;
   };
+  /**
+   * Each saved tab's examples (R8), as its file has them. They stay out of the tab (and the drafts kept in this browser)
+   * because their bodies can be large; a tab restored from the drafts reads them once.
+   */
+  const [examplesOf, setExamplesOf] = useState<Readonly<Record<string, readonly RunnerExample[]>>>(
+    {},
+  );
+  const tabId = tab?.id;
+  const tabPath = tab?.path;
+  const examplesKnown = tabId !== undefined && examplesOf[tabId] !== undefined;
+  useEffect(() => {
+    if (tabId === undefined || tabPath === undefined || examplesKnown) return;
+    let current = true;
+    adminGet<SavedRequest>(api, backend, requestRoute(tabPath)).then(
+      (saved) => {
+        if (current) setExamplesOf((previous) => ({ ...previous, [tabId]: saved.examples ?? [] }));
+      },
+      () => {
+        if (current) setExamplesOf((previous) => ({ ...previous, [tabId]: [] }));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, backend, tabId, tabPath, examplesKnown]);
+  const examples = tab?.path === undefined ? [] : (examplesOf[tab.id] ?? []);
+  const saveExample = async (name: string): Promise<RunnerExampleSaved> => {
+    const response = tab === undefined ? undefined : outcomes[tab.id]?.response;
+    if (tab?.path === undefined || response === undefined)
+      throw new Error('Send the request first.');
+    const result = await adminSend<RunnerExampleSaved>(
+      api,
+      backend,
+      'PUT',
+      `/runner/example?path=${encodeURIComponent(tab.path)}`,
+      {
+        name,
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+        body: response.body,
+      },
+    );
+    setExamplesOf((previous) => ({ ...previous, [tab.id]: result.saved.examples ?? [] }));
+    return result;
+  };
+  const deleteExample = async (name: string): Promise<void> => {
+    if (tab?.path === undefined) return;
+    const saved = await adminSend<SavedRequest>(
+      api,
+      backend,
+      'DELETE',
+      `/runner/example?path=${encodeURIComponent(tab.path)}&name=${encodeURIComponent(name)}`,
+    );
+    setExamplesOf((previous) => ({ ...previous, [tab.id]: saved.examples ?? [] }));
+  };
   const setAuth = (request: RunnerRequest, auth: AuthState) => {
     if (tab === undefined) return;
     update(tab.id, (item) => ({ ...item, input: { ...item.input, request }, auth }));
@@ -289,8 +362,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
         backend,
         `/runner/request?path=${encodeURIComponent(summaryPath)}`,
       );
-      const { path, name, ...input } = saved;
-      openTab({ ...newTab(input, name), path, saved: fingerprint(input) });
+      const { path, name, input } = splitSaved(saved);
+      const next = { ...newTab(input, name), path, saved: fingerprint(input) };
+      setExamplesOf((previous) => ({ ...previous, [next.id]: saved.examples ?? [] }));
+      openTab(next);
     } catch (error) {
       setOpenError(errorMessage(error));
     }
@@ -585,7 +660,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
         savable(target.input),
       ),
     onSuccess: (saved, { target }) => {
-      const { path, name, ...input } = saved;
+      const { path, name, input } = splitSaved(saved);
+      setExamplesOf((previous) => ({ ...previous, [target.id]: saved.examples ?? [] }));
       update(target.id, (item) => ({ ...item, path, name, input, saved: fingerprint(input) }));
       setSaving(null);
       void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/requests') });
@@ -1113,6 +1189,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
                         copyTo={copyTo}
                         jar={{ backend, canEdit: canWrite }}
                         {...(canWrite ? { saveMock } : {})}
+                        {...(tab.path === undefined
+                          ? {}
+                          : {
+                              requestName: tab.name,
+                              examples,
+                              ...(canWrite ? { saveExample, deleteExample } : {}),
+                            })}
                       />
                     )
                   }
