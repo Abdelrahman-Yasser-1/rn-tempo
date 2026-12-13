@@ -1,0 +1,237 @@
+/* Mocks (E1, E8): the routes column beside the selected route. Values come from the Night Yard tokens
+   (src/design/tokens.css). */
+.signal-place.mocks-place {
+  padding: 0;
+  height: 100%;
+}
+.mocks {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: var(--md-fs-base);
+}
+.mocks-muted {
+  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+}
+
+/* Methods, coloured as in the design: GET green, POST blue, PUT purple, PATCH amber, DELETE red. */
+.mocks-method {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+  color: var(--md-dim);
+}
+.mocks-method.get {
+  color: var(--md-healthy);
+}
+.mocks-method.post {
+  color: var(--md-machine);
+}
+.mocks-method.put {
+  color: var(--md-mock);
+}
+.mocks-method.patch {
+  color: var(--md-live);
+}
+.mocks-method.delete {
+  color: var(--md-failed);
+}
+
+/* The routes column. */
+.mocks-routes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+}
+.mocks-routes-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  padding: var(--md-s7) var(--md-s7) var(--md-s5);
+}
+.mocks-routes-head h2 {
+  margin: 0;
+  font-size: var(--md-fs-lg);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-count,
+.mocks-hits {
+  color: var(--md-faint);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.mocks-add {
+  margin-left: auto;
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s4);
+  border: 0;
+  background: transparent;
+  color: var(--md-dim);
+  font-size: var(--md-fs-xl);
+}
+.mocks-list {
+  overflow: auto;
+  padding: 0 var(--md-s4) var(--md-s6);
+}
+.mocks-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--md-s4);
+  min-height: var(--md-row);
+  padding: 0 var(--md-s5);
+  border-radius: var(--md-r2);
+  color: var(--md-chalk);
+  cursor: default;
+}
+.mocks-row:hover {
+  background: var(--md-elev);
+}
+.mocks-row[aria-selected='true'] {
+  background: var(--md-elev2);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.mocks-row:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.mocks-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.mocks-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+}
+.mocks-status {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  padding: 0 var(--md-s2);
+  border-radius: var(--md-r1);
+}
+.mocks-status.ok {
+  color: var(--md-healthy);
+  background: var(--md-healthy-dim);
+}
+.mocks-status.warn {
+  color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-status.bad {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
+.mocks-routes-empty {
+  padding: var(--md-s10) var(--md-s7);
+  text-align: center;
+}
+.mocks-routes-empty p {
+  margin: 0 0 var(--md-s2);
+  font-size: var(--md-fs-sm);
+}
+
+/* The main column: the place header, then the selected route or the empty state. */
+.mocks-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.mocks-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--md-s6);
+  padding: var(--md-s8) var(--md-s9) var(--md-s7);
+  border-bottom: 1px solid var(--md-line);
+}
+.mocks-title {
+  font-size: var(--md-fs-title);
+  font-weight: var(--md-fw-semibold);
+  color: var(--md-chalk);
+}
+.mocks-sub {
+  margin: var(--md-s2) 0 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-spec {
+  color: var(--md-faint);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.mocks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.mocks-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s6);
+  padding: var(--md-s8) var(--md-s9) var(--md-s10);
+}
+.mocks-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4) var(--md-s6);
+}
+.mocks-detail-head h2 {
+  margin: 0;
+  font-size: var(--md-fs-xl);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-detail-head h2 .mocks-path {
+  font-size: var(--md-fs-xl);
+}
+.mocks-detail-head .mocks-actions {
+  margin-left: auto;
+}
+.mocks-empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--md-s10);
+}
+.mocks-empty .md-empty-state {
+  max-width: 420px;
+}
+.mocks-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--md-r4);
+  background: var(--md-mock-dim);
+  color: var(--md-mock);
+  font-size: var(--md-fs-title);
+}
+
+@media (max-width: 959px) {
+  .mocks {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 34%) minmax(0, 1fr);
+  }
+  .mocks-routes {
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .mocks-head,
+  .mocks-detail {
+    padding-left: var(--md-s7);
+    padding-right: var(--md-s7);
+  }
+}
