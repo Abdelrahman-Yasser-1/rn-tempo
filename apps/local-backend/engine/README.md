@@ -658,6 +658,10 @@ It needs the editor role, since a request can change data.
 - **Variables:** `{{name}}` in the URL, header values and body is filled in from `variables`. A name without a value is a
   400 that lists it (`No value for {{token}}.`). `environment` names an environment whose values come first; `variables`
   win over them.
+- **Dynamic variables:** `{{$uuid}}` (also `$guid` and `$randomUUID`), `{{$timestamp}}` (Unix seconds),
+  `{{$isoTimestamp}}` and `{{$randomInt}}` (0 to 1000) are filled in by the engine on each send, one value per name in a
+  send, so the same `{{$uuid}}` in the URL and a header is the same id. A `$` name is never read from an environment, and
+  an unknown one is listed as missing (`src/runner/send.ts`).
 - **Body:** `json` and `text` are sent as written (JSON gets `Content-Type: application/json` when none is set), and `form`
   as multipart. Form file fields are refused for now.
 - **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and

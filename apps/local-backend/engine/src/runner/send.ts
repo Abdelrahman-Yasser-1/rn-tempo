@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { closeSync, openSync, readSync } from 'node:fs';
 import { request as httpRequest, type IncomingMessage, type OutgoingHttpHeaders } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -23,13 +23,38 @@ export const MAX_RUNNER_RESPONSE = 16 * 1024 * 1024;
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const MAX_TIMEOUT_MS = 300_000;
 const MAX_REDIRECTS = 10;
-const VARIABLE = /\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g;
+const VARIABLE = /\{\{\s*(\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
+
+/**
+ * Dynamic variables, filled in fresh for each send: `{{$uuid}}` (also `{{$guid}}` and `{{$randomUUID}}`, as Postman
+ * names them), `{{$timestamp}}` (Unix seconds), `{{$isoTimestamp}}` and `{{$randomInt}}` (0 to 1000). One send uses
+ * one value per name, so an id written twice stays the same in the URL and the body.
+ */
+export const DYNAMIC_VARIABLES: Readonly<Record<string, (now: Date) => string>> = {
+  $uuid: () => randomUUID(),
+  $guid: () => randomUUID(),
+  $randomUUID: () => randomUUID(),
+  $timestamp: (now) => String(Math.floor(now.getTime() / 1000)),
+  $isoTimestamp: (now) => now.toISOString(),
+  $randomInt: () => String(randomInt(0, 1001)),
+};
 
 /** Replaces `{{name}}` in the URL, header values and body. Returns the names that have no value. */
-export function resolveVariables(request: RunnerRequest, variables: Record<string, string>): { request: RunnerRequest; missing: string[] } {
+export function resolveVariables(request: RunnerRequest, variables: Record<string, string>, now: Date = new Date()): { request: RunnerRequest; missing: string[] } {
   const missing = new Set<string>();
+  const dynamic = new Map<string, string>();
   const fill = (text: string): string =>
     text.replace(VARIABLE, (whole, name: string) => {
+      if (name.startsWith('$')) {
+        const make = Object.hasOwn(DYNAMIC_VARIABLES, name) ? DYNAMIC_VARIABLES[name] : undefined;
+        if (make === undefined) {
+          missing.add(name);
+          return whole;
+        }
+        const value = dynamic.get(name) ?? make(now);
+        dynamic.set(name, value);
+        return value;
+      }
       const value = variables[name];
       if (value === undefined) {
         missing.add(name);

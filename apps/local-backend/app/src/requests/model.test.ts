@@ -67,6 +67,22 @@ describe('variables', () => {
     expect(resolve(local, 'empty')).toEqual({ kind: 'missing' });
     expect(resolve(local, 'nope')).toEqual({ kind: 'missing' });
   });
+
+  it('reads {{$dynamic}} variables as filled in by the engine, never from the environment', () => {
+    expect(pieces('{{baseUrl}}/{{ $uuid }}')).toEqual([
+      { text: '{{baseUrl}}', variable: 'baseUrl' },
+      { text: '/' },
+      { text: '{{ $uuid }}', variable: '$uuid' },
+    ]);
+    expect(resolve(local, '$uuid')).toEqual({
+      kind: 'dynamic',
+      description: 'a new UUID each send',
+    });
+    expect(resolve(local, '$timestamp')).toMatchObject({ kind: 'dynamic' });
+    const withDollar = { ...local, variables: [...local.variables, { name: '$nope', value: 'x' }] };
+    expect(resolve(withDollar, '$nope')).toEqual({ kind: 'missing' });
+    expect(resolve(local, '$constructor')).toEqual({ kind: 'missing' });
+  });
 });
 
 describe('query parameters', () => {
@@ -218,5 +234,18 @@ describe('warnings', () => {
         'Local',
       ),
     ).toEqual([]);
+  });
+
+  it('accepts known dynamic variables and stops on unknown ones', () => {
+    expect(
+      warningsFor(
+        { method: 'GET', url: '{{baseUrl}}/{{$uuid}}?t={{$timestamp}}', headers: [] },
+        local,
+        'Local',
+      ),
+    ).toEqual([]);
+    expect(
+      warningsFor({ method: 'GET', url: '{{baseUrl}}/{{$nope}}', headers: [] }, local, 'Local'),
+    ).toEqual(['{{$nope}} is not a dynamic variable. Send stops until it is fixed.']);
   });
 });
