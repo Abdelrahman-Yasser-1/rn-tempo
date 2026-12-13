@@ -1,17 +1,17 @@
 ---
-title: Endpoints
-summary: The addresses your app calls, and what each one sends back.
+title: Mocks
+summary: The routes your app calls, what each one sends back, and how often it was hit.
 screen: [endpoints]
-keywords: [route, api, path, scenario, response]
+keywords: [route, endpoint, api, path, scenario, response, mock, hits, curl]
 level: basics
-questions: [How do I add an endpoint?]
+questions: [How do I add a route?, How do I copy a route as cURL?]
 ---
-# Work with endpoints
+# Work with mocks
 
-Start the backend, then open Endpoints in the sidebar. Each row shows a method, path, endpoint type, sign-in requirement and description. The Scenario selector changes the active scenario for that endpoint when scenarios are available.
+Start the backend, then choose Mocks in the rail. The Routes list shows each route's method and path, how many requests it got since the backend started, and the status of the latest one. When an OpenAPI file was imported, the header names it as linked.
 
-Choose Add endpoint to define a route, or Import API file to review an OpenAPI or Swagger file, a collection from Postman, Mockoon, Insomnia or Bruno, a HAR file or cURL commands before importing them. Edit changes an existing definition. Duplicate starts a copy; Delete asks for confirmation before removing the endpoint. Editing actions depend on your access to the backend.
+Press the Up and Down arrows to move through the routes; the selected one shows beside the list. Enter moves to its detail. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. Send runs Try it with the route's method and path. Delete removes the route at once and offers Undo for a few seconds.
 
-Choose Try on an ordinary endpoint to send a request and inspect the response. GraphQL endpoints also offer Query. WebSocket and server-sent event endpoints offer Live. Some endpoint types have a Details action for their definitions.
+The detail shows the kind of route, whether it needs sign-in, the request rules and documented responses from an imported file, the Scenario selector and Edit. Try it sends a real request and shows the response. GraphQL routes offer Query; WebSocket and server event routes offer Live.
 
-Use Data to manage the records used by collection endpoints. Use Traffic to inspect requests received by the running backend. Changes to endpoint definitions are saved through the backend; keep the backend running while editing.
+With no routes yet, Import a file comes first: an OpenAPI or Swagger file, a Postman, Mockoon, Insomnia or Bruno collection, a HAR file or cURL commands. New route defines one by hand. Editing actions depend on your access to the backend.

@@ -11,9 +11,8 @@ export const PLACE_NAMES: Record<Place, string> = {
   traffic: 'Traffic',
   settings: 'Settings',
 };
-/** The old tab each place draws. Requests has its own screen (`RequestsScreen`) and no old tab. */
-export const PLACE_RENDERERS: Record<Exclude<Place, 'runner'>, TabName> = {
-  mocks: 'Endpoints',
+/** The old tab each place draws. Requests (`RequestsScreen`) and Mocks (`MocksScreen`) have their own screens. */
+export const PLACE_RENDERERS: Record<Exclude<Place, 'runner' | 'mocks'>, TabName> = {
   content: 'Data',
   traffic: 'Logs',
   settings: 'Settings',
