@@ -291,3 +291,53 @@ label.settings-inline,
   margin: 0 0 var(--md-s4);
   color: var(--md-healthy);
 }
+
+/* Simulate (S3): "on" beside the section while anything is simulated, and the network presets as one segmented row. */
+.settings-nav-on {
+  float: right;
+  padding: 0 var(--md-s2);
+  border-radius: var(--md-full);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  font-size: var(--md-fs-xs);
+}
+.settings-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r2);
+  overflow: hidden;
+}
+.settings-seg label {
+  position: relative;
+  display: block;
+}
+.settings-seg input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.settings-seg span {
+  display: block;
+  padding: var(--md-s2) var(--md-s4);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  border-right: 1px solid var(--md-line);
+}
+.settings-seg label:last-child span {
+  border-right: 0;
+}
+.settings-seg input:checked + span {
+  background: var(--md-elev2);
+  color: var(--md-chalk);
+}
+.settings-seg input:focus-visible + span {
+  outline: 2px solid var(--md-live);
+  outline-offset: -2px;
+}
+.settings-seg input:disabled + span {
+  opacity: 0.5;
+}

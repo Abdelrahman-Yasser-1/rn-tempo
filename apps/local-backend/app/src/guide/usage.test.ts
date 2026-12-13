@@ -14,6 +14,7 @@ it('AC-8: J4 maps admin calls to the feature they use', () => {
   expect(flagForAdmin(put('/runner/environments/QA', { variables: [{ name: 'host' }] }))).toBeNull();
   expect(flagForAdmin(put('/settings/faults', { faults: { offline: true } }))).toBe('simulate-offline');
   expect(flagForAdmin(put('/settings/faults', { faults: { fail: true } }))).toBeNull();
+  expect(flagForAdmin(put('/definition', { name: 'shop', faults: { offline: true } }))).toBe('simulate-offline');
   expect(flagForAdmin({ method: 'GET', path: '/openapi' })).toBe('export-openapi');
   expect(flagForAdmin({ method: 'POST', path: '/snapshots/s1/restore' })).toBe('snapshot');
   expect(flagForAdmin({ method: 'GET', path: '/endpoints' })).toBeNull();
