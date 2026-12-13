@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { HttpRequest } from '../api/types';
+import { ToastProvider } from '../components';
 import { GuideContext } from '../guide/context';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { ContentPlace } from './ContentPlace';
@@ -26,7 +27,7 @@ describe('Content place (T17.D2, design D1)', () => {
         'GET /definition': () => ({ name: 'shop' }),
       }),
     });
-    renderWithApi(<ContentPlace backend={RUNNING} />, api);
+    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} /></ToastProvider>, api);
     const nav = screen.getByRole('navigation', { name: 'Content sections' });
     expect(await within(nav).findByRole('button', { name: 'products, 2 records' })).toHaveAttribute('aria-current', 'page');
     for (const name of ['orders, 0 records', 'Content', 'Users and tokens', 'Media']) expect(within(nav).getByRole('button', { name })).toBeInTheDocument();
@@ -41,7 +42,7 @@ describe('Content place (T17.D2, design D1)', () => {
 
   it('AC-D2-31: the parts that are not rebuilt yet still show their screens', async () => {
     const api = makeApi({ admin: adminRoutes({ 'GET /collections': () => collections, 'GET /users': () => ({ users: [], total: 0 }) }) });
-    renderWithApi(<ContentPlace backend={RUNNING} />, api);
+    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} /></ToastProvider>, api);
     await userEvent.click(await screen.findByRole('button', { name: 'Users and tokens' }));
     expect(screen.getByRole('button', { name: 'Users and tokens' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 2, name: /Users/ })).toBeInTheDocument();
@@ -54,7 +55,7 @@ describe('Content place (T17.D2, design D1)', () => {
     const api = makeApi({ admin: adminRoutes({ 'GET /collections': () => [], 'POST /collections': (request) => (seen.push(request), { ok: true }) }) });
     renderWithApi(
       <GuideContext value={showGuide}>
-        <ContentPlace backend={RUNNING} />
+        <ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} /></ToastProvider>
       </GuideContext>,
       api,
     );
