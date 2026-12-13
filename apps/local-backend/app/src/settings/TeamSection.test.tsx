@@ -11,7 +11,10 @@ import { TeamSection } from './TeamSection';
 
 /** Plain made-up values, never real secrets. */
 const SETUP_TOKEN = 'test.setup.token.for.nia';
+const NEW_KEY = 'tlb_test.key.shown.once';
 const RESET_TOKEN = 'test.reset.token.for.p2';
+
+const CI_KEY = { id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'tlb_abcd', createdBy: 'me@example.com', createdAt: '2026-12-01T00:00:00Z', lastUsedAt: null, revokedAt: null };
 
 const account = (over: Partial<Me['account']> = {}): Me['account'] => ({ id: 1, email: 'me@example.com', name: 'Me', owner: false, disabled: false, totp: false, recoveryCodesLeft: 0, invitePending: false, createdAt: '2026-01-01T00:00:00Z', lastLoginAt: null, ...over });
 const member = (id: number, role: MemberRole, over: Partial<Member> = {}): Member => ({ ...account({ id, email: `p${String(id)}@example.com`, name: `Person ${String(id)}` }), role, ...over });
@@ -34,7 +37,7 @@ function makeTeam(over: Partial<TeamApi> = {}, me: Me = { publicOrigin: null, ac
     accounts: vi.fn(() => Promise.resolve([{ ...account({ owner: true }), memberships: [] }, { ...account({ id: 2, email: 'p2@example.com', name: 'Person 2' }), memberships: [{ backendId: RUNNING.path, role: 'editor' as const }] }, { ...account({ id: 5, email: 'gone@example.com', name: 'Gone', disabled: true }), memberships: [] }])),
     setDisabled: vi.fn(() => Promise.resolve()),
     apiKeys: vi.fn(() => Promise.resolve([])),
-    createApiKey: vi.fn(unused),
+    createApiKey: vi.fn(() => Promise.resolve({ key: NEW_KEY, record: { ...CI_KEY, id: 7 } })),
     revokeApiKey: vi.fn(() => Promise.resolve()),
     audit: vi.fn(() => Promise.resolve({ entries: [], total: 0 })),
     ...over,
@@ -185,5 +188,55 @@ describe('Team: members, roles and the two-step reset (T17.D4, S7)', () => {
     await members();
     expect(screen.queryByRole('table', { name: 'All accounts' })).toBeNull();
     expect(team.accounts).not.toHaveBeenCalled();
+  });
+});
+
+describe('Team: API keys (T17.D4, S7)', () => {
+  const keys = [CI_KEY, { ...CI_KEY, id: 2, name: 'old-bot', scope: 'admin' as const, prefix: 'tlb_wxyz', lastUsedAt: '2026-12-10T08:00:00Z', revokedAt: '2026-12-11T08:00:00Z' }];
+
+  it('AC-D4-59: lists each key by name, scope and the start of the key, never the whole key', async () => {
+    renderTeam(makeTeam({ apiKeys: vi.fn(() => Promise.resolve(keys)) }));
+    const table = await screen.findByRole('table', { name: 'API keys' });
+    expect(row(table, 'CI')).toHaveTextContent('read-definition');
+    expect(row(table, 'CI')).toHaveTextContent('tlb_abcd…');
+    expect(row(table, 'CI')).toHaveTextContent('Never');
+    expect(row(table, 'old-bot')).toHaveTextContent('Revoked');
+    expect(within(table).queryByRole('button', { name: 'Revoke old-bot' })).toBeNull();
+  });
+
+  it('AC-D4-60: creates a key with a scope and shows it once, until I copied it', async () => {
+    const team = makeTeam({ apiKeys: vi.fn(() => Promise.resolve(keys)) });
+    renderTeam(team);
+    const form = await screen.findByRole('form', { name: 'New API key' });
+    expect(within(form).getByRole('button', { name: 'Create key' })).toBeDisabled();
+    await userEvent.type(within(form).getByLabelText('Key name'), 'deploy');
+    await userEvent.selectOptions(within(form).getByLabelText('Scope'), 'sessions');
+    expect(form).toHaveTextContent('Starts CI sessions');
+    await userEvent.click(within(form).getByRole('button', { name: 'Create key' }));
+    await waitFor(() => {
+      expect(team.createApiKey).toHaveBeenCalledWith(RUNNING.path, { name: 'deploy', scope: 'sessions' });
+    });
+    const shown = await screen.findByRole('group', { name: 'New API key' });
+    expect(within(shown).getByText(NEW_KEY)).toBeInTheDocument();
+    expect(shown).toHaveTextContent('cannot be shown again');
+    expect(within(form).getByLabelText('Key name')).toHaveValue('');
+    await userEvent.click(within(shown).getByRole('button', { name: 'I copied it' }));
+    expect(screen.queryByText(NEW_KEY)).toBeNull();
+  });
+
+  it('AC-D4-61: revokes a key only after asking', async () => {
+    const team = makeTeam({ apiKeys: vi.fn(() => Promise.resolve(keys)) });
+    renderTeam(team);
+    const table = await screen.findByRole('table', { name: 'API keys' });
+    await userEvent.click(within(table).getByRole('button', { name: 'Revoke CI' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Revoke this key?' });
+    expect(dialog).toHaveTextContent('Anything that uses CI stops working right away. This cannot be undone.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(team.revokeApiKey).not.toHaveBeenCalled();
+    await userEvent.click(within(table).getByRole('button', { name: 'Revoke CI' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Revoke this key?' })).getByRole('button', { name: 'Revoke' }));
+    await waitFor(() => {
+      expect(team.revokeApiKey).toHaveBeenCalledWith(RUNNING.path, 1);
+    });
   });
 });
