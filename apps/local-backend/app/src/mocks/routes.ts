@@ -25,7 +25,8 @@ export function endpointUrl(origin: string, definition: Readonly<Record<string, 
   return `${origin.replace(/\/+$/, '')}${joined === '' ? '/' : joined}`;
 }
 
-const quote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
+/** A shell word in single quotes, for a cURL command. */
+export const quote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
 
 /** A cURL command for an endpoint: its method, address, the sign-in header it needs and its example body. */
 export function curlFor(endpoint: EndpointDef, url: string): string {
