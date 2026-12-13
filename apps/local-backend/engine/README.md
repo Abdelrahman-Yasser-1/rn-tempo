@@ -194,7 +194,8 @@ Built-in tables (their names start with `_`, which no collection name can) live 
   setting shows them as the `id` (default), a `url`, or an `object` `{ id, url, name, mime, size }`. URLs point at the
   first `download` endpoint (else `/media/<id>`).
 - **Admin routes**: `GET /media` (paging, `type=image` or `type=image/png`, `q`), `GET /media/:id`,
-  `GET /media/:id/file`, `POST /media` (upload), `DELETE /media/:id` (removes the file), `GET /media/usage`.
+  `GET /media/:id/file`, `POST /media` (upload), `DELETE /media/:id` (removes the file), `GET /media/usage`, and
+  `GET /media/:id/used-by` (`{ uses }`: each table record and content entry whose `media` field holds the file).
 
 ## Handlers
 
