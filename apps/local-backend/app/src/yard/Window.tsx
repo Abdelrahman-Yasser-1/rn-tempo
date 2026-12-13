@@ -72,6 +72,8 @@ function SignalWindow() {
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
+  /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
+  const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
   const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
@@ -122,6 +124,7 @@ function SignalWindow() {
   };
   /** Mocks, Content and Requests belong to a backend: the open one, else the last one used, else the first in the list. */
   const select = (id: RailId) => {
+    setContentTable(null);
     if (id === 'home') {
       dispatch({ type: 'home' });
       return;
@@ -435,7 +438,18 @@ function SignalWindow() {
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
-                    <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} />} />
+                    <BackendOnly
+                      backend={backend}
+                      show={() => (
+                        <MocksScreen
+                          backend={backend}
+                          onOpenTable={(name) => {
+                            setContentTable({ backend: backend.path, name });
+                            open(backend.path, 'content');
+                          }}
+                        />
+                      )}
+                    />
                   ) : place === 'traffic' ? (
                     <BackendOnly
                       backend={backend}
@@ -450,7 +464,11 @@ function SignalWindow() {
                   ) : place === 'settings' ? (
                     <SettingsPage backend={backend} onOpen={open} />
                   ) : (
-                    <ContentPlace key={backend.path} backend={backend} />
+                    <ContentPlace
+                      key={contentTable?.backend === backend.path ? `${backend.path}:${contentTable.name}` : backend.path}
+                      backend={backend}
+                      {...(contentTable?.backend === backend.path ? { initialTable: contentTable.name } : {})}
+                    />
                   )}
                   </Suspense>
                 </div>

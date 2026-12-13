@@ -64,12 +64,12 @@ function Sections({ tables, current, onChoose, onNewTable }: Readonly<{ tables: 
   );
 }
 
-function RunningContent({ backend }: Readonly<{ backend: BackendStatus }>) {
+function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendStatus; initialTable?: string }>) {
   const collections = useAdminQuery<CollectionDef[]>(backend.path, '/collections');
   const refresh = useRefresh(backend.path);
   const showGuide = useContext(GuideContext);
   const canWrite = atLeast(useRole(), 'editor');
-  const [chosen, setChosen] = useState<Part | null>(null);
+  const [chosen, setChosen] = useState<Part | null>(initialTable === undefined ? null : { kind: 'table', name: initialTable });
   const [adding, setAdding] = useState(false);
   const tables = collections.data ?? [];
   const firstTable = tables[0];
@@ -116,9 +116,10 @@ function RunningContent({ backend }: Readonly<{ backend: BackendStatus }>) {
 
 /**
  * The Content place (Night Yard D1, D2): tables, entries, users and media of one backend. Its data comes from the
- * engine's admin API, so a stopped backend shows one line; the shell's notice above it has Start.
+ * engine's admin API, so a stopped backend shows one line; the shell's notice above it has Start. `initialTable` opens
+ * on that table, as when a Mocks route asks for its table.
  */
-export function ContentPlace({ backend }: Readonly<{ backend: BackendStatus }>) {
+export function ContentPlace({ backend, initialTable }: Readonly<{ backend: BackendStatus; initialTable?: string }>) {
   if (backend.state !== 'running') {
     return (
       <div className="content-stopped">
@@ -127,5 +128,5 @@ export function ContentPlace({ backend }: Readonly<{ backend: BackendStatus }>) 
       </div>
     );
   }
-  return <RunningContent backend={backend} />;
+  return <RunningContent backend={backend} {...(initialTable === undefined ? {} : { initialTable })} />;
 }
