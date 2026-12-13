@@ -59,6 +59,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /runner/parse-curl': 'viewer',
   'POST /runner/code': 'viewer',
   'POST /runner/body-schema': 'viewer',
+  'POST /runner/oauth2-token': 'editor',
   'POST /runner/send': 'editor',
   'POST /runner/run': 'editor',
   'POST /runner/checks': 'viewer',

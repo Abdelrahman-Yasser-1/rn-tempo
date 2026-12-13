@@ -116,3 +116,33 @@ describe('acting as an app user, through a send', () => {
     expect(String(elsewhere.json.detail)).toContain('only goes to its own address');
   });
 });
+
+describe('OAuth2 against the backend\'s own provider, through the admin api', () => {
+  it('signs in as an app user and keeps the tokens as Local\'s {{token}}', async () => {
+    const { backend } = await serve({ ...shop, oauth: { enabled: true, provider: 'google', clients: [{ clientId: 'web', redirectUris: ['myapp://callback'] }] } } as BackendInput);
+    const call = async (method: string, path: string, body?: unknown) => {
+      const response = await fetch(`http://127.0.0.1:${String(backend.admin.port)}/__admin${path}`, {
+        method,
+        headers: { authorization: `Bearer ${backend.admin.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return { status: response.status, json: (await response.json()) as Record<string, unknown> };
+    };
+    const signed = await call('POST', '/runner/oauth2-token', { client: 'web', user: 'emilys' });
+    expect(signed.status).toBe(200);
+    expect(signed.json).toMatchObject({ saved: 'saved', scope: 'openid profile email', idTokenClaims: { aud: 'web' } });
+    const listed = (await call('GET', '/runner/environments')).json as { environments: RunnerEnvironment[] };
+    expect(listed.environments[0]?.variables.map((variable) => variable.name)).toEqual(['baseUrl', 'token', 'refreshToken']);
+    const me = await call('POST', '/runner/send', { environment: 'Local', request: { method: 'GET', url: '{{baseUrl}}/api/auth/me', headers: [{ name: 'Authorization', value: 'Bearer {{token}}' }] } });
+    expect((JSON.parse((me.json as unknown as RunnerResponse).body) as { username: string }).username).toBe('emilys');
+    expect((await call('POST', '/runner/oauth2-token', { client: 'nope', user: 'emilys' })).json.detail).toBe('No OAuth client "nope".');
+    expect((await call('POST', '/runner/oauth2-token', { client: 'web', user: 'nobody' })).json.detail).toBe('No app user "nobody".');
+  });
+
+  it('says so when OAuth is off', async () => {
+    const { call } = await admin();
+    const off = await call('POST', '/runner/oauth2-token', { client: 'web', user: 'emilys' });
+    expect(off.status).toBe(400);
+    expect(String(off.json.detail)).toContain('OAuth is off');
+  });
+});

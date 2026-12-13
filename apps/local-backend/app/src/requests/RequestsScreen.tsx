@@ -13,6 +13,7 @@ import type {
   RunnerEnvironment,
   RunnerEnvironmentDefaults,
   RunnerGraphqlSchema,
+  RunnerOauthToken,
   RunnerHistoryEntry,
   RunnerFolderSettings,
   RunnerInherited,
@@ -36,6 +37,8 @@ import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
+import type { OauthView } from '../settings/SignInSection';
+
 import { AuthSection } from './AuthSection';
 import { inferAuth, NO_AUTH, type AuthState } from './auth';
 import { BodyEditor } from './BodyEditor';
@@ -217,6 +220,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
     settingsRoute(folderOn ?? ''),
     { enabled: folderOn !== null },
   );
+  const oauthView = useAdminQuery<OauthView>(backend, '/oauth', {
+    enabled: tab?.auth?.kind === 'oauth2',
+  });
   const inherited = useAdminQuery<RunnerInherited>(backend, settingsRoute(tab?.path ?? '', true), {
     enabled: tab?.path !== undefined,
   });
@@ -604,6 +610,21 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
     return saved;
   };
+  const signInOauth = async (input: {
+    client: string;
+    user: string;
+    scope: string;
+  }): Promise<RunnerOauthToken> => {
+    const done = await adminSend<RunnerOauthToken>(
+      api,
+      backend,
+      'POST',
+      '/runner/oauth2-token',
+      input,
+    );
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+    return done;
+  };
   const saveDefaults = async (
     name: string,
     defaults: RunnerEnvironmentDefaults,
@@ -943,6 +964,16 @@ export function RequestsScreen({ backend }: { backend: string }) {
                   request={tab.input.request}
                   auth={auth}
                   onChange={setAuth}
+                  oauth={{
+                    clients:
+                      oauthView.data === undefined
+                        ? undefined
+                        : oauthView.data.enabled
+                          ? oauthView.data.clients
+                          : [],
+                    canWrite,
+                    signIn: signInOauth,
+                  }}
                 />
               </>
             ) : part === 'headers' ? (

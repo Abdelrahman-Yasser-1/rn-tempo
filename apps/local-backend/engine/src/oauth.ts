@@ -62,6 +62,9 @@ const oauthError = (status: number, error: string, description: string, headers:
  * password grants, `plain` PKCE, consent screens, scopes beyond `openid profile email`, token introspection or revocation,
  * dynamic client registration, JWKS key rotation.
  */
+/** Why the runner's OAuth2 sign-in issued no tokens. */
+export class OauthRunnerError extends Error {}
+
 export class OauthService {
   private readonly deps: OauthDeps;
   private readonly codes = new Map<string, Code>();
@@ -322,6 +325,30 @@ export class OauthService {
       },
       { 'cache-control': 'no-store', pragma: 'no-cache' },
     );
+  }
+
+  /**
+   * The runner's OAuth2 sign-in (T17.E2): what the token endpoint answers after `login` (a user name or email) picks
+   * themselves on the sign-in page of `clientId`, with no browser in between. Only the engine's own admin asks for it,
+   * so no client secret or PKCE is needed. Throws `OauthRunnerError` saying why it can't.
+   */
+  runnerSignIn(clientId: string, login: string, scope: string, origin: string): { accessToken: string; refreshToken: string; expiresIn: number; scope: string; idToken?: string } {
+    const oauth = this.config();
+    if (oauth === undefined) throw new OauthRunnerError('OAuth is off for this backend. Turn it on under Settings, OAuth.');
+    const client = oauth.clients.find((candidate) => candidate.clientId === clientId);
+    if (client === undefined) throw new OauthRunnerError(`No OAuth client "${clientId}".`);
+    const user = this.deps.accounts.byLogin(login);
+    if (user === undefined) throw new OauthRunnerError(`No app user "${login}".`);
+    if (user.disabled) throw new OauthRunnerError(`The app user "${login}" is disabled.`);
+    const tokens = this.deps.auth.signIn(user);
+    const wantsId = scope.split(/\s+/).includes('openid');
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresIn: this.deps.auth.cookieMaxAgeSec(),
+      scope,
+      ...(wantsId ? { idToken: this.idToken(user, client.clientId, undefined, oauth.provider, origin) } : {}),
+    };
   }
 
   private idToken(user: UserRecord, audience: string, nonce: string | undefined, provider: string, origin: string): string {

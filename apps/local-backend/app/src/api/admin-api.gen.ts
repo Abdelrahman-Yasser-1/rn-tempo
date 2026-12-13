@@ -546,6 +546,20 @@ export interface RunnerBodySchema {
 }
 
 /**
+ * `POST /runner/oauth2-token` (T17.E2, local engine): signs in `{ client, user, scope? }` with this backend's OAuth
+ * provider, as its sign-in page would, and keeps the tokens as `Local`'s secret `{{token}}` and `{{refreshToken}}`.
+ */
+export interface RunnerOauthToken {
+  /** `saved` when the tokens are kept as `Local`'s `{{token}}`; `failed` when they could not be. */
+  saved: 'saved' | 'failed';
+  /** Seconds the access token works for. */
+  expiresIn: number;
+  scope: string;
+  /** What the ID token says, when `openid` was asked for. */
+  idTokenClaims?: Record<string, unknown>;
+}
+
+/**
  * `POST /runner/graphql-schema`: a GraphQL server's schema, fetched with the introspection query sent to the request's
  * URL with its headers (a send's `environment`, `variables` and `settings` apply).
  */

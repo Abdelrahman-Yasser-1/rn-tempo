@@ -117,6 +117,13 @@ describe('authorization', () => {
     );
   });
 
+  it('sends the OAuth2 sign-in token kept as {{token}}, and takes it out when switching away', () => {
+    const signed = applyAuth(base, { kind: 'oauth2' }, empty);
+    expect(signed.headers[1]).toEqual({ name: 'Authorization', value: 'Bearer {{token}}' });
+    expect(wireLine(signed, { kind: 'oauth2' }, false)).toBe('Authorization: Bearer {{token}}');
+    expect(switchAuth(signed, { kind: 'oauth2' }, { kind: 'none' }).headers).toEqual(base.headers);
+  });
+
   it('sets a header in place and keeps the name as written', () => {
     expect(
       withHeader(
