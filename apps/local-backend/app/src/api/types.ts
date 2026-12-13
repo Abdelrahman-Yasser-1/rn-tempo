@@ -149,6 +149,14 @@ export interface ScenarioCondition {
   value?: string;
 }
 
+/** Where a scenario hands over: after `after` responses in a row, or after the first request matching `when`. */
+export interface ScenarioThen {
+  /** The scenario that responds next, one of the endpoint's or a built-in; without it the normal response. */
+  scenario?: string;
+  after?: number;
+  when?: ScenarioCondition[];
+}
+
 export interface Scenario {
   when?: ScenarioCondition[];
   status?: number;
@@ -158,6 +166,7 @@ export interface Scenario {
   /** From an imported API file: what the response is, and the schema of its body. */
   description?: string;
   schema?: JsonSchema;
+  then?: ScenarioThen;
 }
 
 /** What a request must look like (from an imported API file). A request that does not match is flagged or answered 400, as `invalidRequests` says. */
