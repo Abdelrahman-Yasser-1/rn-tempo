@@ -14,10 +14,6 @@ export const KIND_LABELS: Record<EndpointDef['type'], string> = {
   sse: 'Server events',
 };
 
-/** Kinds that hold a connection open: they have Live or Query instead of Try it, so no Send. */
-export const isLive = (endpoint: EndpointDef): boolean =>
-  endpoint.type === 'sse' || endpoint.type === 'websocket' || endpoint.type === 'graphql';
-
 /** The full address of an endpoint: the backend's origin, its base path, then the endpoint path. */
 export function endpointUrl(origin: string, definition: Readonly<Record<string, unknown>>, path: string): string {
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : '';

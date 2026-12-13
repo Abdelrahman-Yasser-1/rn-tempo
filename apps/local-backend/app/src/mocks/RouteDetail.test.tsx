@@ -81,7 +81,7 @@ describe('Mocks route detail', () => {
     await choose(/^POST \/items/);
     expect(views()).toEqual(['Request', 'Responses', 'Try it']);
     await choose(/^GET \/live/);
-    expect(views()).toEqual(['Request', 'Responses']);
+    expect(views()).toEqual(['Live', 'Request', 'Responses']);
   });
 
   it('AC-D1-9: the Request tab lists path params, query, headers with Required, the body fields and the example body', async () => {
