@@ -13,11 +13,10 @@ import { useMe, useRole, Write } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { ExportMenu } from '../tabs/ExportMenu';
-import { GraphqlRunner } from '../tabs/GraphqlRunner';
-import { LivePanel } from '../tabs/LivePanel';
 import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
+import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
-import { curlFor, endpointUrl, isLive, linkedSpec, statFor, statusTone } from './routes';
+import { curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
 
 /** What the main column shows instead of the selected route: Add routes on one of its tabs, or a route's Edit or Duplicate form. */
@@ -45,9 +44,8 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
   const [chosen, setChosen] = useState<string | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [live, setLive] = useState<EndpointDef | null>(null);
-  const [runner, setRunner] = useState<EndpointDef | null>(null);
-  const [tab, setTab] = useState<DetailTab>('request');
+  /** The view picked; null shows the route's first view (its own view for a GraphQL, live or capture route). */
+  const [tab, setTab] = useState<DetailTab | null>(null);
   /** Counts the Sends from the menu: each one mounts a fresh Try it. */
   const [sends, setSends] = useState(0);
   /** The route a Send from the menu is waiting to send, until its Try it has sent it. */
@@ -109,6 +107,11 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
       })
       .catch(report);
   };
+  /** Selects a route; a GraphQL, live or capture route opens on its own view. */
+  const select = (endpoint: EndpointDef | undefined) => {
+    if (endpoint !== undefined && endpoint.id !== selected?.id && kindOf(endpoint) !== null) setTab('kind');
+    setChosen(endpoint?.id ?? null);
+  };
   const send = (endpoint: EndpointDef) => {
     setChosen(endpoint.id);
     setSends((count) => count + 1);
@@ -119,13 +122,13 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     if (panel !== null && panel.kind !== 'add' && panel.endpoint.id === endpoint.id) setPanel(null);
     const index = endpoints.indexOf(endpoint);
     const next = endpoints[index + 1] ?? endpoints[index - 1];
-    if (selected?.id === endpoint.id) setChosen(next?.id ?? null);
+    if (selected?.id === endpoint.id) select(next);
     remove.mutate(endpoint);
   };
   const menuItems = (endpoint: EndpointDef): readonly MenuItem[] => {
     const blocked = canWrite ? undefined : 'An editor role is required';
     return [
-      ...(isLive(endpoint)
+      ...(kindOf(endpoint) !== null
         ? []
         : [{ id: 'send', label: 'Send', onSelect: () => { send(endpoint); } }]),
       { id: 'duplicate', label: 'Duplicate', disabledReason: blocked, onSelect: () => { setPanel({ kind: 'copy', endpoint }); } },
@@ -137,7 +140,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     ];
   };
   const openMenu = (endpoint: EndpointDef, element: HTMLElement, position = menuPosition(element)) => {
-    setChosen(endpoint.id);
+    select(endpoint);
     setMenu({ endpoint, position, returnFocus: element });
   };
   const rowKey = (event: KeyboardEvent<HTMLDivElement>, endpoint: EndpointDef) => {
@@ -145,7 +148,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     const move = (target: EndpointDef | undefined) => {
       if (target === undefined) return;
       event.preventDefault();
-      setChosen(target.id);
+      select(target);
       list.current?.querySelector<HTMLElement>(`[data-route="${CSS.escape(target.id)}"]`)?.focus();
     };
     if (event.key === 'ArrowDown') move(endpoints[index + 1]);
@@ -215,7 +218,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
                   className="mocks-row"
                   onClick={(event) => {
                     event.currentTarget.focus();
-                    setChosen(endpoint.id);
+                    select(endpoint);
                   }}
                   onContextMenu={(event) => {
                     event.preventDefault();
@@ -308,8 +311,6 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             canWrite={canWrite}
             headingRef={detailHeading}
             onEdit={() => { setPanel({ kind: 'edit', endpoint: selected }); }}
-            onQuery={() => { setRunner(selected); }}
-            onLive={() => { setLive(selected); }}
             onSaved={refresh}
             onImport={() => { addRoutes('import'); }}
             {...(onOpenTable === undefined ? {} : { onOpenTable })}
@@ -325,8 +326,6 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
           setMenu(null);
         }}
       />
-      {runner === null ? null : <GraphqlRunner key={runner.id} backend={path} endpoint={runner} onClose={() => { setRunner(null); }} />}
-      {live === null ? null : <LivePanel key={live.id} backend={path} endpoint={live} onClose={() => { setLive(null); }} />}
     </div>
   );
 }

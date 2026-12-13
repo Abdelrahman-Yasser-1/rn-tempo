@@ -109,7 +109,7 @@ describe('Mocks', () => {
     await userEvent.keyboard('{ArrowUp}{End}');
     expect(screen.getByRole('option', { name: /^GET \/live\/orders/ })).toHaveFocus();
     expect(screen.queryByRole('region', { name: 'Try it' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Live /live/orders' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Live' })).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{Home}{Enter}');
     expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toHaveFocus();
   });

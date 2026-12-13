@@ -4,15 +4,20 @@ import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
 import { Tip } from '../guide/Tip';
 import { Write } from '../hooks/team';
+import { CaptureView } from './CaptureView';
 import { ChecksTab } from './ChecksTab';
+import { GraphqlView } from './GraphqlView';
+import { KIND_VIEW_TITLES, kindOf } from './kinds';
+import { LiveView } from './LiveView';
 import { RequestTab } from './RequestTab';
 import { ResponsesTab } from './ResponsesTab';
 import { TryItTab } from './TryItTab';
-import { isLive, KIND_LABELS } from './routes';
+import { endpointUrl, KIND_LABELS } from './routes';
 
-export type DetailTab = 'request' | 'responses' | 'try' | 'checks';
+/** `kind` is the route kind's own view (E7): Query, Live or Captured. */
+export type DetailTab = 'kind' | 'request' | 'responses' | 'try' | 'checks';
 
-const TAB_TITLES: Record<DetailTab, string> = { request: 'Request', responses: 'Responses', try: 'Try it', checks: 'Checks' };
+const TAB_TITLES: Record<Exclude<DetailTab, 'kind'>, string> = { request: 'Request', responses: 'Responses', try: 'Try it', checks: 'Checks' };
 const LABELS: TabLabels = {
   list: 'Route views',
   more: 'More views',
@@ -32,10 +37,21 @@ const none = () => undefined;
 /** Whether the Checks view applies: the engine checks requests against a linked OpenAPI file on fixed-response routes only. */
 export const hasChecks = (endpoint: EndpointDef): boolean => endpoint.type === 'static';
 
-/** The views a route has: Try it only where a request can be sent, Checks on the routes the engine can check. */
+/**
+ * The views a route has. GraphQL, WebSocket, server events and capture routes open on their own view in place of Try it
+ * (a capture route answers one fixed response, so it has no Responses); Checks on the routes the engine can check.
+ */
 export function detailTabs(endpoint: EndpointDef): DetailTab[] {
-  return ['request', 'responses', ...(isLive(endpoint) ? [] : ['try' as const]), ...(hasChecks(endpoint) ? ['checks' as const] : [])];
+  const kind = kindOf(endpoint);
+  if (kind !== null) return kind === 'capture' ? ['kind', 'request'] : ['kind', 'request', 'responses'];
+  return ['request', 'responses', 'try', ...(hasChecks(endpoint) ? ['checks' as const] : [])];
 }
+
+/** The title of a view of this route. */
+export const tabTitle = (endpoint: EndpointDef, id: DetailTab): string => {
+  const kind = kindOf(endpoint);
+  return id === 'kind' ? (kind === null ? '' : KIND_VIEW_TITLES[kind]) : TAB_TITLES[id];
+};
 
 export interface RouteDetailProps {
   backend: string;
@@ -47,7 +63,8 @@ export interface RouteDetailProps {
   origin: string;
   /** The route's hits and last status, as the list shows them. */
   stat: { hits: number; last: number | null } | null;
-  tab: DetailTab;
+  /** The view picked; null, or one this route lacks, shows the route's first view. */
+  tab: DetailTab | null;
   onTab: (tab: DetailTab) => void;
   /** Counts the Sends from the menu: each one mounts a fresh Try it. */
   sends: number;
@@ -57,8 +74,6 @@ export interface RouteDetailProps {
   canWrite: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onEdit: () => void;
-  onQuery: () => void;
-  onLive: () => void;
   onSaved: () => Promise<void>;
   onOpenTable?: (collection: string) => void;
   /** Opens Import a file, from Checks when no OpenAPI file is linked. */
@@ -84,15 +99,16 @@ export function RouteDetail({
   canWrite,
   headingRef,
   onEdit,
-  onQuery,
-  onLive,
   onSaved,
   onOpenTable,
   onImport,
 }: RouteDetailProps) {
   const tabs = detailTabs(endpoint);
-  const active = tabs.includes(tab) ? tab : 'request';
-  const items: TabItem[] = tabs.map((id) => ({ id, title: TAB_TITLES[id] }));
+  const active = tab !== null && tabs.includes(tab) ? tab : (tabs[0] ?? 'request');
+  const items: TabItem[] = tabs.map((id) => ({ id, title: tabTitle(endpoint, id) }));
+  const kind = kindOf(endpoint);
+  const basePath = typeof definition.basePath === 'string' ? definition.basePath : undefined;
+  const url = endpointUrl(origin, definition, endpoint.path);
   const method = endpoint.method.toLowerCase();
   // Try it sends in its own effect, which runs before this one, so the Send is used once and a later visit does not repeat it.
   useEffect(() => {
@@ -105,18 +121,12 @@ export function RouteDetail({
           <span className={`mocks-method ${method}`}>{endpoint.method}</span> <span className="mocks-path">{endpoint.path}</span>
         </h2>
         <span className="mocks-muted">
-          {KIND_LABELS[endpoint.type]}
+          {kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type]}
           {endpoint.auth === 'bearer' ? ' · Needs sign-in' : ''}
           {stat === null ? '' : ` · ${hitsWord(stat.hits)}`}
           {stat === null || stat.last === null ? '' : ` · last status ${String(stat.last)}`}
         </span>
         <div className="mocks-actions">
-          {endpoint.type === 'graphql' ? (
-            <button type="button" aria-label={`Query ${endpoint.path}`} onClick={onQuery}>Query</button>
-          ) : null}
-          {isLive(endpoint) ? (
-            <button type="button" aria-label={`Live ${endpoint.path}`} onClick={onLive}>Live</button>
-          ) : null}
           <Write>
             <button type="button" aria-label={`Edit ${endpoint.method} ${endpoint.path}`} onClick={onEdit}>
               Edit
@@ -140,7 +150,15 @@ export function RouteDetail({
       />
       {tabs.map((id) => (
         <TabPanel key={id} groupId="mocks-route" tabId={id} active={id === active}>
-          {id !== active ? null : id === 'request' ? (
+          {id !== active ? null : id === 'kind' ? (
+            kind === 'graphql' ? (
+              <GraphqlView key={endpoint.id} backend={backend} endpoint={endpoint} url={url} basePath={basePath} canWrite={canWrite} />
+            ) : kind === 'capture' ? (
+              <CaptureView key={endpoint.id} backend={backend} endpoint={endpoint} url={url} canWrite={canWrite} />
+            ) : kind === null ? null : (
+              <LiveView key={endpoint.id} backend={backend} endpoint={endpoint} kind={kind} url={url} canWrite={canWrite} onSaved={onSaved} />
+            )
+          ) : id === 'request' ? (
             <RequestTab
               key={endpoint.id}
               backend={backend}
@@ -166,7 +184,7 @@ export function RouteDetail({
               backend={backend}
               endpoint={endpoint}
               origin={origin}
-              basePath={typeof definition.basePath === 'string' ? definition.basePath : undefined}
+              basePath={basePath}
               canWrite={canWrite}
               sendOnOpen={sendPending}
               onSaved={onSaved}
