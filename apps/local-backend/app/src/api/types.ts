@@ -104,7 +104,8 @@ export interface UploadSummary {
   failed: string[];
 }
 
-export type RevealTarget = 'folder' | 'database';
+/** What to show in the file manager: the backend folder, its database, or a saved request or folder under `requests/`. */
+export type RevealTarget = 'folder' | 'database' | { requestFile: string } | { requestFolder: string };
 export type DocsTarget = 'swagger' | 'openApi';
 
 export interface UploadProgress {

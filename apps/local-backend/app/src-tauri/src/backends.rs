@@ -486,20 +486,46 @@ pub async fn list_simulators(state: State<'_, AppState>) -> Res<Vec<simulators::
     blocking(move || simulators::list_booted(login_path.as_deref())).await?
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum RevealTarget {
     Folder,
     Database,
+    /// A saved request, by its path inside `requests/` without `.json` (`Todos/Auth/Sign in`).
+    RequestFile(String),
+    /// A collection or folder of saved requests, by its path inside `requests/`.
+    RequestFolder(String),
 }
 
-/// "Open folder" / "Show database file": `open -R` on a verified, plain item inside the backend.
+/// The item under `requests/` for a runner path. Every part is a plain name: never empty, `.`-led or holding a slash.
+pub fn request_item(dir: &Path, runner_path: &str, file: bool) -> Res<PathBuf> {
+    let parts: Vec<&str> = runner_path.split('/').collect();
+    if parts.is_empty() || parts.len() > 8 || (file && parts.len() < 2) {
+        return Err("That is not a saved request or folder.".to_string());
+    }
+    let mut item = dir.join("requests");
+    for (index, part) in parts.iter().enumerate() {
+        if part.is_empty() || part.starts_with('.') || part.contains('\\') || part.contains(':') {
+            return Err("That is not a saved request or folder.".to_string());
+        }
+        if file && index == parts.len() - 1 {
+            item.push(format!("{part}.json"));
+        } else {
+            item.push(part);
+        }
+    }
+    Ok(item)
+}
+
+/// "Open folder" / "Show database file" / "Reveal file": `open -R` on a verified, plain item inside the backend.
 #[tauri::command]
 pub fn reveal(state: State<'_, AppState>, path: String, target: RevealTarget) -> Res<()> {
     let dir = state.known_backend(&path)?;
-    let item = match target {
+    let item = match &target {
         RevealTarget::Folder => dir.clone(),
         RevealTarget::Database => dir.join(".data/db.sqlite"),
+        RevealTarget::RequestFile(runner_path) => request_item(&dir, runner_path, true)?,
+        RevealTarget::RequestFolder(runner_path) => request_item(&dir, runner_path, false)?,
     };
     files::reveal(&files::safe_item_in(&dir, &item).map_err(|message| {
         if matches!(target, RevealTarget::Database) {
@@ -961,6 +987,32 @@ pub fn unsubscribe_requests(state: State<'_, AppState>, path: String) -> Res<()>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn request_items_stay_under_the_requests_folder() {
+        let dir = Path::new("/b");
+        assert_eq!(
+            request_item(dir, "Todos/Auth/Sign in", true).unwrap(),
+            Path::new("/b/requests/Todos/Auth/Sign in.json")
+        );
+        assert_eq!(
+            request_item(dir, "Todos/Auth", false).unwrap(),
+            Path::new("/b/requests/Todos/Auth")
+        );
+        for bad in [
+            "",
+            "Todos",
+            "../x",
+            "Todos/..",
+            "Todos/.hidden",
+            "a\\b/c",
+            "C:/x",
+            "Todos//x",
+        ] {
+            assert!(request_item(dir, bad, true).is_err(), "{bad}");
+        }
+        assert!(request_item(dir, "a/b/c/d/e/f/g/h/i", false).is_err());
+    }
 
     #[test]
     fn media_ids_are_32_lowercase_hex_digits() {

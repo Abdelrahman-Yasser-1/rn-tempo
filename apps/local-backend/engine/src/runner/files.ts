@@ -1,4 +1,4 @@
-import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { closeSync, constants, type Dirent, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { z } from 'zod';
@@ -157,7 +157,8 @@ export class RunnerFiles {
     const walk = (dir: string, parts: string[]): RunnerFolder => {
       const folder: RunnerFolder = { path: parts.join('/'), name: parts.at(-1) ?? '', folders: [], requests: [] };
       if (parts.length > MAX_DEPTH) return folder;
-      const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => collator.compare(a.name, b.name));
+      const sortName = (entry: Dirent): string => (entry.isFile() && entry.name.endsWith('.json') ? entry.name.slice(0, -'.json'.length) : entry.name);
+      const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => collator.compare(sortName(a), sortName(b)));
       for (const entry of entries) {
         if (entry.name.startsWith('.') || count >= MAX_ENTRIES) continue;
         count += 1;
@@ -291,6 +292,61 @@ export class RunnerFiles {
     if (kindOf(target) !== 'none') throw new RunnerFileConflict(`"${toParts.join('/')}" already exists.`);
     renameSync(source, target);
     return { path: toParts.join('/'), kind: 'folder' };
+  }
+
+  /** The first free name beside an entry: `Name copy`, then `Name copy 2`, `Name copy 3` and so on. */
+  private copyName(parent: string, name: string, suffix: string): string {
+    for (let index = 1; index <= 1000; index += 1) {
+      const candidate = `${name} copy${index === 1 ? '' : ` ${String(index)}`}`;
+      if (candidate.length > 120) throw new RunnerSendError(`"${name}" is too long to copy beside itself.`);
+      if (kindOf(join(parent, `${candidate}${suffix}`)) === 'none') return candidate;
+    }
+    throw new RunnerFileConflict(`There are too many copies of "${name}" already.`);
+  }
+
+  /** Copies a folder's saved requests and folders into a new folder. Links and anything else are left out. */
+  private copyFolder(source: string, target: string, depth: number, count: { entries: number }): void {
+    mkdirSync(target, { mode: 0o755 });
+    if (depth > MAX_DEPTH) return;
+    for (const entry of readdirSync(source, { withFileTypes: true })) {
+      if (count.entries >= MAX_ENTRIES) throw new RunnerSendError(`A copy holds at most ${String(MAX_ENTRIES)} entries.`);
+      const from = join(source, entry.name);
+      const kind = kindOf(from);
+      if (kind === 'dir' && !entry.name.startsWith('.')) {
+        count.entries += 1;
+        this.copyFolder(from, join(target, entry.name), depth + 1, count);
+      } else if (kind === 'file' && entry.name.endsWith('.json') && !entry.name.startsWith('.')) {
+        count.entries += 1;
+        writeFileAtomic(join(target, entry.name), readNoFollow(from));
+      }
+    }
+  }
+
+  /** Copies a saved request or a folder beside itself as `Name copy` (then `Name copy 2`, …). Nothing is overwritten. */
+  duplicate(input: unknown): { path: string; kind: 'request' | 'folder' } {
+    const { from } = (typeof input === 'object' && input !== null ? input : {}) as { from?: unknown };
+    if (typeof from !== 'string') throw new RunnerSendError('Send { "from": "Collection/Name" }.');
+    const fromParts = from.split('/');
+    const file = fromParts.length >= 2 ? this.requestFile(splitPath(from, 'request')) : undefined;
+    if (file !== undefined && kindOf(file) === 'file') {
+      const parent = join(file, '..');
+      const name = this.copyName(parent, fromParts.at(-1) ?? '', '.json');
+      writeFileAtomic(join(parent, `${name}.json`), readNoFollow(file));
+      return { path: [...fromParts.slice(0, -1), name].join('/'), kind: 'request' };
+    }
+    const parts = splitPath(from, 'folder');
+    const source = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (source === undefined) throw new RunnerFileNotFound(`No saved request or folder "${from}".`);
+    const parent = join(source, '..');
+    const name = this.copyName(parent, parts.at(-1) ?? '', '');
+    const target = join(parent, name);
+    try {
+      this.copyFolder(source, target, parts.length, { entries: 0 });
+    } catch (error) {
+      rmSync(target, { recursive: true, force: true });
+      throw error;
+    }
+    return { path: [...parts.slice(0, -1), name].join('/'), kind: 'folder' };
   }
 
   // ---- environments

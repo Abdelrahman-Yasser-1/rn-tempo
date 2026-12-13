@@ -697,6 +697,17 @@ export interface RunnerMove {
   to: string;
 }
 
+/** `POST /runner/duplicate`: copies a saved request or a folder beside itself as `Name copy` (then `Name copy 2`, …). */
+export interface RunnerDuplicate {
+  from: string;
+}
+
+/** The answer of `POST /runner/move` and `POST /runner/duplicate`: where the entry is now. */
+export interface RunnerMoved {
+  path: string;
+  kind: 'request' | 'folder';
+}
+
 /**
  * One variable of an environment. A secret's value is never written to the project's files or sent back: it is kept in
  * the backend's `.data/secrets.json`, and answers say only whether it has one (`hasValue`).

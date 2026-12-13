@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import type { RunnerFolder, RunnerRunReport } from '../api/admin-api.gen';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ContextMenu, menuPosition } from '../components/ContextMenu';
+import type { MenuItem, MenuPosition } from '../components/ContextMenu';
 import { Modal } from '../ui/Modal';
 import { countRequests, lastName, lastResult, lastRunOf, nameProblem, parentOf } from './folders';
 import { statusTone } from './model';
@@ -23,8 +25,14 @@ export type FolderViewProps = Readonly<{
   onRename: (name: string) => Promise<void>;
   onMove: (from: string, toFolder: string) => Promise<void>;
   onDelete: () => Promise<void>;
+  /** Copies a request or folder beside itself; resolves to the copy's path. */
+  onDuplicate: (path: string, kind: 'request' | 'folder') => Promise<string>;
+  /** Shows a request's file or a folder in the file manager. Left out where the shell cannot (the browser). */
+  onReveal?: (path: string, kind: 'request' | 'folder') => Promise<void>;
   onClose: () => void;
 }>;
+
+type Entry = Readonly<{ path: string; name: string; kind: 'request' | 'folder' }>;
 
 const failure = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -116,9 +124,16 @@ export function FolderView({
   onRename,
   onMove,
   onDelete,
+  onDuplicate,
+  onReveal,
   onClose,
 }: FolderViewProps) {
   const [asking, setAsking] = useState<'folder' | 'rename' | 'delete' | null>(null);
+  const [menu, setMenu] = useState<{
+    entry: Entry;
+    position: MenuPosition;
+    returnFocus: HTMLElement;
+  } | null>(null);
   const [note, setNote] = useState<{ text: string; failed?: boolean }>();
   const total = countRequests(folder);
   const run = lastRunOf(runs, folder.path);
@@ -140,6 +155,71 @@ export function FolderView({
       },
     );
   };
+  const duplicate = (entry: Entry) => {
+    onDuplicate(entry.path, entry.kind).then(
+      (copy) => {
+        setNote({ text: `Duplicated ${entry.name} as ${lastName(copy)}.` });
+      },
+      (reason: unknown) => {
+        setNote({ text: `Could not duplicate ${entry.name}: ${failure(reason)}`, failed: true });
+      },
+    );
+  };
+  const reveal = (entry: Entry) => {
+    onReveal?.(entry.path, entry.kind).catch((reason: unknown) => {
+      setNote({ text: `Could not show ${entry.name}: ${failure(reason)}`, failed: true });
+    });
+  };
+  const menuItems = (entry: Entry): MenuItem[] => [
+    {
+      id: 'open',
+      label: entry.kind === 'request' ? 'Open' : 'Show folder',
+      onSelect: () => {
+        if (entry.kind === 'request') onOpenRequest(entry.path);
+        else onOpenFolder(entry.path);
+      },
+    },
+    ...(canWrite
+      ? [
+          {
+            id: 'duplicate',
+            label: 'Duplicate',
+            onSelect: () => {
+              duplicate(entry);
+            },
+          },
+        ]
+      : []),
+    ...(onReveal === undefined
+      ? []
+      : [
+          {
+            id: 'reveal',
+            label: entry.kind === 'request' ? 'Reveal file' : 'Reveal folder',
+            onSelect: () => {
+              reveal(entry);
+            },
+          },
+        ]),
+  ];
+  const openMenu = (entry: Entry, element: HTMLElement, position?: MenuPosition) => {
+    setMenu({ entry, position: position ?? menuPosition(element), returnFocus: element });
+  };
+  const actions = (entry: Entry) => (
+    <td className="runner-folder-actions">
+      <button
+        type="button"
+        className="runner-folder-more"
+        aria-label={`More for ${entry.name}`}
+        aria-haspopup="menu"
+        onClick={(event) => {
+          openMenu(entry, event.currentTarget);
+        }}
+      >
+        ⋯
+      </button>
+    </td>
+  );
   const remove = () => {
     setAsking(null);
     onDelete().catch((reason: unknown) => {
@@ -192,6 +272,14 @@ export function FolderView({
               <button
                 type="button"
                 onClick={() => {
+                  duplicate({ path: folder.path, name: folder.name, kind: 'folder' });
+                }}
+              >
+                Duplicate
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setAsking('delete');
                 }}
               >
@@ -201,6 +289,16 @@ export function FolderView({
                 Run {kind}
               </button>
             </>
+          )}
+          {onReveal !== undefined && (
+            <button
+              type="button"
+              onClick={() => {
+                reveal({ path: folder.path, name: folder.name, kind: 'folder' });
+              }}
+            >
+              Reveal folder
+            </button>
           )}
           <button type="button" onClick={onClose}>
             Close
@@ -227,11 +325,27 @@ export function FolderView({
               <th>File</th>
               <th>Last run</th>
               {canWrite && <th>Move to</th>}
+              <th>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {folder.folders.map((child) => (
-              <tr key={child.path}>
+              <tr
+                key={child.path}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  openMenu(
+                    { path: child.path, name: child.name, kind: 'folder' },
+                    event.currentTarget,
+                    {
+                      x: event.clientX,
+                      y: event.clientY,
+                    },
+                  );
+                }}
+              >
                 <td>
                   <button
                     type="button"
@@ -249,12 +363,24 @@ export function FolderView({
                   {countRequests(child)} request{countRequests(child) === 1 ? '' : 's'}
                 </td>
                 {canWrite && <td />}
+                {actions({ path: child.path, name: child.name, kind: 'folder' })}
               </tr>
             ))}
             {folder.requests.map((summary) => {
               const result = lastResult(runs, summary.path);
               return (
-                <tr key={summary.path} className={result?.passed === false ? 'failed' : undefined}>
+                <tr
+                  key={summary.path}
+                  className={result?.passed === false ? 'failed' : undefined}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    openMenu(
+                      { path: summary.path, name: summary.name, kind: 'request' },
+                      event.currentTarget,
+                      { x: event.clientX, y: event.clientY },
+                    );
+                  }}
+                >
                   <td>
                     <button
                       type="button"
@@ -305,6 +431,7 @@ export function FolderView({
                       </select>
                     </td>
                   )}
+                  {actions({ path: summary.path, name: summary.name, kind: 'request' })}
                 </tr>
               );
             })}
@@ -337,6 +464,15 @@ export function FolderView({
           }}
         />
       )}
+      <ContextMenu
+        label={menu === null ? 'Actions' : `${menu.entry.name} actions`}
+        position={menu?.position ?? null}
+        returnFocus={menu?.returnFocus}
+        onClose={() => {
+          setMenu(null);
+        }}
+        items={menu === null ? [] : menuItems(menu.entry)}
+      />
       <ConfirmDialog
         open={asking === 'delete'}
         title={`Delete ${folder.name}?`}
