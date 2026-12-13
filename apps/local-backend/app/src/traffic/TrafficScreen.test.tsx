@@ -257,6 +257,17 @@ describe('TrafficScreen', () => {
     expect(onSettings).toHaveBeenCalledTimes(1);
   });
 
+  it('AC-D3-37: puts Send to app under Send in the section list and keeps it open behind the other sections', async () => {
+    setup();
+    const nav = screen.getByRole('navigation', { name: 'Traffic sections' });
+    fireEvent.click(within(nav).getByRole('button', { name: 'Send to app' }));
+    expect(await screen.findByRole('heading', { name: 'Send to app' })).toBeVisible();
+    expect(within(nav).getByRole('button', { name: 'Send to app' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(within(nav).getByRole('button', { name: /Live requests/ }));
+    expect(screen.getByRole('heading', { name: 'Send to app', hidden: true })).not.toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Live requests' })).toBeVisible();
+  });
+
   it('AC-D3-10: leaves Settings out for someone who cannot open it', () => {
     setup();
     expect(within(screen.getByRole('navigation', { name: 'Traffic sections' })).queryByRole('button', { name: 'Settings' })).toBeNull();
