@@ -9,7 +9,6 @@ import { Tip } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
-import { SettingsOauth } from '../tabs/SettingsOauth';
 import { SettingsPush } from '../tabs/SettingsPush';
 import { SettingsResponses } from '../tabs/SettingsResponses';
 import { SettingsTools } from '../tabs/SettingsTools';
@@ -19,8 +18,9 @@ import { ErrorNote } from '../ui/bits';
 import { canEditSettings } from '../yard/places';
 
 import { changesOf, definitionFrom, formFrom, needsRestart, problemsOf, type SettingsForm } from './draft';
-import { SignInRows, TestsSection } from './OtherSections';
+import { TestsSection } from './OtherSections';
 import { ServerSection, StoppedServer } from './ServerSection';
+import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
 import { simulationOf } from './simulate';
 
@@ -32,7 +32,7 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'server', label: 'Server and HTTPS', about: '' },
   { id: 'responses', label: 'Responses', about: 'defaults for every endpoint; an endpoint can set its own' },
   { id: 'simulate', label: 'Simulate', about: 'slow, failing or offline on purpose, and test mode' },
-  { id: 'signin', label: 'Sign-in and OAuth', about: 'tokens, the upload limit and the OAuth sign-in mock' },
+  { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, tokens, and who can issue them' },
   { id: 'push', label: 'Push and webhooks', about: 'what Send to app and changes to records use' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
   { id: 'team', label: 'Team', about: 'who can open this backend, and what they may do' },
@@ -47,7 +47,7 @@ function serverAbout(backend: BackendStatus): string {
 
 /**
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
- * Server and HTTPS (S2), Simulate (S3) and the token rows of Sign-in are drafts the bar saves together in one
+ * Server and HTTPS (S2), Simulate (S3) and Sign-in and OAuth (S4) are drafts the bar saves together in one
  * `PUT /definition`. The other sections still use the older forms, each with its own save, until their screens are
  * built. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate
  * on the simulation notice; a new `seq` opens it again.
@@ -134,13 +134,7 @@ export function SettingsPage({ backend, onOpen, request }: { backend: BackendSta
     ),
     responses: () => loaded((value) => <SettingsResponses key={JSON.stringify([value.responses, value.responseTemplates])} backend={backend} definition={value} />),
     simulate: () => loaded(() => (form === null ? null : <SimulateSection backend={backend} form={form} problems={problems} update={update} />)),
-    signin: () =>
-      loaded(() => (
-        <>
-          {form === null ? null : <SignInRows form={form} problems={problems} update={update} />}
-          <SettingsOauth backend={backend} />
-        </>
-      )),
+    signin: () => loaded(() => (form === null ? null : <SignInSection backend={backend} team={team} form={form} problems={problems} update={update} />)),
     push: () =>
       needsRunning(
         <>
@@ -192,7 +186,7 @@ export function SettingsPage({ backend, onOpen, request }: { backend: BackendSta
         </div>
         {canEdit ? (
           <Tip id="settings-save-bar" screen="settings">
-            Changes to Server and HTTPS, Simulate and the token settings wait in the save bar until you save them.
+            Changes to Server and HTTPS, Simulate and Sign-in and OAuth wait in the save bar until you save them.
           </Tip>
         ) : (
           <div className="settings-callout settings-view-only" role="status" aria-label="View only">

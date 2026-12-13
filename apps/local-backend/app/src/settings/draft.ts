@@ -1,5 +1,6 @@
 import type { Definition } from '../api/types';
 
+import { applyOauth, oauthChanges, oauthFormFrom, oauthProblems, type OauthForm, type OauthProblems } from './oauth';
 import { applySimulate, simulateChanges, simulateFormFrom, simulateProblems, type SimulateForm, type SimulateProblems } from './simulate';
 
 /** The CORS rules as `backend.json` keeps them (`engine/src/schema.ts`, CorsSchema). */
@@ -22,8 +23,9 @@ export interface CorsForm {
 }
 
 /**
- * The settings the single save bar writes, kept as typed text until saved: Server and HTTPS (S2), Simulate (S3) and the
- * token lifetimes and upload limit of Sign-in. All of them live in `backend.json` and go out in one `PUT /definition`.
+ * The settings the single save bar writes, kept as typed text until saved: Server and HTTPS (S2), Simulate (S3) and
+ * Sign-in and OAuth (S4: the OAuth mock, the token lifetimes and the upload limit). All of them live in `backend.json`
+ * and go out in one `PUT /definition`.
  */
 export interface SettingsForm {
   port: string;
@@ -34,6 +36,7 @@ export interface SettingsForm {
   refreshDays: string;
   maxMb: string;
   simulate: SimulateForm;
+  oauth: OauthForm;
 }
 
 const MB = 1024 * 1024;
@@ -60,14 +63,15 @@ export function formFrom(definition: Definition): SettingsForm {
     refreshDays: String(definition.auth?.refreshTtlDays ?? 30),
     maxMb: String(Math.round((definition.media?.maxBytes ?? 100 * MB) / MB)),
     simulate: simulateFormFrom(definition),
+    oauth: oauthFormFrom(definition),
   };
 }
 
 /** One problem per field that can't be saved, keyed by the field. */
-export type Problems = Partial<Record<'port' | 'origins' | 'maxAge' | 'accessMin' | 'refreshDays' | 'maxMb', string>> & SimulateProblems;
+export type Problems = Partial<Record<'port' | 'origins' | 'maxAge' | 'accessMin' | 'refreshDays' | 'maxMb', string>> & SimulateProblems & OauthProblems;
 
 export function problemsOf(form: SettingsForm): Problems {
-  const problems: Problems = simulateProblems(form.simulate);
+  const problems: Problems = { ...simulateProblems(form.simulate), ...oauthProblems(form.oauth) };
   if (whole(form.port, 1, 65_535) === null) problems.port = 'A port is a whole number from 1 to 65535.';
   if (form.cors.on) {
     const origins = form.cors.origins.map((origin) => origin.trim());
@@ -98,6 +102,7 @@ export function changesOf(base: SettingsForm, form: SettingsForm, team: boolean)
     if (form.cors.maxAge.trim() !== base.cors.maxAge) changed.push('preflight cache');
   }
   changed.push(...simulateChanges(base.simulate, form.simulate));
+  changed.push(...oauthChanges(base.oauth, form.oauth));
   if (form.accessMin.trim() !== base.accessMin) changed.push('access token lifetime');
   if (form.refreshDays.trim() !== base.refreshDays) changed.push('refresh token lifetime');
   if (form.maxMb.trim() !== base.maxMb) changed.push('largest upload');
@@ -121,7 +126,7 @@ export function definitionFrom(definition: Definition, form: SettingsForm, team:
         maxAge: whole(form.cors.maxAge, 0, 86_400) ?? 600,
       }
     : undefined;
-  return applySimulate({
+  const simulated = applySimulate({
     ...rest,
     port: whole(form.port, 1, 65_535) ?? 8443,
     https: form.https,
@@ -130,6 +135,7 @@ export function definitionFrom(definition: Definition, form: SettingsForm, team:
     media: { ...definition.media, maxBytes: (whole(form.maxMb, 1, 100_000) ?? 100) * MB },
     ...(cors === undefined ? {} : { cors }),
   }, form.simulate);
+  return applyOauth(simulated, form.oauth);
 }
 
 export type CorsCheck = { pass: true; text: string } | { pass: false; text: string };
