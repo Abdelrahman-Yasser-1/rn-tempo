@@ -1,0 +1,742 @@
+{
+  "sizes": [
+    "1280",
+    "800"
+  ],
+  "tones": [
+    "dark",
+    "light"
+  ],
+  "visits": [
+    {
+      "id": "mocks-request",
+      "screens": "E1, E2",
+      "shots": {}
+    },
+    {
+      "id": "mocks-responses",
+      "screens": "E3",
+      "shots": {}
+    },
+    {
+      "id": "mocks-try-it",
+      "screens": "E4",
+      "shots": {}
+    },
+    {
+      "id": "mocks-checks",
+      "screens": "E5",
+      "shots": {}
+    },
+    {
+      "id": "mocks-add",
+      "screens": "E6",
+      "shots": {}
+    },
+    {
+      "id": "mocks-import",
+      "screens": "E6",
+      "shots": {}
+    },
+    {
+      "id": "mocks-graphql",
+      "screens": "E7",
+      "shots": {}
+    },
+    {
+      "id": "mocks-websocket",
+      "screens": "E7",
+      "shots": {}
+    },
+    {
+      "id": "mocks-sse",
+      "screens": "E7",
+      "shots": {}
+    },
+    {
+      "id": "mocks-capture",
+      "screens": "E7",
+      "shots": {}
+    },
+    {
+      "id": "mocks-empty",
+      "screens": "E8, X2",
+      "shots": {
+        "1280-dark": "mocks-empty-1280-dark.jpg",
+        "800-dark": "mocks-empty-800-dark.jpg",
+        "1280-light": "mocks-empty-1280-light.jpg",
+        "800-light": "mocks-empty-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-stopped",
+      "screens": "X3",
+      "shots": {
+        "1280-dark": "mocks-stopped-1280-dark.jpg",
+        "800-dark": "mocks-stopped-800-dark.jpg",
+        "1280-light": "mocks-stopped-1280-light.jpg",
+        "800-light": "mocks-stopped-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-tables",
+      "screens": "D2",
+      "shots": {}
+    },
+    {
+      "id": "content-record",
+      "screens": "D3",
+      "shots": {}
+    },
+    {
+      "id": "content-fields",
+      "screens": "D4",
+      "shots": {}
+    },
+    {
+      "id": "content-users",
+      "screens": "D5",
+      "shots": {}
+    },
+    {
+      "id": "content-media",
+      "screens": "D6",
+      "shots": {}
+    },
+    {
+      "id": "content-entries",
+      "screens": "D1",
+      "shots": {}
+    },
+    {
+      "id": "content-entry",
+      "screens": "D1",
+      "shots": {}
+    },
+    {
+      "id": "content-types",
+      "screens": "D7",
+      "shots": {}
+    },
+    {
+      "id": "traffic-live",
+      "screens": "T1",
+      "shots": {}
+    },
+    {
+      "id": "traffic-detail",
+      "screens": "T2",
+      "shots": {}
+    },
+    {
+      "id": "traffic-log",
+      "screens": "T3",
+      "shots": {}
+    },
+    {
+      "id": "traffic-send",
+      "screens": "T4",
+      "shots": {}
+    },
+    {
+      "id": "settings-server",
+      "screens": "S1, S2",
+      "shots": {
+        "1280-dark": "settings-server-1280-dark.jpg",
+        "800-dark": "settings-server-800-dark.jpg",
+        "1280-light": "settings-server-1280-light.jpg",
+        "800-light": "settings-server-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-responses",
+      "screens": "S1",
+      "shots": {
+        "1280-dark": "settings-responses-1280-dark.jpg",
+        "800-dark": "settings-responses-800-dark.jpg",
+        "1280-light": "settings-responses-1280-light.jpg",
+        "800-light": "settings-responses-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-simulate",
+      "screens": "S3",
+      "shots": {
+        "1280-dark": "settings-simulate-1280-dark.jpg",
+        "800-dark": "settings-simulate-800-dark.jpg",
+        "1280-light": "settings-simulate-1280-light.jpg",
+        "800-light": "settings-simulate-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-sign-in",
+      "screens": "S4",
+      "shots": {
+        "1280-dark": "settings-sign-in-1280-dark.jpg",
+        "800-dark": "settings-sign-in-800-dark.jpg",
+        "1280-light": "settings-sign-in-1280-light.jpg",
+        "800-light": "settings-sign-in-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-push",
+      "screens": "S5",
+      "shots": {
+        "1280-dark": "settings-push-1280-dark.jpg",
+        "800-dark": "settings-push-800-dark.jpg",
+        "1280-light": "settings-push-1280-light.jpg",
+        "800-light": "settings-push-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-tests",
+      "screens": "S6",
+      "shots": {
+        "1280-dark": "settings-tests-1280-dark.jpg",
+        "800-dark": "settings-tests-800-dark.jpg",
+        "1280-light": "settings-tests-1280-light.jpg",
+        "800-light": "settings-tests-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-backup",
+      "screens": "S8",
+      "shots": {
+        "1280-dark": "settings-backup-1280-dark.jpg",
+        "800-dark": "settings-backup-800-dark.jpg",
+        "1280-light": "settings-backup-1280-light.jpg",
+        "800-light": "settings-backup-800-light.jpg"
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "visit": "mocks-request",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-responses",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-try-it",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-checks",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-add",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-import",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-graphql",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-websocket",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-sse",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-capture",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-tables",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-record",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-fields",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-users",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-media",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entries",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entry",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-types",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-live",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-detail",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-log",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-send",
+      "size": "1280",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-request",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-responses",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-try-it",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-checks",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-add",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-import",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-graphql",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-websocket",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-sse",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-capture",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-tables",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-record",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-fields",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-users",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-media",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entries",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entry",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-types",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-live",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-detail",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-log",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-send",
+      "size": "800",
+      "tone": "dark",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-request",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-responses",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-try-it",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-checks",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-add",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-import",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-graphql",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-websocket",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-sse",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-capture",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-tables",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-record",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-fields",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-users",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-media",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entries",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entry",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-types",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-live",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-detail",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-log",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-send",
+      "size": "1280",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-request",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-responses",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-try-it",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-checks",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-add",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-import",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-graphql",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-websocket",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-sse",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "mocks-capture",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-tables",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-record",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-fields",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-users",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-media",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entries",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-entry",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "content-types",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-live",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.waitFor: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-detail",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-log",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    },
+    {
+      "visit": "traffic-send",
+      "size": "800",
+      "tone": "light",
+      "reason": "locator.click: Timeout 10000ms exceeded."
+    }
+  ]
+}
