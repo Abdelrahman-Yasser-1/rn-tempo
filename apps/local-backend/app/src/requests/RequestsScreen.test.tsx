@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   RunnerEnvironment,
+  RunnerFolderSettings,
   RunnerHistoryEntry,
   RunnerResponse,
   RunnerRunReport,
@@ -724,8 +725,82 @@ describe('Requests', () => {
     });
   });
 
+  it('keeps folder variables and auth, and a saved request in it uses them', async () => {
+    let stored: RunnerFolderSettings = { path: 'Shop', variables: [] };
+    const { calls } = setup({
+      'GET /runner/request': () => ({
+        ...saved,
+        request: { ...saved.request, url: '{{baseUrl}}/v1/carts/{{cartId}}' },
+      }),
+      'GET /runner/folder-settings': (request) =>
+        request.path.includes('inherited=true')
+          ? {
+              variables: Object.fromEntries(
+                stored.variables.map((item) => [item.name, item.value]),
+              ),
+              ...(stored.auth === undefined ? {} : { auth: stored.auth, authFrom: 'Shop' }),
+            }
+          : stored,
+      'PUT /runner/folder-settings': (request) => {
+        stored = json(request) as RunnerFolderSettings;
+        return stored;
+      },
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const form = await screen.findByRole('form', { name: 'Folder settings' });
+    await userEvent.click(within(form).getByRole('button', { name: 'Add variable' }));
+    await userEvent.type(
+      within(form).getByRole('textbox', { name: 'Variable 1 name' }),
+      'bad name',
+    );
+    expect(within(form).getByText(/is not a variable name/)).toBeInTheDocument();
+    expect(within(form).getByRole('button', { name: 'Save folder settings' })).toBeDisabled();
+    await userEvent.clear(within(form).getByRole('textbox', { name: 'Variable 1 name' }));
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Variable 1 name' }), 'cartId');
+    await userEvent.type(within(form).getByRole('textbox', { name: 'Variable 1 value' }), 'crt_77');
+    await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Type' }), 'bearer');
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Token' }), {
+      target: { value: '{{token}}' },
+    });
+    await userEvent.click(within(form).getByRole('button', { name: 'Save folder settings' }));
+    expect(await within(form).findByText('Saved.')).toBeInTheDocument();
+    expect(json(calls('PUT', '/runner/folder-settings')[0] as HttpRequest)).toEqual({
+      path: 'Shop',
+      variables: [{ name: 'cartId', value: 'crt_77' }],
+      auth: { kind: 'bearer', token: '{{token}}' },
+    });
+
+    await userEvent.click(within(pane).getByRole('button', { name: /List products/ }));
+    const chips = await screen.findByRole('list', { name: 'Variables in the URL' });
+    expect(await within(chips).findByText('cartId → crt_77')).toBeInTheDocument();
+    await userEvent.click(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Authorization/,
+      }),
+    );
+    expect(
+      await screen.findByText(/this request uses Shop's: Bearer token from \{\{token\}\}\./),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
+      path: 'Shop/List products',
+      environment: 'Local',
+    });
+  });
+
   it('shows a viewer a folder without changing it', async () => {
-    setup({}, 'viewer');
+    setup(
+      {
+        'GET /runner/folder-settings': () => ({
+          path: 'Shop',
+          variables: [{ name: 'currency', value: 'EGP' }],
+          auth: { kind: 'apikey', name: 'X-Key', place: 'header', value: '{{key}}' },
+        }),
+      },
+      'viewer',
+    );
     const pane = screen.getByRole('navigation', { name: 'Collections' });
     await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
@@ -733,6 +808,9 @@ describe('Requests', () => {
     expect(within(view).queryByRole('combobox', { name: /Move/ })).not.toBeInTheDocument();
     expect(within(view).queryByRole('button', { name: 'Duplicate' })).not.toBeInTheDocument();
     expect(within(view).queryByRole('button', { name: /^Reorder/ })).not.toBeInTheDocument();
+    expect(await within(view).findByText('EGP')).toBeInTheDocument();
+    expect(within(view).getByText('API key X-Key in the headers.')).toBeInTheDocument();
+    expect(within(view).queryByRole('form', { name: 'Folder settings' })).not.toBeInTheDocument();
     expect(within(view).getByRole('button', { name: /^GET\s*List products/ })).toBeInTheDocument();
   });
 

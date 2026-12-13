@@ -9,7 +9,10 @@ import type {
   RunnerEnvironment,
   RunnerEnvironmentInput,
   RunnerFolder,
+  RunnerFolderAuth,
+  RunnerFolderSettings,
   RunnerHistoryEntry,
+  RunnerInherited,
   RunnerRequestSummary,
   RunnerSendSettings,
   RunnerTree,
@@ -137,6 +140,24 @@ function writeFolderOrder(folder: string, order: string[]): void {
   }
   if (kindOf(file) !== 'none' && kindOf(file) !== 'file') throw new RunnerFileConflict(`${FOLDER_FILE} is not a file.`);
   writeFileAtomic(file, `${JSON.stringify(settings, null, 2)}\n`);
+}
+
+const FolderAuthSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('bearer'), token: z.string().max(10_000) }),
+  z.strictObject({ kind: z.literal('basic'), username: z.string().max(1000), password: z.string().max(1000) }),
+  z.strictObject({ kind: z.literal('apikey'), name: z.string().regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,200}$/), place: z.enum(['header', 'query']), value: z.string().max(10_000) }),
+]);
+const FolderVariablesSchema = z.array(z.strictObject({ name: z.string(), value: z.string().max(10_000) })).max(MAX_VARIABLES);
+
+/** A folder's variables and auth as stored. A part that doesn't parse is left out, so one bad edit doesn't stop sends. */
+function folderSettingsAt(folder: string): { variables: RunnerFolderSettings['variables']; auth?: RunnerFolderAuth } {
+  const stored = readFolderFile(folder);
+  const variables = FolderVariablesSchema.safeParse(stored.variables ?? []);
+  const auth = FolderAuthSchema.safeParse(stored.auth);
+  return {
+    variables: variables.success ? variables.data.filter((variable) => isVariableName(variable.name)) : [],
+    ...(auth.success ? { auth: auth.data } : {}),
+  };
 }
 
 /** Renames, drops or adds a name in a folder's order. Only folders that already have an order are changed. */
@@ -365,6 +386,69 @@ export class RunnerFiles {
     const kept = [...new Set(order as string[])].filter((name) => held.has(name));
     writeFolderOrder(dir, kept);
     return { folder: parts.join('/'), order: kept };
+  }
+
+  /** A collection's or folder's own variables and auth (`.folder.json`). */
+  folderSettings(path: unknown): RunnerFolderSettings {
+    const parts = splitPath(path, 'folder');
+    const dir = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (dir === undefined) throw new RunnerFileNotFound(`No folder "${parts.join('/')}".`);
+    return { path: parts.join('/'), ...folderSettingsAt(dir) };
+  }
+
+  /** Replaces a collection's or folder's variables and auth, keeping its order. */
+  writeFolderSettings(input: unknown): RunnerFolderSettings {
+    const raw = (typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {}) as Record<string, unknown>;
+    for (const key of Object.keys(raw)) if (!['path', 'variables', 'auth'].includes(key)) throw new RunnerSendError(`"${key}" is not part of a folder's settings.`);
+    if (typeof raw.path !== 'string') throw new RunnerSendError('Send { "path": "Collection/Folder", "variables": [ { "name": "…", "value": "…" } ], "auth"?: { … } }.');
+    const parts = splitPath(raw.path, 'folder');
+    const dir = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (dir === undefined) throw new RunnerFileNotFound(`No folder "${parts.join('/')}".`);
+    const variables = FolderVariablesSchema.safeParse(raw.variables ?? []);
+    if (!variables.success) throw new RunnerSendError(`"variables" is a list of at most ${String(MAX_VARIABLES)} { "name", "value" }, each value at most 10000 characters.`);
+    const seen = new Set<string>();
+    for (const variable of variables.data) {
+      if (!isVariableName(variable.name)) throw new RunnerSendError(`"${variable.name}" is not a variable name: use letters, digits, _ . and -, at most 100.`);
+      if (seen.has(variable.name)) throw new RunnerSendError(`The variable "${variable.name}" is listed twice.`);
+      seen.add(variable.name);
+    }
+    const auth = raw.auth === undefined || raw.auth === null ? undefined : FolderAuthSchema.safeParse(raw.auth);
+    if (auth !== undefined && !auth.success) throw new RunnerSendError('"auth" is { "kind": "bearer", "token" }, { "kind": "basic", "username", "password" } or { "kind": "apikey", "name", "place": "header" | "query", "value" }.');
+    const settings = readFolderFile(dir);
+    if (variables.data.length === 0) delete settings.variables;
+    else settings.variables = variables.data;
+    if (auth === undefined) delete settings.auth;
+    else settings.auth = auth.data;
+    const file = join(dir, FOLDER_FILE);
+    if (Object.keys(settings).length === 0) {
+      if (kindOf(file) === 'file') rmSync(file);
+    } else {
+      if (kindOf(file) !== 'none' && kindOf(file) !== 'file') throw new RunnerFileConflict(`${FOLDER_FILE} is not a file.`);
+      writeFileAtomic(file, `${JSON.stringify(settings, null, 2)}\n`);
+    }
+    return { path: parts.join('/'), ...folderSettingsAt(dir) };
+  }
+
+  /**
+   * What a saved request or folder gets from the folders around it, from its collection inwards: variables merged
+   * (inner over outer) and the nearest auth. A request path leaves out its own name; a folder counts itself.
+   */
+  inherited(path: string, kind: 'request' | 'folder'): RunnerInherited {
+    const parts = splitPath(path, kind);
+    const chain = kind === 'request' ? parts.slice(0, -1) : parts;
+    const result: { variables: Record<string, string>; auth?: RunnerFolderAuth; authFrom?: string } = { variables: {} };
+    let dir = this.requestsRoot;
+    for (const [index, part] of chain.entries()) {
+      dir = join(dir, part);
+      if (kindOf(dir) !== 'dir') break;
+      const settings = folderSettingsAt(dir);
+      for (const variable of settings.variables) result.variables[variable.name] = variable.value;
+      if (settings.auth !== undefined) {
+        result.auth = settings.auth;
+        result.authFrom = chain.slice(0, index + 1).join('/');
+      }
+    }
+    return result;
   }
 
   /** The first free name beside an entry: `Name copy`, then `Name copy 2`, `Name copy 3` and so on. */
