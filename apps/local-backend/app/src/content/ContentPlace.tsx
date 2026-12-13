@@ -8,14 +8,14 @@ import { atLeast } from '../api/team';
 import { useRole, Write } from '../hooks/team';
 import { Content } from '../tabs/Content';
 import { Media } from '../tabs/Media';
-import { Users } from '../tabs/Users';
 import { ErrorNote } from '../ui/bits';
 import { NewTableDialog } from './TableDialogs';
 import { TablesScreen } from './TablesScreen';
+import { UsersScreen } from './UsersScreen';
 
 import './content.css';
 
-/** A part of the Content place: one table, or one of the parts that still draw their earlier screens. */
+/** A part of the Content place: one table, Users and tokens, or one of the parts that still draw their earlier screens. */
 type Part = Readonly<{ kind: 'table'; name: string }> | Readonly<{ kind: 'users' | 'media' | 'entries' }>;
 const OTHER_PARTS = [
   { group: 'Entries', kind: 'entries', label: 'Content' },
@@ -80,7 +80,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
   let body: React.ReactNode;
   if (collections.isError) body = <ErrorNote error={collections.error} />;
   else if (collections.data === undefined) body = <p className="muted content-empty" role="status">Loading the tables…</p>;
-  else if (current?.kind === 'users') body = <div className="content-legacy"><Users backend={backend.path} /></div>;
+  else if (current?.kind === 'users') body = <UsersScreen backend={backend.path} />;
   else if (current?.kind === 'media') body = <div className="content-legacy"><Media backend={backend} /></div>;
   else if (current?.kind === 'entries') body = <div className="content-legacy"><Content backend={backend.path} /></div>;
   else if (table !== undefined) body = <TablesScreen key={table.name} backend={backend.path} table={table} tables={tables.map((item) => item.name)} />;
@@ -115,7 +115,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
 }
 
 /**
- * The Content place (Night Yard D1, D2): tables, entries, users and media of one backend. Its data comes from the
+ * The Content place (Night Yard D1, D2, D5): tables, entries, users and media of one backend. Its data comes from the
  * engine's admin API, so a stopped backend shows one line; the shell's notice above it has Start. `initialTable` opens
  * on that table, as when a Mocks route asks for its table.
  */
