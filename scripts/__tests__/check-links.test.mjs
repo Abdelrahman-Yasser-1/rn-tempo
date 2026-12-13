@@ -80,6 +80,18 @@ describe('checkRepo', () => {
     assert.deepEqual(checkRepo(root), []);
   });
 
+  it('resolves /docs/mockyard/<id> to the app guide page and its headings', () => {
+    mkdirSync(path.join(root, 'apps/local-backend/guide'), { recursive: true });
+    writeFileSync(path.join(root, 'apps/local-backend/guide/connect.md'), '---\ntitle: Connect\n---\n# Point your app\n');
+    writeFileSync(
+      path.join(root, 'template/README.md'),
+      '# R\n[a](/docs/mockyard/connect) [b](/docs/mockyard/connect#point-your-app)\n[c](/docs/mockyard/missing)\n',
+    );
+    const problems = checkRepo(root);
+    assert.deepEqual(problems.map(({ line }) => line), [3]);
+    assert.match(problems[0].message, /no docs page/);
+  });
+
   it('reports missing files, docs pages and anchors with file and line', () => {
     writeFileSync(
       path.join(root, 'template/README.md'),
