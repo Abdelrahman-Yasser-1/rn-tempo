@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Device } from '../api/types';
-import { deviceUrl, installStep, trustSummary } from './devices';
+import { deviceUrl, installStep, networkDeviceRow, seenAgo, trustSummary } from './devices';
 
 const device = (over: Partial<Device> = {}): Device => ({
   id: 'emulator-5554',
@@ -36,4 +36,26 @@ it('AC-3: each install names the manual step left, and an unready device has non
   expect(android?.after).toMatch(/debug builds/);
   expect(installStep(device({ kind: 'browsers', id: 'browsers' }))?.action).toBeNull();
   expect(installStep(device({ ready: false }))).toBeNull();
+});
+
+it('AC-4: shows a device seen on the network with its address, count and last call, and no install step', () => {
+  const now = new Date('2026-12-13T10:05:00.000Z');
+  const row = networkDeviceRow(
+    {
+      address: '192.168.1.20',
+      name: 'iPhone',
+      platform: 'ios',
+      detail: 'iOS 18.1',
+      firstSeen: '2026-12-13T09:50:00.000Z',
+      lastSeen: '2026-12-13T10:01:00.000Z',
+      requests: 12,
+    },
+    now,
+  );
+  expect(row).toMatchObject({ id: 'lan:192.168.1.20', kind: 'networkDevice', name: 'iPhone', host: null, trust: 'unknown', ready: true });
+  expect(row.detail).toBe('iOS 18.1 · 192.168.1.20 · 12 requests, last 4 min ago');
+  expect(deviceUrl(row, { scheme: 'https', port: 8556 }, '192.168.1.10')).toBe('https://192.168.1.10:8556');
+  expect(installStep(row)).toBeNull();
+  expect(seenAgo('2026-12-13T10:04:30.000Z', now)).toBe('just now');
+  expect(seenAgo('2026-12-13T07:59:00.000Z', now)).toBe('2 h ago');
 });

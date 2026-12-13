@@ -51,13 +51,14 @@ export interface Simulator {
 }
 
 /** Where an app can run (T17.F1). `browsers` is the Mac's own trust store, which Safari, Chrome and Edge use. */
-export type DeviceKind = 'iosSimulator' | 'androidEmulator' | 'androidDevice' | 'browsers';
+/** `networkDevice` is a phone or computer that called the backend over Wi-Fi; the engine lists those, not Rust (T17.F1). */
+export type DeviceKind = 'iosSimulator' | 'androidEmulator' | 'androidDevice' | 'browsers' | 'networkDevice';
 
 /** Whether a device accepts the local CA (T17.F2). `unknown` when the device does not say. */
 export type DeviceTrust = 'trusted' | 'installedNotTrusted' | 'notInstalled' | 'unknown';
 
 export interface Device {
-  /** The simulator udid, the adb serial, or `browsers`. */
+  /** The simulator udid, the adb serial, `browsers`, or `lan:` and the network address. */
   id: string;
   kind: DeviceKind;
   name: string;
@@ -424,7 +425,10 @@ export type {
   MediaUse,
   MediaUsedBy,
   MethodMismatch,
+  NetworkDevice,
+  NetworkDeviceList,
   NetworkNote,
+  NetworkPlatform,
   OperationStat,
   RequestEntry,
   Scenarios,
