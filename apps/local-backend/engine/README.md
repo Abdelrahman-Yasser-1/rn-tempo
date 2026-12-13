@@ -745,6 +745,11 @@ environments/
   answer has one, where environment secrets are kept. A 2xx from its `logout` forgets them, and so does
   `DELETE /runner/local-token` (editor). The send's answer says so in `localToken` (`saved`, `cleared` or `failed`).
   A team server keeps none.
+- **Values on this machine:** `PUT /runner/environments/:name/overrides` (editor) with `{ "overrides": { "baseUrl": "…" } }`
+  sets values a local engine sends with instead of an environment's own, for its variables that aren't secrets
+  (`Local`'s `baseUrl` included). They are kept in `.data/runner-overrides.json`, never in the environment file;
+  `GET /runner/environments` shows each as the variable's `override`. An empty value drops one, and deleting the
+  environment drops them all. A team server takes none (400).
 - **History:** a local engine keeps the last 200 sent requests in `.data/runner-history.json`, as written (variables not
   filled in), with the status, time and size or the error: `GET /runner/history`, `DELETE /runner/history`. A team
   server keeps none.

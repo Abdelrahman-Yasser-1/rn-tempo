@@ -831,6 +831,11 @@ export interface RunnerVariable {
   secret?: boolean;
   /** In answers, for a secret: a value is stored. */
   hasValue?: boolean;
+  /**
+   * In answers, for a plain variable: the value set on this machine only (`PUT /runner/environments/:name/overrides`),
+   * kept in `.data`, never in the project. Sends use it over `value`.
+   */
+  override?: string;
 }
 
 /** An environment, a file `environments/<name>.json`. `Local` is built in (`builtIn`): `baseUrl` is this backend's address. */

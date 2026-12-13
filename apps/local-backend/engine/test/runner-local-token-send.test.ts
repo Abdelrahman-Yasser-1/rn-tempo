@@ -76,3 +76,19 @@ describe('the token after login, through a send', () => {
     expect((login.json as unknown as RunnerResponse).localToken).toBeUndefined();
   });
 });
+
+describe('values set on this machine, through the admin api', () => {
+  it('sends Local\'s requests to the address set here', async () => {
+    const { call } = await admin();
+    const environments = (await call('GET', '/runner/environments')).json as { environments: RunnerEnvironment[] };
+    const realBase = environments.environments[0]?.variables[0]?.value ?? '';
+    const saved = await call('PUT', '/runner/environments/Local/overrides', { overrides: { baseUrl: 'http://127.0.0.1:9/nowhere' } });
+    expect(saved.status).toBe(200);
+    expect((saved.json as unknown as RunnerEnvironment).variables[0]).toEqual({ name: 'baseUrl', value: realBase, override: 'http://127.0.0.1:9/nowhere' });
+    const missed = await call('POST', '/runner/send', { environment: 'Local', request: { method: 'GET', url: '{{baseUrl}}/api/auth/me', headers: [] } });
+    expect(missed.status).not.toBe(200);
+    const cleared = await call('PUT', '/runner/environments/Local/overrides', { overrides: { baseUrl: '' } });
+    expect((cleared.json as unknown as RunnerEnvironment).variables[0]).toEqual({ name: 'baseUrl', value: realBase });
+    expect((await call('PUT', '/runner/environments/Local/overrides', { overrides: { nope: 'x' } })).status).toBe(400);
+  });
+});
