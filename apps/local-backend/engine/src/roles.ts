@@ -107,6 +107,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'POST /media': 'editor',
   'GET /media/:id': 'viewer',
   'GET /media/:id/file': 'viewer',
+  'GET /media/:id/used-by': 'viewer',
   'DELETE /media/:id': 'editor',
   'GET /content/config': 'viewer',
   'GET /content/types': 'viewer',

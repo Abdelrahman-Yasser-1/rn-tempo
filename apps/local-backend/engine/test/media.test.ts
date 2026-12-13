@@ -387,8 +387,48 @@ describe('admin media routes', () => {
     expect(await json(await admin('GET', '/media/usage'))).toMatchObject({ files: 1 });
   });
 
+  it('AC-D2-60: used-by lists the records and content entries that point at a file, and nothing for other files', async () => {
+    const { backend } = await serve({
+      ...definition(),
+      content: { locales: ['en', 'ar'], defaultLocale: 'en' },
+      contentTypes: [{ name: 'product', localized: true, fields: [{ name: 'name', type: 'string' }, { name: 'photo', type: 'media' }] }, { name: 'note', fields: [{ name: 'text', type: 'string' }] }],
+    });
+    const admin = (method: string, path: string, body?: unknown): Promise<Response> =>
+      fetch(`http://127.0.0.1:${backend.admin.port}/__admin${path}`, {
+        method,
+        headers: { authorization: `Bearer ${backend.admin.token}`, ...(body === undefined || body instanceof FormData ? {} : { 'content-type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: body instanceof FormData ? body : JSON.stringify(body) }),
+      });
+    const upload = async (name: string): Promise<Uploaded> => {
+      const data = new FormData();
+      data.append('file', new Blob([Buffer.from(name)], { type: 'text/plain' }), name);
+      return (await (await admin('POST', '/media', data)).json()) as Uploaded;
+    };
+    const tee = await upload('tee.txt');
+    const lone = await upload('lone.txt');
+    expect((await admin('POST', '/data/posts', { title: 'Tempo Tee', cover: tee.id })).status).toBe(201);
+    expect((await admin('POST', '/data/posts', { title: 'Mug', cover: lone.id })).status).toBe(201);
+    expect((await admin('POST', '/data/posts', { title: '', cover: tee.id })).status).toBe(201);
+    const entry = await admin('POST', '/content/entries', { type: 'product', values: { en: { name: 'Tempo Tee', photo: tee.id }, ar: { name: 'تيشيرت', photo: tee.id } } });
+    expect(entry.status).toBe(201);
+    const entryId = ((await entry.json()) as { id: number }).id;
+    expect((await admin('POST', '/content/entries', { type: 'product', values: { en: { name: 'Other', photo: lone.id } } })).status).toBe(201);
+    expect(await json(await admin('GET', `/media/${tee.id}/used-by`))).toEqual({
+      uses: [
+        { kind: 'record', collection: 'posts', id: 1, field: 'cover', label: 'Tempo Tee' },
+        { kind: 'record', collection: 'posts', id: 3, field: 'cover', label: null },
+        { kind: 'entry', type: 'product', id: entryId, field: 'photo', title: 'Tempo Tee', status: 'draft', locales: ['ar', 'en'] },
+      ],
+    });
+    const other = (await json(await admin('GET', `/media/${lone.id}/used-by`))).uses as { kind: string }[];
+    expect(other.map((use) => use.kind)).toEqual(['record', 'entry']);
+    expect((await admin('DELETE', '/data/posts/2')).status).toBe(200);
+    expect(((await json(await admin('GET', `/media/${lone.id}/used-by`))).uses as unknown[]).length).toBe(1);
+    expect((await admin('GET', `/media/${'f'.repeat(32)}/used-by`)).status).toBe(404);
+  });
+
   it('admin media routes are not on the public port', async () => {
     const { url } = await serve(definition());
-    for (const path of ['/__admin/media', '/__admin/media/usage']) expect((await fetch(`${url}${path}`)).status).toBe(404);
+    for (const path of ['/__admin/media', '/__admin/media/usage', `/__admin/media/${'a'.repeat(32)}/used-by`]) expect((await fetch(`${url}${path}`)).status).toBe(404);
   });
 });

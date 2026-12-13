@@ -361,6 +361,25 @@ export class ContentService {
     return type === undefined ? this.count('SELECT COUNT(*) AS n FROM _content_entries') : this.count('SELECT COUNT(*) AS n FROM _content_entries WHERE type = ?', type);
   }
 
+  /** The entries whose `media` fields hold this media id, one item per field, with the locales that hold it. */
+  usingMedia(model: ContentModel, mediaId: string): { entry: EntryRow; title: string | null; field: string; locales: string[] }[] {
+    const fields = new Map(model.types.map((type) => [type.name, type.fields.filter((field) => field.type === 'media').map((field) => field.name)]));
+    const types = [...fields].filter(([, names]) => names.length > 0).map(([name]) => name);
+    if (types.length === 0) return [];
+    this.publishDue();
+    const rows = this.db.prepare(`SELECT * FROM _content_entries WHERE type IN (${types.map(() => '?').join(', ')}) ORDER BY id`).all(...types).map(toRow);
+    const values = this.valuesOf(rows.map((row) => row.id));
+    const out: { entry: EntryRow; title: string | null; field: string; locales: string[] }[] = [];
+    for (const row of rows) {
+      const own = values.get(row.id) ?? {};
+      for (const field of fields.get(row.type) ?? []) {
+        const locales = Object.keys(own).filter((locale) => own[locale]?.[field] === mediaId);
+        if (locales.length > 0) out.push({ entry: row, title: titleOf(model.types.find((type) => type.name === row.type), own, model.defaultLocale), field, locales });
+      }
+    }
+    return out;
+  }
+
   /** Entries for the admin, newest edit first. `q` looks at the title. */
   list(model: ContentModel, query: ListEntriesQuery = {}): { items: (EntryRow & { title: string | null; locales: string[] })[]; total: number } {
     this.publishDue();

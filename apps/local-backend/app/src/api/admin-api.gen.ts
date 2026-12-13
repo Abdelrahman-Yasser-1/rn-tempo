@@ -178,6 +178,19 @@ export interface MediaPage {
   limit: number;
 }
 
+/**
+ * One place that points at a stored file: a table record whose `media` field holds its id, or a content entry whose
+ * `media` field holds it in one or more locales. `label` is the record's first text value, when it has one.
+ */
+export type MediaUse =
+  | { kind: 'record'; collection: string; id: number; field: string; label: string | null }
+  | { kind: 'entry'; type: string; id: number; field: string; title: string | null; status: EntryStatus; locales: string[] };
+
+/** `GET /media/:id/used-by`: every record and content entry that points at the file. */
+export interface MediaUsedBy {
+  uses: MediaUse[];
+}
+
 /** An app user as the admin API shows it: never a password hash. Extra profile fields may follow. */
 export interface AppUser {
   id: number;
