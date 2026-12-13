@@ -108,7 +108,12 @@ function fileExists(file) {
 
 /** The Markdown file a `/docs/...` path points at, or null. */
 export function resolveDocsPath(root, docsPath) {
-  const base = path.join(root, 'docs/content/docs', docsPath.replace(/^\/docs\/?/, ''));
+  const relative = docsPath.replace(/^\/docs\/?/, '').replace(/\/$/, '');
+  // The Mockyard section's pages are the app's guide files (T17.J8): /docs/mockyard/<id> is guide/<id>.md.
+  const guidePage = /^mockyard\/([^/]+)$/.exec(relative)?.[1];
+  const guideFile = guidePage && path.join(root, 'apps/local-backend/guide', `${guidePage}.md`);
+  if (guideFile && fileExists(guideFile)) return guideFile;
+  const base = path.join(root, 'docs/content/docs', relative);
   const candidates = [
     `${base}.mdx`,
     `${base}.md`,
