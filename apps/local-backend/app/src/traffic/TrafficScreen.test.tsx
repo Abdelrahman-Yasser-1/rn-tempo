@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { EventsState, RequestEntry, RequestEvent } from '../api/types';
 import { ToastProvider } from '../components';
-import { makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+import { loadDrafts } from '../requests/model';
+import { adminRoutes, makeApi, renderWithApi, reply, RUNNING } from '../test/fakeApi';
 import { MINUTE } from './traffic';
 import { TrafficScreen } from './TrafficScreen';
 
@@ -20,7 +21,7 @@ const entry = (id: number, method: string, url: string, status: number, over: Pa
   ...over,
 });
 
-function setup(onSettings?: () => void) {
+function setup(onSettings?: () => void, options: { onOpenRequests?: () => void; saved?: unknown[] } = {}) {
   let push: (event: RequestEvent) => void = () => undefined;
   let state: (event: EventsState) => void = () => undefined;
   const api = makeApi({
@@ -34,10 +35,17 @@ function setup(onSettings?: () => void) {
     },
     engineLog: vi.fn(() => Promise.resolve(['{"msg":"engine started"}'])),
     saveExport: vi.fn(() => Promise.resolve('/tmp/shop-requests.har')),
+    tryIt: vi.fn(() => Promise.resolve(reply({ ok: true }, 201))),
+    admin: adminRoutes({
+      'POST /runner/save-scenario': (request) => {
+        options.saved?.push(JSON.parse(request.body ?? 'null'));
+        return reply({ endpointId: 'POST /b', name: 'Added copy', created: true, scenario: { status: 201 }, droppedHeaders: [] }, 201);
+      },
+    }),
   });
   renderWithApi(
     <ToastProvider label="Notices" dismissLabel="Dismiss">
-      <TrafficScreen backend={RUNNING} onSettings={onSettings} />
+      <TrafficScreen backend={RUNNING} onSettings={onSettings} onOpenRequests={options.onOpenRequests} />
     </ToastProvider>,
     api,
   );
@@ -97,7 +105,8 @@ describe('TrafficScreen', () => {
 
   it('AC-D3-3: draws the last hour per minute and a bar filters the list to its minute', () => {
     const { send } = setup();
-    send(entry(1, 'GET', '/old', 200, { at: new Date(Date.now() - 5 * MINUTE).toISOString() }), entry(2, 'GET', '/v1/cart', 500));
+    // The newest row is stamped now, so it falls in the current minute's bar whatever second the test runs at.
+    send(entry(1, 'GET', '/old', 200, { at: new Date(Date.now() - 5 * MINUTE).toISOString() }), entry(2, 'GET', '/v1/cart', 500, { at: new Date().toISOString() }));
     expect(screen.getByRole('region', { name: 'Last hour' })).toHaveTextContent('2 in the last hour');
     const bars = within(screen.getByRole('group', { name: 'Requests per minute' })).getAllByRole('button');
     expect(bars).toHaveLength(60);
@@ -137,19 +146,96 @@ describe('TrafficScreen', () => {
 
   it('AC-D3-9: a row opens the request and its response beside the list, and arrows step through', () => {
     const { send } = setup();
-    send(entry(1, 'GET', '/a', 200), entry(2, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when' }));
+    send(
+      entry(1, 'GET', '/a', 200),
+      entry(2, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when', res: { headers: { 'x-request-id': 'r1' }, body: { ok: true } } }),
+    );
     fireEvent.click(screen.getByRole('button', { name: '/b' }));
     const detail = screen.getByRole('complementary', { name: 'Request detail' });
-    expect(detail).toHaveTextContent('Response body');
     expect(detail).toHaveTextContent('Matched by a when-condition: scenario "Added".');
-    expect(detail).toHaveTextContent('[REDACTED]');
+    expect(within(detail).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(detail).getByLabelText('Request body')).toHaveTextContent('"password": "[REDACTED]"');
+    expect(within(detail).queryByRole('table', { name: 'Request headers' })).toBeNull();
+    fireEvent.click(within(detail).getByRole('button', { name: 'Show request headers' }));
+    expect(within(detail).getByRole('table', { name: 'Request headers' })).toHaveTextContent('authorization[REDACTED]');
+    fireEvent.click(within(detail).getByRole('button', { name: 'Hide request headers' }));
+    expect(within(detail).queryByRole('table', { name: 'Request headers' })).toBeNull();
+    fireEvent.keyDown(within(detail).getByRole('tab', { name: 'Request' }), { key: 'ArrowRight' });
+    expect(within(detail).getByRole('tab', { name: 'Response' })).toHaveFocus();
+    expect(within(detail).getByLabelText('Response body')).toHaveTextContent('"ok": true');
+    expect(detail).toHaveTextContent('Headers · 1');
+    fireEvent.click(within(detail).getByRole('tab', { name: 'Timing' }));
+    expect(detail).toHaveTextContent('Took7 ms');
     expect(detail.textContent).not.toMatch(/answer/i);
-    expect(screen.queryByRole('button', { name: /Open in Request/ })).toBeNull();
     fireEvent.keyDown(screen.getByRole('button', { name: '/b' }), { key: 'ArrowDown' });
     expect(screen.getByRole('button', { name: '/a' })).toHaveFocus();
     expect(screen.getByRole('complementary', { name: 'Request detail' })).toHaveTextContent('GET /a');
     fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
     expect(screen.queryByRole('complementary', { name: 'Request detail' })).toBeNull();
+  });
+
+  it('AC-D3-17: Checks lists the required headers left out and where the request breaks the API spec', () => {
+    const { send } = setup();
+    send(entry(1, 'POST', '/v1/checkout', 201, { missingHeaders: ['x-api-key'], requestIssues: [{ path: 'body.shipping', message: 'is required' }] }));
+    fireEvent.click(screen.getByRole('button', { name: '/v1/checkout' }));
+    const detail = screen.getByRole('complementary', { name: 'Request detail' });
+    fireEvent.click(within(detail).getByRole('tab', { name: 'Checks 2' }));
+    expect(detail).toHaveTextContent('Missing required headers: x-api-key.');
+    expect(detail).toHaveTextContent('body.shipping: is required');
+  });
+
+  it('AC-D3-14: Replay sends the request again through the backend and selects the new row', async () => {
+    const { api, send } = setup();
+    send(entry(1, 'GET', '/a', 200), entry(2, 'POST', '/b', 201, { req: { headers: { authorization: '[REDACTED]', 'x-trace': 't1' }, body: { qty: 1 } } }));
+    fireEvent.click(screen.getByRole('button', { name: '/b' }));
+    const detail = screen.getByRole('complementary', { name: 'Request detail' });
+    expect(detail).toHaveTextContent('Replay leaves out authorization: the log hides the value.');
+    fireEvent.click(within(detail).getByRole('button', { name: /^Replay/ }));
+    await waitFor(() => {
+      expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, { method: 'POST', path: '/b', headers: [['x-trace', 't1']], body: '{"qty":1}' });
+    });
+    send(entry(3, 'POST', '/b', 201, { ms: 99 }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: '/b' })[0]).toHaveAttribute('aria-current', 'true');
+    });
+    expect(screen.getByRole('complementary', { name: 'Request detail' })).toHaveTextContent('Took99 ms');
+    fireEvent.keyDown(screen.getAllByRole('button', { name: '/b' })[0] as HTMLElement, { key: 'r', ctrlKey: true });
+    await waitFor(() => {
+      expect(api.tryIt).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('AC-D3-15: Save as scenario saves the response on the endpoint that served it', async () => {
+    const saved: unknown[] = [];
+    const { send } = setup(undefined, { saved });
+    send(
+      entry(1, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when', res: { headers: { 'x-request-id': 'r1' }, body: { id: 7 } } }),
+      entry(2, 'GET', '/search', 200, { proxied: true, matchedBy: undefined }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: '/search' }));
+    expect(screen.queryByRole('button', { name: 'Save as scenario' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '/b' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save as scenario' }));
+    expect(screen.getByRole('textbox', { name: 'Scenario name' })).toHaveValue('Added copy');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/now has the scenario/)).toBeInTheDocument();
+    expect(saved).toEqual([
+      { method: 'POST', url: '/b', name: 'Added copy', response: { status: 201, headers: [{ name: 'x-request-id', value: 'r1' }], encoding: 'utf8', body: '{"id":7}' } },
+    ]);
+  });
+
+  it('AC-D3-16: Open in Requests opens the request as a new tab of Requests', () => {
+    localStorage.clear();
+    const onOpenRequests = vi.fn();
+    const { send } = setup(undefined, { onOpenRequests });
+    send(entry(1, 'GET', '/v1/cart?limit=5', 200, { req: { headers: { accept: 'application/json' } } }));
+    fireEvent.click(screen.getByRole('button', { name: '/v1/cart?limit=5' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Requests' }));
+    expect(onOpenRequests).toHaveBeenCalledTimes(1);
+    const drafts = loadDrafts(RUNNING.path);
+    expect(drafts.tabs).toHaveLength(1);
+    expect(drafts.active).toBe(drafts.tabs[0]?.id);
+    expect(drafts.tabs[0]?.input.request).toEqual({ method: 'GET', url: '{{baseUrl}}/v1/cart?limit=5', headers: [{ name: 'accept', value: 'application/json' }] });
   });
 
   it('AC-D3-4: Export HAR saves the shown requests as a HAR file', async () => {

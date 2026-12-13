@@ -444,6 +444,7 @@ function SignalWindow() {
                         <TrafficScreen
                           backend={backend}
                           onSettings={available('settings', backend, roleFor(backend.path)) ? () => { dispatch({ type: 'place', place: 'settings' }); } : undefined}
+                          onOpenRequests={() => { dispatch({ type: 'place', place: 'runner' }); }}
                         />
                       )}
                     />
