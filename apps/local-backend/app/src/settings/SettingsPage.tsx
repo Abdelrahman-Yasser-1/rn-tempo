@@ -9,7 +9,6 @@ import { Tip } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
-import { TeamTab } from '../tabs/Team';
 import { ErrorNote } from '../ui/bits';
 import { canEditSettings } from '../yard/places';
 
@@ -21,6 +20,7 @@ import { ResponsesSection } from './ResponsesSection';
 import { ServerSection, StoppedServer } from './ServerSection';
 import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
+import { TeamSection } from './TeamSection';
 import { TestsSection } from './TestsSection';
 import { simulationOf } from './simulate';
 
@@ -35,7 +35,7 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, tokens, and who can issue them' },
   { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
-  { id: 'team', label: 'Team', about: 'who can open this backend, and what they may do' },
+  { id: 'team', label: 'Team', about: 'who can open this backend and what they may do; changes save at once' },
   { id: 'backup', label: 'Backup', about: 'export, restore and the tools of this backend' },
 ];
 
@@ -49,8 +49,8 @@ function serverAbout(backend: BackendStatus): string {
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
  * Server and HTTPS (S2), Responses, Simulate (S3) and Sign-in and OAuth (S4) are drafts the bar saves together: the
  * response defaults with `PUT /settings/responses`, the rest in one `PUT /definition`. Push and webhooks (S5) holds
- * secrets, so its keys and targets save at once with their own buttons, and so do Backup's tools. Removing the backend
- * calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
+ * secrets, so its keys and targets save at once with their own buttons, and so do Team (S7), kept by the team server,
+ * and Backup's tools. Removing the backend calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
  * new `seq` opens it again.
  */
 export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend: BackendStatus; onOpen: (path: string) => void; onRemoved?: () => void; request?: { section: SectionId; seq: number } }) {
@@ -148,7 +148,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
     signin: () => loaded(() => (form === null ? null : <SignInSection backend={backend} team={team} form={form} problems={problems} update={update} />)),
     push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
-    team: () => needsRunning(<TeamTab backend={backend.path} />),
+    team: () => needsRunning(<TeamSection backend={backend} />),
     backup: () => <BackupSection backend={backend} onOpen={onOpen} onRemoved={() => { onRemoved?.(); }} />,
   };
   const currentSection = sections.find((section) => section.id === current) ?? sections[0];
