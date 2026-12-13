@@ -97,7 +97,7 @@ describe('TrafficScreen', () => {
 
   it('AC-D3-3: draws the last hour per minute and a bar filters the list to its minute', () => {
     const { send } = setup();
-    send(entry(1, 'GET', '/old', 200, { at: new Date(Date.now() - 5 * MINUTE).toISOString() }), entry(2, 'GET', '/v1/cart', 500));
+    send(entry(1, 'GET', '/old', 200, { at: new Date(Date.now() - 5 * MINUTE).toISOString() }), entry(2, 'GET', '/v1/cart', 500, { at: new Date().toISOString() }));
     expect(screen.getByRole('region', { name: 'Last hour' })).toHaveTextContent('2 in the last hour');
     const bars = within(screen.getByRole('group', { name: 'Requests per minute' })).getAllByRole('button');
     expect(bars).toHaveLength(60);
