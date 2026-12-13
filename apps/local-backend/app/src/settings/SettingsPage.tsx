@@ -9,16 +9,15 @@ import { Tip } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
-import { SettingsPush } from '../tabs/SettingsPush';
 import { SettingsResponses } from '../tabs/SettingsResponses';
 import { SettingsTools } from '../tabs/SettingsTools';
-import { SettingsWebhooks } from '../tabs/SettingsWebhooks';
 import { TeamTab } from '../tabs/Team';
 import { ErrorNote } from '../ui/bits';
 import { canEditSettings } from '../yard/places';
 
 import { changesOf, definitionFrom, formFrom, needsRestart, problemsOf, type SettingsForm } from './draft';
 import { TestsSection } from './OtherSections';
+import { PushSection } from './PushSection';
 import { ServerSection, StoppedServer } from './ServerSection';
 import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
@@ -33,7 +32,7 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'responses', label: 'Responses', about: 'defaults for every endpoint; an endpoint can set its own' },
   { id: 'simulate', label: 'Simulate', about: 'slow, failing or offline on purpose, and test mode' },
   { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, tokens, and who can issue them' },
-  { id: 'push', label: 'Push and webhooks', about: 'what Send to app and changes to records use' },
+  { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
   { id: 'team', label: 'Team', about: 'who can open this backend, and what they may do' },
   { id: 'backup', label: 'Backup', about: 'export, restore and the tools of this backend' },
@@ -48,9 +47,10 @@ function serverAbout(backend: BackendStatus): string {
 /**
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
  * Server and HTTPS (S2), Simulate (S3) and Sign-in and OAuth (S4) are drafts the bar saves together in one
- * `PUT /definition`. The other sections still use the older forms, each with its own save, until their screens are
- * built. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate
- * on the simulation notice; a new `seq` opens it again.
+ * `PUT /definition`. Push and webhooks (S5) holds secrets, so its keys and targets save at once with their own
+ * buttons. Responses still uses its older form with its own save, until its screen is built. Roles below admin see
+ * every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
+ * new `seq` opens it again.
  */
 export function SettingsPage({ backend, onOpen, request }: { backend: BackendStatus; onOpen: (path: string) => void; request?: { section: SectionId; seq: number } }) {
   const api = useApi();
@@ -135,13 +135,7 @@ export function SettingsPage({ backend, onOpen, request }: { backend: BackendSta
     responses: () => loaded((value) => <SettingsResponses key={JSON.stringify([value.responses, value.responseTemplates])} backend={backend} definition={value} />),
     simulate: () => loaded(() => (form === null ? null : <SimulateSection backend={backend} form={form} problems={problems} update={update} />)),
     signin: () => loaded(() => (form === null ? null : <SignInSection backend={backend} team={team} form={form} problems={problems} update={update} />)),
-    push: () =>
-      needsRunning(
-        <>
-          <SettingsWebhooks backend={backend} />
-          {canEdit ? <SettingsPush backend={backend} /> : <p className="settings-note">Push keys are shown to admins only.</p>}
-        </>,
-      ),
+    push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
     team: () => needsRunning(<TeamTab backend={backend.path} />),
     backup: () => <SettingsTools backend={backend} onOpen={onOpen} />,

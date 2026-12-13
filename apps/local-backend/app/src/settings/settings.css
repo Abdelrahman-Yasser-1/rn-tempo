@@ -399,3 +399,63 @@ label.settings-inline,
   font-size: var(--md-fs-xs);
   color: var(--md-chalk);
 }
+
+/* Push and webhooks (S5): small forms inside a row, tables of targets, deliveries and test pushes. */
+.settings-subform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+  padding: var(--md-s4);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+}
+label.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s1);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.settings-grow {
+  flex: 1;
+  min-width: 160px;
+}
+.settings-key {
+  color: var(--md-chalk);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--md-fs-sm);
+}
+.settings-table th {
+  text-align: left;
+  color: var(--md-faint);
+  font-weight: var(--md-fw-medium);
+  padding: var(--md-s2) var(--md-s3);
+  border-bottom: 1px solid var(--md-line);
+}
+.settings-table td {
+  padding: var(--md-s2) var(--md-s3);
+  border-bottom: 1px solid var(--md-line);
+  color: var(--md-chalk);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.settings-table code {
+  font-family: var(--md-mono);
+  color: var(--md-dim);
+}
+.settings-table td.pass {
+  color: var(--md-healthy);
+}
+.settings-table td.fail {
+  color: var(--md-failed);
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s2);
+}
