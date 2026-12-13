@@ -690,12 +690,14 @@ environments/
 
 - **A request file** holds the runner request as it is written (`method`, `url`, `headers`, `body`, with `{{variables}}`
   left in), and optionally `settings` and `description`. Its path inside `requests/`, without `.json`, names it
-  (`Todos/Auth/Sign in`). Entries are listed by name with numbers in order (`2 …` before `10 …`), so a number prefix
-  sets the order.
+  (`Todos/Auth/Sign in`). Entries are listed by name with numbers in order (`2 …` before `10 …`), unless the folder's
+  hidden `.folder.json` gives an `order`: the names it lists come first, in that order.
 - **Routes:** `GET /runner/requests` (the tree, plus `problems` for files that could not be read), `GET`, `PUT` and
   `DELETE /runner/request?path=…`, `POST /runner/folders` `{ path }`, `DELETE /runner/folders?path=…` (a folder that
-  holds anything needs `&confirm=true`), `POST /runner/move` `{ from, to }`, which never overwrites, and
-  `POST /runner/duplicate` `{ from }`, which copies a request or a folder beside itself as `Name copy` (then `Name copy 2`).
+  holds anything needs `&confirm=true`), `POST /runner/move` `{ from, to }`, which never overwrites,
+  `POST /runner/duplicate` `{ from }`, which copies a request or a folder beside itself as `Name copy` (then
+  `Name copy 2`), and `PUT /runner/order` `{ folder, order }`, which sets the order inside a folder (`""` for the
+  collections). A rename keeps its place, and a copy goes right after its original.
   Reading needs the viewer role and changing the editor role.
 - **Names** are ones every system can store: no `/ \ : * ? " < > |`, no leading dot, no `..`, at most 8 levels. No
   symbolic link is followed, so nothing outside these folders is read or written.

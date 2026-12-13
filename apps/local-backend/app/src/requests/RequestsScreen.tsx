@@ -404,6 +404,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await refreshTree();
     return copy.path;
   };
+  const reorderFolder = async (folder: string, order: string[]): Promise<void> => {
+    await adminSend(api, backend, 'PUT', '/runner/order', { folder, order });
+    await refreshTree();
+  };
   const revealEntry = (path: string, kind: 'request' | 'folder'): Promise<void> =>
     api.reveal(backend, kind === 'request' ? { requestFile: path } : { requestFolder: path });
   const copyHistoryCurl = async (entry: RunnerHistoryEntry): Promise<void> => {
@@ -868,6 +872,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onMove={moveRequest}
           onDelete={() => deleteFolder(shownFolder.path)}
           onDuplicate={duplicateEntry}
+          onReorder={(order) => reorderFolder(shownFolder.path, order)}
           {...(capabilities.reveal ? { onReveal: revealEntry } : {})}
           onClose={() => {
             setFolderOn(null);

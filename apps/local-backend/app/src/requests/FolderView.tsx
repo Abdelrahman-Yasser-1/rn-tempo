@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useState, type DragEvent, type KeyboardEvent } from 'react';
 
 import type { RunnerFolder, RunnerRunReport } from '../api/admin-api.gen';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ContextMenu, menuPosition } from '../components/ContextMenu';
 import type { MenuItem, MenuPosition } from '../components/ContextMenu';
 import { Modal } from '../ui/Modal';
-import { countRequests, lastName, lastResult, lastRunOf, nameProblem, parentOf } from './folders';
+import {
+  countRequests,
+  lastName,
+  lastResult,
+  lastRunOf,
+  nameProblem,
+  parentOf,
+  reordered,
+} from './folders';
 import { statusTone } from './model';
 
 export type FolderViewProps = Readonly<{
@@ -29,8 +37,17 @@ export type FolderViewProps = Readonly<{
   onDuplicate: (path: string, kind: 'request' | 'folder') => Promise<string>;
   /** Shows a request's file or a folder in the file manager. Left out where the shell cannot (the browser). */
   onReveal?: (path: string, kind: 'request' | 'folder') => Promise<void>;
+  /** Sets the order of what the folder holds: its folders' and requests' names, in the order shown. */
+  onReorder: (order: string[]) => Promise<void>;
   onClose: () => void;
 }>;
+
+type Order = Readonly<{ folders: string[]; requests: string[] }>;
+type Drop = Readonly<{ kind: 'request' | 'folder'; name: string; after: boolean }>;
+
+/** Sorts `items` by their names' place in `names`. */
+const inOrder = <T extends { name: string }>(items: readonly T[], names: readonly string[]): T[] =>
+  [...items].sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));
 
 type Entry = Readonly<{ path: string; name: string; kind: 'request' | 'folder' }>;
 
@@ -126,9 +143,15 @@ export function FolderView({
   onDelete,
   onDuplicate,
   onReveal,
+  onReorder,
   onClose,
 }: FolderViewProps) {
   const [asking, setAsking] = useState<'folder' | 'rename' | 'delete' | null>(null);
+  const [shown, setShown] = useState<Order | null>(null);
+  const [dragging, setDragging] = useState<{ kind: 'request' | 'folder'; name: string } | null>(
+    null,
+  );
+  const [drop, setDrop] = useState<Drop | null>(null);
   const [menu, setMenu] = useState<{
     entry: Entry;
     position: MenuPosition;
@@ -155,6 +178,104 @@ export function FolderView({
       },
     );
   };
+  const childFolders = shown === null ? folder.folders : inOrder(folder.folders, shown.folders);
+  const childRequests = shown === null ? folder.requests : inOrder(folder.requests, shown.requests);
+  const reorder = (kind: 'request' | 'folder', name: string, target: string, after: boolean) => {
+    const current: Order = {
+      folders: childFolders.map((item) => item.name),
+      requests: childRequests.map((item) => item.name),
+    };
+    const list = kind === 'folder' ? current.folders : current.requests;
+    const next = reordered(list, name, target, after);
+    if (next.join('/') === list.join('/')) return;
+    const order: Order =
+      kind === 'folder' ? { ...current, folders: next } : { ...current, requests: next };
+    setShown(order);
+    onReorder([...order.folders, ...order.requests]).then(
+      () => {
+        setShown(null);
+        setNote({
+          text: `Moved ${name} to place ${String(next.indexOf(name) + 1)} of ${String(next.length)}.`,
+        });
+      },
+      (reason: unknown) => {
+        setShown(null);
+        setNote({ text: `Could not reorder ${name}: ${failure(reason)}`, failed: true });
+      },
+    );
+  };
+  /** Option (Alt) and an arrow moves a row one place up or down among its kind. */
+  const reorderKey = (
+    event: KeyboardEvent,
+    kind: 'request' | 'folder',
+    name: string,
+    names: readonly string[],
+  ) => {
+    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const index = names.indexOf(name);
+    const up = event.key === 'ArrowUp';
+    const target = names[up ? index - 1 : index + 1];
+    if (target !== undefined) reorder(kind, name, target, !up);
+  };
+  const dropProps = (kind: 'request' | 'folder', name: string) =>
+    canWrite
+      ? {
+          onDragOver: (event: DragEvent<HTMLTableRowElement>) => {
+            if (dragging?.kind !== kind) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            const box = event.currentTarget.getBoundingClientRect();
+            const after = event.clientY > box.top + box.height / 2;
+            if (drop?.name !== name || drop.kind !== kind || drop.after !== after)
+              setDrop({ kind, name, after });
+          },
+          onDrop: (event: DragEvent<HTMLTableRowElement>) => {
+            if (dragging?.kind !== kind) return;
+            event.preventDefault();
+            const box = event.currentTarget.getBoundingClientRect();
+            const after = event.clientY > box.top + box.height / 2;
+            reorder(kind, dragging.name, name, after);
+            setDrop(null);
+            setDragging(null);
+          },
+        }
+      : {};
+  const dropClass = (kind: 'request' | 'folder', name: string): string | undefined =>
+    drop?.kind === kind && drop.name === name
+      ? drop.after
+        ? 'runner-drop-after'
+        : 'runner-drop-before'
+      : undefined;
+  const handle = (kind: 'request' | 'folder', name: string, names: readonly string[]) =>
+    canWrite && (
+      <td className="runner-folder-handle">
+        <button
+          type="button"
+          draggable
+          aria-label={`Reorder ${name}`}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          title="Drag to reorder, or press Option and an arrow key"
+          onKeyDown={(event) => {
+            reorderKey(event, kind, name, names);
+          }}
+          onDragStart={(event) => {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', name);
+            const row = event.currentTarget.closest('tr');
+            if (row !== null && typeof event.dataTransfer.setDragImage === 'function')
+              event.dataTransfer.setDragImage(row, 16, 16);
+            setDragging({ kind, name });
+          }}
+          onDragEnd={() => {
+            setDragging(null);
+            setDrop(null);
+          }}
+        >
+          <span aria-hidden="true">⠿</span>
+        </button>
+      </td>
+    );
   const duplicate = (entry: Entry) => {
     onDuplicate(entry.path, entry.kind).then(
       (copy) => {
@@ -321,6 +442,11 @@ export function FolderView({
         <table className="runner-run-table">
           <thead>
             <tr>
+              {canWrite && (
+                <th>
+                  <span className="sr-only">Order</span>
+                </th>
+              )}
               <th>Name</th>
               <th>File</th>
               <th>Last run</th>
@@ -331,9 +457,11 @@ export function FolderView({
             </tr>
           </thead>
           <tbody>
-            {folder.folders.map((child) => (
+            {childFolders.map((child) => (
               <tr
                 key={child.path}
+                className={dropClass('folder', child.name)}
+                {...dropProps('folder', child.name)}
                 onContextMenu={(event) => {
                   event.preventDefault();
                   openMenu(
@@ -346,6 +474,11 @@ export function FolderView({
                   );
                 }}
               >
+                {handle(
+                  'folder',
+                  child.name,
+                  childFolders.map((item) => item.name),
+                )}
                 <td>
                   <button
                     type="button"
@@ -366,12 +499,19 @@ export function FolderView({
                 {actions({ path: child.path, name: child.name, kind: 'folder' })}
               </tr>
             ))}
-            {folder.requests.map((summary) => {
+            {childRequests.map((summary) => {
               const result = lastResult(runs, summary.path);
+              const classes = [
+                result?.passed === false ? 'failed' : '',
+                dropClass('request', summary.name) ?? '',
+              ]
+                .filter((item) => item !== '')
+                .join(' ');
               return (
                 <tr
                   key={summary.path}
-                  className={result?.passed === false ? 'failed' : undefined}
+                  className={classes === '' ? undefined : classes}
+                  {...dropProps('request', summary.name)}
                   onContextMenu={(event) => {
                     event.preventDefault();
                     openMenu(
@@ -381,6 +521,11 @@ export function FolderView({
                     );
                   }}
                 >
+                  {handle(
+                    'request',
+                    summary.name,
+                    childRequests.map((item) => item.name),
+                  )}
                   <td>
                     <button
                       type="button"

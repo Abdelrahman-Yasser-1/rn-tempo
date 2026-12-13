@@ -82,3 +82,17 @@ export const lastRunOf = (
   runs: readonly RunnerRunReport[],
   path: string,
 ): RunnerRunReport | undefined => runs.find((run) => isUnder(path, run.collection));
+
+/** `list` with `name` taken out and put back before (or after) `target`. */
+export function reordered(
+  list: readonly string[],
+  name: string,
+  target: string,
+  after: boolean,
+): string[] {
+  const rest = list.filter((item) => item !== name);
+  const index = rest.indexOf(target);
+  if (index === -1) return [...list];
+  const at = after ? index + 1 : index;
+  return [...rest.slice(0, at), name, ...rest.slice(at)];
+}

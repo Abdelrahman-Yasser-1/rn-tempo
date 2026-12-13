@@ -667,6 +667,63 @@ describe('Requests', () => {
     expect(await within(view).findByText('Duplicated Shop as Shop copy.')).toBeInTheDocument();
   });
 
+  it('reorders a folder by keyboard and by dragging', async () => {
+    const request = (name: string, method = 'GET') => ({
+      path: `Shop/${name}`,
+      name,
+      method,
+      url: '{{baseUrl}}/v1',
+    });
+    const ordered: RunnerTree = {
+      collections: [
+        {
+          path: 'Shop',
+          name: 'Shop',
+          folders: [{ path: 'Shop/Cart', name: 'Cart', folders: [], requests: [] }],
+          requests: [request('List'), request('Create', 'POST'), request('Remove', 'DELETE')],
+        },
+      ],
+      problems: [],
+    };
+    const { calls } = setup({
+      'GET /runner/requests': () => ordered,
+      'PUT /runner/order': (sent) => ({
+        folder: 'Shop',
+        order: (json(sent) as { order: string[] }).order,
+      }),
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const view = screen.getByRole('region', { name: 'Folder Shop' });
+
+    fireEvent.keyDown(within(view).getByRole('button', { name: 'Reorder List' }), {
+      key: 'ArrowDown',
+      altKey: true,
+    });
+    await waitFor(() => {
+      expect(calls('PUT', '/runner/order')).toHaveLength(1);
+    });
+    expect(json(calls('PUT', '/runner/order')[0] as HttpRequest)).toEqual({
+      folder: 'Shop',
+      order: ['Cart', 'Create', 'List', 'Remove'],
+    });
+    expect(await within(view).findByText('Moved List to place 2 of 3.')).toBeInTheDocument();
+
+    const handle = within(view).getByRole('button', { name: 'Reorder Remove' });
+    const target = within(view).getByText('List.json').closest('tr') as HTMLElement;
+    fireEvent.dragStart(handle, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+    fireEvent.dragOver(target, { clientY: -1, dataTransfer: { dropEffect: '' } });
+    expect(target).toHaveClass('runner-drop-before');
+    fireEvent.drop(target, { clientY: -1, dataTransfer: {} });
+    await waitFor(() => {
+      expect(calls('PUT', '/runner/order')).toHaveLength(2);
+    });
+    expect(json(calls('PUT', '/runner/order')[1] as HttpRequest)).toEqual({
+      folder: 'Shop',
+      order: ['Cart', 'Remove', 'List', 'Create'],
+    });
+  });
+
   it('shows a viewer a folder without changing it', async () => {
     setup({}, 'viewer');
     const pane = screen.getByRole('navigation', { name: 'Collections' });
@@ -675,6 +732,7 @@ describe('Requests', () => {
     expect(within(view).queryByRole('button', { name: 'Rename…' })).not.toBeInTheDocument();
     expect(within(view).queryByRole('combobox', { name: /Move/ })).not.toBeInTheDocument();
     expect(within(view).queryByRole('button', { name: 'Duplicate' })).not.toBeInTheDocument();
+    expect(within(view).queryByRole('button', { name: /^Reorder/ })).not.toBeInTheDocument();
     expect(within(view).getByRole('button', { name: /^GET\s*List products/ })).toBeInTheDocument();
   });
 

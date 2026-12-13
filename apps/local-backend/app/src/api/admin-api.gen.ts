@@ -703,6 +703,16 @@ export interface RunnerDuplicate {
   from: string;
 }
 
+/**
+ * `PUT /runner/order`: the order of what a collection or folder holds (`folder` "" for the collections). Kept in the
+ * folder's hidden `.folder.json`; names it doesn't hold are dropped, and what `order` leaves out lists after, by name.
+ * The answer is the same shape, with the order as kept.
+ */
+export interface RunnerOrder {
+  folder: string;
+  order: string[];
+}
+
 /** The answer of `POST /runner/move` and `POST /runner/duplicate`: where the entry is now. */
 export interface RunnerMoved {
   path: string;
