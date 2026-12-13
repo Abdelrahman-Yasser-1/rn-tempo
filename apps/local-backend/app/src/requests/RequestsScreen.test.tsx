@@ -1158,6 +1158,27 @@ describe('Response views', () => {
     await screen.findByText('200 OK');
   };
 
+  it('puts the response below the request and back, and keeps the choice', async () => {
+    setup({ 'POST /runner/send': () => orderResponse });
+    await sendIt();
+    const separator = screen.getByRole('separator', { name: 'Request and response' });
+    expect(separator).toHaveAttribute('aria-orientation', 'vertical');
+    const toggle = screen.getByRole('button', { name: 'Response below' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(separator).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(window.localStorage.getItem('mockyard.requests.layout.v1')).toBe('below');
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), {
+      key: '¬',
+      code: 'KeyL',
+      altKey: true,
+      ctrlKey: true,
+    });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(window.localStorage.getItem('mockyard.requests.layout.v1')).toBe('beside');
+  });
+
   it('searches the body and counts the matches', async () => {
     setup({ 'POST /runner/send': () => orderResponse });
     await sendIt();

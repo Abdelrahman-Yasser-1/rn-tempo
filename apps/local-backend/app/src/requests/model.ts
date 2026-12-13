@@ -232,6 +232,7 @@ export function shortUrl(url: string): string {
 }
 
 const DRAFTS_KEY = 'mockyard.requests.v1:';
+const LAYOUT_KEY = 'mockyard.requests.layout.v1';
 const ENVIRONMENT_KEY = 'mockyard.requests.environment.v1:';
 
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
@@ -312,6 +313,25 @@ export function loadEnvironment(backend: string, port?: StoragePort): string {
 export function saveEnvironment(backend: string, name: string, port?: StoragePort): void {
   try {
     storage(port)?.setItem(ENVIRONMENT_KEY + backend, name);
+  } catch {
+    /* As above. */
+  }
+}
+
+/** Where the response sits: beside the request (the default) or below it. Kept for every backend. */
+export type PaneLayout = 'beside' | 'below';
+
+export function loadLayout(port?: StoragePort): PaneLayout {
+  try {
+    return storage(port)?.getItem(LAYOUT_KEY) === 'below' ? 'below' : 'beside';
+  } catch {
+    return 'beside';
+  }
+}
+
+export function saveLayout(layout: PaneLayout, port?: StoragePort): void {
+  try {
+    storage(port)?.setItem(LAYOUT_KEY, layout);
   } catch {
     /* As above. */
   }

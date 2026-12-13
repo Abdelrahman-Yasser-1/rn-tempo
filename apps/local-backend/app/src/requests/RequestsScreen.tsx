@@ -52,12 +52,15 @@ import {
   isDirty,
   loadDrafts,
   loadEnvironment,
+  loadLayout,
   newTab,
   saveDrafts,
   saveEnvironment,
+  saveLayout,
   suggestedName,
   warningsFor,
   type Drafts,
+  type PaneLayout,
   type RequestTab,
   type Row,
   type RowTable,
@@ -160,6 +163,11 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
   const [section, setSection] = useState<Section>('params');
   const [split, setSplit] = useState(55);
+  const [layout, setLayout] = useState<PaneLayout>(() => loadLayout());
+  const changeLayout = (next: PaneLayout) => {
+    setLayout(next);
+    saveLayout(next);
+  };
   const [outcomes, setOutcomes] = useState<Readonly<Record<string, Outcome>>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [closing, setClosing] = useState<readonly string[] | null>(null);
@@ -682,6 +690,16 @@ export function RequestsScreen({ backend }: { backend: string }) {
   };
 
   const keyDown = (event: KeyboardEvent) => {
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      event.altKey &&
+      !event.shiftKey &&
+      event.code === 'KeyL'
+    ) {
+      event.preventDefault();
+      changeLayout(layout === 'below' ? 'beside' : 'below');
+      return;
+    }
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
     if (event.shiftKey) {
       if (event.key.toLowerCase() === 'c') {
@@ -1022,6 +1040,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 onCopyCurl={copyCurl}
                 copied={copied?.id === tab.id ? copied.state : undefined}
                 onCode={openCode}
+                layout={layout}
+                onLayout={changeLayout}
                 live={
                   kind === undefined
                     ? undefined
@@ -1055,6 +1075,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
               <div className="runner-split">
                 <SplitPane
                   label="Request and response"
+                  orientation={layout === 'below' ? 'vertical' : 'horizontal'}
                   first={sections}
                   second={
                     kind !== undefined && liveState !== undefined ? (

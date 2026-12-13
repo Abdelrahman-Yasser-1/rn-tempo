@@ -3,7 +3,7 @@ import { useRef, type ClipboardEvent } from 'react';
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
 import { LIVE_HINT, LIVE_METHODS } from './live';
-import { METHOD_HINT, METHODS, pieces, resolve } from './model';
+import { METHOD_HINT, METHODS, pieces, resolve, type PaneLayout } from './model';
 
 export type UrlBarProps = Readonly<{
   method: string;
@@ -27,6 +27,9 @@ export type UrlBarProps = Readonly<{
   onCode: () => void;
   /** For a live request (WS or SSE), where its connection stands: Send then reads Connect or Disconnect. */
   live?: 'idle' | 'opening' | 'open' | undefined;
+  /** Where the response sits: beside the request or below it, switched with the button at the end of the bar. */
+  layout?: PaneLayout;
+  onLayout?: (layout: PaneLayout) => void;
 }>;
 
 /** The words on the Send button: Send for a request, Connect or Disconnect for a live one. */
@@ -174,6 +177,19 @@ export function UrlBar(props: UrlBarProps) {
         >
           Code
         </button>
+        {props.layout !== undefined && props.onLayout !== undefined && (
+          <button
+            type="button"
+            className="runner-layout"
+            aria-pressed={props.layout === 'below'}
+            onClick={() => {
+              props.onLayout?.(props.layout === 'below' ? 'beside' : 'below');
+            }}
+            title={`Response ${props.layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
+          >
+            Response below
+          </button>
+        )}
       </div>
       {names.length > 0 && (
         <ul className="runner-chips" aria-label="Variables in the URL">
