@@ -1,0 +1,37 @@
+---
+title: Mockyard guide
+description: The Mockyard app's own guide, one page per screen and task. The app shows the same pages offline in its Guide panel.
+---
+
+Mockyard runs local backends and mocks for any app or framework, sends requests like an API client, and lets AI agents edit mocks over MCP. These pages explain each screen and task. To install the app and connect the RN-TEMPO template to it, start with [Local Backend](/docs/backend/local-backend).
+
+## One source for every reader
+
+Each page here is a Markdown file in `apps/local-backend/guide/` in the repository. The same files are:
+
+- bundled into the app, where Help for this screen, any Learn more link and ⌘K search open them in the Guide panel, without a network connection
+- published here, in the sidebar groups below and in the site search
+- in [`llms.txt`](/llms.txt) and [`llms-full.txt`](/llms-full.txt) for AI tools
+
+So a page reads the same in the app and on the site, and a fix to a page reaches both.
+
+## How the pages are grouped
+
+The sidebar follows each page's level, the same levels as the Get started checklist on the app's Home:
+
+| Group | What it covers |
+| --- | --- |
+| Basics | Getting a backend running and your app connected to it |
+| Testing | Sending, saving and checking requests |
+| Observe and simulate | Watching the traffic your app sends |
+| Advanced | Settings, scenarios with conditions, AI agents and share links |
+
+Quick starts for each framework appear first when they exist.
+
+## Where to start
+
+1. [Home](/docs/mockyard/home): create or open a backend and start it.
+2. [Connect](/docs/mockyard/connect): point your app at the backend from a computer, simulator, emulator or phone.
+3. [Endpoints](/docs/mockyard/endpoints): change what an address sends back, and switch scenarios to show an error or an empty state.
+
+If a device rejects HTTPS, see [Trust HTTPS on a device](/docs/mockyard/troubleshoot-https-trust).
