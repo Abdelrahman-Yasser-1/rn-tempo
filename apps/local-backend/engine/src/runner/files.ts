@@ -35,6 +35,8 @@ const MAX_DEPTH = 8;
 const MAX_ENTRIES = 5000;
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_VARIABLES = 500;
+/** A folder's own settings (the order of what's inside, for now). Hidden, so it is never listed as a request. */
+export const FOLDER_FILE = '.folder.json';
 const SECRET_SECTION = 'runner';
 
 /** A request that names something that does not exist (a 404). */
@@ -105,6 +107,45 @@ function readNoFollow(path: string): string {
   }
 }
 
+/** A folder's `.folder.json` as stored, or `{}` when there is none or it can't be read. Keys this version doesn't know are kept. */
+function readFolderFile(folder: string): Record<string, unknown> {
+  const file = join(folder, FOLDER_FILE);
+  if (kindOf(file) !== 'file') return {};
+  try {
+    const json: unknown = JSON.parse(readNoFollow(file));
+    return typeof json === 'object' && json !== null && !Array.isArray(json) ? (json as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The names a folder lists first, in its own order. Anything else in `order` is ignored. */
+function folderOrder(folder: string): string[] {
+  const order = readFolderFile(folder).order;
+  return Array.isArray(order) ? order.filter((name): name is string => typeof name === 'string').slice(0, MAX_ENTRIES) : [];
+}
+
+/** Writes a folder's order, keeping its other settings. An empty order removes the key, and an empty file is removed. */
+function writeFolderOrder(folder: string, order: string[]): void {
+  const settings = readFolderFile(folder);
+  if (order.length === 0) delete settings.order;
+  else settings.order = order;
+  const file = join(folder, FOLDER_FILE);
+  if (Object.keys(settings).length === 0) {
+    if (kindOf(file) === 'file') rmSync(file);
+    return;
+  }
+  if (kindOf(file) !== 'none' && kindOf(file) !== 'file') throw new RunnerFileConflict(`${FOLDER_FILE} is not a file.`);
+  writeFileAtomic(file, `${JSON.stringify(settings, null, 2)}\n`);
+}
+
+/** Renames, drops or adds a name in a folder's order. Only folders that already have an order are changed. */
+function updateOrder(folder: string, change: (order: string[]) => string[]): void {
+  const order = folderOrder(folder);
+  if (order.length === 0) return;
+  writeFolderOrder(folder, change(order));
+}
+
 const isVariableName = (name: string): boolean => /^[A-Za-z0-9_.-]{1,100}$/.test(name);
 
 export interface RunnerFilesOptions {
@@ -158,7 +199,9 @@ export class RunnerFiles {
       const folder: RunnerFolder = { path: parts.join('/'), name: parts.at(-1) ?? '', folders: [], requests: [] };
       if (parts.length > MAX_DEPTH) return folder;
       const sortName = (entry: Dirent): string => (entry.isFile() && entry.name.endsWith('.json') ? entry.name.slice(0, -'.json'.length) : entry.name);
-      const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => collator.compare(sortName(a), sortName(b)));
+      const order = new Map(folderOrder(dir).map((name, index) => [name, index]));
+      const rank = (entry: Dirent): number => order.get(sortName(entry)) ?? Number.MAX_SAFE_INTEGER;
+      const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => rank(a) - rank(b) || collator.compare(sortName(a), sortName(b)));
       for (const entry of entries) {
         if (entry.name.startsWith('.') || count >= MAX_ENTRIES) continue;
         count += 1;
@@ -280,6 +323,7 @@ export class RunnerFiles {
       const target = join(folder, `${toParts.at(-1) ?? ''}.json`);
       if (kindOf(target) !== 'none') throw new RunnerFileConflict(`"${toParts.join('/')}" already exists.`);
       renameSync(file, target);
+      this.keepOrder(join(file, '..'), folder, fromParts.at(-1) ?? '', toParts.at(-1) ?? '');
       return { path: toParts.join('/'), kind: 'request' };
     }
     const sourceParts = splitPath(from, 'folder');
@@ -291,7 +335,36 @@ export class RunnerFiles {
     const target = join(parent, toParts.at(-1) ?? '');
     if (kindOf(target) !== 'none') throw new RunnerFileConflict(`"${toParts.join('/')}" already exists.`);
     renameSync(source, target);
+    this.keepOrder(join(source, '..'), parent, sourceParts.at(-1) ?? '', toParts.at(-1) ?? '');
     return { path: toParts.join('/'), kind: 'folder' };
+  }
+
+  /** After a move: a rename in place keeps its spot, and an entry that leaves a folder leaves its order. */
+  private keepOrder(fromFolder: string, toFolder: string, fromName: string, toName: string): void {
+    if (fromFolder === toFolder) updateOrder(fromFolder, (order) => order.map((name) => (name === fromName ? toName : name)));
+    else updateOrder(fromFolder, (order) => order.filter((name) => name !== fromName));
+  }
+
+  /**
+   * Sets the order of what a collection or folder holds (`folder` "" for the collections themselves). Names it
+   * doesn't hold are dropped; what it holds but `order` leaves out lists after, by name.
+   */
+  setOrder(input: unknown): { folder: string; order: string[] } {
+    const { folder, order } = (typeof input === 'object' && input !== null ? input : {}) as { folder?: unknown; order?: unknown };
+    if (typeof folder !== 'string' || !Array.isArray(order) || order.some((name) => typeof name !== 'string')) throw new RunnerSendError('Send { "folder": "Collection/Folder", "order": ["First", "Second"] }.');
+    if (order.length > MAX_ENTRIES) throw new RunnerSendError(`An order lists at most ${String(MAX_ENTRIES)} names.`);
+    const parts = folder === '' ? [] : splitPath(folder, 'folder');
+    const dir = this.folderAt(this.requestsRoot, parts, false, `The ${REQUESTS_DIR} folder`);
+    if (dir === undefined) throw new RunnerFileNotFound(`No folder "${folder}".`);
+    const held = new Set<string>();
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      if (entry.isDirectory()) held.add(entry.name);
+      else if (entry.isFile() && entry.name.endsWith('.json') && parts.length > 0) held.add(entry.name.slice(0, -'.json'.length));
+    }
+    const kept = [...new Set(order as string[])].filter((name) => held.has(name));
+    writeFolderOrder(dir, kept);
+    return { folder: parts.join('/'), order: kept };
   }
 
   /** The first free name beside an entry: `Name copy`, then `Name copy 2`, `Name copy 3` and so on. */
@@ -315,11 +388,19 @@ export class RunnerFiles {
       if (kind === 'dir' && !entry.name.startsWith('.')) {
         count.entries += 1;
         this.copyFolder(from, join(target, entry.name), depth + 1, count);
-      } else if (kind === 'file' && entry.name.endsWith('.json') && !entry.name.startsWith('.')) {
+      } else if (kind === 'file' && entry.name.endsWith('.json') && (!entry.name.startsWith('.') || entry.name === FOLDER_FILE)) {
         count.entries += 1;
         writeFileAtomic(join(target, entry.name), readNoFollow(from));
       }
     }
+  }
+
+  /** In a folder with an order, a copy goes right after its original. */
+  private placeAfter(folder: string, original: string, copy: string): void {
+    updateOrder(folder, (order) => {
+      const index = order.indexOf(original);
+      return index === -1 ? order : [...order.slice(0, index + 1), copy, ...order.slice(index + 1)];
+    });
   }
 
   /** Copies a saved request or a folder beside itself as `Name copy` (then `Name copy 2`, …). Nothing is overwritten. */
@@ -332,6 +413,7 @@ export class RunnerFiles {
       const parent = join(file, '..');
       const name = this.copyName(parent, fromParts.at(-1) ?? '', '.json');
       writeFileAtomic(join(parent, `${name}.json`), readNoFollow(file));
+      this.placeAfter(parent, fromParts.at(-1) ?? '', name);
       return { path: [...fromParts.slice(0, -1), name].join('/'), kind: 'request' };
     }
     const parts = splitPath(from, 'folder');
@@ -346,6 +428,7 @@ export class RunnerFiles {
       rmSync(target, { recursive: true, force: true });
       throw error;
     }
+    this.placeAfter(parent, parts.at(-1) ?? '', name);
     return { path: [...parts.slice(0, -1), name].join('/'), kind: 'folder' };
   }
 
