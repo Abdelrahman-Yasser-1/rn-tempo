@@ -9,11 +9,11 @@ import { Tip } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
-import { SettingsTools } from '../tabs/SettingsTools';
 import { TeamTab } from '../tabs/Team';
 import { ErrorNote } from '../ui/bits';
 import { canEditSettings } from '../yard/places';
 
+import { BackupSection } from './BackupSection';
 import { changesOf, definitionFrom, formFrom, needsRestart, problemsOf, type SettingsForm } from './draft';
 import { PushSection } from './PushSection';
 import { responsesChanges, responsesValue, withResponses } from './responses';
@@ -49,10 +49,11 @@ function serverAbout(backend: BackendStatus): string {
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
  * Server and HTTPS (S2), Responses, Simulate (S3) and Sign-in and OAuth (S4) are drafts the bar saves together: the
  * response defaults with `PUT /settings/responses`, the rest in one `PUT /definition`. Push and webhooks (S5) holds
- * secrets, so its keys and targets save at once with their own buttons. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
+ * secrets, so its keys and targets save at once with their own buttons, and so do Backup's tools. Removing the backend
+ * calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
  * new `seq` opens it again.
  */
-export function SettingsPage({ backend, onOpen, request }: { backend: BackendStatus; onOpen: (path: string) => void; request?: { section: SectionId; seq: number } }) {
+export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend: BackendStatus; onOpen: (path: string) => void; onRemoved?: () => void; request?: { section: SectionId; seq: number } }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const role = useRole();
@@ -148,7 +149,7 @@ export function SettingsPage({ backend, onOpen, request }: { backend: BackendSta
     push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
     team: () => needsRunning(<TeamTab backend={backend.path} />),
-    backup: () => <SettingsTools backend={backend} onOpen={onOpen} />,
+    backup: () => <BackupSection backend={backend} onOpen={onOpen} onRemoved={() => { onRemoved?.(); }} />,
   };
   const currentSection = sections.find((section) => section.id === current) ?? sections[0];
 
