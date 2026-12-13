@@ -750,6 +750,11 @@ environments/
   (`Local`'s `baseUrl` included). They are kept in `.data/runner-overrides.json`, never in the environment file;
   `GET /runner/environments` shows each as the variable's `override`. An empty value drops one, and deleting the
   environment drops them all. A team server takes none (400).
+- **Headers and auth from an environment:** `PUT /runner/environments/:name/defaults` (editor) with
+  `{ "headers": [{ "name": "X-Tenant", "value": "acme" }], "auth": { "kind": "bearer", "token": "{{token}}" } }` keeps
+  them in the environment's file, beside its variables; leaving one out drops it, and `Local` takes none. A send, a live
+  connection and every request of a collection run with that environment get each header whose name neither the request
+  nor its folders set, and the auth when neither sets one. `GET /runner/environments` shows them.
 - **Body schema hints:** `POST /runner/body-schema` (viewer) with `{ request, environment? }` answers the JSON body this
   backend's endpoint at the request's method and URL expects: `endpoint` (like `POST /api/todos/{id}`), `required`,
   `schema` with its references put in place, and `example`, read from the OpenAPI document. Variables are filled as a send

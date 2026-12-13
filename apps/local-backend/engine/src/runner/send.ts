@@ -673,18 +673,23 @@ export function withFolderHeaders(request: RunnerRequest, headers: RunnerInherit
   return { ...request, headers: [...request.headers, ...added.map(({ name, value }) => ({ name, value }))] };
 }
 
+/** A request with what its environment gives it, after its own and its folders': the headers, then the auth. */
+export const withEnvironment = (request: RunnerRequest, defaults: Pick<RunnerInherited, 'headers' | 'auth'>): RunnerRequest => withFolderAuth(withFolderHeaders(request, defaults.headers), defaults.auth);
+
 /** A saved request with what its folders give it: their headers, then their auth. */
 export const withFolders = (request: RunnerRequest, inherited: RunnerInherited): RunnerRequest => withFolderAuth(withFolderHeaders(request, inherited.headers), inherited.auth);
 
 /**
  * Checks a send and fills in its variables. `environment` names an environment whose values come first; `variables`
  * win over them. `lookup` returns an environment's values, or undefined when there is no such environment. A send that
- * names its saved request's `path` gets its folders' variables (under the environment's), headers and auth from `inherit`.
+ * names its saved request's `path` gets its folders' variables (under the environment's), headers and auth from `inherit`,
+ * then the environment's own headers and auth from `environmentDefaults`. `written` is the request before those.
  */
 export function prepareSend(
   value: unknown,
   lookup: (environment: string) => Record<string, string> | undefined = () => undefined,
   inherit?: (path: string) => RunnerInherited,
+  environmentDefaults?: (environment: string) => Pick<RunnerInherited, 'headers' | 'auth'>,
 ): { request: RunnerRequest; written: RunnerRequest; settings: RunnerSendSettings; environment?: string } {
   if (typeof value !== 'object' || value === null) throw new RunnerSendError('Send { "request": { … } }.');
   const input = value as { request?: unknown; environment?: unknown; variables?: unknown; settings?: unknown; path?: unknown };
@@ -713,7 +718,10 @@ export function prepareSend(
     }
   }
   const settings = parseSendSettings(input.settings);
-  const { request, missing } = resolveVariables(parsed.request, variables);
+  // The environment's headers and auth come after the request's own and its folders' (T17.E2).
+  const defaults = environment === undefined || environmentDefaults === undefined ? undefined : environmentDefaults(environment);
+  const sent = defaults === undefined ? parsed.request : withEnvironment(parsed.request, defaults);
+  const { request, missing } = resolveVariables(sent, variables);
   if (settings.proxy !== undefined) {
     const filled = resolveVariables({ method: 'GET', url: settings.proxy, headers: [] }, variables);
     missing.push(...filled.missing.filter((name) => !missing.includes(name)));

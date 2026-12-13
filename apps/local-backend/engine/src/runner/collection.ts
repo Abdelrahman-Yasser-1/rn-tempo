@@ -4,7 +4,7 @@ import type { RunnerFolder, RunnerRequest, RunnerResponse, RunnerRun, RunnerRunR
 import { missingMessage, runChecks } from './checks.ts';
 import { liveKindOf } from './codegen-live.ts';
 import { collator, RunnerFileNotFound, splitPath, type RunnerFiles } from './files.ts';
-import { prepareSend, RunnerNetworkError, RunnerSendError, withFolders } from './send.ts';
+import { prepareSend, RunnerNetworkError, RunnerSendError, withEnvironment, withFolders } from './send.ts';
 
 /** Sends one prepared request: over the network on a local engine, in process on a team server. */
 export type RunnerSender = (request: RunnerRequest, settings: RunnerSendSettings) => Promise<RunnerResponse>;
@@ -107,6 +107,8 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     if (found === undefined) throw new RunnerSendError(`No environment "${run.environment}".`);
     values = found;
   }
+  // The environment's headers and auth, after each request's own and its folders' (T17.E2).
+  const defaults = run.environment === undefined ? {} : files.environmentDefaults(run.environment);
   // Folder variables sit under the environment's; the run's own and extracted values sit over both.
   const overrides: Record<string, string> = { ...run.variables };
   const startedAt = new Date().toISOString();
@@ -136,7 +138,7 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     try {
       const inherited = files.inherited(step.path, 'request');
       const variables = { ...inherited.variables, ...values, ...overrides };
-      const { request, settings } = prepareSend({ request: withFolders(saved.request, inherited), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
+      const { request, settings } = prepareSend({ request: withEnvironment(withFolders(saved.request, inherited), defaults), variables, ...(saved.settings === undefined ? {} : { settings: saved.settings }) });
       const response = await send(request, settings);
       const answered = { status: response.status, totalMs: response.timing.totalMs, size: response.size };
       const checks = saved.checks ?? [];

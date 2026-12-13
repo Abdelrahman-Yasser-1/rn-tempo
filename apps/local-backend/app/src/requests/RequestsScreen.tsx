@@ -11,6 +11,7 @@ import type {
   RunnerExtract,
   RunnerBodySchema,
   RunnerEnvironment,
+  RunnerEnvironmentDefaults,
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
   RunnerFolderSettings,
@@ -603,6 +604,20 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
     return saved;
   };
+  const saveDefaults = async (
+    name: string,
+    defaults: RunnerEnvironmentDefaults,
+  ): Promise<RunnerEnvironment> => {
+    const saved = await adminSend<RunnerEnvironment>(
+      api,
+      backend,
+      'PUT',
+      `/runner/environments/${encodeURIComponent(name)}/defaults`,
+      defaults,
+    );
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+    return saved;
+  };
   const removeEnvironmentFile = async (name: string): Promise<void> => {
     await adminSend(api, backend, 'DELETE', `/runner/environments/${encodeURIComponent(name)}`);
     await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
@@ -1023,6 +1038,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onSetActive={pickEnvironment}
           forgetToken={forgetLocalToken}
           saveOverrides={saveOverrides}
+          saveDefaults={saveDefaults}
           onClose={() => {
             setManaging(false);
           }}
