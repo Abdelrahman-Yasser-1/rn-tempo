@@ -1,4 +1,4 @@
-import { redactDeep } from './redact.ts';
+import { isSensitiveKey, redactDeep, REDACTED, redactUrl, scrubKeys } from './redact.ts';
 import type { MatchedBy } from './scenarios.ts';
 
 /** How many request entries the server keeps for a client that connects late. */
@@ -37,7 +37,8 @@ export interface RequestEntry {
   /** The request came through the backend's share link. Absent for requests on the backend's own port. */
   source?: 'shared';
   req: { headers: unknown } & BodyView;
-  res: BodyView;
+  /** `headers` are the ones the backend set on its response, redacted (`Set-Cookie` is never kept). */
+  res: { headers?: Record<string, string> } & BodyView;
 }
 
 /** What the engine's delay and throttle settings did to one request. */
@@ -70,6 +71,7 @@ export interface EntryInput {
   reqHeaders: unknown;
   reqBody: unknown;
   resBody: unknown;
+  resHeaders?: Record<string, string> | undefined;
 }
 
 /** Redacts a body at any depth, then cuts it when its JSON text is longer than the cap. */
@@ -78,6 +80,19 @@ export function viewBody(value: unknown, max = MAX_BODY_CHARS): BodyView {
   const text = redacted === undefined ? undefined : JSON.stringify(redacted);
   if (text === undefined || text.length <= max) return { body: redacted };
   return { body: text.slice(0, max), truncated: true };
+}
+
+/** Headers whose value is a URL, so a sign-in code in its query (`?code=`) is hidden as in a logged URL. */
+const URL_HEADERS = new Set(['location', 'content-location', 'refresh']);
+
+/** Response headers with sensitive values hidden and API keys scrubbed. */
+function viewHeaders(headers: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [
+      name,
+      isSensitiveKey(name) ? REDACTED : URL_HEADERS.has(name.toLowerCase()) ? redactUrl(value) : scrubKeys(value),
+    ]),
+  );
 }
 
 /**
@@ -115,7 +130,7 @@ export class RequestLog {
       ...(input.proxied === true ? { proxied: true as const } : {}),
       ...(input.source === undefined ? {} : { source: input.source }),
       req: { headers: redactDeep(input.reqHeaders), ...req },
-      res,
+      res: input.resHeaders === undefined ? res : { headers: viewHeaders(input.resHeaders), ...res },
     };
     this.entries.push(entry);
     if (this.entries.length > this.size) this.entries.shift();

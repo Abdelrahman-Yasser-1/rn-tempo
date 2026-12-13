@@ -844,6 +844,7 @@ export class Engine {
         reqHeaders: ctx.headers,
         reqBody: loggableBody(ctx),
         resBody: reply.body,
+        resHeaders: reply.headers,
         operation: reply.operation,
         proxied: reply.proxied,
         source: ctx.source,
