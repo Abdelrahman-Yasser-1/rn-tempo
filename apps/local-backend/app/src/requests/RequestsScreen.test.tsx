@@ -1660,11 +1660,16 @@ describe('Settings', () => {
     fireEvent.change(timeout, { target: { value: '400' } });
     expect(screen.getByRole('alert')).toHaveTextContent('at most 300 seconds');
     fireEvent.change(timeout, { target: { value: '2.5' } });
-    expect(within(parts).getByRole('tab', { name: /^Settings/ })).toHaveTextContent('2');
+    const proxy = screen.getByRole('textbox', { name: 'Proxy' });
+    fireEvent.change(proxy, { target: { value: 'socks5://proxy.local:1080' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Only an http:// proxy works');
+    fireEvent.change(proxy, { target: { value: 'http://proxy.local:8080' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(within(parts).getByRole('tab', { name: /^Settings/ })).toHaveTextContent('3');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     await screen.findByText('200 OK');
     expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
-      settings: { followRedirects: false, timeoutMs: 2500 },
+      settings: { followRedirects: false, timeoutMs: 2500, proxy: 'http://proxy.local:8080' },
     });
   });
 });

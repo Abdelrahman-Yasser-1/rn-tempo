@@ -555,6 +555,11 @@ export interface RunnerSendSettings {
    * engine only: a team server keeps no jar.
    */
   cookies?: boolean;
+  /**
+   * An HTTP proxy to send through, `http://host:port` or `http://user:password@host:port` (`{{variables}}` allowed, so
+   * a password can stay in an environment's secrets). https addresses go through a CONNECT tunnel. A local engine only.
+   */
+  proxy?: string;
 }
 
 /** `POST /runner/send`: the request, the values for its `{{variables}}`, and how to send it. */
