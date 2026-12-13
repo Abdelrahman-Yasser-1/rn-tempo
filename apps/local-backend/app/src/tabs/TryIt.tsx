@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -18,8 +18,8 @@ function pretty(text: string): string {
   }
 }
 
-/** Sends one real request to the running backend, with an optional sign-in picked from the app users. */
-export function TryIt({ backend, endpoint }: { backend: string; endpoint: EndpointDef | null }) {
+/** Sends one real request to the running backend, with an optional sign-in picked from the app users. `sendOnOpen` sends it once, as soon as it shows. */
+export function TryIt({ backend, endpoint, sendOnOpen = false }: { backend: string; endpoint: EndpointDef | null; sendOnOpen?: boolean }) {
   const api = useApi();
   const [method, setMethod] = useState<HttpMethodName>(endpoint?.method ?? 'GET');
   const [path, setPath] = useState(endpoint?.path ?? '/');
@@ -50,6 +50,13 @@ export function TryIt({ backend, endpoint }: { backend: string; endpoint: Endpoi
     },
     onSuccess: setReply,
   });
+  const sendNow = send.mutate;
+  const sentOnOpen = useRef(false);
+  useEffect(() => {
+    if (!sendOnOpen || sentOnOpen.current) return;
+    sentOnOpen.current = true;
+    sendNow();
+  }, [sendOnOpen, sendNow]);
   const list: AppUser[] = users.data?.users ?? [];
 
   return (
@@ -139,7 +146,7 @@ export function TryIt({ backend, endpoint }: { backend: string; endpoint: Endpoi
       </form>
       <ErrorNote error={send.error === null ? null : errorMessage(send.error)} />
       {reply === null ? null : (
-        <div className="response" aria-label="Answer">
+        <div className="response" aria-label="Response">
           <p>
             <strong className={reply.status < 400 ? 'ok' : 'bad'}>{reply.status}</strong> <span className="muted">in {reply.ms} ms</span>
           </p>

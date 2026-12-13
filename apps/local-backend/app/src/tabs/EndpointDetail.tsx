@@ -21,12 +21,12 @@ function Example({ scenario }: { scenario: Scenario }) {
 }
 
 /** The request and response schemas of an endpoint (from an imported API file), per scenario, with the examples. */
-export function EndpointDetail({ endpoint, onClose }: { endpoint: EndpointDef; onClose: () => void }) {
+export function EndpointDetailBody({ endpoint }: { endpoint: EndpointDef }) {
   const request = endpoint.type === 'static' ? endpoint.request : undefined;
   const scenarios = Object.entries(endpoint.scenarios ?? {});
   const faultsLine = faultsSummary(endpoint.faults);
   return (
-    <Modal title={`${endpoint.method} ${endpoint.path}`} onClose={onClose} wide>
+    <>
       {endpoint.summary === undefined ? null : <p>{endpoint.summary}</p>}
       {faultsLine === null ? null : <p className="muted" aria-label="Endpoint faults">{faultsLine}</p>}
       {endpoint.type !== 'static' ? null : (
@@ -37,7 +37,7 @@ export function EndpointDetail({ endpoint, onClose }: { endpoint: EndpointDef; o
             {request?.params === undefined ? null : <SchemaView schema={request.params} label="Path parameters" />}
             {request?.query === undefined ? null : <SchemaView schema={request.query} label="Query" />}
             {request?.body === undefined ? null : <SchemaView schema={request.body} label={request.bodyRequired === true ? 'Body (required)' : 'Body'} />}
-            {request !== undefined ? <p className="muted">A request that does not match answers 400 and names the wrong fields.</p> : null}
+            {request !== undefined ? <p className="muted">A request that does not match gets a 400 response that names the wrong fields.</p> : null}
           </section>
           <section aria-label="Responses">
             <h3>Responses</h3>
@@ -54,6 +54,15 @@ export function EndpointDetail({ endpoint, onClose }: { endpoint: EndpointDef; o
           </section>
         </>
       )}
+    </>
+  );
+}
+
+/** The same, in a dialog. */
+export function EndpointDetail({ endpoint, onClose }: { endpoint: EndpointDef; onClose: () => void }) {
+  return (
+    <Modal title={`${endpoint.method} ${endpoint.path}`} onClose={onClose} wide>
+      <EndpointDetailBody endpoint={endpoint} />
       <div className="row">
         <span className="spacer" />
         <button type="button" onClick={onClose}>
