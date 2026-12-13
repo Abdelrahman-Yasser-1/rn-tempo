@@ -666,6 +666,38 @@ export interface SavedRequest {
   checks?: RunnerCheck[];
   /** Values a collection run copies into variables for the requests after this one (T17.E5). */
   extract?: RunnerExtract[];
+  /** Responses saved with the request as examples (T17.E3), oldest first. Saving the request keeps them. */
+  examples?: RunnerExample[];
+}
+
+/**
+ * A response kept with a saved request (Save as example, T17.E3): its status, headers and text body. Headers that can
+ * carry a session or a key (`Set-Cookie`, `Authorization`, names with token, secret, key or password) are left out,
+ * since the file is committed with the folder.
+ */
+export interface RunnerExample {
+  name: string;
+  status: number;
+  statusText: string;
+  headers: RunnerHeader[];
+  body: string;
+  /** When it was saved (ISO 8601). */
+  savedAt: string;
+}
+
+/** `PUT /runner/example?path=…`: a response to keep as an example. One with the same name is replaced. */
+export interface RunnerExampleInput {
+  name: string;
+  status: number;
+  statusText?: string;
+  headers?: RunnerHeader[];
+  body: string;
+}
+
+/** The answer of `PUT /runner/example`: the saved request, and the headers that were left out. */
+export interface RunnerExampleSaved {
+  saved: SavedRequest;
+  leftOut: string[];
 }
 
 /** `PUT /runner/request?path=…`: what the file holds. */

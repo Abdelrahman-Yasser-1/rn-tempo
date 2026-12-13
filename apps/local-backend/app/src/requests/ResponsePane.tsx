@@ -1,11 +1,17 @@
 import { useState } from 'react';
 
-import type { RunnerResponse, RunnerSavedScenario } from '../api/admin-api.gen';
+import type {
+  RunnerExample,
+  RunnerExampleSaved,
+  RunnerResponse,
+  RunnerSavedScenario,
+} from '../api/admin-api.gen';
 
 import { describeCheck, type TestsOutcome } from './checks';
 import { formatSize, statusTone } from './model';
 import { ResponseBody } from './ResponseBody';
 import { ResponseCookies, setCookiesOf, type CookieJarAccess } from './ResponseCookies';
+import { ExamplePicker, ExampleView, SaveExampleDialog } from './ResponseExamples';
 import { SaveMockDialog } from './SaveMockDialog';
 
 const VIEWS = ['body', 'headers', 'cookies', 'timeline', 'tests'] as const;
@@ -35,6 +41,12 @@ export type ResponsePaneProps = Readonly<{
   copyTo?: CopyTarget | undefined;
   /** The backend's cookie jar, shown under Cookies. */
   jar?: CookieJarAccess | undefined;
+  /** The saved request's name and examples, when the tab is a saved request. */
+  requestName?: string | undefined;
+  examples?: readonly RunnerExample[] | undefined;
+  /** Keeps the response as a named example in the request's file; left out when the user can't edit. */
+  saveExample?: ((name: string) => Promise<RunnerExampleSaved>) | undefined;
+  deleteExample?: ((name: string) => Promise<void>) | undefined;
 }>;
 
 /**
@@ -273,9 +285,27 @@ export function ResponsePane({
   hasChecks = false,
   copyTo,
   jar,
+  requestName,
+  examples = [],
+  saveExample,
+  deleteExample,
 }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
+  const [savingExample, setSavingExample] = useState(false);
+  const [openExample, setOpenExample] = useState<string | null>(null);
+  const shownExample = examples.find((example) => example.name === openExample);
+  if (shownExample !== undefined)
+    return (
+      <ExampleView
+        example={shownExample}
+        remove={deleteExample}
+        onBack={() => {
+          setOpenExample(null);
+        }}
+      />
+    );
+  const picker = <ExamplePicker examples={examples} onOpen={setOpenExample} />;
   if (sending)
     return (
       <section className="runner-response" aria-label="Response">
@@ -294,6 +324,7 @@ export function ResponsePane({
     return (
       <section className="runner-response" aria-label="Response">
         <p className="runner-muted">Send the request to see its response here.</p>
+        {picker}
       </section>
     );
   const tone = statusTone(response.status);
@@ -321,7 +352,30 @@ export function ResponsePane({
             Save as mock
           </button>
         )}
+        {saveExample !== undefined && response.encoding === 'utf8' && !response.truncated && (
+          <button
+            type="button"
+            className="runner-head-action"
+            onClick={() => {
+              setSavingExample(true);
+            }}
+          >
+            Save as example
+          </button>
+        )}
+        {picker}
       </div>
+      {savingExample && saveExample !== undefined && (
+        <SaveExampleDialog
+          requestName={requestName ?? 'The request'}
+          suggested={`${response.status} ${response.statusText}`.trim()}
+          existing={examples}
+          save={saveExample}
+          onClose={() => {
+            setSavingExample(false);
+          }}
+        />
+      )}
       {savingMock && saveMock !== undefined && method !== undefined && (
         <SaveMockDialog
           target={`${method} ${response.url}`}

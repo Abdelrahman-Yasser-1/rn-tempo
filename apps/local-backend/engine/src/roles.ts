@@ -73,6 +73,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /runner/request': 'viewer',
   'PUT /runner/request': 'editor',
   'DELETE /runner/request': 'editor',
+  'PUT /runner/example': 'editor',
+  'DELETE /runner/example': 'editor',
   'POST /runner/folders': 'editor',
   'DELETE /runner/folders': 'editor',
   'POST /runner/move': 'editor',

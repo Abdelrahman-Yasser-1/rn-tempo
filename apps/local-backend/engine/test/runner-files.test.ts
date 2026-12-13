@@ -85,6 +85,8 @@ describe('runner files: names and paths', () => {
     expect(sent).toEqual({ request: { method: 'GET', url: 'https://x.test', headers: [{ name: 'Authorization', value: '[REDACTED]' }, { name: 'X-Api-Key', value: '[REDACTED]' }, { name: 'Accept', value: 'text/plain' }] }, variables: { token: '[REDACTED]' } });
     const environment = runnerAuditBody('PUT /runner/environments/:name', { variables: [{ name: 'token', value: 't1', secret: true }, { name: 'host', value: 'x.test' }] });
     expect(environment).toEqual({ variables: [{ name: 'token', value: '[REDACTED]', secret: true }, { name: 'host', value: 'x.test' }] });
+    const example = runnerAuditBody('PUT /runner/example', { name: '200', status: 200, headers: [{ name: 'Set-Cookie', value: 'sid=1' }, { name: 'Content-Type', value: 'text/plain' }], body: '' });
+    expect(example).toMatchObject({ headers: [{ name: 'Set-Cookie', value: '[REDACTED]' }, { name: 'Content-Type', value: 'text/plain' }] });
   });
 });
 

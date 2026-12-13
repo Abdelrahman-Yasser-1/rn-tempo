@@ -1324,6 +1324,60 @@ describe('Response views', () => {
     expect(bodies[0]).not.toHaveProperty('replace');
     expect(bodies[1]).toMatchObject({ replace: true });
   });
+
+  it('saves the response as an example of a saved request, opens it and deletes it', async () => {
+    const example = {
+      name: '200 OK',
+      status: 200,
+      statusText: 'OK',
+      headers: [{ name: 'Content-Type', value: 'application/json' }],
+      body: orderResponse.body,
+      savedAt: '2026-12-13T10:00:00.000Z',
+    };
+    const withExample: SavedRequest = { ...saved, examples: [example] };
+    const { calls } = setup({
+      'POST /runner/send': () => orderResponse,
+      'PUT /runner/example': () => ({ saved: withExample, leftOut: ['set-cookie'] }),
+      'DELETE /runner/example': () => saved,
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    expect(screen.queryByRole('combobox', { name: 'Open an example' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save as example' }));
+    const dialog = screen.getByRole('dialog', { name: 'Save as example' });
+    expect(within(dialog).getByRole('textbox', { name: 'Example name' })).toHaveValue('200 OK');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Left out: set-cookie/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    const [put] = calls('PUT', '/runner/example');
+    expect(put?.path).toBe('/runner/example?path=Shop%2FList%20products');
+    expect(json(put as HttpRequest)).toMatchObject({
+      name: '200 OK',
+      status: 200,
+      body: orderResponse.body,
+    });
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Open an example' }),
+      '200 OK',
+    );
+    const view = screen.getByRole('region', { name: 'Example' });
+    expect(within(view).getByText('Example “200 OK”')).toBeInTheDocument();
+    expect(within(view).getByRole('table', { name: 'Example headers' })).toHaveTextContent(
+      'application/json',
+    );
+    await userEvent.click(within(view).getByRole('button', { name: 'Delete example' }));
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: /Delete the example/ })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+    expect(await screen.findByRole('region', { name: 'Response' })).toBeInTheDocument();
+    expect(calls('DELETE', '/runner/example')[0]?.path).toContain('name=200%20OK');
+    expect(screen.queryByRole('combobox', { name: 'Open an example' })).not.toBeInTheDocument();
+  });
 });
 
 describe('Tests', () => {

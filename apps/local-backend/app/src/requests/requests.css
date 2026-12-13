@@ -1332,3 +1332,7 @@
   font-family: var(--md-mono);
   word-break: break-all;
 }
+.runner-example-pick {
+  max-width: 14rem;
+  font-size: var(--md-fs-sm);
+}

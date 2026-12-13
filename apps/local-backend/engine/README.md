@@ -710,6 +710,11 @@ environments/
   `POST /runner/duplicate` `{ from }`, which copies a request or a folder beside itself as `Name copy` (then
   `Name copy 2`), and `PUT /runner/order` `{ folder, order }`, which sets the order inside a folder (`""` for the
   collections). A rename keeps its place, and a copy goes right after its original.
+- **Examples:** `PUT /runner/example?path=…` `{ name, status, statusText, headers, body }` (editor) keeps a response
+  in the request file's `examples`, replacing one of the same name; `DELETE /runner/example?path=…&name=…` removes it.
+  A request keeps at most 10, each with a text body of at most 256 KB. Headers that can carry a session or a key
+  (`Set-Cookie`, `Authorization`, names with token, secret, key or password) are left out and named in `leftOut`, since
+  the file is committed. Saving the request with `PUT /runner/request` keeps its examples.
 - **Folder variables and auth:** `GET` and `PUT /runner/folder-settings` read and replace a collection's or folder's
   `variables` (`[{ name, value }]`) and `auth` (Bearer, Basic or an API key in a header or the query), kept in its
   `.folder.json` beside the order. `?inherited=true` gives what a request at `path` gets from its folders. A send that
