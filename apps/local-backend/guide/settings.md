@@ -9,7 +9,7 @@ level: advanced
 
 Settings is one page per backend, with its sections in a list on the left. Team shows on a team server only.
 
-Server and HTTPS holds the port, HTTPS, CORS and the certificate. Changes wait in a save bar that names them. Save writes them together, or Save and restart when the port or HTTPS changed. Command or Control and S saves, and Discard or Escape puts the saved values back after you confirm. Simulate and Sign-in and OAuth use the same bar. Responses still has its own save button.
+Server and HTTPS holds the port, HTTPS, CORS and the certificate. Changes wait in a save bar that names them. Save writes them together, or Save and restart when the port or HTTPS changed. Command or Control and S saves, and Discard or Escape puts the saved values back after you confirm. Responses, Simulate and Sign-in and OAuth use the same bar.
 
 Simulate makes the backend slow, failing or offline on purpose. While anything is simulated, an amber bar under the title bar of every place says what, with Turn off and Open Simulate.
 
