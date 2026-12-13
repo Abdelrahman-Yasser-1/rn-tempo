@@ -1,11 +1,8 @@
 import { expect, it } from 'vitest';
-import { available } from './places';
-import { STOPPED } from '../test/fakeApi';
-it('AC-1 gates Settings by role and leaves the other places open', () => {
-  expect(available('settings', STOPPED, 'viewer')).toBe(false);
-  expect(available('settings', STOPPED, 'editor')).toBe(false);
-  expect(available('settings', STOPPED, 'admin')).toBe(true);
-  expect(available('settings', STOPPED, 'owner')).toBe(true);
-  for (const place of ['mocks', 'content', 'traffic'] as const)
-    expect(available(place, STOPPED, 'viewer')).toBe(true);
+import { canEditSettings } from './places';
+it('AC-1 lets admins and owners change Settings; viewers and editors see it read-only (T17.D4)', () => {
+  expect(canEditSettings('viewer')).toBe(false);
+  expect(canEditSettings('editor')).toBe(false);
+  expect(canEditSettings('admin')).toBe(true);
+  expect(canEditSettings('owner')).toBe(true);
 });

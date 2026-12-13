@@ -4,6 +4,7 @@ import type { GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerRequest, Run
 import { OutboundError } from '../outbound.ts';
 import { liveKindOf } from '../runner/codegen-live.ts';
 import { CODE_TARGETS } from '../runner/request.ts';
+import { DYNAMIC_VARIABLES } from '../runner/send.ts';
 import { NetworkSchema, FaultsSchema, LatencySchema } from '../schema.ts';
 import { admin, defineTool, ToolError, type McpTool, type RequestContext } from './define.ts';
 import { capText, checkAgentUrl, redactHeaders, untrusted } from './guard.ts';
@@ -73,7 +74,11 @@ async function knownValues(context: RequestContext, name: string | undefined, gi
 
 /** A URL with its placeholders filled in, so the address is known before anything is sent. */
 function fillUrl(raw: string, values: Record<string, string>, base: string): string {
-  const filled = raw.replace(/\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g, (whole, name: string) => values[name] ?? whole);
+  const now = new Date();
+  const filled = raw.replace(/\{\{\s*(\$?[A-Za-z0-9_.-]+)\s*\}\}/g, (whole, name: string) => {
+    const make = name.startsWith('$') && Object.hasOwn(DYNAMIC_VARIABLES, name) ? DYNAMIC_VARIABLES[name] : undefined;
+    return make === undefined ? (values[name] ?? whole) : make(now);
+  });
   const left = /\{\{\s*([^}]*)\}\}/.exec(filled);
   if (left !== null) throw new ToolError(`The address uses {{${(left[1] ?? '').trim()}}}, whose value is unknown here (it may be a secret). Pass it in variables.`);
   return filled.startsWith('/') ? `${base.replace(/\/$/, '')}${filled}` : filled;

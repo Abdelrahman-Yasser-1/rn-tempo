@@ -58,7 +58,7 @@ export type RowTable = 'params' | 'headers' | 'form';
 
 export type Drafts = Readonly<{ tabs: readonly RequestTab[]; active: string | null }>;
 
-const VARIABLE = /\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g;
+const VARIABLE = /\{\{\s*(\$?[A-Za-z0-9_.-]+)\s*\}\}/g;
 
 /** A piece of a URL or value: plain text, or a `{{variable}}` with its name. */
 export type Piece = Readonly<{ text: string; variable?: string }>;
@@ -94,10 +94,36 @@ export function variablesOf(request: RunnerRequest): string[] {
   return names;
 }
 
-/** What a variable stands for in an environment: its value, a secret that has one, or nothing. */
-export type Resolved = { kind: 'value'; value: string } | { kind: 'secret' } | { kind: 'missing' };
+/**
+ * The dynamic variables the engine fills in itself on each send, with what each gives. They match the engine's list
+ * in `runner/send.ts`. Each name gets one value per send, so `{{$uuid}}` in the URL and in a header is the same id.
+ */
+export const DYNAMIC_VARIABLES: Readonly<Record<string, string>> = {
+  $uuid: 'a new UUID each send',
+  $guid: 'a new UUID each send',
+  $randomUUID: 'a new UUID each send',
+  $timestamp: 'the time of the send, in Unix seconds',
+  $isoTimestamp: 'the time of the send, as an ISO date',
+  $randomInt: 'a random whole number from 0 to 1000',
+};
+
+/**
+ * What a variable stands for in an environment: its value, a secret that has one, a dynamic variable the engine
+ * fills in, or nothing. A name starting with `$` is never read from the environment.
+ */
+export type Resolved =
+  | { kind: 'value'; value: string }
+  | { kind: 'secret' }
+  | { kind: 'dynamic'; description: string }
+  | { kind: 'missing' };
 
 export function resolve(environment: RunnerEnvironment | undefined, name: string): Resolved {
+  if (name.startsWith('$')) {
+    const description = Object.hasOwn(DYNAMIC_VARIABLES, name)
+      ? DYNAMIC_VARIABLES[name]
+      : undefined;
+    return description === undefined ? { kind: 'missing' } : { kind: 'dynamic', description };
+  }
   const variable = environment?.variables.find((item) => item.name === name);
   if (variable === undefined) return { kind: 'missing' };
   if (variable.secret === true)
@@ -381,9 +407,15 @@ export function warningsFor(
   const out: string[] = [];
   if ((request.method === 'GET' || request.method === 'HEAD') && request.body !== undefined)
     out.push(`A ${request.method} request usually has no body. Many servers ignore it.`);
-  const missing = variablesOf(request).filter(
+  const unset = variablesOf(request).filter(
     (name) => resolve(environment, name).kind === 'missing',
   );
+  const unknown = unset.filter((name) => name.startsWith('$'));
+  if (unknown.length > 0)
+    out.push(
+      `${unknown.map((name) => `{{${name}}}`).join(', ')} ${unknown.length === 1 ? 'is not a dynamic variable' : 'are not dynamic variables'}. Send stops until ${unknown.length === 1 ? 'it is' : 'they are'} fixed.`,
+    );
+  const missing = unset.filter((name) => !name.startsWith('$'));
   if (missing.length > 0)
     out.push(
       `${missing.map((name) => `{{${name}}}`).join(', ')} ${missing.length === 1 ? 'has' : 'have'} no value in ${environmentName}. Send stops until ${missing.length === 1 ? 'it has' : 'they have'} one.`,

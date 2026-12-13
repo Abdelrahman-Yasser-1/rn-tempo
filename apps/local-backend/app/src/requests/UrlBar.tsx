@@ -52,6 +52,9 @@ function chipText(
       missing: false,
     };
   if (resolved.kind === 'secret') return { text: `${name} → ••••••`, missing: false };
+  if (resolved.kind === 'dynamic')
+    return { text: `${name} → ${resolved.description}`, missing: false };
+  if (name.startsWith('$')) return { text: `${name} → not a dynamic variable`, missing: true };
   return { text: `${name} → not set in ${environmentName}`, missing: true };
 }
 

@@ -12,6 +12,6 @@ Could not start means the backend process failed to become ready. Read the error
 
 Stop the other backend or process if you know what it is and no longer need it. Then choose Start again. Home shows the configured port for a backend that is not running, which helps you compare backend rows.
 
-For a running backend, open Settings, change Port and choose Save settings. Use the restart action to apply the new port. Update your app's API address afterward.
+For a running backend, open Settings, change Port in Server and HTTPS and choose Save and restart in the save bar. Update your app's API address afterward.
 
-The current Settings screen needs a running backend. If a conflict prevents startup, close the backend process and edit the `port` value in its folder's `backend.json` to an unused port from 1 to 65535, then start it again. The Change port action opens Settings, but cannot edit a failed backend there yet.
+If a conflict prevents startup, choose Change port. Settings then says another program is using the port and suggests the next one. Choose Start on this port to start the backend there once, then choose Keep port and save it so the next start uses it too.

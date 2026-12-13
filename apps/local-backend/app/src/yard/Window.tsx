@@ -20,12 +20,12 @@ import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { RoleProvider, useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
-import { BackendOnly, backendRenderers } from '../shell/BackendView';
+import { BackendOnly } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { MocksScreen } from '../mocks/MocksScreen';
-import { TeamTab } from '../tabs/Team';
+import { SettingsPage } from '../settings/SettingsPage';
 import { TrafficScreen } from '../traffic/TrafficScreen';
 import { ContentPlace } from '../content/ContentPlace';
 import { AgentsScreen } from './AgentsScreen';
@@ -39,10 +39,9 @@ import { Toolbar } from './Toolbar';
 import {
   AREA_ABOUT,
   AREA_NAMES,
-  available,
+  canEditSettings,
   PLACE_GUIDE,
   PLACE_NAMES,
-  PLACE_RENDERERS,
   type RailId,
 } from './places';
 import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
@@ -162,9 +161,7 @@ function SignalWindow() {
     ? 'connect'
     : route.kind !== 'place' || !backend
       ? 'home'
-      : available(route.place, backend, roleFor(backend.path))
-        ? PLACE_GUIDE[route.place]
-        : 'endpoints';
+      : PLACE_GUIDE[route.place];
   /** Help from inside Connect stays a dialog over it; everywhere else pages open in the Guide panel. */
   const showGuide = (page: string) => {
     if (connecting) {
@@ -207,9 +204,7 @@ function SignalWindow() {
     platform: currentPlatform(),
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
-    availablePlaces: backend
-      ? PLACES.filter((p) => available(p, backend, roleFor(backend.path)))
-      : [],
+    availablePlaces: backend ? PLACES : [],
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
     busy: engine.isPending,
@@ -296,9 +291,7 @@ function SignalWindow() {
   const nativeReady = useNativeMenu(api, menu, run, report);
   useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
   const place =
-    route.kind === 'place' && backend && available(route.place, backend, roleFor(backend.path))
-      ? route.place
-      : 'mocks';
+    route.kind === 'place' && backend ? route.place : 'mocks';
   const railCurrent: RailId | null =
     route.kind === 'home'
       ? 'home'
@@ -435,7 +428,7 @@ function SignalWindow() {
               />
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
-                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
+                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
@@ -447,20 +440,14 @@ function SignalWindow() {
                       show={() => (
                         <TrafficScreen
                           backend={backend}
-                          onSettings={available('settings', backend, roleFor(backend.path)) ? () => { dispatch({ type: 'place', place: 'settings' }); } : undefined}
+                          onSettings={canEditSettings(roleFor(backend.path)) ? () => { dispatch({ type: 'place', place: 'settings' }); } : undefined}
                         />
                       )}
                     />
-                  ) : place === 'content' ? (
-                    <ContentPlace key={backend.path} backend={backend} />
+                  ) : place === 'settings' ? (
+                    <SettingsPage backend={backend} onOpen={open} />
                   ) : (
-                    backendRenderers(open)[PLACE_RENDERERS[place]](backend)
-                  )}
-                  {place === 'settings' && api.team !== null && canManage(backend.path) && (
-                    <section aria-label="Team">
-                      <h2>Team</h2>
-                      {backend.state === 'running' && <TeamTab backend={backend.path} />}
-                    </section>
+                    <ContentPlace key={backend.path} backend={backend} />
                   )}
                 </div>
               </RoleProvider>

@@ -1,16 +1,18 @@
 ---
 title: Settings
-summary: Change server options, manage certificates and use backend tools.
+summary: Change a backend's port, HTTPS, CORS and other settings from one page.
 screen: [settings]
-keywords: [port, https, certificate, response, backend]
+keywords: [port, https, certificate, cors, save, backend]
 level: advanced
 ---
 # Backend settings
 
-Settings belongs to the selected backend. Start that backend before opening it: the current screen needs the running backend to read and save its settings. Team members need administrative access to this place.
+Settings is one page per backend. The list on the left shows its sections: Server and HTTPS, Responses, Simulate, Sign-in and OAuth, Push and webhooks, Automated tests, Team on a team server, and Backup. Choose a section to see it.
 
-The server section controls the port, HTTPS, token lifetimes and media size limit. Save settings writes those values. Port and HTTPS changes take effect after a restart; the screen offers a restart action when one is needed. If HTTPS is selected without a certificate, the backend serves HTTP until a certificate is created.
+Server and HTTPS holds the port, HTTPS, CORS and the certificate. Changes wait in a save bar at the bottom, which names what changed. Save writes them together; when the port or HTTPS changed it says Save and restart. Command or Control and S saves, and Discard or Escape puts the saved values back after you confirm. The token lifetimes and the largest upload in Sign-in use the same bar. The other sections still have their own save buttons.
 
-Other sections configure delays and network behavior, shared response settings, fault simulation, webhooks, push and OAuth. Each section has its own controls and save actions. Read the question-mark help beside unfamiliar options before changing them.
+When there is no certificate, the page says HTTPS is off and offers Create certificate. Trusted on lists the devices this computer can see, with their trust state and an install button for each.
 
-Certificates shows whether a certificate is ready and offers creation and device trust actions. Local trust controls are available in the desktop app. Backend tools include exporting a backup, restoring into a new folder, checking an OpenAPI file and saving TypeScript types for your app's requests and responses. Restoring leaves the current backend unchanged. Read confirmations before changing a trust store.
+Check an origin tells you whether a browser page on that origin may call the backend with the settings on screen. If the port is taken, Start on this port starts the backend once on another one, so you can save it.
+
+Viewers and editors on a team server see every section read-only.
