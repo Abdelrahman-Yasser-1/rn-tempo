@@ -16,7 +16,7 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
     { target: '[aria-label="Response"]', title: 'Response', text: 'Status, time and body. Save a response as a scenario so the mock sends it back.' },
   ],
   traffic: [
-    { target: 'table[aria-label="Requests"]', title: 'Traffic', text: 'Every request your app made, newest first, with its status, time and the scenario that answered.' },
+    { target: 'table[aria-label="Requests"]', title: 'Traffic', text: 'Every request your app made, newest first, with its status, how long it took and who served it.' },
     { target: 'table[aria-label="Requests"] tbody tr', title: 'One request', text: 'Pick a row to see the request and the response in full.' },
     GUIDE,
   ],
