@@ -478,3 +478,19 @@ label.settings-field {
   margin: 0;
   color: var(--md-dim);
 }
+
+/* Team (S7): a row whose table takes the whole width, a person's email beside the name, a value shown once. */
+.settings-row.wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--md-s3);
+}
+.settings-person {
+  display: flex;
+  flex-direction: column;
+}
+.settings-person span {
+  color: var(--md-faint);
+}
+.settings-once {
+  border-color: var(--md-live);
+}

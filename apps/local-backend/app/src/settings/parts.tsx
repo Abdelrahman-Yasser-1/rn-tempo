@@ -2,13 +2,14 @@ import { useId, type ReactNode } from 'react';
 
 /**
  * One setting: its name and a line of help on the left, its control on the right (S1). With `htmlFor` the name labels
- * that one control and the help describes it (`${htmlFor}-help`); without it the controls form a named group.
+ * that one control and the help describes it (`${htmlFor}-help`); without it the controls form a named group. A `wide`
+ * row puts its control under the name, for a table that needs the whole width.
  */
-export function SettingRow({ label, help, htmlFor, children }: { label: string; help?: ReactNode; htmlFor?: string; children: ReactNode }) {
+export function SettingRow({ label, help, htmlFor, wide = false, children }: { label: string; help?: ReactNode; htmlFor?: string; wide?: boolean; children: ReactNode }) {
   const id = useId();
   const helpId = htmlFor === undefined ? `${id}-help` : `${htmlFor}-help`;
   return (
-    <div className="settings-row">
+    <div className={wide ? 'settings-row wide' : 'settings-row'}>
       <div>
         {htmlFor === undefined ? (
           <span id={`${id}-label`} className="settings-row-label">
