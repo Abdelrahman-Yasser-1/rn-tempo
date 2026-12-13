@@ -808,6 +808,47 @@ describe('Request bodies', () => {
       environment: 'Local',
     });
   });
+
+  it('suggests fields from the loaded schema with Ctrl+Space and puts the chosen one in the query', async () => {
+    setup({
+      'POST /runner/graphql-schema': () => ({
+        sdl: 'type Query {\n  cart(id: ID!): Cart\n  me: User\n}\n\ntype Cart {\n  id: ID!\n  itemCount: Int!\n}\n\ntype User {\n  name: String\n}',
+        queryType: 'Query',
+        operations: { query: ['cart', 'me'], mutation: [], subscription: [] },
+        typeCount: 5,
+      }),
+    });
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'GraphQL' }));
+    const schema = screen.getByRole('complementary', { name: 'Schema' });
+    await userEvent.click(within(schema).getByRole('button', { name: 'Load schema' }));
+    expect(await screen.findByText(/Ctrl\+Space suggests fields/)).toBeInTheDocument();
+    const query = screen.getByRole('textbox', { name: 'Query' });
+    fireEvent.change(query, { target: { value: '{ cart(id: "1") { i } }' } });
+    (query as HTMLTextAreaElement).setSelectionRange(19, 19);
+    fireEvent.keyDown(query, { key: ' ', code: 'Space', ctrlKey: true });
+    const list = screen.getByRole('listbox', { name: 'Schema suggestions' });
+    expect(
+      within(list)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['id: ID!', 'itemCount: Int!']);
+    fireEvent.keyDown(query, { key: 'ArrowDown' });
+    expect(within(list).getByRole('option', { selected: true })).toHaveTextContent('itemCount');
+    fireEvent.keyDown(query, { key: 'Enter' });
+    expect(query).toHaveValue('{ cart(id: "1") { itemCount } }');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    fireEvent.change(query, { target: { value: '{ m }' } });
+    (query as HTMLTextAreaElement).setSelectionRange(3, 3);
+    fireEvent.keyDown(query, { key: ' ', code: 'Space', ctrlKey: true });
+    expect(
+      within(screen.getByRole('listbox', { name: 'Schema suggestions' })).getByRole('option'),
+    ).toHaveTextContent('me');
+    fireEvent.keyDown(query, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(query).toHaveValue('{ m }');
+  });
 });
 
 describe('Authorization and headers', () => {

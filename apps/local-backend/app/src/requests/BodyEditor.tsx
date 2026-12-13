@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import type { RunnerGraphqlBody, RunnerGraphqlSchema, RunnerRequest } from '../api/admin-api.gen';
 import { KeyValueTable, type KeyValueLabels } from '../components/KeyValueTable';
@@ -22,6 +22,7 @@ import {
   variablesProblem,
   withContentType,
 } from './body';
+import { graphqlCompletions, indexSchema, type GraphqlCompletion } from './graphqlComplete';
 import { reconcile, type Row, type RowTable } from './model';
 
 export type BodyEditorProps = Readonly<{
@@ -279,6 +280,47 @@ function GraphqlBody({
     }
   };
   const problem = variablesProblem(body.variables ?? '');
+  const index = useMemo(() => (schema === null ? null : indexSchema(schema)), [schema]);
+  const [suggest, setSuggest] = useState<(GraphqlCompletion & { active: number }) | null>(null);
+  const query = useRef<HTMLTextAreaElement>(null);
+  const listId = useId();
+  const suggestAt = (text: string, cursor: number) => {
+    const found = index === null ? null : graphqlCompletions(index, text, cursor);
+    setSuggest(found === null ? null : { ...found, active: 0 });
+  };
+  const accept = (choice: number) => {
+    const item = suggest?.items[choice];
+    if (suggest === null || item === undefined) return;
+    const text = body.query.slice(0, suggest.from) + item.label + body.query.slice(suggest.to);
+    const caret = suggest.from + item.label.length;
+    set({ query: text });
+    setSuggest(null);
+    requestAnimationFrame(() => {
+      query.current?.setSelectionRange(caret, caret);
+    });
+  };
+  const onQueryKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.ctrlKey && (event.key === ' ' || event.code === 'Space')) {
+      event.preventDefault();
+      suggestAt(body.query, event.currentTarget.selectionStart);
+      return;
+    }
+    if (suggest === null) return;
+    const count = suggest.items.length;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : count - 1;
+      setSuggest({ ...suggest, active: (suggest.active + step) % count });
+    } else if (event.key === 'Enter' || event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      accept(suggest.active);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      setSuggest(null);
+    }
+  };
   const operations =
     schema === null
       ? []
@@ -288,18 +330,61 @@ function GraphqlBody({
   return (
     <div className="runner-graphql-split">
       <div className="runner-graphql">
-        <label>
-          Query
-          <textarea
-            className="runner-text"
-            spellCheck={false}
-            value={body.query}
-            placeholder="query { … }"
-            onChange={(event) => {
-              set({ query: event.target.value });
-            }}
-          />
-        </label>
+        <div className="runner-gql-query">
+          <label>
+            Query
+            <textarea
+              ref={query}
+              className="runner-text"
+              spellCheck={false}
+              value={body.query}
+              placeholder="query { … }"
+              aria-autocomplete={index === null ? undefined : 'list'}
+              aria-controls={suggest === null ? undefined : listId}
+              aria-activedescendant={
+                suggest === null ? undefined : `${listId}-${String(suggest.active)}`
+              }
+              onKeyDown={onQueryKey}
+              onBlur={() => {
+                setSuggest(null);
+              }}
+              onChange={(event) => {
+                const text = event.target.value;
+                const cursor = event.target.selectionStart;
+                set({ query: text });
+                // While the list is open it follows the word being typed, and closes on anything else.
+                if (suggest !== null) {
+                  if (/[_A-Za-z0-9]/.test(text[cursor - 1] ?? '')) suggestAt(text, cursor);
+                  else setSuggest(null);
+                }
+              }}
+            />
+          </label>
+          {suggest !== null && (
+            <ul
+              className="runner-gql-suggest"
+              role="listbox"
+              id={listId}
+              aria-label="Schema suggestions"
+            >
+              {suggest.items.map((item, at) => (
+                <li
+                  key={item.label}
+                  id={`${listId}-${String(at)}`}
+                  role="option"
+                  aria-selected={at === suggest.active}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    accept(at);
+                  }}
+                >
+                  <span className="runner-gql-label">{item.label}</span>
+                  <span className="runner-gql-detail">{item.detail}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <label>
           Variables (JSON)
           <textarea
@@ -329,6 +414,7 @@ function GraphqlBody({
         </label>
         <p className="runner-muted">
           A GET sends the query in the URL. Any other method sends it as JSON.
+          {index !== null && ' Ctrl+Space suggests fields from the schema.'}
         </p>
       </div>
       {introspect !== undefined && (
