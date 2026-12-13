@@ -25,33 +25,3 @@ export function SignInRows({ form, problems, update }: { form: SettingsForm; pro
     </div>
   );
 }
-
-/**
- * The request headers automated tests use (S6). Their `x-tempo-` names are frozen until the product name is final
- * (T17.K0). Test mode for the whole backend is switched in Simulate.
- */
-export function TestsSection({ onSimulate }: { onSimulate: () => void }) {
-  return (
-    <div>
-      <SettingRow label="Headers for tests" help="Send these with a request from a UI test or a CI run. They change that request only.">
-        <dl className="settings-headers">
-          <dt>x-tempo-test-mode: 1</dt>
-          <dd>No delays, speed limits or timeouts, a fixed clock and seeded random values.</dd>
-          <dt>x-tempo-test-delays: 1</dt>
-          <dd>With test mode, keeps the configured delays.</dd>
-          <dt>x-tempo-test-faults: 1</dt>
-          <dd>With test mode, keeps the faults and limits.</dd>
-          <dt>x-tempo-scenario: name</dt>
-          <dd>Responds with that scenario of the endpoint.</dd>
-        </dl>
-      </SettingRow>
-      <SettingRow label="Test mode for every request" help="The same as sending x-tempo-test-mode with each request.">
-        <div>
-          <button type="button" onClick={onSimulate}>
-            Open Simulate
-          </button>
-        </div>
-      </SettingRow>
-    </div>
-  );
-}
