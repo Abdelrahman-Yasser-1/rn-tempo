@@ -755,6 +755,138 @@
   overflow-wrap: anywhere;
 }
 
+/* Other kinds (E7): GraphQL, WebSocket, server events and capture routes, each on its own view. */
+.mocks-live,
+.mocks-graphql {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--md-s8);
+}
+.mocks-graphql {
+  grid-template-columns: 280px minmax(0, 1fr);
+  padding-bottom: var(--md-s7);
+  border-bottom: 1px solid var(--md-line);
+}
+.mocks-live-head .mocks-label {
+  margin-bottom: 0;
+}
+.mocks-live-head {
+  margin-top: var(--md-s5);
+}
+.mocks-live-go {
+  margin-left: auto;
+}
+.mocks-code {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r3);
+  background: var(--md-input);
+  color: var(--md-chalk);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  line-height: 1.5;
+  resize: vertical;
+}
+.mocks-code:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.mocks-code[aria-invalid='true'] {
+  border-color: var(--md-failed);
+}
+.mocks-clients,
+.mocks-wire,
+.mocks-operations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mocks-client {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  padding: var(--md-s4) var(--md-s2);
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-sm);
+}
+.mocks-client .mocks-dot {
+  flex: 0 0 auto;
+}
+.mocks-client-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--md-chalk);
+}
+.mocks-client-name .mocks-muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mocks-wire li {
+  display: grid;
+  grid-template-columns: 72px 110px minmax(0, 1fr);
+  gap: var(--md-s4);
+  padding: var(--md-s3) 0;
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-sm);
+}
+.mocks-wire-way {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.mocks-wire-way.out {
+  color: var(--md-live);
+}
+.mocks-wire-way.in {
+  color: var(--md-machine);
+}
+.mocks-wire-way.quiet {
+  color: var(--md-faint);
+}
+.mocks-wire-text {
+  color: var(--md-chalk);
+  font-family: var(--md-mono);
+  overflow-wrap: anywhere;
+}
+.mocks-operations li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  padding: var(--md-s2) 0;
+  font-size: var(--md-fs-sm);
+}
+.mocks-graphql-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: var(--md-s5);
+  align-items: start;
+}
+.mocks-live-send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+}
+.mocks-live-send > .mocks-label {
+  margin: 0;
+}
+.mocks-captured {
+  padding: var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+}
+.mocks-captured-title {
+  margin: 0;
+  font-size: var(--md-fs-base);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-table tr[aria-current='true'] td {
+  background: var(--md-panel);
+}
+
 @media (max-width: 959px) {
   .mocks {
     grid-template-columns: minmax(0, 1fr);
@@ -766,7 +898,10 @@
   }
   .mocks-request,
   .mocks-responses,
-  .mocks-try {
+  .mocks-try,
+  .mocks-live,
+  .mocks-graphql,
+  .mocks-graphql-pair {
     grid-template-columns: minmax(0, 1fr);
   }
   .mocks-head,
