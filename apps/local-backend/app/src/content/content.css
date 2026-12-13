@@ -137,6 +137,11 @@
   display: flex;
   align-items: center;
   gap: var(--md-s4);
+  flex-shrink: 0;
+}
+/* Keep each action on one line; the title and its summary wrap instead. */
+.content-actions button {
+  white-space: nowrap;
 }
 .content-filters {
   display: flex;

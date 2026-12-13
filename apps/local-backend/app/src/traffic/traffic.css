@@ -620,9 +620,29 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
+  /* Below 960px the section list becomes one row of tabs, so the screen keeps its height (design, Density). */
   .traffic-sections {
+    display: flex;
+    align-items: center;
+    gap: var(--md-s2);
+    padding: var(--md-s2) var(--md-s5);
+    overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--md-line);
+  }
+  .traffic-group {
+    display: none;
+  }
+  .traffic-sections ul {
+    display: flex;
+    gap: var(--md-s2);
+  }
+  .traffic-sections button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .traffic-sections button[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--md-live);
   }
   .traffic-main {
     padding: var(--md-s7);
