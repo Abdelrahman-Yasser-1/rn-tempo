@@ -17,7 +17,7 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   ],
   traffic: [
     { target: 'table[aria-label="Requests"]', title: 'Traffic', text: 'Every request your app made, newest first, with its status, how long it took and who served it.' },
-    { target: 'table[aria-label="Requests"] tbody tr', title: 'One request', text: 'Pick a row to see the request and the response in full.' },
+    { target: 'table[aria-label="Requests"] tbody tr', title: 'One request', text: 'Pick a row to see the request and the response in full, then replay it or save the response as a scenario.' },
     GUIDE,
   ],
   devices: [
