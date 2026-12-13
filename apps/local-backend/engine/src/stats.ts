@@ -32,6 +32,7 @@ interface PerEndpoint {
   count: number;
   errors: number;
   samples: number[];
+  last?: number;
 }
 
 /** Request counts and latencies since the engine started. Latencies keep the last 1000 samples per endpoint. */
@@ -57,6 +58,7 @@ export class Stats {
     const key = endpointId ?? '(unmatched)';
     const entry = this.perEndpoint.get(key) ?? { count: 0, errors: 0, samples: [] };
     entry.count += 1;
+    entry.last = status;
     if (failed) entry.errors += 1;
     entry.samples.push(ms);
     if (entry.samples.length > SAMPLES) entry.samples.shift();
@@ -94,7 +96,7 @@ export class Stats {
       errors: this.errors,
       errorRate: this.total === 0 ? 0 : this.errors / this.total,
       endpoints: [...this.perEndpoint]
-        .map(([id, entry]) => ({ id, count: entry.count, errors: entry.errors, p50: percentile(entry.samples, 50), p95: percentile(entry.samples, 95) }))
+        .map(([id, entry]) => ({ id, count: entry.count, errors: entry.errors, p50: percentile(entry.samples, 50), p95: percentile(entry.samples, 95), lastStatus: entry.last ?? 0 }))
         .sort((a, b) => b.p95 - a.p95 || a.id.localeCompare(b.id)),
       operations: [...this.perOperation.values()]
         .map((entry) => ({ id: entry.endpoint, operation: entry.operation, count: entry.count, errors: entry.errors, p50: percentile(entry.samples, 50), p95: percentile(entry.samples, 95) }))

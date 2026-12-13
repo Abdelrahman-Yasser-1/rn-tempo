@@ -176,7 +176,8 @@ describe('stats', () => {
     let snapshot = stats.snapshot();
     expect(snapshot).toMatchObject({ requestsPerMinute: 22, total: 22, errors: 2 });
     expect(snapshot.errorRate).toBeCloseTo(2 / 22);
-    expect(snapshot.endpoints.find((e) => e.id === 'a')).toMatchObject({ count: 20, errors: 1, p50: 10, p95: 19 });
+    expect(snapshot.endpoints.find((e) => e.id === 'a')).toMatchObject({ count: 20, errors: 1, p50: 10, p95: 19, lastStatus: 500 });
+    expect(snapshot.endpoints.find((e) => e.id === 'b')?.lastStatus).toBe(200);
     expect(snapshot.endpoints.some((e) => e.id === '(unmatched)')).toBe(true);
     now += 40_000; // the first 21 fall out of the minute window
     snapshot = stats.snapshot();
