@@ -1,0 +1,265 @@
+/* Content (Night Yard D1, D2): the section list beside the place, and the Tables grid.
+   Values come from the Night Yard tokens (src/design/tokens.css). The place fills the page edge to edge, like
+   Requests, so the grid scrolls under its sticky header and the selection bar stays at the bottom. */
+.signal-place:has(> .content-place) {
+  padding: 0;
+  height: 100%;
+}
+.content-place {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: var(--md-fs-base);
+}
+@media (max-width: 959px) {
+  .content-place {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+.content-sections {
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+  overflow: auto;
+  padding-bottom: var(--md-s6);
+}
+.content-sections-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  height: 44px;
+  padding: 0 var(--md-s7);
+  border-bottom: 1px solid var(--md-line);
+}
+.content-sections-head h2 {
+  margin: 0;
+  font-size: var(--md-fs-md);
+  font-weight: var(--md-fw-semibold);
+}
+.content-add {
+  margin-left: auto;
+  min-width: var(--md-controlSm);
+  padding: 0 var(--md-s3);
+}
+.content-group {
+  margin: 0;
+  padding: var(--md-s7) var(--md-s7) var(--md-s3);
+  font-size: 9.5px;
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-faint);
+}
+.content-sections ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.content-sections button.content-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  width: 100%;
+  height: var(--md-control);
+  padding: 0 var(--md-s7);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  text-align: left;
+}
+.content-sections button.content-section:hover {
+  background: var(--md-elev);
+}
+.content-sections button.content-section[aria-current='page'] {
+  background: var(--md-elev);
+  color: var(--md-chalk);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.content-count {
+  margin-left: auto;
+  font-family: var(--md-mono);
+  font-size: 10.5px;
+  color: var(--md-faint);
+}
+.content-main {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-ink);
+}
+.content-legacy {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 32px;
+}
+.content-stopped {
+  max-width: 560px;
+}
+.content-stopped h2 {
+  margin: 0 0 var(--md-s4);
+  font-size: var(--md-fs-xl);
+}
+
+/* One table: header, filters, the grid and the selection bar. */
+.content-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.content-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-s5);
+  padding: var(--md-s8) var(--md-s9) var(--md-s7);
+  border-bottom: 1px solid var(--md-line);
+}
+.content-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
+}
+.content-sub {
+  margin: var(--md-s2) 0 0;
+  font-size: var(--md-fs-sm);
+  color: var(--md-faint);
+}
+.content-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.content-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  padding: var(--md-s5) var(--md-s9);
+}
+.content-filters input {
+  width: 100%;
+}
+.content-sort-note {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  color: var(--md-faint);
+  white-space: nowrap;
+}
+.content-line {
+  margin: 0;
+  padding: 0 var(--md-s9) var(--md-s4);
+}
+.content-empty {
+  padding: var(--md-s9);
+  color: var(--md-dim);
+}
+.content-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--md-line);
+}
+.content-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  padding: var(--md-s4) var(--md-s9);
+  border-top: 1px solid var(--md-line);
+}
+
+/* The grid: 30px rows, uppercase headers, mono ids and numbers. */
+.content-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--md-fs-sm);
+}
+.content-grid th {
+  position: sticky;
+  top: 0;
+  height: var(--md-row);
+  padding: 0 var(--md-s5);
+  background: var(--md-elev);
+  border-bottom: 1px solid var(--md-line);
+  border-right: 1px solid var(--md-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.content-grid button.content-sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--md-faint);
+  font-size: 9.5px;
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.content-grid td {
+  height: var(--md-row);
+  max-width: 220px;
+  padding: 0 var(--md-s5);
+  border-bottom: 1px solid var(--md-line);
+  border-right: 1px solid var(--md-line);
+  color: var(--md-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.content-grid td.mono {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.content-grid .content-check {
+  width: 34px;
+  text-align: center;
+}
+.content-grid tr.selected td {
+  background: var(--md-live-dim);
+}
+.content-grid td:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--md-live);
+}
+.content-grid td.edit {
+  padding: 0;
+  background: var(--md-input);
+  box-shadow: inset 0 0 0 1.5px var(--md-live);
+  color: var(--md-chalk);
+}
+.content-cell-editor {
+  width: 100%;
+  height: var(--md-row);
+  padding: 0 var(--md-s5);
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  font: inherit;
+}
+.content-cell-editor:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.content-true {
+  color: var(--md-healthy);
+}
+.content-false {
+  color: var(--md-failed);
+}
+.content-selbar {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  height: 40px;
+  padding: 0 var(--md-s7);
+  border-top: 1px solid var(--md-line2);
+  background: var(--md-elev);
+  font-size: var(--md-fs-sm);
+}
