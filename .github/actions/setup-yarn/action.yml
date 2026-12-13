@@ -1,0 +1,28 @@
+name: Set up Node and Yarn
+description: >
+  Sets up Node, enables Corepack and restores Yarn's global package cache, so `yarn install` skips the fetch step
+  (about 40 seconds on Linux and more on macOS). The cache is keyed on both lockfiles; a lockfile change restores the
+  newest older cache and fetches only what is new. Yarn still checks every package against the lockfile.
+inputs:
+  node-version:
+    description: Node version. Leave empty to use .nvmrc.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        node-version-file: ${{ inputs.node-version == '' && '.nvmrc' || '' }}
+    - run: corepack enable
+      shell: bash
+    - name: Find the Yarn cache folder
+      id: folder
+      shell: bash
+      run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: ${{ steps.folder.outputs.dir }}
+        key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock', 'template/yarn.lock') }}
+        restore-keys: yarn-${{ runner.os }}-
