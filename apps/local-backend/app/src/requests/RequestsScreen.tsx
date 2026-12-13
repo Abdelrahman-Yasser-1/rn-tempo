@@ -11,6 +11,7 @@ import type {
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
   RunnerJunit,
+  RunnerMoved,
   RunnerRequest,
   RunnerResponse,
   RunnerRunReport,
@@ -21,7 +22,7 @@ import type {
   SavedRequest,
 } from '../api/admin-api.gen';
 import { adminGet, adminSend } from '../api/client';
-import { useApi } from '../api/context';
+import { useApi, useCapabilities } from '../api/context';
 import { atLeast } from '../api/team';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SplitPane } from '../components/SplitPane';
@@ -129,6 +130,7 @@ function withTests(
 /** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
 export function RequestsScreen({ backend }: { backend: string }) {
   const api = useApi();
+  const capabilities = useCapabilities();
   const queries = useQueryClient();
   const canWrite = atLeast(useRole(), 'editor');
   const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
@@ -397,6 +399,13 @@ export function RequestsScreen({ backend }: { backend: string }) {
     setFolderOn(parent === '' ? null : parent);
     await refreshTree();
   };
+  const duplicateEntry = async (from: string): Promise<string> => {
+    const copy = await adminSend<RunnerMoved>(api, backend, 'POST', '/runner/duplicate', { from });
+    await refreshTree();
+    return copy.path;
+  };
+  const revealEntry = (path: string, kind: 'request' | 'folder'): Promise<void> =>
+    api.reveal(backend, kind === 'request' ? { requestFile: path } : { requestFolder: path });
   const copyHistoryCurl = async (entry: RunnerHistoryEntry): Promise<void> => {
     const generated = await adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {
       request: entry.request,
@@ -858,6 +867,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
           onRename={(name) => renameFolder(shownFolder.path, name)}
           onMove={moveRequest}
           onDelete={() => deleteFolder(shownFolder.path)}
+          onDuplicate={duplicateEntry}
+          {...(capabilities.reveal ? { onReveal: revealEntry } : {})}
           onClose={() => {
             setFolderOn(null);
           }}

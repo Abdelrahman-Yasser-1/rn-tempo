@@ -694,8 +694,9 @@ environments/
   sets the order.
 - **Routes:** `GET /runner/requests` (the tree, plus `problems` for files that could not be read), `GET`, `PUT` and
   `DELETE /runner/request?path=…`, `POST /runner/folders` `{ path }`, `DELETE /runner/folders?path=…` (a folder that
-  holds anything needs `&confirm=true`), and `POST /runner/move` `{ from, to }`, which never overwrites. Reading needs the
-  viewer role and changing the editor role.
+  holds anything needs `&confirm=true`), `POST /runner/move` `{ from, to }`, which never overwrites, and
+  `POST /runner/duplicate` `{ from }`, which copies a request or a folder beside itself as `Name copy` (then `Name copy 2`).
+  Reading needs the viewer role and changing the editor role.
 - **Names** are ones every system can store: no `/ \ : * ? " < > |`, no leading dot, no `..`, at most 8 levels. No
   symbolic link is followed, so nothing outside these folders is read or written.
 - **Environments:** `GET /runner/environments`, `PUT` and `DELETE /runner/environments/:name`. `Local` is built in: its

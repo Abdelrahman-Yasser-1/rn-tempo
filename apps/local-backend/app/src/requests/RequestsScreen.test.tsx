@@ -622,7 +622,7 @@ describe('Requests', () => {
     });
     await userEvent.click(
       within(screen.getByRole('region', { name: 'Folder Store' })).getByRole('button', {
-        name: /List products/,
+        name: /^GET\s*List products/,
       }),
     );
     expect(within(pane).getByRole('button', { name: /List products/ })).toHaveAttribute(
@@ -632,6 +632,41 @@ describe('Requests', () => {
     expect(calls('GET', '/runner/request')).toHaveLength(1);
   });
 
+  it('duplicates and reveals requests and folders from the folder view', async () => {
+    const { api, calls } = setup({
+      'POST /runner/duplicate': (request) => {
+        const from = (json(request) as { from: string }).from;
+        return reply({ path: `${from} copy`, kind: from === 'Shop' ? 'folder' : 'request' }, 201);
+      },
+    });
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const view = screen.getByRole('region', { name: 'Folder Shop' });
+
+    await userEvent.click(within(view).getByRole('button', { name: 'More for List products' }));
+    const menu = await screen.findByRole('menu', { name: 'List products actions' });
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Duplicate' }));
+    await waitFor(() => {
+      expect(calls('POST', '/runner/duplicate')).toHaveLength(1);
+    });
+    expect(json(calls('POST', '/runner/duplicate')[0] as HttpRequest)).toEqual({
+      from: 'Shop/List products',
+    });
+    expect(
+      await within(view).findByText('Duplicated List products as List products copy.'),
+    ).toBeInTheDocument();
+
+    fireEvent.contextMenu(within(view).getByText('List products.json'));
+    const again = await screen.findByRole('menu', { name: 'List products actions' });
+    await userEvent.click(within(again).getByRole('menuitem', { name: 'Reveal file' }));
+    expect(api.reveal).toHaveBeenCalledWith(BACKEND, { requestFile: 'Shop/List products' });
+
+    await userEvent.click(within(view).getByRole('button', { name: 'Reveal folder' }));
+    expect(api.reveal).toHaveBeenCalledWith(BACKEND, { requestFolder: 'Shop' });
+    await userEvent.click(within(view).getByRole('button', { name: 'Duplicate' }));
+    expect(await within(view).findByText('Duplicated Shop as Shop copy.')).toBeInTheDocument();
+  });
+
   it('shows a viewer a folder without changing it', async () => {
     setup({}, 'viewer');
     const pane = screen.getByRole('navigation', { name: 'Collections' });
@@ -639,7 +674,8 @@ describe('Requests', () => {
     const view = screen.getByRole('region', { name: 'Folder Shop' });
     expect(within(view).queryByRole('button', { name: 'Rename…' })).not.toBeInTheDocument();
     expect(within(view).queryByRole('combobox', { name: /Move/ })).not.toBeInTheDocument();
-    expect(within(view).getByRole('button', { name: /List products/ })).toBeInTheDocument();
+    expect(within(view).queryByRole('button', { name: 'Duplicate' })).not.toBeInTheDocument();
+    expect(within(view).getByRole('button', { name: /^GET\s*List products/ })).toBeInTheDocument();
   });
 
   it('offers no run to a viewer', async () => {
