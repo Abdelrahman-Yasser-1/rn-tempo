@@ -8,6 +8,8 @@ import { StatusChip } from '../components/StatusChip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { DEVICES_KEY, TRUST } from '../lib/devices';
 import { errorMessage } from '../lib/errors';
+import { HelpLink } from '../guide/HelpLink';
+import { quickStartFor } from '../guide/quickStarts';
 import {
   baseUrl,
   examplePath,
@@ -107,6 +109,17 @@ function WebChecks({ backend, framework }: { backend: BackendStatus; framework: 
   );
 }
 
+/** A link to the picked framework's quick start in the guide (T17.J8), shown once that page exists. */
+function QuickStart({ framework }: { framework: Framework }) {
+  const page = quickStartFor(framework);
+  if (page === undefined) return null;
+  return (
+    <p className="signal-muted">
+      Step by step: <HelpLink page={page.id}>{page.title}</HelpLink>
+    </p>
+  );
+}
+
 /** "Connect your app" (T17.F3): pick the framework and where the app runs, then copy the snippet. */
 export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
   const id = useId();
@@ -159,6 +172,7 @@ export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: s
           </select>
         </label>
       </div>
+      <QuickStart framework={framework} />
       {snippet === null ? (
         <p className="signal-muted">
           The phone address appears once this Mac is on a Wi-Fi or wired network.
