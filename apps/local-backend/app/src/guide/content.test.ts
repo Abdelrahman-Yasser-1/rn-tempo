@@ -26,6 +26,11 @@ it('AC-6: every guide parses with complete metadata, valid screens and a unique 
 it('AC-6: every screen has an introductory guide', () => {
   for (const screen of GUIDE_SCREENS) expect(pageFor(screen)?.screens, screen).toContain(screen);
 });
+it('AC-6: J7 a screen opens on its own page, not a recipe or reference page that sorts first', () => {
+  for (const screen of GUIDE_SCREENS) {
+    if (guidePages().some(page => page.id === screen)) expect(pageFor(screen)?.id, screen).toBe(screen);
+  }
+});
 it('AC-6: every literal HelpLink and HelpIcon page resolves', () => {
   const ids = new Set(guidePages().map(page => page.id));
   const link = /<(?:HelpLink|HelpIcon)\b[^>]*?\bpage\s*=\s*(?:"([^"]+)"|'([^']+)'|\{\s*['"]([^'"]+)['"]\s*\})/g;

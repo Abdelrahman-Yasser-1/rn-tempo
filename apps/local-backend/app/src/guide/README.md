@@ -43,9 +43,12 @@ full YAML parser. Missing fields, repeated fields, invalid screens and invalid
 levels fail loading. Write 80–250 words about working UI; use the Markdown subset
 supported by `ui/Markdown.tsx`. Never describe planned controls as available.
 
-`guidePages()` returns the index, `pageFor(screen)` the first matching page in
-filename order, and `searchGuide(query)` ranked results. Keep the introductory
-page before task pages in that order. Search shares command matching: title
+`guidePages()` returns the index, `pageFor(screen)` the page named after the
+screen (else the first matching page in filename order), and `searchGuide(query)`
+ranked results. Name a screen's introductory page after the screen.
+
+Page ids by kind (J7): `quickstart-<framework>`, `recipe-<task>`,
+`troubleshoot-<problem>` and `reference-<screen or setting>`. Search shares command matching: title
 prefix, title substring, then ordered characters across title and page text.
 Guide results follow ranked actions in the palette. In the palette, `?` limits the
 list to guide pages and `>` to actions (A5).
