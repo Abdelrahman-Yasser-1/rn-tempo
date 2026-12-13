@@ -87,6 +87,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'DELETE /runner/environments/:name': 'editor',
   'GET /runner/cookies': 'viewer',
   'DELETE /runner/cookies': 'editor',
+  'DELETE /runner/local-token': 'editor',
   'GET /runner/history': 'viewer',
   'DELETE /runner/history': 'editor',
   'GET /users': 'viewer',

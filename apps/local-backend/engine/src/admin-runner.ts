@@ -10,10 +10,11 @@ import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER } from './runner/files.ts';
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
+import { tokenActionOf, tokensOf } from './runner/local-token.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 
@@ -73,6 +74,24 @@ const isTarget = (value: unknown): value is CodeTarget => typeof value === 'stri
 export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => string; manager: Manager; errorReply: (error: unknown) => Reply; live?: LiveClients }): AdminRoute[] {
   const files = new RunnerFiles({ dir: engine.folder.dir, dataDir: engine.folder.dataDir, secrets: engine.secrets, baseUrl: options.baseUrl });
   const local = engine.publicPrefix === '';
+  /** After a send to this backend's own login, refresh or logout: keeps or forgets `Local`'s `{{token}}` (T17.E1). */
+  const keepLocalToken = (request: RunnerRequest, response: RunnerResponse): RunnerResponse['localToken'] => {
+    const action = tokenActionOf(engine.definition, request, options.baseUrl());
+    if (action === undefined || response.status < 200 || response.status >= 300) return undefined;
+    try {
+      if (action === 'logout') {
+        if (Object.keys(files.localTokens()).length === 0) return undefined;
+        files.setLocalTokens(undefined);
+        return 'cleared';
+      }
+      const tokens = tokensOf(response);
+      if (tokens === undefined) return undefined;
+      files.setLocalTokens(tokens);
+      return 'saved';
+    } catch {
+      return 'failed';
+    }
+  };
   /** The cookie jar: a local engine's sends keep and send cookies as a browser would. A team server keeps none. */
   const jar = local ? cookieJarIn(engine.folder.dataDir) : undefined;
   const live = local ? options.live : undefined;
@@ -128,8 +147,12 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         const { request, settings, written, environment } = prepared;
         const entry: RunnerHistoryEntry = { at: new Date().toISOString(), request: written, ...(environment === undefined ? {} : { environment }) };
         try {
-          const response = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : await sendInProcess(engine, request);
-          if (local) files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
+          const response: RunnerResponse = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : await sendInProcess(engine, request);
+          if (local) {
+            files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
+            const localToken = keepLocalToken(request, response);
+            if (localToken !== undefined) response.localToken = localToken;
+          }
           return jsonReply(200, response satisfies RunnerResponse);
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
@@ -372,6 +395,21 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           if (value !== null) filter[key] = value;
         }
         return jsonReply(200, { removed: jar?.remove(filter) ?? 0 });
+      },
+    },
+    // ---- the token after login: forgets `Local`'s {{token}} and {{refreshToken}} (T17.E1)
+    {
+      method: 'DELETE',
+      pattern: '/runner/local-token',
+      handler: () => {
+        try {
+          const had = Object.keys(files.localTokens()).length > 0;
+          if (had) files.setLocalTokens(undefined);
+          return jsonReply(200, { removed: had });
+        } catch (error) {
+          if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
+          throw error;
+        }
       },
     },
     // ---- history: requests sent from a local engine (a team server keeps none)

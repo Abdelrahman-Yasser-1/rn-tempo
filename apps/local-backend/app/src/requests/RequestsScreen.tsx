@@ -523,6 +523,11 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await refreshTree();
     return copy.path;
   };
+  const forgetLocalToken = async (): Promise<void> => {
+    await adminSend(api, backend, 'DELETE', '/runner/local-token');
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
+  };
+
   const saveFolderSettings = async (settings: RunnerFolderSettings): Promise<void> => {
     await adminSend(api, backend, 'PUT', '/runner/folder-settings', settings);
     await queries.invalidateQueries({
@@ -605,6 +610,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
     },
     onSuccess: (response, target) => {
       setOutcomes((previous) => ({ ...previous, [target.id]: { response, error: null } }));
+      if (response.localToken === 'saved' || response.localToken === 'cleared')
+        void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/environments') });
       const ready = readyChecks(target.input.checks, target.input.extract);
       if (ready.checks.length > 0 || ready.extract.length > 0)
         runChecks.mutate({ id: target.id, response, ...ready });
@@ -979,6 +986,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           save={saveEnvironmentFile}
           remove={removeEnvironmentFile}
           onSetActive={pickEnvironment}
+          forgetToken={forgetLocalToken}
           onClose={() => {
             setManaging(false);
           }}

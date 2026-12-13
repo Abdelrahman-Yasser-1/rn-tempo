@@ -34,6 +34,8 @@ export const ENVIRONMENTS_DIR = 'environments';
 export const HISTORY_FILE = 'runner-history.json';
 /** The built-in environment. */
 export const LOCAL_ENVIRONMENT = 'Local';
+/** The variables a sign-in fills in `Local`: `{{token}}` and `{{refreshToken}}`. */
+export const LOCAL_TOKEN_NAMES = ['token', 'refreshToken'] as const;
 
 export const MAX_HISTORY = 200;
 /** The largest file a request sends, as its body or a form field (25 MB). */
@@ -688,7 +690,41 @@ export class RunnerFiles {
   }
 
   private localEnvironment(): RunnerEnvironment {
-    return { name: LOCAL_ENVIRONMENT, builtIn: true, variables: [{ name: 'baseUrl', value: this.options.baseUrl() }] };
+    const variables: RunnerVariable[] = [{ name: 'baseUrl', value: this.options.baseUrl() }];
+    for (const name of Object.keys(this.localTokens())) variables.push({ name, secret: true, hasValue: true });
+    return { name: LOCAL_ENVIRONMENT, builtIn: true, variables };
+  }
+
+  // ---- the token after login (T17.E1)
+
+  /**
+   * The `token` (and `refreshToken`) the last sign-in a send made to this backend gave, kept for the `Local`
+   * environment where environment secrets are kept (the keychain or `.data/secrets.json`), never in the project.
+   * A keychain that cannot be read gives none, so the environments still list.
+   */
+  localTokens(): Partial<Record<(typeof LOCAL_TOKEN_NAMES)[number], string>> {
+    let stored: Record<string, string>;
+    try {
+      stored = this.envSecrets.get(LOCAL_ENVIRONMENT) ?? {};
+    } catch {
+      return {};
+    }
+    const tokens: Partial<Record<(typeof LOCAL_TOKEN_NAMES)[number], string>> = {};
+    for (const name of LOCAL_TOKEN_NAMES) {
+      const value = stored[name];
+      if (typeof value === 'string' && value !== '') tokens[name] = value;
+    }
+    return tokens;
+  }
+
+  /** Keeps a sign-in's tokens for `Local`, or forgets them with `undefined`. A keychain that fails throws `RunnerSendError`. */
+  setLocalTokens(tokens: { token: string; refreshToken?: string } | undefined): void {
+    try {
+      if (tokens === undefined) this.envSecrets.delete(LOCAL_ENVIRONMENT);
+      else this.envSecrets.set(LOCAL_ENVIRONMENT, { token: tokens.token, ...(tokens.refreshToken === undefined ? {} : { refreshToken: tokens.refreshToken }) });
+    } catch (error) {
+      throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
+    }
   }
 
   private readEnvironmentFile(name: string): RunnerEnvironment {
@@ -732,7 +768,7 @@ export class RunnerFiles {
 
   /** The values of an environment, secrets included, for sending. Undefined when there is no such environment. */
   values(name: string): Record<string, string> | undefined {
-    if (name === LOCAL_ENVIRONMENT) return Object.fromEntries(this.localEnvironment().variables.map((variable) => [variable.name, variable.value ?? '']));
+    if (name === LOCAL_ENVIRONMENT) return { baseUrl: this.options.baseUrl(), ...this.localTokens() };
     try {
       checkName(name, 'environment');
     } catch {

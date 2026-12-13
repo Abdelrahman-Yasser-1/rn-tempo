@@ -620,6 +620,12 @@ export interface RunnerResponse {
   redirects: RunnerRedirect[];
   /** `network` from a local engine; `in-process` on a team server, where the backend answers its own API without a network call. */
   via: 'network' | 'in-process';
+  /**
+   * Set when the send reached this backend's own login, refresh or logout endpoint (a local engine only): the token it
+   * answered with was kept as the `Local` environment's `{{token}}` (and `{{refreshToken}}`), a logout forgot them, or
+   * they could not be kept (the keychain refused).
+   */
+  localToken?: 'saved' | 'cleared' | 'failed';
 }
 
 /** What a check reads from the response (T17.E5): the status, a header, a value in a JSON body, the body text or the time in milliseconds. */

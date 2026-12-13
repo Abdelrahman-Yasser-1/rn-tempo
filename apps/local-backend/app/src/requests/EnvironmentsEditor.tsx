@@ -32,6 +32,8 @@ export type EnvironmentsEditorProps = Readonly<{
   remove: (name: string) => Promise<void>;
   onSetActive: (name: string) => void;
   onClose: () => void;
+  /** Forgets the token a sign-in kept in Local. */
+  forgetToken?: () => Promise<void>;
 }>;
 
 type Pending = { kind: 'switch'; name: string } | { kind: 'close' } | { kind: 'delete' };
@@ -285,6 +287,27 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
             Local is built in: its baseUrl is this backend’s address. Duplicate it to make an
             environment you can change.
           </p>
+        )}
+        {builtIn && (
+          <div className="runner-local-token-row">
+            <p className="runner-muted">
+              {environment.variables.some((variable) => variable.name === 'token')
+                ? 'Sending to this backend’s login kept its token as {{token}}. Signing out forgets it.'
+                : 'Send to this backend’s login and its token is kept here as {{token}}.'}
+            </p>
+            {canWrite &&
+              props.forgetToken !== undefined &&
+              environment.variables.some((variable) => variable.name === 'token') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void props.forgetToken?.();
+                  }}
+                >
+                  Forget the token
+                </button>
+              )}
+          </div>
         )}
         <label className="runner-inline">
           <input
