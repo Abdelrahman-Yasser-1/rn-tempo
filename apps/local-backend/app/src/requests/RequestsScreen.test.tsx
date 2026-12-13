@@ -1956,6 +1956,85 @@ describe('Environments', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add the 1 missing' }));
     expect(screen.getByRole('textbox', { name: 'Name of apiHost' })).toBeInTheDocument();
   });
+  it('copies headers and auth when it duplicates an environment', async () => {
+    const staging: RunnerEnvironment = {
+      ...(environments[1] as RunnerEnvironment),
+      headers: [{ name: 'X-Tenant', value: 'acme' }],
+      auth: { kind: 'bearer', token: '{{token}}' },
+    };
+    const { calls } = setup({
+      'GET /runner/environments': () => ({
+        environments: [environments[0], staging],
+        problems: [],
+      }),
+      'PUT /runner/environments/:name': () => ({ name: 'Staging copy', variables: [] }),
+      'PUT /runner/environments/:name/defaults': (request) => ({
+        name: 'Staging copy',
+        variables: [],
+        ...(json(request) as object),
+      }),
+    });
+    await manage();
+    await userEvent.click(within(nav()).getByRole('button', { name: /Staging/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    const dialog = screen.getByRole('dialog', { name: 'Duplicate Staging' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    expect(await screen.findByRole('heading', { name: 'Staging copy' })).toBeInTheDocument();
+    expect(calls('PUT', '/runner/environments/Staging%20copy')).toHaveLength(1);
+    expect(
+      json(calls('PUT', '/runner/environments/Staging%20copy/defaults')[0] as HttpRequest),
+    ).toEqual({
+      headers: [{ name: 'X-Tenant', value: 'acme' }],
+      auth: { kind: 'bearer', token: '{{token}}' },
+    });
+  });
+
+  it('lists the environment’s headers and auth under a request', async () => {
+    const staging: RunnerEnvironment = {
+      ...(environments[1] as RunnerEnvironment),
+      headers: [
+        { name: 'X-Tenant', value: 'acme' },
+        { name: 'Accept', value: 'text/plain' },
+      ],
+      auth: { kind: 'bearer', token: '{{token}}' },
+    };
+    setup({
+      'GET /runner/environments': () => ({
+        environments: [environments[0], staging],
+        problems: [],
+      }),
+      'GET /runner/request': () => ({
+        ...saved,
+        request: { ...saved.request, headers: [{ name: 'accept', value: 'application/json' }] },
+      }),
+    });
+    await userEvent.click(
+      await within(screen.getByRole('list', { name: 'Environments' })).findByRole('button', {
+        name: /Staging/,
+      }),
+    );
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    await userEvent.click(
+      within(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Headers/,
+      }),
+    );
+    const note = await screen.findByText(/The environment adds these headers/);
+    const list = note.closest('[role="note"]') as HTMLElement;
+    expect(list).toHaveTextContent('X-Tenant: acme from the Staging environment');
+    expect(list).toHaveTextContent(
+      'Accept: text/plain from the Staging environment, replaced by this request’s own',
+    );
+    await userEvent.click(
+      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+        name: /^Auth/,
+      }),
+    );
+    expect(
+      await screen.findByText(/this request uses the Staging environment's/),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('Settings', () => {

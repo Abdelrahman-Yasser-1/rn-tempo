@@ -959,6 +959,14 @@ export function RequestsScreen({ backend }: { backend: string }) {
                       {authSummary(inherited.data.auth)}
                     </p>
                   )}
+                {auth.kind === 'none' &&
+                  inherited.data?.auth === undefined &&
+                  environment?.auth !== undefined && (
+                    <p className="runner-muted" role="note">
+                      With no auth of its own or from its folders, this request uses the{' '}
+                      {environment.name} environment&apos;s: {authSummary(environment.auth)}
+                    </p>
+                  )}
                 <AuthSection
                   key={`${tab.id}-auth`}
                   request={tab.input.request}
@@ -981,6 +989,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 <FolderHeadersNote
                   headers={inherited.data?.headers}
                   own={tab.input.request.headers}
+                  {...(environment === undefined ? {} : { environment })}
                 />
                 <HeadersSection {...props} />
               </>

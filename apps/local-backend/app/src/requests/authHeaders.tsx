@@ -67,25 +67,44 @@ export function authSummary(auth: RunnerFolderAuth | undefined): string {
   return `API key ${auth.name} in the ${auth.place === 'header' ? 'headers' : 'query'}.`;
 }
 
-/** Under a request's Headers: the headers its folders add, and those its own headers replace. */
+/**
+ * Under a request's Headers: the headers its folders and the chosen environment add, and those its own headers
+ * replace. A folder's header comes before the environment's of the same name, as the engine sends them (T17.E2).
+ */
 export function FolderHeadersNote({
   headers,
   own,
-}: Readonly<{ headers: RunnerInherited['headers']; own: readonly RunnerHeader[] }>) {
-  if (headers === undefined || headers.length === 0) return null;
-  const replaced = (name: string) =>
-    own.some((header) => header.name.toLowerCase() === name.toLowerCase());
+  environment,
+}: Readonly<{
+  headers: RunnerInherited['headers'];
+  own: readonly RunnerHeader[];
+  environment?: Readonly<{ name: string; headers?: readonly RunnerHeader[] }>;
+}>) {
+  const fromFolders = headers ?? [];
+  const taken = (name: string, list: readonly { name: string }[]) =>
+    list.some((header) => header.name.toLowerCase() === name.toLowerCase());
+  const fromEnvironment = (environment?.headers ?? [])
+    .filter((header) => !taken(header.name, fromFolders))
+    .map((header) => ({ ...header, from: `the ${environment?.name ?? ''} environment` }));
+  const all = [...fromFolders, ...fromEnvironment];
+  if (all.length === 0) return null;
+  const who =
+    fromFolders.length === 0
+      ? 'The environment adds'
+      : fromEnvironment.length === 0
+        ? 'Its folders add'
+        : 'Its folders and the environment add';
   return (
     <div className="runner-muted runner-folder-headers" role="note">
-      <p>Its folders add these headers when they are not set below:</p>
+      <p>{who} these headers when they are not set below:</p>
       <ul>
-        {headers.map((header) => (
+        {all.map((header) => (
           <li key={header.name.toLowerCase()}>
             <code>
               {header.name}: {header.value}
             </code>{' '}
             from {header.from}
-            {replaced(header.name) ? ', replaced by this request’s own' : ''}
+            {taken(header.name, own) ? ', replaced by this request’s own' : ''}
           </li>
         ))}
       </ul>
