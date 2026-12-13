@@ -9,8 +9,6 @@ import { Tip } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
-import { SettingsFaults } from '../tabs/SettingsFaults';
-import { SettingsNetwork } from '../tabs/SettingsNetwork';
 import { SettingsOauth } from '../tabs/SettingsOauth';
 import { SettingsPush } from '../tabs/SettingsPush';
 import { SettingsResponses } from '../tabs/SettingsResponses';
@@ -23,6 +21,8 @@ import { canEditSettings } from '../yard/places';
 import { changesOf, definitionFrom, formFrom, needsRestart, problemsOf, type SettingsForm } from './draft';
 import { SignInRows, TestsSection } from './OtherSections';
 import { ServerSection, StoppedServer } from './ServerSection';
+import { SimulateSection } from './SimulateSection';
+import { simulationOf } from './simulate';
 
 import './settings.css';
 
@@ -47,11 +47,12 @@ function serverAbout(backend: BackendStatus): string {
 
 /**
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
- * Server and HTTPS (S2) and the token rows of Sign-in are drafts the bar saves together in one `PUT /definition`. The
- * other sections still use the older forms, each with its own save, until their screens are built. Roles below admin
- * see every section read-only.
+ * Server and HTTPS (S2), Simulate (S3) and the token rows of Sign-in are drafts the bar saves together in one
+ * `PUT /definition`. The other sections still use the older forms, each with its own save, until their screens are
+ * built. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate
+ * on the simulation notice; a new `seq` opens it again.
  */
-export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOpen: (path: string) => void }) {
+export function SettingsPage({ backend, onOpen, request }: { backend: BackendStatus; onOpen: (path: string) => void; request?: { section: SectionId; seq: number } }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const role = useRole();
@@ -104,6 +105,11 @@ export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOp
     setCurrent(id);
     setSeen((previous) => (previous.has(id) ? previous : new Set([...previous, id])));
   };
+  const [handled, setHandled] = useState<number | null>(null);
+  if (request !== undefined && request.seq !== handled) {
+    setHandled(request.seq);
+    open(request.section);
+  }
   const discard = () => {
     setDiscarding(false);
     setDraft(null);
@@ -111,6 +117,7 @@ export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOp
   };
 
   const dirty = canEdit && changes.length > 0;
+  const simulating = data !== undefined && simulationOf(data).length > 0;
   const needsRunning = (body: ReactNode) => (running ? body : <p className="settings-note">Start {backend.name} to see and change these settings.</p>);
   const loaded = (body: (value: Definition) => ReactNode) =>
     needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <p className="settings-note">Loading the settings…</p> : body(data));
@@ -126,13 +133,7 @@ export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOp
       </>
     ),
     responses: () => loaded((value) => <SettingsResponses key={JSON.stringify([value.responses, value.responseTemplates])} backend={backend} definition={value} />),
-    simulate: () =>
-      loaded((value) => (
-        <>
-          <SettingsNetwork key={JSON.stringify([value.latency, value.network, value.testMode])} backend={backend} definition={value} />
-          <SettingsFaults key={JSON.stringify([value.faults, value.cors, value.auth?.mode])} backend={backend} definition={value} withCors={false} />
-        </>
-      )),
+    simulate: () => loaded(() => (form === null ? null : <SimulateSection backend={backend} form={form} problems={problems} update={update} />)),
     signin: () =>
       loaded(() => (
         <>
@@ -174,6 +175,11 @@ export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOp
             <li key={section.id}>
               <button type="button" aria-current={section.id === currentSection?.id ? 'page' : undefined} onClick={() => { open(section.id); }}>
                 {section.label}
+                {section.id === 'simulate' && simulating ? (
+                  <span className="settings-nav-on" aria-hidden="true">
+                    on
+                  </span>
+                ) : null}
               </button>
             </li>
           ))}
@@ -186,7 +192,7 @@ export function SettingsPage({ backend, onOpen }: { backend: BackendStatus; onOp
         </div>
         {canEdit ? (
           <Tip id="settings-save-bar" screen="settings">
-            Changes to Server and HTTPS and to the token settings wait in the save bar until you save them.
+            Changes to Server and HTTPS, Simulate and the token settings wait in the save bar until you save them.
           </Tip>
         ) : (
           <div className="settings-callout settings-view-only" role="status" aria-label="View only">
