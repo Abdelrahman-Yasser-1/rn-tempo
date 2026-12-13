@@ -111,13 +111,17 @@ it.each(['viewer', 'admin'] as const)(
     );
     renderWithApi(<Window />, makeApi({ team, listBackends: () => Promise.resolve([STOPPED]) }));
     const account = await screen.findByRole('button', { name: 'member@example.test' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+    const sections = screen.getByRole('navigation', { name: 'Settings sections' });
     if (role === 'viewer') {
-      expect(screen.getByRole('heading', { level: 1, name: 'Mocks' })).toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'Team' })).toBeNull();
+      // T17.D4: a viewer opens Settings read-only, without the Team section.
+      expect(screen.getByRole('status', { name: 'View only' })).toHaveTextContent('You are a viewer');
+      expect(within(sections).queryByRole('button', { name: 'Team' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
     } else {
-      expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: 'Team' })).toBeInTheDocument();
+      expect(screen.queryByRole('status', { name: 'View only' })).toBeNull();
+      fireEvent.click(within(sections).getByRole('button', { name: 'Team' }));
+      expect(screen.getByRole('region', { name: 'Team' })).toHaveTextContent('Start shop to see and change these settings.');
     }
     fireEvent.click(account);
     expect(screen.getByRole('dialog', { name: /your account/i })).toBeInTheDocument();

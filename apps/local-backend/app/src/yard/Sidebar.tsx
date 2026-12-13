@@ -13,7 +13,7 @@ import { useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { BackendState, backendPort, STATE_WORD } from './BackendState';
 import { DeviceQrSheet } from './DeviceQrSheet';
-import { available, PLACE_NAMES } from './places';
+import { PLACE_NAMES } from './places';
 import type { SignalAction, SignalState } from './signalStore';
 
 /** Running groups the backends that serve or are about to; Stopped groups the rest, failures included. */
@@ -109,15 +109,13 @@ export function Sidebar({
           dispatch({ type: 'open', backend: backend.path });
         },
       },
-      ...(['traffic', 'settings'] as const)
-        .filter((place) => available(place, backend, roleFor(backend.path)))
-        .map((place) => ({
-          id: place,
-          label: PLACE_NAMES[place],
-          onSelect: () => {
-            dispatch({ type: 'open', backend: backend.path, place });
-          },
-        })),
+      ...(['traffic', 'settings'] as const).map((place) => ({
+        id: place,
+        label: PLACE_NAMES[place],
+        onSelect: () => {
+          dispatch({ type: 'open', backend: backend.path, place });
+        },
+      })),
       {
         id: 'run',
         label: `${backend.state === 'running' ? 'Stop' : 'Start'} ${backend.name}`,
