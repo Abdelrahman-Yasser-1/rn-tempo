@@ -2,7 +2,7 @@
 title: Proxy errors
 summary: Read the 502, 504 and 508 answers the backend gives when the real API behind the proxy fails.
 screen: [traffic, settings]
-keywords: [proxy, 502, 504, 508, bad gateway, timeout, tls, certificate, upstream, real api]
+keywords: [proxy, "502", "504", "508", bad gateway, timeout, tls, certificate, upstream, real api]
 level: advanced
 questions: [Why does the proxy answer 502?]
 ---

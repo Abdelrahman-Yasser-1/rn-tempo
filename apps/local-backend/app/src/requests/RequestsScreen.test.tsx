@@ -418,6 +418,45 @@ describe('Requests', () => {
     expect(screen.queryByRole('region', { name: 'Run of Shop' })).not.toBeInTheDocument();
   });
 
+  it('shows a live request a run skipped as skipped, not as a failure', async () => {
+    const reason = 'A WebSocket stays open, so a run does not send it. Open it on its own.';
+    const skippedRun: RunnerRunReport = {
+      collection: 'Shop',
+      environment: 'Local',
+      startedAt: '2026-12-12T10:00:00.000Z',
+      totalMs: 20,
+      total: 2,
+      passed: 1,
+      failed: 0,
+      skipped: 1,
+      results: [
+        {
+          path: 'Shop/List products',
+          name: 'List products',
+          method: 'GET',
+          passed: true,
+          status: 200,
+          totalMs: 20,
+        },
+        {
+          path: 'Shop/Feed',
+          name: 'Feed',
+          method: 'WS',
+          passed: false,
+          skipped: true,
+          error: reason,
+        },
+      ],
+    };
+    setup({ 'POST /runner/run': () => skippedRun });
+    await userEvent.click(await screen.findByRole('button', { name: 'Run Shop' }));
+    const report = await screen.findByRole('region', { name: 'Run of Shop' });
+    expect(await within(report).findByTitle(reason)).toHaveTextContent('skipped');
+    expect(within(report).getByTitle(/Live requests stay open/)).toHaveTextContent('1 skipped');
+    expect(within(report).queryByRole('note')).not.toBeInTheDocument();
+    expect(within(report).getByRole('button', { name: 'Re-run failed' })).toBeDisabled();
+  });
+
   it('shows History with filters, restores a send and clears it after asking', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

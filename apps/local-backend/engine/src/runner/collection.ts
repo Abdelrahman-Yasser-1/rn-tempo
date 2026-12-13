@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks';
 
 import type { RunnerFolder, RunnerRequest, RunnerResponse, RunnerRun, RunnerRunReport, RunnerRunResult, RunnerSendSettings } from '../shared/admin-api.ts';
 import { missingMessage, runChecks } from './checks.ts';
+import { liveKindOf } from './codegen-live.ts';
 import { collator, RunnerFileNotFound, splitPath, type RunnerFiles } from './files.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, withFolderAuth } from './send.ts';
 
@@ -49,10 +50,11 @@ export function parseReport(value: unknown): RunnerRunReport {
   if (!isRecord(value) || !isRecord(value.report)) return fail();
   const report = value.report;
   if (typeof report.collection !== 'string' || !optional(report.environment, 'string') || typeof report.startedAt !== 'string') return fail();
-  if (typeof report.totalMs !== 'number' || typeof report.total !== 'number' || typeof report.passed !== 'number' || typeof report.failed !== 'number') return fail();
+  if (typeof report.totalMs !== 'number' || typeof report.total !== 'number' || typeof report.passed !== 'number' || typeof report.failed !== 'number' || !optional(report.skipped, 'number')) return fail();
   if (!Array.isArray(report.results)) return fail();
   for (const result of report.results as unknown[]) {
     if (!isRecord(result) || typeof result.path !== 'string' || typeof result.name !== 'string' || typeof result.passed !== 'boolean') return fail();
+    if (result.skipped !== undefined && typeof result.skipped !== 'boolean') return fail();
     if (!optional(result.method, 'string') || !optional(result.error, 'string') || !optional(result.status, 'number') || !optional(result.totalMs, 'number')) return fail();
     if (result.checks !== undefined && (!Array.isArray(result.checks) || (result.checks as unknown[]).some((check) => !isRecord(check) || typeof check.passed !== 'boolean'))) return fail();
   }
@@ -126,6 +128,11 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
       continue;
     }
     const base = { path: step.path, name: step.name, method: saved.request.method, url: saved.request.url };
+    const live = liveKindOf(saved.request.method);
+    if (live !== undefined) {
+      results.push({ ...base, passed: false, skipped: true, error: `${live === 'websocket' ? 'A WebSocket' : 'An event stream'} stays open, so a run does not send it. Open it on its own.` });
+      continue;
+    }
     try {
       const inherited = files.inherited(step.path, 'request');
       const variables = { ...inherited.variables, ...values, ...overrides };
@@ -163,6 +170,7 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     }
   }
   const passed = results.filter((result) => result.passed).length;
+  const skipped = results.filter((result) => result.skipped === true).length;
   return {
     collection: run.collection,
     ...(run.environment === undefined ? {} : { environment: run.environment }),
@@ -170,7 +178,8 @@ export async function runCollection(files: RunnerFiles, run: RunnerRun, send: Ru
     totalMs: Math.round(performance.now() - began),
     total: results.length,
     passed,
-    failed: results.length - passed,
+    failed: results.length - passed - skipped,
+    ...(skipped === 0 ? {} : { skipped }),
     results,
   };
 }
@@ -188,12 +197,13 @@ export function junitReport(report: RunnerRunReport): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<testsuites name="${xml(suite)}" tests="${String(report.total)}" failures="${String(report.failed)}" errors="0" time="${seconds(report.totalMs)}">`,
-    `  <testsuite name="${xml(suite)}" tests="${String(report.total)}" failures="${String(report.failed)}" errors="0" skipped="0" time="${seconds(report.totalMs)}" timestamp="${xml(report.startedAt.replace(/\.\d+Z$/, ''))}">`,
+    `  <testsuite name="${xml(suite)}" tests="${String(report.total)}" failures="${String(report.failed)}" errors="0" skipped="${String(report.skipped ?? 0)}" time="${seconds(report.totalMs)}" timestamp="${xml(report.startedAt.replace(/\.\d+Z$/, ''))}">`,
   ];
   for (const result of report.results) {
     const classname = result.path.split('/').slice(0, -1).join('.');
     const open = `    <testcase classname="${xml(classname)}" name="${xml(result.method === undefined ? result.name : `${result.method} ${result.name}`)}" time="${seconds(result.totalMs)}"`;
     if (result.passed) lines.push(`${open}/>`);
+    else if (result.skipped === true) lines.push(`${open}>`, `      <skipped message="${xml(result.error ?? 'Skipped.')}"/>`, '    </testcase>');
     else lines.push(`${open}>`, `      <failure message="${xml(result.error ?? 'Failed.')}" type="${result.status === undefined ? 'no-answer' : result.checks?.some((check) => !check.passed) === true ? 'check' : 'status'}"/>`, '    </testcase>');
   }
   lines.push('  </testsuite>', '</testsuites>', '');
@@ -207,8 +217,8 @@ export function formatRunReport(report: RunnerRunReport): string {
     const label = `${result.method === undefined ? '' : `${result.method} `}${result.path}`;
     const checks = result.checks === undefined ? '' : `  ${String(result.checks.length)} check${result.checks.length === 1 ? '' : 's'}`;
     const detail = result.passed ? `${String(result.status)}  ${String(Math.round(result.totalMs ?? 0))} ms${checks}` : (result.error ?? 'Failed.');
-    lines.push(`  ${result.passed ? 'pass' : 'FAIL'}  ${label}  ${detail}`);
+    lines.push(`  ${result.passed ? 'pass' : result.skipped === true ? 'skip' : 'FAIL'}  ${label}  ${detail}`);
   }
-  lines.push(report.total === 0 ? 'No saved requests to run.' : `${String(report.passed)} passed, ${String(report.failed)} failed, ${String(report.total)} in ${String(report.totalMs)} ms.`);
+  lines.push(report.total === 0 ? 'No saved requests to run.' : `${String(report.passed)} passed, ${String(report.failed)} failed, ${report.skipped === undefined ? '' : `${String(report.skipped)} skipped, `}${String(report.total)} in ${String(report.totalMs)} ms.`);
   return `${lines.join('\n')}\n`;
 }

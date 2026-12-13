@@ -46,6 +46,8 @@ export interface EndpointStat {
   errors: number;
   p50: number;
   p95: number;
+  /** The status of the latest request (0 when the connection closed without a response). Endpoints only. */
+  lastStatus?: number;
 }
 
 /** The same, for one GraphQL operation of an endpoint. */
@@ -807,10 +809,12 @@ export interface RunnerRunResult {
   method?: string;
   url?: string;
   passed: boolean;
+  /** A live request (a WebSocket or an event stream) is not sent in a run: it stays open, so it has no result to check. It counts as neither passed nor failed, and `error` says why. */
+  skipped?: boolean;
   status?: number;
   totalMs?: number;
   size?: number;
-  /** Why it failed: no answer, a status of 400 or more, a failed check, an extract that found nothing, a missing variable or a file that could not be read. */
+  /** Why it failed or was skipped: no answer, a status of 400 or more, a failed check, an extract that found nothing, a missing variable or a file that could not be read. */
   error?: string;
   /** The checks and how each went, when the request has checks. */
   checks?: RunnerCheckResult[];
@@ -827,6 +831,8 @@ export interface RunnerRunReport {
   total: number;
   passed: number;
   failed: number;
+  /** Live requests the run did not send, when there were any. `total` is `passed + failed + skipped`. */
+  skipped?: number;
   results: RunnerRunResult[];
 }
 

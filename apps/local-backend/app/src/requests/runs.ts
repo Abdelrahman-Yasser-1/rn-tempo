@@ -26,9 +26,13 @@ export function checksText(result: RunnerRunResult): string {
 export const checkCount = (report: RunnerRunReport): number =>
   report.results.reduce((sum, result) => sum + (result.checks?.length ?? 0), 0);
 
-/** The paths of the requests that failed, for Re-run failed. */
+/** A request that failed, as opposed to one that passed or a live request the run skipped. */
+export const isFailure = (result: RunnerRunResult): boolean =>
+  !result.passed && result.skipped !== true;
+
+/** The paths of the requests that failed, for Re-run failed. Skipped live requests would only be skipped again. */
 export const failedPaths = (report: RunnerRunReport): string[] =>
-  report.results.filter((result) => !result.passed).map((result) => result.path);
+  report.results.filter(isFailure).map((result) => result.path);
 
 /** A file name for an exported report: the collection's path with its slashes turned to dashes. */
 export const reportFileName = (report: RunnerRunReport): string =>
@@ -42,6 +46,7 @@ export function mergeRerun(previous: RunnerRunReport, rerun: RunnerRunReport): R
   const again = new Map(rerun.results.map((result) => [result.path, result]));
   const results = previous.results.map((result) => again.get(result.path) ?? result);
   const passed = results.filter((result) => result.passed).length;
+  const skipped = results.filter((result) => result.skipped === true).length;
   return {
     ...previous,
     ...(rerun.environment === undefined ? {} : { environment: rerun.environment }),
@@ -49,7 +54,8 @@ export function mergeRerun(previous: RunnerRunReport, rerun: RunnerRunReport): R
     totalMs: results.reduce((sum, result) => sum + (result.totalMs ?? 0), 0),
     total: results.length,
     passed,
-    failed: results.length - passed,
+    failed: results.length - passed - skipped,
+    ...(skipped === 0 ? {} : { skipped }),
     results,
   };
 }

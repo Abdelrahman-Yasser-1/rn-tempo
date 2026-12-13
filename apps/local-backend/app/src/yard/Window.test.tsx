@@ -262,7 +262,7 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
   await screen.findByRole('button', { name: 'Connect' });
   await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
   const panel = screen.getByRole('complementary', { name: 'Guide' });
-  expect(within(panel).getByRole('region', { name: 'Endpoints' })).toBeInTheDocument();
+  expect(within(panel).getByRole('region', { name: 'Mocks' })).toBeInTheDocument();
   await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Port already');
   await userEvent.click(within(panel).getByRole('button', { name: 'Port already in use' }));
   expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
@@ -297,11 +297,11 @@ it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', a
   await screen.findByRole('button', { name: 'Connect' });
   await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
   await userEvent.click(screen.getByRole('button', { name: 'Show me: the Mocks tour' }));
-  const card = await screen.findByRole('dialog', { name: 'Scenario' });
+  const card = await screen.findByRole('dialog', { name: 'Routes' });
   expect(card).toHaveTextContent('Mocks · 1 of 4');
   expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
   await userEvent.keyboard('{Escape}');
-  expect(screen.queryByRole('dialog', { name: 'Scenario' })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: 'Routes' })).toBeNull();
   expect(localStorage.getItem('mockyard.tours.seen')).toBe('["mocks"]');
 });
 it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {

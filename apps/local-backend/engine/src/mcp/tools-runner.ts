@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { GeneratedCode, RunnerEnvironment, RunnerFolder, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerTree } from '../shared/admin-api.ts';
 import { OutboundError } from '../outbound.ts';
+import { liveKindOf } from '../runner/codegen-live.ts';
 import { CODE_TARGETS } from '../runner/request.ts';
 import { NetworkSchema, FaultsSchema, LatencySchema } from '../schema.ts';
 import { admin, defineTool, ToolError, type McpTool, type RequestContext } from './define.ts';
@@ -107,8 +108,8 @@ function responseView(response: RunnerResponse): unknown {
 }
 
 /** The saved requests of a collection or folder, every level down. */
-function folderRequests(folder: RunnerFolder): { path: string; url: string }[] {
-  return [...folder.requests.map((request) => ({ path: request.path, url: request.url })), ...folder.folders.flatMap(folderRequests)];
+function folderRequests(folder: RunnerFolder): { path: string; method: string; url: string }[] {
+  return [...folder.requests.map((request) => ({ path: request.path, method: request.method, url: request.url })), ...folder.folders.flatMap(folderRequests)];
 }
 
 function findFolder(folders: readonly RunnerFolder[], wanted: string): RunnerFolder | undefined {
@@ -166,7 +167,8 @@ export const RUNNER_TOOLS: readonly McpTool[] = [
         const folder = findFolder(tree.collections, input.collection);
         if (folder === undefined) throw new ToolError(`No collection or folder "${input.collection}".`);
         const values = await knownValues(context, input.environment, input.variables);
-        for (const saved of folderRequests(folder)) {
+        // A live request is skipped in a run, so it is not sent and needs no check here.
+        for (const saved of folderRequests(folder).filter((request) => liveKindOf(request.method) === undefined)) {
           try {
             await allowedUrl(context, fillUrl(saved.url, values, base), base);
           } catch (error) {
@@ -181,7 +183,7 @@ export const RUNNER_TOOLS: readonly McpTool[] = [
         ...(input.variables === undefined ? {} : { variables: input.variables }),
       })) as RunnerRunReport;
       return {
-        summary: `${String(report.passed)} of ${String(report.total)} request(s) passed in ${report.collection}.`,
+        summary: `${String(report.passed)} of ${String(report.total)} request(s) passed in ${report.collection}${report.skipped === undefined ? '' : ` (${String(report.skipped)} live request(s) skipped)`}.`,
         data: { ...report, results: report.results.map((result) => (result.error === undefined ? result : { ...result, error: capText(result.error, 500) })) },
       };
     },

@@ -17,4 +17,4 @@ An event stream receives only. It opens as a GET, or as a POST when the request 
 
 Code writes a live request in JavaScript, Swift, Kotlin or Dart, with each one's realtime client. A live request has no cURL form, so Copy as cURL is hidden.
 
-Live requests need this computer's engine, not a team server. Save keeps a live request as a file like any other.
+Live requests need this computer's engine, not a team server. Save keeps a live request as a file like any other, and a collection run skips it because it stays open.

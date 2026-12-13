@@ -62,3 +62,11 @@
 .guide-demo ul { list-style: none; margin: var(--md-s3) 0; padding: 0; }
 .guide-demo li { display: flex; align-items: baseline; gap: var(--md-s3); padding: var(--md-s2) 0; border-top: 1px solid var(--md-line); }
 .guide-demo li > span { flex: 1; }
+
+.guide-onboarding { margin: var(--md-s4) 0; padding: var(--md-s4) var(--md-s5); border: 1px solid var(--md-line); border-radius: var(--md-r3); background: var(--md-panel); }
+.guide-onboarding-head { display: flex; align-items: baseline; gap: var(--md-s3); }
+.guide-onboarding-head h2 { margin: 0; font-size: var(--md-fs-md); }
+.guide-onboarding-head > button { margin-left: auto; }
+.guide-onboarding-choices { display: grid; gap: var(--md-s2); border: 0; padding: 0; margin: var(--md-s3) 0; }
+.guide-onboarding-qr { display: flex; align-items: center; gap: var(--md-s3); margin: var(--md-s3) 0; }
+.guide-onboarding-win { font-weight: 600; }

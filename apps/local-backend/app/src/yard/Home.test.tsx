@@ -147,3 +147,12 @@ it('AC-11: J3 shows the demo card for a backend made as the demo', async () => {
   expect(callbacks.onGuide).toHaveBeenCalledWith('traffic');
   localStorage.clear();
 });
+it('AC-12: J2 opens setup on a first run, and Set up brings it back after Skip', async () => {
+  localStorage.clear();
+  renderWithApi(<Home {...props()} />, makeApi());
+  fireEvent.click(await screen.findByRole('button', { name: 'Skip setup' }));
+  expect(screen.queryByText(/Step 1 of 5/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Set up' }));
+  expect(await screen.findByText('Step 1 of 5: Welcome')).toBeInTheDocument();
+  localStorage.clear();
+});

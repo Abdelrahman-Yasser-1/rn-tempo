@@ -61,9 +61,9 @@ function inner<T>(answer: Answer, source: string): T {
   return (answer.data as { data: T }).data;
 }
 
-function saveRequest(dir: string, folder: string, name: string, url: string): void {
+function saveRequest(dir: string, folder: string, name: string, url: string, method = 'GET'): void {
   mkdirSync(join(dir, REQUESTS_DIR, folder), { recursive: true });
-  writeFileSync(join(dir, REQUESTS_DIR, folder, `${name}.json`), JSON.stringify({ method: 'GET', url, headers: [] }));
+  writeFileSync(join(dir, REQUESTS_DIR, folder, `${name}.json`), JSON.stringify({ method, url, headers: [] }));
 }
 
 describe('AC-G2: runner, network, fault, webhook and realtime tools', () => {
@@ -113,6 +113,9 @@ describe('AC-G2: runner, network, fault, webhook and realtime tools', () => {
     expect(run).toMatchObject({ isError: false, data: { total: 2, passed: 2 } });
     const refused = await call(client, 'run_collection', { collection: 'Outside' });
     expect(refused).toMatchObject({ isError: true, summary: expect.stringContaining('Outside/1 Example') });
+    saveRequest(dir, 'Shop', '3 Feed', 'wss://example.com/feed', 'WS'); // not sent, so it may go anywhere
+    const withLive = await call(client, 'run_collection', { collection: 'Shop', environment: 'Local' });
+    expect(withLive).toMatchObject({ isError: false, summary: expect.stringContaining('(1 live request(s) skipped)'), data: { total: 3, passed: 2, failed: 0, skipped: 1 } });
   });
 
   it('sets the network profile and faults, and clears them', async () => {
