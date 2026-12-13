@@ -15,4 +15,4 @@ Under Snippet, pick your framework and where the app runs to copy ready setup co
 
 A phone address comes with a QR code, also under Device QR in the toolbar and on Home. Scanning it opens the address; it does not install a certificate. On a team server, Connect shows the Public API address instead.
 
-If HTTPS fails on a device, open Settings and find Certificates. Its separate phone QR code downloads the public certificate. Creating a certificate on the computer does not automatically make a simulator, emulator or phone trust it.
+If HTTPS fails on a device, open Settings, Server and HTTPS. Its separate phone QR code downloads the public certificate. Creating a certificate on the computer does not automatically make a simulator, emulator or phone trust it.
