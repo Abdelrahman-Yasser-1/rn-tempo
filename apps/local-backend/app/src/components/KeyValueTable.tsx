@@ -15,8 +15,10 @@ export type KeyValueTableProps = Readonly<{
   /** Supplies a new unique stable ID on every call, including bulk insertion. */
   createRow: () => KeyValueRow; labels: KeyValueLabels;
   renderValueHighlight?: (value: string, row: KeyValueRow) => ReactNode;
+  /** Only the name and value columns, for lists that keep neither an on switch nor a note (such as response headers). */
+  compact?: boolean;
 }>;
-export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHighlight }: KeyValueTableProps) {
+export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHighlight, compact = false }: KeyValueTableProps) {
   const id = useId();
   const [bulk, setBulk] = useState(false); const [draft, setDraft] = useState('');
   const [menu, setMenu] = useState<Readonly<{ id: string; position: MenuPosition; trigger: HTMLElement }> | null>(null);
@@ -46,16 +48,16 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
     }
     setBulk(!bulk);
   };
-  const headers = [labels.enabled, labels.key, labels.value, labels.description, labels.rowMenu];
+  const headers = compact ? [labels.key, labels.value, labels.rowMenu] : [labels.enabled, labels.key, labels.value, labels.description, labels.rowMenu];
   return <div ref={root} className="md-key-value">
     <button type="button" aria-pressed={bulk} aria-controls={`${id}-fields`} onClick={toggleBulk}>{labels.bulk}</button>
     <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> :
       <table aria-label={labels.table}><thead><tr>{headers.map((header, index) => <th scope="col" key={index}>{header}</th>)}</tr></thead><tbody>
         {rows.map((row, index) => <tr key={row.id}>
-          <td><input type="checkbox" aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>
+          {compact ? null : <td><input type="checkbox" aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>}
           <td><input data-row-key={row.id} aria-label={`${labels.key} ${index + 1}`} value={row.key} onChange={(event) => { update(row, { key: event.target.value }); }} /></td>
           <td><input aria-label={`${labels.value} ${index + 1}`} value={row.value} onChange={(event) => { update(row, { value: event.target.value }); }} />{renderValueHighlight?.(row.value, row)}</td>
-          <td><input aria-label={`${labels.description} ${index + 1}`} value={row.description} onChange={(event) => { update(row, { description: event.target.value }); }} /></td>
+          {compact ? null : <td><input aria-label={`${labels.description} ${index + 1}`} value={row.description} onChange={(event) => { update(row, { description: event.target.value }); }} /></td>}
           <td><button type="button" aria-label={`${labels.rowMenu} ${index + 1}`} aria-haspopup="menu" aria-expanded={menu?.id === row.id} onClick={(event) => { setMenu({ id: row.id, trigger: event.currentTarget, position: menuPosition(event.currentTarget) }); }}><span aria-hidden="true">⋯</span></button></td>
         </tr>)}
       </tbody></table>}</div>
