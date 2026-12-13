@@ -848,3 +848,29 @@ button.media-use:hover {
     width: 240px;
   }
 }
+
+/* Records and Fields of one table (D2, D4). */
+.content-tabs {
+  padding: var(--md-s5) var(--md-s9) 0;
+}
+.fields-sheet {
+  padding: var(--md-s5) var(--md-s9) var(--md-s9);
+}
+.fields-sheet .users-table select {
+  max-width: 150px;
+}
+.fields-owner {
+  margin-left: var(--md-s2);
+  color: var(--md-live);
+  border-color: var(--md-live);
+}
+.fields-banner {
+  margin: var(--md-s7) 0 0;
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r3);
+  color: var(--md-machine);
+  background: var(--md-machine-dim);
+  font-size: var(--md-fs-xs);
+  line-height: 1.5;
+}

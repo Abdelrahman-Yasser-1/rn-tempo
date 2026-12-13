@@ -8,7 +8,7 @@ questions: [How do I edit a record?, How do I add a record?, How do I import rec
 ---
 # Content and tables
 
-Content lists the running backend's tables, then Content, Users and tokens, and Media. Choose a table to see its records in a grid, with how many it holds, the address that serves it and its fields. The + button makes a new table; Edit fields in the ••• menu adds fields.
+Content lists the running backend's tables, then Content, Users and tokens, and Media. Choose a table to see its records in a grid, with how many it holds, the address that serves it and its fields. The + button makes a new table. Its Fields tab adds, changes and removes fields and says who can read and write each.
 
 Double-click a cell, or press ↵ on it, to edit it. Tab saves and moves on, Esc cancels. Choose a column header to sort.
 

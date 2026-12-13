@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { adminGet, adminSend } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
@@ -13,10 +13,10 @@ import { useRole, Write } from '../hooks/team';
 import { useLossFlow } from '../hooks/useLossFlow';
 import { errorMessage } from '../lib/errors';
 import { parseCsv, rowsFromImport, toCsv } from '../lib/rows';
-import { FieldsDialog } from '../tabs/FieldsDialog';
 import { ConfirmDialog as LossConfirm } from '../ui/ConfirmDialog';
 import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
+import { FieldsSheet, TableTabs, TableViewPanel, type TableView } from './FieldsSheet';
 import { Grid, type GridMenuRequest } from './Grid';
 import { previousValues } from './record';
 import { RecordEditor } from './RecordEditor';
@@ -46,7 +46,7 @@ async function each(rows: readonly Row[], call: (row: Row) => Promise<unknown>):
 }
 const counted = (count: number) => `${String(count)} ${count === 1 ? 'record' : 'records'}`;
 
-/** D2: one table's records in a grid, with inline edit, multi-select, import and export. */
+/** D2: one table's records in a grid, with inline edit, multi-select, import and export. Its Fields tab is D4. */
 export function TablesScreen({ backend, table, tables }: Readonly<{ backend: string; table: CollectionDef; tables: readonly string[] }>) {
   const api = useApi();
   const { reveal: canReveal } = useCapabilities();
@@ -61,11 +61,13 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const { addToast } = useToast();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [changed, setChanged] = useState<readonly string[]>([]);
-  const [leaving, setLeaving] = useState<{ target: Target } | null>(null);
+  const [leaving, setLeaving] = useState<{ target: Target; then?: () => void } | null>(null);
+  const [view, setView] = useState<TableView>('records');
+  const switched = useRef(false);
+  const takeFocus = useCallback(() => { const was = switched.current; switched.current = false; return was; }, []);
   const openRow = opened === null ? null : opened.row;
   const [deleting, setDeleting] = useState<readonly string[] | null>(null);
   const [setting, setSetting] = useState(false);
-  const [fieldsOpen, setFieldsOpen] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [importing, setImporting] = useState<{ fileName: string; plan: ImportPlan } | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -206,7 +208,6 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
     { id: 'csv', label: 'Export as CSV', onSelect: () => { exportAs.mutate({ kind: 'csv' }); } },
   ];
   const moreItems: MenuItem[] = [
-    ...(canWrite ? [{ id: 'fields', label: 'Edit fields', onSelect: () => { setFieldsOpen(true); } }] : []),
     ...(canReveal ? [{ id: 'reveal', label: 'Show database file', onSelect: () => { reveal.mutate(); } }] : []),
     ...(canWrite ? [{ id: 'drop', label: `Delete the table ${table.name}…`, danger: true, onSelect: () => { setDropping(true); } }] : []),
   ];
@@ -222,6 +223,16 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const selected = selection.selected.filter((key) => rows.some((row) => rowKey(row) === key));
   const busy = remove.isPending || duplicate.isPending || setField.isPending || importRows.isPending || exportAs.isPending;
   const error = [page.error, exportAs.error, pickFile.error, duplicate.error, reveal.error].find((item) => item !== null) ?? null;
+
+  /** Fields is the other tab: an open record closes first, asking when its changes are not saved. */
+  const showView = (next: TableView) => {
+    if (next === view) return;
+    if (next === 'records') setView(next);
+    else if (changed.length > 0) setLeaving({ target: null, then: () => { setView(next); } });
+    else { go(null); setView(next); }
+  };
+  const tabs = <TableTabs table={table} view={view} onView={(next) => { switched.current = true; showView(next); }} takeFocus={takeFocus} />;
+  if (view === 'fields') return <FieldsSheet backend={backend} table={table} tables={tables} total={total} canWrite={canWrite} tabs={tabs} />;
 
   return (
     <div className="content-split">
@@ -244,62 +255,65 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
             ) : null}
           </div>
         </header>
-        <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. ⌘-click or ⇧-click selects several records.</Tip>
-        <div className="content-filters">
-          <label className="grow">
-            <span className="sr-only">Search {table.name}</span>
-            <input type="search" placeholder="Search text fields" value={q} onChange={(event) => { setQ(event.target.value); restart(); }} />
-          </label>
-          {sort === null ? null : <span className="content-sort-note">{`sorted by ${sort.field} ${sort.desc ? '↓' : '↑'}`}</span>}
-        </div>
-        {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
-        {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
-        <ErrorNote error={error} />
-        <div className="content-scroll">
-          {table.fields.length === 0 ? (
-            <p className="content-empty">{`${table.name} has no fields yet. Choose Edit fields in the ••• menu to add the first one.`}</p>
-          ) : page.data === undefined ? (
-            <p className="muted content-empty" role="status">Loading the records…</p>
-          ) : rows.length === 0 ? (
-            <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
-          ) : (
-            <Grid
-              table={table.name}
-              fields={table.fields}
-              rows={rows}
-              selection={selection}
-              onSelection={setSelection}
-              canWrite={canWrite}
-              sort={sort}
-              onSort={(field) => { setSort(nextSort(sort, field)); restart(); }}
-              onCommit={onCommit}
-              onOpen={requestOpen}
-              current={openRow === null ? null : openedKey}
-              onCursorRow={(row) => { if (opened !== null) requestOpen(row); }}
-              onDelete={setDeleting}
-              onMenu={({ position, keys }: GridMenuRequest) => { setMenu({ kind: 'row', position, keys }); }}
-            />
+        {tabs}
+        <TableViewPanel view="records">
+          <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. ⌘-click or ⇧-click selects several records.</Tip>
+          <div className="content-filters">
+            <label className="grow">
+              <span className="sr-only">Search {table.name}</span>
+              <input type="search" placeholder="Search text fields" value={q} onChange={(event) => { setQ(event.target.value); restart(); }} />
+            </label>
+            {sort === null ? null : <span className="content-sort-note">{`sorted by ${sort.field} ${sort.desc ? '↓' : '↑'}`}</span>}
+          </div>
+          {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
+          {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
+          <ErrorNote error={error} />
+          <div className="content-scroll">
+            {table.fields.length === 0 ? (
+              <p className="content-empty">{`${table.name} has no fields yet.${canWrite ? ' Open the Fields tab to add the first one.' : ''}`}</p>
+            ) : page.data === undefined ? (
+              <p className="muted content-empty" role="status">Loading the records…</p>
+            ) : rows.length === 0 ? (
+              <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
+            ) : (
+              <Grid
+                table={table.name}
+                fields={table.fields}
+                rows={rows}
+                selection={selection}
+                onSelection={setSelection}
+                canWrite={canWrite}
+                sort={sort}
+                onSort={(field) => { setSort(nextSort(sort, field)); restart(); }}
+                onCommit={onCommit}
+                onOpen={requestOpen}
+                current={openRow === null ? null : openedKey}
+                onCursorRow={(row) => { if (opened !== null) requestOpen(row); }}
+                onDelete={setDeleting}
+                onMenu={({ position, keys }: GridMenuRequest) => { setMenu({ kind: 'row', position, keys }); }}
+              />
+            )}
+          </div>
+          {total !== undefined && total > PAGE ? (
+            <div className="content-pager">
+              <button type="button" disabled={skip === 0} onClick={() => { setSelection(emptySelection); setSkip(Math.max(0, skip - PAGE)); }}>Previous</button>
+              <span className="muted">{`${String(skip + 1)} to ${String(Math.min(skip + PAGE, total))} of ${String(total)}`}</span>
+              <button type="button" disabled={skip + PAGE >= total} onClick={() => { setSelection(emptySelection); setSkip(skip + PAGE); }}>Next</button>
+            </div>
+          ) : null}
+          {selected.length === 0 ? null : (
+            <div className="content-selbar" role="group" aria-label="Selected records">
+              <strong role="status">{`${String(selected.length)} selected`}</strong>
+              <span className="muted">{`of ${String(total ?? rows.length)}`}</span>
+              <span className="grow" />
+              <Write><button type="button" disabled={busy} onClick={() => { setSetting(true); }}>Set field…</button></Write>
+              <Write><button type="button" disabled={busy} onClick={() => { duplicate.mutate(selected); }}>Duplicate</button></Write>
+              <button type="button" disabled={busy} onClick={() => { exportAs.mutate({ kind: 'json', keys: selected }); }}>{`Export ${String(selected.length)}`}</button>
+              <Write><button type="button" className="bad" aria-keyshortcuts="Meta+Backspace" disabled={busy} onClick={() => { setDeleting(selected); }}>Delete</button></Write>
+              <button type="button" className="ghost" onClick={() => { setSelection(emptySelection); }}>Clear selection</button>
+            </div>
           )}
-        </div>
-        {total !== undefined && total > PAGE ? (
-          <div className="content-pager">
-            <button type="button" disabled={skip === 0} onClick={() => { setSelection(emptySelection); setSkip(Math.max(0, skip - PAGE)); }}>Previous</button>
-            <span className="muted">{`${String(skip + 1)} to ${String(Math.min(skip + PAGE, total))} of ${String(total)}`}</span>
-            <button type="button" disabled={skip + PAGE >= total} onClick={() => { setSelection(emptySelection); setSkip(skip + PAGE); }}>Next</button>
-          </div>
-        ) : null}
-        {selected.length === 0 ? null : (
-          <div className="content-selbar" role="group" aria-label="Selected records">
-            <strong role="status">{`${String(selected.length)} selected`}</strong>
-            <span className="muted">{`of ${String(total ?? rows.length)}`}</span>
-            <span className="grow" />
-            <Write><button type="button" disabled={busy} onClick={() => { setSetting(true); }}>Set field…</button></Write>
-            <Write><button type="button" disabled={busy} onClick={() => { duplicate.mutate(selected); }}>Duplicate</button></Write>
-            <button type="button" disabled={busy} onClick={() => { exportAs.mutate({ kind: 'json', keys: selected }); }}>{`Export ${String(selected.length)}`}</button>
-            <Write><button type="button" className="bad" aria-keyshortcuts="Meta+Backspace" disabled={busy} onClick={() => { setDeleting(selected); }}>Delete</button></Write>
-            <button type="button" className="ghost" onClick={() => { setSelection(emptySelection); }}>Clear selection</button>
-          </div>
-        )}
+        </TableViewPanel>
 
         <ContextMenu
           label={menu?.kind === 'export' ? 'Export' : menu?.kind === 'more' ? `More actions for ${table.name}` : 'Record actions'}
@@ -315,7 +329,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
           cancelLabel="Keep editing"
           danger
           onCancel={() => { setLeaving(null); }}
-          onConfirm={() => { if (leaving !== null) go(leaving.target); }}
+          onConfirm={() => { if (leaving !== null) { go(leaving.target); leaving.then?.(); } }}
         />
         <ConfirmDialog
           open={deleting !== null}
@@ -331,7 +345,6 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
         {importing === null ? null : (
           <ImportPreviewDialog table={table.name} fileName={importing.fileName} plan={importing.plan} busy={importRows.isPending} error={importRows.error} onClose={() => { setImporting(null); }} onImport={() => { importRows.mutate(importing.plan); }} />
         )}
-        {fieldsOpen ? <FieldsDialog backend={backend} collection={table} allCollections={[...tables]} onClose={() => { setFieldsOpen(false); }} onChanged={() => { void refresh(); }} /> : null}
         {dropping && drop.lost === null ? (
           <LossConfirm title={`Delete the table ${table.name}?`} confirmLabel="Delete table" busy={drop.busy} onCancel={() => { setDropping(false); }} onConfirm={() => { void drop.start(); }}>
             <p>
