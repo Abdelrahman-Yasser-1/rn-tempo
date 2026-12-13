@@ -80,7 +80,7 @@ const VISITS = [
     id: 'mocks-checks',
     screens: 'E5',
     place: 'Mocks',
-    steps: [products, { role: 'tab', name: 'Checks' }],
+    steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Checks' }],
   },
   {
     id: 'mocks-add',
@@ -229,6 +229,14 @@ const EXTRA_ROUTES = [
   { id: 'live.orders', type: 'websocket', method: 'GET', path: '/live/orders' },
   { id: 'live.feed', type: 'sse', method: 'GET', path: '/live/feed' },
   { id: 'stripe', type: 'inbox', method: 'POST', path: '/inbox/stripe' },
+  // A fixed-response route, because Checks (E5) shows on those only.
+  {
+    id: 'app.config',
+    type: 'static',
+    method: 'GET',
+    path: '/app-config',
+    body: { maintenance: false },
+  },
 ];
 
 function locate(page, probe) {
@@ -327,6 +335,25 @@ create('paused', 'Paused', 'empty', '8445');
 const shopFile = join(backends, 'shop', 'backend.json');
 const shop = JSON.parse(readFileSync(shopFile, 'utf8'));
 shop.endpoints.push(...EXTRA_ROUTES);
+// One content type with an entry, so Content shows its entries (D1) and fields (D7) screens.
+shop.content = { locales: ['en'], defaultLocale: 'en' };
+shop.contentTypes = [
+  {
+    name: 'announcement',
+    label: 'Announcement',
+    fields: [
+      { name: 'title', type: 'string', label: 'Title', required: true },
+      { name: 'body', type: 'richText', label: 'Body (Markdown)' },
+    ],
+    seed: [
+      {
+        slug: 'welcome',
+        status: 'published',
+        values: { en: { title: 'Welcome', body: 'A **local announcement** from Shop.' } },
+      },
+    ],
+  },
+];
 writeFileSync(shopFile, `${JSON.stringify(shop, null, 2)}\n`);
 
 const web = await startWeb(backends);
