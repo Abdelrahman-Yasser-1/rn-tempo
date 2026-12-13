@@ -24,6 +24,7 @@ import { BackendOnly, backendRenderers } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
+import { MocksScreen } from '../mocks/MocksScreen';
 import { TeamTab } from '../tabs/Team';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
@@ -432,10 +433,12 @@ function SignalWindow() {
               />
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
-                <div className={place === 'runner' ? 'signal-place runner-place' : 'signal-place'}>
+                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
+                  ) : place === 'mocks' ? (
+                    <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} />} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}
