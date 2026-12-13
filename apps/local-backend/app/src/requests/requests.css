@@ -259,6 +259,10 @@
 .runner-note ul {
   margin: 0;
 }
+.runner-layout[aria-pressed='true'] {
+  background: var(--md-live-dim);
+  color: var(--md-chalk);
+}
 .runner-split {
   flex: 1;
   min-height: 0;
