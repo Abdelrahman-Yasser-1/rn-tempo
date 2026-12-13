@@ -2,7 +2,8 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { closeSync, openSync, readSync } from 'node:fs';
 import { request as httpRequest, type IncomingMessage, type OutgoingHttpHeaders } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { isIP, type Socket } from 'node:net';
+import { connect as tcpConnect, isIP, type Socket } from 'node:net';
+import { connect as tlsConnect } from 'node:tls';
 import { performance } from 'node:perf_hooks';
 import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
 
@@ -215,26 +216,107 @@ class NotConnected extends Error {
 }
 
 /** One exchange over the network: connects to an address that was checked, never follows a redirect itself. */
-async function exchange(url: URL, method: string, headers: OutgoingHttpHeaders, bytes: Buffer | undefined, policy: OutboundPolicy, insecure: boolean, deadline: number): Promise<Hop> {
+/** An HTTP proxy a send goes through: where it is, and the Proxy-Authorization its address carries, if any. */
+export interface SendProxy {
+  url: URL;
+  authorization?: string;
+}
+
+/** Reads a proxy setting: an http: address with a host and a port, and no path. */
+export function parseProxy(text: string): SendProxy {
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    throw new RunnerSendError(`The proxy "${text}" is not an address. Write it like http://proxy.local:8080.`);
+  }
+  if (url.protocol !== 'http:') throw new RunnerSendError('The proxy is an http:// address; https and SOCKS proxies are not supported.');
+  if ((url.pathname !== '/' && url.pathname !== '') || url.search !== '' || url.hash !== '') throw new RunnerSendError('The proxy is a host and a port, like http://proxy.local:8080, with nothing after them.');
+  const user = decodeURIComponent(url.username);
+  const password = decodeURIComponent(url.password);
+  const proxy: SendProxy = { url: new URL(`http://${url.host}`) };
+  if (user !== '' || password !== '') proxy.authorization = `Basic ${Buffer.from(`${user}:${password}`, 'utf8').toString('base64')}`;
+  return proxy;
+}
+
+/** Where a hop connects: straight to the server, or to a proxy. */
+type Route = { proxy?: SendProxy };
+
+async function exchange(url: URL, method: string, headers: OutgoingHttpHeaders, bytes: Buffer | undefined, policy: OutboundPolicy, insecure: boolean, deadline: number, route: Route = {}): Promise<Hop> {
   const started = performance.now();
-  const bare = url.hostname.replace(/^\[|\]$/g, '');
+  // Through a proxy, the proxy finds the server: this machine only looks up the proxy itself.
+  const target = route.proxy?.url ?? url;
+  const bare = target.hostname.replace(/^\[|\]$/g, '');
   let addresses: string[];
   try {
-    addresses = await safeAddresses(url, policy);
+    addresses = await safeAddresses(target, policy);
   } catch (error) {
-    throw new RunnerNetworkError(error instanceof Error ? error.message : `Could not find the host ${url.hostname}.`);
+    throw new RunnerNetworkError(error instanceof Error ? error.message : `Could not find the host ${target.hostname}.`);
   }
   const resolvedAt = isIP(bare) === 0 ? performance.now() : undefined;
   let last: Error | undefined;
   for (const address of addresses) {
     try {
-      return await exchangeAt(address, url, method, headers, bytes, insecure, deadline, started, resolvedAt);
+      return await exchangeAt(address, url, method, headers, bytes, insecure, deadline, started, resolvedAt, route);
     } catch (error) {
       if (!(error instanceof NotConnected)) throw error;
       last = error.reason;
     }
   }
-  throw new RunnerNetworkError(networkReason(last ?? new Error(''), url));
+  throw new RunnerNetworkError(networkReason(last ?? new Error(''), url, route));
+}
+
+/**
+ * Opens a CONNECT tunnel through the proxy at `address` to the server of `url`, and answers the raw socket once the
+ * proxy says 200. A refused tunnel is a network error that names the proxy's answer.
+ */
+function openTunnel(address: string, url: URL, proxy: SendProxy, deadline: number): Promise<Socket> {
+  const port = url.port === '' ? '443' : url.port;
+  const authority = `${url.hostname}:${port}`;
+  return new Promise<Socket>((resolve, reject) => {
+    const socket = tcpConnect({ host: address, port: proxy.url.port === '' ? 80 : Number(proxy.url.port) });
+    let answer = Buffer.alloc(0);
+    const timer = setTimeout(() => {
+      socket.destroy(new RunnerNetworkError(`The proxy ${proxy.url.host} did not open a tunnel in time.`));
+    }, Math.max(deadline - Date.now(), 1));
+    const fail = (error: Error): void => {
+      clearTimeout(timer);
+      socket.destroy();
+      reject(error);
+    };
+    socket.once('error', (error) => {
+      if (error instanceof RunnerNetworkError) fail(error);
+      else if (TRY_NEXT_ADDRESS.has((error as NodeJS.ErrnoException).code ?? '')) fail(new NotConnected(error));
+      else fail(new RunnerNetworkError(networkReason(error, url, { proxy })));
+    });
+    socket.once('connect', () => {
+      const lines = [`CONNECT ${authority} HTTP/1.1`, `Host: ${authority}`, ...(proxy.authorization === undefined ? [] : [`Proxy-Authorization: ${proxy.authorization}`]), '', ''];
+      socket.write(lines.join('\r\n'));
+    });
+    const onData = (chunk: Buffer): void => {
+      answer = Buffer.concat([answer, chunk]);
+      const end = answer.indexOf('\r\n\r\n');
+      if (end < 0) {
+        if (answer.length > 16 * 1024) fail(new RunnerNetworkError(`The proxy ${proxy.url.host} sent an answer that is not HTTP.`));
+        return;
+      }
+      socket.off('data', onData);
+      const status = /^HTTP\/1\.[01] (\d{3})(.*)/.exec(answer.subarray(0, end).toString('latin1').split('\r\n')[0] ?? '');
+      if (status?.[1] !== '200') {
+        const code = status?.[1] ?? 'no status';
+        fail(new RunnerNetworkError(code === '407' ? `The proxy ${proxy.url.host} wants a user name and password (407). Add them to its address.` : `The proxy ${proxy.url.host} did not open a tunnel to ${authority} (${code}${status?.[2] ?? ''}).`));
+        return;
+      }
+      clearTimeout(timer);
+      socket.removeAllListeners('error');
+      // From here the TLS socket on top reports failures to the request.
+      socket.on('error', () => undefined);
+      const rest = answer.subarray(end + 4);
+      if (rest.length > 0) socket.unshift(rest);
+      resolve(socket);
+    };
+    socket.on('data', onData);
+  });
 }
 
 async function exchangeAt(
@@ -247,26 +329,41 @@ async function exchangeAt(
   deadline: number,
   started: number,
   resolvedAt: number | undefined,
+  route: Route = {},
 ): Promise<Hop> {
   const bare = url.hostname.replace(/^\[|\]$/g, '');
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new RunnerNetworkError('No response before the time limit.');
+  const secure = url.protocol === 'https:';
+  const proxy = route.proxy;
+  // https through a proxy: a CONNECT tunnel first, then TLS to the server inside it.
+  const tunnel = proxy !== undefined && secure ? await openTunnel(address, url, proxy, deadline) : undefined;
+  const tunnelledAt = tunnel === undefined ? undefined : performance.now();
   return new Promise<Hop>((resolve, reject) => {
-    let connectedAt: number | undefined;
+    let connectedAt: number | undefined = tunnelledAt;
     let secureAt: number | undefined;
     let firstByteAt: number | undefined;
     let writtenAt: number | undefined;
-    const secure = url.protocol === 'https:';
     const send = secure ? httpsRequest : httpRequest;
+    const servername = isIP(bare) === 0 ? bare : undefined;
+    const viaProxy = proxy !== undefined && !secure;
     const request = send(
       {
+        // The address found for the proxy when there is one, else for the server.
         hostname: address,
-        port: url.port === '' ? undefined : Number(url.port),
-        path: `${url.pathname}${url.search}`,
+        port: viaProxy ? (proxy.url.port === '' ? 80 : Number(proxy.url.port)) : url.port === '' ? undefined : Number(url.port),
+        // An http request through a proxy names the whole address; the proxy forwards it.
+        path: viaProxy ? url.href : `${url.pathname}${url.search}`,
         method,
         agent: false,
-        headers: { host: url.host, ...headers, ...(bytes === undefined ? {} : { 'content-length': String(bytes.length) }) },
-        ...(secure ? { servername: isIP(bare) === 0 ? bare : undefined, rejectUnauthorized: !insecure } : {}),
+        headers: {
+          host: url.host,
+          ...headers,
+          ...(viaProxy && proxy.authorization !== undefined ? { 'proxy-authorization': proxy.authorization } : {}),
+          ...(bytes === undefined ? {} : { 'content-length': String(bytes.length) }),
+        },
+        ...(secure ? { servername, rejectUnauthorized: !insecure } : {}),
+        ...(tunnel === undefined ? {} : { createConnection: () => tlsConnect({ socket: tunnel, ...(servername === undefined ? {} : { servername }), rejectUnauthorized: !insecure }) }),
       },
       (response) => {
         firstByteAt = performance.now();
@@ -326,14 +423,15 @@ async function exchangeAt(
       clearTimeout(timer);
       if (error instanceof RunnerNetworkError) reject(error);
       else if (connectedAt === undefined && TRY_NEXT_ADDRESS.has((error as NodeJS.ErrnoException).code ?? '')) reject(new NotConnected(error));
-      else reject(new RunnerNetworkError(networkReason(error, url)));
+      else reject(new RunnerNetworkError(networkReason(error, url, connectedAt === undefined ? route : {})));
     });
     request.end(bytes);
   });
 }
 
-function networkReason(error: Error, url: URL): string {
+function networkReason(error: Error, url: URL, route: Route = {}): string {
   const code = (error as NodeJS.ErrnoException).code;
+  if (route.proxy !== undefined && code !== undefined && ['ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH', 'ENOTFOUND', 'EAI_AGAIN'].includes(code)) return `Could not reach the proxy ${route.proxy.url.host} (${code}).`;
   if (code === 'ECONNREFUSED') return `${url.host} refused the connection. Is the server running?`;
   if (code === 'ECONNRESET') return `${url.host} closed the connection.`;
   if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EADDRNOTAVAIL' || code === 'EAFNOSUPPORT') return `${url.host} could not be reached from this machine.`;
@@ -388,6 +486,9 @@ export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSe
   const deadline = Date.now() + clampTimeout(settings.timeoutMs);
   const encoded = encodeBody(request, files);
   let url = checkUrl(request.url, policy);
+  const route: Route = settings.proxy === undefined ? {} : { proxy: parseProxy(settings.proxy) };
+  // The proxy finds the server, so this machine can't check its address: only an engine that may reach any address uses one.
+  if (route.proxy !== undefined && !policy.allowPrivate) throw new RunnerSendError('A proxy is used only by the engine on your own machine.');
   let method = request.method;
   let headers = encoded.headers;
   let bytes = encoded.bytes;
@@ -400,7 +501,7 @@ export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSe
       sent = headers.filter((header) => header.name.toLowerCase() !== 'cookie');
       if (merged !== undefined) sent = [...sent, { name: 'Cookie', value: merged }];
     }
-    const hop = await exchange(url, method, nodeHeaders(sent), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline);
+    const hop = await exchange(url, method, nodeHeaders(sent), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline, route);
     cookies?.store(hop.headers.filter((entry) => entry.name.toLowerCase() === 'set-cookie').map((entry) => entry.value), url);
     const location = hop.headers.find((entry) => entry.name.toLowerCase() === 'location')?.value;
     if (settings.followRedirects === false || location === undefined || ![301, 302, 303, 307, 308].includes(hop.status)) return finishResponse(url.href, hop, startedAt, redirects, 'network');
@@ -500,7 +601,11 @@ export function parseSendSettings(value: unknown, label = 'settings'): RunnerSen
   if (value === undefined) return settings;
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError(`"${label}" is an object.`);
   const raw = value as Record<string, unknown>;
-  for (const key of Object.keys(raw)) if (key !== 'followRedirects' && key !== 'insecureTls' && key !== 'timeoutMs' && key !== 'cookies') throw new RunnerSendError(`${label}.${key} is not a setting.`);
+  for (const key of Object.keys(raw)) if (!['followRedirects', 'insecureTls', 'timeoutMs', 'cookies', 'proxy'].includes(key)) throw new RunnerSendError(`${label}.${key} is not a setting.`);
+  if (raw.proxy !== undefined) {
+    if (typeof raw.proxy !== 'string' || raw.proxy.length > 2048) throw new RunnerSendError(`${label}.proxy is the proxy's address, like http://proxy.local:8080.`);
+    if (raw.proxy.trim() !== '') settings.proxy = raw.proxy.trim();
+  }
   if (raw.followRedirects !== undefined) {
     if (typeof raw.followRedirects !== 'boolean') throw new RunnerSendError(`${label}.followRedirects is true or false.`);
     settings.followRedirects = raw.followRedirects;
@@ -596,6 +701,11 @@ export function prepareSend(
   }
   const settings = parseSendSettings(input.settings);
   const { request, missing } = resolveVariables(parsed.request, variables);
+  if (settings.proxy !== undefined) {
+    const filled = resolveVariables({ method: 'GET', url: settings.proxy, headers: [] }, variables);
+    missing.push(...filled.missing.filter((name) => !missing.includes(name)));
+    settings.proxy = filled.request.url;
+  }
   if (missing.length > 0) throw new RunnerSendError(`No value for ${missing.map((name) => `{{${name}}}`).join(', ')}.`);
   const again = parseRunnerRequest(request);
   if (!again.ok) throw new RunnerSendError(`After filling in the variables, the request is invalid: ${again.problems.join('; ')}`);

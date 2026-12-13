@@ -670,8 +670,10 @@ It needs the editor role, since a request can change data.
   a local engine sends files: a team server refuses them (`RunnerFiles.bodyFile`).
 - **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and
   `Authorization` and `Cookie` are dropped when a redirect leaves the origin), `timeoutMs` (default 30000, at most
-  300000, for the whole exchange), `insecureTls` (accept a self-signed certificate) and `cookies` (default true: use
-  the cookie jar below).
+  300000, for the whole exchange), `insecureTls` (accept a self-signed certificate), `cookies` (default true: use
+  the cookie jar below) and `proxy` (an `http://host:port` proxy, with `user:password@` for Basic auth and
+  `{{variables}}` filled like the request; plain http goes to it with the whole address, https through a `CONNECT`
+  tunnel, and only a local engine uses one: a team server refuses it).
 - **Cookie jar:** a local engine keeps the cookies servers set, in `.data/runner-cookies.json` (local, never in the
   project), and sends them back to the addresses they match, as a browser would, on every hop of a redirect, on later
   sends and in collection runs. A `Cookie` header the request writes itself comes first; the jar adds only names it
