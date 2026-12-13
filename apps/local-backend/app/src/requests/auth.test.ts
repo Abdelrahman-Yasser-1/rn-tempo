@@ -97,6 +97,26 @@ describe('authorization', () => {
     expect(wireLine(base, { kind: 'none' }, false)).toBeNull();
   });
 
+  it('acts as an app user with a token the engine fills in, and reads it back', () => {
+    const signed = applyAuth(base, { kind: 'appuser' }, { ...empty, username: ' mona ' });
+    expect(signed.headers[1]).toEqual({
+      name: 'Authorization',
+      value: 'Bearer {{$appUser:mona}}',
+    });
+    expect(inferAuth(signed)).toEqual({ kind: 'appuser' });
+    expect(readAuth(signed, { kind: 'appuser' }).username).toBe('mona');
+    expect(wireLine(signed, { kind: 'appuser' }, false)).toBe(
+      'Authorization: Bearer (a new token for mona, each send)',
+    );
+    expect(
+      applyAuth(signed, { kind: 'appuser' }, { ...empty, username: 'two words' }).headers,
+    ).toEqual(base.headers);
+    expect(authProblem({ kind: 'appuser' }, { ...empty, username: 'a b' })).toMatch(/no spaces/);
+    expect(switchAuth(signed, { kind: 'appuser' }, { kind: 'bearer' }).headers).toEqual(
+      base.headers,
+    );
+  });
+
   it('sets a header in place and keeps the name as written', () => {
     expect(
       withHeader(

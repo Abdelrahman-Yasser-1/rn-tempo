@@ -92,3 +92,27 @@ describe('values set on this machine, through the admin api', () => {
     expect((await call('PUT', '/runner/environments/Local/overrides', { overrides: { nope: 'x' } })).status).toBe(400);
   });
 });
+
+describe('acting as an app user, through a send', () => {
+  it('sends a fresh token for the user to this backend only', async () => {
+    const { call } = await admin();
+    const me = await call('POST', '/runner/send', {
+      environment: 'Local',
+      request: { method: 'GET', url: '{{baseUrl}}/api/auth/me', headers: [{ name: 'Authorization', value: 'Bearer {{$appUser:emilys}}' }] },
+    });
+    expect(me.status).toBe(200);
+    const answer = me.json as unknown as RunnerResponse;
+    expect(answer.status).toBe(200);
+    expect((JSON.parse(answer.body) as { username: string }).username).toBe('emilys');
+    const history = (await call('GET', '/runner/history')).json as unknown as { request: { headers: { value: string }[] } }[];
+    expect(history[0]?.request.headers[0]?.value).toBe('Bearer {{$appUser:emilys}}');
+
+    const nobody = await call('POST', '/runner/send', { environment: 'Local', request: { method: 'GET', url: '{{baseUrl}}/api/auth/me', headers: [{ name: 'Authorization', value: 'Bearer {{$appUser:nobody}}' }] } });
+    expect(nobody.status).toBe(400);
+    expect(nobody.json.detail).toBe('No app user "nobody".');
+
+    const elsewhere = await call('POST', '/runner/send', { request: { method: 'GET', url: 'https://example.com/me', headers: [{ name: 'Authorization', value: 'Bearer {{$appUser:emilys}}' }] } });
+    expect(elsewhere.status).toBe(400);
+    expect(String(elsewhere.json.detail)).toContain('only goes to its own address');
+  });
+});

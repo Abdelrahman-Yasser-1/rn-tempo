@@ -44,6 +44,7 @@ export function parseLiveOpen(
   value: unknown,
   lookup: (environment: string) => Record<string, string> | undefined = () => undefined,
   environmentDefaults?: (environment: string) => Pick<RunnerInherited, 'headers' | 'auth'>,
+  appUser?: (login: string, url: string) => string,
 ): LiveOpen {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new RunnerSendError('Send { "kind": "websocket" or "sse", "request": { … } }.');
   const { kind, protocols, ...rest } = value as Record<string, unknown>;
@@ -58,7 +59,7 @@ export function parseLiveOpen(
       if (!offered.includes(protocol)) offered.push(protocol);
     }
   }
-  const prepared = prepareSend(rest, lookup, undefined, environmentDefaults);
+  const prepared = prepareSend(rest, lookup, undefined, environmentDefaults, appUser);
   if (kind === 'websocket' && prepared.request.body !== undefined) throw new RunnerSendError('A WebSocket has no body: send messages once it is open.');
   return { kind, request: prepared.request, protocols: offered, settings: prepared.settings };
 }

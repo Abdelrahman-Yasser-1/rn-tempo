@@ -755,6 +755,11 @@ environments/
   them in the environment's file, beside its variables; leaving one out drops it, and `Local` takes none. A send, a live
   connection and every request of a collection run with that environment get each header whose name neither the request
   nor its folders set, and the auth when neither sets one. `GET /runner/environments` shows them.
+- **Act as app user:** `{{$appUser:mona}}` in a request (in a header, usually `Authorization: Bearer {{$appUser:mona}}`) is
+  filled on each send, live connection and run step with a new access token for the app user `mona` (a user name or
+  email), as `POST /users/:id/token` issues. A local engine sends it only to its own address (`Local`'s `baseUrl`); an
+  unknown or disabled user stops the send with 400. Folder and environment auth take `{ "kind": "appuser", "user": "mona" }`,
+  which writes that header. Saved requests and the history keep the variable, never a token.
 - **Body schema hints:** `POST /runner/body-schema` (viewer) with `{ request, environment? }` answers the JSON body this
   backend's endpoint at the request's method and URL expects: `endpoint` (like `POST /api/todos/{id}`), `required`,
   `schema` with its references put in place, and `example`, read from the OpenAPI document. Variables are filled as a send

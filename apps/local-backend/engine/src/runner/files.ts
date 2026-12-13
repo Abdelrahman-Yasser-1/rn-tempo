@@ -175,6 +175,7 @@ const FolderAuthSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('bearer'), token: z.string().max(10_000) }),
   z.strictObject({ kind: z.literal('basic'), username: z.string().max(1000), password: z.string().max(1000) }),
   z.strictObject({ kind: z.literal('apikey'), name: z.string().regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,200}$/), place: z.enum(['header', 'query']), value: z.string().max(10_000) }),
+  z.strictObject({ kind: z.literal('appuser'), user: z.string().regex(/^[^{}\s]{1,64}$/) }),
 ]);
 const FolderVariablesSchema = z.array(z.strictObject({ name: z.string(), value: z.string().max(10_000) })).max(MAX_VARIABLES);
 const MAX_FOLDER_HEADERS = 50;

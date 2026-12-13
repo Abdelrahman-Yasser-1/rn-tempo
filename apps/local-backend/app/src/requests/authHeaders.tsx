@@ -9,6 +9,7 @@ export type Fields = Readonly<{
   keyName: string;
   place: 'header' | 'query';
   value: string;
+  user: string;
 }>;
 
 export const VARIABLE_NAME = /^[A-Za-z0-9_.-]{1,100}$/;
@@ -19,7 +20,11 @@ const KIND_LABELS: Record<Kind, string> = {
   bearer: 'Bearer token',
   basic: 'Basic',
   apikey: 'API key',
+  appuser: 'Act as app user',
 };
+
+/** An app user to act as: a user name or email, with no spaces or braces. */
+export const APP_USER = /^[^{}\s]{1,64}$/;
 
 export function fieldsOf(auth: RunnerFolderAuth | undefined): Fields {
   return {
@@ -29,6 +34,7 @@ export function fieldsOf(auth: RunnerFolderAuth | undefined): Fields {
     keyName: auth?.kind === 'apikey' ? auth.name : 'X-API-Key',
     place: auth?.kind === 'apikey' ? auth.place : 'header',
     value: auth?.kind === 'apikey' ? auth.value : '',
+    user: auth?.kind === 'appuser' ? auth.user : '',
   };
 }
 
@@ -37,7 +43,17 @@ export function authOf(kind: Kind, fields: Fields): RunnerFolderAuth | undefined
   if (kind === 'basic') return { kind, username: fields.username, password: fields.password };
   if (kind === 'apikey')
     return { kind, name: fields.keyName.trim(), place: fields.place, value: fields.value };
+  if (kind === 'appuser') return { kind, user: fields.user.trim() };
   return undefined;
+}
+
+/** What stops the auth from being saved, if anything. */
+export function authFieldsProblem(kind: Kind, fields: Fields): string | null {
+  if (kind === 'apikey' && !HEADER_NAME.test(fields.keyName.trim()))
+    return 'The key needs a name, like X-API-Key.';
+  if (kind === 'appuser' && !APP_USER.test(fields.user.trim()))
+    return 'Write the user name or email of the app user to act as, with no spaces.';
+  return null;
 }
 
 /** A line saying what the auth does, as a viewer reads it. */
@@ -47,6 +63,7 @@ export function authSummary(auth: RunnerFolderAuth | undefined): string {
     return `Bearer token from ${auth.token === '' ? '(empty)' : auth.token}.`;
   if (auth.kind === 'basic')
     return `Basic, as ${auth.username === '' ? '(no user name)' : auth.username}.`;
+  if (auth.kind === 'appuser') return `As the app user ${auth.user}, with a new token each send.`;
   return `API key ${auth.name} in the ${auth.place === 'header' ? 'headers' : 'query'}.`;
 }
 
@@ -174,6 +191,19 @@ export function AuthEditor({
             />
           </label>
         </>
+      )}
+      {kind === 'appuser' && (
+        <label>
+          App user{' '}
+          <input
+            value={fields.user}
+            placeholder="User name or email"
+            spellCheck={false}
+            onChange={(event) => {
+              set({ user: event.target.value });
+            }}
+          />
+        </label>
       )}
       {kind === 'apikey' && (
         <>

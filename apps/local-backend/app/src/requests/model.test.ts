@@ -79,6 +79,14 @@ describe('variables', () => {
       description: 'a new UUID each send',
     });
     expect(resolve(local, '$timestamp')).toMatchObject({ kind: 'dynamic' });
+    expect(pieces('Bearer {{$appUser:mona@example.com}}')).toEqual([
+      { text: 'Bearer ' },
+      { text: '{{$appUser:mona@example.com}}', variable: '$appUser:mona@example.com' },
+    ]);
+    expect(resolve(local, '$appUser:mona')).toEqual({
+      kind: 'dynamic',
+      description: 'a new token for the app user mona, each send',
+    });
     const withDollar = { ...local, variables: [...local.variables, { name: '$nope', value: 'x' }] };
     expect(resolve(withDollar, '$nope')).toEqual({ kind: 'missing' });
     expect(resolve(local, '$constructor')).toEqual({ kind: 'missing' });

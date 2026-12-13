@@ -1224,6 +1224,29 @@ describe('Authorization and headers', () => {
     expect(sent.request.headers).toEqual([{ name: 'Authorization', value: 'Bearer eyJhbGciOi' }]);
   });
 
+  it('acts as an app user, with a token the engine issues on each send', async () => {
+    const { calls } = setup();
+    await newRequest();
+    await openPart(/^Authorization/);
+    await userEvent.click(screen.getByRole('radio', { name: 'Act as app user' }));
+    expect(
+      screen.getByText('Write the user name or email of the app user to act as.'),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('App user'), { target: { value: 'mona' } });
+    const wire = screen.getByRole('complementary', { name: 'On the wire' });
+    expect(
+      within(wire).getByText('Authorization: Bearer (a new token for mona, each send)'),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    const sent = json(calls('POST', '/runner/send')[0] as HttpRequest) as {
+      request: { headers: unknown };
+    };
+    expect(sent.request.headers).toEqual([
+      { name: 'Authorization', value: 'Bearer {{$appUser:mona}}' },
+    ]);
+  });
+
   it('moves an API key from a header to the query string', async () => {
     setup();
     await newRequest();
