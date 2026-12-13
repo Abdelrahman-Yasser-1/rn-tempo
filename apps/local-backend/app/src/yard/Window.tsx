@@ -25,6 +25,7 @@ import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { TeamTab } from '../tabs/Team';
+import { ContentPlace } from '../content/ContentPlace';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
@@ -436,6 +437,8 @@ function SignalWindow() {
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
+                  ) : place === 'content' ? (
+                    <ContentPlace key={backend.path} backend={backend} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}
