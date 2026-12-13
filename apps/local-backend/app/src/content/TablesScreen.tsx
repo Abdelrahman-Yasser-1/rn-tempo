@@ -5,7 +5,7 @@ import { adminGet, adminSend } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
 import { atLeast } from '../api/team';
 import type { CollectionDef, DataPage, Definition, FieldDef } from '../api/types';
-import { ConfirmDialog, ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components';
+import { ConfirmDialog, ContextMenu, menuPosition, useToast, type MenuItem, type MenuPosition } from '../components';
 import { emptySelection, type SelectionState } from '../components/useSelection';
 import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
@@ -14,16 +14,21 @@ import { useLossFlow } from '../hooks/useLossFlow';
 import { errorMessage } from '../lib/errors';
 import { parseCsv, rowsFromImport, toCsv } from '../lib/rows';
 import { FieldsDialog } from '../tabs/FieldsDialog';
-import { RowDialog } from '../tabs/RowDialog';
 import { ConfirmDialog as LossConfirm } from '../ui/ConfirmDialog';
 import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
 import { Grid, type GridMenuRequest } from './Grid';
+import { previousValues } from './record';
+import { RecordEditor } from './RecordEditor';
 import { ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
 import { cellValue, duplicateValues, nextSort, planImport, rowKey, servedAt, tableSummary, unchanged, type ImportPlan, type Row, type Sort } from './tables';
 
 const PAGE = 50;
 type Menu = Readonly<{ kind: 'export' | 'more' | 'row'; position: MenuPosition; keys?: readonly string[] }>;
+/** The record beside the grid (`row` is `null` for a new one). `n` counts openings, so reopening starts afresh. */
+type Opened = Readonly<{ row: Row | null; n: number }>;
+/** Where the editor goes next: a record, a new record, or away (`null`). */
+type Target = Row | 'new' | null;
 
 /** Runs one admin call per record and counts what failed, naming the first few. */
 async function each(rows: readonly Row[], call: (row: Row) => Promise<unknown>): Promise<{ done: number; failed: string[] }> {
@@ -53,7 +58,11 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const [sort, setSort] = useState<Sort>(null);
   const [selection, setSelection] = useState<SelectionState>(emptySelection);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [opened, setOpened] = useState<Row | 'new' | null>(null);
+  const { addToast } = useToast();
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [changed, setChanged] = useState<readonly string[]>([]);
+  const [leaving, setLeaving] = useState<{ target: Target } | null>(null);
+  const openRow = opened === null ? null : opened.row;
   const [deleting, setDeleting] = useState<readonly string[] | null>(null);
   const [setting, setSetting] = useState(false);
   const [fieldsOpen, setFieldsOpen] = useState(false);
@@ -81,7 +90,13 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   });
   const remove = useMutation({
     mutationFn: (keys: readonly string[]) => each(picked(keys), (row) => adminSend(api, backend, 'DELETE', `${base}/${encodeURIComponent(rowKey(row))}`)),
-    onSuccess: async (result) => { setDeleting(null); setSelection(emptySelection); report('Deleted', result); await refresh(); },
+    onSuccess: async (result, keys) => {
+      setDeleting(null);
+      setSelection(emptySelection);
+      if (openRow !== null && keys.includes(rowKey(openRow))) go(null);
+      report('Deleted', result);
+      await refresh();
+    },
   });
   const duplicate = useMutation({
     mutationFn: (keys: readonly string[]) => each(picked(keys), (row) => adminSend(api, backend, 'POST', base, duplicateValues(table.fields, row))),
@@ -127,6 +142,59 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
     () => { setDropping(false); void refresh(); },
   );
 
+  const openedKey = opened === null ? null : opened.row === null ? 'new' : rowKey(opened.row);
+  const go = (target: Target) => {
+    setLeaving(null);
+    setChanged([]);
+    if (target === null) {
+      setOpened(null);
+      requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>('.content-grid [tabindex="0"]')?.focus(); });
+    } else setOpened((now) => ({ row: target === 'new' ? null : target, n: (now?.n ?? 0) + 1 }));
+  };
+  /** Opens, moves or closes the editor, asking first when its changes are not saved. */
+  const requestOpen = (target: Target) => {
+    const targetKey = target === null ? null : target === 'new' ? 'new' : rowKey(target);
+    if (targetKey === openedKey && target !== 'new') return;
+    if (changed.length > 0) setLeaving({ target });
+    else go(target);
+  };
+  const at = openRow === null ? -1 : rows.findIndex((row) => rowKey(row) === openedKey);
+  const above = at > 0 ? rows[at - 1] : undefined;
+  const below = at >= 0 ? rows[at + 1] : undefined;
+  /** Saved or added: the grid reads again, and the change can be undone from the notice. */
+  const onSaved = (saved: Row, before: Row | null, names: readonly string[]) => {
+    const key = rowKey(saved);
+    void refresh();
+    if (before === null) {
+      setOpened((now) => ({ row: saved, n: (now?.n ?? 0) + 1 }));
+      addToast({
+        message: `Added record ${key} to ${table.name}.`,
+        undo: { label: 'Undo', onClick: () => { undoAdd(key); } },
+      });
+      return;
+    }
+    addToast({
+      message: `Saved ${names.length === 1 ? (names[0] ?? '') : `${String(names.length)} fields`} of record ${key}.`,
+      undo: { label: 'Undo', onClick: () => { undoSave(key, previousValues(before, names)); } },
+    });
+  };
+  const undoAdd = (key: string) => {
+    adminSend(api, backend, 'DELETE', `${base}/${encodeURIComponent(key)}`)
+      .then(() => {
+        setOpened((now) => (now !== null && now.row !== null && rowKey(now.row) === key ? null : now));
+        void refresh();
+      })
+      .catch((failure: unknown) => { setProblem(`Record ${key} was not removed: ${errorMessage(failure)}`); });
+  };
+  const undoSave = (key: string, values: Row) => {
+    adminSend<Row>(api, backend, 'PATCH', `${base}/${encodeURIComponent(key)}`, values)
+      .then((restored) => {
+        setOpened((now) => (now !== null && now.row !== null && rowKey(now.row) === key ? { row: restored, n: now.n + 1 } : now));
+        void refresh();
+      })
+      .catch((failure: unknown) => { setProblem(`Record ${key} was not put back: ${errorMessage(failure)}`); });
+  };
+
   const onCommit = (row: Row, field: FieldDef, draft: string) => {
     if (unchanged(field, row, draft)) return;
     const read = cellValue(field, draft);
@@ -145,7 +213,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const rowItems = (keys: readonly string[]): MenuItem[] => {
     const one = keys.length === 1 ? picked(keys)[0] : undefined;
     return [
-      ...(one === undefined ? [] : [{ id: 'open', label: 'Open record', onSelect: () => { setOpened(one); } }]),
+      ...(one === undefined ? [] : [{ id: 'open', label: 'Open record', onSelect: () => { requestOpen(one); } }]),
       ...(canWrite ? [{ id: 'duplicate', label: keys.length === 1 ? 'Duplicate' : `Duplicate ${String(keys.length)}`, onSelect: () => { duplicate.mutate(keys); } }] : []),
       { id: 'export', label: keys.length === 1 ? 'Export as JSON' : `Export ${String(keys.length)} as JSON`, onSelect: () => { exportAs.mutate({ kind: 'json', keys }); } },
       ...(canWrite ? [{ id: 'delete', label: keys.length === 1 ? 'Delete…' : `Delete ${String(keys.length)}…`, danger: true, onSelect: () => { setDeleting(keys); } }] : []),
@@ -156,113 +224,138 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const error = [page.error, exportAs.error, pickFile.error, duplicate.error, reveal.error].find((item) => item !== null) ?? null;
 
   return (
-    <section className="content-table" aria-labelledby="content-table-title">
-      <header className="content-head">
-        <div>
-          <h2 id="content-table-title">{table.name}</h2>
-          <p className="content-sub">{tableSummary(table, total, servedAt(definition.data, table.name))}</p>
+    <div className="content-split">
+      <section className="content-table" aria-labelledby="content-table-title">
+        <header className="content-head">
+          <div>
+            <h2 id="content-table-title">{table.name}</h2>
+            <p className="content-sub">{tableSummary(table, total, servedAt(definition.data, table.name))}</p>
+          </div>
+          <div className="content-actions">
+            <Write>
+              <button type="button" className="ghost" disabled={table.fields.length === 0 || pickFile.isPending} onClick={() => { pickFile.mutate(); }}>Import</button>
+            </Write>
+            <button type="button" className="ghost" aria-haspopup="menu" disabled={exportAs.isPending} onClick={(event) => { setMenu({ kind: 'export', position: menuPosition(event.currentTarget) }); }}>Export</button>
+            <Write>
+              <button type="button" className="primary" disabled={table.fields.length === 0} onClick={() => { requestOpen('new'); }}>New record</button>
+            </Write>
+            {moreItems.length > 0 ? (
+              <button type="button" className="ghost" aria-haspopup="menu" aria-label={`More actions for ${table.name}`} onClick={(event) => { setMenu({ kind: 'more', position: menuPosition(event.currentTarget) }); }}>•••</button>
+            ) : null}
+          </div>
+        </header>
+        <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. ⌘-click or ⇧-click selects several records.</Tip>
+        <div className="content-filters">
+          <label className="grow">
+            <span className="sr-only">Search {table.name}</span>
+            <input type="search" placeholder="Search text fields" value={q} onChange={(event) => { setQ(event.target.value); restart(); }} />
+          </label>
+          {sort === null ? null : <span className="content-sort-note">{`sorted by ${sort.field} ${sort.desc ? '↓' : '↑'}`}</span>}
         </div>
-        <div className="content-actions">
-          <Write>
-            <button type="button" className="ghost" disabled={table.fields.length === 0 || pickFile.isPending} onClick={() => { pickFile.mutate(); }}>Import</button>
-          </Write>
-          <button type="button" className="ghost" aria-haspopup="menu" disabled={exportAs.isPending} onClick={(event) => { setMenu({ kind: 'export', position: menuPosition(event.currentTarget) }); }}>Export</button>
-          <Write>
-            <button type="button" className="primary" disabled={table.fields.length === 0} onClick={() => { setOpened('new'); }}>New record</button>
-          </Write>
-          {moreItems.length > 0 ? (
-            <button type="button" className="ghost" aria-haspopup="menu" aria-label={`More actions for ${table.name}`} onClick={(event) => { setMenu({ kind: 'more', position: menuPosition(event.currentTarget) }); }}>•••</button>
-          ) : null}
+        {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
+        {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
+        <ErrorNote error={error} />
+        <div className="content-scroll">
+          {table.fields.length === 0 ? (
+            <p className="content-empty">{`${table.name} has no fields yet. Choose Edit fields in the ••• menu to add the first one.`}</p>
+          ) : page.data === undefined ? (
+            <p className="muted content-empty" role="status">Loading the records…</p>
+          ) : rows.length === 0 ? (
+            <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
+          ) : (
+            <Grid
+              table={table.name}
+              fields={table.fields}
+              rows={rows}
+              selection={selection}
+              onSelection={setSelection}
+              canWrite={canWrite}
+              sort={sort}
+              onSort={(field) => { setSort(nextSort(sort, field)); restart(); }}
+              onCommit={onCommit}
+              onOpen={requestOpen}
+              current={openRow === null ? null : openedKey}
+              onCursorRow={(row) => { if (opened !== null) requestOpen(row); }}
+              onDelete={setDeleting}
+              onMenu={({ position, keys }: GridMenuRequest) => { setMenu({ kind: 'row', position, keys }); }}
+            />
+          )}
         </div>
-      </header>
-      <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. ⌘-click or ⇧-click selects several records.</Tip>
-      <div className="content-filters">
-        <label className="grow">
-          <span className="sr-only">Search {table.name}</span>
-          <input type="search" placeholder="Search text fields" value={q} onChange={(event) => { setQ(event.target.value); restart(); }} />
-        </label>
-        {sort === null ? null : <span className="content-sort-note">{`sorted by ${sort.field} ${sort.desc ? '↓' : '↑'}`}</span>}
-      </div>
-      {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
-      {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
-      <ErrorNote error={error} />
-      <div className="content-scroll">
-        {table.fields.length === 0 ? (
-          <p className="content-empty">{`${table.name} has no fields yet. Choose Edit fields in the ••• menu to add the first one.`}</p>
-        ) : page.data === undefined ? (
-          <p className="muted content-empty" role="status">Loading the records…</p>
-        ) : rows.length === 0 ? (
-          <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
-        ) : (
-          <Grid
-            table={table.name}
-            fields={table.fields}
-            rows={rows}
-            selection={selection}
-            onSelection={setSelection}
-            canWrite={canWrite}
-            sort={sort}
-            onSort={(field) => { setSort(nextSort(sort, field)); restart(); }}
-            onCommit={onCommit}
-            onOpen={setOpened}
-            onDelete={setDeleting}
-            onMenu={({ position, keys }: GridMenuRequest) => { setMenu({ kind: 'row', position, keys }); }}
-          />
+        {total !== undefined && total > PAGE ? (
+          <div className="content-pager">
+            <button type="button" disabled={skip === 0} onClick={() => { setSelection(emptySelection); setSkip(Math.max(0, skip - PAGE)); }}>Previous</button>
+            <span className="muted">{`${String(skip + 1)} to ${String(Math.min(skip + PAGE, total))} of ${String(total)}`}</span>
+            <button type="button" disabled={skip + PAGE >= total} onClick={() => { setSelection(emptySelection); setSkip(skip + PAGE); }}>Next</button>
+          </div>
+        ) : null}
+        {selected.length === 0 ? null : (
+          <div className="content-selbar" role="group" aria-label="Selected records">
+            <strong role="status">{`${String(selected.length)} selected`}</strong>
+            <span className="muted">{`of ${String(total ?? rows.length)}`}</span>
+            <span className="grow" />
+            <Write><button type="button" disabled={busy} onClick={() => { setSetting(true); }}>Set field…</button></Write>
+            <Write><button type="button" disabled={busy} onClick={() => { duplicate.mutate(selected); }}>Duplicate</button></Write>
+            <button type="button" disabled={busy} onClick={() => { exportAs.mutate({ kind: 'json', keys: selected }); }}>{`Export ${String(selected.length)}`}</button>
+            <Write><button type="button" className="bad" aria-keyshortcuts="Meta+Backspace" disabled={busy} onClick={() => { setDeleting(selected); }}>Delete</button></Write>
+            <button type="button" className="ghost" onClick={() => { setSelection(emptySelection); }}>Clear selection</button>
+          </div>
         )}
-      </div>
-      {total !== undefined && total > PAGE ? (
-        <div className="content-pager">
-          <button type="button" disabled={skip === 0} onClick={() => { setSelection(emptySelection); setSkip(Math.max(0, skip - PAGE)); }}>Previous</button>
-          <span className="muted">{`${String(skip + 1)} to ${String(Math.min(skip + PAGE, total))} of ${String(total)}`}</span>
-          <button type="button" disabled={skip + PAGE >= total} onClick={() => { setSelection(emptySelection); setSkip(skip + PAGE); }}>Next</button>
-        </div>
-      ) : null}
-      {selected.length === 0 ? null : (
-        <div className="content-selbar" role="group" aria-label="Selected records">
-          <strong role="status">{`${String(selected.length)} selected`}</strong>
-          <span className="muted">{`of ${String(total ?? rows.length)}`}</span>
-          <span className="grow" />
-          <Write><button type="button" disabled={busy} onClick={() => { setSetting(true); }}>Set field…</button></Write>
-          <Write><button type="button" disabled={busy} onClick={() => { duplicate.mutate(selected); }}>Duplicate</button></Write>
-          <button type="button" disabled={busy} onClick={() => { exportAs.mutate({ kind: 'json', keys: selected }); }}>{`Export ${String(selected.length)}`}</button>
-          <Write><button type="button" className="bad" aria-keyshortcuts="Meta+Backspace" disabled={busy} onClick={() => { setDeleting(selected); }}>Delete</button></Write>
-          <button type="button" className="ghost" onClick={() => { setSelection(emptySelection); }}>Clear selection</button>
-        </div>
-      )}
 
-      <ContextMenu
-        label={menu?.kind === 'export' ? 'Export' : menu?.kind === 'more' ? `More actions for ${table.name}` : 'Record actions'}
-        position={menu?.position ?? null}
-        items={menu === null ? [] : menu.kind === 'export' ? exportItems : menu.kind === 'more' ? moreItems : rowItems(menu.keys ?? [])}
-        onClose={() => { setMenu(null); }}
-      />
+        <ContextMenu
+          label={menu?.kind === 'export' ? 'Export' : menu?.kind === 'more' ? `More actions for ${table.name}` : 'Record actions'}
+          position={menu?.position ?? null}
+          items={menu === null ? [] : menu.kind === 'export' ? exportItems : menu.kind === 'more' ? moreItems : rowItems(menu.keys ?? [])}
+          onClose={() => { setMenu(null); }}
+        />
+        <ConfirmDialog
+          open={leaving !== null}
+          title={openedKey === 'new' ? 'Discard the new record?' : `Discard changes to record ${openedKey ?? ''}?`}
+          description={openedKey === 'new' ? 'What you typed is not saved.' : `Your changes to ${changed.join(', ')} are not saved.`}
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
+          danger
+          onCancel={() => { setLeaving(null); }}
+          onConfirm={() => { if (leaving !== null) go(leaving.target); }}
+        />
+        <ConfirmDialog
+          open={deleting !== null}
+          title={`Delete ${counted(deleting?.length ?? 0)}?`}
+          description={`${deleting !== null && deleting.length <= 5 ? `${deleting.length === 1 ? 'Record' : 'Records'} ${deleting.join(', ')} of ${table.name} ${deleting.length === 1 ? 'is' : 'are'}` : `These records of ${table.name} are`} deleted for good.`}
+          confirmLabel={`Delete ${counted(deleting?.length ?? 0)}`}
+          cancelLabel="Cancel"
+          danger
+          onCancel={() => { if (!remove.isPending) setDeleting(null); }}
+          onConfirm={() => { if (deleting !== null && !remove.isPending) remove.mutate(deleting); }}
+        />
+        {setting ? <SetFieldDialog fields={table.fields} count={selected.length} busy={setField.isPending} error={setField.error} onClose={() => { setSetting(false); }} onApply={(field, value) => { setField.mutate({ field, value }); }} /> : null}
+        {importing === null ? null : (
+          <ImportPreviewDialog table={table.name} fileName={importing.fileName} plan={importing.plan} busy={importRows.isPending} error={importRows.error} onClose={() => { setImporting(null); }} onImport={() => { importRows.mutate(importing.plan); }} />
+        )}
+        {fieldsOpen ? <FieldsDialog backend={backend} collection={table} allCollections={[...tables]} onClose={() => { setFieldsOpen(false); }} onChanged={() => { void refresh(); }} /> : null}
+        {dropping && drop.lost === null ? (
+          <LossConfirm title={`Delete the table ${table.name}?`} confirmLabel="Delete table" busy={drop.busy} onCancel={() => { setDropping(false); }} onConfirm={() => { void drop.start(); }}>
+            <p>
+              The table <strong>{table.name}</strong>, its fields and its {counted(table.rows ?? 0)} are deleted. Endpoints that use it stop working until you change them.
+            </p>
+            <ErrorNote error={drop.error} />
+          </LossConfirm>
+        ) : null}
+        {drop.lost === null ? null : <LossDialog message={drop.lost.message} items={drop.lost.items} busy={drop.busy} onConfirm={() => void drop.confirm()} onCancel={() => { drop.cancel(); setDropping(false); }} />}
+      </section>
       {opened === null ? null : (
-        <RowDialog backend={backend} collection={table} {...(opened === 'new' ? {} : { row: opened })} onClose={() => { setOpened(null); }} onSaved={() => { setOpened(null); void refresh(); }} />
+        <RecordEditor
+          key={`${openedKey ?? ''}:${String(opened.n)}`}
+          backend={backend}
+          table={table}
+          row={opened.row}
+          canWrite={canWrite}
+          onStep={{ ...(above === undefined ? {} : { up: () => { requestOpen(above); } }), ...(below === undefined ? {} : { down: () => { requestOpen(below); } }) }}
+          onChanged={setChanged}
+          onSaved={onSaved}
+          onDelete={() => { if (openedKey !== null && openedKey !== 'new') setDeleting([openedKey]); }}
+          onClose={() => { requestOpen(null); }}
+        />
       )}
-      <ConfirmDialog
-        open={deleting !== null}
-        title={`Delete ${counted(deleting?.length ?? 0)}?`}
-        description={`${deleting !== null && deleting.length <= 5 ? `${deleting.length === 1 ? 'Record' : 'Records'} ${deleting.join(', ')} of ${table.name} ${deleting.length === 1 ? 'is' : 'are'}` : `These records of ${table.name} are`} deleted for good.`}
-        confirmLabel={`Delete ${counted(deleting?.length ?? 0)}`}
-        cancelLabel="Cancel"
-        danger
-        onCancel={() => { if (!remove.isPending) setDeleting(null); }}
-        onConfirm={() => { if (deleting !== null && !remove.isPending) remove.mutate(deleting); }}
-      />
-      {setting ? <SetFieldDialog fields={table.fields} count={selected.length} busy={setField.isPending} error={setField.error} onClose={() => { setSetting(false); }} onApply={(field, value) => { setField.mutate({ field, value }); }} /> : null}
-      {importing === null ? null : (
-        <ImportPreviewDialog table={table.name} fileName={importing.fileName} plan={importing.plan} busy={importRows.isPending} error={importRows.error} onClose={() => { setImporting(null); }} onImport={() => { importRows.mutate(importing.plan); }} />
-      )}
-      {fieldsOpen ? <FieldsDialog backend={backend} collection={table} allCollections={[...tables]} onClose={() => { setFieldsOpen(false); }} onChanged={() => { void refresh(); }} /> : null}
-      {dropping && drop.lost === null ? (
-        <LossConfirm title={`Delete the table ${table.name}?`} confirmLabel="Delete table" busy={drop.busy} onCancel={() => { setDropping(false); }} onConfirm={() => { void drop.start(); }}>
-          <p>
-            The table <strong>{table.name}</strong>, its fields and its {counted(table.rows ?? 0)} are deleted. Endpoints that use it stop working until you change them.
-          </p>
-          <ErrorNote error={drop.error} />
-        </LossConfirm>
-      ) : null}
-      {drop.lost === null ? null : <LossDialog message={drop.lost.message} items={drop.lost.items} busy={drop.busy} onConfirm={() => void drop.confirm()} onCancel={() => { drop.cancel(); setDropping(false); }} />}
-    </section>
+    </div>
   );
 }

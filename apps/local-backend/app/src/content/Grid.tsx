@@ -25,6 +25,10 @@ export interface GridProps {
   onDelete: (keys: readonly string[]) => void;
   /** Right-click, Shift+F10 or the Menu key on a row. */
   onMenu: (request: GridMenuRequest) => void;
+  /** The id of the record open beside the grid; its row is marked. */
+  current?: string | null;
+  /** The focused cell moved to another row (arrow keys or a click), so an open record can follow it. */
+  onCursorRow?: (row: Row) => void;
 }
 
 /** Column 0 selects the row, column 1 is the id, and each field follows. */
@@ -64,7 +68,7 @@ function Editor({ field, draft, label, onDraft, onKey, onBlur }: Readonly<{ fiel
 }
 
 /** The records of one table as a spreadsheet-like grid: one focused cell, inline edit and multi-select. */
-export function Grid({ table, fields, rows, selection, onSelection, canWrite, sort, onSort, onCommit, onOpen, onDelete, onMenu }: GridProps) {
+export function Grid({ table, fields, rows, selection, onSelection, canWrite, sort, onSort, onCommit, onOpen, onDelete, onMenu, current = null, onCursorRow }: GridProps) {
   const ids = rows.map(rowKey);
   const lastCol = FIRST_FIELD + fields.length - 1;
   const [cursor, setCursor] = useState<Cell>({ row: 0, col: 1 });
@@ -75,8 +79,14 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
   const here = { row: Math.min(cursor.row, Math.max(0, rows.length - 1)), col: Math.min(cursor.col, lastCol) };
   const selected = selection.selected.filter((key) => ids.includes(key));
 
-  const focusCell = (cell: Cell) => {
+  /** Moves the cursor; a move to another row is reported so the record beside the grid follows. */
+  const moveCursor = (cell: Cell) => {
+    const row = rows[cell.row];
+    if (cell.row !== here.row && row !== undefined) onCursorRow?.(row);
     setCursor(cell);
+  };
+  const focusCell = (cell: Cell) => {
+    moveCursor(cell);
     pendingFocus.current = cell;
   };
   useLayoutEffect(() => {
@@ -170,7 +180,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
   };
   const onCellClick = (event: MouseEvent<HTMLElement>, cell: Cell) => {
     const key = ids[cell.row];
-    setCursor(cell);
+    moveCursor(cell);
     if (key !== undefined && (event.metaKey || event.ctrlKey || event.shiftKey)) onSelection(selectItem(ids, selection, key, event));
   };
   const onCellDouble = (cell: Cell) => {
@@ -215,7 +225,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
         onKeyDown={(event) => { const found = cellOf(event.target); if (found) onCellKey(event, found.cell, found.element); }}
         onClick={(event) => { const found = cellOf(event.target); if (found) onCellClick(event, found.cell); }}
         onDoubleClick={(event) => { const found = cellOf(event.target); if (found) onCellDouble(found.cell); }}
-        onFocus={(event) => { const found = cellOf(event.target); if (found && (found.cell.row !== cursor.row || found.cell.col !== cursor.col)) setCursor(found.cell); }}
+        onFocus={(event) => { const found = cellOf(event.target); if (found && (found.cell.row !== cursor.row || found.cell.col !== cursor.col)) moveCursor(found.cell); }}
       >
         {rows.map((row, r) => {
           const key = rowKey(row);
@@ -226,7 +236,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
             tabIndex: here.row === r && here.col === col && editing === null ? 0 : -1,
           });
           return (
-            <tr key={key} aria-selected={isSelected} className={isSelected ? 'selected' : undefined} onContextMenu={(event) => { onRowMenu(event, key); }}>
+            <tr key={key} aria-selected={isSelected} aria-current={current === key ? 'true' : undefined} className={[isSelected ? 'selected' : '', current === key ? 'current' : ''].join(' ').trim() || undefined} onContextMenu={(event) => { onRowMenu(event, key); }}>
               <td {...props(0)} className="content-check">
                 <input type="checkbox" tabIndex={-1} aria-label={`Select record ${key}`} checked={isSelected} readOnly onClick={(event) => { event.stopPropagation(); setCursor({ row: r, col: 0 }); toggle(key, event.shiftKey); }} />
               </td>
