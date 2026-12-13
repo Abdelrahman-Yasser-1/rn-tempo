@@ -24,10 +24,6 @@ import { BackendOnly } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
-import { MocksScreen } from '../mocks/MocksScreen';
-import { SettingsPage } from '../settings/SettingsPage';
-import { TrafficScreen } from '../traffic/TrafficScreen';
-import { ContentPlace } from '../content/ContentPlace';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
@@ -48,6 +44,11 @@ import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } f
 
 /** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
 const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
+// Each place loads when it first opens, so the first download stays small (AC-LP-6).
+const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
+const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
+const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
+const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
 const Tour = lazy(() => import('../guide/Tour').then((module) => ({ default: module.Tour })));
@@ -430,6 +431,7 @@ function SignalWindow() {
               <RoleProvider role={roleFor(backend.path)}>
                 <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
+                  <Suspense fallback={<p className="muted" role="status">{`Loading ${PLACE_NAMES[place]}…`}</p>}>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
@@ -450,6 +452,7 @@ function SignalWindow() {
                   ) : (
                     <ContentPlace key={backend.path} backend={backend} />
                   )}
+                  </Suspense>
                 </div>
               </RoleProvider>
             ) : (
