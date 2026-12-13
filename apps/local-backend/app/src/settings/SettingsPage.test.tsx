@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { WEB_CAPABILITIES } from '../api/client';
 import type { Role } from '../api/team';
 import type { BackendStatus, CertInfo, HttpRequest } from '../api/types';
 import { RoleProvider } from '../hooks/team';
@@ -140,6 +141,22 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     await userEvent.click(within(on).getByRole('button', { name: 'Make a new certificate…' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Make a new certificate' }));
     expect(api.engineCli).toHaveBeenCalledWith('/work/shop', { kind: 'certs' });
+  });
+
+  it('AC-D4-69: in a browser, device trust says it runs in the desktop app and offers no device actions', async () => {
+    const api = makeApi({
+      capabilities: WEB_CAPABILITIES,
+      admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
+      certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20' }),
+    });
+    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
+    const section = await server();
+    expect(await within(section).findByText(/Device discovery and installing the CA run in the desktop app/)).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Make a new certificate…' })).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
+    expect(within(section).queryByRole('button', { name: /Android|iOS|simulator/i })).toBeNull();
+    expect(api.listDevices).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('Public API access')).toBeNull();
   });
 
   it('AC-D4-5: checks whether a browser call from a pasted origin would pass, with the settings on screen', async () => {

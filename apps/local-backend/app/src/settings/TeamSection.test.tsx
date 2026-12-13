@@ -312,6 +312,35 @@ describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
     expect(await within(section).findByText('Nothing recorded yet.')).toBeInTheDocument();
   });
 
+  it('AC-D4-68: on a team server an admin sets Public API access in Server and HTTPS, and Save writes it', async () => {
+    const puts: unknown[] = [];
+    renderWithApi(
+      <RoleProvider role="admin">
+        <SettingsPage backend={RUNNING} onOpen={vi.fn()} />
+      </RoleProvider>,
+      makeApi({
+        capabilities: WEB_CAPABILITIES,
+        team: makeTeam(),
+        admin: adminRoutes({
+          'GET /definition': () => ({ name: 'shop', port: 8556, https: false, endpoints: [], collections: [] }),
+          'PUT /definition': (request) => (puts.push(JSON.parse(request.body ?? '{}')), JSON.parse(request.body ?? '{}') as unknown),
+          'GET /stats': () => ({}),
+        }),
+      }),
+    );
+    const section = await screen.findByRole('region', { name: 'Server and HTTPS' });
+    const access = await within(section).findByLabelText('Public API access');
+    expect(access).toHaveValue('open');
+    await userEvent.selectOptions(access, 'key');
+    const bar = screen.getByRole('region', { name: 'Unsaved changes' });
+    expect(bar).toHaveTextContent('public API access');
+    await userEvent.click(within(bar).getByRole('button', { name: /^Save/ }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(puts[0]).toMatchObject({ publicAccess: 'key' });
+  });
+
   it('AC-D4-67: leaves Team out for an editor, who sees Settings view-only, and outside a team server', () => {
     const first = settings(makeTeam(), 'editor');
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });
