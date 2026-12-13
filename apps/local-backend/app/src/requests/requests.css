@@ -1213,3 +1213,39 @@
 .runner-folder-view .runner-run-table select {
   max-width: 220px;
 }
+
+/* Schema completion in the GraphQL query (T17.E7, design 12). */
+.runner-gql-query {
+  display: grid;
+  gap: var(--md-s2);
+}
+.runner-gql-suggest {
+  margin: 0;
+  padding: var(--md-s1);
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  background: var(--md-elev);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.runner-gql-suggest li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  padding: var(--md-s1) var(--md-s3);
+  border-radius: var(--md-r1);
+  cursor: pointer;
+}
+.runner-gql-suggest li[aria-selected='true'] {
+  background: var(--md-elev2);
+  color: var(--md-chalk);
+}
+.runner-gql-detail {
+  color: var(--md-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
