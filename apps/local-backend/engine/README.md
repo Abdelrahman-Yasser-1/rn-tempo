@@ -721,12 +721,13 @@ environments/
   A request keeps at most 10, each with a text body of at most 256 KB. Headers that can carry a session or a key
   (`Set-Cookie`, `Authorization`, names with token, secret, key or password) are left out and named in `leftOut`, since
   the file is committed. Saving the request with `PUT /runner/request` keeps its examples.
-- **Folder variables and auth:** `GET` and `PUT /runner/folder-settings` read and replace a collection's or folder's
-  `variables` (`[{ name, value }]`) and `auth` (Bearer, Basic or an API key in a header or the query), kept in its
-  `.folder.json` beside the order. `?inherited=true` gives what a request at `path` gets from its folders. A send that
-  names its saved request's `path`, and every request of a collection run, use them: an environment's values win over
-  a folder's and an inner folder's over an outer one's, and a request that sets no auth of its own gets the nearest
-  folder's. The file is committed with the folder, so keep a real token in an environment's secret as `{{token}}`.
+- **Folder variables, auth and headers:** `GET` and `PUT /runner/folder-settings` read and replace a collection's or
+  folder's `variables` (`[{ name, value }]`), `auth` (Bearer, Basic or an API key in a header or the query) and
+  `headers` (`[{ name, value }]`, at most 50), kept in its `.folder.json` beside the order. `?inherited=true` gives what
+  a request at `path` gets from its folders. A send that names its saved request's `path`, and every request of a
+  collection run, use them: an environment's values win over a folder's and an inner folder's over an outer one's, a
+  request gets each folder header whose name (without case) it doesn't set itself, and a request that sets no auth of
+  its own gets the nearest folder's. The file is committed with the folder, so keep a real token in an environment's secret as `{{token}}`.
   Reading needs the viewer role and changing the editor role.
 - **Names** are ones every system can store: no `/ \ : * ? " < > |`, no leading dot, no `..`, at most 8 levels. No
   symbolic link is followed, so nothing outside these folders is read or written.

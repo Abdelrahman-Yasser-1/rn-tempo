@@ -768,8 +768,8 @@ export type RunnerFolderAuth =
   | { kind: 'apikey'; name: string; place: 'header' | 'query'; value: string };
 
 /**
- * `GET /runner/folder-settings?path=…` and `PUT /runner/folder-settings`: a collection's or folder's own variables
- * and auth, kept in its hidden `.folder.json` (so they are committed with it: put a real token in an environment's
+ * `GET /runner/folder-settings?path=…` and `PUT /runner/folder-settings`: a collection's or folder's own variables,
+ * auth and headers, kept in its hidden `.folder.json` (so they are committed with it: put a real token in an environment's
  * secret and write `{{token}}` here). A send names its saved request's `path`, and a run its folder, to use them:
  * an environment's values win over a folder's, and an inner folder's over an outer one's.
  */
@@ -777,16 +777,23 @@ export interface RunnerFolderSettings {
   path: string;
   variables: { name: string; value: string }[];
   auth?: RunnerFolderAuth;
+  /**
+   * Headers every request inside sends, unless it sets a header of that name itself (names compare without case).
+   * Values may hold `{{variables}}`. At most 50.
+   */
+  headers?: { name: string; value: string }[];
 }
 
 /**
  * `GET /runner/folder-settings?path=…&inherited=true`: what a saved request (or folder) gets from the folders around
- * it: their variables merged, inner over outer, and the nearest auth with the folder it comes from.
+ * it: their variables and headers merged, inner over outer, and the nearest auth with the folder it comes from.
  */
 export interface RunnerInherited {
   variables: Record<string, string>;
   auth?: RunnerFolderAuth;
   authFrom?: string;
+  /** The folders' headers, an inner folder's over an outer one's of the same name, each with the folder it comes from. */
+  headers?: { name: string; value: string; from: string }[];
 }
 
 /** The answer of `POST /runner/move` and `POST /runner/duplicate`: where the entry is now. */

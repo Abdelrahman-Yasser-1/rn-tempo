@@ -136,6 +136,25 @@ describe('folder variables and auth', () => {
     writeFileSync(join(dir, 'requests/Shop/Cart/.folder.json'), '{ not json');
     expect(runner.inherited('Shop/Cart/Add', 'request').authFrom).toBe('Shop');
   });
+
+  it('keeps folder headers and merges them inner over outer, names without case', () => {
+    const { files: runner, dir } = files();
+    runner.writeRequest('Shop/Cart/Add', listTodos);
+    const saved = runner.writeFolderSettings({ path: 'Shop', variables: [], headers: [{ name: 'Accept', value: 'application/json' }, { name: 'X-Tenant', value: 'outer' }] });
+    expect(saved).toEqual({ path: 'Shop', variables: [], headers: [{ name: 'Accept', value: 'application/json' }, { name: 'X-Tenant', value: 'outer' }] });
+    expect(JSON.parse(readFileSync(join(dir, 'requests/Shop/.folder.json'), 'utf8'))).toEqual({ headers: saved.headers });
+    runner.writeFolderSettings({ path: 'Shop/Cart', variables: [], headers: [{ name: 'x-tenant', value: '{{tenant}}' }] });
+    expect(runner.inherited('Shop/Cart/Add', 'request')).toEqual({
+      variables: {},
+      headers: [
+        { name: 'Accept', value: 'application/json', from: 'Shop' },
+        { name: 'x-tenant', value: '{{tenant}}', from: 'Shop/Cart' },
+      ],
+    });
+    expect(() => runner.writeFolderSettings({ path: 'Shop', variables: [], headers: [{ name: 'A', value: '' }, { name: 'a', value: '' }] })).toThrow('listed twice');
+    expect(() => runner.writeFolderSettings({ path: 'Shop', variables: [], headers: [{ name: 'bad name', value: '' }] })).toThrow('"headers" is');
+    expect(runner.writeFolderSettings({ path: 'Shop', variables: [], headers: [] })).toEqual({ path: 'Shop', variables: [] });
+  });
 });
 
 describe('a collection run with folder settings', () => {
