@@ -1,0 +1,356 @@
+/* Traffic (T1): the section list, the live list, the last-hour line and the request detail.
+   Values come from the Night Yard tokens (src/design/tokens.css). */
+.signal-place.traffic-place {
+  padding: 0;
+  height: 100%;
+}
+.traffic {
+  display: grid;
+  grid-template-columns: var(--md-sectionList) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: var(--md-fs-base);
+}
+.traffic-sections {
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+  overflow: auto;
+  padding: var(--md-s6) var(--md-s4);
+}
+.traffic-group {
+  margin: var(--md-s6) var(--md-s4) var(--md-s2);
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.traffic-sections ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.traffic-sections button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  min-height: var(--md-row);
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  text-align: left;
+  padding: 0 var(--md-s4);
+  border-radius: var(--md-r2);
+}
+.traffic-sections button:hover:not(:disabled) {
+  background: var(--md-elev);
+}
+.traffic-sections button[aria-current='page'] {
+  background: var(--md-elev2);
+  box-shadow: inset 2px 0 0 var(--md-live);
+}
+.traffic-count {
+  margin-left: auto;
+  color: var(--md-faint);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.traffic-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--md-s8) var(--md-s9);
+  gap: var(--md-s5);
+}
+.traffic-main[hidden] {
+  display: none;
+}
+.traffic-live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s5);
+  min-height: 0;
+}
+.traffic-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--md-s6);
+  flex-wrap: wrap;
+}
+.traffic-head h2 {
+  margin: 0 0 var(--md-s1);
+  font-size: var(--md-fs-title);
+  font-weight: var(--md-fw-semibold);
+}
+.traffic-actions {
+  display: flex;
+  gap: var(--md-s3);
+}
+.traffic-muted {
+  margin: 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.traffic-mono {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.traffic-label {
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The last-hour line: one button per minute, errors stacked in red at the bottom of the bar. */
+.traffic-hour-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  flex-wrap: wrap;
+  margin-bottom: var(--md-s3);
+}
+.traffic-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 44px;
+}
+.traffic-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-r1);
+  background: transparent;
+}
+.traffic-bar:hover:not(:disabled) {
+  background: var(--md-elev);
+}
+.traffic-bar-fill {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  border-radius: 1.5px;
+  background: var(--md-live-dim);
+  box-shadow: inset 0 0 0 1px var(--md-live);
+  overflow: hidden;
+}
+.traffic-bar[aria-pressed='true'] .traffic-bar-fill {
+  background: var(--md-live);
+}
+.traffic-bar-errors {
+  display: block;
+  width: 100%;
+  background: var(--md-failed);
+}
+
+/* Filters. */
+.traffic-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  flex-wrap: wrap;
+}
+.traffic-search {
+  flex: 1;
+  min-width: 200px;
+}
+.traffic-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 1px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-input);
+}
+.traffic-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--md-dim);
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s5);
+  border-radius: var(--md-r2);
+}
+.traffic-seg button[aria-pressed='true'] {
+  background: var(--md-elev2);
+  color: var(--md-chalk);
+}
+.traffic-empty {
+  margin: var(--md-s8) 0;
+  color: var(--md-dim);
+}
+
+/* The list, with the detail beside it once a row is picked. */
+.traffic-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--md-s6);
+  min-height: 0;
+}
+.traffic-body.split {
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
+}
+.traffic-table-wrap {
+  overflow: auto;
+}
+.traffic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--md-fs-sm);
+}
+.traffic-table th {
+  text-align: left;
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--md-faint);
+  padding: 0 var(--md-s5) var(--md-s3);
+  border-bottom: 1px solid var(--md-line);
+}
+.traffic-table td {
+  height: var(--md-row);
+  padding: 0 var(--md-s5);
+  border-bottom: 1px solid var(--md-line);
+  color: var(--md-dim);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.traffic-table tbody tr {
+  cursor: pointer;
+}
+.traffic-table tbody tr:hover td {
+  background: var(--md-elev);
+}
+.traffic-table tr.on td {
+  background: var(--md-live-dim);
+}
+.traffic-path button {
+  color: var(--md-chalk);
+}
+.traffic-path .traffic-chip {
+  margin-left: var(--md-s3);
+}
+
+/* Methods, coloured as in the design: GET green, POST blue, PUT purple, PATCH amber, DELETE red. */
+.traffic-method {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+  color: var(--md-dim);
+}
+.traffic-method.get {
+  color: var(--md-healthy);
+}
+.traffic-method.post {
+  color: var(--md-machine);
+}
+.traffic-method.put {
+  color: var(--md-mock);
+}
+.traffic-method.patch {
+  color: var(--md-live);
+}
+.traffic-method.delete {
+  color: var(--md-failed);
+}
+
+/* Status: a shape and the code, never colour alone. */
+.traffic-status {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+}
+.traffic-status.healthy {
+  color: var(--md-healthy);
+}
+.traffic-status.live {
+  color: var(--md-live);
+}
+.traffic-status.failed {
+  color: var(--md-failed);
+}
+
+/* Who served it: a word on a chip. */
+.traffic-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 var(--md-s3);
+  border-radius: var(--md-r1);
+  border: 1px solid var(--md-line2);
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+}
+.traffic-chip.mock {
+  color: var(--md-mock);
+  background: var(--md-mock-dim);
+}
+.traffic-chip.machine {
+  color: var(--md-machine);
+  background: var(--md-machine-dim);
+}
+.traffic-chip.failed {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
+
+.traffic-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  min-width: 0;
+  padding: var(--md-s6);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  background: var(--md-panel);
+  overflow: auto;
+}
+.traffic-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-s4);
+}
+.traffic-detail-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--md-fs-md);
+  word-break: break-all;
+}
+.traffic-detail h4 {
+  margin: var(--md-s4) 0 0;
+  font-size: var(--md-fs-sm);
+}
+.traffic-detail pre {
+  padding: var(--md-s4) var(--md-s5);
+  border-radius: var(--md-r3);
+  background: var(--md-input);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+
+@media (max-width: 959px) {
+  .traffic {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .traffic-sections {
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .traffic-main {
+    padding: var(--md-s7);
+  }
+  .traffic-body.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
