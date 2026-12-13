@@ -25,6 +25,7 @@ import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { MocksScreen } from '../mocks/MocksScreen';
+import { Data } from '../tabs/Data';
 import { TeamTab } from '../tabs/Team';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
@@ -70,6 +71,8 @@ function SignalWindow() {
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
+  /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
+  const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
   const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
@@ -120,6 +123,7 @@ function SignalWindow() {
   };
   /** Mocks, Content and Requests belong to a backend: the open one, else the last one used, else the first in the list. */
   const select = (id: RailId) => {
+    setContentTable(null);
     if (id === 'home') {
       dispatch({ type: 'home' });
       return;
@@ -438,7 +442,20 @@ function SignalWindow() {
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
-                    <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} />} />
+                    <BackendOnly
+                      backend={backend}
+                      show={() => (
+                        <MocksScreen
+                          backend={backend}
+                          onOpenTable={(name) => {
+                            setContentTable({ backend: backend.path, name });
+                            open(backend.path, 'content');
+                          }}
+                        />
+                      )}
+                    />
+                  ) : place === 'content' && contentTable?.backend === backend.path ? (
+                    <BackendOnly backend={backend} show={(path) => <Data key={contentTable.name} backend={path} initial={contentTable.name} />} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}

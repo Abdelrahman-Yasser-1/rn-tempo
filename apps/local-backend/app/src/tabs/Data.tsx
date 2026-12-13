@@ -284,10 +284,10 @@ function Rows({ backend, collection, all }: { backend: string; collection: Colle
   );
 }
 
-/** Collections on the left, the records of the chosen one on the right. */
-export function Data({ backend }: { backend: string }) {
+/** Collections on the left, the records of the chosen one (`initial` first) on the right. */
+export function Data({ backend, initial }: { backend: string; initial?: string }) {
   const collections = useAdminQuery<CollectionDef[]>(backend, '/collections');
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(initial ?? null);
   const [adding, setAdding] = useState(false);
   const refresh = useRefresh(backend);
 

@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
+import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
 import { AREAS, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
@@ -387,4 +387,34 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
       expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument();
     },
   );
+});
+
+it('AC-D1-16: "Fields from" on a crud route opens its table in Content', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+  const collections = [
+    { name: 'products', fields: [{ name: 'title', type: 'string' }], rows: 0 },
+    { name: 'cart_items', fields: [{ name: 'note', type: 'string' }], rows: 0 },
+  ];
+  const definition = {
+    name: 'shop',
+    collections,
+    endpoints: [{ id: 'post.items', type: 'crud', method: 'POST', path: '/items', collection: 'cart_items', action: 'create' }],
+  };
+  renderWithApi(
+    <Window />,
+    makeApi({
+      listBackends: () => Promise.resolve([RUNNING]),
+      admin: adminRoutes({
+        'GET /definition': () => definition,
+        'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+        'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+        'GET /collections': () => collections,
+        'GET /collections/:name/rows': () => ({ rows: [], total: 0 }),
+      }),
+    }),
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Open the cart_items table in Content' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Content' })).toBeInTheDocument();
+  const list = await screen.findByRole('complementary', { name: 'Collections' });
+  expect(within(list).getByRole('button', { current: true })).toHaveTextContent('cart_items');
 });
