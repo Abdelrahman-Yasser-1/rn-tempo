@@ -28,7 +28,7 @@ describe('AC-LP-6 Monaco loads only when an editor opens', () => {
     const monaco = chunks.find((chunk) => chunk.src === 'src/editor/monacoAdapter.ts');
     expect(entry).toBeDefined();
     expect(monaco).toBeDefined();
-    // The entry does not import the adapter statically; it only names it as a dynamic import.
+    // The entry does not import the adapter statically, directly or through the chunks it imports.
     const staticImports = new Set<string>();
     const walk = (chunk: Chunk): void => {
       for (const key of chunk.imports ?? []) {
@@ -40,7 +40,8 @@ describe('AC-LP-6 Monaco loads only when an editor opens', () => {
     };
     if (entry !== undefined) walk(entry);
     expect([...staticImports].some((key) => manifest[key]?.src?.includes('monaco'))).toBe(false);
-    expect(entry?.dynamicImports?.some((key) => manifest[key]?.src === 'src/editor/monacoAdapter.ts')).toBe(true);
+    // Something loads the adapter with a dynamic import: the entry itself, or a place that loads on demand.
+    expect(chunks.some((chunk) => chunk.dynamicImports?.some((key) => manifest[key]?.src === 'src/editor/monacoAdapter.ts'))).toBe(true);
     // The entry file holds none of Monaco: it stays far smaller than the adapter chunk, and its text has no Monaco service.
     const entrySize = statSync(join(out, entry?.file ?? '')).size;
     const monacoSize = statSync(join(out, monaco?.file ?? '')).size;

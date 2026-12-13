@@ -44,7 +44,7 @@ describe('App', () => {
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(rail.getByRole('button', { name: 'Content' })).toHaveFocus();
     expect(rail.getByRole('button', { name: 'Content' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('Tables, users, media and content are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
+    expect(await screen.findByText('Tables, users, media and content are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
   });
 
   it('New backend is two steps: the folder, then the starting point', async () => {
