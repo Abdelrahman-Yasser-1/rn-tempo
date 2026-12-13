@@ -7,8 +7,8 @@ import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { atLeast } from '../api/team';
 import { useRole, Write } from '../hooks/team';
 import { Content } from '../tabs/Content';
-import { Media } from '../tabs/Media';
 import { ErrorNote } from '../ui/bits';
+import { MediaScreen } from './MediaScreen';
 import { NewTableDialog } from './TableDialogs';
 import { TablesScreen } from './TablesScreen';
 import { UsersScreen } from './UsersScreen';
@@ -81,7 +81,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
   if (collections.isError) body = <ErrorNote error={collections.error} />;
   else if (collections.data === undefined) body = <p className="muted content-empty" role="status">Loading the tables…</p>;
   else if (current?.kind === 'users') body = <UsersScreen backend={backend.path} />;
-  else if (current?.kind === 'media') body = <div className="content-legacy"><Media backend={backend} /></div>;
+  else if (current?.kind === 'media') body = <MediaScreen backend={backend} onOpen={(use) => { setChosen(use.kind === 'record' ? { kind: 'table', name: use.collection } : { kind: 'entries' }); }} />;
   else if (current?.kind === 'entries') body = <div className="content-legacy"><Content backend={backend.path} /></div>;
   else if (table !== undefined) body = <TablesScreen key={table.name} backend={backend.path} table={table} tables={tables.map((item) => item.name)} />;
   else {

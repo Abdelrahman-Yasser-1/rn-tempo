@@ -40,7 +40,7 @@ describe('Content place (T17.D2, design D1)', () => {
     expect(screen.getByText('No records yet. Choose New record, or Import a JSON or CSV file.')).toBeInTheDocument();
   });
 
-  it('AC-D2-31: Users and tokens opens its Night Yard screen, and Media still shows its earlier one', async () => {
+  it('AC-D2-31: Users and tokens and Media open their Night Yard screens', async () => {
     const api = makeApi({
       admin: adminRoutes({
         'GET /collections': () => collections,
@@ -58,6 +58,7 @@ describe('Content place (T17.D2, design D1)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Media' }));
     expect(screen.getByRole('button', { name: 'Media' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('heading', { level: 2, name: 'Users and tokens' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Media' })).toBeInTheDocument();
   });
 
   it('AC-D2-32: with no tables, the empty state makes the first one and links to the guide', async () => {
