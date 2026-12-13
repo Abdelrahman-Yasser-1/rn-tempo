@@ -1,16 +1,19 @@
 ---
-title: Data
-summary: Create collections, edit records and move data with JSON or CSV files.
+title: Content and tables
+summary: Edit table records in a grid, select several at once and move data with JSON or CSV files.
 screen: [data]
-keywords: [collection, records, fields, json, csv, response]
+keywords: [table, collection, records, fields, grid, json, csv, import, export, response]
 level: basics
+questions: [How do I edit a record?, How do I import records from a CSV file?]
 ---
-# Collections and records
+# Content and tables
 
-Data shows the collections in the running backend. Choose a collection to inspect its records. New collection creates an empty collection; give it a name beginning with a lowercase letter, followed by letters, digits or underscores.
+Content lists the running backend's tables, then Content, Users and tokens, and Media. Choose a table to see its records in a grid. The header shows how many records it holds, the address that serves it and its number of fields. The + button makes a new table; add its fields with Edit fields in the ••• menu.
 
-Choose Edit fields to define the collection before adding records. Add record opens an editor for those fields. Existing records can be edited or deleted. The table includes each record's id, and pages through records in groups of 25. Search text fields narrows the records shown.
+Double-click a cell, or press ↵ on it, to edit it. Tab saves and moves to the next cell, Esc cancels and ↵ saves. Arrow keys move between cells. ↵ on an id opens the whole record. Choose a column header to sort by it.
 
-Export JSON and Export CSV save collection records. Import accepts a JSON or CSV file and reports how many records were added, including failures when a row could not be imported. Importing and editing require write access.
+Select records with their checkboxes, ⌘-click, ⇧-click or Space. The bar below the grid can set one field on all of them, duplicate them, export them or delete them; deleting always asks first. ⌘⌫ asks to delete the selection.
 
-Show database file is available when the app can reveal local files. Dropping a collection removes its records and may require confirmation about affected definitions. Check that you have the data you need before confirming a deletion.
+Export saves the whole table as JSON or CSV. Import reads a JSON or CSV file and previews its records first, naming any columns the table has no field for, which are left out. Editing and importing need write access.
+
+A stopped backend shows one line: start it to see and edit its content.
