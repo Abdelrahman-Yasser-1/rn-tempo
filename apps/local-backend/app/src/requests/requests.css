@@ -1336,3 +1336,11 @@
   max-width: 14rem;
   font-size: var(--md-fs-sm);
 }
+.runner-file-body {
+  display: grid;
+  gap: var(--md-s2);
+  max-width: 40rem;
+}
+.runner-file-path {
+  font-family: var(--md-mono);
+}

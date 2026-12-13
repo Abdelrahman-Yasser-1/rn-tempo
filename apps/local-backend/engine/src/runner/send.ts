@@ -7,6 +7,7 @@ import { performance } from 'node:perf_hooks';
 import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
 
 import type { Engine } from '../engine.ts';
+import { sniffMime } from '../media.ts';
 import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
 import { publicPathOk } from '../public-path.ts';
 import type { RunnerFolderAuth, RunnerHeader, RunnerInherited, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
@@ -15,6 +16,17 @@ import { parseRunnerRequest } from './request.ts';
 
 /** A request that cannot be sent, with a reason for a person (a 400). */
 export class RunnerSendError extends Error {}
+
+/**
+ * Reads the files a request sends (a binary body, a form's file fields). Only a local engine has one: its files are in
+ * the backend folder (`RunnerFiles.bodyFile`). Throws `RunnerSendError` for a file it won't read.
+ */
+export interface BodyFiles {
+  read(path: string): { bytes: Buffer; name: string };
+}
+
+/** Why a request that sends a file can't be sent here. */
+export const FILES_LOCAL_ONLY = 'This request sends a file, and files are sent only by the engine on your own machine.';
 
 /** A request that was sent but failed on the way (no answer, refused, timed out): a 502 with the reason. */
 export class RunnerNetworkError extends Error {}
@@ -75,14 +87,19 @@ export function resolveVariables(request: RunnerRequest, variables: Record<strin
               ? { kind: 'form', fields: body.fields.map((field) => ('file' in field ? field : { name: field.name, value: fill(field.value) })) }
               : body.kind === 'graphql'
                 ? { kind: 'graphql', query: fill(body.query), ...(body.variables === undefined ? {} : { variables: fill(body.variables) }), ...(body.operationName === undefined ? {} : { operationName: fill(body.operationName) }) }
-                : { kind: body.kind, text: fill(body.text) },
+                : body.kind === 'file'
+                  ? body
+                  : { kind: body.kind, text: fill(body.text) },
         }),
   };
   return { request: resolved, missing: [...missing] };
 }
 
-/** The bytes to send and the headers to send them with (a form becomes multipart; JSON without a Content-Type gets one). */
-export function encodeBody(given: RunnerRequest): { headers: RunnerHeader[]; bytes: Buffer | undefined } {
+/**
+ * The bytes to send and the headers to send them with (a form becomes multipart; JSON without a Content-Type gets one).
+ * A file, as the body or a form field, is read with `files`; without it, a request with a file is refused.
+ */
+export function encodeBody(given: RunnerRequest, files?: BodyFiles): { headers: RunnerHeader[]; bytes: Buffer | undefined } {
   const http = graphqlAsHttp(given, true);
   if (!http.ok) throw new RunnerSendError(http.problem);
   const request = http.request;
@@ -90,15 +107,31 @@ export function encodeBody(given: RunnerRequest): { headers: RunnerHeader[]; byt
   if (body === undefined) return { headers: request.headers, bytes: undefined };
   if (body.kind === 'graphql') throw new RunnerSendError('A GraphQL body was not turned into JSON.');
   const hasType = request.headers.some((header) => header.name.toLowerCase() === 'content-type');
+  const readFile = (path: string): { bytes: Buffer; name: string; type: string } => {
+    if (files === undefined) throw new RunnerSendError(FILES_LOCAL_ONLY);
+    const read = files.read(path);
+    return { ...read, type: sniffMime(read.bytes.subarray(0, 4096)) ?? 'application/octet-stream' };
+  };
+  if (body.kind === 'file') {
+    if (body.file.trim() === '') throw new RunnerSendError('Write the path of the file to send, such as fixtures/lamp.png.');
+    const file = readFile(body.file);
+    const headers = hasType ? request.headers : [...request.headers, { name: 'Content-Type', value: file.type }];
+    return { headers, bytes: file.bytes };
+  }
   if (body.kind !== 'form') {
     const headers = body.kind === 'json' && !hasType ? [...request.headers, { name: 'Content-Type', value: 'application/json' }] : request.headers;
     return { headers, bytes: Buffer.from(body.text, 'utf8') };
   }
   const boundary = `----RunnerBoundary${randomBytes(12).toString('hex')}`;
+  const quoted = (text: string): string => text.replace(/["\r\n]/g, (char) => (char === '"' ? '%22' : ' '));
   const parts: Buffer[] = [];
   for (const field of body.fields) {
-    if ('file' in field) throw new RunnerSendError(`The form field "${field.name}" is a file, and files are not sent yet. Send it as text, or leave it out.`);
-    const name = field.name.replace(/["\r\n]/g, (char) => (char === '"' ? '%22' : ' '));
+    const name = quoted(field.name);
+    if ('file' in field) {
+      const file = readFile(field.file);
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"; filename="${quoted(file.name)}"\r\nContent-Type: ${file.type}\r\n\r\n`, 'utf8'), file.bytes, Buffer.from('\r\n', 'utf8'));
+      continue;
+    }
     parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${field.value}\r\n`, 'utf8'));
   }
   parts.push(Buffer.from(`--${boundary}--\r\n`, 'utf8'));
@@ -346,13 +379,14 @@ function withJarCookies(own: string | undefined, jar: string | undefined): strin
 /**
  * Sends a runner request from this machine, following redirects as browsers do (each address checked against `policy`).
  * With `jar` (and `settings.cookies` not false), each hop sends the jar's cookies for its address and keeps the ones
- * its response sets, so a login's session cookie reaches the next hop and the next send.
+ * its response sets, so a login's session cookie reaches the next hop and the next send. With `files`, the request can
+ * send files from the backend folder.
  */
-export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy, jar?: SendCookies): Promise<RunnerResponse> {
+export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy, jar?: SendCookies, files?: BodyFiles): Promise<RunnerResponse> {
   const cookies = settings.cookies === false ? undefined : jar;
   const startedAt = performance.now();
   const deadline = Date.now() + clampTimeout(settings.timeoutMs);
-  const encoded = encodeBody(request);
+  const encoded = encodeBody(request, files);
   let url = checkUrl(request.url, policy);
   let method = request.method;
   let headers = encoded.headers;

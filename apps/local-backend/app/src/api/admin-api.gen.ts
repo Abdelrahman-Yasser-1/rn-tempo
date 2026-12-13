@@ -487,9 +487,10 @@ export type RunnerFormField = { name: string; value: string } | { name: string; 
  * A runner request's body. `json` and `text` keep the exact text (the Content-Type header says what it is);
  * `form` is a multipart body. A urlencoded body is `text` with its Content-Type header. `graphql` is a query with its
  * variables (JSON text, `{{variables}}` allowed) and operation name: a GET sends them in the query string, any other
- * method as a JSON body.
+ * method as a JSON body. `file` sends a file's bytes as they are (a binary body). A file, here or in a form field, is a
+ * path inside the backend folder, and only a local engine sends one.
  */
-export type RunnerBody = { kind: 'json'; text: string } | { kind: 'text'; text: string } | { kind: 'form'; fields: RunnerFormField[] } | RunnerGraphqlBody;
+export type RunnerBody = { kind: 'json'; text: string } | { kind: 'text'; text: string } | { kind: 'form'; fields: RunnerFormField[] } | { kind: 'file'; file: string } | RunnerGraphqlBody;
 
 /** A GraphQL body of the runner (T17.E7). */
 export interface RunnerGraphqlBody {

@@ -6,6 +6,7 @@ import type {
   RunnerEnvironment,
   RunnerFolderSettings,
   RunnerHistoryEntry,
+  RunnerRequest,
   RunnerResponse,
   RunnerRunReport,
   RunnerTree,
@@ -991,6 +992,26 @@ describe('Request bodies', () => {
     );
     expect(screen.getByRole('textbox', { name: 'Name 1' })).toHaveValue('Content-Type');
     expect(screen.getByRole('textbox', { name: 'Value 1' })).toHaveValue('application/xml');
+  });
+
+  it('sends a file as a binary body', async () => {
+    const { calls } = setup();
+    await openBody();
+    await userEvent.click(screen.getByRole('radio', { name: 'Binary' }));
+    expect(
+      screen.getByText('Write the path of the file to send. Send stops until it has one.'),
+    ).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'File to send' }),
+      'fixtures/lamp.png',
+    );
+    expect(screen.getByText(/read from the file’s bytes/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    const sent = json(calls('POST', '/runner/send')[0] as HttpRequest) as {
+      request: RunnerRequest;
+    };
+    expect(sent.request.body).toEqual({ kind: 'file', file: 'fixtures/lamp.png' });
   });
 
   it('loads a GraphQL schema from the request’s URL and lists its operations', async () => {

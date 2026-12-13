@@ -29,6 +29,7 @@ export const RunnerRequestSchema = z.strictObject({
       z.strictObject({ kind: z.literal('json'), text: z.string().max(MAX_RUNNER_TEXT) }),
       z.strictObject({ kind: z.literal('text'), text: z.string().max(MAX_RUNNER_TEXT) }),
       z.strictObject({ kind: z.literal('form'), fields: z.array(FormField).max(MAX_FIELDS) }),
+      z.strictObject({ kind: z.literal('file'), file: z.string().max(4096) }),
       z.strictObject({
         kind: z.literal('graphql'),
         query: z.string().min(1, 'A GraphQL request has a query.').max(MAX_RUNNER_TEXT),

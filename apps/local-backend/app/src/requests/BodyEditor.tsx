@@ -98,6 +98,14 @@ export function BodyEditor({ request, rows, onChange, introspect }: BodyEditorPr
         />
       ) : body.kind === 'form' ? (
         <MultipartBody request={request} rows={rows.form} onChange={onChange} />
+      ) : body.kind === 'file' ? (
+        <FileBody
+          file={body.file}
+          type={contentTypeHeader(request)}
+          onFile={(file) => {
+            onChange({ ...request, body: { kind: 'file', file } });
+          }}
+        />
       ) : (
         <GraphqlBody
           request={request}
@@ -229,7 +237,6 @@ function MultipartBody({
   onChange,
 }: Pick<BodyEditorProps, 'request' | 'onChange'> & { rows: readonly Row[] | undefined }) {
   const fields = request.body?.kind === 'form' ? request.body.fields : [];
-  const hasFile = fields.some((field) => 'file' in field);
   return (
     <>
       <KeyValueTable
@@ -241,15 +248,48 @@ function MultipartBody({
         }}
       />
       <p className="runner-muted">
-        Sent as multipart form data. The engine adds the Content-Type header with its boundary.
+        Sent as multipart form data. The engine adds the Content-Type header with its boundary. To
+        send a file, write “{FILE_NOTE}” as the field’s note and its path inside the backend folder
+        as the value, such as fixtures/lamp.png.
       </p>
-      {hasFile && (
-        <p className="runner-problem">
-          A field with the note “{FILE_NOTE}” is a file. Files can’t be sent yet, so Send stops
-          until it is sent as text or left out.
-        </p>
-      )}
     </>
+  );
+}
+
+/** A binary body (R3): the bytes of a file in the backend folder, sent as they are. */
+function FileBody({
+  file,
+  type,
+  onFile,
+}: {
+  file: string;
+  type: string;
+  onFile: (file: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="runner-file-body">
+      <label htmlFor={id}>File to send</label>
+      <input
+        id={id}
+        className="runner-file-path"
+        value={file}
+        placeholder="fixtures/lamp.png"
+        spellCheck={false}
+        onChange={(event) => {
+          onFile(event.target.value);
+        }}
+      />
+      <p className="runner-muted">
+        A path inside the backend folder, with / between folders. Hidden folders such as .data are
+        never sent, and a file is at most 25 MB. Only the engine on your own machine sends files.
+      </p>
+      <p className="runner-muted">
+        {type === ''
+          ? 'The Content-Type is read from the file’s bytes. Set a Content-Type header to send another.'
+          : `Sent as ${type}, from the Content-Type header.`}
+      </p>
+    </div>
   );
 }
 

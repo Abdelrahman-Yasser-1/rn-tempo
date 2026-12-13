@@ -34,6 +34,17 @@ describe('body modes', () => {
     expect(modeOf({ ...base, body: { kind: 'text', text: '<a/>' } })).toBe('raw');
     expect(modeOf({ ...base, body: { kind: 'form', fields: [] } })).toBe('multipart');
     expect(modeOf({ ...base, body: { kind: 'graphql', query: '{ a }' } })).toBe('graphql');
+    expect(modeOf({ ...base, body: { kind: 'file', file: 'fixtures/lamp.png' } })).toBe('binary');
+  });
+
+  it('starts a binary body with no file and no Content-Type, and keeps no pairs from it', () => {
+    expect(switchMode(urlencoded('a=1'), 'binary')).toEqual({
+      ...base,
+      body: { kind: 'file', file: '' },
+    });
+    const binary: RunnerRequest = { ...base, body: { kind: 'file', file: 'a.png' } };
+    expect(pairsOf(binary)).toEqual([]);
+    expect(switchMode(binary, 'json').body).toEqual({ kind: 'json', text: '' });
   });
 
   it('moves the pairs of a flat JSON object to a URL-encoded body and back, keeping value types', () => {

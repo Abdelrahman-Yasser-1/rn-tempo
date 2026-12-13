@@ -407,6 +407,8 @@ export function warningsFor(
   const out: string[] = [];
   if ((request.method === 'GET' || request.method === 'HEAD') && request.body !== undefined)
     out.push(`A ${request.method} request usually has no body. Many servers ignore it.`);
+  if (request.body?.kind === 'file' && request.body.file.trim() === '')
+    out.push('Write the path of the file to send. Send stops until it has one.');
   const unset = variablesOf(request).filter(
     (name) => resolve(environment, name).kind === 'missing',
   );

@@ -32,6 +32,7 @@ export function bodyText(request: RunnerRequest): string {
     return body.fields
       .map((field) => `${field.name}: ${'value' in field ? field.value : `@${field.file}`}`)
       .join('\n');
+  if (body.kind === 'file') return `@${body.file}`;
   if (body.kind === 'graphql')
     return body.variables === undefined || body.variables.trim() === ''
       ? body.query

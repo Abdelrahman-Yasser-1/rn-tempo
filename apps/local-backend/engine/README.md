@@ -641,12 +641,13 @@ are a list, so a repeated header stays repeated.
   It reads bash quoting as browsers' "Copy as cURL" writes it (`'…'`, `"…"`, `$'…'`, `\` line breaks) and the common
   options: `-X`, `-H`, `-d`/`--data-raw`/`--data-binary`/`--data-urlencode`, `--json`, `-F`/`--form-string`, `-u`,
   `-A`, `-e`, `-b`, `--oauth2-bearer`, `-G` and `-I`. The method and content type follow curl's own rules (`-d` without
-  a content type is a form post). What it cannot use, such as `@file` data, a cookie file, a second URL, an unknown
+  a content type is a form post). A lone `--data-binary @file` becomes a file body. What it cannot use, such as other
+  `@file` data, a cookie file, a second URL, an unknown
   option or a `| jq` after the command, is left out with a warning that says so. Text that is not a curl command is a
   400 with the reason.
 - **Code:** `POST /__admin/runner/code` with `{ request, target }` answers `{ target, label, code }`. Targets are
   `curl`, `fetch`, `axios`, `python` (requests), `swift` (URLSession), `kotlin` (OkHttp) and `dart` (http). JSON
-  bodies become native values where the language has them, and form files are read from their path. The cURL output
+  bodies become native values where the language has them, and form files and file bodies are read from their path. The cURL output
   reads back to the same request.
 
 ### Sending (T17.E2)
@@ -662,8 +663,11 @@ It needs the editor role, since a request can change data.
   `{{$isoTimestamp}}` and `{{$randomInt}}` (0 to 1000) are filled in by the engine on each send, one value per name in a
   send, so the same `{{$uuid}}` in the URL and a header is the same id. A `$` name is never read from an environment, and
   an unknown one is listed as missing (`src/runner/send.ts`).
-- **Body:** `json` and `text` are sent as written (JSON gets `Content-Type: application/json` when none is set), and `form`
-  as multipart. Form file fields are refused for now.
+- **Body:** `json` and `text` are sent as written (JSON gets `Content-Type: application/json` when none is set), `form`
+  as multipart, and `file` (`{ kind: "file", file: "fixtures/lamp.png" }`) as the file's bytes. A file, as the body or a
+  form field, is a path inside the backend folder with `/` between folders; a hidden part (`.data`, `.env`, `.git`), a
+  link or a file over 25 MB is refused, and its type is read from its bytes unless the request sets `Content-Type`. Only
+  a local engine sends files: a team server refuses them (`RunnerFiles.bodyFile`).
 - **Settings:** `followRedirects` (default true, up to 10; a 303, or a 301/302 after a POST, becomes a GET, and
   `Authorization` and `Cookie` are dropped when a redirect leaves the origin), `timeoutMs` (default 30000, at most
   300000, for the whole exchange), `insecureTls` (accept a self-signed certificate) and `cookies` (default true: use

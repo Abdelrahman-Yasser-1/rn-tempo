@@ -9,8 +9,8 @@ import { newId, pieces, type Row } from './model';
 
 /**
  * The body modes the editor offers (R3, R4, R7). The engine keeps four kinds, so two modes are views of one kind:
- * URL-encoded is a `text` body with its Content-Type header, and Raw is any other `text` body. Binary is left out until
- * the engine can send files.
+ * URL-encoded is a `text` body with its Content-Type header, and Raw is any other `text` body. Binary is a `file` body: a
+ * path inside the backend folder whose bytes the engine sends.
  */
 export const BODY_MODES = [
   { id: 'none', label: 'None' },
@@ -18,6 +18,7 @@ export const BODY_MODES = [
   { id: 'urlencoded', label: 'URL-encoded' },
   { id: 'multipart', label: 'Multipart' },
   { id: 'raw', label: 'Raw' },
+  { id: 'binary', label: 'Binary' },
   { id: 'graphql', label: 'GraphQL' },
 ] as const;
 export type BodyMode = (typeof BODY_MODES)[number]['id'];
@@ -52,6 +53,7 @@ export function modeOf(request: RunnerRequest): BodyMode {
   const body = request.body;
   if (body === undefined) return 'none';
   if (body.kind === 'form') return 'multipart';
+  if (body.kind === 'file') return 'binary';
   if (body.kind === 'text')
     return contentTypeHeader(request).toLowerCase().startsWith(URLENCODED) ? 'urlencoded' : 'raw';
   return body.kind;
@@ -65,6 +67,7 @@ export function pairsOf(request: RunnerRequest): RunnerFormField[] {
   const body = request.body;
   if (body === undefined) return [];
   if (body.kind === 'form') return body.fields;
+  if (body.kind === 'file') return [];
   if (body.kind === 'text') return modeOf(request) === 'urlencoded' ? decodeForm(body.text) : [];
   const text = body.kind === 'json' ? body.text : (body.variables ?? '');
   const value = parseLoose(text);
@@ -137,6 +140,8 @@ export function switchMode(request: RunnerRequest, mode: BodyMode): RunnerReques
         body: { kind: 'text', text: current === 'urlencoded' ? '' : text },
       };
     }
+    case 'binary':
+      return { ...rest, headers: typed(null), body: { kind: 'file', file: '' } };
     case 'graphql':
       return {
         ...rest,
