@@ -8,7 +8,7 @@ questions: [How do I show an error state in my app?, How do I pick a response by
 ---
 # Pick a scenario from the request
 
-A scenario normally runs when a request sends the `x-tempo-scenario` header or when it is selected for the endpoint. Add `when` to a scenario in `backend.json` and the backend also picks it when the request matches every condition in the list.
+A scenario normally runs when a request sends the `x-tempo-scenario` header or when it is selected for the endpoint. Add conditions under When the request… in a route's Responses and the backend picks it when the request matches every condition in the list.
 
 Each condition names a `part` of the request (`query`, `header`, `body` or `param`), a `name` and a `test`. Header names ignore case. For the body, the name is a JSON path such as `$.user.id` or `$.items[0].sku`. The tests are `equals`, `contains`, `present`, `missing` and `matches`, which takes a regular expression. `equals`, `contains` and `matches` need a `value`. A pattern is checked strictly so it can't slow the backend down: no more than 200 characters, no back-references or lookarounds, and no repeated group that repeats inside, such as `(a+)+`.
 
