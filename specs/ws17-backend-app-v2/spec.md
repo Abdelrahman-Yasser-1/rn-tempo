@@ -409,6 +409,7 @@ Each phase is a branch `ws17/<letter>-<slug>` with one PR. The phase order follo
   - **Coverage test:** it maps every old tab and setting to its Signal screen ID (from the design's Coverage table) and fails when an old feature has no mounted home.
     - Done as: `app/src/yard/coverage.ts` maps the ten tabs `shell/BackendView` mounted and the old Settings sections to Night Yard IDs and the component that hosts each now; `coverage.test.tsx` (AC-D5-1 to AC-D5-5) opens the window and finds each home. The old Inbox's captured request, Replay and Clear live in Mocks' Captured view (E7). D8, T5, T6, G3, the expectations and Share are listed as deferred with their phase.
   - **Delete:** the old `tabs/` wrappers and `shell/BackendView` once nothing uses them.
+    - Done as: `shell/BackendView`, the old `shell/Sidebar` and 26 of the 30 files in `app/src/tabs/` are deleted with their tests; `BackendOnly` moved to `app/src/yard/BackendOnly.tsx`. Four tab files stay because live screens use them: `ContentTypeDialog` (Content), `Media` for its `Thumb` (Content's Media and the media picker), `ExportMenu` (Mocks) and `ImportDialog` (New backend). The dialog and menu tests moved beside them. `coverage.ts` keeps each old file as the record, and AC-D5-1 and AC-D5-2 check the map and the tab files left.
   - **Re-run** the unslop review on the built app and attach the report. The target is at least 20/24.
 
 **Reviewer checklist (phase D):**

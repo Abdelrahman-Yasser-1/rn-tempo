@@ -5,14 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WEB_CAPABILITIES, type WebSession } from '../api/client';
 import type { Me, Member, MemberRole, TeamApi } from '../api/team';
 import { BRAND } from '../brand';
-import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+import { makeApi, renderWithApi } from '../test/fakeApi';
 
-import { BackendView } from './BackendView';
 import { Profile } from './Profile';
-import { Sidebar } from './Sidebar';
 import { WebGate } from './WebGate';
-
-const SHOP = { ...RUNNING, path: 'shop', name: 'Shop' };
 
 const account = (over: Partial<Me['account']> = {}): Me['account'] => ({ id: 1, email: 'me@example.com', name: 'Me', owner: false, disabled: false, totp: false, recoveryCodesLeft: 0, invitePending: false, createdAt: '2026-01-01T00:00:00Z', lastLoginAt: null, ...over });
 const member = (id: number, role: MemberRole, over: Partial<Member> = {}): Member => ({ ...account({ id, email: `p${String(id)}@example.com`, name: `Person ${String(id)}` }), role, ...over });
@@ -41,182 +37,10 @@ function makeTeam(over: Partial<TeamApi> = {}, me: Me = { publicOrigin: null, ac
   };
 }
 
-const teamApi = (team: TeamApi, extra: Parameters<typeof makeApi>[0] = {}) =>
-  makeApi({
-    capabilities: WEB_CAPABILITIES,
-    team,
-    admin: adminRoutes({
-      'GET /definition': () => ({ name: 'shop', port: 8556, https: false, endpoints: [{ id: 'get.products', type: 'static', method: 'GET', path: '/products', status: 200 }], collections: [] }),
-      'GET /scenarios': () => ({ active: {}, endpoints: [] }),
-      'GET /stats': () => ({ requestsPerMinute: 0, errorRate: 0, endpoints: [], collections: {} }),
-      'GET /media/usage': () => ({ files: 0, bytes: 0, maxBytes: 1 }),
-    }),
-    ...extra,
-  });
-
-const tabNames = (): string[] => screen.getAllByRole('tab').map((tab) => tab.textContent);
+const teamApi = (team: TeamApi) => makeApi({ capabilities: WEB_CAPABILITIES, team });
 
 afterEach(() => {
   window.location.hash = '';
-});
-
-describe('team server: role based hiding (AC-LP-2)', () => {
-  it('AC-LP-2 shows a viewer no Settings or Team tab and no buttons that change anything', async () => {
-    const api = teamApi(makeTeam());
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, api);
-    await waitFor(() => {
-      expect(tabNames()).toEqual(['Dashboard', 'Endpoints', 'Data', 'Media', 'Users', 'Content', 'Logs', 'Inbox']);
-    });
-    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
-    await userEvent.click(screen.getByRole('tab', { name: 'Endpoints' }));
-    expect(await screen.findByText('/products')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Add endpoint' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Delete/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Try/ })).toBeInTheDocument();
-  });
-
-  it('AC-LP-2 shows an editor the editing buttons but not Settings, Team or Stop', async () => {
-    const api = teamApi(makeTeam({}, { publicOrigin: null, account: account(), memberships: [{ backendId: 'shop', role: 'editor' }] }));
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, api);
-    await waitFor(() => {
-      expect(tabNames()).not.toContain('Settings');
-    });
-    expect(tabNames()).not.toContain('Team');
-    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
-    await userEvent.click(screen.getByRole('tab', { name: 'Endpoints' }));
-    expect(await screen.findByRole('button', { name: 'Add endpoint' })).toBeInTheDocument();
-  });
-
-  it('AC-LP-2 gives an admin the Settings and Team tabs and the Stop button, and the role of another backend does not count', async () => {
-    const api = teamApi(makeTeam({}, { publicOrigin: null, account: account(), memberships: [{ backendId: 'shop', role: 'admin' }, { backendId: 'other', role: 'viewer' }] }));
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, api);
-    await waitFor(() => {
-      expect(tabNames()).toContain('Team');
-    });
-    expect(tabNames()).toContain('Settings');
-    expect(await screen.findByRole('button', { name: 'Stop' })).toBeInTheDocument();
-  });
-
-  it('AC-LP-2 leaves everything visible outside a team server (the desktop and the local web)', async () => {
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, makeApi({ admin: teamApi(makeTeam()).admin }));
-    expect(tabNames()).toEqual(['Dashboard', 'Endpoints', 'Data', 'Media', 'Users', 'Content', 'Logs', 'Inbox', 'Settings']);
-    expect(await screen.findByRole('button', { name: 'Stop' })).toBeInTheDocument();
-  });
-
-  it('AC-LP-2 offers New backend to the owner only', async () => {
-    const api = (owner: boolean) => teamApi(makeTeam({}, { publicOrigin: null, account: account({ owner }), memberships: [] }), { listBackends: () => Promise.resolve([SHOP]) });
-    const first = renderWithApi(<Sidebar selected={null} onSelect={vi.fn()} />, api(false));
-    expect(await screen.findByText('Shop')).toBeInTheDocument();
-    await screen.findByRole('button', { name: /^Account/ });
-    expect(screen.queryByRole('button', { name: 'New backend' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Remove Shop/ })).toBeNull();
-    first.unmount();
-    renderWithApi(<Sidebar selected={null} onSelect={vi.fn()} />, api(true));
-    expect(await screen.findByRole('button', { name: 'New backend' })).toBeInTheDocument();
-  });
-});
-
-describe('team server: the Team area (AC-LP-2)', () => {
-  const adminApi = (team: TeamApi) => teamApi(team);
-  const renderTeam = async (team: TeamApi) => {
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, adminApi(team));
-    await userEvent.click(await screen.findByRole('tab', { name: 'Team' }));
-  };
-  const adminMe: Me = { publicOrigin: null, account: account(), memberships: [{ backendId: 'shop', role: 'admin' }] };
-
-  it('AC-LP-2 invites someone and shows the one-time setup link once, with the token after a #', async () => {
-    const team = makeTeam({}, adminMe);
-    await renderTeam(team);
-    const form = await screen.findByRole('form', { name: 'Invite' });
-    await userEvent.type(within(form).getByLabelText('Email'), 'new@example.com');
-    await userEvent.type(within(form).getByLabelText('Name'), 'Nia');
-    await userEvent.click(within(form).getByRole('button', { name: 'Invite' }));
-    await waitFor(() => {
-      expect(team.invite).toHaveBeenCalledWith('shop', { email: 'new@example.com', name: 'Nia', role: 'viewer' });
-    });
-    const link = await screen.findByRole('region', { name: 'Setup link for p9@example.com' });
-    expect(within(link).getByText(`${window.location.origin}/#setup=${'T'.repeat(43)}`)).toBeInTheDocument();
-    expect(within(link).getByText(/shown only now/)).toBeInTheDocument();
-    await userEvent.click(within(link).getByRole('button', { name: 'I copied it' }));
-    expect(screen.queryByText(/#setup=/)).toBeNull();
-  });
-
-  it('AC-LP-2 sets a role, removes a member after asking, and resets two-step sign-in', async () => {
-    const team = makeTeam({ members: vi.fn(() => Promise.resolve([member(2, 'editor', { totp: true }), member(3, 'admin')])) }, adminMe);
-    await renderTeam(team);
-    const select = await screen.findByLabelText('Role of p2@example.com');
-    await userEvent.selectOptions(select, 'viewer');
-    await waitFor(() => {
-      expect(team.setRole).toHaveBeenCalledWith('shop', 2, 'viewer');
-    });
-    // An admin cannot touch another admin.
-    expect(screen.getByLabelText('Role of p3@example.com')).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Remove p3@example.com' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Reset two-step sign-in of p2@example.com' }));
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'Reset two-step sign-in?' })).getByRole('button', { name: 'Reset' }));
-    await waitFor(() => {
-      expect(team.resetTotp).toHaveBeenCalledWith('shop', 2);
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Remove p2@example.com' }));
-    expect(team.removeMember).not.toHaveBeenCalled();
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'Remove this member?' })).getByRole('button', { name: 'Remove' }));
-    await waitFor(() => {
-      expect(team.removeMember).toHaveBeenCalledWith('shop', 2);
-    });
-  });
-
-  it('AC-LP-2 creates an API key and shows it once, then lists only its prefix, and revokes it after asking', async () => {
-    const listed = [{ id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'tlb_KKKKKKKK', createdBy: 'me', createdAt: '2026-01-01T00:00:00Z', lastUsedAt: null, revokedAt: null }];
-    const team = makeTeam({ apiKeys: vi.fn(() => Promise.resolve(listed)) }, adminMe);
-    await renderTeam(team);
-    const form = await screen.findByRole('form', { name: 'New API key' });
-    await userEvent.type(within(form).getByLabelText('Key name'), 'CI');
-    await userEvent.click(within(form).getByRole('button', { name: 'Create key' }));
-    await waitFor(() => {
-      expect(team.createApiKey).toHaveBeenCalledWith('shop', { name: 'CI', scope: 'read-definition' });
-    });
-    const shown = await screen.findByRole('region', { name: 'New API key' });
-    expect(within(shown).getByText(`tlb_${'K'.repeat(43)}`)).toBeInTheDocument();
-    await userEvent.click(within(shown).getByRole('button', { name: 'I copied it' }));
-    expect(screen.queryByText(`tlb_${'K'.repeat(43)}`)).toBeNull();
-    expect(screen.getByText('tlb_KKKKKKKK…')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Revoke CI' }));
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'Revoke this key?' })).getByRole('button', { name: 'Revoke' }));
-    await waitFor(() => {
-      expect(team.revokeApiKey).toHaveBeenCalledWith('shop', 1);
-    });
-  });
-
-  it('AC-LP-2 shows the audit log and filters it by who and what', async () => {
-    const entry = { id: 1, at: '2026-11-19T10:00:00Z', actor: { kind: 'account' as const, id: '2', label: 'ed@example.com' }, backend: 'shop', action: 'PATCH /data/:collection/:id', target: 'products/1', status: 200, denied: false, summary: { after: { title: 'New' } } };
-    const audit = vi.fn(() => Promise.resolve({ entries: [entry], total: 1 }));
-    await renderTeam(makeTeam({ audit }, adminMe));
-    expect(await screen.findByText('ed@example.com')).toBeInTheDocument();
-    expect(screen.getByText('products/1')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Who'), 'ed@');
-    await waitFor(() => {
-      expect(audit).toHaveBeenCalledWith('shop', expect.objectContaining({ actor: 'ed@' }));
-    });
-  });
-
-  it('AC-LP-2 lists all accounts for the owner only, and lets the owner disable one', async () => {
-    const accounts = vi.fn(() => Promise.resolve([{ ...account({ id: 5, email: 'x@example.com', name: 'X' }), memberships: [{ backendId: 'shop', role: 'viewer' as const }] }]));
-    const team = makeTeam({ accounts }, { publicOrigin: null, account: account({ owner: true }), memberships: [] });
-    await renderTeam(team);
-    const all = await screen.findByRole('region', { name: 'All accounts' });
-    await userEvent.click(await within(all).findByRole('button', { name: 'Disable x@example.com' }));
-    await waitFor(() => {
-      expect(team.setDisabled).toHaveBeenCalledWith(5, true);
-    });
-  });
-
-  it('AC-LP-2 shows an admin no list of all accounts', async () => {
-    const team = makeTeam({}, adminMe);
-    await renderTeam(team);
-    await screen.findByRole('region', { name: 'Members' });
-    expect(screen.queryByRole('region', { name: 'All accounts' })).toBeNull();
-    expect(team.accounts).not.toHaveBeenCalled();
-  });
 });
 
 describe('team server: your account (AC-LP-2)', () => {
@@ -332,26 +156,5 @@ describe('team server: signing in (AC-LP-2)', () => {
       </WebGate>,
     );
     expect(await screen.findByLabelText('Login code')).toBeInTheDocument();
-  });
-});
-
-describe('team server: public access setting (AC-LP-2)', () => {
-  it('AC-LP-2 saves the public access mode with the definition, for admins', async () => {
-    const puts: unknown[] = [];
-    const team = makeTeam({}, { publicOrigin: null, account: account(), memberships: [{ backendId: 'shop', role: 'admin' }] });
-    const api = teamApi(team, {
-      admin: adminRoutes({
-        'GET /definition': () => ({ name: 'shop', port: 8556, https: false, endpoints: [], collections: [] }),
-        'PUT /definition': (request) => (puts.push(JSON.parse(request.body ?? '{}')), { ok: true, ops: [] }),
-      }),
-    });
-    renderWithApi(<BackendView backend={SHOP} onOpen={vi.fn()} />, api);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
-    await userEvent.selectOptions(await screen.findByLabelText(/Public API access/), 'key');
-    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
-    await waitFor(() => {
-      expect(puts).toHaveLength(1);
-    });
-    expect(puts[0]).toMatchObject({ publicAccess: 'key' });
   });
 });

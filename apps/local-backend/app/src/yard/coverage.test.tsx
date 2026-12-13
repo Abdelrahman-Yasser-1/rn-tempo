@@ -19,8 +19,6 @@ const fromSrc = (keys: Record<string, unknown>) => Object.keys(keys).map((key) =
 /** The old tab files still in the tree (a deleted one drops out of this list, and its entries stay as the record). */
 const oldFiles = fromSrc(import.meta.glob(['../tabs/*.tsx', '!../tabs/*.test.tsx']));
 const sourceFiles = new Set(fromSrc(import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}'])));
-/** BackendView's own list of tabs while the file exists; empty once it is deleted. */
-const backendView = Object.values(import.meta.glob<{ TABS: readonly string[] }>('../shell/BackendView.tsx', { eager: true }));
 
 const mounted = OLD_FEATURES.filter((item): item is OldFeature & { home: Mounted } => item.home.status === 'mounted');
 const missing = OLD_FEATURES.flatMap((item) => (item.home.status === 'missing' ? [{ ...item, home: item.home }] : []));
@@ -141,16 +139,20 @@ beforeEach(() => {
 });
 
 describe('Coverage of the old backend view (T17.D5)', () => {
-  it('AC-D5-1: maps every tab BackendView mounted and every old Settings section', () => {
-    for (const module of backendView) expect([...module.TABS]).toEqual([...OLD_TABS]);
+  it('AC-D5-1: maps every tab the old BackendView mounted and every old Settings section', () => {
+    expect(new Set(OLD_TABS).size).toBe(OLD_TABS.length);
+    expect(Object.keys(OLD_TAB_FILES)).toEqual([...OLD_TABS]);
+    expect(new Set(OLD_SETTINGS_SECTIONS).size).toBe(OLD_SETTINGS_SECTIONS.length);
     expect(OLD_TABS.filter((tab) => !OLD_FEATURES.some((item) => item.tab === tab))).toEqual([]);
     expect(OLD_SETTINGS_SECTIONS.filter((name) => !OLD_FEATURES.some((item) => item.section === name))).toEqual([]);
     expect(OLD_FEATURES.filter((item) => item.tab === 'Settings' && item.section === undefined)).toEqual([]);
   });
 
-  it('AC-D5-2: names every old tab file still in the tree, and every new home exists', () => {
+  it('AC-D5-2: names every old tab file still in the tree, every new home exists, and the old view is gone', () => {
     const named = new Set([...OLD_FEATURES.map((item) => item.source), ...Object.values(OLD_TAB_FILES)]);
+    expect(OLD_FEATURES.filter((item) => !/^(tabs|shell)\/\w+\.tsx$/.test(item.source))).toEqual([]);
     expect(oldFiles.filter((file) => !named.has(file))).toEqual([]);
+    expect(fromSrc(import.meta.glob(['../shell/BackendView.tsx', '../shell/Sidebar.tsx']))).toEqual([]);
     expect(mounted.map((item) => item.home.component).filter((file) => !sourceFiles.has(file))).toEqual([]);
     expect(new Set(OLD_FEATURES.map((item) => item.id)).size).toBe(OLD_FEATURES.length);
   });

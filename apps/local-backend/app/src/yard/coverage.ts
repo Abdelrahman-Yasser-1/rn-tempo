@@ -2,16 +2,17 @@
  * Coverage of the old backend view (T17.D5): every tab that `shell/BackendView` mounted and every section of the old
  * Settings tab, with the Night Yard screen ID (`specs/ws17-backend-app-v2/designs/screen-ids-night-yard.md`) and the
  * component that now hosts it. `coverage.test.tsx` opens the window and finds each home, so a feature that loses its
- * home fails the test. The old files can go once no entry names them as still in use (see `source`).
+ * home fails the test. `shell/BackendView` and most of `tabs/` are deleted now; each `source` stays as the record of
+ * where the feature lived, and the few `tabs/` files still in the tree are the ones Night Yard screens still use.
  *
  * A home is found by a probe: an accessible role and name (as Testing Library's `getByRole` takes them), or a settings
  * row by its label. `steps` are clicked first, in order; a step with `type` types into the element instead.
  */
 
-/** The tabs `shell/BackendView` mounted, in its order. */
+/** The tabs `shell/BackendView` mounted, in its order (the file is deleted). */
 export const OLD_TABS = ['Dashboard', 'Endpoints', 'Data', 'Media', 'Users', 'Content', 'Logs', 'Inbox', 'Settings', 'Team'] as const;
 export type OldTab = (typeof OLD_TABS)[number];
-/** The file each old tab drew. The parts it used are named by each feature's `source`. */
+/** The file each old tab drew, most of them deleted. The parts it used are named by each feature's `source`. */
 export const OLD_TAB_FILES: Readonly<Record<OldTab, string>> = {
   Dashboard: 'tabs/Dashboard.tsx',
   Endpoints: 'tabs/Endpoints.tsx',
@@ -69,7 +70,7 @@ export type OldFeature = Readonly<{
   id: string;
   tab: OldTab | 'BackendView';
   section?: OldSettingsSection;
-  /** The old file, from `src/`. */
+  /** The old file, from `src/`; it may no longer exist. */
   source: string;
   feature: string;
   home: Mounted | Missing;
@@ -464,7 +465,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Team',
     source: 'tabs/Team.tsx',
     feature: 'Members, roles, API keys and the audit log on a team server',
-    home: { status: 'mounted', screens: ['S7'], component: 'settings/SettingsPage.tsx', where: 'team', steps: [section('Team')], probe: region('Team'), note: 'The Team section still draws tabs/Team.tsx.' },
+    home: { status: 'mounted', screens: ['S7'], component: 'settings/TeamSection.tsx', where: 'team', steps: [section('Team')], probe: region('Team') },
   },
 ];
 
