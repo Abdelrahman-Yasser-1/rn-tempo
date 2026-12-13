@@ -17,11 +17,14 @@ import {
   type AuthState,
   type KeyPlace,
 } from './auth';
+import { OauthSignIn, type OauthSignInProps } from './OauthSignIn';
 
 export type AuthSectionProps = Readonly<{
   request: RunnerRequest;
   auth: AuthState;
   onChange: (request: RunnerRequest, auth: AuthState) => void;
+  /** OAuth2 against this backend's own provider. Without it, OAuth2 only writes the header. */
+  oauth?: OauthSignInProps;
 }>;
 
 function stateFor(kind: AuthKind, current: AuthState): AuthState {
@@ -32,7 +35,7 @@ function stateFor(kind: AuthKind, current: AuthState): AuthState {
 }
 
 /** How the request signs in (R6). Each choice writes a header or a query parameter, which is what is saved and sent. */
-export function AuthSection({ request, auth, onChange }: AuthSectionProps) {
+export function AuthSection({ request, auth, onChange, oauth }: AuthSectionProps) {
   const [reveal, setReveal] = useState(false);
   const fields = readAuth(request, auth);
   // The key's value, kept while its name is being typed and can't hold it yet.
@@ -108,6 +111,15 @@ export function AuthSection({ request, auth, onChange }: AuthSectionProps) {
                 }}
               />
             </label>
+          )}
+          {auth.kind === 'oauth2' && (
+            <>
+              <p className="runner-muted">
+                Signs in with this backend&apos;s own OAuth provider and sends{' '}
+                {'Authorization: Bearer {{token}}'}.
+              </p>
+              {oauth !== undefined && <OauthSignIn {...oauth} />}
+            </>
           )}
           {auth.kind === 'appuser' && (
             <>

@@ -1247,6 +1247,47 @@ describe('Authorization and headers', () => {
     ]);
   });
 
+  it('signs in with OAuth2 against the backend and sends Bearer {{token}}', async () => {
+    const { calls } = setup({
+      'GET /oauth': () => ({
+        enabled: true,
+        provider: 'google',
+        clients: [{ clientId: 'web', name: 'Web app', redirectUris: ['myapp://cb'] }],
+        endpoints: {},
+      }),
+      'POST /runner/oauth2-token': () => ({
+        saved: 'saved',
+        expiresIn: 1800,
+        scope: 'openid profile email',
+        idTokenClaims: { aud: 'web', sub: '1' },
+      }),
+    });
+    await newRequest();
+    await openPart(/^Authorization/);
+    await userEvent.click(screen.getByRole('radio', { name: 'OAuth2' }));
+    const wire = screen.getByRole('complementary', { name: 'On the wire' });
+    expect(within(wire).getByText('Authorization: Bearer {{token}}')).toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: 'Client' })).toHaveValue('web');
+    const get = screen.getByRole('button', { name: 'Get new token' });
+    expect(get).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Sign in as'), { target: { value: 'emilys' } });
+    await userEvent.click(get);
+    expect(
+      await screen.findByText('Signed in as emilys. The token works for 30 minutes.'),
+    ).toBeInTheDocument();
+    expect(json(calls('POST', '/runner/oauth2-token')[0] as HttpRequest)).toEqual({
+      client: 'web',
+      user: 'emilys',
+      scope: 'openid profile email',
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('200 OK');
+    const sent = json(calls('POST', '/runner/send')[0] as HttpRequest) as {
+      request: { headers: unknown };
+    };
+    expect(sent.request.headers).toEqual([{ name: 'Authorization', value: 'Bearer {{token}}' }]);
+  });
+
   it('moves an API key from a header to the query string', async () => {
     setup();
     await newRequest();

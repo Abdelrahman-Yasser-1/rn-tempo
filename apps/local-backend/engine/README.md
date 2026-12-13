@@ -760,6 +760,11 @@ environments/
   email), as `POST /users/:id/token` issues. A local engine sends it only to its own address (`Local`'s `baseUrl`); an
   unknown or disabled user stops the send with 400. Folder and environment auth take `{ "kind": "appuser", "user": "mona" }`,
   which writes that header. Saved requests and the history keep the variable, never a token.
+- **OAuth2 against this backend:** `POST /runner/oauth2-token` (editor, local engine) with
+  `{ "client": "web", "user": "mona", "scope": "openid profile email" }` signs in as that app user through one of the
+  backend's own OAuth clients, as its sign-in page would, and keeps the access and refresh tokens as `Local`'s secret
+  `{{token}}` and `{{refreshToken}}`. It answers how long the token works, the scope and, for `openid`, the ID token's
+  claims (`idTokenClaims`), never the tokens. OAuth must be on, and the user must exist and not be disabled.
 - **Body schema hints:** `POST /runner/body-schema` (viewer) with `{ request, environment? }` answers the JSON body this
   backend's endpoint at the request's method and URL expects: `endpoint` (like `POST /api/todos/{id}`), `required`,
   `schema` with its references put in place, and `example`, read from the OpenAPI document. Variables are filled as a send

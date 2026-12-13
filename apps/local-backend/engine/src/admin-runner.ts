@@ -12,10 +12,11 @@ import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER }
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
 import { bodySchemaOf } from './runner/body-schema.ts';
 import { sameServer, tokenActionOf, tokensOf } from './runner/local-token.ts';
+import { OauthRunnerError } from './oauth.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerOauthToken, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 
@@ -224,6 +225,37 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           }
           return jsonReply(200, bodySchemaOf(engine.definition, filled, options.baseUrl()) satisfies RunnerBodySchema);
         }),
+    },
+    {
+      // OAuth2 against this backend's own provider (T17.E2): a sign-in as the chosen app user, its tokens kept as Local's
+      // {{token}} and {{refreshToken}}, so a request with `Bearer {{token}}` sends as that user.
+      method: 'POST',
+      pattern: '/runner/oauth2-token',
+      handler: (ctx) => {
+        if (!local) return problemReply(400, { detail: 'OAuth2 sign-in from requests runs on a local engine only.' });
+        const parsed = readJson(ctx);
+        if (!parsed.ok) return parsed.reply;
+        const input = typeof parsed.value === 'object' && parsed.value !== null ? (parsed.value as { client?: unknown; user?: unknown; scope?: unknown }) : {};
+        if (typeof input.client !== 'string' || input.client === '') return problemReply(400, { detail: '"client" is the id of one of this backend\'s OAuth clients.' });
+        if (typeof input.user !== 'string' || input.user.trim() === '') return problemReply(400, { detail: '"user" is an app user\'s user name or email.' });
+        if (input.scope !== undefined && (typeof input.scope !== 'string' || input.scope.length > 500)) return problemReply(400, { detail: '"scope" is text, like "openid profile email".' });
+        const scope = typeof input.scope === 'string' && input.scope.trim() !== '' ? input.scope.trim().split(/\s+/).join(' ') : 'openid profile email';
+        let signed: ReturnType<typeof engine.oauth.runnerSignIn>;
+        try {
+          signed = engine.oauth.runnerSignIn(input.client, input.user.trim(), scope, new URL(options.baseUrl()).origin);
+        } catch (error) {
+          if (error instanceof OauthRunnerError) return problemReply(400, { detail: error.message });
+          throw error;
+        }
+        let saved: RunnerOauthToken['saved'] = 'saved';
+        try {
+          files.setLocalTokens({ token: signed.accessToken, refreshToken: signed.refreshToken });
+        } catch {
+          saved = 'failed';
+        }
+        const claims = signed.idToken === undefined ? undefined : (JSON.parse(Buffer.from(signed.idToken.split('.')[1] ?? '', 'base64url').toString('utf8')) as Record<string, unknown>);
+        return jsonReply(200, { saved, expiresIn: signed.expiresIn, scope: signed.scope, ...(claims === undefined ? {} : { idTokenClaims: claims }) } satisfies RunnerOauthToken);
+      },
     },
     {
       // A collection run (T17.E6): every saved request of a collection or folder, one after the other, sent as /runner/send

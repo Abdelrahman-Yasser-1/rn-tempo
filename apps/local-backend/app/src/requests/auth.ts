@@ -12,12 +12,13 @@ export const AUTH_KINDS = [
   { id: 'basic', label: 'Basic' },
   { id: 'apikey', label: 'API key' },
   { id: 'appuser', label: 'Act as app user' },
+  { id: 'oauth2', label: 'OAuth2' },
 ] as const;
 export type AuthKind = (typeof AUTH_KINDS)[number]['id'];
 
 export type KeyPlace = 'header' | 'query';
 export type AuthState = Readonly<
-  | { kind: 'none' | 'bearer' | 'basic' | 'appuser' }
+  | { kind: 'none' | 'bearer' | 'basic' | 'appuser' | 'oauth2' }
   | { kind: 'apikey'; name: string; place: KeyPlace }
 >;
 export type AuthFields = Readonly<{
@@ -70,6 +71,8 @@ function fromBase64(text: string): string | undefined {
 const BEARER = /^bearer\s+/i;
 /** `Bearer {{$appUser:mona}}`: the header Act as app user writes. */
 const APP_USER = /^bearer\s+\{\{\s*\$appUser:([^{}\s]{1,64})\s*\}\}$/i;
+/** What OAuth2 writes: the token its sign-in keeps as `Local`'s `{{token}}`. */
+export const OAUTH2_HEADER = 'Bearer {{token}}';
 /** An app user to act as: a user name or email, with no spaces or braces. */
 export const APP_USER_NAME = /^[^{}\s]{1,64}$/;
 const BASIC = /^basic\s+/i;
@@ -152,7 +155,12 @@ function withQuery(url: string, name: string, value: string | null): string {
 
 /** The request without the credential this choice writes (its header or query parameter). */
 export function withoutAuth(request: RunnerRequest, state: AuthState): RunnerRequest {
-  if (state.kind === 'bearer' || state.kind === 'basic' || state.kind === 'appuser')
+  if (
+    state.kind === 'bearer' ||
+    state.kind === 'basic' ||
+    state.kind === 'appuser' ||
+    state.kind === 'oauth2'
+  )
     return { ...request, headers: withHeader(request.headers, AUTHORIZATION, null) };
   if (state.kind === 'apikey' && state.name.trim() !== '') {
     return state.place === 'header'
@@ -182,6 +190,8 @@ export function applyAuth(
       ),
     };
   }
+  if (state.kind === 'oauth2')
+    return { ...request, headers: withHeader(request.headers, AUTHORIZATION, OAUTH2_HEADER) };
   if (state.kind === 'appuser') {
     const user = fields.username.trim();
     return {
@@ -257,6 +267,7 @@ export function wireLine(request: RunnerRequest, state: AuthState, reveal: boole
   const fields = readAuth(request, state);
   if (state.kind === 'bearer')
     return fields.token === '' ? null : `Authorization: Bearer ${mask(fields.token)}`;
+  if (state.kind === 'oauth2') return `Authorization: ${OAUTH2_HEADER}`;
   if (state.kind === 'appuser')
     return fields.username === ''
       ? null
