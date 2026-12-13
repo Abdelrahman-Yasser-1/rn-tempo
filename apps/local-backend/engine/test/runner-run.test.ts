@@ -135,6 +135,19 @@ describe('collection run: input and reports', () => {
     expect(formatRunReport(report({ total: 0, passed: 0, failed: 0, results: [] }))).toContain('No saved requests to run.');
   });
 
+  it('reports a skipped live request in JUnit and on the terminal, apart from the failures', () => {
+    const live = { path: 'Shop/Feed', name: 'Feed', method: 'WS', url: 'ws://localhost/feed', passed: false, skipped: true, error: 'A WebSocket stays open, so a run does not send it. Open it on its own.' };
+    const withLive = report({ total: 3, skipped: 1, results: [...report().results, live] });
+    expect(parseReport({ report: withLive })).toEqual(withLive);
+    expect(() => parseReport({ report: { ...withLive, skipped: '1' } })).toThrow(/"report"/);
+    const xml = junitReport(withLive);
+    expect(xml).toContain('failures="1" errors="0" skipped="1"');
+    expect(xml).toContain('<testcase classname="Shop" name="WS Feed" time="0.000">\n      <skipped message="A WebSocket stays open, so a run does not send it. Open it on its own."/>');
+    const text = formatRunReport(withLive);
+    expect(text).toContain('  skip  WS Shop/Feed  A WebSocket stays open');
+    expect(text).toContain('1 passed, 1 failed, 1 skipped, 3 in 1500 ms.');
+  });
+
   it('hides run variables in the audit', () => {
     expect(runnerAuditBody('POST /runner/run', { collection: 'Shop', variables: { token: 'abc' } })).toEqual({ collection: 'Shop', variables: { token: '[REDACTED]' } });
   });
@@ -191,6 +204,22 @@ describe('collection run: the admin route', () => {
     const folder = await call('POST', '/runner/run', { collection: 'Shop/3 Nested', environment: 'Local' });
     expect(folder.json).toMatchObject({ collection: 'Shop/3 Nested', total: 1, passed: 1 });
     expect((await call('GET', '/runner/history')).json).toEqual([]); // a run adds nothing to the history
+  });
+
+  it('skips live requests in a run without sending them, and counts them apart', async () => {
+    const { call, dir } = await admin();
+    saveRequest(dir, 'Live/1 List', { method: 'GET', url: `${echoBase}/list`, headers: [] });
+    saveRequest(dir, 'Live/2 Socket', { method: 'WS', url: `${echoBase.replace('http', 'ws')}/socket`, headers: [] });
+    saveRequest(dir, 'Live/3 Feed', { method: 'SSE', url: `${echoBase}/feed`, headers: [] });
+    const { status, json } = await call('POST', '/runner/run', { collection: 'Live' });
+    expect(status).toBe(200);
+    const run = json as unknown as RunnerRunReport;
+    expect(run).toMatchObject({ total: 3, passed: 1, failed: 0, skipped: 2 });
+    expect(run.results[1]).toEqual({ path: 'Live/2 Socket', name: '2 Socket', method: 'WS', url: `${echoBase.replace('http', 'ws')}/socket`, passed: false, skipped: true, error: 'A WebSocket stays open, so a run does not send it. Open it on its own.' });
+    expect(run.results[2]).toMatchObject({ skipped: true, error: 'An event stream stays open, so a run does not send it. Open it on its own.' });
+    expect(seen.map((entry) => entry.url)).toEqual(['/list']); // neither live request was sent
+    const plain = await call('POST', '/runner/run', { collection: 'Live', only: ['Live/1 List'] });
+    expect(plain.json).not.toHaveProperty('skipped'); // a run with no live requests has no skipped count
   });
 
   it('answers 404 for a collection that is not there and 400 for an unknown environment', async () => {
