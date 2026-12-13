@@ -130,7 +130,7 @@ describe('Mocks Checks (E5)', () => {
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.queryByRole('table', { name: 'Spec violations' })).toBeNull();
     await userEvent.click(within(screen.getByRole('region', { name: 'OpenAPI validation' })).getByRole('button', { name: 'Import a file…' }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'Import a file' })).toBeChecked();
   });
 
   it('AC-D1-67: a route the linked file does not describe is not checked', async () => {

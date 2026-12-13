@@ -187,6 +187,7 @@ describe('Mocks', () => {
     expect(within(empty).getAllByRole('button').map((button) => button.textContent)).toEqual(['Import a file…', 'New route']);
     expect(screen.queryByText(/linked$/)).toBeNull();
     await userEvent.click(within(empty).getByRole('button', { name: 'Import a file…' }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Add routes' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Import a file' })).toBeChecked();
   });
 });
