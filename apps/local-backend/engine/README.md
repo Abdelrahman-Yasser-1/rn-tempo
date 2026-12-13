@@ -722,7 +722,10 @@ environments/
 - **Environments:** `GET /runner/environments`, `PUT` and `DELETE /runner/environments/:name`. `Local` is built in: its
   `baseUrl` is this backend's address (`/b/<id>` on a team server). A secret variable's value is never written to the
   project or sent back (`hasValue` says whether one is stored); it is kept in `.data/secrets.json`, and a secret sent
-  without a value keeps the one it has. The app can keep secrets in the OS keychain instead and pass them as `variables`.
+  without a value keeps the one it has. On a Mac with `TEMPO_SECRETS=keychain` (the desktop app sets it) the values are
+  kept in the login keychain instead, one item per environment under the service `mockyard.request-runner`, and
+  `GET /runner/environments` answers `secretsIn: "keychain"`. Values kept in the file before move there on the next
+  save. Set the same variable when you run `mockyard run` on that Mac, so the CLI reads them too.
 - **History:** a local engine keeps the last 200 sent requests in `.data/runner-history.json`, as written (variables not
   filled in), with the status, time and size or the error: `GET /runner/history`, `DELETE /runner/history`. A team
   server keeps none.

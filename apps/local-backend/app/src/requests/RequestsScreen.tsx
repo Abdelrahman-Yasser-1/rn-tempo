@@ -101,6 +101,8 @@ const TAB_LABELS: TabLabels = {
 type EnvironmentList = {
   environments: RunnerEnvironment[];
   problems: { name: string; message: string }[];
+  /** Where secret values are kept (an older engine leaves it out: the .data folder). */
+  secretsIn?: 'keychain' | 'file';
 };
 
 type Outcome = {
@@ -870,6 +872,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
           active={shownEnvironment}
           initial={shownEnvironment}
           canWrite={canWrite}
+          {...(environments.data?.secretsIn !== undefined
+            ? { secretsIn: environments.data.secretsIn }
+            : {})}
           usage={usageOf(drafts.tabs.map((item) => item.input.request))}
           save={saveEnvironmentFile}
           remove={removeEnvironmentFile}

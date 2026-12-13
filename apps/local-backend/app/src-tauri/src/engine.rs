@@ -109,8 +109,17 @@ impl Launch {
         if let Some(path) = &self.path_env {
             command.env("PATH", path);
         }
+        // On a Mac the engine keeps the request runner's environment secrets in the keychain, not in `.data`.
+        if cfg!(target_os = "macos") {
+            command.env(secrets_env_name(), "keychain");
+        }
         command
     }
+}
+
+/// The environment variable that tells the engine where to keep environment secrets (`TEMPO_SECRETS`).
+pub fn secrets_env_name() -> String {
+    format!("{}SECRETS", crate::brand::LEGACY_ENV_PREFIX)
 }
 
 /// The arguments of `serve`. The folder is the one the user opened; `--parent-stdin` makes the engine stop
@@ -434,6 +443,25 @@ mod tests {
             args,
             ["serve", "/work/shop", "--port", "8556", "--parent-stdin"]
         );
+    }
+
+    #[test]
+    fn a_mac_engine_keeps_environment_secrets_in_the_keychain() {
+        let dir = tempdir().unwrap();
+        let sidecar = dir.path().join(crate::brand::TAURI_SIDECAR);
+        std::fs::write(&sidecar, "binary").unwrap();
+        let launch = launch_from(Some(&sidecar), None).unwrap();
+        let command = launch.command(&[]);
+        let secrets = command
+            .get_envs()
+            .find(|(name, _)| name.to_string_lossy() == secrets_env_name())
+            .and_then(|(_, value)| value.map(|v| v.to_string_lossy().into_owned()));
+        assert_eq!(secrets_env_name(), "TEMPO_SECRETS");
+        if cfg!(target_os = "macos") {
+            assert_eq!(secrets.as_deref(), Some("keychain"));
+        } else {
+            assert_eq!(secrets, None);
+        }
     }
 
     #[test]

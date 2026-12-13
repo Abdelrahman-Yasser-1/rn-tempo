@@ -24,6 +24,8 @@ export type EnvironmentsEditorProps = Readonly<{
   /** The environment shown when the editor opens. */
   initial: string;
   canWrite: boolean;
+  /** Where the backend keeps secret values: the Mac keychain or its .data folder. */
+  secretsIn?: 'keychain' | 'file';
   /** How many open requests use each variable. */
   usage: ReadonlyMap<string, number>;
   save: (name: string, variables: RunnerVariable[]) => Promise<RunnerEnvironment>;
@@ -485,7 +487,9 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
       <aside className="runner-aside" aria-label="About environments">
         <h3 className="runner-section">Secrets</h3>
         <p className="runner-muted">
-          A secret’s value is kept in this backend’s .data folder, never in the environment file,
+          {props.secretsIn === 'keychain'
+            ? 'A secret’s value is kept in this Mac’s keychain, never in the environment file,'
+            : 'A secret’s value is kept in this backend’s .data folder, never in the environment file,'}{' '}
           and is masked on every screen. Export writes it as its {'{{name}}'}.
         </p>
         <h3 className="runner-section">Files</h3>

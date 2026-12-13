@@ -21,6 +21,7 @@ import type {
   SavedRequestInput,
 } from '../shared/admin-api.ts';
 import { parseChecks, parseExtracts } from './checks.ts';
+import { environmentSecrets, type EnvironmentSecrets, KeychainError, type SecretsIn } from './environment-secrets.ts';
 import { parseRunnerRequest, RunnerRequestSchema } from './request.ts';
 import { parseSendSettings, RunnerSendError } from './send.ts';
 
@@ -40,7 +41,6 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_VARIABLES = 500;
 /** A folder's own settings (the order of what's inside, for now). Hidden, so it is never listed as a request. */
 export const FOLDER_FILE = '.folder.json';
-const SECRET_SECTION = 'runner';
 
 /** A request that names something that does not exist (a 404). */
 export class RunnerFileNotFound extends Error {}
@@ -175,6 +175,8 @@ export interface RunnerFilesOptions {
   /** `<dir>/.data`. */
   dataDir: string;
   secrets: SecretStore;
+  /** Where environment secrets are kept; by default the keychain when `TEMPO_SECRETS=keychain` on a Mac, else `.data/secrets.json`. */
+  environmentSecrets?: EnvironmentSecrets;
   /** This backend's address for the `Local` environment's `baseUrl` (`http://127.0.0.1:3000`, or `/b/<id>` on a team server). */
   baseUrl: () => string;
 }
@@ -189,9 +191,11 @@ export class RunnerFiles {
   private readonly environmentsRoot: string;
   private readonly historyPath: string;
   private readonly options: RunnerFilesOptions;
+  private readonly envSecrets: EnvironmentSecrets;
 
   constructor(options: RunnerFilesOptions) {
     this.options = options;
+    this.envSecrets = options.environmentSecrets ?? environmentSecrets(options.secrets);
     this.requestsRoot = join(options.dir, REQUESTS_DIR);
     this.environmentsRoot = join(options.dir, ENVIRONMENTS_DIR);
     this.historyPath = join(options.dataDir, HISTORY_FILE);
@@ -518,9 +522,18 @@ export class RunnerFiles {
 
   // ---- environments
 
-  private storedSecrets(): Record<string, Record<string, string>> {
-    const environments = this.options.secrets.section(SECRET_SECTION).environments;
-    return typeof environments === 'object' && environments !== null ? (environments as Record<string, Record<string, string>>) : {};
+  /** Where secret values are kept: the Mac keychain or `.data/secrets.json`. */
+  get secretsIn(): SecretsIn {
+    return this.envSecrets.where;
+  }
+
+  /** The secret values of an environment. A keychain that cannot be read is a request error that says so. */
+  private storedSecrets(name: string): Record<string, string> {
+    try {
+      return this.envSecrets.get(name) ?? {};
+    } catch (error) {
+      throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
+    }
   }
 
   private localEnvironment(): RunnerEnvironment {
@@ -537,7 +550,7 @@ export class RunnerFiles {
     }
     const parsed = EnvironmentFileSchema.safeParse(json);
     if (!parsed.success) throw new RunnerSendError(`environments/${name}.json: ${parsed.error.issues.map((issue) => `${issue.path.join('.') || 'file'}: ${issue.message}`).join('; ')}`);
-    const stored = this.storedSecrets()[name] ?? {};
+    const stored = this.storedSecrets(name);
     return {
       name,
       variables: parsed.data.variables.map((variable): RunnerVariable => ('secret' in variable ? { name: variable.name, secret: true, hasValue: typeof stored[variable.name] === 'string' } : { name: variable.name, value: variable.value })),
@@ -545,7 +558,7 @@ export class RunnerFiles {
   }
 
   /** Every environment, `Local` first, then the files by name. Secret values are left out. */
-  environments(): { environments: RunnerEnvironment[]; problems: { name: string; message: string }[] } {
+  environments(): { environments: RunnerEnvironment[]; problems: { name: string; message: string }[]; secretsIn: SecretsIn } {
     const list: RunnerEnvironment[] = [this.localEnvironment()];
     const problems: { name: string; message: string }[] = [];
     const root = this.folderAt(this.environmentsRoot, [], false, `The ${ENVIRONMENTS_DIR} folder`);
@@ -563,7 +576,7 @@ export class RunnerFiles {
         }
       }
     }
-    return { environments: list, problems };
+    return { environments: list, problems, secretsIn: this.envSecrets.where };
   }
 
   /** The values of an environment, secrets included, for sending. Undefined when there is no such environment. */
@@ -576,7 +589,7 @@ export class RunnerFiles {
     }
     if (kindOf(join(this.environmentsRoot, `${name}.json`)) !== 'file') return undefined;
     const environment = this.readEnvironmentFile(name);
-    const stored = this.storedSecrets()[name] ?? {};
+    const stored = this.storedSecrets(name);
     const values: Record<string, string> = {};
     for (const variable of environment.variables) {
       const value = variable.secret === true ? stored[variable.name] : variable.value;
@@ -585,7 +598,7 @@ export class RunnerFiles {
     return values;
   }
 
-  /** Creates or replaces an environment. A secret's value goes to `.data/secrets.json`; one sent without a value keeps its value. */
+  /** Creates or replaces an environment. A secret's value goes to the keychain or `.data/secrets.json`; one sent without a value keeps its value. */
   writeEnvironment(name: string, input: unknown): { environment: RunnerEnvironment; created: boolean } {
     checkName(name, 'environment');
     if (name.toLowerCase() === LOCAL_ENVIRONMENT.toLowerCase()) throw new RunnerSendError(`"${LOCAL_ENVIRONMENT}" is built in: its baseUrl is this backend's address.`);
@@ -616,19 +629,17 @@ export class RunnerFiles {
     const kind = kindOf(file);
     if (kind !== 'none' && kind !== 'file') throw new RunnerFileConflict(`environments/${name}.json is a folder or a link.`);
     writeFileAtomic(file, `${JSON.stringify({ variables: fileVariables }, null, 2)}\n`);
-    this.options.secrets.setSection(SECRET_SECTION, (section) => {
-      const all = (typeof section.environments === 'object' && section.environments !== null ? section.environments : {}) as Record<string, Record<string, string>>;
-      const before = all[name] ?? {};
-      const after: Record<string, string> = {};
-      for (const [variable, value] of Object.entries(secretValues)) {
-        const kept = value ?? before[variable];
-        if (kept !== undefined) after[variable] = kept;
-      }
-      if (Object.keys(after).length > 0) all[name] = after;
-      else delete all[name];
-      if (Object.keys(all).length > 0) section.environments = all;
-      else delete section.environments;
-    });
+    const before = this.storedSecrets(name);
+    const after: Record<string, string> = {};
+    for (const [variable, value] of Object.entries(secretValues)) {
+      const kept = value ?? before[variable];
+      if (kept !== undefined) after[variable] = kept;
+    }
+    try {
+      this.envSecrets.set(name, after);
+    } catch (error) {
+      throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
+    }
     return { environment: this.readEnvironmentFile(name), created: kind === 'none' };
   }
 
@@ -638,12 +649,11 @@ export class RunnerFiles {
     const file = join(this.environmentsRoot, `${name}.json`);
     if (kindOf(this.environmentsRoot) !== 'dir' || kindOf(file) !== 'file') throw new RunnerFileNotFound(`No environment "${name}".`);
     rmSync(file);
-    this.options.secrets.setSection(SECRET_SECTION, (section) => {
-      const all = (typeof section.environments === 'object' && section.environments !== null ? section.environments : {}) as Record<string, unknown>;
-      delete all[name];
-      if (Object.keys(all).length > 0) section.environments = all;
-      else delete section.environments;
-    });
+    try {
+      this.envSecrets.delete(name);
+    } catch (error) {
+      throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
+    }
   }
 
   // ---- history
