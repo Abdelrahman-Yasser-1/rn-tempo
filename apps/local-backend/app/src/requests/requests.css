@@ -1369,3 +1369,24 @@
 .runner-file-path {
   font-family: var(--md-mono);
 }
+
+/* Schema hints under the JSON body (T17.E2). */
+.runner-body-hint {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.runner-body-hint > button {
+  justify-self: start;
+}
+.runner-body-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runner-required {
+  color: var(--md-live);
+}

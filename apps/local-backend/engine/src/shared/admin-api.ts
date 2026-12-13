@@ -529,6 +529,22 @@ export interface CurlParse {
 }
 
 /**
+ * `POST /runner/body-schema` (T17.E2 schema hints): for a request (`{ request, environment? }`, its `{{variables}}`
+ * filled as a send fills them), the JSON body this backend's endpoint at that method and URL expects. Empty when the
+ * request goes to another server or no endpoint matches; `endpoint` alone when the endpoint takes no JSON body.
+ */
+export interface RunnerBodySchema {
+  /** The endpoint the request reaches, like `POST /api/todos/{id}`. */
+  endpoint?: string;
+  /** The endpoint needs a body. */
+  required?: boolean;
+  /** The body's JSON Schema, with its references put in place. */
+  schema?: unknown;
+  /** An example body, when the endpoint has one. */
+  example?: unknown;
+}
+
+/**
  * `POST /runner/graphql-schema`: a GraphQL server's schema, fetched with the introspection query sent to the request's
  * URL with its headers (a send's `environment`, `variables` and `settings` apply).
  */

@@ -10,11 +10,12 @@ import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER } from './runner/files.ts';
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
+import { bodySchemaOf } from './runner/body-schema.ts';
 import { tokenActionOf, tokensOf } from './runner/local-token.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 
@@ -185,6 +186,24 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           return errorReply(error);
         }
       },
+    },
+    {
+      method: 'POST',
+      pattern: '/runner/body-schema',
+      handler: (ctx) =>
+        withJson(ctx, (value) => {
+          const input = typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+          const given = parseRunnerRequest(input.request);
+          if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
+          let filled: RunnerRequest;
+          try {
+            filled = prepareSend({ ...input, request: given.request }, (name) => files.values(name), (path) => files.inherited(path, 'request')).request;
+          } catch {
+            // A variable with no value yet: no hint until it has one.
+            return jsonReply(200, {} satisfies RunnerBodySchema);
+          }
+          return jsonReply(200, bodySchemaOf(engine.definition, filled, options.baseUrl()) satisfies RunnerBodySchema);
+        }),
     },
     {
       // A collection run (T17.E6): every saved request of a collection or folder, one after the other, sent as /runner/send
