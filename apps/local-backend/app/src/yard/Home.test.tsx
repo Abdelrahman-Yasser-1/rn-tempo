@@ -90,7 +90,7 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
-  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '13');
+  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '14');
 });
 it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
@@ -107,7 +107,7 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(screen.getByRole('list', { name: 'Testing' })).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'Observe and simulate' })).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'Power' })).toBeInTheDocument();
-  expect(screen.getByText('3 of 13 done')).toBeInTheDocument();
+  expect(screen.getByText('3 of 14 done')).toBeInTheDocument();
   const send = within(basics).getByText('Send a request').closest('li');
   expect(send).toHaveTextContent('Done');
   expect(within(basics).getByText('Switch a scenario').closest('li')).toHaveTextContent('Not done yet');
