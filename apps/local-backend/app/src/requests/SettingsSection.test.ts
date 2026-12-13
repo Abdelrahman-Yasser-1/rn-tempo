@@ -12,6 +12,8 @@ describe('request settings', () => {
       timeoutMs: 5000,
     });
     expect(changedSettings({ insecureTls: true })).toBe(1);
+    expect(cleanSettings({ cookies: true })).toBe(undefined);
+    expect(cleanSettings({ cookies: false })).toEqual({ cookies: false });
     expect(changedSettings(undefined)).toBe(0);
   });
 

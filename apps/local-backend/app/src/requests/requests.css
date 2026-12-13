@@ -1296,3 +1296,20 @@
   align-items: center;
   gap: var(--md-s3);
 }
+
+/* The response's Cookies view: what it set, then the jar. */
+.runner-cookie-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+}
+.runner-cookie-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--md-s3);
+  margin-top: var(--md-s4);
+}
+.runner-cookie-value {
+  font-family: var(--md-mono);
+  word-break: break-all;
+}
