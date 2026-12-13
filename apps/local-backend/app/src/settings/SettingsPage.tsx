@@ -15,13 +15,13 @@ import { ErrorNote } from '../ui/bits';
 import { canEditSettings } from '../yard/places';
 
 import { changesOf, definitionFrom, formFrom, needsRestart, problemsOf, type SettingsForm } from './draft';
-import { TestsSection } from './OtherSections';
 import { PushSection } from './PushSection';
 import { responsesChanges, responsesValue, withResponses } from './responses';
 import { ResponsesSection } from './ResponsesSection';
 import { ServerSection, StoppedServer } from './ServerSection';
 import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
+import { TestsSection } from './TestsSection';
 import { simulationOf } from './simulate';
 
 import './settings.css';
@@ -208,7 +208,7 @@ export function SettingsPage({ backend, onOpen, request }: { backend: BackendSta
           .map((section) => (
             <section key={section.id} className="settings-section" aria-label={section.label} hidden={section.id !== currentSection?.id}>
               {section.id === 'tests' ? (
-                <TestsSection onSimulate={() => { open('simulate'); }} />
+                <TestsSection backend={backend} canEdit={canEdit} onSimulate={() => { open('simulate'); }} />
               ) : (
                 <fieldset className="settings-fieldset" disabled={!canEdit}>
                   {body[section.id]()}
