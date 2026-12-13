@@ -26,6 +26,7 @@ import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { MocksScreen } from '../mocks/MocksScreen';
 import { TeamTab } from '../tabs/Team';
+import { ContentPlace } from '../content/ContentPlace';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
@@ -439,6 +440,8 @@ function SignalWindow() {
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
                     <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} />} />
+                  ) : place === 'content' ? (
+                    <ContentPlace key={backend.path} backend={backend} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
                   )}
