@@ -738,6 +738,12 @@ environments/
   kept in the login keychain instead, one item per environment under the service `mockyard.request-runner`, and
   `GET /runner/environments` answers `secretsIn: "keychain"`. Values kept in the file before move there on the next
   save. Set the same variable when you run `mockyard run` on that Mac, so the CLI reads them too.
+- **The token after login:** on a local engine, a send that reaches this backend's own `login` or `refresh` endpoint
+  (its address is `Local`'s `baseUrl`, written as 127.0.0.1, localhost or [::1] alike) and gets a 2xx with an
+  `accessToken` (or `token`) in its JSON keeps it as `Local`'s secret `{{token}}`, with `{{refreshToken}}` when the
+  answer has one, where environment secrets are kept. A 2xx from its `logout` forgets them, and so does
+  `DELETE /runner/local-token` (editor). The send's answer says so in `localToken` (`saved`, `cleared` or `failed`).
+  A team server keeps none.
 - **History:** a local engine keeps the last 200 sent requests in `.data/runner-history.json`, as written (variables not
   filled in), with the status, time and size or the error: `GET /runner/history`, `DELETE /runner/history`. A team
   server keeps none.

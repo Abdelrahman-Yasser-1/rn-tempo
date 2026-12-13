@@ -273,6 +273,13 @@ function Timeline({ response }: { response: RunnerResponse }) {
   );
 }
 
+/** What a send to this backend's own login, refresh or logout did to the Local environment's token. */
+const LOCAL_TOKEN_NOTES: Record<NonNullable<RunnerResponse['localToken']>, string> = {
+  saved: 'Signed in: the token is kept as {{token}} in Local, for the requests you send next.',
+  cleared: 'Signed out: {{token}} is no longer kept in Local.',
+  failed: 'Signed in, but the token could not be kept in Local: the keychain refused.',
+};
+
 /** The response (R1, R8): status, time and size, then the body, the headers or the timing breakdown. */
 export function ResponsePane({
   response,
@@ -365,6 +372,11 @@ export function ResponsePane({
         )}
         {picker}
       </div>
+      {response.localToken !== undefined && (
+        <p className="runner-muted runner-local-token" role="status">
+          {LOCAL_TOKEN_NOTES[response.localToken]}
+        </p>
+      )}
       {savingExample && saveExample !== undefined && (
         <SaveExampleDialog
           requestName={requestName ?? 'The request'}

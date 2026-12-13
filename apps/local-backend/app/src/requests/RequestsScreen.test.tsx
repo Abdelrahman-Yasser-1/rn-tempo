@@ -1625,6 +1625,48 @@ describe('Environments', () => {
     expect(await screen.findByText(/kept in this Mac’s keychain/)).toBeInTheDocument();
   });
 
+  it('keeps the token of a login as Local’s {{token}}, and forgets it', async () => {
+    let signedIn = false;
+    const local = (): RunnerEnvironment => ({
+      name: 'Local',
+      builtIn: true,
+      variables: [
+        { name: 'baseUrl', value: 'https://127.0.0.1:8556' },
+        ...(signedIn ? [{ name: 'token', secret: true, hasValue: true }] : []),
+      ],
+    });
+    const { calls } = setup({
+      'GET /runner/environments': () => ({ environments: [local()], problems: [] }),
+      'POST /runner/send': () => {
+        signedIn = true;
+        return { ...okResponse, localToken: 'saved' };
+      },
+      'DELETE /runner/local-token': () => {
+        signedIn = false;
+        return { removed: true };
+      },
+    });
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/auth/login' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(
+      await screen.findByText(
+        'Signed in: the token is kept as {{token}} in Local, for the requests you send next.',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(calls('GET', '/runner/environments').length).toBeGreaterThan(1);
+    });
+    await manage();
+    expect(await screen.findByText(/kept its token as \{\{token\}\}/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Forget the token' }));
+    expect(calls('DELETE', '/runner/local-token')).toHaveLength(1);
+    expect(await screen.findByText(/its token is kept here as \{\{token\}\}/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Forget the token' })).toBeNull();
+  });
+
   it('edits an environment, keeping a stored secret, and sets it active', async () => {
     const { calls } = setup({
       'PUT /runner/environments/:name': (request) => ({

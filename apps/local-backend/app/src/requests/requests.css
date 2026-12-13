@@ -1316,6 +1316,19 @@
   gap: var(--md-s3);
 }
 
+/* What a send to the backend's own login did to Local's {{token}}. */
+.runner-local-token {
+  margin: var(--md-s2) 0 0;
+}
+.runner-local-token-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+}
+.runner-local-token-row p {
+  margin: 0;
+}
+
 /* Under a request's Headers: what its folders add. */
 .runner-folder-headers {
   margin-bottom: var(--md-s3);
