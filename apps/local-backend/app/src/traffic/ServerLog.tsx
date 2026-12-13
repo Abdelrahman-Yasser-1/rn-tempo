@@ -17,7 +17,7 @@ import {
   readLog,
   saveLevelFilter,
   type LevelFilter,
-} from './serverLog';
+} from './logLines';
 
 type View = 'readable' | 'raw';
 
