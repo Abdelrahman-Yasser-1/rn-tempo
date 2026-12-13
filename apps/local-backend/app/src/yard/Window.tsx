@@ -24,7 +24,7 @@ import { BackendOnly, backendRenderers } from '../shell/BackendView';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
-import { TeamTab } from '../tabs/Team';
+import { SettingsPage } from '../settings/SettingsPage';
 import { AgentsScreen } from './AgentsScreen';
 import { Home } from './Home';
 import { Rail } from './Rail';
@@ -36,7 +36,6 @@ import { Toolbar } from './Toolbar';
 import {
   AREA_ABOUT,
   AREA_NAMES,
-  available,
   PLACE_GUIDE,
   PLACE_NAMES,
   PLACE_RENDERERS,
@@ -159,9 +158,7 @@ function SignalWindow() {
     ? 'connect'
     : route.kind !== 'place' || !backend
       ? 'home'
-      : available(route.place, backend, roleFor(backend.path))
-        ? PLACE_GUIDE[route.place]
-        : 'endpoints';
+      : PLACE_GUIDE[route.place];
   /** Help from inside Connect stays a dialog over it; everywhere else pages open in the Guide panel. */
   const showGuide = (page: string) => {
     if (connecting) {
@@ -204,9 +201,7 @@ function SignalWindow() {
     platform: currentPlatform(),
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
-    availablePlaces: backend
-      ? PLACES.filter((p) => available(p, backend, roleFor(backend.path)))
-      : [],
+    availablePlaces: backend ? PLACES : [],
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
     busy: engine.isPending,
@@ -293,9 +288,7 @@ function SignalWindow() {
   const nativeReady = useNativeMenu(api, menu, run, report);
   useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
   const place =
-    route.kind === 'place' && backend && available(route.place, backend, roleFor(backend.path))
-      ? route.place
-      : 'mocks';
+    route.kind === 'place' && backend ? route.place : 'mocks';
   const railCurrent: RailId | null =
     route.kind === 'home'
       ? 'home'
@@ -432,18 +425,14 @@ function SignalWindow() {
               />
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
-                <div className={place === 'runner' ? 'signal-place runner-place' : 'signal-place'}>
+                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'settings' ? 'signal-place settings-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
+                  ) : place === 'settings' ? (
+                    <SettingsPage backend={backend} onOpen={open} />
                   ) : (
                     backendRenderers(open)[PLACE_RENDERERS[place]](backend)
-                  )}
-                  {place === 'settings' && api.team !== null && canManage(backend.path) && (
-                    <section aria-label="Team">
-                      <h2>Team</h2>
-                      {backend.state === 'running' && <TeamTab backend={backend.path} />}
-                    </section>
                   )}
                 </div>
               </RoleProvider>

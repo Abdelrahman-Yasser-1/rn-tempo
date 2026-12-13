@@ -1,5 +1,4 @@
 import { atLeast, type Role } from '../api/team';
-import type { BackendStatus } from '../api/types';
 import type { GuideScreen } from '../guide';
 import type { TabName } from '../shell/BackendView';
 import type { Area, Place } from './signalStore';
@@ -11,12 +10,11 @@ export const PLACE_NAMES: Record<Place, string> = {
   traffic: 'Traffic',
   settings: 'Settings',
 };
-/** The old tab each place draws. Requests has its own screen (`RequestsScreen`) and no old tab. */
-export const PLACE_RENDERERS: Record<Exclude<Place, 'runner'>, TabName> = {
+/** The old tab each place draws. Requests (`RequestsScreen`) and Settings (`SettingsPage`) have their own screens. */
+export const PLACE_RENDERERS: Record<Exclude<Place, 'runner' | 'settings'>, TabName> = {
   mocks: 'Endpoints',
   content: 'Data',
   traffic: 'Logs',
-  settings: 'Settings',
 };
 /** The guide keeps its own page ids, which still use Signal's place names. */
 export const PLACE_GUIDE: Record<Place, GuideScreen> = {
@@ -45,7 +43,7 @@ export const RAIL = [
   { id: 'share', label: 'Share', icon: 'share' },
 ] as const;
 export type RailId = (typeof RAIL)[number]['id'];
-/** Local modes supply owner; team modes supply the membership role. */
-export function available(place: Place, _backend: BackendStatus, role: Role): boolean {
-  return place !== 'settings' || atLeast(role, 'admin');
+/** Local modes supply owner; team modes supply the membership role. Changing settings needs admin, as the engine's routes do. */
+export function canEditSettings(role: Role): boolean {
+  return atLeast(role, 'admin');
 }
