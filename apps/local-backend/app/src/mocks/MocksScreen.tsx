@@ -260,6 +260,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             definition={data}
             scenarios={scenarios.data}
             spec={spec}
+            origin={origin}
             stat={selectedStat}
             tab={tab}
             onTab={setTab}
