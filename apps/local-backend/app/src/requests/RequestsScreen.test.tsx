@@ -79,6 +79,7 @@ function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owne
     'GET /runner/history': () => history,
     'GET /runner/request': () => saved,
     'POST /runner/send': () => okResponse,
+    'POST /runner/body-schema': () => ({}),
     ...routes,
   });
   const api = makeApi({ admin });
@@ -1038,6 +1039,53 @@ describe('Request bodies', () => {
     expect(screen.getByText(/Valid JSON\./)).toBeInTheDocument();
   });
 
+  it('shows the fields the endpoint takes and what the body misses', async () => {
+    const { calls } = setup({
+      'POST /runner/body-schema': (request) =>
+        (json(request) as { request: { url: string } }).request.url.endsWith('/todos')
+          ? {
+              endpoint: 'POST /api/todos',
+              required: true,
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['title'],
+                properties: { title: { type: 'string' }, done: { type: 'boolean' } },
+              },
+            }
+          : {},
+    });
+    await openBody();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: '{{baseUrl}}/api/todos' },
+    });
+    await userEvent.click(screen.getByRole('radio', { name: 'JSON' }));
+    const hint = await screen.findByRole('region', { name: 'What this endpoint takes' });
+    expect(hint).toHaveTextContent('Body for POST /api/todos, which needs one.');
+    expect(hint).toHaveTextContent('title string required');
+    expect(hint).toHaveTextContent('done boolean');
+    const last = calls('POST', '/runner/body-schema').at(-1);
+    expect(json(last as HttpRequest)).toEqual({
+      request: { method: 'POST', url: '{{baseUrl}}/api/todos', headers: [] },
+      environment: 'Local',
+    });
+    await userEvent.click(within(hint).getByRole('button', { name: 'Start with these fields' }));
+    expect(screen.getByRole('textbox', { name: 'JSON body' })).toHaveValue(
+      '{\n  "title": "",\n  "done": false\n}',
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'JSON body' }), {
+      target: { value: '{"done": {{done}}, "colour": "red"}' },
+    });
+    expect(await within(hint).findByText('Missing a required field: title.')).toBeInTheDocument();
+    expect(within(hint).getByText(/doesn’t take colour/)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
+      target: { value: 'https://example.com/other' },
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'What this endpoint takes' })).toBeNull();
+    });
+  });
+
   it('sets the Content-Type of a raw body', async () => {
     setup();
     await openBody();
@@ -1701,7 +1749,9 @@ describe('Environments', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save my values' }));
     const put = calls('PUT', '/runner/environments/Staging/overrides');
     expect(put).toHaveLength(1);
-    expect(json(put[0] as HttpRequest)).toEqual({ overrides: { baseUrl: 'http://192.168.1.4:8556' } });
+    expect(json(put[0] as HttpRequest)).toEqual({
+      overrides: { baseUrl: 'http://192.168.1.4:8556' },
+    });
     expect(await screen.findByText(/1 value is set here/)).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'My value for baseUrl' })).toHaveValue(
       'http://192.168.1.4:8556',

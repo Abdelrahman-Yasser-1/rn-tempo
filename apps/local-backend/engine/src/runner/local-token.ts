@@ -8,13 +8,13 @@ export type TokenAction = 'login' | 'refresh' | 'logout';
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 /** The same server, written as 127.0.0.1, localhost or [::1] alike. */
-function sameServer(url: URL, base: URL): boolean {
+export function sameServer(url: URL, base: URL): boolean {
   if (url.protocol !== base.protocol || url.port !== base.port) return false;
   if (url.hostname === base.hostname) return true;
   return LOOPBACK.has(url.hostname) && LOOPBACK.has(base.hostname);
 }
 
-const trimSlash = (path: string): string => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
+export const trimSlash = (path: string): string => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 
 /**
  * Which of this backend's sign-in endpoints (`login`, `refresh` or `logout`) a sent request reached, or undefined.

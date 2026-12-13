@@ -1,6 +1,12 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
-import type { RunnerGraphqlBody, RunnerGraphqlSchema, RunnerRequest } from '../api/admin-api.gen';
+import type {
+  RunnerBodySchema,
+  RunnerGraphqlBody,
+  RunnerGraphqlSchema,
+  RunnerRequest,
+} from '../api/admin-api.gen';
+import type { JsonSchema } from '../api/types';
 import { KeyValueTable, type KeyValueLabels } from '../components/KeyValueTable';
 import { errorMessage } from '../lib/errors';
 import { JsonEditor } from '../ui/JsonEditor';
@@ -22,6 +28,7 @@ import {
   variablesProblem,
   withContentType,
 } from './body';
+import { bodyFields, bodyGaps, starterBody } from './bodyHints';
 import { graphqlCompletions, indexSchema, type GraphqlCompletion } from './graphqlComplete';
 import { reconcile, type Row, type RowTable } from './model';
 
@@ -31,6 +38,8 @@ export type BodyEditorProps = Readonly<{
   onChange: (request: RunnerRequest, table?: RowTable, rows?: readonly Row[]) => void;
   /** Fetches the GraphQL schema from the request's URL (the engine sends the introspection query). */
   introspect?: (request: RunnerRequest) => Promise<RunnerGraphqlSchema>;
+  /** The body the endpoint this request goes to expects, when it is one of this backend's. */
+  bodyHint?: RunnerBodySchema;
 }>;
 
 const fieldLabels = (what: string, add: string): KeyValueLabels => ({
@@ -47,7 +56,7 @@ const fieldLabels = (what: string, add: string): KeyValueLabels => ({
 });
 
 /** The body (R3, R4, R7): a mode switch, then the editor for that mode. */
-export function BodyEditor({ request, rows, onChange, introspect }: BodyEditorProps) {
+export function BodyEditor({ request, rows, onChange, introspect, bodyHint }: BodyEditorProps) {
   const mode = modeOf(request);
   const body = request.body;
   return (
@@ -80,6 +89,7 @@ export function BodyEditor({ request, rows, onChange, introspect }: BodyEditorPr
       ) : body.kind === 'json' ? (
         <JsonBody
           text={body.text}
+          {...(bodyHint === undefined ? {} : { hint: bodyHint })}
           onText={(text) => {
             onChange({ ...request, body: { kind: 'json', text } });
           }}
@@ -147,8 +157,17 @@ function RawType({ request, onChange }: Pick<BodyEditorProps, 'request' | 'onCha
   );
 }
 
-function JsonBody({ text, onText }: { text: string; onText: (text: string) => void }) {
+function JsonBody({
+  text,
+  hint,
+  onText,
+}: {
+  text: string;
+  hint?: RunnerBodySchema;
+  onText: (text: string) => void;
+}) {
   const problem = jsonProblem(text);
+  const schema = hint?.schema;
   return (
     <>
       <JsonEditor
@@ -157,7 +176,13 @@ function JsonBody({ text, onText }: { text: string; onText: (text: string) => vo
         height={320}
         invalid={problem !== null}
         onChange={onText}
+        {...(typeof schema === 'object' && schema !== null && !Array.isArray(schema)
+          ? { schema: schema as JsonSchema }
+          : {})}
       />
+      {hint?.endpoint !== undefined && (
+        <BodyHint hint={hint} text={text} problem={problem !== null} onText={onText} />
+      )}
       {problem === null ? (
         <p className="runner-status-line ok">
           {text.trim() === '' ? 'Empty: nothing is sent.' : 'Valid JSON.'} Bare {'{{variables}}'}{' '}
@@ -169,6 +194,73 @@ function JsonBody({ text, onText }: { text: string; onText: (text: string) => vo
         </p>
       )}
     </>
+  );
+}
+
+/** Schema hints (T17.E2): the fields the endpoint takes, what the typed body misses, and a body to start from. */
+function BodyHint({
+  hint,
+  text,
+  problem,
+  onText,
+}: {
+  hint: RunnerBodySchema;
+  text: string;
+  problem: boolean;
+  onText: (text: string) => void;
+}) {
+  const fields = bodyFields(hint.schema);
+  const gaps = problem ? undefined : bodyGaps(text, hint.schema);
+  const starter = starterBody(hint);
+  return (
+    <section className="runner-body-hint" aria-label="What this endpoint takes">
+      <p className="runner-muted">
+        {hint.schema === undefined ? (
+          <>
+            <code>{hint.endpoint}</code> takes no JSON body.
+          </>
+        ) : (
+          <>
+            Body for <code>{hint.endpoint}</code>
+            {hint.required === true ? ', which needs one' : ''}.
+          </>
+        )}
+      </p>
+      {fields.length > 0 && (
+        <ul className="runner-body-fields">
+          {fields.map((field) => (
+            <li key={field.name} title={field.description}>
+              <code>{field.name}</code> <span className="runner-muted">{field.type}</span>
+              {field.required && <span className="runner-required"> required</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {gaps?.notObject === true && (
+        <p className="runner-problem">This endpoint takes a JSON object.</p>
+      )}
+      {gaps !== undefined && gaps.missing.length > 0 && (
+        <p className="runner-problem">
+          Missing {gaps.missing.length === 1 ? 'a required field' : 'required fields'}:{' '}
+          {gaps.missing.join(', ')}.
+        </p>
+      )}
+      {gaps !== undefined && gaps.extra.length > 0 && (
+        <p className="runner-problem">
+          The endpoint doesn’t take {gaps.extra.join(', ')}, so it may answer 400.
+        </p>
+      )}
+      {starter !== undefined && text.trim() === '' && (
+        <button
+          type="button"
+          onClick={() => {
+            onText(starter);
+          }}
+        >
+          {hint.example !== undefined ? 'Start from the example' : 'Start with these fields'}
+        </button>
+      )}
+    </section>
   );
 }
 

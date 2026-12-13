@@ -259,6 +259,9 @@ function parseStrict(text: string): { ok: true; value: unknown } | { ok: false; 
   }
 }
 
+/** A JSON body's value, with bare `{{variables}}` read as strings; undefined when it isn't JSON. */
+export const parseJsonBody = (text: string): unknown => parseLoose(text);
+
 function parseLoose(text: string): unknown {
   const parsed = parseStrict(standIns(text, true));
   return parsed.ok ? parsed.value : undefined;

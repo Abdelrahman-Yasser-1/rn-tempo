@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 
 import type {
@@ -9,6 +9,7 @@ import type {
   RunnerExample,
   RunnerExampleSaved,
   RunnerExtract,
+  RunnerBodySchema,
   RunnerEnvironment,
   RunnerGraphqlSchema,
   RunnerHistoryEntry,
@@ -217,6 +218,25 @@ export function RequestsScreen({ backend }: { backend: string }) {
   );
   const inherited = useAdminQuery<RunnerInherited>(backend, settingsRoute(tab?.path ?? '', true), {
     enabled: tab?.path !== undefined,
+  });
+  /** The body the endpoint a JSON request goes to expects, from the backend's definition (schema hints, T17.E2). */
+  const hinted = tab?.input.request.body?.kind === 'json' ? tab.input.request : undefined;
+  const bodyHint = useQuery({
+    queryKey: keys.admin(
+      backend,
+      '/runner/body-schema',
+      hinted?.method,
+      hinted?.url,
+      environment?.name,
+    ),
+    queryFn: () =>
+      adminSend<RunnerBodySchema>(api, backend, 'POST', '/runner/body-schema', {
+        request: { method: hinted?.method ?? 'GET', url: hinted?.url ?? '', headers: [] },
+        ...(environment === undefined ? {} : { environment: environment.name }),
+      }),
+    enabled: hinted !== undefined && hinted.url.trim() !== '',
+    staleTime: 30_000,
+    retry: false,
   });
   /** The environment as a request's chips see it: folder variables fill in what the environment doesn't set. */
   const chipEnvironment = withFolderVariables(
@@ -936,6 +956,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
               <BodyEditor
                 key={tab.id}
                 {...props}
+                {...(bodyHint.data === undefined ? {} : { bodyHint: bodyHint.data })}
                 introspect={(request) =>
                   adminSend<RunnerGraphqlSchema>(api, backend, 'POST', '/runner/graphql-schema', {
                     request,
