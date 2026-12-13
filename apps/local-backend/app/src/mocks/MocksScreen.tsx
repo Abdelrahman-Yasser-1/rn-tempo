@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -12,16 +12,16 @@ import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useMe, useRole, Write } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
-import { EndpointDialog } from '../tabs/EndpointDialog';
 import { ExportMenu } from '../tabs/ExportMenu';
 import { GraphqlRunner } from '../tabs/GraphqlRunner';
-import { ImportDialog } from '../tabs/ImportDialog';
 import { LivePanel } from '../tabs/LivePanel';
+import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
 import { RouteDetail, type DetailTab } from './RouteDetail';
 import { curlFor, endpointUrl, isLive, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
 
-type Dialog = { kind: 'add' } | { kind: 'edit'; endpoint: EndpointDef } | { kind: 'copy'; endpoint: EndpointDef };
+/** What the main column shows instead of the selected route: Add routes on one of its tabs, or a route's Edit or Duplicate form. */
+type Panel = { kind: 'add'; tab: AddTab; curl?: string } | { kind: 'edit' | 'copy'; endpoint: EndpointDef };
 type Menu = { endpoint: EndpointDef; position: MenuPosition; returnFocus: HTMLElement };
 
 const methodClass = (method: string): string => `mocks-method ${method.toLowerCase()}`;
@@ -29,7 +29,8 @@ const hitsWord = (count: number): string => `${count.toLocaleString()} ${count =
 
 /**
  * The Mocks place (E1, E2, E8): the routes of a running backend with their hits and last status, and the selected route
- * beside them. `onOpenTable` opens a collection's table in the Content place.
+ * beside them, or Add routes (E6) in its place. Pasting a cURL command in Mocks opens Add routes on Paste cURL, already
+ * read. `onOpenTable` opens a collection's table in the Content place.
  */
 export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; onOpenTable?: (collection: string) => void }) {
   const path = backend.path;
@@ -43,8 +44,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
   const stats = useAdminQuery<Stats>(path, '/stats', { refetchInterval: 3000 });
   const [chosen, setChosen] = useState<string | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [live, setLive] = useState<EndpointDef | null>(null);
   const [runner, setRunner] = useState<EndpointDef | null>(null);
   const [tab, setTab] = useState<DetailTab>('request');
@@ -116,6 +116,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     setTab('try');
   };
   const removeRoute = (endpoint: EndpointDef) => {
+    if (panel !== null && panel.kind !== 'add' && panel.endpoint.id === endpoint.id) setPanel(null);
     const index = endpoints.indexOf(endpoint);
     const next = endpoints[index + 1] ?? endpoints[index - 1];
     if (selected?.id === endpoint.id) setChosen(next?.id ?? null);
@@ -127,7 +128,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
       ...(isLive(endpoint)
         ? []
         : [{ id: 'send', label: 'Send', onSelect: () => { send(endpoint); } }]),
-      { id: 'duplicate', label: 'Duplicate', disabledReason: blocked, onSelect: () => { setDialog({ kind: 'copy', endpoint }); } },
+      { id: 'duplicate', label: 'Duplicate', disabledReason: blocked, onSelect: () => { setPanel({ kind: 'copy', endpoint }); } },
       { id: 'sep1', separator: true },
       { id: 'url', label: 'Copy URL', onSelect: () => { copy(urlOf(endpoint), 'Copied the URL.'); } },
       { id: 'curl', label: 'Copy as cURL', onSelect: () => { copy(curlFor(endpoint, urlOf(endpoint)), 'Copied the cURL command.'); } },
@@ -161,15 +162,34 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     }
   };
 
+  const addRoutes = (tab: AddTab) => {
+    setPanel({ kind: 'add', tab });
+  };
+  const saved = (id: string) => {
+    setPanel(null);
+    setChosen(id);
+    void refresh();
+  };
+  // A cURL command pasted anywhere in Mocks, outside a field, opens Paste cURL with it already read.
+  const onPaste = (event: ClipboardEvent<HTMLDivElement>) => {
+    if (!canWrite) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]') !== null) return;
+    const text = event.clipboardData.getData('text/plain');
+    if (!isCurl(text)) return;
+    event.preventDefault();
+    setPanel({ kind: 'add', tab: 'curl', curl: text });
+  };
+
   const selectedStat = selected === undefined ? null : statFor(stats.data?.endpoints, selected.id);
   return (
-    <div className="mocks">
+    <div className="mocks" onPaste={onPaste}>
       <aside className="mocks-routes" aria-labelledby="mocks-routes-title">
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
           <span className="mocks-count">{endpoints.length}</span>
           <Write>
-            <button type="button" className="mocks-add" aria-label="New route" onClick={() => { setDialog({ kind: 'add' }); }}>
+            <button type="button" className="mocks-add" aria-label="New route" onClick={() => { addRoutes('new'); }}>
               +
             </button>
           </Write>
@@ -231,15 +251,33 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             <div className="mocks-actions">
               <ExportMenu backend={path} name={data.name} />
               <Write>
-                <button type="button" onClick={() => { setImporting(true); }}>Import a file…</button>
+                <button type="button" onClick={() => { addRoutes('import'); }}>Import a file…</button>
               </Write>
               <Write>
-                <button type="button" className="primary" onClick={() => { setDialog({ kind: 'add' }); }}>New route</button>
+                <button type="button" className="primary" onClick={() => { addRoutes('new'); }}>New route</button>
               </Write>
             </div>
           )}
         </div>
-        {selected === undefined ? (
+        {panel !== null && panel.kind === 'add' ? (
+          <AddRoutes
+            backend={path}
+            definition={data}
+            tab={panel.tab}
+            {...(panel.curl === undefined ? {} : { curl: panel.curl })}
+            onTab={(tab) => { setPanel({ kind: 'add', tab, ...(tab === 'curl' && panel.curl !== undefined ? { curl: panel.curl } : {}) }); }}
+            onClose={() => { setPanel(null); }}
+            onAdded={saved}
+            onImported={(result) => {
+              setPanel(null);
+              const { added, removed, taken, merged } = result.applied;
+              addToast({ message: `Imported: ${String(added.length)} added, ${String(taken.length + merged.length)} changed, ${String(removed.length)} removed.` });
+              void refresh();
+            }}
+          />
+        ) : panel !== null ? (
+          <EditRoute backend={path} definition={data} mode={panel} onClose={() => { setPanel(null); }} onSaved={saved} />
+        ) : selected === undefined ? (
           <div className="mocks-empty">
             <EmptyState
               icon={<span className="mocks-empty-icon">◇</span>}
@@ -247,8 +285,8 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
               text="Import an OpenAPI file, a Postman collection or a HAR, and every operation becomes a route with its example responses."
               {...(canWrite
                 ? {
-                    primaryAction: { label: 'Import a file…', onClick: () => { setImporting(true); } },
-                    secondaryAction: { label: 'New route', onClick: () => { setDialog({ kind: 'add' }); } },
+                    primaryAction: { label: 'Import a file…', onClick: () => { addRoutes('import'); } },
+                    secondaryAction: { label: 'New route', onClick: () => { addRoutes('new'); } },
                   }
                 : {})}
             />
@@ -269,11 +307,11 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             onSendStarted={sendStarted}
             canWrite={canWrite}
             headingRef={detailHeading}
-            onEdit={() => { setDialog({ kind: 'edit', endpoint: selected }); }}
+            onEdit={() => { setPanel({ kind: 'edit', endpoint: selected }); }}
             onQuery={() => { setRunner(selected); }}
             onLive={() => { setLive(selected); }}
             onSaved={refresh}
-            onImport={() => { setImporting(true); }}
+            onImport={() => { addRoutes('import'); }}
             {...(onOpenTable === undefined ? {} : { onOpenTable })}
           />
         )}
@@ -289,36 +327,6 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
       />
       {runner === null ? null : <GraphqlRunner key={runner.id} backend={path} endpoint={runner} onClose={() => { setRunner(null); }} />}
       {live === null ? null : <LivePanel key={live.id} backend={path} endpoint={live} onClose={() => { setLive(null); }} />}
-      {dialog === null ? null : (
-        <EndpointDialog
-          backend={path}
-          collections={data.collections ?? []}
-          existingIds={new Set(endpoints.map((endpoint) => endpoint.id))}
-          templates={data.responseTemplates ?? {}}
-          {...(dialog.kind === 'add' ? {} : { endpoint: dialog.endpoint, copy: dialog.kind === 'copy' })}
-          onClose={() => {
-            setDialog(null);
-          }}
-          onSaved={() => {
-            setDialog(null);
-            void refresh();
-          }}
-        />
-      )}
-      {importing ? (
-        <ImportDialog
-          backend={path}
-          onClose={() => {
-            setImporting(false);
-          }}
-          onDone={(result) => {
-            setImporting(false);
-            const { added, removed, taken, merged } = result.applied;
-            addToast({ message: `Imported: ${String(added.length)} added, ${String(taken.length + merged.length)} changed, ${String(removed.length)} removed.` });
-            void refresh();
-          }}
-        />
-      ) : null}
     </div>
   );
 }

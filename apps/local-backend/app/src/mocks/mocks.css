@@ -821,3 +821,172 @@
 .mocks-checks-request .mocks-try-body {
   margin-top: var(--md-s3);
 }
+
+/* Add routes (E6) and a route's Edit or Duplicate form, in the main column: the kinds as tiles, then the fields. */
+.mocks-add-routes .mocks-detail-head .mocks-seg {
+  margin-left: var(--md-s4);
+}
+.mocks-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s6);
+}
+.mocks-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--md-s4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mocks-kinds legend {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+.mocks-kind {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s1);
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  cursor: pointer;
+}
+.mocks-kind input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mocks-kind b {
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-kind span {
+  font-size: var(--md-fs-xs);
+}
+.mocks-kind:has(input:checked) {
+  border-color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-kind:has(input:focus-visible) {
+  box-shadow: var(--md-focus);
+}
+.mocks-form-fields {
+  font-size: var(--md-fs-sm);
+}
+.mocks-form-fields label > span:first-child,
+.mocks-form-fields legend {
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+}
+.mocks-form-fields .plain-fieldset {
+  border-color: var(--md-line);
+  border-radius: var(--md-r3);
+}
+.mocks-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+  padding-top: var(--md-s5);
+  border-top: 1px solid var(--md-line);
+}
+.mocks-form-buttons {
+  display: inline-flex;
+  gap: var(--md-s4);
+  margin-left: auto;
+}
+
+/* Import a file and Paste cURL: the source beside the preview, which lists what is added, changed or deleted. */
+.mocks-import {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--md-s8);
+}
+.mocks-import-source,
+.mocks-import-preview,
+.mocks-import-review,
+.mocks-curl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  min-width: 0;
+  font-size: var(--md-fs-sm);
+}
+.mocks-import-source .mocks-label,
+.mocks-import-preview > .mocks-label,
+.mocks-curl .mocks-label {
+  margin: 0;
+}
+.mocks-import-source p,
+.mocks-import-preview p,
+.mocks-import-review p,
+.mocks-curl p {
+  margin: 0;
+}
+.mocks-import-source .mocks-field {
+  margin: 0;
+}
+.mocks-drop {
+  padding: var(--md-s6);
+  border: 1px dashed var(--md-line2);
+  border-radius: var(--md-r3);
+  color: var(--md-faint);
+  text-align: center;
+}
+.mocks-drop.dragging {
+  border-color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-import-file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s1);
+  padding: var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+  overflow-wrap: anywhere;
+}
+.mocks-import-section .mocks-label {
+  margin: var(--md-s4) 0 var(--md-s3);
+}
+.mocks-import-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--md-s5);
+  margin-left: auto;
+}
+.mocks-import-tick {
+  width: 28px;
+}
+.mocks-import-choice {
+  width: 170px;
+}
+.mocks-import-changes {
+  margin: var(--md-s2) 0;
+  padding-left: var(--md-s7);
+  color: var(--md-faint);
+}
+.mocks-import-section td {
+  height: auto;
+  padding-top: var(--md-s3);
+  padding-bottom: var(--md-s3);
+}
+.mocks-curl-text {
+  width: 100%;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+
+@media (max-width: 959px) {
+  .mocks-import {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
