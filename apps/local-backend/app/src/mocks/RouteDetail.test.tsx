@@ -184,7 +184,8 @@ describe('Mocks route detail', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Responses' }));
     expect(within(screen.getByRole('listbox', { name: 'Scenarios' })).getByRole('option', { name: 'outOfStock, 409' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
-    expect(screen.getByText(/Requests are checked against the schemas from/)).toHaveTextContent('refused with 400, naming the wrong fields (set on this route).');
-    expect(screen.getByText('openapi.yaml', { selector: '.mocks-mono' })).toBeInTheDocument();
+    expect(screen.getByText(/^Checks the /)).toHaveTextContent('Checks the query, body and 1 required header of every request against openapi.yaml.');
+    expect(screen.getByRole('switch', { name: 'Strict: respond 400 when a request breaks the spec' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText(/Only wrong params, query and body fields get 400/)).toHaveTextContent('Set on this route.');
   });
 });

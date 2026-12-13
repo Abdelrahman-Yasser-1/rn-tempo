@@ -775,3 +775,49 @@
     padding-right: var(--md-s7);
   }
 }
+
+/* Checks (E5): the OpenAPI validation card with the Strict switch and the requests that broke the spec. */
+.mocks-card {
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+}
+.mocks-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+  margin: 0;
+  padding: var(--md-s5) var(--md-s6);
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-base);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-card-head h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.mocks-card-head .mocks-muted {
+  margin-left: auto;
+}
+.mocks-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  padding: var(--md-s6);
+  font-size: var(--md-fs-sm);
+}
+.mocks-card-body p {
+  margin: 0;
+}
+.mocks-card-body .mocks-label {
+  margin-bottom: 0;
+}
+.mocks-checks-request td {
+  height: auto;
+  padding: var(--md-s4) var(--md-s5);
+}
+.mocks-checks-request .mocks-try-body {
+  margin-top: var(--md-s3);
+}

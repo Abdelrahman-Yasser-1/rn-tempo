@@ -4,7 +4,7 @@ import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
 import { Tip } from '../guide/Tip';
 import { Write } from '../hooks/team';
-import { SchemaView } from '../ui/SchemaView';
+import { ChecksTab } from './ChecksTab';
 import { RequestTab } from './RequestTab';
 import { ResponsesTab } from './ResponsesTab';
 import { TryItTab } from './TryItTab';
@@ -29,38 +29,12 @@ const LABELS: TabLabels = {
 };
 const none = () => undefined;
 
-/** Whether the Checks view applies: the backend has a linked OpenAPI file and the route has request schemas from it. */
-export function hasChecks(endpoint: EndpointDef, spec: string | null): boolean {
-  if (spec === null || endpoint.type !== 'static') return false;
-  const request = endpoint.request;
-  return request?.params !== undefined || request?.query !== undefined || request?.body !== undefined;
-}
+/** Whether the Checks view applies: the engine checks requests against a linked OpenAPI file on fixed-response routes only. */
+export const hasChecks = (endpoint: EndpointDef): boolean => endpoint.type === 'static';
 
-/** The views a route has: Try it only where a request can be sent, Checks only with a linked OpenAPI file. */
-export function detailTabs(endpoint: EndpointDef, spec: string | null): DetailTab[] {
-  return ['request', 'responses', ...(isLive(endpoint) ? [] : ['try' as const]), ...(hasChecks(endpoint, spec) ? ['checks' as const] : [])];
-}
-
-const SETTING_WORDS = { log: 'answered as usual and noted in Traffic', reject: 'refused with 400, naming the wrong fields' } as const;
-
-/** Checks, until E4 rebuilds it: the request schemas from the linked OpenAPI file and what happens to a request that breaks them. */
-function ChecksView({ endpoint, definition, spec }: { endpoint: EndpointDef; definition: Definition; spec: string }) {
-  if (endpoint.type !== 'static') return null;
-  const request = endpoint.request;
-  const own = request?.invalidRequests;
-  const setting = own === undefined || own === 'inherit' ? (definition.invalidRequests ?? 'log') : own;
-  return (
-    <div className="mocks-view">
-      <h3 className="mocks-label">Request validation</h3>
-      <p>
-        Requests are checked against the schemas from <span className="mocks-mono">{spec}</span>. One that does not match is {SETTING_WORDS[setting]}
-        {own === undefined || own === 'inherit' ? ', as the backend is set.' : ' (set on this route).'}
-      </p>
-      {request?.params === undefined ? null : <SchemaView schema={request.params} label="Path parameters" />}
-      {request?.query === undefined ? null : <SchemaView schema={request.query} label="Query" />}
-      {request?.body === undefined ? null : <SchemaView schema={request.body} label={request.bodyRequired === true ? 'Body (required)' : 'Body'} />}
-    </div>
-  );
+/** The views a route has: Try it only where a request can be sent, Checks on the routes the engine can check. */
+export function detailTabs(endpoint: EndpointDef): DetailTab[] {
+  return ['request', 'responses', ...(isLive(endpoint) ? [] : ['try' as const]), ...(hasChecks(endpoint) ? ['checks' as const] : [])];
 }
 
 export interface RouteDetailProps {
@@ -87,6 +61,8 @@ export interface RouteDetailProps {
   onLive: () => void;
   onSaved: () => Promise<void>;
   onOpenTable?: (collection: string) => void;
+  /** Opens Import a file, from Checks when no OpenAPI file is linked. */
+  onImport?: () => void;
 }
 
 const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
@@ -112,8 +88,9 @@ export function RouteDetail({
   onLive,
   onSaved,
   onOpenTable,
+  onImport,
 }: RouteDetailProps) {
-  const tabs = detailTabs(endpoint, spec);
+  const tabs = detailTabs(endpoint);
   const active = tabs.includes(tab) ? tab : 'request';
   const items: TabItem[] = tabs.map((id) => ({ id, title: TAB_TITLES[id] }));
   const method = endpoint.method.toLowerCase();
@@ -195,8 +172,17 @@ export function RouteDetail({
               onSaved={onSaved}
               onOpenResponses={() => { onTab('responses'); }}
             />
-          ) : spec === null ? null : (
-            <ChecksView endpoint={endpoint} definition={definition} spec={spec} />
+          ) : (
+            <ChecksTab
+              key={endpoint.id}
+              backend={backend}
+              endpoint={endpoint}
+              definition={definition}
+              spec={spec}
+              canWrite={canWrite}
+              onSaved={onSaved}
+              {...(onImport === undefined ? {} : { onImport })}
+            />
           )}
         </TabPanel>
       ))}

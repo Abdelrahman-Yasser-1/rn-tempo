@@ -273,6 +273,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             onQuery={() => { setRunner(selected); }}
             onLive={() => { setLive(selected); }}
             onSaved={refresh}
+            onImport={() => { setImporting(true); }}
             {...(onOpenTable === undefined ? {} : { onOpenTable })}
           />
         )}
