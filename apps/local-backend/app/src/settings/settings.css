@@ -97,6 +97,10 @@
   flex-direction: column;
   gap: var(--md-s5);
 }
+/* `display: flex` above would otherwise show a section that was opened before and is now hidden. */
+.settings-section[hidden] {
+  display: none;
+}
 
 /* A row: the label and its help on the left, the control on the right. */
 .settings-row {
