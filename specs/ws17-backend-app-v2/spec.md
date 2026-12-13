@@ -582,7 +582,7 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - **"What's new":** shown after an update, linking to the new guide pages.
   - **Shortcuts sheet:** ⌘/ shows the keyboard shortcuts.
   - Done as (A8): `DidYouKnow` on Home (one suggestion, Dismiss hides it for good, off while tips are off) and `WhatsNew` (once per version from `RELEASES` in `guide/discovery.ts`; K4 adds 1.0's notes). The shortcuts sheet is `ShortcutsSheet` (C-phase).
-- [ ] **T17.J7** Guide content:
+- [x] **T17.J7** Guide content:
   - **Quick starts per framework:** Web (Vite, Next.js), React Native/Expo, Flutter, Swift, Kotlin.
   - **Task recipes:**
     - show an error or empty state in my app
@@ -597,6 +597,7 @@ The goal is that a developer who opens Mockyard for the first time can connect t
   - **Reference:** one page per screen and setting, and the CLI.
   - **Troubleshooting:** CA trust on iOS and Android, `10.0.2.2`, port conflicts, CORS, firewalls and LAN, proxy errors.
   - Each recipe has short screenshots taken from the app by a script, so they stay current.
+  - Done as: `guide/quickstart-*` (Vite, Next.js, React Native and Expo, Flutter, Swift, Kotlin), nine `guide/recipe-*` pages, `guide/troubleshoot-*` (adds the Android emulator, CORS, Wi-Fi and firewall, proxy errors), and `guide/reference-*` (CLI, CLI for tests, each Settings section without a page). `pageFor` now opens the page named after the screen. `scripts/guide-shots.mjs` (`yarn screenshots --guide <dir>`) takes one shot per recipe in the screenshots workflow's artifact; the app does not show them, the docs site (J8) can.
 - [x] **T17.J8** Docs site: a Mockyard section built from `guide/` (moved with the repo in phase L), with search and per-framework quick starts linked from the app.
   - Done as: `/docs/mockyard` on the docs site reads `apps/local-backend/guide/*.md` in place (a second Fumadocs collection; `docs/src/lib/mockyard-guide.ts`), grouped by `level` with quick starts first, in site search and `llms.txt`. In the app, Connect's snippet picker links the picked framework to its quick start, the guide page `quickstart-<framework id>` (for example `quickstart-react-native`, `quickstart-web-vite`), opening it in the Guide panel offline; the link shows once J7 writes that page, and a test fails if a quick start id names no Connect framework. A link out to the public site waits until the site has an address (it is not deployed yet).
 - [ ] **T17.J9** Usability check before release: five first-time users (the owner plus colleagues) do five tasks without help: connect an app, show an error state, send and save a request, connect an AI agent, and share a link. Record the time and where they got stuck, then fix the top issues. Done when four of five finish "connect your app" in under 5 minutes.
