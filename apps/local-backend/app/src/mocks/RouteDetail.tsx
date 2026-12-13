@@ -4,11 +4,10 @@ import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
 import { Tip } from '../guide/Tip';
 import { Write } from '../hooks/team';
-import { faultsSummary } from '../lib/endpointFaults';
-import { ScenarioPicker } from '../tabs/Endpoints';
 import { TryIt } from '../tabs/TryIt';
 import { SchemaView } from '../ui/SchemaView';
 import { RequestTab } from './RequestTab';
+import { ResponsesTab } from './ResponsesTab';
 import { isLive, KIND_LABELS } from './routes';
 
 export type DetailTab = 'request' | 'responses' | 'try' | 'checks';
@@ -40,40 +39,6 @@ export function hasChecks(endpoint: EndpointDef, spec: string | null): boolean {
 /** The views a route has: Try it only where a request can be sent, Checks only with a linked OpenAPI file. */
 export function detailTabs(endpoint: EndpointDef, spec: string | null): DetailTab[] {
   return ['request', 'responses', ...(isLive(endpoint) ? [] : ['try' as const]), ...(hasChecks(endpoint, spec) ? ['checks' as const] : [])];
-}
-
-/** Responses, until E3 rebuilds it: the scenario selector and the documented responses with their schemas and examples. */
-function ResponsesView({ backend, endpoint, scenarios }: { backend: string; endpoint: EndpointDef; scenarios: Scenarios | undefined }) {
-  const entries = Object.entries(endpoint.scenarios ?? {});
-  const faults = faultsSummary(endpoint.faults);
-  return (
-    <div className="mocks-view">
-      {scenarios === undefined ? null : (
-        <div className="mocks-row-line">
-          <span className="mocks-label">Your app gets</span>
-          <Write>
-            <ScenarioPicker backend={backend} endpoint={endpoint} scenarios={scenarios} />
-          </Write>
-        </div>
-      )}
-      {faults === null ? null : <p className="mocks-muted" aria-label="Endpoint faults">{faults}</p>}
-      {entries.length === 0 ? <p className="mocks-muted">No scenarios yet: the route sends its normal response.</p> : null}
-      {entries.map(([name, scenario]) => (
-        <div key={name} className="scenario-doc" role="group" aria-label={`Response ${name}`}>
-          <p>
-            <code>{name}</code> <span className="badge">{scenario.status ?? 200}</span> {scenario.description ?? ''}
-          </p>
-          {scenario.schema === undefined ? null : <SchemaView schema={scenario.schema} label={`Schema of ${name}`} />}
-          {scenario.body === undefined ? null : (
-            <details>
-              <summary>Example</summary>
-              <pre className="logbox">{JSON.stringify(scenario.body, null, 2)}</pre>
-            </details>
-          )}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 const SETTING_WORDS = { log: 'answered as usual and noted in Traffic', reject: 'refused with 400, naming the wrong fields' } as const;
@@ -206,7 +171,15 @@ export function RouteDetail({
               {...(onOpenTable === undefined ? {} : { onOpenTable })}
             />
           ) : id === 'responses' ? (
-            <ResponsesView backend={backend} endpoint={endpoint} scenarios={scenarios} />
+            <ResponsesTab
+              key={endpoint.id}
+              backend={backend}
+              endpoint={endpoint}
+              collections={definition.collections ?? []}
+              scenarios={scenarios}
+              canWrite={canWrite}
+              onSaved={onSaved}
+            />
           ) : id === 'try' ? (
             <TryIt key={`${endpoint.id}:${String(sends)}`} backend={backend} endpoint={endpoint} sendOnOpen={sendPending} />
           ) : spec === null ? null : (

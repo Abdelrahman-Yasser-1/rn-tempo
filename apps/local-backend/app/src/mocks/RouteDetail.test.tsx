@@ -179,11 +179,10 @@ describe('Mocks route detail', () => {
     expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
   });
 
-  it('AC-D1-15: Responses keeps the scenario selector and Checks shows the request validation from the linked file', async () => {
+  it('AC-D1-15: Responses lists the scenarios and Checks shows the request validation from the linked file', async () => {
     setup();
     await userEvent.click(await screen.findByRole('tab', { name: 'Responses' }));
-    expect(screen.getByRole('combobox', { name: 'Scenario for POST /carts/:cartId/items' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Response outOfStock' })).toHaveTextContent('409');
+    expect(within(screen.getByRole('listbox', { name: 'Scenarios' })).getByRole('option', { name: 'outOfStock, 409' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
     expect(screen.getByText(/Requests are checked against the schemas from/)).toHaveTextContent('refused with 400, naming the wrong fields (set on this route).');
     expect(screen.getByText('openapi.yaml', { selector: '.mocks-mono' })).toBeInTheDocument();

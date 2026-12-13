@@ -444,6 +444,199 @@
   margin: 0;
 }
 
+/* Responses (E3): "Your app gets", the scenario chips, then the selected scenario or Normal in two columns. */
+.mocks-gets {
+  flex-wrap: wrap;
+}
+.mocks-seg {
+  display: inline-flex;
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r2);
+  overflow: hidden;
+}
+.mocks-seg label {
+  position: relative;
+  display: block;
+}
+.mocks-seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mocks-seg span {
+  display: block;
+  padding: var(--md-s2) var(--md-s4);
+  border-right: 1px solid var(--md-line);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-seg label:last-child span {
+  border-right: 0;
+}
+.mocks-seg input:checked + span {
+  background: var(--md-elev2);
+  color: var(--md-chalk);
+}
+.mocks-seg input:focus-visible + span {
+  outline: 2px solid var(--md-live);
+  outline-offset: -2px;
+}
+.mocks-seg input:disabled + span {
+  opacity: 0.6;
+}
+.mocks-add-scenario {
+  margin-left: auto;
+}
+.mocks-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s4);
+}
+.mocks-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s4);
+  padding: var(--md-s3) var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.mocks-tile b {
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-tile .mocks-mono {
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+}
+.mocks-tile[aria-selected='true'] {
+  border-color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.mocks-grip {
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  letter-spacing: -0.2em;
+  cursor: grab;
+}
+.mocks-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--md-full);
+  background: var(--md-healthy);
+}
+.mocks-dot.warn,
+.mocks-dot.bad {
+  background: var(--md-failed);
+}
+.mocks-mark {
+  padding: 0 var(--md-s2);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r1);
+  color: var(--md-live);
+  font-size: var(--md-fs-xs);
+}
+.mocks-responses {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--md-s8);
+  padding-top: var(--md-s4);
+}
+.mocks-responses .mocks-request-col > .mocks-label:first-child,
+.mocks-responses .mocks-name-line + .mocks-label {
+  margin-top: 0;
+}
+.mocks-name-line,
+.mocks-fields,
+.mocks-then {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--md-s4);
+}
+.mocks-name-line {
+  margin-bottom: var(--md-s6);
+}
+.mocks-then {
+  align-items: center;
+  margin-bottom: var(--md-s4);
+  font-size: var(--md-fs-sm);
+}
+.mocks-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s2);
+  margin-bottom: var(--md-s4);
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+}
+.mocks-field.grow {
+  flex: 1;
+}
+.mocks-field input,
+.mocks-field select {
+  min-height: var(--md-controlSm);
+  font-size: var(--md-fs-sm);
+}
+.mocks-number {
+  width: 80px;
+  font-family: var(--md-mono);
+}
+.mocks-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s2);
+}
+.mocks-conditions select {
+  min-height: var(--md-controlSm);
+  font-size: var(--md-fs-sm);
+}
+.mocks-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3) var(--md-s6);
+  margin: 0;
+  padding: var(--md-s4) 0 0;
+  border: 0;
+  font-size: var(--md-fs-sm);
+}
+.mocks-search legend {
+  padding: 0;
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+}
+.mocks-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s2);
+}
+.mocks-search .mocks-muted {
+  flex-basis: 100%;
+  margin: 0;
+}
+.mocks-preview {
+  max-height: 320px;
+  margin: 0;
+  overflow: auto;
+}
+.mocks-schema {
+  margin-top: var(--md-s5);
+  font-size: var(--md-fs-sm);
+}
+.mocks-problems {
+  padding-left: var(--md-s7);
+}
+
 @media (max-width: 959px) {
   .mocks {
     grid-template-columns: minmax(0, 1fr);
@@ -453,7 +646,8 @@
     border-right: 0;
     border-bottom: 1px solid var(--md-line);
   }
-  .mocks-request {
+  .mocks-request,
+  .mocks-responses {
     grid-template-columns: minmax(0, 1fr);
   }
   .mocks-head,
