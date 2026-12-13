@@ -27,8 +27,11 @@ type AuthMode = 'bearer' | 'cookie' | 'both';
 
 const pct = (rate: number | undefined): string => (rate === undefined ? '' : String(Math.round(rate * 100)));
 
-/** Faults and limits, CORS and the session mode. Test mode turns the faults off unless a request sends x-tempo-test-faults: 1. */
-export function SettingsFaults({ backend, definition }: { backend: BackendStatus; definition: Definition }) {
+/**
+ * Faults and limits, CORS and the session mode. Test mode turns the faults off unless a request sends x-tempo-test-faults: 1.
+ * `withCors={false}` leaves CORS out of the form and saves it as it is (the Settings page edits CORS in Server and HTTPS).
+ */
+export function SettingsFaults({ backend, definition, withCors = true }: { backend: BackendStatus; definition: Definition; withCors?: boolean }) {
   const api = useApi();
   const refresh = useRefresh(backend.path);
   const faults = (definition.faults ?? {}) as FaultsDef;
@@ -49,7 +52,7 @@ export function SettingsFaults({ backend, definition }: { backend: BackendStatus
       const status = wholeIn(failure.status, 400, 599);
       const maxAge = wholeIn(corsForm.maxAge, 0, 86_400);
       const origins = corsForm.origins.trim() === '*' ? '*' : splitList(corsForm.origins);
-      const bad = (limit.on && (requests === null || perSeconds === null)) ? 'The rate limit needs whole numbers.' : failRate === null || dropRate === null ? 'Rates are percentages from 0 to 100.' : status === null ? 'The failure status is 400 to 599.' : maxAge === null ? 'Max age is seconds.' : corsForm.on && corsForm.credentials && origins === '*' ? 'Credentials need a list of origins, not "*".' : corsForm.on && origins !== '*' && origins.length === 0 ? 'List at least one origin, or *.' : null;
+      const bad = (limit.on && (requests === null || perSeconds === null)) ? 'The rate limit needs whole numbers.' : failRate === null || dropRate === null ? 'Rates are percentages from 0 to 100.' : status === null ? 'The failure status is 400 to 599.' : maxAge === null ? 'Max age is seconds.' : withCors && corsForm.on && corsForm.credentials && origins === '*' ? 'Credentials need a list of origins, not "*".' : withCors && corsForm.on && origins !== '*' && origins.length === 0 ? 'List at least one origin, or *.' : null;
       if (bad !== null) {
         setProblem(bad);
         return false;
@@ -58,7 +61,7 @@ export function SettingsFaults({ backend, definition }: { backend: BackendStatus
       const faultsOut: FaultsDef = { ...(limit.on ? { rateLimit: { requests: requests ?? 60, perSeconds: perSeconds ?? 60, key: limit.key } } : {}), ...((failRate ?? 0) > 0 ? { failureRate: failRate ?? 0, failureStatus: status ?? 500 } : {}), ...((dropRate ?? 0) > 0 ? { dropRate: dropRate ?? 0 } : {}), ...(failure.offline ? { offline: true } : {}) };
       await adminSend(api, backend.path, 'PUT', '/settings/faults', {
         ...(Object.keys(faultsOut).length === 0 ? {} : { faults: faultsOut }),
-        ...(corsForm.on ? { cors: { origins, credentials: corsForm.credentials, maxAge } } : {}),
+        ...(!withCors ? (cors === undefined ? {} : { cors }) : corsForm.on ? { cors: { origins, credentials: corsForm.credentials, maxAge } } : {}),
       });
       return true;
     },
@@ -74,7 +77,7 @@ export function SettingsFaults({ backend, definition }: { backend: BackendStatus
 
   return (
     <section className="card" aria-label="Faults and limits">
-      <h2>Faults, CORS and sessions</h2>
+      <h2>{withCors ? 'Faults, CORS and sessions' : 'Faults and sessions'}</h2>
       <p className="muted">
         Make the backend misbehave on purpose. In test mode all of this is off unless a request sends <code>x-tempo-test-faults: 1</code>. Random choices repeat for the same request number.
       </p>
@@ -128,11 +131,13 @@ export function SettingsFaults({ backend, definition }: { backend: BackendStatus
           <input type="checkbox" checked={failure.offline} onChange={(event) => setFailure({ ...failure, offline: event.target.checked })} />
           Offline (refuse every connection) <Hint text="Closes each connection at once, as if there were no network." />
         </label>
-        <label className="check">
-          <input type="checkbox" checked={corsForm.on} onChange={(event) => setCorsForm({ ...corsForm, on: event.target.checked })} />
-          Send CORS headers
-        </label>
-        {corsForm.on ? (
+        {withCors ? (
+          <label className="check">
+            <input type="checkbox" checked={corsForm.on} onChange={(event) => setCorsForm({ ...corsForm, on: event.target.checked })} />
+            Send CORS headers
+          </label>
+        ) : null}
+        {withCors && corsForm.on ? (
           <div className="row">
             <label>
               Allowed origins
@@ -151,7 +156,7 @@ export function SettingsFaults({ backend, definition }: { backend: BackendStatus
         <ErrorNote error={problem ?? (save.error === null ? null : errorMessage(save.error))} />
         <div className="row">
           <button type="submit" className="primary" disabled={save.isPending}>
-            Save faults and CORS
+            {withCors ? 'Save faults and CORS' : 'Save faults'}
           </button>
           {save.isSuccess && save.data ? <span className="ok" role="status">Saved. It applies to the next request.</span> : null}
         </div>
