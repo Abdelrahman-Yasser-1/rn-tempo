@@ -5,8 +5,8 @@ const GUIDE: TourStep = { target: '[aria-label="Help for this screen"]', title: 
 export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   mocks: [
     { target: '[role="listbox"][aria-label="Routes"]', title: 'Routes', text: 'Every route with its hits and last status. ↑ and ↓ pick one; Shift+F10 sends, copies or deletes it.' },
-    { target: '[aria-label^="Scenario for "]', title: 'Scenario', text: 'Each endpoint can give several responses. Pick one and your app gets it on its next call.' },
-    { target: 'section[aria-label="Try it"]', title: 'Try it', text: 'Send this endpoint a request from here and see the response it gives.' },
+    { target: '[role="tablist"][aria-label="Route views"]', title: 'Route views', text: 'Request, Responses, Try it and, with a linked OpenAPI file, Checks for the selected route.' },
+    { target: 'table[aria-label="Headers"]', title: 'Request', text: 'The headers, params and body this route expects. Mark a header Required, then Save.' },
     GUIDE,
   ],
   runner: [
