@@ -231,9 +231,7 @@ export function Sidebar({
     <nav id="signal-backends" className="signal-sidebar" aria-label="Backends" hidden={hidden} ref={root}>
       <div className="yard-list-head">
         <h2>Backends</h2>
-        <span className="yard-count" aria-label={`${running} of ${backends.length} running`}>
-          {running}/{backends.length}
-        </span>
+        <span className="yard-count">· {running === backends.length ? `${String(running)} running` : `${String(running)} of ${String(backends.length)} running`}</span>
         {canCreate && (
           <button type="button" className="signal-quiet" aria-label="New backend" title="New backend" onClick={onCreate}>
             ＋
