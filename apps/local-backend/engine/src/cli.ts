@@ -18,7 +18,8 @@ import { formatExpectationReport } from './shared/expectations.ts';
 import { exportSnapshot, importSnapshot } from './snapshot.ts';
 import { generateTypes } from './types-gen.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { readDefinitionText, createBackend, PRESETS, prepareDataDir, type Preset } from './folder.ts';
+import { readDefinitionText, createBackend, presetDefinition, PRESETS, prepareDataDir, type Preset } from './folder.ts';
+import { nextFreePort, portFree } from './free-port.ts';
 import { DefinitionError } from './schema.ts';
 import { trustAndroid, trustIos, trustMac } from './trust.ts';
 import { BackendRegistry } from './hub-backends.ts';
@@ -93,6 +94,13 @@ async function serve(dir: string, values: { port?: string | undefined; http?: bo
     ...(values['no-watch'] === true ? { watch: false } : {}),
     ...(values['test-mode'] === true ? { testMode: true } : {}),
     ...(values.seed === undefined ? {} : { seed: values.seed }),
+  }).catch(async (error: unknown) => {
+    if ((error as { code?: string }).code !== 'EADDRINUSE') throw error;
+    // A port in use is the common first-run failure: say which port is free, in words and as one JSON line the app reads.
+    const tried = values.port === undefined ? readDefinitionText(join(resolve(dir), 'backend.json')).definition.port : Number(values.port);
+    const suggestedPort = await nextFreePort(tried + 1).catch(() => undefined);
+    process.stdout.write(`${JSON.stringify({ event: 'error', code: 'EADDRINUSE', port: tried, ...(suggestedPort === undefined ? {} : { suggestedPort }) })}\n`);
+    throw new DefinitionError(`Port ${String(tried)} is already in use.${suggestedPort === undefined ? '' : ` Port ${String(suggestedPort)} is free: start with --port ${String(suggestedPort)}.`}`);
   });
   if (running.notice !== undefined) err(running.notice);
   err(`${running.engine.definition.name}: ${running.scheme}://localhost:${running.port}  (docs at /__docs)`);
@@ -234,9 +242,15 @@ async function main(): Promise<void> {
       if (!(PRESETS as readonly string[]).includes(preset)) throw new DefinitionError(`Unknown preset "${preset}". Use ${PRESETS.join(' or ')}.`);
       const port = values.port === undefined ? undefined : Number(values.port);
       if (port !== undefined && !(Number.isInteger(port) && port >= 1 && port <= 65_535)) throw new DefinitionError('--port must be a number from 1 to 65535.');
-      createBackend(root, { name: values.name ?? root.split('/').pop() ?? 'backend', preset: preset as Preset, ...(port === undefined ? {} : { port }) });
+      const name = values.name ?? root.split('/').pop() ?? 'backend';
+      // Without --port the preset's own port is kept when it is free; when something listens on it, the next free one is used.
+      const presetPort = presetDefinition(name, preset as Preset).port ?? 8443;
+      const chosen = port ?? (await portFree(presetPort) ? presetPort : await nextFreePort(presetPort + 1));
+      createBackend(root, { name, preset: preset as Preset, port: chosen });
       new FolderTrust(root).set(true);
       err(`Created ${join(root, 'backend.json')}`);
+      if (chosen !== presetPort && port === undefined) err(`Port ${String(presetPort)} is already in use, so ${name} uses port ${String(chosen)}.`);
+      process.stdout.write(`${JSON.stringify({ event: 'created', path: join(root, 'backend.json'), port: chosen, ...(chosen !== presetPort && port === undefined ? { requestedPort: presetPort } : {}) })}\n`);
       return;
     }
     case 'certs': {
