@@ -22,6 +22,7 @@
 // Baselines are made in CI only (Linux Chromium with the apt fonts): see `design-baseline/README.md`.
 //
 // The responsiveness check (spec T17.M23, UX review section 4):
+//   --only <ids>              takes only these visits (comma-separated ids).
 //   --port <n>                the first of the three sample backends' ports (default 8443, which the baselines show).
 //   --layout                  visits every place at 800 × 600, 960 × 760, 1180 × 760 and 1440 × 900 in dark, and in each
 //                             runs the review's two checks on `main`: no two sibling column boxes intersect (no-overlap),
@@ -56,6 +57,8 @@ const { values } = parseArgs({
     layout: { type: 'boolean', default: false },
     // The first of the three sample ports. The baselines show 8443; pass another when this computer already uses it.
     port: { type: 'string', default: '8443' },
+    // A comma-separated list of visit ids to take, for a quick look at a few screens.
+    only: { type: 'string' },
   },
 });
 const out = resolve(values.out);
@@ -69,6 +72,7 @@ if (!Number.isFinite(threshold) || threshold < 0 || !Number.isFinite(tolerance) 
 const writePng = values.png || baselineDir !== undefined;
 
 const layoutMode = values.layout;
+const only = values.only === undefined ? undefined : new Set(values.only.split(','));
 const SIZES = layoutMode
   ? [
       { id: '800', width: 800, height: 600 },
@@ -118,7 +122,8 @@ const VISITS = [
     id: 'requests',
     screens: 'R1',
     place: 'Requests',
-    probe: { role: 'button', name: 'Send', exact: true },
+    steps: [{ role: 'button', name: 'New request', exact: true, within: { role: 'navigation', name: 'Collections' } }],
+    probe: { role: 'textbox', name: 'URL' },
   },
   {
     id: 'connect',
@@ -576,7 +581,7 @@ try {
       .waitFor({ state: 'attached', timeout: 30_000 });
     for (const size of SIZES) {
       await page.setViewportSize({ width: size.width, height: size.height });
-      for (const visit of VISITS) await take(page, visit, size, tone);
+      for (const visit of VISITS) if (only === undefined || only.has(visit.id)) await take(page, visit, size, tone);
     }
   }
 } finally {
