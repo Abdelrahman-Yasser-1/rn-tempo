@@ -128,6 +128,27 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(section).not.toHaveTextContent('trust mac');
   });
 
+  it('AC-M23: UX-5 with no certificate the HTTPS switch reads off, like the card, until Create certificate turns it on', async () => {
+    let hasCert = false;
+    const api = makeApi({
+      admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
+      certInfo: () => Promise.resolve({ hasCert, hasCa: hasCert, lan: null }),
+    });
+    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
+    const section = await server();
+    const off = await within(section).findByRole('status', { name: 'HTTPS is off' });
+    const https = within(section).getByRole('switch', { name: 'HTTPS' });
+    expect(https).toHaveAttribute('aria-checked', 'false');
+    expect(https).toBeDisabled();
+    vi.mocked(api.engineCli).mockImplementation(() => {
+      hasCert = true;
+      return Promise.resolve({ code: 0, stdout: '', stderr: 'Certificate written.\n' });
+    });
+    await userEvent.click(within(off).getByRole('button', { name: 'Create certificate' }));
+    expect(await within(section).findByRole('status', { name: 'HTTPS is on' })).toBeInTheDocument();
+    expect(within(section).getByRole('switch', { name: 'HTTPS' })).toHaveAttribute('aria-checked', 'true');
+  });
+
   it('AC-D4-4: shows HTTPS on with the trust state, and making a new certificate asks first', async () => {
     const { api } = setup();
     const section = await server();
