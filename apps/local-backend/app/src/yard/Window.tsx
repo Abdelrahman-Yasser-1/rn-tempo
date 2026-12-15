@@ -37,6 +37,7 @@ import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
+import { UsePort } from './UsePort';
 import {
   AREA_ABOUT,
   AREA_NAMES,
@@ -429,6 +430,7 @@ function SignalWindow() {
               ) : backend.state === 'error' ? (
                 <>
                   <p>{backend.error ?? `${backend.name} could not start.`}</p>
+                  <UsePort backend={backend} disabled={!canManage(backend.path)} />
                   {canManage(backend.path) && (
                     <button
                       type="button"

@@ -911,3 +911,15 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   align-items: center;
   gap: 8px;
 }
+
+/* A start failure on a card, with its one fix beside it (UX-4). */
+.yard-card-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.yard-card-error .signal-row-error {
+  flex: 1 1 180px;
+  margin: 0;
+}

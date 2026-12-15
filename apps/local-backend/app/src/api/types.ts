@@ -14,6 +14,8 @@ export interface BackendStatus {
   notice: string | null;
   /** The engine's last words when it stopped on its own. */
   error: string | null;
+  /** A free port the engine offers after a start failed because the port was taken (UX-4). */
+  suggestedPort?: number | null;
   logTail: string[];
 }
 

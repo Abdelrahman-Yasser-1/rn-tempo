@@ -11,6 +11,6 @@ Home is the Workspace: one card for each backend, with its port, its state and i
 
 Choose New backend to create a backend folder, or Open folder to add an existing one. A backend folder contains `backend.json`. In the web dashboard, folders are on the machine running the server, rather than on the computer displaying the browser.
 
-Start and Stop on a card control that backend. A stopped backend shows its configured port. If it could not start, read the error shown on its card before trying again. The card's More actions menu has Remove from list, which leaves the folder and its data on disk.
+Start and Stop on a card control that backend. A stopped backend shows its configured port. If it could not start, read the error shown on its card before trying again. When its port is taken, the card offers Use port with a free port: choose it to start the backend there. The card's More actions menu has Remove from list, which leaves the folder and its data on disk.
 
 Get started tracks creating or opening, starting, and opening a backend. In the desktop app, Devices lists booted iOS simulators. This list does not confirm certificate trust.
