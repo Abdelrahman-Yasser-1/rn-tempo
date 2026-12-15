@@ -284,6 +284,9 @@ function SignalWindow() {
       place: (place) => {
         dispatch({ type: 'place', place });
       },
+      area: (area) => {
+        dispatch({ type: 'area', area });
+      },
       toggleSidebar: toggle,
       theme: theme.setTheme,
       search: () => {
@@ -321,7 +324,8 @@ function SignalWindow() {
           ? place
           : place === 'runner'
             ? 'requests'
-            : null;
+            : // Traffic and Settings open from a backend's card on Home, so Home stays lit (T17.M15).
+              'home';
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;

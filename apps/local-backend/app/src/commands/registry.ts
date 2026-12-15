@@ -1,5 +1,5 @@
 import { BRAND } from '../brand';
-import type { Place } from '../yard/signalStore';
+import type { Area, Place } from '../yard/signalStore';
 
 export type MenuGroup = 'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Window' | 'Help';
 export type NativeRole =
@@ -68,6 +68,8 @@ export type CommandActions = Readonly<{
   stopAll: () => void;
   activate: (path: string) => void;
   place: (place: Place) => void;
+  /** Opens a workspace place on the rail: Agents or Share. */
+  area: (area: Area) => void;
   toggleSidebar: () => void;
   theme: (value: 'light' | 'dark' | 'system') => void;
   search: () => void;
@@ -109,12 +111,15 @@ export function currentPlatform(): Platform {
 const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'backend:new': { key: 'n' },
   'backend:open-folder': { key: 'o' },
-  'go:home': { key: '0' },
-  'go:mocks': { key: '1' },
+  // ⌘1 to ⌘6 follow the rail, top to bottom (T17.M15); Traffic and Settings, which open from a backend, come after.
+  'go:home': { key: '1' },
   'go:runner': { key: '2' },
-  'go:content': { key: '3' },
-  'go:traffic': { key: '4' },
-  'go:settings': { key: '5' },
+  'go:mocks': { key: '3' },
+  'go:content': { key: '4' },
+  'go:agents': { key: '5' },
+  'go:share': { key: '6' },
+  'go:traffic': { key: '7' },
+  'go:settings': { key: '8' },
   'app:search': { key: 'k' },
   'backend:start-stop': { key: 's', shift: true },
   'app:help': { key: '/', shift: true },
@@ -202,6 +207,17 @@ export function createRegistry(
     ...command(`native.${role}`, title, menu, noAction, (c) => c.desktop),
     nativeRole: role,
   });
+  const placeCommand = (place: 'mocks' | 'runner' | 'content' | 'traffic'): Command =>
+    command(
+      `go:${place}`,
+      { mocks: 'Mocks', runner: 'Requests', content: 'Content', traffic: 'Traffic' }[place],
+      'View',
+      () => {
+        actions.place(place);
+      },
+      (c) => c.hasProject && c.availablePlaces.includes(place),
+      'Open a backend with access to this place',
+    );
   const running = (c: CommandContext) => manageable(c) && c.running;
   const name = context.name || 'backend';
   const about = native('about', `About ${BRAND.product.name}`, mac ? 'app' : 'Help');
@@ -240,18 +256,13 @@ export function createRegistry(
       ),
     ),
     command('go:home', 'Home', 'View', actions.home),
-    ...(['mocks', 'runner', 'content', 'traffic'] as const).map((place) =>
-      command(
-        `go:${place}`,
-        { mocks: 'Mocks', runner: 'Requests', content: 'Content', traffic: 'Traffic' }[place],
-        'View',
-        () => {
-          actions.place(place);
-        },
-        (c) => c.hasProject && c.availablePlaces.includes(place),
-        'Open a backend with access to this place',
-      ),
+    ...(['runner', 'mocks', 'content'] as const).map((place) => placeCommand(place)),
+    ...(['agents', 'share'] as const).map((area) =>
+      command(`go:${area}`, { agents: 'Agents', share: 'Share' }[area], 'View', () => {
+        actions.area(area);
+      }),
     ),
+    placeCommand('traffic'),
     command('view:toggle-sidebar', 'Show or hide sidebar', 'View', actions.toggleSidebar),
     command('app:search', 'Search and actions', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
