@@ -112,7 +112,7 @@ export function Onboarding({
     </p>
   );
   return (
-    <section className="guide-onboarding" aria-labelledby={`${id}-title`}>
+    <section className="guide-onboarding" aria-labelledby={`${id}-title`} data-nudge="setup">
       <div className="guide-onboarding-head">
         <h2 id={`${id}-title`}>Set up</h2>
         <span className="signal-muted">

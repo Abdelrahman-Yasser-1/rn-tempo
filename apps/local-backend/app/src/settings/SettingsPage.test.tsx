@@ -149,6 +149,16 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(within(section).getByRole('switch', { name: 'HTTPS' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('AC-M16: Settings holds Hide all tips, which turns every tip off', async () => {
+    localStorage.clear();
+    setup();
+    await server();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide all tips' }));
+    expect(localStorage.getItem('mockyard.tips.enabled')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Show tips' })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-nudge]')).toHaveLength(0);
+  });
+
   it('AC-D4-4: shows HTTPS on with the trust state, and making a new certificate asks first', async () => {
     const { api } = setup();
     const section = await server();

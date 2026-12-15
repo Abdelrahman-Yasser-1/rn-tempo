@@ -479,3 +479,12 @@ describe('AC-M23: UX-1 the Backends column lives on Home only', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
   });
 });
+
+it.each(['mocks', 'content', 'runner', 'traffic', 'settings'] as const)('AC-M16: a fresh profile sees at most one nudge in %s', async (place) => {
+  localStorage.clear();
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  await screen.findByRole('button', { name: 'Switch backend: shop' });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(document.querySelectorAll('[data-nudge]').length).toBeLessThanOrEqual(1);
+});

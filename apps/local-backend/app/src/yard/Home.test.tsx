@@ -143,12 +143,15 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
   localStorage.removeItem('mockyard.usage');
 });
-it('AC-9: J6 shows one Did you know on Home for a feature not tried yet', async () => {
+it('AC-9: J6 shows one Did you know on Home for a feature not tried yet, once Get started\'s Basics are done', async () => {
+  localStorage.setItem('mockyard.usage', JSON.stringify(['connect-app', 'trust-https', 'switch-scenario', 'send-request']));
   const callbacks = props();
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
   const banner = await screen.findByRole('complementary', { name: 'Did you know' });
   fireEvent.click(within(banner).getByRole('button', { name: 'Show me' }));
-  expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'scenario-conditions', place: 'mocks' });
+  expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
+  expect(screen.queryByRole('heading', { name: 'Get started' })).toBeNull();
+  localStorage.removeItem('mockyard.usage');
 });
 it('AC-11: J3 makes the Shop API demo from the empty list and opens it', async () => {
   localStorage.clear();
@@ -205,4 +208,11 @@ it('AC-M23: UX-4 a port clash shows once, on the card, with a Use port button th
   await waitFor(() => {
     expect(api.startBackend).toHaveBeenLastCalledWith(STOPPED.path, 8557);
   });
+});
+it('AC-M16: a fresh profile sees one nudge on Home', async () => {
+  localStorage.clear();
+  renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  await screen.findByRole('listitem', { name: 'shop' });
+  await screen.findByRole('heading', { name: 'Get started' });
+  expect(document.querySelectorAll('[data-nudge]')).toHaveLength(1);
 });

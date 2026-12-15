@@ -420,3 +420,10 @@ label.settings-field {
 .settings-once {
   border-color: var(--md-live);
 }
+
+/* Hide all tips, at the foot of every section (T17.M16). */
+.settings-tips {
+  margin: var(--md-s10) 0 0;
+  padding-top: var(--md-s6);
+  border-top: 1px solid var(--md-line);
+}

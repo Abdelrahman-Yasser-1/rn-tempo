@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { BRAND } from '../brand';
-import { Tip } from '../guide/Tip';
+import { Tip, useTips } from '../guide/Tip';
+import { builtChecklist } from '../guide/checklist';
+import { pickSuggestion } from '../guide/discovery';
 import { HelpLink } from '../guide/HelpLink';
 import { GetStarted } from '../guide/GetStarted';
 import { createDemo, demoPaths, DEMO_NAME } from '../guide/demo';
@@ -38,6 +40,33 @@ export type HomeProps = Readonly<{
   canCreate: boolean;
   canManage: (path: string) => boolean;
 }>;
+/**
+ * Home shows one nudge at a time (T17.M16): setup on a first run, the demo's card for a demo backend, Get started until
+ * its Basics are done, then one Did you know while a feature is untried, then the rest of Get started, and last the tip.
+ */
+export function homeNudge({
+  setup,
+  demo,
+  backends,
+  used,
+  suggestion,
+}: Readonly<{ setup: boolean; demo: boolean; backends: number; used: ReadonlySet<UsageFlag>; suggestion: boolean }>):
+  | 'setup'
+  | 'demo'
+  | 'get-started'
+  | 'did-you-know'
+  | 'tip'
+  | null {
+  if (setup) return 'setup';
+  if (backends === 0) return null;
+  if (demo) return 'demo';
+  const levels = builtChecklist();
+  const done = (items: readonly { flag: UsageFlag }[]) => items.every((item) => used.has(item.flag));
+  if (!done(levels[0]?.items ?? [])) return 'get-started';
+  if (suggestion) return 'did-you-know';
+  return levels.every((level) => done(level.items)) ? 'tip' : 'get-started';
+}
+
 export function Home({
   onOpen,
   onCreate,
@@ -89,6 +118,14 @@ export function Home({
   };
   const trusted = devices.data?.devices.some((device) => device.trust === 'trusted') === true;
   const used = new Set<UsageFlag>([...usage, ...(list.length > 0 ? ['project' as const] : []), ...(trusted ? ['trust-https' as const] : [])]);
+  const tips = useTips();
+  const nudge = homeNudge({
+    setup: setupShown,
+    demo: demoBackend !== undefined,
+    backends: list.length,
+    used,
+    suggestion: tips.enabled && pickSuggestion(used, tips.dismissed) !== null,
+  });
   return (
     <div className="signal-home">
       <section aria-labelledby="signal-backends-title">
@@ -118,8 +155,8 @@ export function Home({
             />
           </Suspense>
         )}
-        {list.length > 0 && <Suspense fallback={null}><DidYouKnow used={used} onShowMe={onShowMe} /></Suspense>}
-        {demoBackend !== undefined && (
+        {nudge === 'did-you-know' && <Suspense fallback={null}><DidYouKnow used={used} onShowMe={onShowMe} /></Suspense>}
+        {nudge === 'demo' && demoBackend !== undefined && (
           <Suspense fallback={null}>
             <DemoCard backend={demoBackend} onOpen={onOpen} onGuide={onGuide} />
           </Suspense>
@@ -301,12 +338,12 @@ export function Home({
                   : []
               }
             />
-            <Tip id="home-backend-actions" screen="home">Open a backend to see its mocks. Its card also opens Traffic and Settings.</Tip>
+            {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Open a backend to see its mocks. Its card also opens Traffic and Settings.</Tip>}
           </>
         )}
         {error && <p role="alert">{error}</p>}
       </section>
-      {list.length > 0 && <GetStarted used={used} onShowMe={onShowMe} />}
+      {nudge === 'get-started' && <GetStarted used={used} onShowMe={onShowMe} />}
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
         <p className="signal-muted">
