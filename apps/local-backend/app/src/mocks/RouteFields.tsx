@@ -12,6 +12,7 @@ import { FaultsFields } from '../ui/FaultsFields';
 import { HeadersEditor } from '../ui/HeadersEditor';
 import { LatencyFields, NetworkFields } from '../ui/NetworkFields';
 import { ResponseEditor } from '../ui/ResponseEditor';
+import { Checkbox } from '../ui/controls';
 
 /** The schema an imported file documents for the response with this status, when there is one. */
 function documentedSchema(endpoint: EndpointDef | undefined, status: string): Record<string, unknown> | undefined {
@@ -130,8 +131,7 @@ export function RouteFields({ backend, form, setForm, problem, collections, temp
                 {searchable.length === 0 ? <span className="muted">This collection has no text fields.</span> : null}
                 {searchable.map((item) => (
                   <label key={item.name} className="check">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={form.searchFields.includes(item.name)}
                       onChange={(event) => {
                         set('searchFields', event.target.checked ? [...form.searchFields, item.name] : form.searchFields.filter((name) => name !== item.name));
@@ -253,8 +253,7 @@ export function RouteFields({ backend, form, setForm, problem, collections, temp
             />,
           )}
           <label className="check">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={form.multiple}
               onChange={(event) => {
                 set('multiple', event.target.checked);
@@ -405,8 +404,7 @@ export function RouteFields({ backend, form, setForm, problem, collections, temp
               'A query that selects more fields than this is refused. A fragment counts every time it is used.',
             )}
             <label className="check">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={form.introspection}
                 onChange={(event) => {
                   set('introspection', event.target.checked);
@@ -626,9 +624,8 @@ export function RouteFields({ backend, form, setForm, problem, collections, temp
       </div>
       <div className="row">
         <label className="check" htmlFor={`${ids}-auth`}>
-          <input
+          <Checkbox
             id={`${ids}-auth`}
-            type="checkbox"
             checked={form.auth === 'bearer'}
             onChange={(event) => {
               set('auth', event.target.checked ? 'bearer' : 'none');

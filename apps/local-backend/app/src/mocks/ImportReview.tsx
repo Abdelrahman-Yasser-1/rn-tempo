@@ -7,6 +7,7 @@ import type { ChangeChoice, ImportApplied, ImportChoices, ImportDiffEntry, Impor
 import { countChoices, defaultChoices, setAll } from '../lib/importChoices';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { Checkbox } from '../ui/controls';
 
 export const FORMAT_LABELS: Record<ImportFormat, string> = {
   'openapi-3.0': 'OpenAPI 3.0',
@@ -133,8 +134,7 @@ export function ImportReview({ backend, source, preview, onBack, onCancel, onDon
               {diff.added.map((entry) => (
                 <tr key={entry.id}>
                   <td className="mocks-import-tick">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={choices.add[entry.id] ?? true}
                       aria-label={`Add ${entry.method} ${entry.path}`}
                       onChange={(event) => { set({ add: { ...choices.add, [entry.id]: event.target.checked } }); }}
@@ -210,8 +210,7 @@ export function ImportReview({ backend, source, preview, onBack, onCancel, onDon
               {diff.removed.map((entry) => (
                 <tr key={entry.id}>
                   <td className="mocks-import-tick">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={choices.remove[entry.id] ?? false}
                       aria-label={`Delete ${entry.method} ${entry.path}`}
                       onChange={(event) => { set({ remove: { ...choices.remove, [entry.id]: event.target.checked } }); }}
