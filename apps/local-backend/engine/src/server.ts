@@ -7,6 +7,8 @@ import { pipeline, Readable, type Duplex } from 'node:stream';
 
 import { CERT_FILE, KEY_FILE } from './shared/certs.ts';
 
+import type { Backend } from './schema.ts';
+
 import { corsFor } from './cors.ts';
 import type { Engine } from './engine.ts';
 import { problemReply, type Reply, type RequestCtx } from './http.ts';
@@ -144,12 +146,13 @@ export interface PublicListenOptions {
   tls?: { cert: Buffer; key: Buffer };
 }
 
+export const publicHost = (definition: Pick<Backend, 'listenOnNetwork'>): string => definition.listenOnNetwork === false ? '127.0.0.1' : '0.0.0.0';
+
 export const ACCESS_KEY_HEADER = 'x-tempo-access-key';
 
 export interface PublicOptions {
   /**
-   * Checks the `x-tempo-access-key` header of a backend with `publicAccess: "key"`. Only the team server provides one;
-   * without it such a backend refuses every request (it never falls back to open).
+   * Checks the `x-tempo-access-key` header of a backend with `publicAccess: "key"`. The team server provides its scoped-key check; local engines use their persisted access key.
    */
   accessKey?: (key: string | undefined) => boolean;
   /** More origins CORS allows: the backend's share link (ADR-019). */
@@ -168,16 +171,12 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       const cors = corsFor(engine.definition.cors, req.method ?? 'GET', req.headers, options.corsOrigins?.() ?? []);
       for (const [name, value] of Object.entries(cors.headers)) res.setHeader(name, value);
       if (cors.preflight) {
-        sendReply(res, { status: 204, headers: {} });
+        sendReply(res, cors.blocked === true ? problemReply(403, { title: 'CORS blocked', detail: 'The backend cors setting does not allow this origin. Update cors.origins in backend.json or the CORS setting in Mockyard.' }) : { status: 204, headers: {} });
         return;
       }
       if (engine.definition.publicAccess === 'key' && path !== '/__health') {
-        if (options.accessKey === undefined) {
-          sendReply(res, problemReply(401, { detail: 'This backend needs an access key, which only the team server manages.' }));
-          return;
-        }
         const given = req.headers[ACCESS_KEY_HEADER];
-        if (!options.accessKey(typeof given === 'string' ? given : undefined)) {
+        if (!(options.accessKey ?? ((key) => engine.publicPrefix === '' && engine.accessKey.accepts(key)))(typeof given === 'string' ? given : undefined)) {
           sendReply(res, problemReply(401, { detail: `This API needs a valid access key in the ${ACCESS_KEY_HEADER} header.` }));
           return;
         }
@@ -228,7 +227,7 @@ export function createUpgradeHandler(engine: Engine, options: PublicOptions = {}
   return (req, socket, head, meta) => {
     if (engine.definition.publicAccess === 'key') {
       const given = req.headers[ACCESS_KEY_HEADER];
-      if (options.accessKey === undefined || !options.accessKey(typeof given === 'string' ? given : undefined)) {
+      if (!(options.accessKey ?? ((key) => engine.publicPrefix === '' && engine.accessKey.accepts(key)))(typeof given === 'string' ? given : undefined)) {
         socket.on('error', () => undefined);
         return refuseUpgrade(socket, 401, `This API needs a valid access key in the ${ACCESS_KEY_HEADER} header.`);
       }

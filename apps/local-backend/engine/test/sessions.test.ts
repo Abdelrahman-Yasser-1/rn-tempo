@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { rawCall, startSite, stopTeams, type Answer, type Site } from './team-helpers.ts';
+import { openWrites, rawCall, startSite, stopTeams, type Answer, type Site } from './team-helpers.ts';
 
 afterEach(stopTeams);
 
@@ -64,6 +64,7 @@ describe('AC-LP-4 CI sessions', () => {
 
   it('AC-LP-4 two parallel sessions write and never see each other, nor the backend they came from', async () => {
     const site = await startSite();
+    await openWrites(site);
     const key = await makeKey(site, 'sessions');
     const [a, b] = await Promise.all([createSession(site, key), createSession(site, key)]);
     const [createdA, createdB] = await Promise.all([

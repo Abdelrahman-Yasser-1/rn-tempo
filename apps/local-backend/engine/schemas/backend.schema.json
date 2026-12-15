@@ -16,6 +16,11 @@
       "minimum": 1,
       "maximum": 65535
     },
+    "listenOnNetwork": {
+      "default": true,
+      "description": "Listen on 0.0.0.0 when true, or only 127.0.0.1 when false. Defaults to true for existing backends.",
+      "type": "boolean"
+    },
     "https": {
       "default": true,
       "type": "boolean"
@@ -27,7 +32,7 @@
     },
     "publicAccess": {
       "default": "open",
-      "description": "`open`: the public API answers anyone. `key`: every public request needs an `x-tempo-access-key` header with a key of scope `public` (team server only).",
+      "description": "`open`: the public API answers anyone. `key`: every public request needs an `x-tempo-access-key` header with the local access key, or a key of scope `public` on a team server.",
       "type": "string",
       "enum": [
         "open",
@@ -302,7 +307,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^https?:\\/\\/[A-Za-z0-9.[\\]:-]+$"
+                "pattern": "^https?:\\/\\/[A-Za-z0-9.[\\]:-]+(?::\\*)?$"
               }
             }
           ]

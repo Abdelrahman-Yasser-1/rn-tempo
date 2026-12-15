@@ -238,7 +238,7 @@ export const FaultsSchema = z
   });
 export type Faults = z.infer<typeof FaultsSchema>;
 
-const CORS_ORIGIN = /^https?:\/\/[A-Za-z0-9.[\]:-]+$/;
+const CORS_ORIGIN = /^https?:\/\/[A-Za-z0-9.[\]:-]+(?::\*)?$/;
 const HEADER_TOKEN = /^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,100}$/;
 export const CorsSchema = z
   .strictObject({
@@ -771,6 +771,7 @@ export const BackendSchema = z
     $schema: z.string().optional(),
     name: z.string().min(1).max(100),
     port: z.number().int().min(1).max(65_535).default(8443),
+    listenOnNetwork: z.boolean().default(true).meta({ description: 'Listen on 0.0.0.0 when true, or only 127.0.0.1 when false. Defaults to true for existing backends.' }),
     https: z.boolean().default(true),
     basePath: z
       .string()
@@ -781,7 +782,7 @@ export const BackendSchema = z
     publicAccess: z
       .enum(['open', 'key'])
       .default('open')
-      .meta({ description: '`open`: the public API answers anyone. `key`: every public request needs an `x-tempo-access-key` header with a key of scope `public` (team server only).' }),
+      .meta({ description: '`open`: the public API answers anyone. `key`: every public request needs an `x-tempo-access-key` header with the local access key, or a key of scope `public` on a team server.' }),
     certsDir: z.string().optional().meta({ description: 'Folder with cert.pem and key.pem. Defaults to `.data/certs`.' }),
     latency: z
       .strictObject({ default: LatencySchema.optional().meta({ description: 'The delay of every endpoint that does not set its own.' }) })
