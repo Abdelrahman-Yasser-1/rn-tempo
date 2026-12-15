@@ -590,8 +590,8 @@ backend) or `external-http` (hosts outside the backend). A profile picks the sco
 
 | Profile | Scopes |
 |---|---|
-| `read-only` | `read` |
-| `standard` (default) | `read`, `write` |
+| `read-only` (default) | `read` |
+| `standard` | `read`, `write` |
 | `full` | all five |
 
 The profile and the tools turned off by name live in `~/.tempo-local-backend/mcp/settings.json`

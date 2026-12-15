@@ -7,8 +7,8 @@ import type { ToolScope } from './tools.ts';
 export const MCP_PROFILES = ['read-only', 'standard', 'full'] as const;
 export type McpProfile = (typeof MCP_PROFILES)[number];
 
-/** Codex and Cursor get `standard`: changes a snapshot undoes, but no deletes, no handler code and no outside hosts. */
-export const DEFAULT_PROFILE: McpProfile = 'standard';
+/** New installations allow reading only; explicitly saved profiles keep their permissions. */
+export const DEFAULT_PROFILE: McpProfile = 'read-only';
 
 export const PROFILE_SCOPES: Readonly<Record<McpProfile, readonly ToolScope[]>> = {
   'read-only': ['read'],

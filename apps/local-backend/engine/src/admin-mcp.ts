@@ -26,7 +26,7 @@ export interface McpControl {
  */
 export function adminMcpRoutes(control: McpControl, errorReply: (error: unknown) => Reply): AdminRoute[] {
   const status = (): McpStatus => {
-    const settings = control.home === undefined ? { enabled: false, profile: 'standard' as const, disabledTools: [] } : readMcpSettings(control.home);
+    const settings = control.home === undefined ? { enabled: false, profile: 'read-only' as const, disabledTools: [] } : readMcpSettings(control.home);
     const permissions = permissionsFromSettings(settings);
     return {
       available: control.home !== undefined,

@@ -25,7 +25,7 @@ const SHOP: BackendInput = {
 
 async function mcpBackend(): Promise<{ home: string; url: string; token: string; dir: string; publicUrl: string }> {
   const home = tempDir();
-  const { dir, backend, url: publicUrl } = await serve(SHOP, { mcp: { dir: home } });
+  const { dir, backend, url: publicUrl } = await serve(SHOP, { mcp: { dir: home, profile: 'standard' } });
   if (backend.mcp === undefined) throw new Error('no MCP endpoint');
   return { home, url: backend.mcp.url, token: readOrCreateToken(home), dir, publicUrl };
 }
@@ -204,7 +204,7 @@ describe('stdio', () => {
     expect(session).toMatchObject({ mode: 'headless', name: 'shop' });
     await pipes.ask(INITIALIZE);
     const list = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
-    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['status', 'list_endpoints', 'get_logs', 'set_active_scenario', 'create_record', 'create_endpoint']));
+    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['status', 'list_endpoints', 'get_logs']));
     await session.close();
   });
 });
