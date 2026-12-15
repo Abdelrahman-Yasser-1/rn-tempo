@@ -203,7 +203,7 @@ export class Engine {
     }, options.testMode === true ? options.testTokens : undefined);
     this.media = new MediaService(folder.dataDir, store.db, now);
     this.content = content;
-    this.handlers = new HandlerPool(options.logger);
+    this.handlers = new HandlerPool(options.logger, () => this.folderTrust.allowed);
     this.events = new EventBus(now);
     this.realtime = new Realtime({ events: this.events, definition: () => this.state.definition, now });
     this.secrets = new SecretStore(folder.dataDir);
