@@ -81,9 +81,11 @@ describe('the Night Yard controls', () => {
     expect(segment).not.toBeNull();
     await userEvent.click(segment as HTMLElement);
     expect(onChange).toHaveBeenLastCalledWith('y');
+    onChange.mockClear();
     screen.getByRole('radio', { name: 'X' }).focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(onChange).toHaveBeenLastCalledWith('y');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('y');
   });
 
   it('a file picker shows the file name, or "Choose file…" when there is none', async () => {
