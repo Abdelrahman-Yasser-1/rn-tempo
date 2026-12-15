@@ -1,5 +1,5 @@
 .guide-help-icon { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; font-size: var(--md-fs-sm); border: 1px solid var(--md-control-border); cursor: pointer; border-radius: var(--md-full); padding: 0 var(--md-s3); color: var(--md-dim); background: transparent; }
-.guide-tip { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s6); padding: var(--md-s3) var(--md-s5); background: var(--md-elev2); border-radius: var(--md-r1); color: var(--md-chalk); font-size: var(--md-fs-sm); }
+.guide-tip { box-sizing: border-box; max-width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--md-s6); padding: var(--md-s3) var(--md-s5); background: var(--md-elev2); border-radius: var(--md-r1); color: var(--md-chalk); font-size: var(--md-fs-sm); }
 .guide-tip button { border-color: transparent; background: transparent; padding: var(--md-s1) var(--md-s2); }
 
 .overlay.guide-overlay { justify-content: flex-end; align-items: stretch; z-index: 20; }

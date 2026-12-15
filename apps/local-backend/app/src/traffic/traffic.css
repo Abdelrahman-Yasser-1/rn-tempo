@@ -115,8 +115,13 @@
   flex-wrap: wrap;
   margin-bottom: var(--md-s3);
 }
+.traffic-hour {
+  width: 100%;
+  min-width: 0;
+}
 .traffic-bars {
   display: flex;
+  width: 100%;
   align-items: stretch;
   gap: 2px;
   height: 44px;
@@ -129,10 +134,11 @@
   padding: 0;
   border: 0;
   border-radius: var(--md-r1);
-  background: transparent;
+  /* Every minute has a track, so the chart spans the row even when most minutes are empty. */
+  background: var(--md-elev);
 }
 .traffic-bar:hover:not(:disabled) {
-  background: var(--md-elev);
+  background: var(--md-elev2);
 }
 .traffic-bar-fill {
   display: flex;

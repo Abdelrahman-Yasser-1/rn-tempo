@@ -838,3 +838,8 @@ button.media-use:hover {
   font-size: var(--md-fs-xs);
   line-height: 1.5;
 }
+
+/* A tip sits inside the screen's padded column, in line with the header and the filters. */
+.guide-tip[data-screen='data'] {
+  margin: var(--md-s5) var(--md-s9) 0;
+}
