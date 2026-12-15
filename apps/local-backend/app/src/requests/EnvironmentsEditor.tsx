@@ -23,6 +23,7 @@ import {
   variablesInput,
   type EnvRow,
 } from './environments';
+import { Checkbox } from '../ui/controls';
 
 export type EnvironmentsEditorProps = Readonly<{
   environments: readonly RunnerEnvironment[];
@@ -332,8 +333,7 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
           </div>
         )}
         <label className="runner-inline">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={showSecrets}
             onChange={(event) => {
               setShowSecrets(event.target.checked);
@@ -393,8 +393,7 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
                     />
                   </td>
                   <td>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       aria-label={`${label} is a secret`}
                       disabled={!editable}
                       checked={row.secret}

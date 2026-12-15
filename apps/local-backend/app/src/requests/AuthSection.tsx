@@ -18,6 +18,7 @@ import {
   type KeyPlace,
 } from './auth';
 import { OauthSignIn, type OauthSignInProps } from './OauthSignIn';
+import { Checkbox } from '../ui/controls';
 
 export type AuthSectionProps = Readonly<{
   request: RunnerRequest;
@@ -74,8 +75,7 @@ export function AuthSection({ request, auth, onChange, oauth }: AuthSectionProps
         </div>
         {auth.kind !== 'none' && (
           <label className="runner-inline">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={reveal}
               onChange={(event) => {
                 setReveal(event.target.checked);

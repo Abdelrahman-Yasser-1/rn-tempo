@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type Key
 import type { FieldDef } from '../api/types';
 import { selectItem, type SelectionState } from '../components/useSelection';
 import { cellDraft, cellText, rowKey, type Row, type Sort } from './tables';
+import { Checkbox } from '../ui/controls';
 
 type Cell = Readonly<{ row: number; col: number }>;
 type Editing = Cell & Readonly<{ draft: string }>;
@@ -215,7 +216,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
       <thead>
         <tr>
           <th scope="col" className="content-check">
-            <input ref={allBox} type="checkbox" tabIndex={-1} aria-label="Select all records on this page" checked={ids.length > 0 && selected.length === ids.length} readOnly onClick={toggleAll} />
+            <Checkbox ref={allBox}  tabIndex={-1} aria-label="Select all records on this page" checked={ids.length > 0 && selected.length === ids.length} readOnly onClick={toggleAll} />
           </th>
           {header('id')}
           {fields.map((field) => header(field.name))}
@@ -238,7 +239,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
           return (
             <tr key={key} aria-selected={isSelected} aria-current={current === key ? 'true' : undefined} className={[isSelected ? 'selected' : '', current === key ? 'current' : ''].join(' ').trim() || undefined} onContextMenu={(event) => { onRowMenu(event, key); }}>
               <td {...props(0)} className="content-check">
-                <input type="checkbox" tabIndex={-1} aria-label={`Select record ${key}`} checked={isSelected} readOnly onClick={(event) => { event.stopPropagation(); setCursor({ row: r, col: 0 }); toggle(key, event.shiftKey); }} />
+                <Checkbox tabIndex={-1} aria-label={`Select record ${key}`} checked={isSelected} readOnly onClick={(event) => { event.stopPropagation(); setCursor({ row: r, col: 0 }); toggle(key, event.shiftKey); }} />
               </td>
               <td {...props(1)} className="mono">{key}</td>
               {fields.map((field, f) => {
