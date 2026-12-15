@@ -189,7 +189,7 @@ function NewWebBackendDialog({
             />
           </label>
           <label>
-            Port <span className="muted">(optional)</span>
+            <span>Port <span className="muted">(optional)</span></span>
             <input
               className="short"
               inputMode="numeric"
@@ -330,7 +330,7 @@ function NewDesktopBackendDialog({
               />
             </label>
             <label>
-              Port <span className="muted">(optional)</span>
+              <span>Port <span className="muted">(optional)</span></span>
               <input
                 className="short"
                 inputMode="numeric"
