@@ -294,6 +294,9 @@ export const OauthSchema = z
   .meta({ title: 'Oauth', description: 'A mock OAuth 2.0 / OpenID Connect provider (authorization code with PKCE) that signs in the backend\'s app users.' });
 export type Oauth = z.infer<typeof OauthSchema>;
 
+export const ROTATIONS = ['matching', 'sequential', 'random'] as const;
+export type Rotation = (typeof ROTATIONS)[number];
+
 const common = {
   faults: FaultsSchema.optional().meta({ description: 'Faults for this endpoint. Each setting replaces the backend\'s.' }),
   id: z.string().min(1).max(200).meta({ description: 'Stable id, for example `get.products.:id`. Scenarios and stats use it.' }),
@@ -308,6 +311,10 @@ const common = {
   wrap: z.string().optional().meta({ description: '`"inherit"` (the default): the backend\'s success wrapper. `"none"`: no wrapper. Or the name of a response template whose body wraps this endpoint\'s body.' }),
   headers: headerRecord.optional().meta({ description: 'Headers added to every answer of this endpoint. They win over the backend\'s common headers.' }),
   scenarios: z.record(z.string(), ScenarioSchema).default({}),
+  rotation: z.enum(ROTATIONS).optional().meta({
+    description:
+      'Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `"matching"` (the default): the first scenario whose `when` conditions match, else the normal response. `"sequential"`: the endpoint\'s own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `"random"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `"matching"`.',
+  }),
   importedFrom: z.string().max(100).optional().meta({ description: 'Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.' }),
 };
 

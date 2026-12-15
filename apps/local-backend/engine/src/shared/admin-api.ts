@@ -81,7 +81,7 @@ export interface Stats {
 // ---- scenarios
 
 /** How the scenario of a request was chosen: `then` when an earlier scenario handed over, `normal` when the endpoint responded without one. */
-export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'normal';
+export type MatchedBy = 'header' | 'then' | 'forced' | 'rotation' | 'when' | 'normal';
 
 /** `GET /scenarios`. */
 export interface Scenarios {
@@ -180,6 +180,12 @@ export interface GenerateRowsResult {
   created: number;
   seed: string;
   ids: number[];
+}
+
+/** `POST /endpoints/:id/rotation/reset`: the endpoint's rotation starts again from its first scenario. */
+export interface RotationReset {
+  ok: true;
+  endpointId: string;
 }
 
 /** `GET /data/:collection`. */

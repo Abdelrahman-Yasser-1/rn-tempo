@@ -50,7 +50,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} server owner reset-password --email <email> [--password-stdin] [--reset-totp]
   ${BRAND.packages.cliUsageName} mcp    [<dir>] [--backend <name>] [--profile read-only|standard|full] [--disable-tools <a,b>]
                               MCP over stdio for an AI agent: attaches to a running backend, or serves <dir> itself
-  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--mcp-port <n>] [--no-mcp]
+  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--seed <text>] [--mcp-port <n>] [--no-mcp]
                               [--mcp-profile read-only|standard|full] [--mcp-disable-tools <a,b>]
 
 With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
@@ -59,6 +59,7 @@ http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backen
 
 --test-mode turns every delay, throttle and timeout off (and fixes {{now}} and the random values); a request can opt back in
 with the header x-tempo-test-delays: 1.
+--seed <text> makes random choices (random delays, {{random.int}}, {{fake.*}} and a random response rotation) repeat.
 
 serve prints one JSON line on stdout when it is ready, with the admin port and its token.
 That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
@@ -80,7 +81,7 @@ function mcpLimits(profile: string | undefined, disable: string | undefined): { 
   return { ...(profile === undefined ? {} : { profile: parseProfile(profile) }), ...(names.length === 0 ? {} : { disableTools: names }) };
 }
 
-async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'require-trust'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
+async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'require-trust'?: boolean | undefined; 'test-mode'?: boolean | undefined; seed?: string | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
   const mcpPort = values['mcp-port'] === undefined ? undefined : Number(values['mcp-port']);
   if (mcpPort !== undefined && !(Number.isInteger(mcpPort) && mcpPort >= 0 && mcpPort <= 65_535)) throw new DefinitionError('--mcp-port must be a number from 0 to 65535.');
   const running = await startBackend(dir, {
@@ -91,6 +92,7 @@ async function serve(dir: string, values: { port?: string | undefined; http?: bo
     ...(values['admin-port'] === undefined ? {} : { adminPort: Number(values['admin-port']) }),
     ...(values['no-watch'] === true ? { watch: false } : {}),
     ...(values['test-mode'] === true ? { testMode: true } : {}),
+    ...(values.seed === undefined ? {} : { seed: values.seed }),
   });
   if (running.notice !== undefined) err(running.notice);
   err(`${running.engine.definition.name}: ${running.scheme}://localhost:${running.port}  (docs at /__docs)`);
@@ -194,6 +196,7 @@ async function main(): Promise<void> {
       'parent-stdin': { type: 'boolean' },
       'require-trust': { type: 'boolean' },
       'test-mode': { type: 'boolean' },
+      seed: { type: 'string' },
       'backends-dir': { type: 'string' },
       'no-open': { type: 'boolean' },
       'data-dir': { type: 'string' },
