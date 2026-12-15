@@ -9,8 +9,11 @@ export class AccessKey {
   read(): string {
     try {
       const fd = openSync(this.path, constants.O_RDONLY | constants.O_NOFOLLOW);
-      try { fchmodSync(fd, 0o600); return readFileSync(fd, 'utf8'); }
+      let stored: string;
+      try { fchmodSync(fd, 0o600); stored = readFileSync(fd, 'utf8'); }
       finally { closeSync(fd); }
+      // An empty or edited file must never become the key: replace it with a fresh random one.
+      return /^[0-9a-f]{64}$/.test(stored) ? stored : this.rotate();
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       const key = randomBytes(32).toString('hex');
@@ -27,7 +30,7 @@ export class AccessKey {
     return key;
   }
   accepts(given: string | undefined): boolean {
-    if (given === undefined) return false;
+    if (given === undefined || given === '') return false;
     const expected = Buffer.from(this.read());
     const actual = Buffer.from(given);
     return actual.length === expected.length && timingSafeEqual(actual, expected);

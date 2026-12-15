@@ -263,7 +263,6 @@ export class BackendRegistry implements BackendHost {
     const mounted = this.options.mounted === true;
     const accessKey = this.options.accessKey;
     entry.starting ??= startBackend(folder, {
-      host: '0.0.0.0',
       ...(this.options.start ?? {}),
       ...(port === null ? {} : { port }),
       adminListener: false,
