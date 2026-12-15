@@ -15,7 +15,7 @@ Simulate makes the backend slow, failing or offline on purpose. While anything i
 
 Sign-in and OAuth holds the OAuth mock, its clients and addresses, and the token lifetimes. Push and webhooks holds push keys, webhook targets and the capture inbox; keys and targets hold secrets, so each saves at once with its own button.
 
-When there is no certificate, the page says HTTPS is off, the HTTPS switch reads off, and the page offers Create certificate, which also turns HTTPS on. Trusted on lists the devices this computer sees, with an install button for each.
+With no certificate, HTTPS reads off, and Create certificate makes one and turns HTTPS on. Trusted on lists the devices this computer sees, with an install button for each.
 
 Check an origin tells you whether a page on that origin may call the backend. If the port is taken, Start on this port starts the backend once on another one, so you can save it.
 
