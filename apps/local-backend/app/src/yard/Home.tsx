@@ -18,6 +18,7 @@ import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
 import { DeviceQrSheet } from './DeviceQrSheet';
+import { UsePort } from './UsePort';
 import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
 import { Skeleton } from '../ui/Skeleton';
@@ -82,10 +83,9 @@ export function Home({
   const demoBackend = list.find((backend) => demos.has(backend.path));
   const running = list.filter((backend) => backend.state === 'running');
   const run = (backend: BackendStatus) => {
-    engine.mutate(
-      { kind: backend.state === 'running' ? 'stop' : 'start', paths: [backend.path] },
-      { onError: report },
-    );
+    const kind = backend.state === 'running' ? 'stop' : 'start';
+    // A start that fails leaves its reason on the backend, and the card shows it there: once (UX-4).
+    engine.mutate({ kind, paths: [backend.path] }, kind === 'stop' ? { onError: report } : {});
   };
   const trusted = devices.data?.devices.some((device) => device.trust === 'trusted') === true;
   const used = new Set<UsageFlag>([...usage, ...(list.length > 0 ? ['project' as const] : []), ...(trusted ? ['trust-https' as const] : [])]);
@@ -184,7 +184,12 @@ export function Home({
                     <div className="signal-folder" title={backend.path}>
                       {backend.path}
                     </div>
-                    {backend.error && <p className="signal-row-error">{backend.error}</p>}
+                    {backend.error && (
+                      <div className="yard-card-error">
+                        <p className="signal-row-error">{backend.error}</p>
+                        <UsePort backend={backend} disabled={!manage} />
+                      </div>
+                    )}
                     {api.team === null && (
                       <ShareSummary
                         backend={backend}

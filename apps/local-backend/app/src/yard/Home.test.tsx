@@ -182,3 +182,27 @@ it('AC-12: J2 opens setup on a first run, and Set up brings it back after Skip',
   expect(await screen.findByText('Step 1 of 5: Welcome')).toBeInTheDocument();
   localStorage.clear();
 });
+it('AC-M23: UX-4 a port clash shows once, on the card, with a Use port button that starts on the free port', async () => {
+  const message = 'That port is already in use. Choose another port in Settings, or stop whatever uses it.';
+  const clashed = { ...STOPPED, state: 'error' as const, error: message, suggestedPort: 8557 };
+  const api = makeApi({
+    listBackends: () => Promise.resolve([clashed]),
+    startBackend: vi.fn((_path: string, port: number | null) =>
+      port === null ? Promise.reject(new Error(message)) : Promise.resolve({ ...RUNNING, port }),
+    ),
+  });
+  renderWithApi(<Home {...props()} />, api);
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+  await waitFor(() => {
+    expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null);
+  });
+  await waitFor(() => {
+    expect(screen.getAllByText(message)).toHaveLength(1);
+  });
+  expect(within(card).getByText(message)).toBeInTheDocument();
+  fireEvent.click(within(card).getByRole('button', { name: 'Use port 8557' }));
+  await waitFor(() => {
+    expect(api.startBackend).toHaveBeenLastCalledWith(STOPPED.path, 8557);
+  });
+});
