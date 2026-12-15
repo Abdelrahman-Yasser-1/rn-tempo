@@ -16,4 +16,4 @@ Request lists the path params, query, headers with Required and body fields; a c
 
 With no routes yet, Import a file comes first: OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. New route starts from what the route should do. Both open Add routes beside the list, with Paste cURL; pasting a cURL command in Mocks opens it, already read. Editing actions depend on your access.
 
-See Local backend security for handler trust and base-path hints.
+See Local backend security.
