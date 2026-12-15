@@ -5,6 +5,7 @@ import type { RunnerResponse } from '../api/admin-api.gen';
 import { queryJsonPath } from './jsonPath';
 import { matchesOf, parseJson, previewKind, treeLines, type TreeLine } from './jsonTree';
 import { contentTypeOf, formatSize, prettyBody } from './model';
+import { Radio } from '../ui/controls';
 
 const BODY_VIEWS = [
   { id: 'pretty', label: 'Pretty' },
@@ -184,8 +185,7 @@ export function ResponseBody({ response }: ResponseBodyProps) {
         <div className="runner-body-kinds" role="radiogroup" aria-label="Body view">
           {BODY_VIEWS.map((item) => (
             <label key={item.id} className={view === item.id ? 'on' : undefined}>
-              <input
-                type="radio"
+              <Radio
                 name="runner-body-view"
                 checked={view === item.id}
                 disabled={item.id === 'tree' && json === undefined}

@@ -7,6 +7,7 @@ import { blankLatency, blankNetwork, PRESETS, type LatencyForm } from '../lib/ne
 import type { Problems, SettingsForm } from './draft';
 import { SettingRow, Switch } from './parts';
 import { presetLabel, simulatedFrom, simulationOf, simulationOff, type CountedBy, type SessionMode, type SimulateForm } from './simulate';
+import { Radio } from '../ui/controls';
 
 type Update = (change: (form: SettingsForm) => SettingsForm) => void;
 type Choice = NetworkPresetName | 'offline';
@@ -67,7 +68,7 @@ export function SimulateSection({ backend, form, problems, update }: { backend: 
         <div className="settings-seg">
           {CHOICES.map((item) => (
             <label key={item}>
-              <input type="radio" name="settings-network" value={item} checked={choice === item} onChange={() => { pick(item); }} />
+              <Radio name="settings-network" value={item} checked={choice === item} onChange={() => { pick(item); }} />
               <span>{item === 'offline' ? 'Offline' : presetLabel(item)}</span>
             </label>
           ))}

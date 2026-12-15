@@ -9,6 +9,7 @@ import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { ImportReview, importBody } from './ImportReview';
 import { RouteForm } from './RouteForm';
+import { Radio } from '../ui/controls';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 /** The name a pasted cURL command is kept under in the backend's import record. */
@@ -219,7 +220,7 @@ export function AddRoutes({ backend, definition, tab, curl = '', onTab, onClose,
         <div className="mocks-seg" role="radiogroup" aria-label="How to add">
           {(Object.keys(TAB_TITLES) as AddTab[]).map((id) => (
             <label key={id}>
-              <input type="radio" name={`${ids}-how`} checked={tab === id} onChange={() => { onTab(id); }} />
+              <Radio name={`${ids}-how`} checked={tab === id} onChange={() => { onTab(id); }} />
               <span>{TAB_TITLES[id]}</span>
             </label>
           ))}

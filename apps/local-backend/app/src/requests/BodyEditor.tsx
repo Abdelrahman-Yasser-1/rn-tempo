@@ -31,6 +31,7 @@ import {
 import { bodyFields, bodyGaps, starterBody } from './bodyHints';
 import { graphqlCompletions, indexSchema, type GraphqlCompletion } from './graphqlComplete';
 import { reconcile, type Row, type RowTable } from './model';
+import { Radio } from '../ui/controls';
 
 export type BodyEditorProps = Readonly<{
   request: RunnerRequest;
@@ -65,8 +66,7 @@ export function BodyEditor({ request, rows, onChange, introspect, bodyHint }: Bo
         <div className="runner-body-kinds" role="radiogroup" aria-label="Body type">
           {BODY_MODES.map((item) => (
             <label key={item.id} className={mode === item.id ? 'on' : undefined}>
-              <input
-                type="radio"
+              <Radio
                 name="runner-body-kind"
                 checked={mode === item.id}
                 onChange={() => {
