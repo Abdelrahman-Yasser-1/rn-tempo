@@ -355,8 +355,12 @@ async function open(page, visit) {
   }
 }
 
-/** What changes on every run: clock times, and the milliseconds each sample request took. */
-const VOLATILE = 'time, [aria-label="Requests"] td.traffic-mono';
+/**
+ * What changes on every run: clock times, the milliseconds each sample request took, and the last-hour chart, whose
+ * bars and "peak at" time move with the minute the run happens in.
+ */
+const VOLATILE =
+  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
 const visits = new Map(
   VISITS.map((visit) => [visit.id, { id: visit.id, screens: visit.screens, shots: {} }]),

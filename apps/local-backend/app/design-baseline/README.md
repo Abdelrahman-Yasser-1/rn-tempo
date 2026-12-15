@@ -20,4 +20,4 @@ With no PNG file here, the compare step is skipped with a notice, and the check 
 
 The `design-check` artifact of the run has `diff-<name>.png` for every shot that moved (the baseline faded, with the changed pixels in red) and `compare.json` with the share of pixels that moved in each shot. If the change is intended, refresh the baselines as above.
 
-Times and request durations in the Traffic and Agents screens are painted grey in the PNG files, because they change on every run.
+Times, request durations and the last-hour chart in the Traffic and Agents screens are painted grey in the PNG files, because they change on every run.
