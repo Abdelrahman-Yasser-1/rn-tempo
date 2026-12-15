@@ -15,3 +15,5 @@ Stop the other backend or process if you know what it is and no longer need it. 
 For a running backend, open Settings, change Port in Server and HTTPS and choose Save and restart in the save bar. Update your app's API address afterward.
 
 If a conflict prevents startup, choose Change port. Settings then says another program is using the port and suggests the next one. Choose Start on this port to start the backend there once, then choose Keep port and save it so the next start uses it too.
+
+A new backend never starts on a taken port. When the preset port is used by a listening program or by another backend, create picks the next free one and says so. A start that fails on a busy port reports a free port to try instead, as `suggestedPort` and in `--port` form.
