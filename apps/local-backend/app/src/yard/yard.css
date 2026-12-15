@@ -645,6 +645,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: 12px;
 }
 .yard-card {
+  position: relative;
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -652,6 +653,34 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   border-radius: 10px;
   background: var(--md-panel);
   min-width: 0;
+}
+.yard-card:hover {
+  border-color: var(--md-control-border);
+}
+/* The name is the Open action; its ::after covers the card so a click anywhere opens it (UX-16). */
+.yard-card-open {
+  all: unset;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--md-chalk);
+}
+.yard-card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.yard-card-open:focus-visible::after {
+  box-shadow: var(--md-focus);
+}
+/* Everything else on the card stays clickable above the Open layer. */
+.yard-card :is(button, a, input, [role='group']):not(.yard-card-open) {
+  position: relative;
+  z-index: 1;
 }
 .yard-card-head {
   display: flex;

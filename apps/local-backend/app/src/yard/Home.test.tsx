@@ -6,6 +6,7 @@ import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/f
 import { Home } from './Home';
 const props = () => ({
   onOpen: vi.fn(),
+  onConnect: vi.fn(),
   onCreate: vi.fn(),
   onOpenFolder: vi.fn(),
   onForget: vi.fn(),
@@ -35,14 +36,16 @@ it('AC-1 shows one card per backend with its port and runs Start (A1)', async ()
   fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from list' }));
   expect(callbacks.onForget).toHaveBeenCalledWith(STOPPED);
 });
-it('AC-2 opens Traffic and Settings from the card and offers Stop for running backends', async () => {
+it('AC-2 opens Traffic and Settings from the card menu and offers Stop for running backends', async () => {
   const callbacks = props();
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
   renderWithApi(<Home {...callbacks} />, api);
   const card = await screen.findByRole('listitem', { name: 'shop' });
-  fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Traffic' }));
   expect(callbacks.onOpen).toHaveBeenLastCalledWith(RUNNING.path, 'traffic');
-  fireEvent.click(within(card).getByRole('button', { name: 'Settings' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
   expect(callbacks.onOpen).toHaveBeenLastCalledWith(RUNNING.path, 'settings');
   fireEvent.click(within(card).getByRole('button', { name: 'Stop' }));
   await waitFor(() => {
@@ -55,7 +58,8 @@ it('AC-6 leaves Settings and Start off a card the person cannot manage', async (
     makeApi({ listBackends: () => Promise.resolve([STOPPED]) }),
   );
   const card = await screen.findByRole('listitem', { name: 'shop' });
-  expect(within(card).queryByRole('button', { name: 'Settings' })).toBeNull();
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  expect(screen.queryByRole('menuitem', { name: 'Settings' })).toBeNull();
   expect(within(card).getByRole('button', { name: 'Start' })).toBeDisabled();
 });
 it('AC-3 explains an empty backend list without unbuilt actions', async () => {
@@ -92,12 +96,18 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '15');
 });
-it('AC-7 opens the device QR from a running card (T17.F4)', async () => {
-  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
-  renderWithApi(<Home {...props()} />, api);
+it('AC-M23: UX-16 a card has one primary action, Connect in place of QR, and no repeated name', async () => {
+  const callbacks = props();
+  const named = { ...RUNNING, path: 'shop' };
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([named]) }));
   const card = await screen.findByRole('listitem', { name: 'shop' });
-  fireEvent.click(within(card).getByRole('button', { name: 'Device QR for shop' }));
-  expect(await screen.findByRole('dialog', { name: 'Device QR for shop' })).toBeInTheDocument();
+  const visible = within(card).getAllByRole('button').filter((button) => !button.classList.contains('yard-card-open'));
+  expect(visible.map((button) => button.textContent)).toEqual(['⋮', 'Connect', 'Stop']);
+  expect(within(card).queryByText('shop', { selector: '.signal-folder' })).toBeNull();
+  fireEvent.click(within(card).getByRole('button', { name: 'Connect shop' }));
+  expect(callbacks.onConnect).toHaveBeenCalledWith(named);
+  fireEvent.click(within(card).getByRole('button', { name: 'Open shop' }));
+  expect(callbacks.onOpen).toHaveBeenCalledWith('shop');
 });
 it('AC-10 shares a running backend from its menu and shows the open link on its card (T17.I3)', async () => {
   const callbacks = { ...props(), onShare: vi.fn() };
