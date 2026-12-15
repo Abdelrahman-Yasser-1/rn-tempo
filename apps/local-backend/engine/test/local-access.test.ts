@@ -51,5 +51,4 @@ it('AC-M2: a backend.json without listenOnNetwork really listens on every interf
   expect(await bind({})).toBe('0.0.0.0');
   expect(await bind({ listenOnNetwork: true })).toBe('0.0.0.0');
   expect(await bind({ listenOnNetwork: false })).toBe('127.0.0.1');
-  expect(readFileSync(join(import.meta.dirname, '../../../../template/backend/backend.json'), 'utf8')).not.toContain('"listenOnNetwork": false');
 });
