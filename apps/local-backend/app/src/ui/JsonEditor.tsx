@@ -4,6 +4,7 @@ import { useDark } from '../design/useDark';
 import type { JsonSchema } from '../api/types';
 import type { EditorHandle } from '../editor/adapter';
 import { loadAdapter, peekAdapter } from '../editor/load';
+import { Checkbox } from './controls';
 
 interface Props {
   /** The accessible name of the editor. */
@@ -106,8 +107,7 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
           Format
         </button>
         <label className="check">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={minimap}
             onChange={(event) => {
               setMinimap(event.target.checked);

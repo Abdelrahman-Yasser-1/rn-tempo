@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { ContextMenu, menuPosition } from './ContextMenu';
 import type { MenuPosition } from './ContextMenu';
+import { Checkbox } from '../ui/controls';
 import './key-value.css';
 
 export type KeyValueRow = Readonly<{ id: string; enabled: boolean; key: string; value: string; description: string }>;
@@ -54,7 +55,7 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
     <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> :
       <table aria-label={labels.table}><thead><tr>{headers.map((header, index) => <th scope="col" key={index}>{header}</th>)}</tr></thead><tbody>
         {rows.map((row, index) => <tr key={row.id}>
-          {compact ? null : <td><input type="checkbox" aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>}
+          {compact ? null : <td><Checkbox aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>}
           <td><input data-row-key={row.id} aria-label={`${labels.key} ${index + 1}`} value={row.key} onChange={(event) => { update(row, { key: event.target.value }); }} /></td>
           <td><input aria-label={`${labels.value} ${index + 1}`} value={row.value} onChange={(event) => { update(row, { value: event.target.value }); }} />{renderValueHighlight?.(row.value, row)}</td>
           {compact ? null : <td><input aria-label={`${labels.description} ${index + 1}`} value={row.description} onChange={(event) => { update(row, { description: event.target.value }); }} /></td>}
