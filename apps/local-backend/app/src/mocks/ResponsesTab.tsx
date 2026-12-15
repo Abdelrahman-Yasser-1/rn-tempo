@@ -46,6 +46,7 @@ import {
   type ThenDraft,
 } from './responses';
 import { statusTone } from './routes';
+import { Checkbox } from '../ui/controls';
 
 const NORMAL = 'normal';
 
@@ -376,13 +377,12 @@ function CrudNormal({ backend, endpoint, collection, settings, editable, onChang
           <fieldset className="mocks-search">
             <legend>Search fields</legend>
             <label>
-              <input type="checkbox" checked={settings.searchFields === null} disabled={!editable} onChange={(event) => { onChange({ ...settings, searchFields: event.target.checked ? null : [...texts] }); }} />
+              <Checkbox checked={settings.searchFields === null} disabled={!editable} onChange={(event) => { onChange({ ...settings, searchFields: event.target.checked ? null : [...texts] }); }} />
               Every text field
             </label>
             {texts.map((name) => (
               <label key={name}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={searched.includes(name)}
                   disabled={!editable || settings.searchFields === null}
                   onChange={(event) => {

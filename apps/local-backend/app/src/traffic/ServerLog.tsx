@@ -6,6 +6,7 @@ import type { BackendStatus } from '../api/types';
 import { keys } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { Switch } from '../ui/controls';
 import {
   filterLog,
   LEVEL_FILTER_NAMES,
@@ -135,15 +136,7 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
             }}
           />
           <label className="traffic-follow">
-            <input
-              type="checkbox"
-              role="switch"
-              className="traffic-switch"
-              checked={follow}
-              onChange={(event) => {
-                setFollow(event.target.checked);
-              }}
-            />
+            <Switch label="Follow new lines" checked={follow} onChange={setFollow} />
             Follow new lines
           </label>
         </div>

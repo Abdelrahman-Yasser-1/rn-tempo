@@ -12,6 +12,7 @@ import { formatBytes } from '../lib/format';
 import { JsonEditor } from '../ui/JsonEditor';
 import { capturedBody, captureReply } from './kinds';
 import { statusTone } from './routes';
+import { Checkbox } from '../ui/controls';
 
 interface Captured {
   id: number;
@@ -95,8 +96,7 @@ function CapturedRequest({ backend, detail, onClose }: { backend: string; detail
         <h4 className="mocks-label">Body</h4>
         {detail.size === 0 || !body.json ? null : (
           <label className="mocks-muted">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={raw}
               onChange={(event) => {
                 setRaw(event.target.checked);
