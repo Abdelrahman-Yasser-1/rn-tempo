@@ -7,6 +7,7 @@ import { readSwaggerAsset } from './assets.ts';
 import type { Engine } from './engine.ts';
 import type { RequestCtx } from './http.ts';
 import { buildOpenApi } from './openapi.ts';
+import { placeholderSvg } from './fake.ts';
 import { certsDirOf } from './server.ts';
 
 const page = (prefix: string): string => `<!doctype html>
@@ -54,6 +55,14 @@ export function docsHandler(engine: Engine): (ctx: RequestCtx, res: ServerRespon
     const path = ctx.path.replace(/\/+$/, '');
     if (path === '/__docs' || path === '/__docs/index.html') return send(res, 'text/html; charset=utf-8', page(engine.publicPrefix), head);
     if (path === '/__docs/openapi.json') return send(res, 'application/json; charset=utf-8', `${JSON.stringify(buildOpenApi(engine.definition, { prefix: engine.publicPrefix }), null, 2)}\n`, head);
+    const picture = /^\/__placeholder\/(\d{2,4})x(\d{2,4})\.svg$/.exec(path);
+    if (picture !== null) {
+      // The picture `{{fake.image}}` points at: drawn here from its size, so no outside host is ever involved.
+      const width = Math.min(Math.max(Number(picture[1]), 16), 2000);
+      const height = Math.min(Math.max(Number(picture[2]), 16), 2000);
+      const colour = /^[0-9a-f]{6}$/.test(ctx.query.get('c') ?? '') ? (ctx.query.get('c') ?? '') : '5a8fb0';
+      return send(res, 'image/svg+xml', placeholderSvg(width, height, colour), head);
+    }
     if (path === '/__ca.pem') {
       // The PUBLIC half of the local CA, so a phone can install it. The file is read by fixed name and must be a plain file.
       try {

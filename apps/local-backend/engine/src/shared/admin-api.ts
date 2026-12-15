@@ -175,6 +175,13 @@ export interface NetworkDeviceList {
 
 // ---- data, media and users
 
+/** `POST /content/tables/:table/generate`: how many rows were added, the seed that makes them again, and their ids. */
+export interface GenerateRowsResult {
+  created: number;
+  seed: string;
+  ids: number[];
+}
+
 /** `GET /data/:collection`. */
 export interface DataPage {
   rows: Record<string, unknown>[];

@@ -51,7 +51,7 @@ describe('AC-LP-6 placeholders: every kind', () => {
     for (const roll of rolls) expect(roll).toSatisfy((value: number) => Number.isInteger(value) && value >= 1 && value <= 6);
     expect(one('{{random.int 10 1}}', { rng: new Rng('swap') })).toSatisfy((value: number) => value >= 1 && value <= 10);
     expect(one('{{fake.name}}')).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
-    expect(one('{{fake.email}}')).toMatch(/^[a-z]+\.[0-9a-f]{4}@example\.com$/);
+    expect(one('{{fake.email}}')).toMatch(/^[a-z]+\.[a-z]+\d{1,2}@example\.(com|org|net)$/);
     expect(one('{{fake.sentence}}')).toMatch(/^[A-Z][a-z ]+\.$/);
   });
 

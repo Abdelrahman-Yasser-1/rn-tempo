@@ -1010,6 +1010,8 @@ export class Engine {
       uuid: () => (test ? seededUuid(rng) : randomUUID()),
       seq: () => seq,
       rng,
+      origin: ctx.origin,
+      prefix: this.publicPrefix,
     };
   }
 

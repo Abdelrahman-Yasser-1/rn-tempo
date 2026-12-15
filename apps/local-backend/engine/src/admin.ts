@@ -5,6 +5,7 @@ import type { FieldIssue } from './shared/problem.ts';
 
 import { adminAuthRoutes } from './admin-users.ts';
 import { adminContentRoutes, contentErrorReply } from './admin-content.ts';
+import { adminGenerateRoutes } from './admin-generate.ts';
 import { adminMediaRoutes } from './admin-media.ts';
 import { adminSettingsRoutes } from './admin-settings.ts';
 import { adminProxyRoutes } from './proxy-record.ts';
@@ -342,6 +343,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
     ...adminAuthRoutes(engine),
     ...adminMediaRoutes(engine),
     ...adminContentRoutes(engine, manager, errorReply),
+    ...adminGenerateRoutes(engine, errorReply),
     ...adminSettingsRoutes(manager, errorReply),
     ...adminProxyRoutes(engine, manager, errorReply),
     ...(extras.routes ?? []),
@@ -468,7 +470,7 @@ export function adminRouteList(extras: AdminExtras = {}): string[] {
     'GET /media', 'POST /media', 'GET /media/usage', 'GET /media/1', 'GET /media/1/file', 'GET /media/1/used-by', 'DELETE /media/1',
     'GET /content/config', 'GET /content/types', 'POST /content/types', 'GET /content/types/x', 'PUT /content/types/x', 'DELETE /content/types/x', 'POST /content/types/x/fields',
     'DELETE /content/types/x/fields/y', 'POST /content/types/x/fields/y/rename', 'GET /content/entries', 'POST /content/entries', 'GET /content/entries/1', 'PUT /content/entries/1',
-    'DELETE /content/entries/1', 'POST /content/entries/1/publish', 'POST /content/entries/1/unpublish', 'POST /content/entries/1/schedule', 'GET /content/entries/1/versions',
+    'DELETE /content/entries/1', 'POST /content/entries/1/publish', 'POST /content/entries/1/unpublish', 'POST /content/entries/1/schedule', 'POST /content/tables/x/generate', 'GET /content/entries/1/versions',
     'GET /content/entries/1/versions/1', 'POST /content/entries/1/revert', ...(extras.routes ?? []).map((route) => `${route.method} ${route.pattern}`),
   ].map((entry) => entry.replace(' /', ` ${ADMIN_PREFIX}/`));
 }
