@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 import { ContextMenu, menuPosition } from '../components/ContextMenu';
 import type { MenuPosition } from '../components/ContextMenu';
@@ -14,13 +14,6 @@ import './controls.css';
 type NativeProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> & { ref?: Ref<HTMLInputElement> };
 
 const join = (...names: readonly (string | false | undefined)[]) => names.filter((name) => typeof name === 'string' && name !== '').join(' ');
-
-export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & { variant?: 'secondary' | 'primary' | 'ghost' | 'danger'; size?: 'md' | 'sm'; type?: 'button' | 'submit' };
-
-/** A button in one of the design's four styles (see ui/base.css). It is `type="button"` unless you say `submit`. */
-export function Button({ variant = 'secondary', size = 'md', type = 'button', className, ...rest }: ButtonProps) {
-  return <button {...rest} type={type} className={join(variant !== 'secondary' && variant, size === 'sm' && 'sm', className)} />;
-}
 
 /** A checkbox drawn from the tokens. It takes every native input prop, so `checked`, `onChange(event)` and `ref` work as before. */
 export function Checkbox({ className, ...rest }: NativeProps) {

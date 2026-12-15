@@ -3,8 +3,8 @@
  * rules and the legacy `--panel`/`--border`/`--accent` variables: every value is a --md-* token.
  *
  * `:where()` gives these defaults no specificity, so any class (a screen's own button, `.md-switch`, `.md-check`)
- * wins over them. Buttons have four variants: the default (secondary), `primary`, `ghost` and `danger`; the `Button`
- * component in ui/controls.tsx picks them, and `sm` is the small size.
+ * wins over them. Buttons have four variants: the default (secondary), `primary`, `ghost` and `danger`, set with a class
+ * on a plain `<button>`; `sm` is the small size.
  */
 :where(button, input, select, textarea) {
   font: inherit;

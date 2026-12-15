@@ -51,3 +51,5 @@ yet, so the stacks fall back to the system faces (`-apple-system`, `Segoe UI`,
 
 Mark new animated elements with `data-md-motion` to disable their animations,
 transitions and smooth scrolling when reduced motion is requested.
+
+Buttons use the base styles in `ui/base.css`: a plain `<button>` is the secondary style, and the class `primary`, `ghost` or `danger` picks a variant (`sm` makes it small).
