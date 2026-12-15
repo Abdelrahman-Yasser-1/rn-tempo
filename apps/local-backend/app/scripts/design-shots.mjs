@@ -20,6 +20,13 @@
 //                             `--tolerance` (0 to 255, default 8). A shot with no baseline is listed as `new`.
 //                             An absent or empty <baselineDir> skips the comparison with a notice.
 // Baselines are made in CI only (Linux Chromium with the apt fonts): see `design-baseline/README.md`.
+//
+// The responsiveness check (spec T17.M23, UX review section 4):
+//   --port <n>                the first of the three sample backends' ports (default 8443, which the baselines show).
+//   --layout                  visits every place at 800 × 600, 960 × 760, 1180 × 760 and 1440 × 900 in dark, and in each
+//                             runs the review's two checks on `main`: no two sibling column boxes intersect (no-overlap),
+//                             and no element that scrolls sideways is wider than its box, unless it is marked
+//                             `data-scroll-x` (no-overflow). Writes `layout.json` and exits 1 when a check fails.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -46,6 +53,9 @@ const { values } = parseArgs({
     compare: { type: 'string' },
     threshold: { type: 'string', default: '0.1' },
     tolerance: { type: 'string', default: '8' },
+    layout: { type: 'boolean', default: false },
+    // The first of the three sample ports. The baselines show 8443; pass another when this computer already uses it.
+    port: { type: 'string', default: '8443' },
   },
 });
 const out = resolve(values.out);
@@ -58,12 +68,20 @@ if (!Number.isFinite(threshold) || threshold < 0 || !Number.isFinite(tolerance) 
 }
 const writePng = values.png || baselineDir !== undefined;
 
-const SIZES = [
-  { id: '1280', width: 1280, height: 800 },
-  { id: '1180', width: 1180, height: 760 },
-  { id: '800', width: 800, height: 600 },
-];
-const TONES = ['dark', 'light'];
+const layoutMode = values.layout;
+const SIZES = layoutMode
+  ? [
+      { id: '800', width: 800, height: 600 },
+      { id: '960', width: 960, height: 760 },
+      { id: '1180', width: 1180, height: 760 },
+      { id: '1440', width: 1440, height: 900 },
+    ]
+  : [
+      { id: '1280', width: 1280, height: 800 },
+      { id: '1180', width: 1180, height: 760 },
+      { id: '800', width: 800, height: 600 },
+    ];
+const TONES = layoutMode ? ['dark'] : ['dark', 'light'];
 const STEP_TIMEOUT = 10_000;
 
 const nav = (name) => ({ role: 'navigation', name });
@@ -95,6 +113,21 @@ const products = route(/^GET \/products\b(?!\/)/);
  * opened from the rail like Mocks and Content.
  */
 const VISITS = [
+  { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
+  {
+    id: 'requests',
+    screens: 'R1',
+    place: 'Requests',
+    probe: { role: 'button', name: 'Send', exact: true },
+  },
+  {
+    id: 'connect',
+    screens: 'C1',
+    place: 'Mocks',
+    steps: [{ role: 'button', name: 'Connect', exact: true }],
+    probe: { role: 'dialog' },
+  },
+  { id: 'share', screens: 'I2', place: 'Share', probe: { role: 'heading', name: 'Share', level: 1 } },
   {
     id: 'mocks-request',
     screens: 'E1, E2',
@@ -343,6 +376,11 @@ async function start(page, backend) {
 async function open(page, visit) {
   const backend = visit.backend ?? 'Shop';
   await goHome(page);
+  if (visit.place === 'Home') return;
+  if (visit.place === 'Agents' || visit.place === 'Share') {
+    await rail(page, visit.place).click({ timeout: STEP_TIMEOUT });
+    return;
+  }
   if (visit.place === 'Traffic' || visit.place === 'Settings') {
     await card(page, backend)
       .getByRole('button', { name: visit.place, exact: true })
@@ -362,6 +400,55 @@ async function open(page, visit) {
 const VOLATILE =
   'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
+/**
+ * The UX review's two layout checks (section 4), run in the page on `main`. No-overlap: in every grid or row-flex box,
+ * no two in-flow children intersect by more than a pixel. No-overflow: no element whose `overflow-x` is not `visible`
+ * is wider inside than its box (by more than 2 px), unless it or an ancestor is marked `data-scroll-x`. Text cut with
+ * an ellipsis and a text field's own text are not counted: neither scrolls the layout. The window itself must not
+ * scroll sideways either.
+ */
+function layoutProblems() {
+  const problems = [];
+  const main = document.querySelector('main');
+  if (main === null) return ['no main element'];
+  const name = (element) => {
+    const label = element.getAttribute('aria-label');
+    const classes = [...element.classList].slice(0, 2).join('.');
+    return `${element.tagName.toLowerCase()}${classes ? `.${classes}` : ''}${label ? `[${label}]` : ''}`;
+  };
+  const visible = (element) => {
+    const style = getComputedStyle(element);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (style.position === 'absolute' || style.position === 'fixed') return false;
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0;
+  };
+  if (document.documentElement.scrollWidth > window.innerWidth + 2)
+    problems.push(`window scrolls sideways (${document.documentElement.scrollWidth} > ${window.innerWidth})`);
+  for (const element of [main, ...main.querySelectorAll('*')]) {
+    if (!visible(element)) continue;
+    const style = getComputedStyle(element);
+    const flexRow = style.display.includes('flex') && !style.flexDirection.startsWith('column');
+    if (style.display.includes('grid') || flexRow) {
+      const children = [...element.children].filter(visible);
+      const boxes = children.map((child) => child.getBoundingClientRect());
+      for (let a = 0; a < boxes.length; a += 1)
+        for (let b = a + 1; b < boxes.length; b += 1) {
+          const x = Math.min(boxes[a].right, boxes[b].right) - Math.max(boxes[a].left, boxes[b].left);
+          const y = Math.min(boxes[a].bottom, boxes[b].bottom) - Math.max(boxes[a].top, boxes[b].top);
+          if (x > 1 && y > 1)
+            problems.push(`overlap: ${name(children[a])} and ${name(children[b])} in ${name(element)}`);
+        }
+    }
+    // Text cut with an ellipsis, and a text field's own text, are not sideways scroll.
+    const clipsText = style.textOverflow === 'ellipsis' || element.matches('input, textarea');
+    if (style.overflowX !== 'visible' && !clipsText && element.scrollWidth > element.clientWidth + 2 && element.closest('[data-scroll-x]') === null)
+      problems.push(`overflow: ${name(element)} (${element.scrollWidth} > ${element.clientWidth})`);
+  }
+  return [...new Set(problems)];
+}
+const layout = [];
+
 const visits = new Map(
   VISITS.map((visit) => [visit.id, { id: visit.id, screens: visit.screens, shots: {} }]),
 );
@@ -378,6 +465,11 @@ async function take(page, visit, size, tone) {
       await locate(page, visit.probe).waitFor({ timeout: STEP_TIMEOUT });
     // Let transitions and late queries settle.
     await page.waitForTimeout(700);
+    if (layoutMode) {
+      const problems = await page.evaluate(layoutProblems);
+      layout.push({ visit: visit.id, size: size.id, problems });
+      if (problems.length > 0) console.warn(`layout ${visit.id} (${size.id}): ${problems.join('; ')}`);
+    }
     const file = `${visit.id}-${key}.jpg`;
     await page.screenshot({ path: join(out, file), type: 'jpeg', quality: 80 });
     if (writePng) {
@@ -415,9 +507,10 @@ const create = (dir, name, preset, port) =>
       stdio: 'inherit',
     },
   );
-create('shop', 'Shop', 'products', '8443');
-create('empty', 'Empty', 'empty', '8444');
-create('paused', 'Paused', 'empty', '8445');
+const firstPort = Number(values.port);
+create('shop', 'Shop', 'products', String(firstPort));
+create('empty', 'Empty', 'empty', String(firstPort + 1));
+create('paused', 'Paused', 'empty', String(firstPort + 2));
 const shopFile = join(backends, 'shop', 'backend.json');
 const shop = JSON.parse(readFileSync(shopFile, 'utf8'));
 shop.endpoints.push(...EXTRA_ROUTES);
@@ -492,6 +585,16 @@ try {
   rmSync(work, { recursive: true, force: true });
 }
 
+if (layoutMode) {
+  const failed = layout.filter((entry) => entry.problems.length > 0);
+  writeFileSync(join(out, 'layout.json'), `${JSON.stringify({ failed: failed.length, checked: layout.length, layout, skipped }, null, 2)}\n`);
+  for (const size of SIZES) {
+    const rows = layout.filter((entry) => entry.size === size.id);
+    const bad = rows.filter((entry) => entry.problems.length > 0);
+    console.log(`${size.id}: ${String(rows.length - bad.length)} of ${String(rows.length)} visits pass${bad.length > 0 ? ` (fails: ${bad.map((entry) => entry.visit).join(', ')})` : ''}`);
+  }
+  if (failed.length > 0 || skipped.length > 0) process.exitCode = 1;
+}
 const result = {
   sizes: SIZES.map((size) => size.id),
   tones: TONES,
