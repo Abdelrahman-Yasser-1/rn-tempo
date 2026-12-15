@@ -36,6 +36,7 @@ import { SplitPane } from '../components/SplitPane';
 import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
+import { SIDE_BY_SIDE, useWidth } from '../ui/useWidth';
 import { errorMessage } from '../lib/errors';
 import type { OauthView } from '../settings/SignInSection';
 
@@ -188,6 +189,10 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const [section, setSection] = useState<Section>('params');
   const [split, setSplit] = useState(55);
   const [layout, setLayout] = useState<PaneLayout>(() => loadLayout());
+  const [work, workWidth] = useWidth();
+  /** Below the side-by-side width the response is a tab beside the request (UX-3). */
+  const stacked = workWidth !== null && workWidth < SIDE_BY_SIDE;
+  const [paneView, setPaneView] = useState<'request' | 'response'>('request');
   const changeLayout = (next: PaneLayout) => {
     setLayout(next);
     saveLayout(next);
@@ -813,6 +818,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     else write.mutate({ target: tab, path: tab.path });
   };
   const sendNow = () => {
+    setPaneView('response');
     if (tab !== undefined && liveKind(tab.input.request.method) !== undefined) {
       const state = live.state(tab.id);
       if (state.session?.state === 'open') live.disconnect(tab.id);
@@ -1025,6 +1031,43 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </div>
     );
 
+  const responsePane =
+    tab === undefined ? null : kind !== undefined && liveState !== undefined ? (
+      <Suspense fallback={null}>
+        <LivePane
+          kind={kind}
+          live={liveState}
+          {...(canWrite
+            ? {
+                onSend: (text: string) => live.send(tab.id, text),
+              }
+            : {})}
+          onClear={() => {
+            live.clear(tab.id);
+          }}
+        />
+      </Suspense>
+    ) : (
+      <ResponsePane
+        response={outcome?.response}
+        error={outcome?.error ?? null}
+        sending={send.isPending && send.variables.id === tab.id}
+        method={tab.input.request.method}
+        tests={outcome?.tests}
+        checking={checkingTab}
+        hasChecks={(tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0}
+        copyTo={copyTo}
+        jar={{ backend, canEdit: canWrite }}
+        {...(canWrite ? { saveMock } : {})}
+        {...(tab.path === undefined
+          ? {}
+          : {
+              requestName: tab.name,
+              examples,
+              ...(canWrite ? { saveExample, deleteExample } : {}),
+            })}
+      />
+    );
   return (
     <div className="runner" onKeyDown={keyDown}>
       <CollectionsPane
@@ -1156,7 +1199,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
           }}
         />
       ) : (
-        <div className="runner-work">
+        <div className="runner-work" ref={work}>
           {drafts.tabs.length > 0 && (
             <Tabs
               id={TAB_GROUP}
@@ -1260,58 +1303,40 @@ export function RequestsScreen({ backend }: { backend: string }) {
               {write.error !== null && saving === null && (
                 <p role="alert">{errorMessage(write.error)}</p>
               )}
-              <div className="runner-split">
-                <SplitPane
-                  label="Request and response"
-                  orientation={layout === 'below' ? 'vertical' : 'horizontal'}
-                  first={sections}
-                  second={
-                    kind !== undefined && liveState !== undefined ? (
-                      <Suspense fallback={null}>
-                        <LivePane
-                          kind={kind}
-                          live={liveState}
-                          {...(canWrite
-                            ? {
-                                onSend: (text: string) => live.send(tab.id, text),
-                              }
-                            : {})}
-                          onClear={() => {
-                            live.clear(tab.id);
-                          }}
-                        />
-                      </Suspense>
-                    ) : (
-                      <ResponsePane
-                        response={outcome?.response}
-                        error={outcome?.error ?? null}
-                        sending={send.isPending && send.variables.id === tab.id}
-                        method={tab.input.request.method}
-                        tests={outcome?.tests}
-                        checking={checkingTab}
-                        hasChecks={
-                          (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0) > 0
-                        }
-                        copyTo={copyTo}
-                        jar={{ backend, canEdit: canWrite }}
-                        {...(canWrite ? { saveMock } : {})}
-                        {...(tab.path === undefined
-                          ? {}
-                          : {
-                              requestName: tab.name,
-                              examples,
-                              ...(canWrite ? { saveExample, deleteExample } : {}),
-                            })}
-                      />
-                    )
-                  }
-                  size={split}
-                  minSize={30}
-                  maxSize={75}
-                  defaultSize={55}
-                  onChange={setSplit}
-                />
-              </div>
+              {stacked ? (
+                <div className="runner-stacked">
+                  <div className="runner-views" role="tablist" aria-label="Request and response">
+                    {(['request', 'response'] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="tab"
+                        aria-selected={paneView === value}
+                        onClick={() => {
+                          setPaneView(value);
+                        }}
+                      >
+                        {value === 'request' ? 'Request' : 'Response'}
+                      </button>
+                    ))}
+                  </div>
+                  {paneView === 'request' ? sections : responsePane}
+                </div>
+              ) : (
+                <div className="runner-split">
+                  <SplitPane
+                    label="Request and response"
+                    orientation={layout === 'below' ? 'vertical' : 'horizontal'}
+                    first={sections}
+                    second={responsePane}
+                    size={split}
+                    minSize={30}
+                    maxSize={75}
+                    defaultSize={55}
+                    onChange={setSplit}
+                  />
+                </div>
+              )}
             </TabPanel>
           )}
         </div>

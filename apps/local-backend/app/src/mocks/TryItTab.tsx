@@ -94,8 +94,7 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
   const api = useApi();
   const { addToast } = useToast();
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const width = useWidth(root);
+  const [root, width] = useWidth();
   /** Which half shows when the pane is too narrow for both (UX-3). */
   const [view, setView] = useState<'request' | 'response'>('request');
   const [draft, setDraft] = useState<TryDraft>(() => draftFor(endpoint, basePath));
