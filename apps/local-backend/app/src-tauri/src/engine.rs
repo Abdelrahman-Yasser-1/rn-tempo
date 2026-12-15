@@ -45,61 +45,139 @@ fn is_built(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
 }
 
-/// The engine script of this source tree. A development build only (`tauri dev` without `yarn build:sea`).
+/// The engine package of this source tree. A development build only.
 #[cfg(debug_assertions)]
-pub fn dev_engine_script() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine/dist/cli.mjs")
+pub fn dev_engine_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine")
 }
 
-/// Development only: `node <repo>/apps/local-backend/engine/dist/cli.mjs`, for when the sidecar is not built.
+/// The newest modification time of any file under `dir`. `None` when there is no file.
 #[cfg(debug_assertions)]
-fn dev_fallback(script: &Path, login_path: Option<String>) -> Result<Launch, String> {
-    let node = crate::node::find_node()?;
-    if !script.is_file() {
-        return Err(format!(
-            "The engine is not built. Run `yarn workspace {} build:sea` (or `build` to use Node).",
-            crate::brand::PACKAGES_ENGINE
-        ));
+fn newest_mtime(dir: &Path) -> Option<std::time::SystemTime> {
+    let mut newest = None;
+    for entry in std::fs::read_dir(dir).ok()?.flatten() {
+        let path = entry.path();
+        let found = if path.is_dir() {
+            newest_mtime(&path)
+        } else {
+            entry.metadata().ok().and_then(|meta| meta.modified().ok())
+        };
+        newest = newest.max(found);
     }
-    Ok(Launch {
-        program: PathBuf::from(node),
-        args: vec![script.as_os_str().to_owned()],
+    newest
+}
+
+/// Development only (`tauri dev`). The engine is always the current source: `node <engine>/src/cli.ts` (Node 24 or
+/// newer runs TypeScript as it is), so an old `build:sea` binary cannot answer for code that has changed. Without
+/// Node, a built sidecar is used only when no file under `engine/src` is newer than it; an older one is refused
+/// with the command that rebuilds it.
+#[cfg(debug_assertions)]
+fn dev_launch(
+    sidecar: Option<&Path>,
+    engine_dir: &Path,
+    node: Result<String, String>,
+    login_path: Option<String>,
+) -> Result<Launch, String> {
+    let src = engine_dir.join("src");
+    let script = src.join("cli.ts");
+    if script.is_file() {
+        if let Ok(node) = &node {
+            return Ok(Launch {
+                program: PathBuf::from(node),
+                args: vec![script.into_os_string()],
+                path_env: login_path,
+            });
+        }
+    }
+    let rebuild = format!(
+        "Run `yarn workspace {} build:sea`",
+        crate::brand::PACKAGES_ENGINE
+    );
+    match sidecar_launch(sidecar, login_path) {
+        Some(launch) => {
+            let built = sidecar
+                .and_then(|path| std::fs::metadata(path).ok())
+                .and_then(|meta| meta.modified().ok());
+            if let (Some(built), Some(newest)) = (built, newest_mtime(&src)) {
+                if built < newest {
+                    return Err(format!(
+                        "The bundled engine is older than the engine source in {}. {rebuild} to rebuild it, or install Node {} or newer to run the source directly.",
+                        src.display(),
+                        crate::node::MIN_NODE_MAJOR
+                    ));
+                }
+            }
+            Ok(launch)
+        }
+        None => Err(match node {
+            Err(reason) => format!("{reason} {rebuild}."),
+            Ok(_) => format!("The engine source is missing. {rebuild}."),
+        }),
+    }
+}
+
+/// The bundled engine, when it is there and is not the empty development placeholder.
+fn sidecar_launch(sidecar: Option<&Path>, login_path: Option<String>) -> Option<Launch> {
+    sidecar.filter(|path| is_built(path)).map(|sidecar| Launch {
+        program: sidecar.to_path_buf(),
+        args: Vec::new(),
         path_env: login_path,
     })
 }
 
 /// Decides how to start the engine from a sidecar path. Separate from `engine_launch` so it is tested with temp files.
+/// A release build runs the bundled sidecar and nothing else.
 pub(crate) fn launch_from(
     sidecar: Option<&Path>,
     login_path: Option<String>,
 ) -> Result<Launch, String> {
-    if let Some(sidecar) = sidecar.filter(|path| is_built(path)) {
-        return Ok(Launch {
-            program: sidecar.to_path_buf(),
-            args: Vec::new(),
-            path_env: login_path,
-        });
-    }
     #[cfg(debug_assertions)]
     {
-        dev_fallback(&dev_engine_script(), login_path)
+        dev_launch(
+            sidecar,
+            &dev_engine_dir(),
+            crate::node::find_node(),
+            login_path,
+        )
     }
     #[cfg(not(debug_assertions))]
     {
-        Err(format!(
-            "The bundled engine is missing from the app. Reinstall {}.",
-            crate::brand::PRODUCT_NAME
-        ))
+        sidecar_launch(sidecar, login_path).ok_or_else(|| {
+            format!(
+                "The bundled engine is missing from the app. Reinstall {}.",
+                crate::brand::PRODUCT_NAME
+            )
+        })
     }
 }
 
 /// The one place that decides how the engine is started. A release build needs no Node.js: it runs the bundled
 /// single executable and nothing else.
 pub fn engine_launch(login_path: Option<String>) -> Result<Launch, String> {
-    launch_from(sidecar_path().as_deref(), login_path)
+    let launch = launch_from(sidecar_path().as_deref(), login_path)?;
+    // The development log says which engine answers, so a stale one is easy to spot. A release build stays quiet.
+    #[cfg(debug_assertions)]
+    #[allow(clippy::print_stderr)]
+    {
+        eprintln!("engine: {}", launch.describe());
+    }
+    Ok(launch)
 }
 
 impl Launch {
+    /// Which engine this starts and how, for the development log.
+    #[cfg(debug_assertions)]
+    fn describe(&self) -> String {
+        match self.args.first() {
+            Some(script) => format!(
+                "from source, {} {}",
+                self.program.display(),
+                Path::new(script).display()
+            ),
+            None => format!("bundled sidecar {}", self.program.display()),
+        }
+    }
+
     pub fn command(&self, engine_args: &[OsString]) -> Command {
         let mut command = Command::new(&self.program);
         command
@@ -430,7 +508,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let sidecar = dir.path().join(crate::brand::TAURI_SIDECAR);
         std::fs::write(&sidecar, "binary").unwrap();
-        let launch = launch_from(Some(&sidecar), Some("/opt/bin:/usr/bin".into())).unwrap();
+        let launch = sidecar_launch(Some(&sidecar), Some("/opt/bin:/usr/bin".into())).unwrap();
         assert_eq!(launch.program, sidecar);
         assert!(launch.args.is_empty());
         assert_eq!(launch.path_env.as_deref(), Some("/opt/bin:/usr/bin"));
@@ -458,7 +536,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let sidecar = dir.path().join(crate::brand::TAURI_SIDECAR);
         std::fs::write(&sidecar, "binary").unwrap();
-        let launch = launch_from(Some(&sidecar), None).unwrap();
+        let launch = sidecar_launch(Some(&sidecar), None).unwrap();
         let command = launch.command(&[]);
         let secrets = command
             .get_envs()
@@ -482,13 +560,99 @@ mod tests {
         let real = dir.path().join("real");
         std::fs::write(&real, "x").unwrap();
         assert!(is_built(&real));
-        // A development build falls back to Node (which may or may not be installed here); it never panics.
-        // A release build says the engine is missing.
+        assert!(sidecar_launch(Some(&empty), None).is_none());
+        // A release build says the engine is missing. A development build runs the source or says what to run
+        // (Node may or may not be installed here); it never panics.
         let result = launch_from(Some(&empty), None);
         #[cfg(not(debug_assertions))]
         assert!(result.unwrap_err().contains("bundled engine is missing"));
         #[cfg(debug_assertions)]
         drop(result);
+    }
+
+    #[cfg(debug_assertions)]
+    mod dev {
+        use super::*;
+        use std::time::SystemTime;
+
+        fn engine_with_source(dir: &Path) -> PathBuf {
+            let engine = dir.join("engine");
+            std::fs::create_dir_all(engine.join("src/nested")).unwrap();
+            std::fs::write(engine.join("src/cli.ts"), "// cli").unwrap();
+            std::fs::write(engine.join("src/nested/app.ts"), "// app").unwrap();
+            engine
+        }
+
+        fn sidecar_aged(dir: &Path, age: Duration) -> PathBuf {
+            let sidecar = dir.join(crate::brand::TAURI_SIDECAR);
+            std::fs::write(&sidecar, "binary").unwrap();
+            let file = std::fs::File::options().write(true).open(&sidecar).unwrap();
+            file.set_modified(SystemTime::now() - age).unwrap();
+            sidecar
+        }
+
+        fn touch(path: &Path, age: Duration) {
+            let file = std::fs::File::options().write(true).open(path).unwrap();
+            file.set_modified(SystemTime::now() - age).unwrap();
+        }
+
+        #[test]
+        fn ac_m9_runs_the_engine_from_source_when_node_is_there() {
+            let dir = tempdir().unwrap();
+            let engine = engine_with_source(dir.path());
+            // Even a fresh sidecar does not win: the source is always the current engine.
+            let sidecar = sidecar_aged(dir.path(), Duration::ZERO);
+            let launch = dev_launch(
+                Some(&sidecar),
+                &engine,
+                Ok("/usr/bin/node".into()),
+                Some("/p".into()),
+            )
+            .unwrap();
+            assert_eq!(launch.program, PathBuf::from("/usr/bin/node"));
+            assert_eq!(launch.args, [engine.join("src/cli.ts").into_os_string()]);
+            assert_eq!(launch.path_env.as_deref(), Some("/p"));
+            assert!(launch.describe().starts_with("from source"));
+        }
+
+        #[test]
+        fn ac_m9_a_stale_sidecar_is_refused_without_node() {
+            let dir = tempdir().unwrap();
+            let engine = engine_with_source(dir.path());
+            let sidecar = sidecar_aged(dir.path(), Duration::from_secs(3600));
+            // Only a file in a nested folder is newer than the binary.
+            touch(&engine.join("src/nested/app.ts"), Duration::from_secs(60));
+            touch(&engine.join("src/cli.ts"), Duration::from_secs(7200));
+            let error = dev_launch(Some(&sidecar), &engine, Err("no node".into()), None)
+                .map(|_| ())
+                .unwrap_err();
+            assert!(error.contains("older than the engine source"), "{error}");
+            assert!(error.contains("build:sea"), "{error}");
+        }
+
+        #[test]
+        fn ac_m9_a_current_sidecar_is_used_without_node() {
+            let dir = tempdir().unwrap();
+            let engine = engine_with_source(dir.path());
+            for file in ["src/cli.ts", "src/nested/app.ts"] {
+                touch(&engine.join(file), Duration::from_secs(7200));
+            }
+            let sidecar = sidecar_aged(dir.path(), Duration::from_secs(3600));
+            let launch = dev_launch(Some(&sidecar), &engine, Err("no node".into()), None).unwrap();
+            assert_eq!(launch.program, sidecar);
+            assert!(launch.describe().starts_with("bundled sidecar"));
+        }
+
+        #[test]
+        fn ac_m9_no_node_and_no_sidecar_says_how_to_build() {
+            let dir = tempdir().unwrap();
+            let engine = engine_with_source(dir.path());
+            let error = dev_launch(None, &engine, Err("Node.js was not found.".into()), None)
+                .map(|_| ())
+                .unwrap_err();
+            assert!(error.contains("Node.js was not found."), "{error}");
+            assert!(error.contains("build:sea"), "{error}");
+        }
     }
 
     #[test]

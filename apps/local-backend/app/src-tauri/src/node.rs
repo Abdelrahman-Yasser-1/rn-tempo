@@ -1,4 +1,4 @@
-//! DEVELOPMENT ONLY (`cfg(debug_assertions)`): finds Node.js so `tauri dev` can run `node dist/cli.mjs` when the
+//! DEVELOPMENT ONLY (`cfg(debug_assertions)`): finds Node.js so `tauri dev` can run `node engine/src/cli.ts` (the current source) when the
 //! bundled engine has not been built. A release build has no Node lookup at all: the engine is a single executable.
 
 use crate::login_env::{login_shell_output, mark_value};
