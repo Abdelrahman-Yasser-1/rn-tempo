@@ -274,6 +274,14 @@ describe('admin routes cannot leave their backend (AC-LP-1)', () => {
     expect(() => adminUrl('shop', route, origin)).toThrow('not a valid admin route');
   });
 
+  it('AC-M23: UX-2 accepts an encoded slash in the query string, so saved requests in folders open', () => {
+    const route = '/runner/request?path=Shop%20API%2F2%20List%20products';
+    expect(() => checkAdminRoute(route)).not.toThrow();
+    expect(adminUrl('shop', route, origin)).toBe(`/__admin/b/shop${route}`);
+    expect(() => checkAdminRoute('/runner%2frequest?path=a')).toThrow('not a valid admin route');
+    expect(() => checkAdminRoute('/runner/request?path=a%00')).toThrow('not a valid admin route');
+  });
+
   it('keeps a backend name with odd characters inside its own prefix', () => {
     expect(adminUrl('a/../b', '/info', origin)).toBe('/__admin/b/a%2F..%2Fb/info');
   });

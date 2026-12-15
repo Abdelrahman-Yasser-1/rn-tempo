@@ -53,9 +53,14 @@ function hasControlChar(text: string): boolean {
   return false;
 }
 
+/**
+ * Refuses a route that could leave its backend's admin prefix. Encoded dots, slashes and backslashes count only in the
+ * path: the query string never changes where a request goes, and a saved request's name sits there (`?path=Shop%20API%2F2`).
+ */
 export function checkAdminRoute(route: string): void {
   const [pathPart = ''] = route.split('?', 1);
   const lower = route.toLowerCase();
+  const lowerPath = pathPart.toLowerCase();
   const bad =
     !route.startsWith('/') ||
     route.startsWith('//') ||
@@ -64,7 +69,8 @@ export function checkAdminRoute(route: string): void {
     hasControlChar(route) ||
     pathPart.includes('//') ||
     pathPart.split('/').some((segment) => segment === '..' || segment === '.') ||
-    /%2e|%2f|%5c|%00/.test(lower);
+    /%2e|%2f|%5c/.test(lowerPath) ||
+    lower.includes('%00');
   if (bad) throw new Error('That is not a valid admin route.');
 }
 
