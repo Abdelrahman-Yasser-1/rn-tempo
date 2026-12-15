@@ -72,6 +72,20 @@ describe('the Night Yard controls', () => {
     expect(screen.getByText('Y').closest('label')).toHaveClass('on');
   });
 
+  it('AC-M5: clicking anywhere in a segment selects it, and the arrow keys move between segments', async () => {
+    const onChange = vi.fn();
+    render(<RadioGroup variant="segmented" name="v2" label="View" value="x" onChange={onChange} options={[{ value: 'x', label: 'X' }, { value: 'y', label: 'Y' }]} />);
+    // The native radio covers the whole segment (not a 13px corner), so a click on the segment lands on it.
+    expect(/\.md-seg-input\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/.test(css)).toBe(true);
+    const segment = screen.getByText('Y').closest('label');
+    expect(segment).not.toBeNull();
+    await userEvent.click(segment as HTMLElement);
+    expect(onChange).toHaveBeenLastCalledWith('y');
+    screen.getByRole('radio', { name: 'X' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith('y');
+  });
+
   it('a file picker shows the file name, or "Choose file…" when there is none', async () => {
     const onPick = vi.fn();
     const onClear = vi.fn();

@@ -414,44 +414,6 @@
 .mocks-gets {
   flex-wrap: wrap;
 }
-.mocks-seg {
-  display: inline-flex;
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-r2);
-  overflow: hidden;
-}
-.mocks-seg label {
-  position: relative;
-  display: block;
-}
-.mocks-seg input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.mocks-seg span {
-  display: block;
-  padding: var(--md-s2) var(--md-s4);
-  border-right: 1px solid var(--md-line);
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-}
-.mocks-seg label:last-child span {
-  border-right: 0;
-}
-.mocks-seg input:checked + span {
-  background: var(--md-elev2);
-  color: var(--md-chalk);
-}
-.mocks-seg input:focus-visible + span {
-  outline: 2px solid var(--md-live);
-  outline-offset: -2px;
-}
-.mocks-seg input:disabled + span {
-  opacity: 0.6;
-}
 .mocks-add-scenario {
   margin-left: auto;
 }
@@ -924,9 +886,6 @@
 }
 
 /* Add routes (E6) and a route's Edit or Duplicate form, in the main column: the kinds as tiles, then the fields. */
-.mocks-add-routes .mocks-detail-head .mocks-seg {
-  margin-left: var(--md-s4);
-}
 .mocks-form {
   display: flex;
   flex-direction: column;
