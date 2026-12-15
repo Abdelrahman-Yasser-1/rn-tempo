@@ -11,6 +11,7 @@ import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 import { liveKind } from './live';
 import { pieces, resolve } from './model';
+import { Checkbox } from '../ui/controls';
 
 /** The languages of the Code sheet (R12), in the order the design shows them. */
 export const CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
@@ -185,8 +186,7 @@ export function CodeSheet({ title, request, environment, generate, onClose }: Co
             ))}
           </div>
           <label className="runner-code-fill">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={fill}
               onChange={(event) => {
                 setFill(event.target.checked);

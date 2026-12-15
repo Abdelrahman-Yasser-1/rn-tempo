@@ -10,6 +10,7 @@ import { keys, useAdminQuery, useBackends, useRefresh } from '../hooks/lb';
 import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, maskedSnippet, type AgentTarget } from '../lib/agentSnippets';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Checkbox } from '../ui/controls';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
   { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
@@ -219,7 +220,7 @@ function Access({ status, running }: { status: McpStatus; running: readonly Back
     <section className="card" aria-label="Agent access">
       <h2>Agent access</h2>
       <label className="row">
-        <input type="checkbox" checked={settings.enabled} disabled={save.isPending} onChange={(event) => change({ enabled: event.target.checked })} />
+        <Checkbox checked={settings.enabled} disabled={save.isPending} onChange={(event) => change({ enabled: event.target.checked })} />
         Let coding agents connect over MCP
       </label>
       <fieldset disabled={save.isPending}>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { RunnerSendSettings } from '../api/admin-api.gen';
+import { Checkbox } from '../ui/controls';
 
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const MAX_TIMEOUT_MS = 300_000;
@@ -69,8 +70,7 @@ export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
     <div className="runner-auth runner-settings">
       <div className="runner-auth-fields">
         <label className="runner-inline">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={current.followRedirects !== false}
             onChange={(event) => {
               set({ followRedirects: event.target.checked });
@@ -102,8 +102,7 @@ export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
           </p>
         )}
         <label className="runner-inline">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={current.insecureTls === true}
             onChange={(event) => {
               set({ insecureTls: event.target.checked });
@@ -112,8 +111,7 @@ export function SettingsSection({ settings, onChange }: SettingsSectionProps) {
           Accept any TLS certificate
         </label>
         <label className="runner-inline">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={current.cookies !== false}
             onChange={(event) => {
               set({ cookies: event.target.checked });

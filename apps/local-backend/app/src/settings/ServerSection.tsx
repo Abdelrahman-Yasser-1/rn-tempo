@@ -11,6 +11,7 @@ import { Hint } from '../ui/bits';
 import { CertificateRows } from './Certificate';
 import { checkOrigin, ORIGIN, whole, type CorsCheck, type Problems, type SettingsForm } from './draft';
 import { SettingRow, Switch } from './parts';
+import { Checkbox } from '../ui/controls';
 
 /** The engine says a port is taken when the backend could not start on it; it can't say which program holds it. */
 export const portTaken = (backend: BackendStatus): boolean => backend.state === 'error' && /already in use/i.test(backend.error ?? '');
@@ -77,7 +78,7 @@ function CorsRows({ form, problems, update }: { form: SettingsForm; problems: Pr
     <>
       <SettingRow label="Allowed origins" help="A page's origin is its scheme, host and port, such as http://localhost:5173. It must match exactly.">
         <label className="settings-inline">
-          <input type="checkbox" checked={cors.any} onChange={(event) => { update((f) => ({ ...f, cors: { ...f.cors, any: event.target.checked } })); }} />
+          <Checkbox checked={cors.any} onChange={(event) => { update((f) => ({ ...f, cors: { ...f.cors, any: event.target.checked } })); }} />
           Every origin
         </label>
         {cors.any ? null : (

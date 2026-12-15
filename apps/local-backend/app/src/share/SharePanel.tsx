@@ -7,6 +7,7 @@ import { errorMessage } from '../lib/errors';
 import { CopyButton } from '../ui/CopyButton';
 import { QrCode } from '../ui/QrCode';
 import { EXPIRY_NAMES, VISIBILITY_NAMES, endedReason, expiresText, useShare, type ShareRequest } from './useShare';
+import { Checkbox } from '../ui/controls';
 
 const VISIBILITY_ABOUT: Record<ShareVisibility, string> = {
   private: 'The link carries a key. Only people you give it to can use it.',
@@ -201,8 +202,7 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
         </select>
       </label>
       <label className="row">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={readOnly}
           disabled={start.isPending}
           onChange={(event) => {

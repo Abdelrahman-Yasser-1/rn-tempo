@@ -4,6 +4,7 @@ import { FIELD_TYPES, type FieldDef, type FieldType } from '../api/types';
 import { ErrorNote } from '../ui/bits';
 import { Modal } from '../ui/Modal';
 import { draftOf, TYPE_WORDS, type FieldDraft } from './fields';
+import { Checkbox } from '../ui/controls';
 
 /** Add a field, change one (its name stays; Rename changes it), or rename one. */
 export type FieldMode = Readonly<{ kind: 'add' }> | Readonly<{ kind: 'edit' | 'rename'; field: FieldDef }>;
@@ -44,11 +45,11 @@ function FieldForm({ draft, others, onChange, locked }: Readonly<{ draft: FieldD
       ) : null}
       <div className="row">
         <label className="check">
-          <input type="checkbox" checked={draft.required} onChange={(event) => { onChange({ ...draft, required: event.target.checked }); }} />
+          <Checkbox checked={draft.required} onChange={(event) => { onChange({ ...draft, required: event.target.checked }); }} />
           Required
         </label>
         <label className="check">
-          <input type="checkbox" checked={draft.unique} onChange={(event) => { onChange({ ...draft, unique: event.target.checked }); }} />
+          <Checkbox checked={draft.unique} onChange={(event) => { onChange({ ...draft, unique: event.target.checked }); }} />
           Every value different
         </label>
       </div>
