@@ -6,6 +6,7 @@ import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
+import { MenuButton } from '../ui/controls';
 
 type ExportKind = 'openapi' | 'postman' | 'archive';
 
@@ -34,20 +35,18 @@ export function ExportMenu({ backend, name }: { backend: string; name: string })
   });
   return (
     <>
-      <select
-        aria-label="Export"
-        value=""
+      <MenuButton
+        label="Export"
         disabled={run.isPending}
-        onChange={(event) => {
-          const kind = event.target.value as ExportKind | '';
-          if (kind !== '') run.mutate(kind);
-        }}
+        onSelect={(kind) => { run.mutate(kind as ExportKind); }}
+        items={[
+          { id: 'openapi', label: 'OpenAPI document' },
+          { id: 'postman', label: 'Postman collection' },
+          ...(admin ? [{ id: 'archive', label: 'Backend archive (.zip)' }] : []),
+        ]}
       >
-        <option value="">{run.isPending ? 'Exporting…' : 'Export…'}</option>
-        <option value="openapi">OpenAPI document</option>
-        <option value="postman">Postman collection</option>
-        {admin ? <option value="archive">Backend archive (.zip)</option> : null}
-      </select>
+        {run.isPending ? 'Exporting…' : 'Export…'}
+      </MenuButton>
       {note === null ? null : (
         <span className="ok" role="status">
           {note}

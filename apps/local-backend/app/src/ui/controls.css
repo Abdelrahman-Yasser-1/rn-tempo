@@ -341,3 +341,11 @@
 .field-row > label {
   min-width: 0;
 }
+.md-file-preview .picked-thumb {
+  width: 28px;
+}
+.md-file-preview .picked-thumb .thumb {
+  height: 20px;
+  width: 28px;
+  object-fit: cover;
+}
