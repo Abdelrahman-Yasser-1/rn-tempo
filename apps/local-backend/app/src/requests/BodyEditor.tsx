@@ -31,7 +31,7 @@ import {
 import { bodyFields, bodyGaps, starterBody } from './bodyHints';
 import { graphqlCompletions, indexSchema, type GraphqlCompletion } from './graphqlComplete';
 import { reconcile, type Row, type RowTable } from './model';
-import { Radio } from '../ui/controls';
+import { RadioGroup } from '../ui/controls';
 
 export type BodyEditorProps = Readonly<{
   request: RunnerRequest;
@@ -63,20 +63,14 @@ export function BodyEditor({ request, rows, onChange, introspect, bodyHint }: Bo
   return (
     <div className="runner-body">
       <div className="runner-body-bar">
-        <div className="runner-body-kinds" role="radiogroup" aria-label="Body type">
-          {BODY_MODES.map((item) => (
-            <label key={item.id} className={mode === item.id ? 'on' : undefined}>
-              <Radio
-                name="runner-body-kind"
-                checked={mode === item.id}
-                onChange={() => {
-                  onChange(switchMode(request, item.id), 'form', []);
-                }}
-              />
-              {item.label}
-            </label>
-          ))}
-        </div>
+        <RadioGroup
+          variant="segmented"
+          name="runner-body-kind"
+          label="Body type"
+          value={mode}
+          onChange={(id) => { onChange(switchMode(request, id), 'form', []); }}
+          options={BODY_MODES.map((item) => ({ value: item.id, label: item.label }))}
+        />
         {mode === 'raw' && <RawType request={request} onChange={onChange} />}
         {(mode === 'json' || mode === 'urlencoded') && (
           <code className="runner-type-chip">

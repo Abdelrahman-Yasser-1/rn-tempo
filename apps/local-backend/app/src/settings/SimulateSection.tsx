@@ -7,7 +7,7 @@ import { blankLatency, blankNetwork, PRESETS, type LatencyForm } from '../lib/ne
 import type { Problems, SettingsForm } from './draft';
 import { SettingRow, Switch } from './parts';
 import { presetLabel, simulatedFrom, simulationOf, simulationOff, type CountedBy, type SessionMode, type SimulateForm } from './simulate';
-import { Radio } from '../ui/controls';
+import { RadioGroup } from '../ui/controls';
 
 type Update = (change: (form: SettingsForm) => SettingsForm) => void;
 type Choice = NetworkPresetName | 'offline';
@@ -65,14 +65,14 @@ export function SimulateSection({ backend, form, problems, update }: { backend: 
         <Switch id="settings-simulation" checked={on} onChange={toggle} />
       </SettingRow>
       <SettingRow label="Network" help={detail}>
-        <div className="settings-seg">
-          {CHOICES.map((item) => (
-            <label key={item}>
-              <Radio name="settings-network" value={item} checked={choice === item} onChange={() => { pick(item); }} />
-              <span>{item === 'offline' ? 'Offline' : presetLabel(item)}</span>
-            </label>
-          ))}
-        </div>
+        <RadioGroup
+          variant="segmented"
+          name="settings-network"
+          label="Network"
+          value={choice}
+          onChange={pick}
+          options={CHOICES.map((item) => ({ value: item, label: item === 'offline' ? 'Offline' : presetLabel(item) }))}
+        />
         {choice === 'custom' ? (
           <div className="settings-inline">
             <Amount label="Download speed" unit="kbps down" value={sim.network.down} invalid={problems.network !== undefined} onChange={(down) => { set((s) => ({ ...s, network: { ...s.network, down } })); }} />

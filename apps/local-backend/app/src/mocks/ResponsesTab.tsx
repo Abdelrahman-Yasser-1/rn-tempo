@@ -10,7 +10,7 @@ import { useToast } from '../components/Toast';
 import { useAdminQuery } from '../hooks/lb';
 import { faultsSummary } from '../lib/endpointFaults';
 import { errorMessage } from '../lib/errors';
-import { Switch } from '../ui/controls';
+import { Checkbox, RadioGroup, Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
 import { SchemaView } from '../ui/SchemaView';
 import {
@@ -46,8 +46,6 @@ import {
   type ThenDraft,
 } from './responses';
 import { statusTone } from './routes';
-import { Checkbox } from '../ui/controls';
-import { Radio } from '../ui/controls';
 import { Skeleton } from '../ui/Skeleton';
 
 const NORMAL = 'normal';
@@ -669,21 +667,15 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
     <div className="mocks-view">
       <div className="mocks-row-line mocks-gets">
         <span className="mocks-label" id={`${groupName}-label`}>Your app gets</span>
-        <div className="mocks-seg" role="radiogroup" aria-labelledby={`${groupName}-label`}>
-          <label>
-            <Radio name={groupName} checked={!always} disabled={!canWrite || pick.isPending} onChange={() => { pick.mutate(null); }} />
-            <span>The matching scenario</span>
-          </label>
-          <label>
-            <Radio
-              name={groupName}
-              checked={always}
-              disabled={!canWrite || pick.isPending || pinTarget === null}
-              onChange={() => { if (pinTarget !== null) pick.mutate(pinTarget); }}
-            />
-            <span>Always one scenario</span>
-          </label>
-        </div>
+        <RadioGroup
+          variant="segmented"
+          name={groupName}
+          label="Your app gets"
+          value={always ? 'always' : 'matching'}
+          disabled={!canWrite || pick.isPending}
+          onChange={(value) => { if (value === 'matching') pick.mutate(null); else if (pinTarget !== null) pick.mutate(pinTarget); }}
+          options={[{ value: 'matching', label: 'The matching scenario' }, { value: 'always', label: 'Always one scenario', disabled: pinTarget === null }]}
+        />
         {canWrite ? (
           <button
             type="button"
