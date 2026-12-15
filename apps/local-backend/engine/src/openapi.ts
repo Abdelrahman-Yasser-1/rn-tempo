@@ -1,6 +1,7 @@
 import { BRAND } from './brand.ts';
 import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
+import { builtinRequestOf } from './builtin-request.ts';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
 import { wrapperOf } from './responses.ts';
 import type { Backend, Collection, ContentField, CrudEndpoint, Endpoint, Field, RequestSchemasValue } from './schema.ts';
@@ -220,23 +221,21 @@ export function inferSchema(value: unknown): JsonObject {
 const ref = (name: string): Json => ({ $ref: `#/components/schemas/${name}` });
 const jsonContent = (schema: Json): JsonObject => ({ 'application/json': { schema } });
 const answer = (status: number, schema: Json): JsonObject => ({ description: STATUS_TEXT[status] ?? 'Response', content: jsonContent(schema) });
-const requestOf = (properties: JsonObject, required: string[]): JsonObject => ({ required: true, content: jsonContent({ type: 'object', properties, required }) });
 
 /** The operation of an `auth`, `users`, `upload`, `download` or `handler` endpoint. */
-function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' }>): JsonObject {
+function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' }>, definition: Pick<Backend, 'auth'>): JsonObject {
   const responses: JsonObject = {};
-  let requestBody: JsonObject | undefined;
+  const request = builtinRequestOf(endpoint, definition);
+  let requestBody: JsonObject | undefined = request === undefined ? undefined : { required: request.bodyRequired, content: { 'application/json': { schema: request.body, example: request.example } } };
   let description: string | undefined;
   switch (endpoint.type) {
     case 'auth':
       switch (endpoint.action) {
         case 'login':
-          requestBody = requestOf({ username: str, password: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['username', 'password']);
           responses['200'] = answer(200, ref('LoginResult'));
           responses['400'] = problem('Invalid credentials.');
           break;
         case 'refresh':
-          requestBody = requestOf({ refreshToken: str }, ['refreshToken']);
           responses['200'] = answer(200, ref('Tokens'));
           responses['401'] = problem('Invalid refresh token.');
           break;
@@ -244,12 +243,10 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['200'] = answer(200, ref('User'));
           break;
         case 'register':
-          requestBody = requestOf({ username: str, password: str }, ['username', 'password']);
           responses['201'] = answer(201, ref('User'));
           responses['409'] = problem('The username or email is taken.');
           break;
         case 'updateMe':
-          requestBody = requestOf({ firstName: str, lastName: str, email: str }, []);
           responses['200'] = answer(200, ref('User'));
           responses['400'] = problem('The body failed validation.');
           break;
@@ -257,24 +254,20 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['200'] = answer(200, ref('Success'));
           break;
         case 'forgotPassword':
-          requestBody = requestOf({ email: str }, ['email']);
           responses['200'] = answer(200, ref('Success'));
           responses['400'] = problem('The body failed validation.');
           break;
         case 'otpVerify':
-          requestBody = requestOf({ target: str, code: str, purpose: str }, ['target', 'code']);
           responses['200'] = answer(200, ref('Success'));
           responses['400'] = problem('The body failed validation.');
           break;
         case 'otpResend':
-          requestBody = requestOf({ target: str, purpose: str }, ['target']);
           responses['200'] = answer(200, ref('OtpResendResult'));
           responses['400'] = problem('The body failed validation.');
           break;
       }
       break;
     case 'users':
-      if (endpoint.action !== 'get') requestBody = requestOf({ username: str, email: str, firstName: str, lastName: str }, []);
       responses[endpoint.action === 'add' ? '201' : '200'] = answer(endpoint.action === 'add' ? 201 : 200, ref('User'));
       responses['400'] = problem('The body failed validation.');
       if (endpoint.action !== 'add') {
@@ -299,7 +292,6 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
       responses['429'] = problem('Too many connections to this endpoint or from this address.');
       break;
     case 'graphql':
-      requestBody = requestOf({ query: str, variables: { type: 'object', additionalProperties: true }, operationName: str }, ['query']);
       responses['200'] = answer(200, object({ data: { description: 'The result of the operation (null when it failed as a whole).' }, errors: { type: 'array', items: { type: 'object', properties: { message: str, locations: { type: 'array' }, path: { type: 'array' }, extensions: { type: 'object' } }, required: ['message'] } } }, []));
       responses['400'] = answer(400, object({ errors: { type: 'array', items: { type: 'object', properties: { message: str }, required: ['message'] } } }, ['errors']));
       responses['413'] = answer(413, object({ errors: { type: 'array', items: { type: 'object', properties: { message: str }, required: ['message'] } } }, ['errors']));
@@ -426,7 +418,7 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
       responses,
     };
   } else {
-    body = builtinOperation(endpoint);
+    body = builtinOperation(endpoint, definition);
   }
   const params: Json[] = [...((body.parameters ?? []) as Json[])];
   for (const [, name] of endpoint.path.matchAll(/:([A-Za-z0-9_]+)/g)) {
