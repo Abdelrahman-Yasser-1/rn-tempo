@@ -49,11 +49,14 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
     }
     setBulk(!bulk);
   };
-  const headers = compact ? [labels.key, labels.value, labels.rowMenu] : [labels.enabled, labels.key, labels.value, labels.description, labels.rowMenu];
+  // One short word each, so the headers stay on one line at any width; the long names are their accessible names (M7).
+  const headers: readonly (readonly [string, string])[] = compact
+    ? [['Name', labels.key], ['Value', labels.value], ['', labels.rowMenu]]
+    : [['On', labels.enabled], ['Name', labels.key], ['Value', labels.value], ['Note', labels.description], ['', labels.rowMenu]];
   return <div ref={root} className="md-key-value">
     <button type="button" aria-pressed={bulk} aria-controls={`${id}-fields`} onClick={toggleBulk}>{labels.bulk}</button>
     <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> :
-      <table aria-label={labels.table}><thead><tr>{headers.map((header, index) => <th scope="col" key={index}>{header}</th>)}</tr></thead><tbody>
+      <table aria-label={labels.table}><thead><tr>{headers.map(([short, long], index) => <th scope="col" key={index} aria-label={long}>{short}</th>)}</tr></thead><tbody>
         {rows.map((row, index) => <tr key={row.id}>
           {compact ? null : <td><Checkbox aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>}
           <td><input data-row-key={row.id} aria-label={`${labels.key} ${index + 1}`} value={row.key} onChange={(event) => { update(row, { key: event.target.value }); }} /></td>
