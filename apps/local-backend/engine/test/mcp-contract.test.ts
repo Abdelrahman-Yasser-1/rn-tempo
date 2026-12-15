@@ -168,7 +168,7 @@ describe('AC-G5: a real MCP client over stdio', () => {
     try {
       const listed = (await client.listTools()).tools.map((tool) => tool.name);
       expect(listed).toContain('status');
-      expect(listed).toContain('update_record');
+      expect(listed).not.toContain('update_record');
       expect(listed).not.toContain('delete_endpoint');
       const status = await call(client, 'status');
       expect(status).toMatchObject({ isError: false, data: { name: 'shop' } });
