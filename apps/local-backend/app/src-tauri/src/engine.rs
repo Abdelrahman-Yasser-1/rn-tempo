@@ -122,14 +122,15 @@ pub fn secrets_env_name() -> String {
     format!("{}SECRETS", crate::brand::LEGACY_ENV_PREFIX)
 }
 
-/// The arguments of `serve`. The folder is the one the user opened; `--parent-stdin` makes the engine stop
-/// when this app dies.
+/// The arguments of `serve`. The folder is the one the user opened; `--require-trust` keeps its handler routes
+/// off until the folder is trusted; `--parent-stdin` makes the engine stop when this app dies.
 pub fn serve_args(dir: &Path, port: Option<u16>) -> Vec<OsString> {
     let mut args: Vec<OsString> = vec!["serve".into(), dir.as_os_str().to_owned()];
     if let Some(port) = port {
         args.push("--port".into());
         args.push(port.to_string().into());
     }
+    args.push("--require-trust".into());
     args.push("--parent-stdin".into());
     args
 }
@@ -441,7 +442,14 @@ mod tests {
             .collect();
         assert_eq!(
             args,
-            ["serve", "/work/shop", "--port", "8556", "--parent-stdin"]
+            [
+                "serve",
+                "/work/shop",
+                "--port",
+                "8556",
+                "--require-trust",
+                "--parent-stdin"
+            ]
         );
     }
 
@@ -486,7 +494,10 @@ mod tests {
     #[test]
     fn serve_args_without_a_port() {
         let args = serve_args(Path::new("/b"), None);
-        assert_eq!(args, ["serve", "/b", "--parent-stdin"].map(OsString::from));
+        assert_eq!(
+            args,
+            ["serve", "/b", "--require-trust", "--parent-stdin"].map(OsString::from)
+        );
     }
 
     fn shell(script: &str) -> Launch {
