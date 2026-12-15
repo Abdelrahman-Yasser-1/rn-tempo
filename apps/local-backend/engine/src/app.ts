@@ -30,7 +30,7 @@ import { buildOpenApi } from './openapi.ts';
 import { generateTypes, TYPES_FILE_NAME } from './types-gen.ts';
 import type { GeneratedTypes } from './shared/admin-api.ts';
 import { buildPostmanCollection, checkBaseUrl, postmanFileName } from './export/postman.ts';
-import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
+import { certsDirOf, closeServer, createPublicHandler, createPublicServer, createUpgradeHandler, listenOn, publicHost, readTls, type PublicHandler, type UpgradeHandler } from './server.ts';
 import type { Stats } from './shared/admin-api.ts';
 import { corsFor } from './cors.ts';
 import { adminShareRoutes } from './share/admin-routes.ts';
@@ -258,7 +258,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
     ],
   });
   try {
-    const port = options.mounted === undefined ? await listenOn(publicServer, options.port ?? engine.definition.port, options.host ?? '0.0.0.0') : 0;
+    const port = options.mounted === undefined ? await listenOn(publicServer, options.port ?? engine.definition.port, options.host ?? publicHost(engine.definition)) : 0;
     const adminPort = options.adminListener === false ? 0 : await listenOn(adminServer.server, options.adminPort ?? 0, '127.0.0.1');
     if (options.mcp !== undefined && mcpHome !== undefined && adminPort !== 0) {
       const mcpOptions = options.mcp;

@@ -312,8 +312,8 @@ describe('AC-LP-6 the network and delay settings page', () => {
     expect((await viewer.admin('demo', 'GET', '/settings/network')).status).toBe(200);
     const saved = await admin.admin('demo', 'PUT', '/settings/network', next);
     expect(saved.status, saved.body).toBe(200);
-    expect(saved.json()).toEqual(next);
-    expect((await viewer.admin('demo', 'GET', '/settings/network')).json()).toEqual(next);
+    expect(saved.json()).toEqual({ ...next, listenOnNetwork: false, publicAccess: 'open' });
+    expect((await viewer.admin('demo', 'GET', '/settings/network')).json()).toEqual({ ...next, listenOnNetwork: false, publicAccess: 'open' });
     const log = await site.owner.hub('GET', '/backends/demo/audit?action=PUT');
     const entries = (log.json() as { entries: { actor: { label: string }; action: string; denied: boolean; status: number; summary: { after?: unknown } | null }[] }).entries;
     expect(entries.filter((entry) => entry.action === 'PUT /settings/network').map((entry) => [entry.actor.label, entry.denied, entry.status])).toEqual(

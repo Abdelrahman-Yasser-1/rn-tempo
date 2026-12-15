@@ -16,3 +16,7 @@ questions: [How do I log in as a test user?, How do I add a test account?]
 6. Your app signs in the same way, with the same login call.
 
 The app has no screen that lists app users yet. To use an HttpOnly cookie instead of tokens, change Sign-in mode under Faults, CORS and sessions in Settings.
+
+New presets except Mobile app require bearer sign-in for CRUD writes (POST, PUT, PATCH and DELETE), so sign in first. Shop demo's saved collection signs in before Place an order. Existing backends keep their auth settings.
+
+A wrong username or password answers **400 Invalid credentials**, not 401. This matches DummyJSON, which the Mobile app preset mirrors, so existing clients keep working. Treat a 400 from login as bad credentials and let the user try again.

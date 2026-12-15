@@ -134,3 +134,10 @@ export async function member(site: Site, email: string, role: 'viewer' | 'editor
   expectOk(await browser.login(email));
   return browser;
 }
+
+/** The `products` preset needs sign-in for writes. Tests about something else drop that so they can write freely. */
+export async function openWrites(site: Site, backend = 'demo'): Promise<void> {
+  const def = (await site.owner.admin(backend, 'GET', '/definition')).json() as { endpoints: Record<string, unknown>[] };
+  const endpoints = def.endpoints.map((endpoint) => Object.fromEntries(Object.entries(endpoint).filter(([key]) => key !== 'auth')));
+  expectOk(await site.owner.admin(backend, 'PUT', '/definition', { ...def, endpoints }));
+}
