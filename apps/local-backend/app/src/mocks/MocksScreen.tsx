@@ -98,6 +98,14 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
       ? `${me.data?.publicOrigin ?? window.location.origin}/b/${path}`
       : `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? data.port ?? 8443)}`;
   const urlOf = (endpoint: EndpointDef) => endpointUrl(origin, data, endpoint.path);
+  /** The scenario a route is pinned to with Always one scenario, as the row shows it (UX-6). */
+  const pinOf = (endpoint: EndpointDef): { label: string; tone: string } | null => {
+    const name = scenarios.data?.active[endpoint.id];
+    if (name === undefined) return null;
+    const status = endpoint.scenarios?.[name]?.status;
+    return { label: status === undefined ? name : `${name} ${String(status)}`, tone: statusTone(status ?? 200) };
+  };
+  const pinnedCount = endpoints.filter((endpoint) => scenarios.data?.active[endpoint.id] !== undefined).length;
   const totalHits = endpoints.reduce((sum, endpoint) => sum + statFor(stats.data?.endpoints, endpoint.id).hits, 0);
 
   const copy = (text: string, done: string) => {
@@ -192,6 +200,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
           <span className="mocks-count">{endpoints.length}</span>
+          {pinnedCount === 0 ? null : <span className="mocks-count">· {pinnedCount} pinned</span>}
           <Write>
             <button type="button" className="mocks-add" aria-label="New route" onClick={() => { addRoutes('new'); }}>
               +
@@ -208,6 +217,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             {endpoints.map((endpoint) => {
               const { hits, last } = statFor(stats.data?.endpoints, endpoint.id);
               const on = endpoint.id === selected?.id;
+              const pin = pinOf(endpoint);
               return (
                 <div
                   key={endpoint.id}
@@ -215,7 +225,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
                   aria-selected={on}
                   tabIndex={on ? 0 : -1}
                   data-route={endpoint.id}
-                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}`}
+                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}`}
                   className="mocks-row"
                   onClick={(event) => {
                     event.currentTarget.focus();
@@ -236,6 +246,11 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
                     {last === null ? null : <span className={`mocks-status ${statusTone(last)}`}>{last}</span>}
                     <span className="mocks-hits">{hits}</span>
                   </span>
+                  {pin === null ? null : (
+                    <span className={`mocks-pin ${pin.tone}`} aria-hidden="true">
+                      {pin.label}
+                    </span>
+                  )}
                 </div>
               );
             })}
