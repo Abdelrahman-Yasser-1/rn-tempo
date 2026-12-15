@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   RunnerEnvironment,
@@ -15,6 +15,7 @@ import type {
 import type { HttpRequest } from '../api/types';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, reply, renderWithApi, type RouteHandler } from '../test/fakeApi';
+import { observeWidth } from '../test/resize';
 
 import { RequestsScreen } from './RequestsScreen';
 
@@ -2062,5 +2063,24 @@ describe('Settings', () => {
     expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
       settings: { followRedirects: false, timeoutMs: 2500, proxy: 'http://proxy.local:8080' },
     });
+  });
+});
+
+describe('AC-M23: UX-3 Requests at narrow widths', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  it('shows Response as a tab when the request and response do not fit side by side, and ⌘↵ switches to it', async () => {
+    observeWidth(700);
+    setup();
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), { target: { value: '{{baseUrl}}/v1/products' } });
+    const views = screen.getByRole('tablist', { name: 'Request and response' });
+    expect(within(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), { key: 'Enter', metaKey: true });
+    expect(within(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
+    const response = await screen.findByRole('region', { name: 'Response' });
+    expect(await within(response).findByText('200 OK')).toBeInTheDocument();
   });
 });

@@ -1,13 +1,17 @@
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * The width of an element's content box, kept current with a ResizeObserver; `null` before it is measured or where
- * there is no ResizeObserver. Layouts that depend on the room a pane has, not the window (UX-3), read it.
+ * there is no ResizeObserver. Pass the returned ref to the element; it may mount and unmount. Layouts that depend on the
+ * room a pane has, not the window, read it (UX-3).
  */
-export function useWidth(ref: RefObject<HTMLElement | null>): number | null {
+export function useWidth(): [(element: HTMLElement | null) => void, number | null] {
+  const [element, setElement] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
+  const ref = useCallback((next: HTMLElement | null) => {
+    setElement(next);
+  }, []);
+  useEffect(() => {
     if (element === null || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       const last = entries.at(-1);
@@ -17,8 +21,8 @@ export function useWidth(ref: RefObject<HTMLElement | null>): number | null {
     return () => {
       observer.disconnect();
     };
-  }, [ref]);
-  return width;
+  }, [element]);
+  return [ref, width];
 }
 
 /**

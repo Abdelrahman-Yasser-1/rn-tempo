@@ -7,6 +7,7 @@ import type { Definition, EndpointDef, HttpRequest, RequestEntry } from '../api/
 import { ToastProvider } from '../components/Toast';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, reply, renderWithApi, RUNNING } from '../test/fakeApi';
+import { observeWidth } from '../test/resize';
 import { MocksScreen } from './MocksScreen';
 
 const checkout: EndpointDef = {
@@ -263,23 +264,6 @@ describe('Mocks Try it', () => {
 });
 
 describe('AC-M23: UX-3 Try it at narrow widths', () => {
-  /** A ResizeObserver that reports one width for every element it watches. */
-  const observeWidth = (width: number) => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        private readonly report: ResizeObserverCallback;
-        constructor(report: ResizeObserverCallback) {
-          this.report = report;
-        }
-        observe(target: Element) {
-          this.report([{ target, contentRect: { width } } as unknown as ResizeObserverEntry], this);
-        }
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-  };
   afterEach(() => {
     vi.unstubAllGlobals();
   });
