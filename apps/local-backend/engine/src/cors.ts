@@ -48,7 +48,7 @@ export function corsFor(cors: Cors | undefined, method: string, headers: Incomin
 }
 
 /** A wildcard is allowed only for the port, never for the host or scheme. */
-function originMatches(rule: string, origin: string): boolean {
+export function originMatches(rule: string, origin: string): boolean {
   if (rule === origin) return true;
   if (!rule.endsWith(':*')) return false;
   try {

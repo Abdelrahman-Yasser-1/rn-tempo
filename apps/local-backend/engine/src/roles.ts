@@ -26,8 +26,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /events': 'viewer',
   'GET /access-key': 'admin',
   'POST /access-key/rotate': 'admin',
-  'GET /trust': 'viewer',
-  'PUT /trust': 'admin',
+  'GET /trust': 'owner',
+  'PUT /trust': 'owner',
   'GET /info': 'viewer',
   /** Absolute paths on the machine the engine runs on. */
   'GET /project': 'owner',
