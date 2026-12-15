@@ -41,13 +41,13 @@ const stats = {
   ],
 };
 
-function setup({ role = 'owner', data = definition }: { role?: Role; data?: Definition } = {}) {
+function setup({ role = 'owner', data = definition, active = {} }: { role?: Role; data?: Definition; active?: Record<string, string> } = {}) {
   const calls = { posts: [] as HttpRequest[], deletes: [] as HttpRequest[] };
   let current = data;
   const api = makeApi({
     admin: adminRoutes({
       'GET /definition': () => current,
-      'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+      'GET /scenarios': () => ({ active, endpoints: [] }),
       'GET /stats': () => stats,
       'GET /users': () => ({ users: [], total: 0, skip: 0, limit: 100 }),
       'POST /endpoints': (request) => {
@@ -189,5 +189,22 @@ describe('Mocks', () => {
     await userEvent.click(within(empty).getByRole('button', { name: 'Import a file…' }));
     expect(await screen.findByRole('region', { name: 'Add routes' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Import a file' })).toBeChecked();
+  });
+});
+
+describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
+  it('shows the pinned scenario and its status in the route row, and counts the pins in the header', async () => {
+    const pinned: Definition = {
+      ...definition,
+      endpoints: (definition.endpoints ?? []).map((endpoint) =>
+        endpoint.id === 'get.products' ? { ...endpoint, scenarios: { unauthorized: { status: 401, body: { message: 'Sign in' } } } } : endpoint,
+      ),
+    };
+    setup({ data: pinned, active: { 'get.products': 'unauthorized' } });
+    const routes = await screen.findByRole('listbox', { name: 'Routes' });
+    const row = await within(routes).findByRole('option', { name: /^GET \/products,.*pinned unauthorized 401/ });
+    expect(row).toHaveTextContent('unauthorized 401');
+    expect(within(row).getByText('unauthorized 401')).toHaveClass('mocks-pin', 'warn');
+    expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('1 pinned');
   });
 });

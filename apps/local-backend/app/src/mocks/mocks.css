@@ -106,6 +106,31 @@
   font-family: var(--md-mono);
   font-size: var(--md-fs-sm);
 }
+/* A pinned scenario sits under the path, in its status colour (UX-6). */
+.mocks-pin {
+  grid-column: 2 / -1;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
+  padding: 0 var(--md-s2);
+  border-radius: var(--md-r1);
+  font: var(--md-fs-xs) var(--md-mono);
+}
+.mocks-pin.ok {
+  color: var(--md-healthy);
+  background: var(--md-healthy-dim);
+}
+.mocks-pin.warn {
+  color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-pin.bad {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
 .mocks-stat {
   display: inline-flex;
   align-items: center;

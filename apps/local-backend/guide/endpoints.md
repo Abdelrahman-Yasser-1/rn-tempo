@@ -8,7 +8,7 @@ questions: [How do I add a route?, How do I copy a route as cURL?]
 ---
 # Work with mocks
 
-Start the backend, then choose Mocks in the rail. The Routes list shows each route's method and path, its hits since the backend started, and the status of the latest one. The header names a linked OpenAPI file.
+Start the backend, then choose Mocks in the rail. The Routes list shows each route's method and path, its hits since the backend started, and the status of the latest one. A route pinned to one scenario shows that scenario and its status under its path, and the list header counts the pinned routes. The header names a linked OpenAPI file.
 
 Press Up and Down to move through the routes; the selected one shows beside the list. Enter moves to its detail. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. Send opens Try it and sends the route. Delete removes it at once and offers Undo.
 
