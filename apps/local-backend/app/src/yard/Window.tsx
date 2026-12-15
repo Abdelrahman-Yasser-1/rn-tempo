@@ -469,6 +469,7 @@ function SignalWindow() {
                 onOpenFolder={openFolder}
                 onForget={setRemoving}
                 onShare={setSharing}
+                onConnect={setConnecting}
                 onShowMe={showMe}
                 onGuide={showGuide}
                 canCreate={canCreate}

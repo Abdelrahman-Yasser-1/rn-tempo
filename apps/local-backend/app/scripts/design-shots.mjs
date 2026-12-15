@@ -112,7 +112,7 @@ const products = route(/^GET \/products\b(?!\/)/);
 
 /**
  * What to open and photograph. `backend` defaults to Shop; `place` is Mocks or Content (from the rail) or Traffic or
- * Settings (from the backend's Home card). `steps` are clicked in order, then `probe` is waited for. Probes take an
+ * Settings (from the backend's Home card menu). `steps` are clicked in order, then `probe` is waited for. Probes take an
  * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`). `place` Agents is
  * opened from the rail like Mocks and Content.
  */
@@ -387,9 +387,11 @@ async function open(page, visit) {
     return;
   }
   if (visit.place === 'Traffic' || visit.place === 'Settings') {
+    // Traffic and Settings sit in the card's ⋮ menu (UX-16).
     await card(page, backend)
-      .getByRole('button', { name: visit.place, exact: true })
+      .getByRole('button', { name: `More actions for ${backend}`, exact: true })
       .click({ timeout: STEP_TIMEOUT });
+    await page.getByRole('menuitem', { name: visit.place, exact: true }).click({ timeout: STEP_TIMEOUT });
   } else {
     await card(page, backend)
       .getByRole('button', { name: `Open ${backend}`, exact: true })

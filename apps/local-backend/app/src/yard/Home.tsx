@@ -19,7 +19,6 @@ import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
-import { DeviceQrSheet } from './DeviceQrSheet';
 import { UsePort } from './UsePort';
 import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
@@ -35,6 +34,8 @@ export type HomeProps = Readonly<{
   onForget: (backend: BackendStatus) => void;
   /** Opens Share a link for a backend on this computer (T17.I3). */
   onShare?: (backend: BackendStatus) => void;
+  /** Opens Connect for a backend: addresses, the snippet and the QR (UX-16). */
+  onConnect?: (backend: BackendStatus) => void;
   onShowMe: (target: ShowTarget) => void;
   onGuide: (page: string) => void;
   canCreate: boolean;
@@ -73,6 +74,7 @@ export function Home({
   onOpenFolder,
   onForget,
   onShare,
+  onConnect,
   onShowMe,
   onGuide,
   canCreate,
@@ -82,7 +84,6 @@ export function Home({
   const backends = useBackends();
   const list = backends.data ?? [];
   const [error, setError] = useState<string | null>(null);
-  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [menu, setMenu] = useState<{
     backend: BackendStatus;
     position: MenuPosition;
@@ -197,7 +198,19 @@ export function Home({
                 return (
                   <li key={backend.path} className="yard-card" aria-label={backend.name}>
                     <div className="yard-card-head">
-                      <h2>{backend.name}</h2>
+                      {/* The name is the card's one Open action: it covers the card, and Enter on it opens (UX-16). */}
+                      <h2>
+                        <button
+                          type="button"
+                          className="yard-card-open"
+                          aria-label={`Open ${backend.name}`}
+                          onClick={() => {
+                            onOpen(backend.path);
+                          }}
+                        >
+                          {backend.name}
+                        </button>
+                      </h2>
                       <button
                         type="button"
                         className="signal-quiet yard-more"
@@ -218,9 +231,11 @@ export function Home({
                         <BackendState state={backend.state} word />
                       </span>
                     </div>
-                    <div className="signal-folder" title={backend.path}>
-                      {backend.path}
-                    </div>
+                    {backend.path !== backend.name && (
+                      <div className="signal-folder" title={backend.path}>
+                        {backend.path}
+                      </div>
+                    )}
                     {backend.error && (
                       <div className="yard-card-error">
                         <p className="signal-row-error">{backend.error}</p>
@@ -240,33 +255,15 @@ export function Home({
                       />
                     )}
                     <div className="yard-card-foot">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onOpen(backend.path, 'traffic');
-                        }}
-                      >
-                        Traffic
-                      </button>
-                      {manage && (
+                      {onConnect && (
                         <button
                           type="button"
+                          aria-label={`Connect ${backend.name}`}
                           onClick={() => {
-                            onOpen(backend.path, 'settings');
+                            onConnect(backend);
                           }}
                         >
-                          Settings
-                        </button>
-                      )}
-                      {api.team === null && backend.state === 'running' && (
-                        <button
-                          type="button"
-                          aria-label={`Device QR for ${backend.name}`}
-                          onClick={() => {
-                            setQrFor(backend);
-                          }}
-                        >
-                          QR
+                          Connect
                         </button>
                       )}
                       <span className="signal-grow" />
@@ -278,15 +275,6 @@ export function Home({
                         }}
                       >
                         {backend.state === 'running' ? 'Stop' : 'Start'}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Open ${backend.name}`}
-                        onClick={() => {
-                          onOpen(backend.path);
-                        }}
-                      >
-                        Open
                       </button>
                     </div>
                   </li>
@@ -303,6 +291,24 @@ export function Home({
               items={
                 menu
                   ? [
+                      {
+                        id: 'traffic',
+                        label: 'Traffic',
+                        onSelect: () => {
+                          onOpen(menu.backend.path, 'traffic');
+                        },
+                      },
+                      ...(canManage(menu.backend.path)
+                        ? [
+                            {
+                              id: 'settings',
+                              label: 'Settings',
+                              onSelect: () => {
+                                onOpen(menu.backend.path, 'settings');
+                              },
+                            },
+                          ]
+                        : []),
                       ...(api.capabilities.mode === 'desktop'
                         ? [
                             {
@@ -338,7 +344,7 @@ export function Home({
                   : []
               }
             />
-            {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Open a backend to see its mocks. Its card also opens Traffic and Settings.</Tip>}
+            {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Click a backend to open its mocks. Its ⋮ menu opens Traffic and Settings.</Tip>}
           </>
         )}
         {error && <p role="alert">{error}</p>}
@@ -379,14 +385,6 @@ export function Home({
           </p>
         ))}
       </section>
-      {qrFor && (
-        <DeviceQrSheet
-          backend={qrFor}
-          onClose={() => {
-            setQrFor(null);
-          }}
-        />
-      )}
     </div>
   );
 }

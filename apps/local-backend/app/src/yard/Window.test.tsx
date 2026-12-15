@@ -215,10 +215,11 @@ it('AC-7 keeps Home when Mocks is chosen with no backends', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
 });
 
-it('AC-M15: Traffic opened from a backend card on Home keeps Home lit on the rail', async () => {
+it('AC-M15: Traffic opened from a backend card menu on Home keeps Home lit on the rail', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const card = await screen.findByRole('listitem', { name: 'shop' });
-  fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Traffic' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
   expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { current: 'page' })).toHaveAccessibleName('Home');
 });
