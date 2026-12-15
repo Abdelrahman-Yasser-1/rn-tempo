@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast';
 import { useAdminQuery } from '../hooks/lb';
 import { faultsSummary } from '../lib/endpointFaults';
 import { errorMessage } from '../lib/errors';
+import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
 import { SchemaView } from '../ui/SchemaView';
 import {
@@ -233,17 +234,12 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
 
         <h3 className="mocks-label">Then</h3>
         <div className="mocks-then">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={item.then !== null}
-            aria-label="Switch this route after responding"
-            className="mocks-switch"
+          <Switch
+            checked={item.then !== null}
+            label="Switch this route after responding"
             disabled={!editable}
-            onClick={() => { set({ then: item.then === null ? { scenario: '', mode: 'after', after: '1', when: [] } : null }); }}
-          >
-            <i aria-hidden="true" />
-          </button>
+            onChange={() => { set({ then: item.then === null ? { scenario: '', mode: 'after', after: '1', when: [] } : null }); }}
+          />
           <span>After responding, switch this route to</span>
           <select aria-label="Then switch to" value={item.then?.scenario ?? ''} disabled={!editable || item.then === null} onChange={(event) => { setThen({ scenario: event.target.value }); }}>
             <option value="">the normal response</option>

@@ -6,6 +6,7 @@ import { useApi } from '../api/context';
 import type { Definition, EndpointDef, RequestEntry } from '../api/types';
 import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
+import { Switch } from '../ui/controls';
 import { SchemaView } from '../ui/SchemaView';
 import { checkedParts, checkedWords, strictness, violationsOf, withStrict, type Violation } from './checks';
 import { statusTone } from './routes';
@@ -190,17 +191,12 @@ export function ChecksTab({ backend, endpoint, definition, spec, canWrite, onSav
             <>
               <p>Checks the {checkedWords(checked)} of every request against {spec}.</p>
               <div className="mocks-row-line">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-label="Strict: respond 400 when a request breaks the spec"
-                  className="mocks-switch"
+                <Switch
+                  checked={on}
+                  label="Strict: respond 400 when a request breaks the spec"
                   disabled={!canWrite || save.isPending}
-                  onClick={() => { save.mutate(on ? 'log' : 'reject'); }}
-                >
-                  <i aria-hidden="true" />
-                </button>
+                  onChange={() => { save.mutate(on ? 'log' : 'reject'); }}
+                />
                 <span>Strict: respond 400 when a request breaks the spec</span>
               </div>
               <p className="mocks-muted">

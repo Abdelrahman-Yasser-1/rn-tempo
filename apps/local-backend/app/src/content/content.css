@@ -427,42 +427,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A boolean is a switch (role="switch" on a checkbox), drawn like the design's toggle. */
-.content-switch {
-  appearance: none;
-  position: relative;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 17px;
-  margin: 0;
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-full);
-  background: var(--md-elev2);
-  cursor: pointer;
-}
-.content-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--md-faint);
-  transition: left var(--md-d2);
-}
-.content-switch:checked {
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.content-switch:checked::after {
-  left: 15px;
-  background: var(--md-live);
-}
-.content-switch:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
 .content-record-foot {
   display: flex;
   align-items: center;
@@ -494,11 +458,6 @@
 }
 .content-pick button:hover {
   background: var(--md-elev);
-}
-@media (prefers-reduced-motion: reduce) {
-  .content-switch::after {
-    transition: none;
-  }
 }
 
 /* Users and tokens (D5): the app users beside the sessions signed in now and the token just issued. */
