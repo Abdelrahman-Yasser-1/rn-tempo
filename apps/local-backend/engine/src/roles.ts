@@ -140,6 +140,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /content/entries/:id/versions': 'viewer',
   'GET /content/entries/:id/versions/:version': 'viewer',
   'POST /content/entries/:id/revert': 'editor',
+  /** Fills a table with made-up rows: the same power as adding rows by hand. */
+  'POST /content/tables/:table/generate': 'editor',
   'GET /settings/network': 'viewer',
   'PUT /settings/network': 'admin',
   'GET /settings/faults': 'viewer',
