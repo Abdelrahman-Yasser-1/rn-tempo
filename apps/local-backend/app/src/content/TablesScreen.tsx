@@ -22,6 +22,7 @@ import { previousValues } from './record';
 import { RecordEditor } from './RecordEditor';
 import { ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
 import { cellValue, duplicateValues, nextSort, planImport, rowKey, servedAt, tableSummary, unchanged, type ImportPlan, type Row, type Sort } from './tables';
+import { Skeleton } from '../ui/Skeleton';
 
 const PAGE = 50;
 type Menu = Readonly<{ kind: 'export' | 'more' | 'row'; position: MenuPosition; keys?: readonly string[] }>;
@@ -272,7 +273,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
             {table.fields.length === 0 ? (
               <p className="content-empty">{`${table.name} has no fields yet.${canWrite ? ' Open the Fields tab to add the first one.' : ''}`}</p>
             ) : page.data === undefined ? (
-              <p className="muted content-empty" role="status">Loading the records…</p>
+              <Skeleton label="Reading the records" variant="table" />
             ) : rows.length === 0 ? (
               <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
             ) : (

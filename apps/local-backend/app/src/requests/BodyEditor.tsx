@@ -563,7 +563,7 @@ function GraphqlBody({
                 void load();
               }}
             >
-              {loading ? 'Loading…' : schema === null ? 'Load schema' : 'Reload'}
+              {loading ? 'Reading…' : schema === null ? 'Load schema' : 'Reload'}
             </button>
           </div>
           {error !== null && <p role="alert">{error}</p>}

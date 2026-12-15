@@ -12,6 +12,7 @@ import { MediaPicker } from '../ui/MediaPicker';
 import { ResponseEditor } from '../ui/ResponseEditor';
 import { ErrorNote } from '../ui/bits';
 import { DIRECTION_WORDS, directionOf, followsDirection, localeName } from './entries';
+import { Skeleton } from '../ui/Skeleton';
 
 type Pending = Readonly<{ kind: 'unpublish' } | { kind: 'delete' } | { kind: 'revert'; version: number }>;
 
@@ -337,7 +338,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
           <section className="entries-versions" aria-label="Versions">
             <h4 className="content-record-label">{`Versions · the last ${String(config.versionsKept)} are kept`}</h4>
             {versions.data === undefined ? (
-              <p className="muted" role="status">Loading the versions…</p>
+              <Skeleton label="Reading the versions" />
             ) : (
               <ul>
                 {versions.data.items.map((item) => (
@@ -413,7 +414,7 @@ export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId:
           <span className="grow" />
           <button type="button" className="ghost content-icon" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
         </div>
-        <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <p className="muted" role="status">Loading the entry…</p>}</div>
+        <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <Skeleton label="Reading the entry" />}</div>
       </aside>
     );
   }

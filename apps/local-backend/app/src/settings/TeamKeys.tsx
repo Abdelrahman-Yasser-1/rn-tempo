@@ -7,6 +7,7 @@ import { ErrorNote } from '../ui/bits';
 
 import { OneTimeValue } from './OneTimeValue';
 import { SettingRow } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 const SCOPE_HELP: Record<KeyScope, string> = {
   'read-definition': 'Reads the definition and the snapshot, for the test kit and CI.',
@@ -46,7 +47,7 @@ export function TeamKeys({ team, backend }: { team: TeamApi; backend: string }) 
         <ErrorNote error={keys.error ?? create.error ?? revoke.error} />
         {made === null ? null : <OneTimeValue title="New API key" value={made} note="Copy the key now. It is stored hashed and cannot be shown again." onDone={() => { setMade(null); }} />}
         {keys.data === undefined ? (
-          keys.isError ? null : <p className="settings-note">Loading the keys…</p>
+          keys.isError ? null : <Skeleton label="Reading the keys" />
         ) : keys.data.length === 0 ? (
           <p className="settings-note">No API keys yet.</p>
         ) : (

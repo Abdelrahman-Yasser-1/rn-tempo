@@ -48,6 +48,7 @@ import {
 import { statusTone } from './routes';
 import { Checkbox } from '../ui/controls';
 import { Radio } from '../ui/controls';
+import { Skeleton } from '../ui/Skeleton';
 
 const NORMAL = 'normal';
 
@@ -402,7 +403,7 @@ function CrudNormal({ backend, endpoint, collection, settings, editable, onChang
         <h3 className="mocks-label">Preview with current data</h3>
         {page.isError ? <p className="mocks-error">{errorMessage(page.error)}</p> : null}
         {preview === undefined ? (
-          page.isError ? null : <p className="mocks-muted" role="status">Loading the rows…</p>
+          page.isError ? null : <Skeleton label="Reading the rows" variant="table" />
         ) : (
           <pre className="logbox mocks-preview" aria-label="Preview with current data">{JSON.stringify(preview, null, 2)}</pre>
         )}

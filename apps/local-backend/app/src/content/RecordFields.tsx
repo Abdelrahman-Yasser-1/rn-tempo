@@ -10,6 +10,7 @@ import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
 import { relationLabel } from './record';
 import type { Row } from './tables';
+import { Skeleton } from '../ui/Skeleton';
 
 export interface FieldControlProps {
   backend: string;
@@ -38,7 +39,7 @@ function RelationDialog({ backend, table, onPick, onClose }: Readonly<{ backend:
         </label>
         <ErrorNote error={page.error} />
         {page.data === undefined ? (
-          <p className="muted" role="status">Loading the records…</p>
+          <Skeleton label="Reading the records" variant="table" />
         ) : rows.length === 0 ? (
           <p className="muted">{q === '' ? `${table} has no records yet.` : 'No record matches that search.'}</p>
         ) : (
@@ -93,7 +94,7 @@ function MediaField({ backend, field, id, value, readOnly, onChange }: FieldCont
       {text === '' ? (
         <span className="muted">No file</span>
       ) : chosen.data === undefined ? (
-        <span className="muted">{chosen.isError ? 'This file is missing from Media.' : 'Loading…'}</span>
+        <span className="muted">{chosen.isError ? 'This file is missing from Media.' : 'Reading the file…'}</span>
       ) : (
         <>
           <span className="mono content-record-file">{chosen.data.originalName}</span>

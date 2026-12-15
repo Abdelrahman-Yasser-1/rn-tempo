@@ -20,6 +20,7 @@ import { BackendState, backendPort } from './BackendState';
 import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
+import { Skeleton } from '../ui/Skeleton';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
 const Onboarding = lazy(() => import('../guide/Onboarding').then((module) => ({ default: module.Onboarding })));
@@ -124,7 +125,7 @@ export function Home({
           </Suspense>
         )}
         {backends.isPending ? (
-          <p role="status">Loading backends…</p>
+          <Skeleton label="Reading backends" variant="list" />
         ) : backends.isError ? (
           <p role="alert">{backends.error.message}</p>
         ) : list.length === 0 ? (
@@ -312,7 +313,7 @@ export function Home({
         </p>
         {devices.isError && <p role="alert">{devices.error.message}</p>}
         {devices.isPending && api.capabilities.mode === 'desktop' ? (
-          <p role="status">Loading devices…</p>
+          <Skeleton label="Reading devices" variant="list" />
         ) : devices.data?.devices.length ? (
           <ul className="signal-devices" aria-label="Devices">
             {devices.data.devices.map((device) => (

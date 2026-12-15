@@ -25,6 +25,7 @@ import { TestsSection } from './TestsSection';
 import { simulationOf } from './simulate';
 
 import './settings.css';
+import { Skeleton } from '../ui/Skeleton';
 
 export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'backup';
 
@@ -131,7 +132,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const simulating = data !== undefined && simulationOf(data).length > 0;
   const needsRunning = (body: ReactNode) => (running ? body : <p className="settings-note">Start {backend.name} to see and change these settings.</p>);
   const loaded = (body: (value: Definition) => ReactNode) =>
-    needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <p className="settings-note">Loading the settings…</p> : body(data));
+    needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <Skeleton label="Reading the settings" variant="settings" /> : body(data));
   const body: Record<SectionId, () => ReactNode> = {
     server: () => (
       <>

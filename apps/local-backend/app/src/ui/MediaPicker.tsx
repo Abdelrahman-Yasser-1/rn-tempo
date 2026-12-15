@@ -8,6 +8,7 @@ import { Thumb } from '../tabs/Media';
 import { FilePicker } from './controls';
 import { Modal } from './Modal';
 import { EmptyState, ErrorNote } from './bits';
+import { Skeleton } from './Skeleton';
 
 /** Choose one of the files in the Media tab's library. */
 export function PickDialog({ backend, onPick, onClose }: { backend: string; onPick: (item: MediaItem) => void; onClose: () => void }) {
@@ -29,7 +30,7 @@ export function PickDialog({ backend, onPick, onClose }: { backend: string; onPi
       </label>
       <ErrorNote error={page.error} />
       {page.data === undefined ? (
-        <p className="muted">Loading…</p>
+        <Skeleton label="Reading the files" variant="list" rows={4} />
       ) : items.length === 0 ? (
         <EmptyState>{q === '' ? 'The library is empty. Upload files in the Media tab first.' : 'No file matches.'}</EmptyState>
       ) : (

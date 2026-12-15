@@ -8,6 +8,7 @@ import { ErrorNote } from '../ui/bits';
 
 import { actorKind, auditCsv, resultOf } from './auditCsv';
 import { SettingRow } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 const PAGE = 100;
 /** The most the server returns at once, used to read everything for the CSV. */
@@ -75,7 +76,7 @@ export function TeamAudit({ team, backend }: { team: TeamApi; backend: string })
         </p>
       )}
       {log.data === undefined ? (
-        log.isError ? null : <p className="settings-note">Loading the audit log…</p>
+        log.isError ? null : <Skeleton label="Reading the audit log" variant="table" />
       ) : rows.length === 0 ? (
         <p className="settings-note">{filter.actor === '' && filter.action === '' ? 'Nothing recorded yet.' : 'No entries fit these filters.'}</p>
       ) : (

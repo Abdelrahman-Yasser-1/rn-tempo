@@ -11,6 +11,7 @@ import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, ma
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Checkbox, RadioGroup } from '../ui/controls';
+import { Skeleton } from '../ui/Skeleton';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
   { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
@@ -258,7 +259,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
         <HelpLink page="ai-agents">How agents connect</HelpLink>
       </p>
       {backend === undefined ? (
-        <p className="muted">{backends.isLoading ? 'Loading backends…' : 'Start a backend to connect an agent to it.'}</p>
+        backends.isLoading ? <Skeleton label="Reading the backends" variant="list" rows={3} /> : <p className="muted">Start a backend to connect an agent to it.</p>
       ) : (
         <>
           {running.length > 1 && (
@@ -276,7 +277,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
           {status.isError ? (
             <p role="alert">{errorMessage(status.error)}</p>
           ) : status.data === undefined ? (
-            <p className="muted">Loading…</p>
+            <Skeleton label="Reading the agent settings" variant="settings" rows={3} />
           ) : !status.data.available ? (
             <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
           ) : (

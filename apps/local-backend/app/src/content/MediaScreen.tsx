@@ -17,6 +17,7 @@ import { CopyButton } from '../ui/CopyButton';
 import { ErrorNote } from '../ui/bits';
 import { deleteWarning, fileAddress, mediaSummary, usageOpenLabel, usageParts } from './mediaFiles';
 import { day } from './users';
+import { Skeleton } from '../ui/Skeleton';
 
 const LIMIT = 60;
 
@@ -236,7 +237,7 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
         <ErrorNote error={upload.error ?? dropped.error ?? page.error} />
         <div className="content-scroll media-body">
           {page.data === undefined ? (
-            page.isError ? null : <p className="muted content-empty" role="status">Loading the files…</p>
+            page.isError ? null : <Skeleton label="Reading the files" variant="list" />
           ) : items.length === 0 ? (
             <p className="content-empty">{filtered ? 'No file matches.' : `No files yet. Choose Upload…${dropFiles ? ', or drop files anywhere in this window' : ''}.`}</p>
           ) : (
