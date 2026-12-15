@@ -15,7 +15,7 @@ export function DidYouKnow({ used, onShowMe }: Readonly<{ used: ReadonlySet<Usag
   const [suggestion] = useState(() => pickSuggestion(used, tips.dismissed));
   if (!tips.enabled || done || suggestion === null || used.has(suggestion.flag)) return null;
   return (
-    <aside className="guide-did-you-know" aria-label="Did you know">
+    <aside className="guide-did-you-know" aria-label="Did you know" data-nudge="did-you-know">
       <p><strong>Did you know:</strong> {suggestion.text}</p>
       <div className="signal-actions">
         <button type="button" onClick={() => { onShowMe(suggestion.target); }}>Show me</button>

@@ -30,7 +30,7 @@ export function DemoCard({
     onSuccess: () => client.invalidateQueries(),
   });
   return (
-    <section className="guide-demo" aria-labelledby="guide-demo-title">
+    <section className="guide-demo" aria-labelledby="guide-demo-title" data-nudge="demo">
       <h2 id="guide-demo-title">{backend.name}: try each part</h2>
       <p className="signal-muted">A sample shop at /api/v1. Each part opens where it lives, with its guide page.</p>
       <ul aria-label="Parts of the demo">

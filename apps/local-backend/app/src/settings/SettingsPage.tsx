@@ -5,7 +5,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
 import { ConfirmDialog } from '../components';
-import { Tip } from '../guide/Tip';
+import { Tip, useTips } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
@@ -58,6 +58,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const api = useApi();
   const queryClient = useQueryClient();
   const role = useRole();
+  const tips = useTips();
   const canEdit = canEditSettings(role);
   const team = api.team !== null;
   const running = backend.state === 'running';
@@ -233,6 +234,12 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
           </div>
         ) : null}
         {save.error === null ? null : <ErrorNote error={errorMessage(save.error)} />}
+        {/* Tips are an app preference, so this sits at the foot of every section, not in one of them (T17.M16). */}
+        <p className="settings-tips">
+          <button type="button" className="signal-quiet" onClick={() => { tips.setEnabled(!tips.enabled); }}>
+            {tips.enabled ? 'Hide all tips' : 'Show tips'}
+          </button>
+        </p>
       </div>
       <ConfirmDialog
         open={discarding}
