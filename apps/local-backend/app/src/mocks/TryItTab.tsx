@@ -15,6 +15,7 @@ import { METHODS } from '../lib/endpointForm';
 import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
 import { JsonEditor } from '../ui/JsonEditor';
+import { SIDE_BY_SIDE, useWidth } from '../ui/useWidth';
 import { newKey } from './responses';
 import { statusTone } from './routes';
 import {
@@ -93,6 +94,10 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
   const api = useApi();
   const { addToast } = useToast();
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const width = useWidth(root);
+  /** Which half shows when the pane is too narrow for both (UX-3). */
+  const [view, setView] = useState<'request' | 'response'>('request');
   const [draft, setDraft] = useState<TryDraft>(() => draftFor(endpoint, basePath));
   const [issued, setIssued] = useState<Issued | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
@@ -210,8 +215,16 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
     if (!matchesShortcut(event.nativeEvent, SEND)) return;
     event.preventDefault();
     event.stopPropagation();
+    submit();
+  };
+  /** Sends, and in a narrow pane shows the Response tab, where the answer lands (UX-3). */
+  const submit = () => {
+    setView('response');
     sendNow();
   };
+  const stacked = width !== null && width < SIDE_BY_SIDE;
+  const showRequest = !stacked || view === 'request';
+  const showResponse = !stacked || view === 'response';
 
   const built = buildRequest(draft, issued?.token ?? null);
   const userList = users.data?.users ?? [];
@@ -224,13 +237,13 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
   const resHeaders = Object.entries(entry?.res.headers ?? {});
 
   return (
-    <div className="mocks-try" onKeyDownCapture={onKey}>
+    <div className="mocks-try" data-stacked={stacked} ref={root} onKeyDownCapture={onKey}>
       <form
         className="mocks-try-col"
         aria-label="Request"
         onSubmit={(event) => {
           event.preventDefault();
-          sendNow();
+          submit();
         }}
       >
         <div className="mocks-try-line">
@@ -246,7 +259,7 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
               <option key={method}>{method}</option>
             ))}
           </select>
-          <div className="mocks-urlbar">
+          <div className="mocks-urlbar" role="group" aria-label="URL">
             <span className="mocks-try-base" title="The backend's address">
               {origin.replace(/\/+$/, '')}
             </span>
@@ -264,6 +277,25 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
             {send.isPending ? 'Sending…' : 'Send'} <kbd aria-hidden="true">{shortcutLabel(SEND)}</kbd>
           </button>
         </div>
+        {stacked ? (
+          <div className="mocks-try-views" role="tablist" aria-label="Try it views">
+            {(['request', 'response'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={view === value}
+                aria-controls={`${id}-${value}`}
+                onClick={() => {
+                  setView(value);
+                }}
+              >
+                {value === 'request' ? 'Request' : 'Response'}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="mocks-try-details" id={`${id}-request`} hidden={!showRequest}>
 
         <div className="mocks-try-act">
           <label className="mocks-label" htmlFor={`${id}-as`}>
@@ -357,9 +389,10 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
             </div>
           </>
         )}
+        </div>
       </form>
 
-      <section className="mocks-try-col" aria-label="Response">
+      <section className="mocks-try-col" aria-label="Response" id={`${id}-response`} hidden={!showResponse}>
         {send.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(send.error)}</p>}
         {reply === null || sent === null ? (
           send.isPending || send.error !== null ? null : (

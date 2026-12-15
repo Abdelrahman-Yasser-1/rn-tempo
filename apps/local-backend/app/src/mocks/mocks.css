@@ -606,11 +606,39 @@
   gap: var(--md-s8);
   padding-top: var(--md-s4);
 }
-.mocks-try-col {
+.mocks-try[data-stacked='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mocks-try-col,
+.mocks-try-details {
   display: flex;
   flex-direction: column;
   gap: var(--md-s3);
   min-width: 0;
+}
+.mocks-try-details[hidden],
+.mocks-try-col[hidden] {
+  display: none;
+}
+/* Request and Response as tabs, when the pane can't hold both (UX-3). */
+.mocks-try-views {
+  display: flex;
+  gap: var(--md-s5);
+  margin-top: var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+}
+.mocks-try-views [role='tab'] {
+  min-height: var(--md-control);
+  padding: 0 var(--md-s1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.mocks-try-views [role='tab'][aria-selected='true'] {
+  color: var(--md-chalk);
+  box-shadow: inset 0 -2px 0 var(--md-live);
 }
 .mocks-try-col > .mocks-label {
   margin-bottom: 0;
@@ -637,7 +665,8 @@
   display: flex;
   flex: 1;
   align-items: center;
-  min-width: 0;
+  /* The URL never gets narrower than this, at any width (UX-3, M7). */
+  min-width: min(360px, 100%);
   height: 32px;
   padding: 0 0 0 var(--md-s5);
   border: 1px solid var(--md-line2);

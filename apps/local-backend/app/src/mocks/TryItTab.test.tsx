@@ -261,3 +261,51 @@ describe('Mocks Try it', () => {
     expect(api.tryIt).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('AC-M23: UX-3 Try it at narrow widths', () => {
+  /** A ResizeObserver that reports one width for every element it watches. */
+  const observeWidth = (width: number) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly report: ResizeObserverCallback;
+        constructor(report: ResizeObserverCallback) {
+          this.report = report;
+        }
+        observe(target: Element) {
+          this.report([{ target, contentRect: { width } } as unknown as ResizeObserverEntry], this);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('shows Response as a tab when request and response do not fit side by side, and ⌘↵ switches to it', async () => {
+    observeWidth(700);
+    const { api } = setup();
+    const form = await openTryIt();
+    expect(within(form).getByRole('group', { name: 'URL' })).toBeInTheDocument();
+    const views = within(form).getByRole('tablist', { name: 'Try it views' });
+    expect(within(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
+    await userEvent.click(within(form).getByRole('textbox', { name: 'Path' }));
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    await waitFor(() => {
+      expect(api.tryIt).toHaveBeenCalledTimes(1);
+    });
+    expect(within(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
+  });
+
+  it('keeps request and response side by side when both fit', async () => {
+    observeWidth(1100);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).queryByRole('tablist', { name: 'Try it views' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
+  });
+});
