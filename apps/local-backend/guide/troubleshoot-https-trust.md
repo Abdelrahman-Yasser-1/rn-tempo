@@ -16,4 +16,4 @@ For a phone, use the QR code under Phone or tablet on Wi-Fi. It downloads the pu
 
 The browser dashboard does not change local trust stores; use the desktop app. Check the displayed result before retrying your app.
 
-After changing networks, certificate status lists `missingAddresses`: current external IPv4 addresses absent from its SANs. Each status call rechecks the network and certificate. Make a new certificate if your address is missing.
+After changing networks, certificate status lists `missingAddresses`: current external IPv4 addresses absent from its SANs. Each status call rechecks. Make a new certificate if your address is missing.

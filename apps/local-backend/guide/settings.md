@@ -21,4 +21,4 @@ Check an origin tells you whether a page on that origin may call the backend. If
 
 Viewers and editors on a team server see every section read-only.
 
-See Local backend security for network binding and access keys.
+See Local backend security.
