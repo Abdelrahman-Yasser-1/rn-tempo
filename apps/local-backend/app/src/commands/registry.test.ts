@@ -11,6 +11,7 @@ import {
   shortcutLabel,
   type Platform,
 } from './registry';
+import { RAIL, type RailId } from '../yard/places';
 import { context, makeActions, projects } from './testFixtures';
 
 describe('Signal commands', () => {
@@ -24,6 +25,8 @@ describe('Signal commands', () => {
         'go:content',
         'go:traffic',
         'go:settings',
+        'go:agents',
+        'go:share',
         'view:toggle-sidebar',
         'backend:start-stop',
         'backend:restart',
@@ -103,7 +106,20 @@ describe('Signal commands', () => {
         ?.children?.at(-1)?.accelerator,
     ).toBe('CmdOrCtrl+,');
   });
-  it('AC-2 native Settings alias leaves Command 5 owned by the keyboard handler', () => {
+  it('AC-M15: ⌘1 to ⌘6 follow the rail order, and Agents and Share are in the View menu and the palette', async () => {
+    const actions = makeActions();
+    const commands = createRegistry(actions, projects, context);
+    const ids: Record<RailId, string> = { home: 'go:home', requests: 'go:runner', mocks: 'go:mocks', content: 'go:content', agents: 'go:agents', share: 'go:share' };
+    expect(RAIL.map((item) => commands.find((c) => c.id === ids[item.id])?.shortcut?.key)).toEqual(['1', '2', '3', '4', '5', '6']);
+    const view = buildMenu(commands, context).find((e) => e.id === 'View')?.children?.map((e) => e.id) ?? [];
+    const railInMenu = view.filter((id) => Object.values(ids).includes(id));
+    expect(railInMenu).toEqual(RAIL.map((item) => ids[item.id]));
+    const palette = rankCommands(commands, '').map((c) => c.id);
+    expect(palette).toEqual(expect.arrayContaining(['go:agents', 'go:share']));
+    await executeCommand(commands, 'go:agents', { ...context, hasProject: false });
+    expect(actions.area).toHaveBeenCalledWith('agents');
+  });
+  it('AC-2 native Settings alias leaves Command 8 owned by the keyboard handler', () => {
     const commands = createRegistry(makeActions(), projects, context);
     const owned = menuCommandIds(buildMenu(commands, context), commands);
     expect(owned.has('go:settings')).toBe(false);

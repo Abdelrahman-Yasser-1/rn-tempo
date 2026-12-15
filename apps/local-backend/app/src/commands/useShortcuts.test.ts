@@ -11,12 +11,14 @@ describe('registry keyboard handling', () => {
     const run = vi.fn();
     const cleanup = installShortcuts(commands, run, new Set(), 'macos');
     for (const [key, id] of [
-      ['0', 'go:home'],
-      ['1', 'go:mocks'],
+      ['1', 'go:home'],
       ['2', 'go:runner'],
-      ['3', 'go:content'],
-      ['4', 'go:traffic'],
-      ['5', 'go:settings'],
+      ['3', 'go:mocks'],
+      ['4', 'go:content'],
+      ['5', 'go:agents'],
+      ['6', 'go:share'],
+      ['7', 'go:traffic'],
+      ['8', 'go:settings'],
       ['k', 'app:search'],
     ]) {
       fireEvent.keyDown(document, { key, metaKey: true });

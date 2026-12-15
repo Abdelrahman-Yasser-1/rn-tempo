@@ -32,6 +32,7 @@ export function makeActions(): CommandActions {
     stopAll: vi.fn(),
     activate: vi.fn(),
     place: vi.fn(),
+    area: vi.fn(),
     toggleSidebar: vi.fn(),
     theme: vi.fn(),
     search: vi.fn(),
