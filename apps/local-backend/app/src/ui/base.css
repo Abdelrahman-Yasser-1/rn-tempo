@@ -1,0 +1,81 @@
+/*
+ * The Night Yard base for form elements (T17.M5). It replaces the old global `button`, `input`, `select` and `textarea`
+ * rules and the legacy `--panel`/`--border`/`--accent` variables: every value is a --md-* token.
+ *
+ * `:where()` gives these defaults no specificity, so any class (a screen's own button, `.md-switch`, `.md-check`)
+ * wins over them. Buttons have four variants: the default (secondary), `primary`, `ghost` and `danger`; the `Button`
+ * component in ui/controls.tsx picks them, and `sm` is the small size.
+ */
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(button) {
+  min-height: var(--md-control);
+  padding: var(--md-s2) var(--md-s6);
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-r2);
+  background: var(--md-elev);
+  cursor: pointer;
+}
+:where(button:hover:not(:disabled)) {
+  border-color: var(--md-line3);
+  background: var(--md-elev2);
+}
+:where(button:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+:where(input, select, textarea) {
+  min-height: var(--md-control);
+  padding: var(--md-s2) var(--md-s4);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r2);
+  background: var(--md-input);
+}
+:where(textarea) {
+  min-height: 0;
+}
+:where(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--md-failed);
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--md-live);
+  color: var(--md-on-live);
+  font-weight: var(--md-fw-semibold);
+}
+button.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--md-live);
+  filter: brightness(1.08);
+}
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--md-dim);
+}
+button.ghost:hover:not(:disabled) {
+  border-color: var(--md-line);
+  background: var(--md-elev);
+  color: var(--md-chalk);
+}
+button.danger {
+  border-color: var(--md-failed);
+  background: transparent;
+  color: var(--md-failed);
+}
+button.danger:hover:not(:disabled) {
+  border-color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
+button.sm {
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s4);
+  font-size: var(--md-fs-xs);
+}
