@@ -4,6 +4,7 @@ import type { DataPage, FieldDef, MediaItem } from '../api/types';
 import { useAdminQuery } from '../hooks/lb';
 import { formatBytes } from '../lib/format';
 import { scalarText } from '../lib/rows';
+import { Switch } from '../ui/controls';
 import { PickDialog } from '../ui/MediaPicker';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
@@ -118,7 +119,7 @@ export function FieldControl(props: FieldControlProps) {
   switch (field.type) {
     case 'boolean':
       return (
-        <input {...common} type="checkbox" role="switch" className="content-switch" checked={value === true} disabled={readOnly} onChange={(event) => { onChange(event.target.checked); }} />
+        <Switch id={id} describedBy={problemId} checked={value === true} disabled={readOnly} onChange={onChange} />
       );
     case 'enum':
       return (

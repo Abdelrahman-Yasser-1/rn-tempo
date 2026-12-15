@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
 
+import { Switch as ControlSwitch } from '../ui/controls';
+
 /**
  * One setting: its name and a line of help on the left, its control on the right (S1). With `htmlFor` the name labels
  * that one control and the help describes it (`${htmlFor}-help`); without it the controls form a named group. A `wide`
@@ -37,20 +39,7 @@ export function SettingRow({ label, help, htmlFor, wide = false, children }: { l
   );
 }
 
-/** A checkbox drawn as a switch. Its name comes from the row (`id` with `SettingRow htmlFor`) or from `label`. */
+/** The shared switch, named by the row (`id` with `SettingRow htmlFor`) or by `label`; it points at the row's help text. */
 export function Switch({ id, checked, onChange, label }: { id?: string; checked: boolean; onChange: (next: boolean) => void; label?: string }) {
-  return (
-    <input
-      id={id}
-      type="checkbox"
-      role="switch"
-      className="settings-switch"
-      checked={checked}
-      aria-label={label}
-      aria-describedby={id === undefined ? undefined : `${id}-help`}
-      onChange={(event) => {
-        onChange(event.target.checked);
-      }}
-    />
-  );
+  return <ControlSwitch id={id} checked={checked} onChange={onChange} label={label} describedBy={id === undefined ? undefined : `${id}-help`} />;
 }

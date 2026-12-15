@@ -10,6 +10,7 @@ import { Write } from '../hooks/team';
 import { useLossFlow } from '../hooks/useLossFlow';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog as LossConfirm } from '../ui/ConfirmDialog';
+import { Switch } from '../ui/controls';
 import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
 import { FieldDialog, type FieldMode } from './FieldDialog';
@@ -218,7 +219,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
                     </td>
                     <td className="v">{fieldTypeText(field)}</td>
                     <td>
-                      <input type="checkbox" role="switch" className="content-switch" aria-label={`${field.name} is required`} checked={field.required === true} disabled={!canWrite || busy} onChange={(event) => { required.mutate({ field, on: event.target.checked }); }} />
+                      <Switch label={`${field.name} is required`} checked={field.required === true} disabled={!canWrite || busy} onChange={(on) => { required.mutate({ field, on }); }} />
                     </td>
                     <td>
                       {canWrite && choices.length > 1 ? (
