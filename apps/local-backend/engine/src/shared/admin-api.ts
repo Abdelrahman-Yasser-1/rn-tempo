@@ -182,6 +182,19 @@ export interface GenerateRowsResult {
   ids: number[];
 }
 
+/**
+ * `GET /endpoints/:id/request`: what a route expects in its JSON body. `definition`: the route's own `request`. `builtin`:
+ * the rules of an `auth`, `users` or `graphql` endpoint, with an example that works (the first seed user's login for `auth`
+ * login). `none`: no JSON body rules (a CRUD route reads its fields from its table).
+ */
+export interface EndpointRequestRules {
+  source: 'definition' | 'builtin' | 'none';
+  /** JSON Schema of the body: field names, types and which are required. */
+  body?: unknown;
+  bodyRequired?: boolean;
+  example?: unknown;
+}
+
 /** `POST /endpoints/:id/rotation/reset`: the endpoint's rotation starts again from its first scenario. */
 export interface RotationReset {
   ok: true;

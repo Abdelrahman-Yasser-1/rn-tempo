@@ -40,6 +40,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'PUT /endpoints/:id': 'editor',
   'DELETE /endpoints/:id': 'editor',
   'POST /endpoints/:id/rotation/reset': 'editor',
+  'GET /endpoints/:id/request': 'viewer',
   'GET /collections': 'viewer',
   'POST /collections': 'editor',
   'GET /collections/:name': 'viewer',
