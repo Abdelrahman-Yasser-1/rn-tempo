@@ -40,3 +40,27 @@ it('AC-M1: CLI create records the new folder in the machine trust store', () => 
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(readFileSync(join(home, '.tempo-local-backend/trusted-folders.json'), 'utf8'))).toEqual({ folders: [realpathSync(dir)] });
 });
+
+it('AC-M1: an untrusted folder cannot run handler code through a GraphQL resolver either', async () => {
+  const home = tempDir();
+  const definition = { name: 'trust-gql', endpoints: [{ id: 'post.graphql', type: 'graphql' as const, method: 'POST' as const, path: '/graphql', schema: { source: 'sdl' as const, sdl: 'type Query { shout: String }' }, resolvers: { 'Query.shout': { handler: 'handlers/shout.js' } } }] };
+  const site = fixture(definition as never, { requireTrust: true, userDataHome: home });
+  mkdirSync(join(site.dir, 'handlers'));
+  writeFileSync(join(site.dir, 'handlers/shout.js'), 'export default () => "ran";');
+  try {
+    const ask = async () => site.engine.handle({ ...context('/graphql', 'POST', { query: '{ shout }' }), headers: { 'content-type': 'application/json' } });
+    const blocked = (await ask()).body as { data?: { shout: string | null }; errors?: { message: string }[] };
+    expect(blocked.data?.shout ?? null).toBeNull();
+    expect(JSON.stringify(blocked)).toContain('trust the folder');
+    await site.call('/trust', 'PUT', { trusted: true });
+    expect(((await ask()).body as { data: { shout: string } }).data.shout).toBe('ran');
+  } finally { site.engine.close(); }
+});
+
+it('AC-M1: the handler pool itself refuses to run while the folder is not allowed', async () => {
+  const { HandlerPool } = await import('../src/handlers.ts');
+  const pool = new HandlerPool(undefined, () => false);
+  const result = await pool.run({ file: '/nonexistent.js' } as never);
+  expect(result).toMatchObject({ kind: 'error', message: expect.stringContaining('trust the folder') });
+  await pool.close();
+});

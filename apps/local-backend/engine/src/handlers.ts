@@ -2,6 +2,8 @@ import { lstatSync, realpathSync, statSync, watch, type FSWatcher } from 'node:f
 import { join, resolve, sep } from 'node:path';
 import { Worker } from 'node:worker_threads';
 
+import { UNTRUSTED_DETAIL } from './folder-trust.ts';
+
 import { FORBIDDEN_HEADERS } from './constants.ts';
 import type { Reply } from './http.ts';
 import { jsonReply, problemReply } from './http.ts';
@@ -133,13 +135,18 @@ export class HandlerPool {
   private watched: string | undefined;
   private timer: NodeJS.Timeout | undefined;
 
-  constructor(logger?: EngineLogger) {
+  private readonly allowed: () => boolean;
+
+  /** `allowed` is the folder-trust gate: while it says no, no handler file is loaded or run, whatever called `run`. */
+  constructor(logger?: EngineLogger, allowed: () => boolean = () => true) {
     this.logger = logger;
+    this.allowed = allowed;
   }
 
   /** Runs `job`; resolves with its value or why it did not finish. Never rejects. */
   run(job: RunJob): Promise<RunResult> {
     if (this.closed) return Promise.resolve({ kind: 'error', message: 'The engine is stopping.' });
+    if (!this.allowed()) return Promise.resolve({ kind: 'error', message: UNTRUSTED_DETAIL });
     this.checkFile(job.file);
     return new Promise((resolveRun) => {
       const idle = [...this.slots].find((slot) => slot.job === undefined && !slot.dead && slot.generation === this.generation);
