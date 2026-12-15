@@ -53,7 +53,7 @@ function FieldControl({ backend, field, id, label, value, placeholder, invalid, 
     case 'richText':
       return (
         <>
-          <textarea className="entries-mono" rows={7} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />
+          <textarea className={text.dir === 'rtl' ? 'entries-text' : 'entries-mono'} rows={7} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />
           {value.trim() === '' ? null : <div {...text}><Markdown source={value} label={`Preview of ${label}`} /></div>}
         </>
       );
