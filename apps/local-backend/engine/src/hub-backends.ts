@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
+import { certificateMissingAddresses, createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
 import { startBackend, type RunningBackend, type StartOptions } from './app.ts';
 import { errorReply } from './admin.ts';
@@ -335,7 +335,7 @@ export class BackendRegistry implements BackendHost {
 
   private certInfo(id: string): Reply {
     const certs = join(this.known(id), '.data', 'certs');
-    return jsonReply(200, { hasCert: isFile(join(certs, 'cert.pem')) && isFile(join(certs, 'key.pem')), hasCa: isFile(join(certs, 'rootCA.pem')), lan: lanAddress() ?? null });
+    return jsonReply(200, { hasCert: isFile(join(certs, 'cert.pem')) && isFile(join(certs, 'key.pem')), hasCa: isFile(join(certs, 'rootCA.pem')), lan: lanAddress() ?? null, missingAddresses: certificateMissingAddresses(certs) });
   }
 
   private makeCerts(id: string): Reply {
