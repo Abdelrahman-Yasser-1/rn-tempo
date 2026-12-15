@@ -8,6 +8,7 @@ import { BRAND } from '../brand';
 import { errorMessage } from '../lib/errors';
 import { markDemo } from '../guide/demo';
 import { ImportDialog } from '../tabs/ImportDialog';
+import { RadioGroup } from '../ui/controls';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
 
@@ -51,26 +52,22 @@ const presetOf = (start: Start): Preset => (start === 'openapi' ? 'empty' : star
 
 function StartChoices({ start, onChange }: { start: Start; onChange: (start: Start) => void }) {
   return (
-    <>
-      {STARTS.map((option) => (
-        <label className="choice" key={option.value}>
-          <input
-            type="radio"
-            name="preset"
-            checked={start === option.value}
-            onChange={() => {
-              onChange(option.value);
-            }}
-          />
-          <span>
+    <RadioGroup
+      name="preset"
+      label="What it starts with"
+      value={start}
+      onChange={onChange}
+      options={STARTS.map((option) => ({
+        value: option.value,
+        label: (
+          <>
             <strong>{option.title}</strong>
             {option.hint}
-            <br />
-            <span className="muted">{option.note}</span>
-          </span>
-        </label>
-      ))}
-    </>
+          </>
+        ),
+        description: option.note,
+      }))}
+    />
   );
 }
 
@@ -180,34 +177,37 @@ function NewWebBackendDialog({
           In the browser a backend is a new folder inside the server&apos;s backends directory, so
           there is no folder to choose.
         </p>
-        <label>
-          Name
-          <input
-            value={name}
-            autoFocus
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
+        <div className="field-row">
+          <label>
+            Name
+            <input
+              value={name}
+              autoFocus
+              onChange={(event) => {
+                setName(event.target.value);
+              }}
+            />
+          </label>
+          <label>
+            Port <span className="muted">(optional)</span>
+            <input
+              className="short"
+              inputMode="numeric"
+              placeholder="a free one from 8443"
+              value={port}
+              aria-invalid={portNumber === undefined}
+              onChange={(event) => {
+                setPort(event.target.value);
+              }}
+            />
+          </label>
+        </div>
         {name.trim() === '' ? null : (
           <p className="muted">
             Folder: <code>{folder}</code>
           </p>
         )}
         <StartChoices start={start} onChange={setStart} />
-        <label>
-          Port <span className="muted">(optional, a free one from 8443 if empty)</span>
-          <input
-            className="short"
-            inputMode="numeric"
-            value={port}
-            aria-invalid={portNumber === undefined}
-            onChange={(event) => {
-              setPort(event.target.value);
-            }}
-          />
-        </label>
         <ErrorNote error={create.error === null ? null : errorMessage(create.error)} />
         <div className="row end">
           <button type="button" onClick={onClose}>
@@ -319,7 +319,7 @@ function NewDesktopBackendDialog({
         <fieldset className="step" disabled={!usable}>
           <legend>Step 2. Choose what it starts with</legend>
           <StartChoices start={start} onChange={setStart} />
-          <div className="row">
+          <div className="field-row">
             <label>
               Name
               <input
@@ -330,10 +330,11 @@ function NewDesktopBackendDialog({
               />
             </label>
             <label>
-              Port <span className="muted">(optional, 8443 if empty)</span>
+              Port <span className="muted">(optional)</span>
               <input
                 className="short"
                 inputMode="numeric"
+                placeholder="a free one from 8443"
                 value={port}
                 aria-invalid={portNumber === undefined}
                 onChange={(event) => {

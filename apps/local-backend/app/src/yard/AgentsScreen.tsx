@@ -10,7 +10,7 @@ import { keys, useAdminQuery, useBackends, useRefresh } from '../hooks/lb';
 import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, maskedSnippet, type AgentTarget } from '../lib/agentSnippets';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { Checkbox } from '../ui/controls';
+import { Checkbox, RadioGroup } from '../ui/controls';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
   { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
@@ -219,21 +219,21 @@ function Access({ status, running }: { status: McpStatus; running: readonly Back
   return (
     <section className="card" aria-label="Agent access">
       <h2>Agent access</h2>
-      <label className="row">
+      <label className="md-check-row">
         <Checkbox checked={settings.enabled} disabled={save.isPending} onChange={(event) => change({ enabled: event.target.checked })} />
         Let coding agents connect over MCP
       </label>
-      <fieldset disabled={save.isPending}>
-        <legend>What agents may do</legend>
-        {PROFILES.map((profile) => (
-          <label key={profile.id} className="row">
-            <input type="radio" name="mcp-profile" checked={settings.profile === profile.id} onChange={() => change({ profile: profile.id })} />
-            <span>
-              <strong>{profile.name}</strong> <span className="muted">{profile.about}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="md-field-group">
+        <h3 className="md-field-title">What agents may do</h3>
+        <RadioGroup
+          name="mcp-profile"
+          label="What agents may do"
+          disabled={save.isPending}
+          value={settings.profile}
+          onChange={(profile) => { change({ profile }); }}
+          options={PROFILES.map((profile) => ({ value: profile.id, label: profile.name, description: profile.about }))}
+        />
+      </div>
       <p className="muted">
         {String(on)} of {String(status.tools.length)} tools are on. These settings apply to every backend on this computer.
       </p>

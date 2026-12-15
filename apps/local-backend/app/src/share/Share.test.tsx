@@ -92,7 +92,7 @@ it('AC-I3-3 warns before and after a public link', async () => {
   const { admin } = setup();
   renderWithApi(<ShareDialog backend={RUNNING} onClose={() => undefined} />, makeApi({ admin }));
   const dialog = await screen.findByRole('dialog', { name: 'Share shop' });
-  fireEvent.click(await within(dialog).findByRole('radio', { name: /^Anyone No key/ }));
+  fireEvent.click(await within(dialog).findByRole('radio', { name: 'Anyone' }));
   expect(within(dialog).getByRole('note')).toHaveTextContent('A public link has no key');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Share' }));
   expect(await within(dialog).findByText('Anyone with this address can use the API.')).toBeInTheDocument();

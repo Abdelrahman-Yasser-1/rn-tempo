@@ -304,3 +304,40 @@
   flex: none;
   color: var(--md-dim);
 }
+
+/* A titled group of controls, in place of a browser fieldset and legend. */
+.md-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.md-field-title {
+  margin: 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
+}
+/* A checkbox with its text beside it. */
+.md-check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--md-s4);
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+  cursor: pointer;
+}
+/* Two or more labelled fields on one row, the label above each input, inputs on one line. */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--md-s6);
+}
+.field-row > label {
+  min-width: 0;
+}

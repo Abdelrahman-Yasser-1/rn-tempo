@@ -7,7 +7,7 @@ import { errorMessage } from '../lib/errors';
 import { CopyButton } from '../ui/CopyButton';
 import { QrCode } from '../ui/QrCode';
 import { EXPIRY_NAMES, VISIBILITY_NAMES, endedReason, expiresText, useShare, type ShareRequest } from './useShare';
-import { Checkbox } from '../ui/controls';
+import { Checkbox, RadioGroup } from '../ui/controls';
 
 const VISIBILITY_ABOUT: Record<ShareVisibility, string> = {
   private: 'The link carries a key. Only people you give it to can use it.',
@@ -131,25 +131,17 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
           The last link ended because {endedReason(last.reason)}.
         </p>
       )}
-      <fieldset className="share-choices" disabled={start.isPending}>
-        <legend>Who can open it</legend>
-        {VISIBILITIES.map((value) => (
-          <label key={value} className="row">
-            <input
-              type="radio"
-              name={`${ids}-visibility`}
-              value={value}
-              checked={visibility === value}
-              onChange={() => {
-                setVisibility(value);
-              }}
-            />
-            <span>
-              <strong>{VISIBILITY_NAMES[value]}</strong> <span className="signal-muted">{VISIBILITY_ABOUT[value]}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="md-field-group">
+        <h3 className="md-field-title">Who can open it</h3>
+        <RadioGroup
+          name={`${ids}-visibility`}
+          label="Who can open it"
+          disabled={start.isPending}
+          value={visibility}
+          onChange={setVisibility}
+          options={VISIBILITIES.map((value) => ({ value, label: VISIBILITY_NAMES[value], description: VISIBILITY_ABOUT[value] }))}
+        />
+      </div>
       {visibility === 'public' && (
         <p className="share-warning" role="note">
           A public link has no key. Share it only for data you don&apos;t mind anyone seeing.
@@ -201,7 +193,7 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
           ))}
         </select>
       </label>
-      <label className="row">
+      <label className="md-check-row">
         <Checkbox
           checked={readOnly}
           disabled={start.isPending}
