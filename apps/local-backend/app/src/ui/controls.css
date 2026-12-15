@@ -334,11 +334,16 @@
 /* Two or more labelled fields on one row, the label above each input, inputs on one line. */
 .field-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 11rem);
   align-items: end;
   gap: var(--md-s6);
 }
 .field-row > label {
+  min-width: 0;
+  white-space: nowrap;
+}
+.field-row input {
+  width: 100%;
   min-width: 0;
 }
 .md-file-preview .picked-thumb {
