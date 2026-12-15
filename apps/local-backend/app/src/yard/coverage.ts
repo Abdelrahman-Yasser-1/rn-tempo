@@ -198,7 +198,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Endpoints',
     source: 'tabs/ExportMenu.tsx',
     feature: 'Export as OpenAPI, Postman or a backend archive',
-    home: { status: 'mounted', screens: ['E6'], component: 'mocks/MocksScreen.tsx', where: 'mocks', probe: { role: 'combobox', name: 'Export' } },
+    home: { status: 'mounted', screens: ['E6'], component: 'mocks/MocksScreen.tsx', where: 'mocks', probe: { role: 'button', name: 'Export' } },
   },
   {
     id: 'endpoints.graphql',

@@ -855,7 +855,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: 4px;
 }
 .share-warning {
-  border: 1px solid var(--warn);
+  border: 1px solid var(--md-live);
   border-radius: 6px;
   padding: 8px 10px;
 }
