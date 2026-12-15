@@ -90,8 +90,7 @@ describe('Mocks', () => {
       'POST /orders, 3 hits, last status 402',
       'GET /live/orders, 0 hits',
     ]);
-    expect(await screen.findByText('shop · 3 routes · 15 hits since it started')).toBeInTheDocument();
-    expect(screen.getByText('openapi.yaml linked')).toBeInTheDocument();
+    expect(await screen.findByText('openapi.yaml linked')).toBeInTheDocument();
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toBeInTheDocument();
   });
@@ -105,7 +104,7 @@ describe('Mocks', () => {
     expect(second).toHaveFocus();
     expect(second).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'POST /orders' })).toBeInTheDocument();
-    expect(screen.getByText(/Fixed response · Needs sign-in · 3 hits · last status 402/)).toBeInTheDocument();
+    expect(screen.getByText('Fixed response · Needs sign-in')).toBeInTheDocument();
     await userEvent.keyboard('{ArrowUp}{End}');
     expect(screen.getByRole('option', { name: /^GET \/live\/orders/ })).toHaveFocus();
     expect(screen.queryByRole('region', { name: 'Try it' })).toBeNull();
@@ -175,14 +174,14 @@ describe('Mocks', () => {
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('menuitem', { name: 'Duplicate' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('button', { name: 'New route' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Import a file…' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'More route actions' }));
+    expect(screen.queryByRole('menuitem', { name: 'Import a file…' })).toBeNull();
   });
 
   it('AC-D1-7: E8 shows the empty state with the import action first', async () => {
     setup({ data: { name: 'payments', endpoints: [] } });
     expect(await screen.findByText('No routes')).toBeInTheDocument();
     expect(screen.getByText('Routes appear here with their hits.')).toBeInTheDocument();
-    expect(screen.getByText('payments · no routes yet')).toBeInTheDocument();
     const empty = screen.getByRole('region', { name: 'Nothing is mocked yet' });
     expect(within(empty).getAllByRole('button').map((button) => button.textContent)).toEqual(['Import a file…', 'New route']);
     expect(screen.queryByText(/linked$/)).toBeNull();
@@ -206,5 +205,37 @@ describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
     expect(row).toHaveTextContent('unauthorized 401');
     expect(within(row).getByText('unauthorized 401')).toHaveClass('mocks-pin', 'warn');
     expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('1 pinned');
+  });
+});
+
+describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', () => {
+  it('shows the counts in the Routes header, the tabs beside the route title, and no place header', async () => {
+    setup();
+    const routes = await screen.findByRole('complementary', { name: /Routes/ });
+    await waitFor(() => {
+      expect(routes).toHaveTextContent('3 · 15 hits');
+    });
+    expect(screen.queryByText(/since it started/)).toBeNull();
+    const heading = screen.getByRole('heading', { level: 2, name: 'GET /products' });
+    const head = heading.closest('.mocks-detail-head');
+    expect(head).not.toBeNull();
+    expect(within(head as HTMLElement).getByRole('tablist')).toBeInTheDocument();
+    expect(within(head as HTMLElement).getByText('Collection')).toBeInTheDocument();
+    expect(head).not.toHaveTextContent(/hits|last status/);
+  });
+
+  it('keeps Import and Export in the Routes header menu', async () => {
+    setup();
+    const routes = await screen.findByRole('complementary', { name: /Routes/ });
+    await userEvent.click(within(routes).getByRole('button', { name: 'More route actions' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Import a file…', 'Export OpenAPI document', 'Export Postman collection', 'Export backend archive (.zip)']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Import a file…' }));
+    expect(await screen.findByRole('region', { name: 'Add routes' })).toBeInTheDocument();
+  });
+
+  it('hides a description that only names the operation', async () => {
+    setup();
+    await screen.findByRole('heading', { level: 2, name: 'GET /products' });
+    expect(screen.queryByText('All products')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ questions: [How do I export OpenAPI?]
 ---
 # Export the backend
 
-Open Mocks, press Export… and pick one item from the menu. Each choice saves one file.
+Open Mocks, press ⋯ (More route actions) in the Routes header and pick an Export item from the menu. Each choice saves one file.
 
 OpenAPI document is the same description that the backend serves at `/__docs/openapi.json`. Use it to generate a client, or give it to a team that writes the real API.
 

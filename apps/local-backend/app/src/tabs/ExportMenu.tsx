@@ -14,7 +14,26 @@ type ExportKind = 'openapi' | 'postman' | 'archive';
  * T17.H5: exports from the Endpoints screen. OpenAPI and Postman are files made from the definition; the archive is the
  * whole backend (the same backup as in Settings), so it needs the admin role, like the engine route.
  */
-export function ExportMenu({ backend, name }: { backend: string; name: string }) {
+export function ExportMenu({
+  backend,
+  name,
+  label = 'Export',
+  text,
+  className,
+  before = [],
+  onBefore,
+}: {
+  backend: string;
+  name: string;
+  /** The button's accessible name. */
+  label?: string;
+  /** What the button shows; the label when absent. */
+  text?: string;
+  className?: string;
+  /** Items listed above the export ones, such as Mocks' Import a file… (UX-7); each prefixes "Export" to its own. */
+  before?: readonly { id: string; label: string }[];
+  onBefore?: (id: string) => void;
+}) {
   const api = useApi();
   const admin = atLeast(useRole(), 'admin');
   const [note, setNote] = useState<string | null>(null);
@@ -36,16 +55,23 @@ export function ExportMenu({ backend, name }: { backend: string; name: string })
   return (
     <>
       <MenuButton
-        label="Export"
+        label={label}
+        className={className}
         disabled={run.isPending}
-        onSelect={(kind) => { run.mutate(kind as ExportKind); }}
+        onSelect={(id) => {
+          if (before.some((item) => item.id === id)) onBefore?.(id);
+          else run.mutate(id as ExportKind);
+        }}
         items={[
-          { id: 'openapi', label: 'OpenAPI document' },
-          { id: 'postman', label: 'Postman collection' },
-          ...(admin ? [{ id: 'archive', label: 'Backend archive (.zip)' }] : []),
+          ...before,
+          ...[
+            { id: 'openapi', label: 'OpenAPI document', mixed: 'Export OpenAPI document' },
+            { id: 'postman', label: 'Postman collection', mixed: 'Export Postman collection' },
+            ...(admin ? [{ id: 'archive', label: 'Backend archive (.zip)', mixed: 'Export backend archive (.zip)' }] : []),
+          ].map((item) => ({ id: item.id, label: before.length === 0 ? item.label : item.mixed })),
         ]}
       >
-        {run.isPending ? 'Exporting…' : 'Export…'}
+        {run.isPending ? 'Exporting…' : (text ?? 'Export…')}
       </MenuButton>
       {note === null ? null : (
         <span className="ok" role="status">

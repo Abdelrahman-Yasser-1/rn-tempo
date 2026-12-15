@@ -94,6 +94,12 @@ const panel = () => screen.getByRole('region', { name: 'Add routes' });
 /** The preview's summary line, which holds the count, the source and the format. */
 const summary = (start: string) => (_content: string, element: Element | null) => element?.tagName === 'P' && element.textContent.startsWith(start);
 
+/** Import a file sits in the Routes header's ⋯ menu (UX-7). */
+async function openImport() {
+  await userEvent.click(await screen.findByRole('button', { name: 'More route actions' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Import a file…' }));
+}
+
 describe('Mocks Add routes (E6)', () => {
   it('AC-D1-68: New route starts from a kind, then method and path, and adds the route inline', async () => {
     const { calls } = setup();
@@ -156,7 +162,7 @@ describe('Mocks Add routes (E6)', () => {
 
   it('AC-D1-70: Import a file previews what is added, changed and deleted, then applies the choices', async () => {
     const { calls } = setup();
-    await userEvent.click(await screen.findByRole('button', { name: 'Import a file…' }));
+    await openImport();
     expect(screen.getByRole('radio', { name: 'Import a file' })).toBeChecked();
     await userEvent.click(within(panel()).getByRole('button', { name: 'Choose a file…' }));
     expect(await screen.findByText(summary('4 routes from'))).toHaveTextContent('4 routes from petstore.json (Swagger 2.0)');
@@ -192,7 +198,7 @@ describe('Mocks Add routes (E6)', () => {
 
   it('AC-D1-71: Import a file reads an address, Back returns to the source, and the web app takes a dropped file', async () => {
     const { calls } = setup({ web: true });
-    await userEvent.click(await screen.findByRole('button', { name: 'Import a file…' }));
+    await openImport();
     expect(within(panel()).getByRole('region', { name: 'Drop an API file here' })).toBeInTheDocument();
     await userEvent.type(within(panel()).getByRole('textbox', { name: 'From URL' }), 'https://example.com/openapi.json');
     await userEvent.click(within(panel()).getByRole('button', { name: 'Preview' }));
@@ -253,7 +259,7 @@ describe('Mocks Add routes (E6)', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Add routes' })).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Close Add routes' }));
     expect(screen.getByRole('heading', { level: 2, name: 'POST /orders' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Import a file…' }));
+    await openImport();
     await userEvent.click(within(panel()).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
   });
