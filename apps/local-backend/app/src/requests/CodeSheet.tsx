@@ -12,6 +12,7 @@ import { Modal } from '../ui/Modal';
 import { liveKind } from './live';
 import { pieces, resolve } from './model';
 import { Checkbox } from '../ui/controls';
+import { Radio } from '../ui/controls';
 
 /** The languages of the Code sheet (R12), in the order the design shows them. */
 export const CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
@@ -173,8 +174,7 @@ export function CodeSheet({ title, request, environment, generate, onClose }: Co
           <div className="runner-body-kinds" role="radiogroup" aria-label="Language">
             {targets.map((item) => (
               <label key={item.id} className={target === item.id ? 'on' : undefined}>
-                <input
-                  type="radio"
+                <Radio
                   name="runner-code-target"
                   checked={target === item.id}
                   onChange={() => {

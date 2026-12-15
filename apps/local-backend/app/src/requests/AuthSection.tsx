@@ -19,6 +19,7 @@ import {
 } from './auth';
 import { OauthSignIn, type OauthSignInProps } from './OauthSignIn';
 import { Checkbox } from '../ui/controls';
+import { Radio } from '../ui/controls';
 
 export type AuthSectionProps = Readonly<{
   request: RunnerRequest;
@@ -60,8 +61,7 @@ export function AuthSection({ request, auth, onChange, oauth }: AuthSectionProps
         <div className="runner-body-kinds" role="radiogroup" aria-label="Auth type">
           {AUTH_KINDS.map((item) => (
             <label key={item.id} className={auth.kind === item.id ? 'on' : undefined}>
-              <input
-                type="radio"
+              <Radio
                 name="runner-auth-kind"
                 checked={auth.kind === item.id}
                 onChange={() => {

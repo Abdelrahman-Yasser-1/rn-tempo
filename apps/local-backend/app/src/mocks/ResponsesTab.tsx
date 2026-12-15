@@ -47,6 +47,7 @@ import {
 } from './responses';
 import { statusTone } from './routes';
 import { Checkbox } from '../ui/controls';
+import { Radio } from '../ui/controls';
 
 const NORMAL = 'normal';
 
@@ -669,12 +670,11 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
         <span className="mocks-label" id={`${groupName}-label`}>Your app gets</span>
         <div className="mocks-seg" role="radiogroup" aria-labelledby={`${groupName}-label`}>
           <label>
-            <input type="radio" name={groupName} checked={!always} disabled={!canWrite || pick.isPending} onChange={() => { pick.mutate(null); }} />
+            <Radio name={groupName} checked={!always} disabled={!canWrite || pick.isPending} onChange={() => { pick.mutate(null); }} />
             <span>The matching scenario</span>
           </label>
           <label>
-            <input
-              type="radio"
+            <Radio
               name={groupName}
               checked={always}
               disabled={!canWrite || pick.isPending || pinTarget === null}
