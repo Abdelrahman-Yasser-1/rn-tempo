@@ -8,6 +8,7 @@ import { TYPE_WORDS } from '../lib/content';
 import { LossDialog } from '../ui/LossDialog';
 import { Modal } from '../ui/Modal';
 import { ErrorNote, Hint } from '../ui/bits';
+import { Checkbox } from '../ui/controls';
 
 interface FieldRow {
   key: number;
@@ -120,8 +121,7 @@ export function ContentTypeDialog({ backend, type, onClose, onSaved }: { backend
         {editing ? null : <p className="muted">The name starts with a lowercase letter, then letters, digits or _. It becomes the address, for example /content/announcement.</p>}
         <div className="row">
           <label className="check">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={localized}
               onChange={(event) => {
                 setLocalized(event.target.checked);
@@ -130,8 +130,7 @@ export function ContentTypeDialog({ backend, type, onClose, onSaved }: { backend
             Translated into every language <Hint text="Each entry holds one set of texts per language. A field left empty in one language shows the default language's text." />
           </label>
           <label className="check">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={singleton}
               onChange={(event) => {
                 setSingleton(event.target.checked);
@@ -181,8 +180,7 @@ export function ContentTypeDialog({ backend, type, onClose, onSaved }: { backend
               </label>
             ) : null}
             <label className="check">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={row.required}
                 onChange={(event) => {
                   change(row.key, { required: event.target.checked });

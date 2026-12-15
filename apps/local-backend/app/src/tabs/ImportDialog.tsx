@@ -9,6 +9,7 @@ import { countChoices, defaultChoices, setAll } from '../lib/importChoices';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { Modal } from '../ui/Modal';
+import { Checkbox } from '../ui/controls';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const FORMATS: Record<ImportFormat, string> = {
@@ -220,7 +221,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
             {diff.added.map((entry) => (
               <Row key={entry.id} entry={entry}>
                 <label className="choice">
-                  <input type="checkbox" checked={choices.add[entry.id] ?? true} aria-label={`Add ${entry.method} ${entry.path}`} onChange={(event) => { set({ add: { ...choices.add, [entry.id]: event.target.checked } }); }} />
+                  <Checkbox checked={choices.add[entry.id] ?? true} aria-label={`Add ${entry.method} ${entry.path}`} onChange={(event) => { set({ add: { ...choices.add, [entry.id]: event.target.checked } }); }} />
                   <span>Add</span>
                 </label>
               </Row>
@@ -287,7 +288,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
               <Row key={entry.id} entry={entry}>
                 {entry.customized === true ? <span className="badge"> you edited it</span> : null}
                 <label className="choice">
-                  <input type="checkbox" checked={choices.remove[entry.id] ?? false} aria-label={`Delete ${entry.method} ${entry.path}`} onChange={(event) => { set({ remove: { ...choices.remove, [entry.id]: event.target.checked } }); }} />
+                  <Checkbox checked={choices.remove[entry.id] ?? false} aria-label={`Delete ${entry.method} ${entry.path}`} onChange={(event) => { set({ remove: { ...choices.remove, [entry.id]: event.target.checked } }); }} />
                   <span>Delete</span>
                 </label>
               </Row>
