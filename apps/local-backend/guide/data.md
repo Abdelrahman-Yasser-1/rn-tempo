@@ -17,3 +17,5 @@ Double-click a cell, or press ↵ on it, to edit it. Tab saves and moves on, Esc
 Select records with their checkboxes, ⌘-click, ⇧-click or Space. The bar below the grid can set one field on all of them, duplicate, export or delete them; deleting always asks first.
 
 Export saves the table as JSON or CSV. Import previews a file's records first and names the columns the table has no field for. Editing needs write access; viewers can read records.
+
+See Public content locales for language negotiation.

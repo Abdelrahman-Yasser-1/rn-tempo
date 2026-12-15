@@ -401,6 +401,7 @@ describe('public content API (AC-LB-7)', () => {
       type: 'article',
       slug: 'hello',
       locale: 'en',
+      dir: 'ltr',
       availableLocales: ['en'],
       fallbackFields: [],
       publishedAt: '2026-11-18T12:00:00.000Z',
