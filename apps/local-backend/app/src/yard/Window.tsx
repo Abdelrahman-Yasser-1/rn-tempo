@@ -98,7 +98,8 @@ function SignalWindow() {
   const [narrow, setNarrow] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959px)').matches,
   );
-  const sidebarVisible = state.sidebarVisible ?? !narrow;
+  /** The Backends column belongs to Home only (UX-1); inside a backend the title bar's crumb switches backends. */
+  const sidebarVisible = state.route.kind === 'home' && (state.sidebarVisible ?? !narrow);
   const list = backends.data ?? [];
   const route = state.route;
   const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
@@ -280,7 +281,10 @@ function SignalWindow() {
           paths: list.filter((b) => b.state === 'running' && canManage(b.path)).map((b) => b.path),
         });
       },
-      activate: open,
+      // ⌘K's Open <backend> switches like the title bar crumb: it keeps the place you are in (UX-1).
+      activate: (path) => {
+        open(path, route.kind === 'place' ? route.place : undefined);
+      },
       place: (place) => {
         dispatch({ type: 'place', place });
       },
@@ -351,8 +355,12 @@ function SignalWindow() {
     <div className="signal-app">
       <div className="signal-window yard-window" data-sidebar={sidebarVisible} data-guide={guideOpen}>
         <Toolbar
-          sidebarVisible={sidebarVisible}
+          sidebarVisible={route.kind === 'home' ? sidebarVisible : undefined}
           backend={backend}
+          backends={list}
+          onSwitch={(path) => {
+            open(path, route.kind === 'place' ? route.place : undefined);
+          }}
           place={route.kind === 'place' ? place : undefined}
           area={route.kind === 'area' ? route.area : undefined}
           canCreate={canCreate}

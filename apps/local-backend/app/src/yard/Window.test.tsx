@@ -449,3 +449,33 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
 });
+
+describe('AC-M23: UX-1 the Backends column lives on Home only', () => {
+  const OTHER = { ...STOPPED, path: '/work/blog', name: 'blog' };
+  it('shows no Backends column inside a backend, and keeps it on Home', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    await screen.findByRole('button', { name: 'Switch backend: shop' });
+    expect(screen.queryByRole('navigation', { name: 'Backends' })).toBeNull();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Home' }));
+    expect(await screen.findByRole('navigation', { name: 'Backends' })).toBeInTheDocument();
+  });
+  it('switches backend from the breadcrumb and stays in Content', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch backend: shop' }));
+    const switcher = screen.getByRole('listbox', { name: 'Backends' });
+    expect(within(switcher).getByRole('option', { name: /^shop/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(switcher).getByRole('option', { name: /^blog/ }));
+    expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Content');
+  });
+  it('moves through the switcher with the arrow keys and Enter', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'settings' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch backend: shop' }));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
+  });
+});

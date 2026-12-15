@@ -497,6 +497,52 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 .yard-crumbs strong {
   font-weight: 600;
 }
+/* The backend crumb switches backends (UX-1): it reads as the crumb it is, with a caret, not as a button. */
+.signal-window .yard-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s3);
+  margin-left: calc(-1 * var(--md-s3));
+  color: var(--md-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-r1);
+  cursor: pointer;
+}
+.signal-window .yard-switch:hover,
+.signal-window .yard-switch[aria-expanded='true'] {
+  color: var(--md-chalk);
+  background: var(--md-elev2);
+}
+.yard-switch-caret {
+  font-size: var(--md-fs-xs);
+  color: var(--md-faint);
+}
+.yard-switcher {
+  display: grid;
+  gap: 1px;
+  min-width: 220px;
+  margin: calc(-1 * var(--md-s4));
+}
+.yard-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  min-height: var(--md-row);
+  padding: 0 var(--md-s4);
+  border-radius: var(--md-r1);
+  cursor: pointer;
+}
+.yard-switcher-row:hover,
+.yard-switcher-row:focus-visible {
+  background: var(--md-elev2);
+}
+.yard-switcher-row[aria-selected='true'] {
+  color: var(--md-chalk);
+  background: var(--md-live-dim);
+}
 .yard-crumbs .signal-muted {
   overflow: hidden;
   text-overflow: ellipsis;

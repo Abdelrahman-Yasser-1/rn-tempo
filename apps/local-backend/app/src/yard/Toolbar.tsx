@@ -4,12 +4,15 @@ import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { backendSubtitle } from './BackendState';
+import { BackendSwitcher } from './BackendSwitcher';
 import { DeviceQrSheet } from './DeviceQrSheet';
 import { Icon } from './Icon';
 import { AREA_NAMES, PLACE_NAMES } from './places';
 import type { Area, Place } from './signalStore';
 export function Toolbar({
   backend,
+  backends = [],
+  onSwitch,
   sidebarVisible,
   place,
   area,
@@ -23,6 +26,11 @@ export function Toolbar({
   canManage,
 }: Readonly<{
   backend?: BackendStatus;
+  /** Every backend, for the crumb's switcher. */
+  backends?: readonly BackendStatus[];
+  /** Opens another backend in the same place (UX-1). */
+  onSwitch?: (path: string) => void;
+  /** Whether the Backends column shows; undefined where there is none (inside a backend). */
   sidebarVisible?: boolean;
   place?: Place;
   area?: Area;
@@ -40,22 +48,28 @@ export function Toolbar({
   const [qr, setQr] = useState(false);
   return (
     <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
-      <button
-        type="button"
-        className="signal-quiet"
-        onClick={onToggle}
-        id="signal-sidebar-toggle"
-        aria-controls="signal-backends"
-        aria-expanded={sidebarVisible}
-        aria-label="Show or hide the sidebar"
-        title="Sidebar (⌃⌘S)"
-      >
-        <Icon name="sidebar" />
-      </button>
+      {sidebarVisible !== undefined && (
+        <button
+          type="button"
+          className="signal-quiet"
+          onClick={onToggle}
+          id="signal-sidebar-toggle"
+          aria-controls="signal-backends"
+          aria-expanded={sidebarVisible}
+          aria-label="Show or hide the sidebar"
+          title="Sidebar (⌃⌘S)"
+        >
+          <Icon name="sidebar" />
+        </button>
+      )}
       <div className="signal-title yard-crumbs">
         {backend && place ? (
           <>
-            <span className="yard-crumb">{backend.name}</span>
+            {onSwitch ? (
+              <BackendSwitcher backend={backend} backends={backends.length > 0 ? backends : [backend]} onSwitch={onSwitch} />
+            ) : (
+              <span className="yard-crumb">{backend.name}</span>
+            )}
             <span className="yard-crumb-sep" aria-hidden="true">
               /
             </span>

@@ -7,7 +7,7 @@ level: basics
 ---
 # Workspace
 
-Home is the Workspace: one card for each backend, with its port, its state and its folder. Choose Open on a card to see the backend's mocks, or Traffic and Settings to go straight to those. The rail on the left keeps Home, Requests, Mocks, Content, Agents and Share one click away, and the Backends list beside it groups your backends into Running and Stopped.
+Home is the Workspace: one card for each backend, with its port, its state and its folder. Choose Open on a card to see the backend's mocks, or Traffic and Settings to go straight to those. The rail on the left keeps Home, Requests, Mocks, Content, Agents and Share one click away, and the Backends list beside it groups your backends into Running and Stopped. The Backends list shows on Home only. Inside a backend, the backend's name in the title bar switches to another backend and keeps you in the same place: choose it, then pick a backend with the mouse or with ↑, ↓ and Return.
 
 Choose New backend to create a backend folder, or Open folder to add an existing one. A backend folder contains `backend.json`. In the web dashboard, folders are on the machine running the server, rather than on the computer displaying the browser.
 
