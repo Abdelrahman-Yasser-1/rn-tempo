@@ -8,6 +8,9 @@ import { RequestLog } from './shared/request-log.ts';
 import { BUILTIN_SCENARIOS, SCENARIO_HEADER } from './shared/scenarios.ts';
 import { chooseScenario, conditionMatches, findScenario, type HandedTo, type MatchInput, type ScenarioChoice } from './scenario-match.ts';
 
+import { FolderTrust, untrustedFolder } from './folder-trust.ts';
+
+import { AccessKey } from './access-key.ts';
 import { Accounts } from './accounts.ts';
 import { authHandler, AuthService, notSignedIn, usersHandler } from './auth.ts';
 import { ContentService, modelOf } from './content.ts';
@@ -53,6 +56,9 @@ import type { NetworkDeviceList } from './shared/admin-api.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
+  requireTrust?: boolean;
+  /** Override the machine user data home for isolated embedded engines. */
+  userDataHome?: string;
   /** Waits for a delay. Tests pass a faster one. It must return early when `signal` aborts. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   /** Keep the database in memory (SQLite `:memory:`) instead of `.data/db.sqlite`. The test kit uses it; nothing survives `close()`. */
@@ -116,6 +122,8 @@ function refuseSignIn(socket: Duplex, ctx: RequestCtx): void {
  */
 export class Engine {
   readonly folder: BackendFolder;
+  readonly folderTrust: FolderTrust;
+  readonly accessKey: AccessKey;
   readonly store: Store;
   readonly requests = new RequestLog();
   /** Proxied responses kept while `proxy.record` is on (T17.H2). */
@@ -180,6 +188,8 @@ export class Engine {
 
   private constructor(folder: BackendFolder, store: Store, content: ContentService, state: State, options: EngineOptions) {
     this.folder = folder;
+    this.accessKey = new AccessKey(folder.dataDir);
+    this.folderTrust = new FolderTrust(folder.dir, options.requireTrust, options.userDataHome);
     this.databasePath = options.memory === true ? null : join(folder.dataDir, DATABASE_FILE);
     this.store = store;
     this.state = state;
@@ -803,7 +813,9 @@ export class Engine {
       } else if ((match?.kind === 'none' || match?.kind === 'method') && this.proxyOn()) {
         reply = await this.proxyRequest(ctx);
       } else if (match?.kind === 'none') {
-        reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` }), undefined, this.placeholders(ctx, undefined, {}));
+        const prefixed = mountPath(this.state.definition.basePath, ctx.path);
+        const hint = prefixed !== ctx.path && this.state.router.match(ctx.method, prefixed).kind === 'found' ? `Did you mean ${prefixed}?` : undefined;
+        reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.${hint === undefined ? '' : ` ${hint}`}`, ...(hint === undefined ? {} : { extra: { hint } }) }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'method') {
         reply = this.finalize(problemReply(405, { detail: `${ctx.method} is not allowed here.`, headers: { allow: match.allowed.join(', ') } }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'found') {
@@ -811,7 +823,9 @@ export class Engine {
         const values = this.placeholders(ctx, endpoint, match.params);
         ctx.values = values;
         const gate = this.faultGate(ctx, endpoint, plan.faults);
-        if (gate.reply !== undefined) {
+        if (endpoint.type === 'handler' && !this.folderTrust.allowed) {
+          reply = untrustedFolder();
+        } else if (gate.reply !== undefined) {
           reply = this.finalize(gate.reply, endpoint, values);
         } else {
           reply = this.finalize(await this.run(ctx, endpoint, values, choice ?? { matchedBy: 'normal' }, () => match.route.handler(ctx, match.params)), endpoint, values);

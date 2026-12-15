@@ -15,3 +15,5 @@ Press Up and Down to move through the routes; the selected one shows beside the 
 Request lists the path params, query, headers with Required and body fields; a collection route takes its fields from the table, and Fields from opens it in Content. Needs sign-in adds a required Authorization header. On a fixed response, edit the headers and the example body that Copy as cURL sends, then Save. Responses adds, edits and reorders the scenarios and the normal response. Try it sends a real request. Checks lists requests that broke the linked OpenAPI file; Strict sends them 400. GraphQL, WebSocket, server event and capture routes open on Query, Live or Captured.
 
 With no routes yet, Import a file comes first: OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. New route starts from what the route should do. Both open Add routes beside the list, with Paste cURL; pasting a cURL command in Mocks opens it, already read. Editing actions depend on your access.
+
+See Local backend security for handler trust and base-path hints.

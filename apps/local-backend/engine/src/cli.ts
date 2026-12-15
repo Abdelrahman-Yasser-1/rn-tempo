@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { BRAND } from './brand.ts';
 import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
+import { FolderTrust } from './folder-trust.ts';
 import { startBackend } from './app.ts';
 import { checkContract, formatReport, parseOpenApi } from './contract.ts';
 import { formatImport, importFromCli } from './import/cli-import.ts';
@@ -63,7 +64,7 @@ serve prints one JSON line on stdout when it is ready, with the admin port and i
 That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
 clients need the token in ~/.tempo-local-backend/mcp/token.
 
-MCP profiles: read-only reads; standard (the default) also makes changes that a snapshot undoes; full also deletes,
+MCP profiles: read-only (the default) reads; standard also makes changes that a snapshot undoes; full also deletes,
 sets handler code and calls hosts outside the backend. An automatic snapshot is saved before each batch of changes.
 mcp --profile, attached to a running backend, can only narrow what that backend allows.
 `;
@@ -79,10 +80,11 @@ function mcpLimits(profile: string | undefined, disable: string | undefined): { 
   return { ...(profile === undefined ? {} : { profile: parseProfile(profile) }), ...(names.length === 0 ? {} : { disableTools: names }) };
 }
 
-async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
+async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'require-trust'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
   const mcpPort = values['mcp-port'] === undefined ? undefined : Number(values['mcp-port']);
   if (mcpPort !== undefined && !(Number.isInteger(mcpPort) && mcpPort >= 0 && mcpPort <= 65_535)) throw new DefinitionError('--mcp-port must be a number from 0 to 65535.');
   const running = await startBackend(dir, {
+    requireTrust: values['require-trust'] === true,
     ...(values['no-mcp'] === true ? {} : { mcp: { ...(mcpPort === undefined ? {} : { port: mcpPort }), ...mcpLimits(values['mcp-profile'], values['mcp-disable-tools']) } }),
     ...(values.port === undefined ? {} : { port: Number(values.port) }),
     ...(values.http === true ? { https: false } : {}),
@@ -190,6 +192,7 @@ async function main(): Promise<void> {
       http: { type: 'boolean' },
       'no-watch': { type: 'boolean' },
       'parent-stdin': { type: 'boolean' },
+      'require-trust': { type: 'boolean' },
       'test-mode': { type: 'boolean' },
       'backends-dir': { type: 'string' },
       'no-open': { type: 'boolean' },
@@ -229,6 +232,7 @@ async function main(): Promise<void> {
       const port = values.port === undefined ? undefined : Number(values.port);
       if (port !== undefined && !(Number.isInteger(port) && port >= 1 && port <= 65_535)) throw new DefinitionError('--port must be a number from 1 to 65535.');
       createBackend(root, { name: values.name ?? root.split('/').pop() ?? 'backend', preset: preset as Preset, ...(port === undefined ? {} : { port }) });
+      new FolderTrust(root).set(true);
       err(`Created ${join(root, 'backend.json')}`);
       return;
     }

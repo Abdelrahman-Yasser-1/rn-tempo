@@ -24,6 +24,10 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /events': 'viewer',
+  'GET /access-key': 'admin',
+  'POST /access-key/rotate': 'admin',
+  'GET /trust': 'viewer',
+  'PUT /trust': 'admin',
   'GET /info': 'viewer',
   /** Absolute paths on the machine the engine runs on. */
   'GET /project': 'owner',
@@ -209,9 +213,10 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
 export const READ_DEFINITION_ROUTES: ReadonlySet<string> = new Set(['GET /definition', 'GET /test-snapshot']);
 
 /** Fields of `backend.json` that are settings, not content: changing them takes an admin. */
-const SETTINGS_FIELDS = ['publicAccess', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
+const SETTINGS_FIELDS = ['publicAccess', 'listenOnNetwork', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
 const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   publicAccess: 'open',
+  listenOnNetwork: true,
   port: 8443,
   https: true,
   certsDir: undefined,

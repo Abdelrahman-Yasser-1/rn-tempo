@@ -1217,3 +1217,22 @@ export interface AgentActivityEntry {
 export interface AgentActivityList {
   entries: AgentActivityEntry[];
 }
+
+/** Machine-local folder trust, GET/PUT /__admin/trust. */
+export interface FolderTrustInfo {
+  path: string;
+  trusted: boolean;
+  required: boolean;
+  handlers: number;
+}
+
+/** Local public API key: GET /__admin/access-key and POST /__admin/access-key/rotate (admin only). */
+export interface LocalAccessKey { key: string; }
+
+/** GET /__hub/backends/:id/cert-info, recomputed for the current network. */
+export interface CertificateStatus {
+  hasCert: boolean;
+  hasCa: boolean;
+  lan: string | null;
+  missingAddresses: string[];
+}
