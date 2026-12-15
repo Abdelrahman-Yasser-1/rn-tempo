@@ -12,7 +12,7 @@ The engine package installs the `mockyard` command. Run it with `npx @rn-tempo/l
 
 With no command it runs `web`: the dashboard in a browser on `127.0.0.1` only, with a one-time login code. `--backends-dir` picks where backends live, `--admin-port` its port, and `--no-open` skips opening the browser.
 
-- `serve <dir>` runs one backend. `--port` overrides the port, `--http` turns HTTPS off, `--no-watch` stops reloading on file changes and `--test-mode` starts in test mode. `--no-mcp` turns off its MCP endpoint.
+- `serve <dir>` runs one backend. `--port` overrides the port, `--http` turns HTTPS off, `--no-watch` stops reloading on file changes and `--test-mode` starts in test mode. `--seed <text>` makes random values repeat. `--no-mcp` turns off its MCP endpoint.
 - `create <dir>` makes a backend, with `--name`, `--port` and `--preset` (`empty`, `crud-starter`, `products`, `tempo-template` or `shop-demo`).
 - `certs <dir>` creates an HTTPS certificate with mkcert. It never changes a trust store.
 - `trust mac`, `trust ios [--device <udid>]` and `trust android [--serial <id>]` add the local CA to a trust store.

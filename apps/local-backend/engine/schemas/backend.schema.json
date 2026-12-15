@@ -1088,6 +1088,15 @@
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
+              },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
                 "type": "string",
@@ -1604,6 +1613,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
@@ -2134,6 +2152,15 @@
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
+              },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
                 "type": "string",
@@ -2587,6 +2614,15 @@
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
+              },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
                 "type": "string",
@@ -3036,6 +3072,15 @@
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
+              },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
                 "type": "string",
@@ -3473,6 +3518,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
@@ -3925,6 +3979,15 @@
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
               },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
+              },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
                 "type": "string",
@@ -4372,6 +4435,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
@@ -4898,6 +4970,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
@@ -5464,6 +5545,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",
@@ -6063,6 +6153,15 @@
                   "title": "Scenario",
                   "description": "A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions."
                 }
+              },
+              "rotation": {
+                "description": "Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `\"matching\"` (the default): the first scenario whose `when` conditions match, else the normal response. `\"sequential\"`: the endpoint's own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `\"random\"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `\"matching\"`.",
+                "type": "string",
+                "enum": [
+                  "matching",
+                  "sequential",
+                  "random"
+                ]
               },
               "importedFrom": {
                 "description": "Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.",

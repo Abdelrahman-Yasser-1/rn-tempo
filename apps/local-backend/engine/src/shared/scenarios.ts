@@ -13,10 +13,10 @@ export const BUILTIN_SCENARIOS: Readonly<Record<string, Scenario>> = {
 
 /**
  * How the scenario of a request was chosen: the `x-tempo-scenario` header, an earlier scenario's `then` hand-over, the
- * scenario forced with the admin API, the scenario's `when` conditions, or `normal` when no scenario applied and the
+ * scenario forced with the admin API, the endpoint's `rotation` (sequential or random), the scenario's `when` conditions, or `normal` when no scenario applied and the
  * endpoint answered as usual. A hand-over to the normal response is `then` too.
  */
-export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'normal';
+export type MatchedBy = 'header' | 'then' | 'forced' | 'rotation' | 'when' | 'normal';
 
 /** Header that picks a scenario for one request. It wins over the scenario set with the admin API. */
 export const SCENARIO_HEADER = 'x-tempo-scenario';
