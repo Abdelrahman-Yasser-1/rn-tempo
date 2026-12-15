@@ -1,5 +1,6 @@
-// Screenshots of every phase D screen (spec ws17, T17.D1–D4) at the two window sizes the reviewer checklist names,
-// 1280 × 800 and the 800 × 600 minimum, in dark and light, to hold against `specs/ws17-backend-app-v2/designs/`.
+// Screenshots of the app's screens (spec ws17: phase D, the Agents screen and the Share dialog) at the window sizes the
+// reviewer checklist names, 1280 × 800, 1180 × 760 and the 800 × 600 minimum, in dark and light, to hold against
+// `specs/ws17-backend-app-v2/designs/`.
 //
 // It creates a throwaway backends folder with three sample backends: Shop (the products preset, plus a GraphQL,
 // WebSocket, SSE and capture route so every route kind has a screen), Empty (no routes) and Paused (never started). It
@@ -9,21 +10,57 @@
 //
 // Build the web dashboard first (`yarn workspace @rn-tempo/local-backend build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). Run: `node scripts/design-shots.mjs --out <dir>`.
+//
+// The design gate (spec T17.M10) also needs lossless files:
+//   --png                     also writes `<visit>-<size>-<tone>.png` next to each JPEG (the baselines are these).
+//   --compare <baselineDir>   writes the PNG files, compares each with the file of the same name in <baselineDir>,
+//                             writes `diff-<name>.png` for every shot that moved and `compare.json`, and exits 1 when a
+//                             shot differs by more than `--threshold` percent of its pixels (default 0.1), or when a
+//                             baseline shot was not taken. A pixel differs when a channel moves by more than
+//                             `--tolerance` (0 to 255, default 8). A shot with no baseline is listed as `new`.
+//                             An absent or empty <baselineDir> skips the comparison with a notice.
+// Baselines are made in CI only (Linux Chromium with the apt fonts): see `design-baseline/README.md`.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
+import { decodePng, diffImages, encodePng } from './image-diff.mjs';
 import { cli, signIn, startWeb } from './web-session.mjs';
 
-const { values } = parseArgs({ options: { out: { type: 'string', default: 'design-shots' } } });
+const { values } = parseArgs({
+  options: {
+    out: { type: 'string', default: 'design-shots' },
+    png: { type: 'boolean', default: false },
+    compare: { type: 'string' },
+    threshold: { type: 'string', default: '0.1' },
+    tolerance: { type: 'string', default: '8' },
+  },
+});
 const out = resolve(values.out);
+const baselineDir = values.compare === undefined ? undefined : resolve(values.compare);
+const threshold = Number(values.threshold);
+const tolerance = Number(values.tolerance);
+if (!Number.isFinite(threshold) || threshold < 0 || !Number.isFinite(tolerance) || tolerance < 0) {
+  console.error('--threshold and --tolerance are numbers of zero or more.');
+  process.exit(2);
+}
+const writePng = values.png || baselineDir !== undefined;
 
 const SIZES = [
   { id: '1280', width: 1280, height: 800 },
+  { id: '1180', width: 1180, height: 760 },
   { id: '800', width: 800, height: 600 },
 ];
 const TONES = ['dark', 'light'];
@@ -54,7 +91,8 @@ const products = route(/^GET \/products\b(?!\/)/);
 /**
  * What to open and photograph. `backend` defaults to Shop; `place` is Mocks or Content (from the rail) or Traffic or
  * Settings (from the backend's Home card). `steps` are clicked in order, then `probe` is waited for. Probes take an
- * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`).
+ * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`). `place` Agents is
+ * opened from the rail like Mocks and Content.
  */
 const VISITS = [
   {
@@ -167,10 +205,33 @@ const VISITS = [
     steps: [inContent('Content'), { role: 'button', name: 'New entry' }],
   },
   {
+    id: 'content-entry-arabic',
+    screens: 'D1 (Arabic, right to left)',
+    place: 'Content',
+    steps: [inContent('Content'), { role: 'button', name: /^Open / }, { role: 'tab', name: /^ar/ }],
+    probe: { role: 'tab', name: /^ar/ },
+  },
+  {
     id: 'content-types',
     screens: 'D7',
     place: 'Content',
     steps: [inContent('Content'), { role: 'tab', name: 'Fields and locales' }],
+  },
+  {
+    id: 'agents',
+    screens: 'G1, G2',
+    place: 'Agents',
+    probe: { role: 'heading', name: 'Agents', level: 1 },
+  },
+  {
+    id: 'share-dialog',
+    screens: 'I1 (Connect, Share a link)',
+    place: 'Mocks',
+    steps: [
+      { role: 'button', name: 'Connect', exact: true },
+      { role: 'tab', name: 'Share a link', exact: true },
+    ],
+    probe: { role: 'tabpanel', name: 'Share a link' },
   },
   {
     id: 'traffic-live',
@@ -241,7 +302,13 @@ const EXTRA_ROUTES = [
 
 function locate(page, probe) {
   const scope = probe.within === undefined ? page : locate(page, probe.within);
-  return scope.getByRole(probe.role, { name: probe.name, exact: probe.exact === true }).first();
+  return scope
+    .getByRole(probe.role, {
+      name: probe.name,
+      exact: probe.exact === true,
+      ...(probe.level === undefined ? {} : { level: probe.level }),
+    })
+    .first();
 }
 
 function rail(page, name) {
@@ -288,6 +355,9 @@ async function open(page, visit) {
   }
 }
 
+/** What changes on every run: clock times, and the milliseconds each sample request took. */
+const VOLATILE = 'time, [aria-label="Requests"] td.traffic-mono';
+
 const visits = new Map(
   VISITS.map((visit) => [visit.id, { id: visit.id, screens: visit.screens, shots: {} }]),
 );
@@ -306,6 +376,18 @@ async function take(page, visit, size, tone) {
     await page.waitForTimeout(700);
     const file = `${visit.id}-${key}.jpg`;
     await page.screenshot({ path: join(out, file), type: 'jpeg', quality: 80 });
+    if (writePng) {
+      // The lossless file the baselines and the diff use. Times and durations change on every run, so they are
+      // painted over; animations are off so a transition cannot catch the shot half way.
+      await page.screenshot({
+        path: join(out, `${visit.id}-${key}.png`),
+        type: 'png',
+        animations: 'disabled',
+        caret: 'hide',
+        mask: [page.locator(VOLATILE)],
+        maskColor: '#808080',
+      });
+    }
     visits.get(visit.id).shots[key] = file;
     taken += 1;
     console.log(`saved ${file}`);
@@ -336,11 +418,12 @@ const shopFile = join(backends, 'shop', 'backend.json');
 const shop = JSON.parse(readFileSync(shopFile, 'utf8'));
 shop.endpoints.push(...EXTRA_ROUTES);
 // One content type with an entry, so Content shows its entries (D1) and fields (D7) screens.
-shop.content = { locales: ['en'], defaultLocale: 'en' };
+shop.content = { locales: ['en', 'ar'], defaultLocale: 'en' };
 shop.contentTypes = [
   {
     name: 'announcement',
     label: 'Announcement',
+    localized: true,
     fields: [
       { name: 'title', type: 'string', label: 'Title', required: true },
       { name: 'body', type: 'richText', label: 'Body (Markdown)' },
@@ -349,7 +432,10 @@ shop.contentTypes = [
       {
         slug: 'welcome',
         status: 'published',
-        values: { en: { title: 'Welcome', body: 'A **local announcement** from Shop.' } },
+        values: {
+          en: { title: 'Welcome', body: 'A **local announcement** from Shop.' },
+          ar: { title: 'أهلاً بك', body: 'إعلان **محلي** من المتجر.' },
+        },
       },
     ],
   },
@@ -414,3 +500,63 @@ if (taken === 0) {
   process.exit(1);
 }
 console.log(`${taken} screenshots in ${out}, ${skipped.length} skipped`);
+if (baselineDir !== undefined) process.exitCode = compareWithBaseline();
+
+/**
+ * Compares each PNG taken with the baseline of the same name. Returns the exit code: 1 when a shot moved by more than
+ * the threshold or a baseline shot was not taken, and 0 otherwise (also when there is no baseline yet).
+ */
+function compareWithBaseline() {
+  const names = existsSync(baselineDir)
+    ? readdirSync(baselineDir).filter((name) => name.endsWith('.png'))
+    : [];
+  if (names.length === 0) {
+    console.log(`::notice::No baseline in ${baselineDir}, so nothing was compared.`);
+    return 0;
+  }
+  const takenFiles = new Set(
+    readdirSync(out).filter((name) => name.endsWith('.png') && !name.startsWith('diff-')),
+  );
+  const shots = [];
+  for (const name of [...new Set([...names, ...takenFiles])].sort()) {
+    if (!takenFiles.has(name)) {
+      shots.push({ name, status: 'missing', differing: null, total: null, percent: null });
+      continue;
+    }
+    if (!names.includes(name)) {
+      shots.push({ name, status: 'new', differing: null, total: null, percent: null });
+      continue;
+    }
+    const result = diffImages(
+      decodePng(readFileSync(join(baselineDir, name))),
+      decodePng(readFileSync(join(out, name))),
+      tolerance,
+    );
+    const percent = (result.differing / result.total) * 100;
+    if (result.differing > 0 && result.diff !== null) {
+      writeFileSync(join(out, `diff-${name}`), encodePng(result.diff));
+    }
+    shots.push({
+      name,
+      status: percent > threshold || !result.sameSize ? 'failed' : 'passed',
+      sameSize: result.sameSize,
+      differing: result.differing,
+      total: result.total,
+      percent: Number(percent.toFixed(4)),
+    });
+  }
+  const failed = shots.filter((shot) => shot.status === 'failed' || shot.status === 'missing');
+  writeFileSync(
+    join(out, 'compare.json'),
+    `${JSON.stringify({ threshold, tolerance, failed: failed.length, shots }, null, 2)}\n`,
+  );
+  for (const shot of shots) {
+    if (shot.status === 'passed') continue;
+    const detail = shot.percent === null ? '' : ` (${String(shot.percent)}% of the pixels)`;
+    console.error(`${shot.status}: ${shot.name}${detail}`);
+  }
+  console.log(
+    `${String(shots.length - failed.length)} of ${String(shots.length)} shots match the baseline (threshold ${String(threshold)}%, tolerance ${String(tolerance)}).`,
+  );
+  return failed.length > 0 ? 1 : 0;
+}
