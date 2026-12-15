@@ -148,9 +148,14 @@
   margin: 0;
   font-size: var(--md-fs-xs);
 }
-/* Text in a right-to-left locale lines up on the right, inside the left-to-right app. */
+/* Text in a right-to-left locale lines up on the right, inside the left-to-right app, in the text face: a monospace face breaks Arabic joining. */
 .entries-panel [dir='rtl'] {
   text-align: right;
+  font-family: var(--md-ar);
+  line-height: var(--md-lh-ar);
+}
+.entries-text {
+  font-size: var(--md-fs-md);
 }
 .entries-schedule {
   display: flex;

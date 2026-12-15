@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -284,6 +287,19 @@ describe('Content entries: the editor beside the list', () => {
     await userEvent.click(within(panel).getByRole('button', { name: 'Save draft' }));
     await waitFor(() => { expect(calls(seen)).toEqual(['PUT /content/entries/1']); });
     expect(bodyOf(seen[0])).toEqual({ slug: 'hello', values: { en: { title: 'Hello', body: 'Some **bold** text' }, ar: { title: 'مرحبا' } } });
+  });
+
+  it('AC-M13: the Markdown body uses the text face in an Arabic locale, and the monospace face in English', async () => {
+    setup();
+    const panel = await openHello();
+    const body = () => within(panel).getByLabelText('body · Markdown text');
+    expect(body()).toHaveClass('entries-mono');
+    await userEvent.click(within(within(panel).getByRole('tablist', { name: 'Languages' })).getByRole('tab', { name: 'ar (missing)' }));
+    expect(body()).toHaveAttribute('dir', 'rtl');
+    expect(body()).not.toHaveClass('entries-mono');
+    expect(body()).toHaveClass('entries-text');
+    const css = readFileSync(join(__dirname, 'entries.css'), 'utf8');
+    expect(/\.entries-panel \[dir='rtl'\]\s*\{[^}]*font-family:\s*var\(--md-ar\)/.test(css)).toBe(true);
   });
 
   it('AC-D2-88: removes a language that was saved and is now emptied (null), and drops a cleared field; ⌘S saves', async () => {
