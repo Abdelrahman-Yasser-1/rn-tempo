@@ -40,6 +40,6 @@ export function SettingRow({ label, help, htmlFor, wide = false, children }: { l
 }
 
 /** The shared switch, named by the row (`id` with `SettingRow htmlFor`) or by `label`; it points at the row's help text. */
-export function Switch({ id, checked, onChange, label }: { id?: string; checked: boolean; onChange: (next: boolean) => void; label?: string }) {
-  return <ControlSwitch id={id} checked={checked} onChange={onChange} label={label} describedBy={id === undefined ? undefined : `${id}-help`} />;
+export function Switch({ id, checked, onChange, label, disabled }: { id?: string; checked: boolean; onChange: (next: boolean) => void; label?: string; disabled?: boolean }) {
+  return <ControlSwitch id={id} checked={checked} onChange={onChange} label={label} disabled={disabled} describedBy={id === undefined ? undefined : `${id}-help`} />;
 }

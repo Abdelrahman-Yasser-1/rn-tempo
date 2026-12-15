@@ -25,11 +25,12 @@ function firstLine(output: CliOutput): string {
 }
 
 /**
- * Whether HTTPS works (S2): "HTTPS is off" with Create certificate when there is no certificate yet, "HTTPS is on" with
+ * Whether HTTPS works (S2): "HTTPS is off" with Create certificate when there is no certificate yet (which also turns
+ * HTTPS on, through `onCreated`), "HTTPS is on" with
  * Make a new certificate behind a confirm, and where the local certificate authority is trusted. `https` is the saved
  * or typed choice, `null` while it can't be read (a stopped backend).
  */
-export function CertificateRows({ backend, certs, https }: { backend: BackendStatus; certs: CertInfo | undefined; https: boolean | null }) {
+export function CertificateRows({ backend, certs, https, onCreated }: { backend: BackendStatus; certs: CertInfo | undefined; https: boolean | null; onCreated?: () => void }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -42,6 +43,8 @@ export function CertificateRows({ backend, certs, https }: { backend: BackendSta
     onSuccess: async (output) => {
       const restart = output.code === 0 && backend.state === 'running' ? ` Restart ${backend.name} to use it.` : '';
       setResult({ ok: output.code === 0, text: `${firstLine(output)}${restart}` });
+      // Creating the certificate is how HTTPS gets turned on when there was none (UX-5).
+      if (output.code === 0) onCreated?.();
       await queryClient.invalidateQueries({ queryKey: keys.admin(backend.path, 'certs') });
       await queryClient.invalidateQueries({ queryKey: DEVICES_KEY });
     },
@@ -54,15 +57,13 @@ export function CertificateRows({ backend, certs, https }: { backend: BackendSta
     certs === undefined ? (
       <p className="settings-note">Checking the certificate…</p>
     ) : !certs.hasCert ? (
-      https === false ? null : (
-        <div className="settings-callout" data-tone="warn" role="status" aria-label="HTTPS is off">
-          <strong>HTTPS is off</strong>
-          <p>There is no certificate yet, so {backend.name} responds over plain HTTP.</p>
-          <button type="button" className="primary" disabled={create.isPending} onClick={() => { create.mutate(); }}>
-            Create certificate
-          </button>
-        </div>
-      )
+      <div className="settings-callout" data-tone="warn" role="status" aria-label="HTTPS is off">
+        <strong>HTTPS is off</strong>
+        <p>There is no certificate yet, so {backend.name} responds over plain HTTP.</p>
+        <button type="button" className="primary" disabled={create.isPending} onClick={() => { create.mutate(); }}>
+          Create certificate
+        </button>
+      </div>
     ) : (
       <div className="settings-callout" data-tone={https === false ? undefined : 'ok'} role="status" aria-label={https === false ? 'Certificate ready' : 'HTTPS is on'}>
         <strong>{https === false ? 'Certificate ready' : 'HTTPS is on'}</strong>
@@ -75,16 +76,14 @@ export function CertificateRows({ backend, certs, https }: { backend: BackendSta
 
   return (
     <>
-      {callout === null && result === null ? null : (
-        <SettingRow label="Certificate" help="Created on this computer. It never leaves it.">
-          {callout}
-          {result === null ? null : (
-            <p className={result.ok ? 'settings-note pass' : 'settings-note fail'} role={result.ok ? 'status' : 'alert'}>
-              {result.text}
-            </p>
-          )}
-        </SettingRow>
-      )}
+      <SettingRow label="Certificate" help="Created on this computer. It never leaves it.">
+        {callout}
+        {result === null ? null : (
+          <p className={result.ok ? 'settings-note pass' : 'settings-note fail'} role={result.ok ? 'status' : 'alert'}>
+            {result.text}
+          </p>
+        )}
+      </SettingRow>
       <SettingRow label="Trusted on" help="Devices accept HTTPS only when they trust the local certificate authority. Nothing changes a trust store until you press its button.">
         <DevicesPanel backend={backend} lan={certs?.lan ?? null} />
       </SettingRow>

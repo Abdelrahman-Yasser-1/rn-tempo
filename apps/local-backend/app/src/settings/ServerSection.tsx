@@ -28,6 +28,7 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
   const portChanged = form.port.trim() !== base.port;
   const runningElsewhere = running && backend.port !== null && String(backend.port) !== base.port;
   const corsOn = form.cors.on;
+  const noCert = certs !== undefined && !certs.hasCert;
   return (
     <>
       <SettingRow label="Port" htmlFor="settings-port" help={`Changing it restarts ${backend.name}.`}>
@@ -48,10 +49,11 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
         ) : null}
         {running && portChanged && problems.port === undefined ? <p className="settings-note">Saving restarts {backend.name} on port {form.port.trim()}.</p> : null}
       </SettingRow>
-      <SettingRow label="HTTPS" htmlFor="settings-https" help="Uses the local certificate authority. Phones and simulators accept it only when they trust it.">
-        <Switch id="settings-https" checked={form.https} onChange={(https) => { update((f) => ({ ...f, https })); }} />
+      {/* With no certificate the backend serves plain HTTP whatever was saved, so the switch says off (UX-5). */}
+      <SettingRow label="HTTPS" htmlFor="settings-https" help={noCert ? 'Off until there is a certificate. Create one below.' : 'Uses the local certificate authority. Phones and simulators accept it only when they trust it.'}>
+        <Switch id="settings-https" checked={form.https && !noCert} disabled={noCert} onChange={(https) => { update((f) => ({ ...f, https })); }} />
       </SettingRow>
-      <CertificateRows backend={backend} certs={certs} https={form.https} />
+      <CertificateRows backend={backend} certs={certs} https={form.https} onCreated={form.https ? undefined : () => { update((f) => ({ ...f, https: true })); }} />
       {api.team === null ? null : (
         <SettingRow label="Public API access" htmlFor="settings-public" help="Open: anyone who can reach the server can call this backend's API. Key: every request needs an x-tempo-access-key header with a key of scope public, made under Team, API keys.">
           <select id="settings-public" value={form.publicAccess} aria-describedby="settings-public-help" onChange={(event) => { update((f) => ({ ...f, publicAccess: event.target.value === 'key' ? 'key' : 'open' })); }}>
