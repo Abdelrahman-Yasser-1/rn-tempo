@@ -193,20 +193,37 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
     setPanel({ kind: 'add', tab: 'curl', curl: text });
   };
 
-  const selectedStat = selected === undefined ? null : statFor(stats.data?.endpoints, selected.id);
   return (
     <div className="mocks" onPaste={onPaste}>
       <aside className="mocks-routes" aria-labelledby="mocks-routes-title">
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
-          <span className="mocks-count">{endpoints.length}</span>
-          {pinnedCount === 0 ? null : <span className="mocks-count">· {pinnedCount} pinned</span>}
-          <Write>
-            <button type="button" className="mocks-add" aria-label="New route" onClick={() => { addRoutes('new'); }}>
-              +
-            </button>
-          </Write>
+          {/* The counts the place header used to repeat (UX-7). */}
+          <span className="mocks-count">
+            {endpoints.length}
+            {endpoints.length === 0 ? '' : ` · ${hitsWord(totalHits)}`}
+            {pinnedCount === 0 ? '' : ` · ${String(pinnedCount)} pinned`}
+          </span>
+          <span className="mocks-head-tools">
+            {endpoints.length === 0 ? null : (
+              <ExportMenu
+                backend={path}
+                name={data.name}
+                label="More route actions"
+                text="⋯"
+                className="mocks-more"
+                before={canWrite ? [{ id: 'import', label: 'Import a file…' }] : []}
+                onBefore={() => { addRoutes('import'); }}
+              />
+            )}
+            <Write>
+              <button type="button" className="mocks-add" aria-label="New route" title="New route" onClick={() => { addRoutes('new'); }}>
+                +
+              </button>
+            </Write>
+          </span>
         </div>
+        {spec === null ? null : <p className="mocks-spec">{spec} linked</p>}
         {endpoints.length === 0 ? (
           <div className="mocks-routes-empty">
             <p>No routes</p>
@@ -258,26 +275,6 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
         )}
       </aside>
       <div className="mocks-main">
-        <div className="mocks-head">
-          <div>
-            <div className="mocks-title" aria-hidden="true">Mocks</div>
-            <p className="mocks-sub">
-              {data.name} · {endpoints.length === 0 ? 'no routes yet' : `${String(endpoints.length)} ${endpoints.length === 1 ? 'route' : 'routes'} · ${hitsWord(totalHits)} since it started`}
-            </p>
-            {spec === null ? null : <p className="mocks-sub mocks-spec">{spec} linked</p>}
-          </div>
-          {endpoints.length === 0 ? null : (
-            <div className="mocks-actions">
-              <ExportMenu backend={path} name={data.name} />
-              <Write>
-                <button type="button" onClick={() => { addRoutes('import'); }}>Import a file…</button>
-              </Write>
-              <Write>
-                <button type="button" className="primary" onClick={() => { addRoutes('new'); }}>New route</button>
-              </Write>
-            </div>
-          )}
-        </div>
         {panel !== null && panel.kind === 'add' ? (
           <AddRoutes
             backend={path}
@@ -318,7 +315,6 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             scenarios={scenarios.data}
             spec={spec}
             origin={origin}
-            stat={selectedStat}
             tab={tab}
             onTab={setTab}
             sends={sends}

@@ -7,7 +7,7 @@ import { adminRoutes, makeApi, renderWithApi } from '../test/fakeApi';
 
 import { ExportMenu } from './ExportMenu';
 
-// Mocks (mocks/MocksScreen) still shows this menu above the routes.
+// Mocks (mocks/MocksScreen) shows these items in the Routes header's More route actions menu, after Import a file.
 
 const collection = { info: { name: 'shop' }, item: [] };
 const exportApi = () => makeApi({ admin: adminRoutes({ 'GET /openapi': () => ({ openapi: '3.1.0' }), 'GET /export/postman': () => collection }) });

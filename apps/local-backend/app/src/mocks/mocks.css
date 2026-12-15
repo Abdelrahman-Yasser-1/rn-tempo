@@ -171,28 +171,34 @@
   min-height: 0;
   overflow: auto;
 }
-.mocks-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--md-s6);
-  padding: var(--md-s8) var(--md-s9) var(--md-s7);
-  border-bottom: 1px solid var(--md-line);
-}
-.mocks-title {
-  font-size: var(--md-fs-title);
-  font-weight: var(--md-fw-semibold);
-  color: var(--md-chalk);
-}
-.mocks-sub {
-  margin: var(--md-s2) 0 0;
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-}
 .mocks-spec {
+  margin: calc(-1 * var(--md-s3)) 0 var(--md-s4);
+  padding: 0 var(--md-s7);
   color: var(--md-faint);
   font-family: var(--md-mono);
   font-size: var(--md-fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Import and Export live behind ⋯ beside + in the Routes header (UX-7). */
+.mocks-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s2);
+  margin-left: auto;
+}
+.mocks-head-tools .mocks-add {
+  margin-left: 0;
+}
+.mocks-routes-head .mocks-more {
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s4);
+  border-color: transparent;
+  background: transparent;
+}
+.mocks-routes-head .mocks-more .md-menu-caret {
+  display: none;
 }
 .mocks-actions {
   display: flex;
@@ -222,6 +228,9 @@
 }
 .mocks-detail-head .mocks-actions {
   margin-left: auto;
+}
+.mocks-detail-tabs {
+  min-width: 0;
 }
 .mocks-empty {
   display: flex;
@@ -857,7 +866,6 @@
   .mocks-graphql-pair {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mocks-head,
   .mocks-detail {
     padding-left: var(--md-s7);
     padding-right: var(--md-s7);
