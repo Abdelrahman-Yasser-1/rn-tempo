@@ -13,6 +13,7 @@ import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { AddUserDialog, IssueTokenDialog, ResetPasswordDialog } from './UserDialogs';
 import { clock, day, expiresIn, fullName, lifeLeft, lifetime, maskToken, usersSummary, type IssuedToken } from './users';
+import { Skeleton } from '../ui/Skeleton';
 
 const LIMIT = 100;
 /** A change that asks first: each one signs the user out, and a delete cannot be taken back. */
@@ -184,7 +185,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
             </label>
           </div>
           {users.data === undefined ? (
-            users.isError ? null : <p className="muted content-empty" role="status">Loading the users…</p>
+            users.isError ? null : <Skeleton label="Reading the users" variant="list" />
           ) : list.length === 0 ? (
             <p className="content-empty">{q === '' ? 'No app users yet. Choose Add user, or let your app register one.' : 'No user matches that search.'}</p>
           ) : (
@@ -222,7 +223,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
         <div className="users-col">
           <h3 className="users-label" id="users-signed-in">Signed in now</h3>
           {sessions.data === undefined ? (
-            sessions.isError ? null : <p className="muted" role="status">Loading the sessions…</p>
+            sessions.isError ? null : <Skeleton label="Reading the sessions" variant="table" />
           ) : active.length === 0 ? (
             <p className="muted users-none">Nobody is signed in. A session starts when your app logs in.</p>
           ) : (

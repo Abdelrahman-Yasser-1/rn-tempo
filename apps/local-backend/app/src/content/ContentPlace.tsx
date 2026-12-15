@@ -14,6 +14,7 @@ import { TablesScreen } from './TablesScreen';
 import { UsersScreen } from './UsersScreen';
 
 import './content.css';
+import { Skeleton } from '../ui/Skeleton';
 
 /** A part of the Content place: one table, Users and tokens, or one of the parts that still draw their earlier screens. */
 type Part = Readonly<{ kind: 'table'; name: string }> | Readonly<{ kind: 'users' | 'media' | 'entries' }>;
@@ -79,7 +80,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
 
   let body: React.ReactNode;
   if (collections.isError) body = <ErrorNote error={collections.error} />;
-  else if (collections.data === undefined) body = <p className="muted content-empty" role="status">Loading the tables…</p>;
+  else if (collections.data === undefined) body = <Skeleton label="Reading the tables" variant="list" />;
   else if (current?.kind === 'users') body = <UsersScreen backend={backend.path} />;
   else if (current?.kind === 'media') body = <MediaScreen backend={backend} onOpen={(use) => { setChosen(use.kind === 'record' ? { kind: 'table', name: use.collection } : { kind: 'entries' }); }} />;
   else if (current?.kind === 'entries') body = <ContentEntries backend={backend.path} />;

@@ -21,6 +21,7 @@ import { directionOf, missingLocales, typeSummary } from './entries';
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
 
 import './entries.css';
+import { Skeleton } from '../ui/Skeleton';
 
 /** How often the entries are read again, so a scheduled entry turns Published on its own. */
 const REFRESH_MS = 5000;
@@ -80,7 +81,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
       <ErrorNote error={page.error} />
       <div className="content-scroll">
         {page.data === undefined ? (
-          page.isError ? null : <p className="muted content-empty" role="status">Loading the entries…</p>
+          page.isError ? null : <Skeleton label="Reading the entries" variant="list" />
         ) : items.length === 0 ? (
           <p className="content-empty">{status === '' && q === '' ? (canWrite ? 'No entries yet. Choose New entry to write the first one.' : 'No entries yet.') : 'No entry matches.'}</p>
         ) : (
@@ -197,7 +198,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   };
 
   if (types.isError || config.isError) return <div className="content-legacy"><ErrorNote error={types.error ?? config.error} /></div>;
-  if (types.data === undefined || config.data === undefined) return <p className="muted content-empty" role="status">Loading the content…</p>;
+  if (types.data === undefined || config.data === undefined) return <Skeleton label="Reading the content" variant="list" />;
   const settings = config.data;
 
   const typeDialogs = (

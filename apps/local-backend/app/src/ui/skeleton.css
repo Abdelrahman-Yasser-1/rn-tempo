@@ -1,0 +1,78 @@
+/* Skeletons (X4): token colours, a slow shimmer, and no motion when the system asks for less. */
+.md-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  padding: var(--md-s7);
+  min-width: 0;
+}
+.md-skel-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--md-s5);
+  height: var(--md-row);
+}
+.md-skeleton i {
+  display: block;
+  height: 10px;
+  border-radius: var(--md-r1);
+  background: linear-gradient(90deg, var(--md-elev) 0%, var(--md-elev2) 50%, var(--md-elev) 100%);
+  background-size: 200% 100%;
+  animation: md-shimmer 1.6s ease-in-out infinite;
+}
+.md-skel-chip {
+  flex: none;
+  width: 34px;
+}
+.md-skel-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 70%;
+}
+.md-skel-cell {
+  flex: none;
+  width: 18%;
+}
+.md-skel-row:nth-child(3n + 2) .md-skel-bar {
+  max-width: 55%;
+}
+.md-skel-row:nth-child(3n) .md-skel-bar {
+  max-width: 82%;
+}
+.md-skeleton[data-variant='text'] .md-skel-row {
+  height: var(--md-s9);
+}
+.md-skeleton[data-variant='text'] .md-skel-chip {
+  display: none;
+}
+.md-skeleton[data-variant='text'] .md-skel-bar {
+  max-width: 60%;
+}
+.md-skeleton[data-variant='settings'] .md-skel-row {
+  height: calc(var(--md-row) * 1.6);
+  border-bottom: 1px solid var(--md-line);
+}
+.md-skeleton[data-variant='settings'] .md-skel-chip {
+  display: none;
+}
+.md-skeleton[data-variant='settings'] .md-skel-bar {
+  max-width: 34%;
+}
+.md-skeleton[data-variant='table'] .md-skel-row {
+  border-bottom: 1px solid var(--md-line);
+}
+@keyframes md-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-skeleton i {
+    animation: none;
+    background: var(--md-elev);
+  }
+}

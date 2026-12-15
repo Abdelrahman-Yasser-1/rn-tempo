@@ -18,6 +18,7 @@ import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
 import { curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
+import { Skeleton } from '../ui/Skeleton';
 
 /** What the main column shows instead of the selected route: Add routes on one of its tabs, or a route's Edit or Duplicate form. */
 type Panel = { kind: 'add'; tab: AddTab; curl?: string } | { kind: 'edit' | 'copy'; endpoint: EndpointDef };
@@ -87,7 +88,7 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
   });
 
   if (definition.isError) return <ErrorNote error={definition.error} />;
-  if (definition.data === undefined) return <p className="muted" role="status">Loading the routes…</p>;
+  if (definition.data === undefined) return <Skeleton label="Reading the routes" variant="list" />;
   const data = definition.data;
   const endpoints = data.endpoints ?? [];
   const selected = endpoints.find((endpoint) => endpoint.id === chosen) ?? endpoints[0];

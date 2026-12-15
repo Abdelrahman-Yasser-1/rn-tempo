@@ -14,6 +14,7 @@ import { ErrorNote } from '../ui/bits';
 
 import { emptyExpectation, EXPECT_METHODS, expectationProblem, expectationsOf, needsCount, TIMES_LABELS, type ExpectationRow, type ExpectMethod, type Times } from './expectations';
 import { SettingRow } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 const timeOf = (iso: string): string => new Date(iso).toLocaleTimeString();
 
@@ -221,7 +222,7 @@ function CiSessionKeys({ backend, canEdit }: { backend: BackendStatus; canEdit: 
               </div>
             )}
             {keys.data === undefined ? (
-              <p className="settings-note">Loading the keys…</p>
+              <Skeleton label="Reading the keys" />
             ) : list.length === 0 ? (
               <p className="settings-note">No CI session keys yet.</p>
             ) : (

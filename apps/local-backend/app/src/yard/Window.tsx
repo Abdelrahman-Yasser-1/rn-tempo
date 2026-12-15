@@ -46,11 +46,14 @@ import {
   type RailId,
 } from './places';
 import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
+import { Skeleton } from '../ui/Skeleton';
 
 /** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
 const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
 // Each place loads when it first opens, so the first download stays small (AC-LP-6).
 const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
+/** What each place's first-load skeleton looks like. */
+const PLACE_SKELETONS: Record<Place, 'list' | 'table' | 'settings'> = { mocks: 'list', content: 'list', runner: 'list', traffic: 'table', settings: 'settings' };
 const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
 const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
 const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
@@ -461,9 +464,9 @@ function SignalWindow() {
               <RoleProvider role={roleFor(backend.path)}>
                 <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
-                  <Suspense fallback={<p className="muted" role="status">{`Loading ${PLACE_NAMES[place]}…`}</p>}>
+                  <Suspense fallback={<Skeleton label={`Reading ${PLACE_NAMES[place]}`} variant={PLACE_SKELETONS[place]} />}>
                   {place === 'runner' ? (
-                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
+                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<Skeleton label="Reading Requests" variant="list" />}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
                     <BackendOnly
                       backend={backend}
@@ -505,7 +508,7 @@ function SignalWindow() {
                 <h1>Backend unavailable</h1>
                 <p>
                   {backends.isPending
-                    ? 'Loading backend…'
+                    ? 'Reading the backend…'
                     : 'This backend is no longer in the list.'}
                 </p>
                 <button

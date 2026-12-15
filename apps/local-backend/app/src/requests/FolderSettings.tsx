@@ -18,6 +18,7 @@ import {
   type Kind,
   type Row,
 } from './authHeaders';
+import { Skeleton } from '../ui/Skeleton';
 
 export { authSummary, FolderHeadersNote, headersProblem } from './authHeaders';
 
@@ -52,7 +53,7 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
   const [kind, setKind] = useState<Kind>(settings?.auth?.kind ?? 'none');
   const [fields, setFields] = useState<Fields>(() => fieldsOf(settings?.auth));
   const [state, setState] = useState<{ saving?: boolean; error?: string; saved?: boolean }>({});
-  if (settings === undefined) return <p className="runner-muted">Loading folder settings…</p>;
+  if (settings === undefined) return <Skeleton label="Reading folder settings" />;
 
   const problem =
     variablesProblem(rows) ?? headersProblem(headerRows) ?? authFieldsProblem(kind, fields);
