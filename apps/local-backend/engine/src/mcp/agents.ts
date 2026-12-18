@@ -10,6 +10,16 @@ export const AGENTS_FILE = 'agents.json';
 /** When each agent last called, by agent id. Never read for authentication, so a stale write here cannot bring a token back. */
 export const USAGE_FILE = 'agents-usage.json';
 const LOCK_FILE = 'agents.lock';
+/** A lock older than this was left by a crashed process and is taken over. */
+const STALE_LOCK_MS = 5_000;
+/** How long a writer waits for the lock before failing: past the stale window. */
+const LOCK_WAIT_MS = STALE_LOCK_MS + 2_000;
+
+/** Lock timing; tests shorten it. `waitMs` must stay above `staleMs`. */
+export interface LockTiming {
+  staleMs: number;
+  waitMs: number;
+}
 /** A connection counts as live when the agent was seen this recently. */
 export const LIVE_WINDOW_MS = 60_000;
 /** `lastUsedAt` is saved at most this often per agent, so a busy agent does not rewrite the file on every call. */
@@ -30,6 +40,8 @@ interface StoredAgent {
 const hashOf = (token: string): string => createHash('sha256').update(token).digest('hex');
 
 export class AgentNameError extends Error {}
+/** The token list is locked by another writer and stayed locked. */
+export class AgentListBusyError extends Error {}
 
 type Usage = Record<string, string>;
 
@@ -57,10 +69,12 @@ export class AgentRegistry {
   private readonly dir: string;
   private readonly now: () => Date;
   private readonly touched = new Map<string, number>();
+  private readonly timing: LockTiming;
 
-  constructor(dir: string, now: () => Date = () => new Date()) {
+  constructor(dir: string, now: () => Date = () => new Date(), timing: LockTiming = { staleMs: STALE_LOCK_MS, waitMs: LOCK_WAIT_MS }) {
     this.dir = dir;
     this.now = now;
+    this.timing = timing;
   }
 
   private read(): StoredAgent[] {
@@ -99,24 +113,27 @@ export class AgentRegistry {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     const lock = join(this.dir, LOCK_FILE);
     let held = false;
-    for (let attempt = 0; attempt < 200 && !held; attempt += 1) {
+    // Wait longer than the stale-lock takeover (5 s) so a crashed writer's lock is always cleared before giving up.
+    const deadline = Date.now() + this.timing.waitMs;
+    while (!held && Date.now() < deadline) {
       try {
         closeSync(openSync(lock, 'wx', 0o600));
         held = true;
       } catch {
         try {
-          // A lock left by a crashed process is taken over after a few seconds.
-          if (Date.now() - statSync(lock).mtimeMs > 5_000) rmSync(lock, { force: true });
+          if (Date.now() - statSync(lock).mtimeMs > this.timing.staleMs) rmSync(lock, { force: true });
         } catch {
           // Released meanwhile.
         }
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
       }
     }
+    // Never write without the lock: that is the race the lock exists to stop.
+    if (!held) throw new AgentListBusyError('The agent list is busy. Try again in a moment.');
     try {
       this.writeFile(AGENTS_FILE, { agents: edit(this.read()) });
     } finally {
-      if (held) rmSync(lock, { force: true });
+      rmSync(lock, { force: true });
     }
   }
 

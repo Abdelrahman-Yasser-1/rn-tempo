@@ -199,11 +199,11 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /mcp': 'owner',
   'PUT /mcp/settings': 'owner',
   'GET /mcp/token': 'owner',
-  /** A named token per agent (T17.M19): minting and revoking them is an admin's call. */
-  'GET /mcp/agents': 'admin',
-  'POST /mcp/agents': 'admin',
-  'DELETE /mcp/agents/:id': 'admin',
-  'GET /mcp/connections': 'admin',
+  /** A named token per agent (T17.M19): tokens and who is connected belong to this computer, like the rest of MCP. */
+  'GET /mcp/agents': 'owner',
+  'POST /mcp/agents': 'owner',
+  'DELETE /mcp/agents/:id': 'owner',
+  'GET /mcp/connections': 'owner',
   'GET /mcp/activity': 'viewer',
   /** The MCP tools report each call with the backend's own token. */
   'POST /mcp/activity': 'owner',
