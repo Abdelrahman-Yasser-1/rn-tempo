@@ -138,6 +138,7 @@ export const MATCHED_WHY: Record<MatchedBy, string> = {
   then: 'the scenario before it handed over',
   forced: 'it is the scenario picked in Responses',
   when: 'the request met its when conditions',
+  rotation: 'the route rotates through its scenarios',
   normal: 'no scenario applied, so the route sent its normal response',
 };
 
