@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import type { RunnerLiveKind, RunnerLiveMessage } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
@@ -25,6 +25,8 @@ const DIRECTIONS: readonly { id: DirectionFilter; label: string }[] = [
 ];
 
 export type LivePaneProps = Readonly<{
+  /** The Response below switch, shown in the head (UX-15). */
+  layoutToggle?: ReactNode;
   kind: RunnerLiveKind;
   live: LiveState;
   /** Sends text on the WebSocket; answers why it failed, or `null`. Left out when the user can't send. */
@@ -202,7 +204,7 @@ function StateLine({ kind, live }: { kind: RunnerLiveKind; live: LiveState }) {
  * The messages of a live request (T17.E7), in place of the response: the state of the connection, the messages as they
  * arrive (newest last), filters, the handshake headers and, for a WebSocket, a box to send messages.
  */
-export function LivePane({ kind, live, onSend, onClear }: LivePaneProps) {
+export function LivePane({ kind, live, onSend, onClear, layoutToggle }: LivePaneProps) {
   const [view, setView] = useState<View>('messages');
   const [direction, setDirection] = useState<DirectionFilter>('all');
   const [text, setText] = useState('');
@@ -228,6 +230,7 @@ export function LivePane({ kind, live, onSend, onClear }: LivePaneProps) {
             Clear
           </button>
         )}
+        {layoutToggle}
       </div>
       {live.error !== null && (
         <p role="alert" className="runner-error">

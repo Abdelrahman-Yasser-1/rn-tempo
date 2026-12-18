@@ -1433,6 +1433,18 @@ describe('Response views', () => {
     expect(calls('DELETE', '/runner/cookies')[1]?.path).toBe('/runner/cookies');
   });
 
+  it('AC-M23: UX-15 the Response below switch shows before the first send and after a failed one', async () => {
+    setup({ 'POST /runner/send': () => reply({ detail: 'connect ECONNREFUSED 127.0.0.1:9' }, 502) });
+    await newRequest();
+    const toggle = () => within(screen.getByRole('region', { name: 'Response' })).getByRole('button', { name: 'Response below' });
+    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('ECONNREFUSED');
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('puts the response below the request and back, and keeps the choice', async () => {
     setup({ 'POST /runner/send': () => orderResponse });
     await sendIt();

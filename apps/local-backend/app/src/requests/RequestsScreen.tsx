@@ -1034,12 +1034,27 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </div>
     );
 
+  const layoutToggle = stacked ? null : (
+    <button
+                  type="button"
+                  className="runner-head-action runner-layout"
+                  aria-label="Response below"
+                  aria-pressed={layout === 'below'}
+                  onClick={() => {
+                    changeLayout(layout === 'below' ? 'beside' : 'below');
+                  }}
+                  title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
+                >
+                  Below
+                </button>
+  );
   const responsePane =
     tab === undefined ? null : kind !== undefined && liveState !== undefined ? (
       <Suspense fallback={null}>
         <LivePane
           kind={kind}
           live={liveState}
+          {...(layoutToggle === null ? {} : { layoutToggle })}
           {...(canWrite
             ? {
                 onSend: (text: string) => live.send(tab.id, text),
@@ -1052,24 +1067,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </Suspense>
     ) : (
       <ResponsePane
-        {...(stacked
-          ? {}
-          : {
-              layoutToggle: (
-                <button
-                  type="button"
-                  className="runner-head-action runner-layout"
-                  aria-label="Response below"
-                  aria-pressed={layout === 'below'}
-                  onClick={() => {
-                    changeLayout(layout === 'below' ? 'beside' : 'below');
-                  }}
-                  title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
-                >
-                  Below
-                </button>
-              ),
-            })}
+        {...(layoutToggle === null ? {} : { layoutToggle })}
         response={outcome?.response}
         error={outcome?.error ?? null}
         sending={send.isPending && send.variables.id === tab.id}
