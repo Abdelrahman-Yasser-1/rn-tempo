@@ -285,6 +285,21 @@ describe('AC-M23: UX-3 Try it at narrow widths', () => {
     expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
   });
 
+  it('AC-M23: UX-3 rule 5: side by side from 800 px (a 420 px request and a 380 px response), as at the default 1180 window', async () => {
+    observeWidth(880);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).queryByRole('tablist', { name: 'Try it views' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-3 rule 5: one pixel under 800 px the response becomes a tab', async () => {
+    observeWidth(799);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).getByRole('tablist', { name: 'Try it views' })).toBeInTheDocument();
+  });
+
   it('keeps request and response side by side when both fit', async () => {
     observeWidth(1100);
     setup();

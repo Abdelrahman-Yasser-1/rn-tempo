@@ -26,7 +26,7 @@ export function useWidth(): [(element: HTMLElement | null) => void, number | nul
 }
 
 /**
- * The narrowest pane that holds a request and its response side by side: a request column with a 360 px URL field,
- * its method and Send (about 560 px), the 380 px response the design asks for, and the gap between them (UX-3, M7).
+ * The narrowest pane that holds a request and its response side by side, by the UX review's rule 5: a 420 px request
+ * column (room for the 360 px URL field; its method and Send wrap below it) and the 380 px response (UX-3, M7).
  */
-export const SIDE_BY_SIDE = 960;
+export const SIDE_BY_SIDE = 800;
