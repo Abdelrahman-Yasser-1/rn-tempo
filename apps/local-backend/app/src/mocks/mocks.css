@@ -398,7 +398,16 @@
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
 }
+/* The hint gives way to the JSON badge: it shortens, the badge never sits over it (UX-14). */
+.mocks-editor-tool > .mocks-muted {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .mocks-chip {
+  flex: none;
   margin-left: auto;
   padding: 0 var(--md-s3);
   border: 1px solid var(--md-line2);
