@@ -115,9 +115,11 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
 
   // A built-in route's example body fills an empty body once the engine has published it (M8).
   const example = builtin?.example === undefined ? null : JSON.stringify(builtin.example, null, 2);
-  useEffect(() => {
-    if (example !== null) setDraft((current) => (current.method === 'GET' || current.body.trim() !== '' ? current : { ...current, body: example }));
-  }, [example]);
+  const [filled, setFilled] = useState<string | null>(null);
+  if (example !== null && filled !== example) {
+    setFilled(example);
+    if (draft.method !== 'GET' && draft.body.trim() === '') setDraft({ ...draft, body: example });
+  }
 
   const set = (patch: Partial<TryDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
