@@ -138,7 +138,7 @@ All of Part 2 except I2 and I3 is drawn in `designs/6-night-yard-screens.html` (
 | C14 | Night Yard shell | A1, A2, X5 |
 | C15 | Remove Signal leftovers | A1 |
 | C16 | Commands and menus per platform | A5, A7 |
-| C17 | Remove the web dashboard | A1, and no browser route at all |
+| C17 | ~~Remove the web dashboard~~ **Superseded by spec.md (web dashboard kept; `npx mockyard web`).** The CLI ships `web` and the design check uses it. | ~~A1, and no browser route at all~~ A1; the web dashboard stays at `npx mockyard web` |
 | C18 | This file | All |
 | D0a | One type contract | None, engine only |
 | D0b | Project file and data location | A9 |
