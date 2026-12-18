@@ -22,7 +22,7 @@ const definition = {
   collections: [],
 };
 
-function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, hasCa: true, lan: '192.168.1.20' } }: { backend?: BackendStatus; role?: Role; certs?: CertInfo } = {}) {
+function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] } }: { backend?: BackendStatus; role?: Role; certs?: CertInfo } = {}) {
   const puts: HttpRequest[] = [];
   const api = makeApi({
     admin: adminRoutes({
@@ -117,7 +117,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
   });
 
   it('AC-D4-4: says HTTPS is off when there is no certificate, and creates one in place of the CLI hint', async () => {
-    const { api } = setup({ certs: { hasCert: false, hasCa: false, lan: null } });
+    const { api } = setup({ certs: { hasCert: false, hasCa: false, lan: null, missingAddresses: [] } });
     const section = await server();
     const off = await within(section).findByRole('status', { name: 'HTTPS is off' });
     expect(off).toHaveTextContent('There is no certificate yet, so shop responds over plain HTTP.');
@@ -128,11 +128,29 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(section).not.toHaveTextContent('trust mac');
   });
 
+  it('AC-M12: says the network address changed and remakes the certificate in one press', async () => {
+    const { api } = setup({ certs: { hasCert: true, hasCa: true, lan: '192.168.7.9', missingAddresses: ['192.168.7.9'] } });
+    const section = await server();
+    const card = await within(section).findByRole('status', { name: 'Network address changed' });
+    expect(card).toHaveTextContent('Your network address changed. Make a new certificate so phones trust it.');
+    expect(card).toHaveTextContent('192.168.7.9');
+    vi.mocked(api.engineCli).mockResolvedValue({ code: 0, stdout: '', stderr: 'Certificate written to /work/shop/.data/certs.\n' });
+    await userEvent.click(within(card).getByRole('button', { name: 'Remake certificate' }));
+    expect(api.engineCli).toHaveBeenCalledWith('/work/shop', { kind: 'certs' });
+  });
+
+  it('AC-M12: a certificate that names every address shows no warning', async () => {
+    setup();
+    const section = await server();
+    expect(await within(section).findByRole('status', { name: 'HTTPS is on' })).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: 'Remake certificate' })).toBeNull();
+  });
+
   it('AC-M23: UX-5 with no certificate the HTTPS switch reads off, like the card, until Create certificate turns it on', async () => {
     let hasCert = false;
     const api = makeApi({
       admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
-      certInfo: () => Promise.resolve({ hasCert, hasCa: hasCert, lan: null }),
+      certInfo: () => Promise.resolve({ hasCert, hasCa: hasCert, lan: null, missingAddresses: [] }),
     });
     renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
     const section = await server();
@@ -193,7 +211,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const api = makeApi({
       capabilities: WEB_CAPABILITIES,
       admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
-      certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20' }),
+      certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] }),
     });
     renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
     const section = await server();
