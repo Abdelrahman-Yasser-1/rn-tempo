@@ -1,9 +1,10 @@
-import { useRef, type ClipboardEvent } from 'react';
+import { useRef, useState, type ClipboardEvent } from 'react';
 
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
+import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { LIVE_HINT, LIVE_METHODS } from './live';
-import { METHOD_HINT, METHODS, pieces, resolve, type PaneLayout } from './model';
+import { METHOD_HINT, METHODS, pieces, resolve } from './model';
 
 export type UrlBarProps = Readonly<{
   method: string;
@@ -27,9 +28,6 @@ export type UrlBarProps = Readonly<{
   onCode: () => void;
   /** For a live request (WS or SSE), where its connection stands: Send then reads Connect or Disconnect. */
   live?: 'idle' | 'opening' | 'open' | undefined;
-  /** Where the response sits: beside the request or below it, switched with the button at the end of the bar. */
-  layout?: PaneLayout;
-  onLayout?: (layout: PaneLayout) => void;
 }>;
 
 /** The words on the Send button: Send for a request, Connect or Disconnect for a live one. */
@@ -64,6 +62,11 @@ function chipText(
  */
 export function UrlBar(props: UrlBarProps) {
   const { method, url, environment, environmentName } = props;
+  const [codeMenu, setCodeMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);
+  const codeItems: MenuItem[] = [
+    { id: 'curl', label: 'Copy as cURL', shortcut: shortcutLabel({ key: 'C', shift: true }), onSelect: props.onCopyCurl },
+    { id: 'code', label: 'Other languages…', shortcut: shortcutLabel({ key: 'K', shift: true }), onSelect: props.onCode },
+  ];
   const mirror = useRef<HTMLDivElement>(null);
   const parts = pieces(url);
   const names = [
@@ -158,41 +161,29 @@ export function UrlBar(props: UrlBarProps) {
             Save
           </button>
         )}
-        {live === undefined && (
-          <button
-            type="button"
-            disabled={url.trim() === '' || props.copied === 'copying'}
-            onClick={props.onCopyCurl}
-            title={`Copy as cURL (${shortcutLabel({ key: 'C', shift: true })})`}
-          >
-            {props.copied === 'done'
-              ? 'Copied'
-              : props.copied === 'failed'
-                ? 'Copy failed'
-                : 'Copy as cURL'}
-          </button>
-        )}
+        {/* Code holds Copy as cURL and the other languages; the layout switch is in the response (UX-15). */}
         <button
           type="button"
-          disabled={url.trim() === ''}
-          onClick={props.onCode}
+          disabled={url.trim() === '' || props.copied === 'copying'}
+          aria-haspopup={live === undefined ? 'menu' : undefined}
+          aria-expanded={live === undefined ? codeMenu !== null : undefined}
+          onClick={(event) => {
+            if (live !== undefined) props.onCode();
+            else setCodeMenu({ position: menuPosition(event.currentTarget), trigger: event.currentTarget });
+          }}
           title={`Copy as code (${shortcutLabel({ key: 'K', shift: true })})`}
         >
-          Code
+          {props.copied === 'done' ? 'Copied' : props.copied === 'failed' ? 'Copy failed' : 'Code'}
         </button>
-        {props.layout !== undefined && props.onLayout !== undefined && (
-          <button
-            type="button"
-            className="runner-layout"
-            aria-pressed={props.layout === 'below'}
-            onClick={() => {
-              props.onLayout?.(props.layout === 'below' ? 'beside' : 'below');
-            }}
-            title={`Response ${props.layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
-          >
-            Response below
-          </button>
-        )}
+        <ContextMenu
+          label="Code"
+          items={codeMenu === null ? [] : codeItems}
+          position={codeMenu?.position ?? null}
+          returnFocus={codeMenu?.trigger}
+          onClose={() => {
+            setCodeMenu(null);
+          }}
+        />
       </div>
       {names.length > 0 && (
         <ul className="runner-chips" aria-label="Variables in the URL">

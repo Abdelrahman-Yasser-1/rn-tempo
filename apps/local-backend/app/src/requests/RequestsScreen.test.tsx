@@ -241,7 +241,11 @@ describe('Requests', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
       target: { value: '{{baseUrl}}/v1/products' },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    // UX-15: Copy as cURL is in the Code menu; the URL bar holds Send, Save and Code only.
+    const bar = screen.getByRole('textbox', { name: 'URL' }).closest('.runner-urlbar') as HTMLElement;
+    expect(within(bar).getAllByRole('button').map((button) => button.firstChild?.textContent)).toEqual(['Send', 'Save', 'Code']);
+    await userEvent.click(within(bar).getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Copy as cURL/ }));
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(command);
     expect(json(calls('POST', '/runner/code')[0] as HttpRequest)).toEqual({
@@ -267,7 +271,8 @@ describe('Requests', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
       target: { value: 'https://example.com' },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Copy as cURL/ }));
     expect(await screen.findByRole('button', { name: 'Copy failed' })).toBeInTheDocument();
   });
 
@@ -322,6 +327,7 @@ describe('Requests', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Other languages/ }));
     expect(
       within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Python' }),
     ).toBeChecked();
@@ -1418,7 +1424,8 @@ describe('Response views', () => {
     await sendIt();
     const separator = screen.getByRole('separator', { name: 'Request and response' });
     expect(separator).toHaveAttribute('aria-orientation', 'vertical');
-    const toggle = screen.getByRole('button', { name: 'Response below' });
+    // UX-15: the layout switch is a view control of the response, not a URL bar button.
+    const toggle = within(screen.getByRole('region', { name: 'Response' })).getByRole('button', { name: 'Response below' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');

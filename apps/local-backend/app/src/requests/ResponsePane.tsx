@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type {
   RunnerExample,
@@ -25,6 +25,8 @@ const VIEW_NAMES: Record<View, string> = {
 };
 
 export type ResponsePaneProps = Readonly<{
+  /** The Response below switch, shown in the head (UX-15). */
+  layoutToggle?: ReactNode;
   response: RunnerResponse | undefined;
   error: string | null;
   sending: boolean;
@@ -296,6 +298,7 @@ export function ResponsePane({
   examples = [],
   saveExample,
   deleteExample,
+  layoutToggle,
 }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
@@ -371,6 +374,7 @@ export function ResponsePane({
           </button>
         )}
         {picker}
+        {layoutToggle}
       </div>
       {response.localToken !== undefined && (
         <p className="runner-muted runner-local-token" role="status">

@@ -48,6 +48,7 @@ import { mergeRerun, reportFileName } from './runs';
 import { authSummary, FolderHeadersNote } from './FolderSettings';
 import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
+import { shortcutLabel } from '../commands/registry';
 import { HistoryView } from './HistoryView';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
@@ -1049,6 +1050,24 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </Suspense>
     ) : (
       <ResponsePane
+        {...(stacked
+          ? {}
+          : {
+              layoutToggle: (
+                <button
+                  type="button"
+                  className="runner-head-action runner-layout"
+                  aria-label="Response below"
+                  aria-pressed={layout === 'below'}
+                  onClick={() => {
+                    changeLayout(layout === 'below' ? 'beside' : 'below');
+                  }}
+                  title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
+                >
+                  {layout === 'below' ? 'Beside' : 'Below'}
+                </button>
+              ),
+            })}
         response={outcome?.response}
         error={outcome?.error ?? null}
         sending={send.isPending && send.variables.id === tab.id}
@@ -1271,8 +1290,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
                 onCopyCurl={copyCurl}
                 copied={copied?.id === tab.id ? copied.state : undefined}
                 onCode={openCode}
-                layout={layout}
-                onLayout={changeLayout}
                 live={
                   kind === undefined
                     ? undefined
