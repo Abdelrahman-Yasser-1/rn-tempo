@@ -390,6 +390,22 @@ fn certificate_names_ip(pem: &str, address: std::net::Ipv4Addr) -> bool {
         .any(|w| w == [0x87, 0x04, a, b, c, d])
 }
 
+/// Reads a certificate file the way `cert_info` guards it: only a plain file (not a symlink, FIFO or device), and at
+/// most 64 KiB. Anything else counts as no certificate.
+fn read_cert_pem(path: &Path) -> Option<String> {
+    use std::io::Read;
+    if !std::fs::symlink_metadata(path).ok()?.is_file() {
+        return None;
+    }
+    let mut text = String::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take(64 * 1024)
+        .read_to_string(&mut text)
+        .ok()?;
+    Some(text)
+}
+
 /// The LAN address if the certificate at `dir` (a `.data/certs` folder) does not name it. Empty when it does.
 fn missing_addresses(dir: &Path, lan: Option<&str>) -> Vec<String> {
     let Some(lan) = lan else {
@@ -398,8 +414,8 @@ fn missing_addresses(dir: &Path, lan: Option<&str>) -> Vec<String> {
     let Ok(address) = lan.parse::<std::net::Ipv4Addr>() else {
         return Vec::new();
     };
-    let named = std::fs::read_to_string(dir.join("cert.pem"))
-        .is_ok_and(|pem| certificate_names_ip(&pem, address));
+    let named =
+        read_cert_pem(&dir.join("cert.pem")).is_some_and(|pem| certificate_names_ip(&pem, address));
     if named {
         Vec::new()
     } else {
@@ -1084,6 +1100,27 @@ IGDdNWfjX5UBKA6gWd9Xj5y8btMNRx6euogEjauxUgjt
             "not a pem",
             std::net::Ipv4Addr::LOCALHOST
         ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_or_oversized_certificate_counts_as_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real.pem");
+        std::fs::write(&real, CERT).unwrap();
+        std::os::unix::fs::symlink(&real, dir.path().join("cert.pem")).unwrap();
+        assert_eq!(
+            missing_addresses(dir.path(), Some("192.168.1.20")),
+            vec!["192.168.1.20".to_string()]
+        );
+        let big = tempfile::tempdir().unwrap();
+        let mut text = " ".repeat(70 * 1024);
+        text.push_str(CERT);
+        std::fs::write(big.path().join("cert.pem"), text).unwrap();
+        assert_eq!(
+            missing_addresses(big.path(), Some("192.168.1.20")),
+            vec!["192.168.1.20".to_string()]
+        );
     }
 
     #[test]
