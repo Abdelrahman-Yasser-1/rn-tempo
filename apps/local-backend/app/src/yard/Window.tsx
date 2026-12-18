@@ -639,6 +639,14 @@ function SignalWindow() {
             onClose={() => {
               setConnecting(null);
             }}
+            {...(canEditSettings(roleFor(connectBackend.path))
+              ? {
+                  onSettings: () => {
+                    setConnecting(null);
+                    open(connectBackend.path, 'settings');
+                  },
+                }
+              : {})}
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>
