@@ -31,6 +31,8 @@ export interface CertInfo {
   hasCert: boolean;
   hasCa: boolean;
   lan: string | null;
+  /** Current LAN addresses the certificate does not name (M12). */
+  missingAddresses: string[];
 }
 
 /** One of the fixed engine commands the app may run. */

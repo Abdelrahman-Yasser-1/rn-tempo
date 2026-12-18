@@ -61,7 +61,7 @@ export function makeApi(overrides: Partial<Api> = {}): Api {
     stopBackend: vi.fn(() => Promise.resolve(STOPPED)),
     admin: vi.fn(unexpected('admin')),
     tryIt: vi.fn(unexpected('tryIt')),
-    certInfo: vi.fn(() => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20' })),
+    certInfo: vi.fn(() => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] })),
     engineCli: vi.fn(() => Promise.resolve({ code: 0, stdout: 'done', stderr: '' })),
     checkOpenapi: vi.fn(() => Promise.resolve(null)),
     exportSnapshot: vi.fn(() => Promise.resolve(null)),
