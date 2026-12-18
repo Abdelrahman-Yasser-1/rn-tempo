@@ -11,8 +11,12 @@ it('AC-1 lists the four client addresses and the phone QR on the Your app tab', 
   expect(addresses.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
   expect(await addresses.findByText('https://192.168.1.20:8556')).toBeInTheDocument();
   expect(addresses.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
-  expect(screen.getByRole('img', { name: /QR/ })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'QR code for the phone API address' })).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Your app' })).toHaveAttribute('aria-selected', 'true');
+});
+it('AC-M23: UX-17 Connect is the one QR: over HTTPS it also has the CA download for a phone', async () => {
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
+  expect(await screen.findByRole('img', { name: 'QR code to download the CA on a phone' })).toBeInTheDocument();
 });
 it('AC-2 does not offer stopped addresses or fabricate a network address', () => {
   renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());

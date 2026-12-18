@@ -1,11 +1,8 @@
-import { useState } from 'react';
 
-import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { backendSubtitle } from './BackendState';
 import { BackendSwitcher } from './BackendSwitcher';
-import { DeviceQrSheet } from './DeviceQrSheet';
 import { Icon } from './Icon';
 import { AREA_NAMES, PLACE_NAMES } from './places';
 import type { Area, Place } from './signalStore';
@@ -44,8 +41,6 @@ export function Toolbar({
   canManage: boolean;
 }>) {
   const engine = useEngineActions();
-  const api = useApi();
-  const [qr, setQr] = useState(false);
   return (
     <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
       {sidebarVisible !== undefined && (
@@ -102,18 +97,6 @@ export function Toolbar({
           <button type="button" onClick={onConnect}>
             Connect
           </button>
-          {api.team === null && (
-            <button
-              type="button"
-              disabled={backend.state !== 'running'}
-              title={backend.state === 'running' ? undefined : 'Start the backend first'}
-              onClick={() => {
-                setQr(true);
-              }}
-            >
-              Device QR
-            </button>
-          )}
         </>
       ) : (
         canCreate && (
@@ -129,14 +112,6 @@ export function Toolbar({
       )}
       <button type="button" className="signal-quiet" aria-label="Help for this screen" title="Help (⌘?)" onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}
-      {qr && backend && (
-        <DeviceQrSheet
-          backend={backend}
-          onClose={() => {
-            setQr(false);
-          }}
-        />
-      )}
     </header>
   );
 }

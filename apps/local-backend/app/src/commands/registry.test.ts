@@ -31,7 +31,6 @@ describe('Signal commands', () => {
         'backend:start-stop',
         'backend:restart',
         'backend:connect',
-        'backend:device-qr',
         'backend:share',
         'backend:copy-address',
         'backend:show-in-finder',
@@ -94,7 +93,6 @@ describe('Signal commands', () => {
       'backend:start-stop',
       'backend:restart',
       'backend:connect',
-      'backend:device-qr',
       'backend:share',
       'backend:copy-address',
       'backend:show-in-finder',
@@ -169,7 +167,6 @@ describe('Signal commands', () => {
     for (const [id, action] of [
       ['backend:restart', actions.restart],
       ['backend:connect', actions.connect],
-      ['backend:device-qr', actions.deviceQr],
       ['backend:share', actions.share],
       ['backend:copy-address', actions.copyAddress],
       ['backend:show-in-finder', actions.reveal],
@@ -279,5 +276,17 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     expect(platformOf('Win32')).toBe('windows');
     expect(platformOf('Linux x86_64')).toBe('linux');
     expect(platformOf('', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('windows');
+  });
+});
+
+describe('AC-M23: UX-17 one QR', () => {
+  it('AC-M23: UX-17 lists one command for the QR, and it opens Connect', async () => {
+    const actions = makeActions();
+    const live = { ...context, running: true, desktop: true, anyRunning: true };
+    const commands = createRegistry(actions, projects, live);
+    const qr = commands.filter((c) => /QR/.test(c.title));
+    expect(qr.map((c) => c.id)).toEqual(['backend:connect']);
+    expect(await executeCommand(commands, 'backend:connect', live)).toBe(true);
+    expect(actions.connect).toHaveBeenCalledOnce();
   });
 });

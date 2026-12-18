@@ -320,18 +320,6 @@ export function Home({
                             },
                           ]
                         : []),
-                      ...(api.team === null && onShare
-                        ? [
-                            {
-                              id: 'share',
-                              label: 'Share a link…',
-                              disabledReason: menu.backend.state === 'running' ? undefined : 'Start the backend first',
-                              onSelect: () => {
-                                onShare(menu.backend);
-                              },
-                            },
-                          ]
-                        : []),
                       {
                         id: 'remove',
                         label: 'Remove from list',

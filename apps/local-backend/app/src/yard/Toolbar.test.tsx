@@ -39,8 +39,9 @@ it('AC-2 describes Home and opens search', () => {
   screen.getByRole('button', { name: /Help/ }).click();
   expect(callbacks.onHelp).toHaveBeenCalledOnce();
 });
-it('AC-4 opens the device QR for a running local backend (T17.F4)', async () => {
+it('AC-M23: UX-17 has no Device QR: Connect holds the QR', () => {
   renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="mocks" />, makeApi());
-  fireEvent.click(screen.getByRole('button', { name: 'Device QR' }));
-  expect(await screen.findByRole('dialog', { name: 'Device QR for shop' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Device QR' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+  expect(callbacks.onConnect).toHaveBeenCalled();
 });

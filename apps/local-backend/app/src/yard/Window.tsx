@@ -32,7 +32,6 @@ import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
 import { canShare } from '../share/useShare';
-import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
@@ -84,7 +83,6 @@ function SignalWindow() {
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
   /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
   const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
-  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -231,7 +229,7 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || sharing !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
+    modalOpen: dialog !== null || connecting !== null || sharing !== null || removing !== null || shortcuts || helpPage !== null,
     helpAvailable: connecting !== null && helpPage === null,
     tipsEnabled: tips.enabled,
     canShare: canShare(api),
@@ -258,9 +256,6 @@ function SignalWindow() {
       },
       connect: () => {
         if (backend) setConnecting(backend);
-      },
-      deviceQr: () => {
-        if (backend) setQrFor(backend);
       },
       share: () => {
         if (backend) setSharing(backend);
@@ -635,14 +630,6 @@ function SignalWindow() {
             backend={list.find((b) => b.path === sharing.path) ?? sharing}
             onClose={() => {
               setSharing(null);
-            }}
-          />
-        )}
-        {qrFor && (
-          <DeviceQrSheet
-            backend={qrFor}
-            onClose={() => {
-              setQrFor(null);
             }}
           />
         )}

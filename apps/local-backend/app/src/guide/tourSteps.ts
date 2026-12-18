@@ -23,7 +23,7 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   devices: [
     { target: 'section[aria-labelledby="signal-devices"]', title: 'Devices', text: 'Simulators, emulators and USB devices on this computer, each with whether it trusts HTTPS.' },
     { target: 'ul[aria-label="Devices"] li', title: 'HTTPS trust', text: 'Not installed means HTTPS calls from that device fail. Connect shows the fix for each one.' },
-    { target: '[aria-label^="Device QR for "]', title: 'QR', text: 'A phone on the same Wi-Fi opens your running backend from this code.' },
+    { target: '[aria-label^="Connect "]', title: 'Connect', text: 'Addresses, a code snippet and the QR a phone on the same Wi-Fi scans to reach your backend.' },
   ],
   agents: [
     { target: '[aria-label="Connect an agent"]', title: 'Connect an agent', text: 'Copy the setup for Claude, Codex or Cursor. The agent then reads and changes this backend over MCP.' },
