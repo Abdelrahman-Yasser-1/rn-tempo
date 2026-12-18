@@ -1143,3 +1143,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Table settings and the preview open on demand (UX-8). */
+.mocks-disclosure > summary {
+  cursor: pointer;
+  margin-bottom: var(--md-s4);
+}
+.mocks-disclosure:not([open]) {
+  align-self: start;
+}
