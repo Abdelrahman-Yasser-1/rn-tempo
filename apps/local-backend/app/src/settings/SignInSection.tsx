@@ -97,7 +97,7 @@ function Addresses({ view }: { view: OauthView }) {
             <dt>{label}</dt>
             <dd>
               <code>{view.endpoints[key]}</code>
-              <CopyButton text={view.endpoints[key]} label={`Copy ${label}`} />
+              <CopyButton text={view.endpoints[key]} name={`Copy ${label}`} />
             </dd>
           </div>
         ))}
