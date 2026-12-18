@@ -1,3 +1,4 @@
+import { HelpIcon } from '../guide/HelpIcon';
 import { useId, type ReactNode } from 'react';
 
 import { Switch as ControlSwitch } from '../ui/controls';
@@ -7,6 +8,17 @@ import { Switch as ControlSwitch } from '../ui/controls';
  * that one control and the help describes it (`${htmlFor}-help`); without it the controls form a named group. A `wide`
  * row puts its control under the name, for a table that needs the whole width.
  */
+/** Help under a label is one sentence; the rest opens from ? beside it (UX-19). */
+function ShortHelp({ text }: Readonly<{ text: string }>) {
+  const split = /^(.+?[.!?])\s+(\S.*)$/s.exec(text);
+  if (split === null) return text;
+  return (
+    <>
+      {split[1]} <HelpIcon text={split[2] ?? ''} />
+    </>
+  );
+}
+
 export function SettingRow({ label, help, htmlFor, wide = false, children }: { label: string; help?: ReactNode; htmlFor?: string; wide?: boolean; children: ReactNode }) {
   const id = useId();
   const helpId = htmlFor === undefined ? `${id}-help` : `${htmlFor}-help`;
@@ -24,7 +36,7 @@ export function SettingRow({ label, help, htmlFor, wide = false, children }: { l
         )}
         {help === undefined ? null : (
           <p id={helpId} className="settings-row-help">
-            {help}
+            {typeof help === 'string' ? <ShortHelp text={help} /> : help}
           </p>
         )}
       </div>

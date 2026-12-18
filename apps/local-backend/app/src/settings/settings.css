@@ -81,8 +81,9 @@
 }
 .settings-head p {
   margin: var(--md-s2) 0 0;
-  color: var(--md-faint);
-  font-family: var(--md-mono);
+  color: var(--md-dim);
+  /* A subtitle is prose, so it uses the text face, not mono (UX-19). */
+  font-family: var(--md-ui);
   font-size: var(--md-fs-sm);
 }
 .settings-fieldset {
