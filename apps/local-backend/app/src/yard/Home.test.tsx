@@ -216,6 +216,17 @@ it('AC-M23: UX-4 a port clash shows once, on the card, with a Use port button th
     expect(api.startBackend).toHaveBeenLastCalledWith(STOPPED.path, 8557);
   });
 });
+it('AC-M23: UX-4 a start the engine refuses outright shows once, on the card', async () => {
+  const api = makeApi({
+    listBackends: () => Promise.resolve([STOPPED]),
+    startBackend: vi.fn(() => Promise.reject(new Error('Only the owner can start this backend.'))),
+  });
+  renderWithApi(<Home {...props()} />, api);
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+  expect(await within(card).findByText('Only the owner can start this backend.')).toBeInTheDocument();
+  expect(screen.getAllByText('Only the owner can start this backend.')).toHaveLength(1);
+});
 it('AC-M16: a fresh profile sees one nudge on Home', async () => {
   localStorage.clear();
   renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
