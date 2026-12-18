@@ -35,8 +35,8 @@ const entry = (id: string, title: string, undo?: string, ok = true): AgentActivi
   ...(undo === undefined ? {} : { undo }),
 });
 
-function setup(entries: AgentActivityEntry[] = []) {
-  let settings: McpSettingsInfo = { enabled: true, profile: 'standard', disabledTools: [] };
+function setup(entries: AgentActivityEntry[] = [], enabled = true) {
+  let settings: McpSettingsInfo = { enabled, profile: 'standard', disabledTools: [] };
   const restored: string[] = [];
   const admin = adminRoutes({
     'GET /mcp': () => statusOf(settings),
@@ -97,7 +97,7 @@ it('AC-G4: turns access off and changes the profile', async () => {
   expect(await screen.findByText('1 of 3 tools are on. These settings apply to every backend on this computer.')).toBeInTheDocument();
   fireEvent.click(off);
   await waitFor(() => expect(settings().enabled).toBe(false));
-  expect(await screen.findByText('Turn agent access on to get the address and setup.')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Turn on MCP for shop' })).toBeInTheDocument();
 });
 
 it('AC-G4: lists tool calls and undoes a whole batch after asking', async () => {
@@ -120,4 +120,15 @@ it('AC-G4: groups calls by the snapshot that undoes them', () => {
     ['s1', 2],
     ['s2', 1],
   ]);
+});
+
+it('AC-M23: UX-20 with MCP off the page has one action, Turn on MCP for the backend, and it turns MCP on', async () => {
+  const { settings } = setup([], false);
+  const turnOn = await screen.findByRole('button', { name: 'Turn on MCP for shop' });
+  expect(turnOn).toHaveClass('primary');
+  expect(screen.queryByRole('region', { name: 'Agent access' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Learn more' })).toBeInTheDocument();
+  fireEvent.click(turnOn);
+  await waitFor(() => { expect(settings().enabled).toBe(true); });
+  expect(await screen.findByRole('region', { name: 'Agent access' })).toBeInTheDocument();
 });
