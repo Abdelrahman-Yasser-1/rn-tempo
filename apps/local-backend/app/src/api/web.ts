@@ -1,6 +1,6 @@
 import { WEB_CAPABILITIES, problemMessage, type Backend, type WebSession } from './client';
 import type { ApiKeyInfo, AuditEntry, AuditFilter, KeyScope, Me, Member, MemberRole, SetupLink, TeamAccount, TeamApi } from './team';
-import type { BackendStatus, CertInfo, CliOutput, EventsState, HttpReply, HttpRequest, ImportFile, RequestEntry, RequestEvent, UploadProgress, UploadSummary } from './types';
+import type { BackendStatus, CertInfo, CreatedBackend, CliOutput, EventsState, HttpReply, HttpRequest, ImportFile, RequestEntry, RequestEvent, UploadProgress, UploadSummary } from './types';
 
 /** Header the server requires on every mutating request made with the session cookie. */
 export const CSRF_HEADER = 'x-csrf-token';
@@ -245,7 +245,7 @@ export function createWebTransport(deps: WebDeps): Backend {
       return found;
     },
     pickNewFolder: unsupported('Choosing a folder'),
-    createBackend: (path, name, preset, port) => hub<BackendStatus>('POST', '/backends', { id: path, name, preset, port }),
+    createBackend: (path, name, preset, port) => hub<CreatedBackend>('POST', '/backends', { id: path, name, preset, port }),
     openBackend: unsupported('Choosing a folder'),
     removeBackend: async (path) => {
       closeStream(path);

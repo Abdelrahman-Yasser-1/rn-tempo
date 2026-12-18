@@ -3,14 +3,21 @@ import { useState } from 'react';
 
 import { useApi, useCapabilities } from '../api/context';
 import { slugify } from '../api/web';
-import type { BackendStatus, FolderPick, Preset } from '../api/types';
+import type { BackendStatus, CreatedBackend, FolderPick, Preset } from '../api/types';
 import { BRAND } from '../brand';
+import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { markDemo } from '../guide/demo';
 import { ImportDialog } from '../tabs/ImportDialog';
 import { RadioGroup } from '../ui/controls';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
+
+/** The line for a backend that got another port than the one wanted, or `null`. */
+export function portNotice(created: CreatedBackend): string | null {
+  const change = created.portChange;
+  return change === undefined || change === null ? null : `Port ${String(change.requested)} was taken, so ${created.name} uses ${String(change.assigned)}.`;
+}
 
 /** What a new backend starts with. "From OpenAPI" creates a blank backend, starts it and opens the import dialog. */
 type Start = Preset | 'openapi';
@@ -143,6 +150,7 @@ function NewWebBackendDialog({
   onCreated: (backend: BackendStatus) => void;
 }) {
   const api = useApi();
+  const { addToast } = useToast();
   const [start, setStart] = useState<Start>('tempo-template');
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
@@ -157,6 +165,8 @@ function NewWebBackendDialog({
   const create = useMutation({
     mutationFn: () => api.createBackend(folder, name.trim(), presetOf(start), portNumber ?? null),
     onSuccess: (backend) => {
+      const notice = portNotice(backend);
+      if (notice !== null) addToast({ message: notice });
       if (start === 'shop-demo') markDemo(backend.path);
       if (start === 'openapi') setCreated(backend);
       else onCreated(backend);
@@ -246,6 +256,7 @@ function NewDesktopBackendDialog({
   onCreated: (backend: BackendStatus) => void;
 }) {
   const api = useApi();
+  const { addToast } = useToast();
   const [folder, setFolder] = useState<FolderPick | null>(null);
   const [start, setStart] = useState<Start>('tempo-template');
   const [name, setName] = useState('');
@@ -278,6 +289,8 @@ function NewDesktopBackendDialog({
       );
     },
     onSuccess: (backend) => {
+      const notice = portNotice(backend);
+      if (notice !== null) addToast({ message: notice });
       if (start === 'shop-demo') markDemo(backend.path);
       if (start === 'openapi') setCreated(backend);
       else onCreated(backend);

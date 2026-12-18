@@ -2,6 +2,7 @@ import type { MenuModel } from '../commands/menu';
 import type { TeamApi } from './team';
 import type {
   BackendStatus,
+  CreatedBackend,
   CertInfo,
   CliAction,
   CliOutput,
@@ -84,7 +85,7 @@ export interface Backend {
   backendStatus: (path: string) => Promise<BackendStatus>;
   /** Step 1 of New backend: a folder dialog. `null` when cancelled. */
   pickNewFolder: () => Promise<FolderPick | null>;
-  createBackend: (path: string, name: string, preset: Preset, port: number | null) => Promise<BackendStatus>;
+  createBackend: (path: string, name: string, preset: Preset, port: number | null) => Promise<CreatedBackend>;
   /** A folder dialog, then the backend is added. `null` when cancelled. */
   openBackend: () => Promise<BackendStatus | null>;
   removeBackend: (path: string) => Promise<void>;

@@ -4,6 +4,16 @@ import type { RequestEntry } from './admin-api.gen';
 
 export type RunState = 'stopped' | 'starting' | 'running' | 'error';
 
+/** Why a new backend got another port than the one wanted (UX-4). */
+export interface PortChange {
+  requested: number;
+  assigned: number;
+  reason: string;
+}
+
+/** What creating a backend answers: its status, and the port change when its port was taken. */
+export type CreatedBackend = BackendStatus & { portChange?: PortChange | null };
+
 export interface BackendStatus {
   path: string;
   name: string;
