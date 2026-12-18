@@ -5,7 +5,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
 import { ConfirmDialog } from '../components';
-import { Tip, useTips } from '../guide/Tip';
+import { useTips } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
@@ -191,11 +191,8 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
           <h2>{currentSection?.label}</h2>
           <p>{currentSection?.id === 'server' ? serverAbout(backend) : currentSection?.about}</p>
         </div>
-        {canEdit ? (
-          <Tip id="settings-save-bar" screen="settings">
-            Changes to Server and HTTPS, Responses, Simulate and Sign-in and OAuth wait in the save bar until you save them.
-          </Tip>
-        ) : (
+        {/* The save bar explains itself when a change appears; no tip repeats it (UX-19). */}
+        {canEdit ? null : (
           <div className="settings-callout settings-view-only" role="status" aria-label="View only">
             <strong>View only</strong>
             <p>You are {role === 'admin' || role === 'editor' ? 'an' : 'a'} {role} on this team server. Ask an admin to change settings.</p>
@@ -224,7 +221,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
             <strong>
               {changes.length} unsaved change{changes.length === 1 ? '' : 's'}
             </strong>
-            <span>{changes.join(', ')}</span>
+            <span>{changes.join(', ')}. Nothing is saved until you save.</span>
             <button type="button" className="ghost" disabled={save.isPending} onClick={() => { setDiscarding(true); }}>
               Discard
             </button>

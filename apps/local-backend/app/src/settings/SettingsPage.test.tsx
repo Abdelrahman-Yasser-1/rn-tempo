@@ -149,6 +149,21 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(within(section).getByRole('switch', { name: 'HTTPS' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('AC-M23: UX-19 no section repeats the save-bar explanation, and long help is one line plus ?', async () => {
+    localStorage.clear();
+    setup();
+    await server();
+    const nav = screen.getByRole('navigation', { name: 'Settings sections' });
+    for (const button of within(nav).getAllByRole('button')) {
+      fireEvent.click(button);
+      expect(screen.queryAllByText(/wait in the save bar/)).toHaveLength(0);
+    }
+    // Help written with inline code (a template example) stays as written; plain help is one sentence.
+    for (const help of [...document.querySelectorAll('.settings-row-help')].filter((el) => el.querySelector('code') === null)) {
+      expect(help.textContent.replace(/\?$/, '').trim(), help.textContent).not.toMatch(/\.\s+\S/);
+    }
+  });
+
   it('AC-M16: Settings holds Hide all tips, which turns every tip off', async () => {
     localStorage.clear();
     setup();
@@ -185,7 +200,8 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(await within(section).findByText(/Device discovery and installing the CA run in the desktop app/)).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Make a new certificate…' })).toBeInTheDocument();
     expect(within(section).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
-    expect(within(section).queryByRole('button', { name: /Android|iOS|simulator/i })).toBeNull();
+    // `?` help may mention a simulator; only real buttons are device actions.
+    expect(within(section).queryAllByRole('button', { name: /Android|iOS|simulator/i }).filter((el) => el.tagName === 'BUTTON')).toHaveLength(0);
     expect(api.listDevices).not.toHaveBeenCalled();
     expect(screen.queryByLabelText('Public API access')).toBeNull();
   });
@@ -268,7 +284,8 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const simulate = screen.getByRole('region', { name: 'Simulate' });
     const simulation = await within(simulate).findByRole('switch', { name: 'Simulation' });
     expect(simulation).toBeChecked();
-    expect(within(simulate).getByText(/5% server errors \(500\)\. Turn it off here or from the bar on any screen\./)).toBeInTheDocument();
+    expect(within(simulate).getByText(/5% server errors \(500\)\./)).toBeInTheDocument();
+    expect(within(simulate).getByRole('button', { name: 'Turn it off here or from the bar on any screen.' })).toBeInTheDocument();
     await userEvent.click(simulation);
     expect(simulation).not.toBeChecked();
     expect(within(simulate).getByLabelText('Server errors')).toHaveValue('0');
