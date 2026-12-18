@@ -7,7 +7,7 @@ level: advanced
 ---
 # Local backend security
 
-`serve --require-trust` makes handler endpoints return 503 **Folder not trusted** until you trust the folder in Mockyard. Other endpoints work. Trust is remembered by real path in `~/.tempo-local-backend/trusted-folders.json`, outside the backend. Revoking trust takes effect immediately. MCP refuses handler writes while untrusted. CLI `create` trusts new folders; plain CLI `serve` keeps running handlers without the gate.
+`serve --require-trust` makes handler endpoints return 503 **Folder not trusted** until you trust the folder in Mockyard. Other endpoints work. Trust is remembered by real path in `~/.tempo-local-backend/trusted-folders.json`, outside the backend. In the desktop app a banner offers Trust folder, and Settings, Folder trust offers Stop trusting; handler routes read Blocked until trusted. Revoking trust takes effect immediately. MCP refuses handler writes while untrusted. CLI `create` trusts new folders; plain CLI `serve` keeps running handlers without the gate.
 
 `listenOnNetwork: false` in `backend.json` binds `127.0.0.1`; true binds `0.0.0.0`. Missing means true for compatibility. Restart after changing this setting. Mobile app and Shop demo presets use the network; other presets use loopback.
 

@@ -10,6 +10,7 @@ import { EmptyState } from '../components/EmptyState';
 import { useToast } from '../components/Toast';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useMe, useRole, Write } from '../hooks/team';
+import { useTrust } from '../hooks/trust';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { ExportMenu } from '../tabs/ExportMenu';
@@ -48,6 +49,7 @@ export function MocksScreen({
   const api = useApi();
   const me = useMe();
   const role = useRole();
+  const trust = useTrust(backend, role === 'owner');
   const { addToast } = useToast();
   const refresh = useRefresh(path);
   const definition = useAdminQuery<Definition>(path, '/definition');
@@ -258,6 +260,7 @@ export function MocksScreen({
               const { hits, last } = statFor(stats.data?.endpoints, endpoint.id);
               const on = endpoint.id === selected?.id;
               const pin = pinOf(endpoint);
+              const blocked = trust.blocked && endpoint.type === 'handler';
               return (
                 <div
                   key={endpoint.id}
@@ -265,7 +268,7 @@ export function MocksScreen({
                   aria-selected={on}
                   tabIndex={on ? 0 : -1}
                   data-route={endpoint.id}
-                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}`}
+                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}${blocked ? ', blocked until trusted' : ''}`}
                   className="mocks-row"
                   onClick={(event) => {
                     event.currentTarget.focus();
@@ -286,6 +289,11 @@ export function MocksScreen({
                     {last === null ? null : <span className={`mocks-status ${statusTone(last)}`}>{last}</span>}
                     <span className="mocks-hits">{hits}</span>
                   </span>
+                  {blocked ? (
+                    <span className="mocks-pin warn" aria-hidden="true">
+                      Blocked until trusted
+                    </span>
+                  ) : null}
                   {pin === null ? null : (
                     <span className={`mocks-pin ${pin.tone}`} aria-hidden="true">
                       {pin.label}

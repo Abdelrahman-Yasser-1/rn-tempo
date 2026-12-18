@@ -867,6 +867,17 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 .yard-simbar strong {
   font-weight: 600;
 }
+.yard-trustbar code {
+  font-family: var(--md-mono);
+}
+.yard-trustbar .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .yard-simbar-act {
   flex: none;
   min-height: 0;
