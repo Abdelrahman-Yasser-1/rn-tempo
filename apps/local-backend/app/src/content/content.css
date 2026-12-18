@@ -521,7 +521,8 @@
   gap: var(--md-s8);
   padding: var(--md-s8) var(--md-s9);
 }
-@media (max-width: 959px) {
+/* "Signed in now" stacks under the users table below 1280 px, so the table keeps its columns (UX-13). */
+@media (max-width: 1279px) {
   .users-body {
     grid-template-columns: minmax(0, 1fr);
   }

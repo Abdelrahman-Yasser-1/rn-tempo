@@ -79,7 +79,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
       </div>
       {full && canWrite ? <p className="muted content-line">This type holds one entry. Edit it, or delete it to start again.</p> : null}
       <ErrorNote error={page.error} />
-      <div className="content-scroll">
+      <div className="content-scroll" data-scroll-x>
         {page.data === undefined ? (
           page.isError ? null : <Skeleton label="Reading the entries" variant="list" />
         ) : items.length === 0 ? (

@@ -948,3 +948,20 @@ fieldset.plain-fieldset legend {
 .modal-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s6); }
 .modal-heading h2 { margin: 0; }
 .modal-close { flex: none; padding: var(--md-s2) var(--md-s4); background: transparent; border-color: transparent; }
+
+/* A wide table scrolls inside its box (data-scroll-x) with its first column held in place and a fade at the edge that
+   still has columns past it (UX-13). The fade is a shadow painted with the box, covered by a local one at the end. */
+[data-scroll-x] {
+  position: relative;
+  overflow-x: auto;
+  background:
+    linear-gradient(to left, var(--md-ink) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--md-chalk) 14%, transparent), transparent) right / 16px 100% no-repeat scroll;
+}
+/* Zero specificity, so a table's own header and row backgrounds still win. */
+:where([data-scroll-x] > table) :where(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--md-ink);
+}
