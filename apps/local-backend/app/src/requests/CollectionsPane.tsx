@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import type {
-  RunnerEnvironment,
   RunnerFolder,
   RunnerHistoryEntry,
   RunnerRequestSummary,
@@ -12,10 +11,6 @@ import { shortUrl } from './model';
 
 export type CollectionsPaneProps = Readonly<{
   tree: RunnerTree | undefined;
-  environments: readonly RunnerEnvironment[];
-  /** Environment files that could not be read. */
-  environmentProblems?: readonly { name: string; message: string }[];
-  environment: string;
   history: readonly RunnerHistoryEntry[];
   /** The saved request open in the current tab, marked in the list. */
   current?: string;
@@ -25,9 +20,6 @@ export type CollectionsPaneProps = Readonly<{
   error?: string | null;
   onOpen: (summary: RunnerRequestSummary) => void;
   onNew: () => void;
-  onEnvironment: (name: string) => void;
-  /** Opens the environments editor. */
-  onManage?: () => void;
   onRestore: (entry: RunnerHistoryEntry) => void;
   /** Opens History (R11) with every send kept. */
   onHistory: () => void;
@@ -192,12 +184,30 @@ function Folder({
 /** The left column of Requests (R1): saved collections, the environments and the latest sends. */
 export function CollectionsPane(props: CollectionsPaneProps) {
   const [filter, setFilter] = useState('');
-  const { tree, environments, environment, history } = props;
+  // One list with a switch: saved requests or the latest sends (UX-15). Environments live in the toolbar.
+  const [mode, setMode] = useState<'collections' | 'history'>('collections');
+  const { tree, history } = props;
   return (
     <nav className="runner-collections" aria-label="Collections">
       <div className="runner-collections-head">
-        <h2>Collections</h2>
-        {props.canWrite && (
+        <h2 className="sr-only">Collections and history</h2>
+        <div className="runner-switch" role="radiogroup" aria-label="List">
+          {(['collections', 'history'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={mode === id}
+              className={mode === id ? 'selected' : 'ghost'}
+              onClick={() => {
+                setMode(id);
+              }}
+            >
+              {id === 'collections' ? 'Collections' : 'History'}
+            </button>
+          ))}
+        </div>
+        {props.canWrite && mode === 'collections' && (
           <button
             type="button"
             className="ghost"
@@ -209,6 +219,8 @@ export function CollectionsPane(props: CollectionsPaneProps) {
           </button>
         )}
       </div>
+      {mode === 'collections' && (
+        <>
       <input
         type="search"
         className="runner-filter"
@@ -245,42 +257,14 @@ export function CollectionsPane(props: CollectionsPaneProps) {
           {tree.problems.map((problem) => problem.path).join(', ')}.
         </p>
       )}
-      <h3 className="runner-section">Environments</h3>
-      <ul className="runner-environments" aria-label="Environments">
-        {environments.map((item) => (
-          <li key={item.name}>
-            <button
-              type="button"
-              aria-pressed={item.name === environment}
-              onClick={() => {
-                props.onEnvironment(item.name);
-              }}
-            >
-              <span className="runner-env-dot" aria-hidden="true" />
-              <span>{item.name}</span>
-              {item.name === environment && <span className="runner-count">active</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {props.onManage !== undefined && (
-        <button type="button" className="runner-manage" onClick={props.onManage}>
-          Manage environments
-        </button>
+        </>
       )}
-      {props.environmentProblems !== undefined && props.environmentProblems.length > 0 && (
-        <p className="runner-muted">
-          Could not read{' '}
-          {props.environmentProblems
-            .map((problem) => `environments/${problem.name}.json`)
-            .join(', ')}
-          .
-        </p>
+      {mode === 'history' && history.length === 0 && (
+        <p className="runner-muted">Nothing sent yet. Requests you send show up here.</p>
       )}
-      {history.length > 0 && (
+      {mode === 'history' && history.length > 0 && (
         <>
           <div className="runner-section-row">
-            <h3 className="runner-section">History</h3>
             <button
               type="button"
               className="runner-section-more"

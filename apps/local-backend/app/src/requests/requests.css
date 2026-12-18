@@ -80,6 +80,68 @@
 .runner-filter {
   width: 100%;
 }
+/* Collections or History: one list with a switch (UX-15). */
+.runner-switch {
+  display: inline-flex;
+  gap: var(--md-s1);
+  padding: var(--md-s1);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+}
+.runner-collections .runner-switch button {
+  width: auto;
+  padding: var(--md-s2) var(--md-s4);
+  border-radius: var(--md-r1);
+}
+.runner-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--md-s2) var(--md-s4) 0;
+}
+.runner-env-menu {
+  position: relative;
+}
+.runner-env-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  font-size: var(--md-fs-sm);
+}
+.runner-env-pop {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  margin-top: var(--md-s2);
+  padding: var(--md-s3);
+  background: var(--md-panel);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  box-shadow: var(--md-shadow-popover);
+}
+.runner-env-pop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.runner-env-pop li button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  text-align: left;
+  padding: var(--md-s2) var(--md-s4);
+}
+.runner-env-pop li button:hover {
+  background: var(--md-elev);
+}
+.runner-env-pop .runner-manage {
+  width: 100%;
+}
+
 .runner-collections ul {
   list-style: none;
   margin: 0;
