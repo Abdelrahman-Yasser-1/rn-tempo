@@ -74,6 +74,9 @@ describe('Record editor (T17.D2, design D3)', () => {
     const editor = await open('1');
     expect(screen.getByRole('grid', { name: 'Records of products' })).toBeInTheDocument();
     expect(within(editor).getByLabelText('name · text *')).toHaveValue('Canvas tote');
+    // UX-23: the * is only drawn; the control itself says it is required.
+    expect(within(editor).getByRole('textbox', { name: 'name · text' })).toHaveAttribute('aria-required', 'true');
+    expect(within(editor).getByRole('textbox', { name: 'price · number' })).not.toHaveAttribute('aria-required');
     expect(within(editor).getByLabelText('price · number')).toHaveValue('320');
     expect(within(editor).getByRole('switch', { name: 'in_stock · boolean' })).toBeChecked();
     expect(within(editor).getByLabelText('released · date and time')).toHaveValue('2026-11-30T10:00:00Z');

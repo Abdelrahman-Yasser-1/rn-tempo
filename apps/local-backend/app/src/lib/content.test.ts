@@ -58,11 +58,19 @@ describe('content forms', () => {
 });
 
 describe('AC-M23: UX-23 field labels', () => {
-  it('AC-M23: UX-23 says the type once, as one short qualifier, with * for required', () => {
-    expect(fieldLabel('title', FIELD_WORDS.string, true)).toBe('title · text *');
-    expect(fieldLabel('body (Markdown)', FIELD_WORDS.richText, false)).toBe('body (Markdown)');
-    expect(fieldLabel('body', FIELD_WORDS.richText, false)).toBe('body · Markdown');
-    expect(fieldLabel('price', 'number', false)).toBe('price · number');
-    expect(fieldLabel('summary text', FIELD_WORDS.text, false)).toBe('summary text · long text');
+  it('AC-M23: UX-23 says the type once, as one short qualifier; the * is drawn apart from the name', () => {
+    expect(fieldLabel('title', FIELD_WORDS.string)).toBe('title · text');
+    expect(fieldLabel('body (Markdown)', FIELD_WORDS.richText)).toBe('body (Markdown)');
+    expect(fieldLabel('body', FIELD_WORDS.richText)).toBe('body · Markdown');
+    expect(fieldLabel('price', 'number')).toBe('price · number');
+    expect(fieldLabel('summary text', FIELD_WORDS.text)).toBe('summary text · long text');
+  });
+
+  it('AC-M23: UX-23 the type is left off only when the name says it as whole words', () => {
+    expect(fieldLabel('update', 'date')).toBe('update · date');
+    expect(fieldLabel('context', 'text')).toBe('context · text');
+    expect(fieldLabel('release date', 'date')).toBe('release date');
+    expect(fieldLabel('publishDate', 'date')).toBe('publishDate');
+    expect(fieldLabel('created_at_date', 'date')).toBe('created_at_date');
   });
 });

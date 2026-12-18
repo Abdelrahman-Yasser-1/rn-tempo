@@ -121,11 +121,13 @@ export function RecordEditor({ backend, table, row, canWrite, onStep, onChanged,
           const id = `${base}-${field.name}`;
           const problem = problems[field.name];
           const problemId = problem === undefined ? undefined : `${id}-problem`;
-          const label = fieldLabel(field.name, typeLabel(field, saved[field.name]), field.required === true);
+          const required = field.required === true;
+          const label = fieldLabel(field.name, typeLabel(field, saved[field.name]));
+          const mark = required ? <span aria-hidden="true"> *</span> : null;
           const labelled = field.type === 'relation' || field.type === 'media';
           return (
             <div key={field.name} className={field.type === 'boolean' ? 'content-record-field inline' : 'content-record-field'}>
-              {labelled ? <span className="content-record-label">{label}</span> : <label className="content-record-label" htmlFor={id}>{label}</label>}
+              {labelled ? <span className="content-record-label">{label}{mark}</span> : <label className="content-record-label" htmlFor={id}>{label}{mark}</label>}
               <FieldControl
                 backend={backend}
                 field={field}

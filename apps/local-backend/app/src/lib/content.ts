@@ -27,10 +27,19 @@ export const FIELD_WORDS: Record<ContentFieldType, string> = {
   list: 'list',
 };
 
-/** A field's label: its name, the type once (left off when the name already says it), and * when required (UX-23). */
-export function fieldLabel(name: string, word: string, required: boolean): string {
-  const says = name.toLowerCase().includes(word.toLowerCase());
-  return `${name}${says ? '' : ` · ${word}`}${required ? ' *' : ''}`;
+/** The whole words of a name: `publishDate`, `created_at` and `release date` split into their words. */
+const wordsOf = (text: string): string[] =>
+  text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word !== '');
+
+/**
+ * A field's label: its name and the type once, left off when the name already says it in whole words
+ * ("update" does not say "date"). A required field's * is drawn beside it, hidden from screen readers,
+ * and the control carries aria-required (UX-23).
+ */
+export function fieldLabel(name: string, word: string): string {
+  const own = new Set(wordsOf(name));
+  const says = wordsOf(word).every((part) => own.has(part));
+  return `${name}${says ? '' : ` · ${word}`}`;
 }
 
 export const STATUS_WORDS: Record<EntryStatus, string> = { draft: 'Draft', published: 'Published', scheduled: 'Scheduled' };
