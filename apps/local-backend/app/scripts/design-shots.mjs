@@ -253,6 +253,13 @@ const VISITS = [
     probe: { role: 'tab', name: /^ar/ },
   },
   {
+    id: 'content-entry-nine-locales',
+    screens: 'D1 (nine locales, M4)',
+    place: 'Content',
+    steps: [inContent('Content'), { role: 'button', name: /^Open / }],
+    probe: { role: 'button', name: 'More languages' },
+  },
+  {
     id: 'content-types',
     screens: 'D7',
     place: 'Content',
@@ -533,7 +540,11 @@ const shopFile = join(backends, 'shop', 'backend.json');
 const shop = JSON.parse(readFileSync(shopFile, 'utf8'));
 shop.endpoints.push(...EXTRA_ROUTES);
 // One content type with an entry, so Content shows its entries (D1) and fields (D7) screens.
-shop.content = { locales: ['en', 'ar'], defaultLocale: 'en' };
+// Nine locales (M4): the tabs wrap and the ninth goes behind the More menu; pa-Arab is right to left, ku-Latn is not.
+shop.content = {
+  locales: ['en', 'ar', 'fr', 'es', 'de', 'tr', 'fa', 'pa-Arab', 'ku-Latn'],
+  defaultLocale: 'en',
+};
 shop.contentTypes = [
   {
     name: 'announcement',
