@@ -1,10 +1,11 @@
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AgentRegistry, LIVE_WINDOW_MS, McpConnections } from '../src/mcp/agents.ts';
+import { AgentListBusyError, AgentRegistry, LIVE_WINDOW_MS, McpConnections } from '../src/mcp/agents.ts';
+import { ADMIN_ROLE_TABLE } from '../src/roles.ts';
 import { readOrCreateToken } from '../src/mcp/home.ts';
 import { runMcpStdio } from '../src/mcp/stdio.ts';
 import type { BackendInput } from '../src/schema.ts';
@@ -138,6 +139,36 @@ describe('AC-M19: a token for each agent', () => {
 });
 
 describe('AC-M19: the agent registry', () => {
+  it('AC-M19: the agent routes need the owner role, like the rest of MCP', () => {
+    for (const key of ['GET /mcp/agents', 'POST /mcp/agents', 'DELETE /mcp/agents/:id', 'GET /mcp/connections']) expect(ADMIN_ROLE_TABLE[key], key).toBe('owner');
+  });
+
+  it('AC-M19: a held lock is never bypassed: the write fails with a busy error and the list is unchanged', () => {
+    const dir = tempDir();
+    const registry = new AgentRegistry(dir, () => new Date(), { staleMs: 60_000, waitMs: 300 });
+    const kept = registry.create('kept');
+    // A fresh lock held by someone else for longer than the wait: the writer must give up, not write without it.
+    const lock = join(dir, 'agents.lock');
+    writeFileSync(lock, '');
+    expect(() => registry.create('blocked')).toThrow(AgentListBusyError);
+    expect(() => registry.revoke(kept.id)).toThrow(AgentListBusyError);
+    expect(existsSync(lock)).toBe(true);
+    expect(registry.list().map((agent) => agent.name)).toEqual(['kept']);
+  });
+
+  it('AC-M19: a stale lock left by a crashed writer is taken over', () => {
+    const dir = tempDir();
+    const registry = new AgentRegistry(dir);
+    registry.create('first');
+    const lock = join(dir, 'agents.lock');
+    writeFileSync(lock, '');
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(lock, old, old);
+    registry.create('second');
+    expect(registry.list()).toHaveLength(2);
+    expect(existsSync(lock)).toBe(false);
+  });
+
   it('AC-M19: an authenticate that overlaps a revoke cannot bring the revoked agent back, and creates are not lost', () => {
     const dir = tempDir();
     const a = new AgentRegistry(dir);

@@ -1,7 +1,7 @@
 import type { AdminRoute } from './admin.ts';
 import { jsonReply, problemReply, readJson, type Reply } from './http.ts';
 import { parseActivityReport, type AgentActivity } from './mcp/activity.ts';
-import { AgentNameError, parseAgentName, type AgentRegistry, type McpConnections } from './mcp/agents.ts';
+import { AgentListBusyError, AgentNameError, parseAgentName, type AgentRegistry, type McpConnections } from './mcp/agents.ts';
 import { readOrCreateToken } from './mcp/home.ts';
 import { allows, parseProfile, parseSettingsChange, PermissionError, permissionsFromSettings, readMcpSettings, writeMcpSettings } from './mcp/permissions.ts';
 import { MCP_TOOLS } from './mcp/tools.ts';
@@ -86,6 +86,7 @@ export function adminMcpRoutes(control: McpControl, errorReply: (error: unknown)
           const profile = input.profile === undefined ? readMcpSettings(control.home).profile : parseProfile(String(input.profile));
           return jsonReply(201, control.agents.create(name, profile) satisfies McpAgentCreated, { 'cache-control': 'no-store' });
         } catch (error) {
+          if (error instanceof AgentListBusyError) return problemReply(503, { detail: error.message, headers: { 'retry-after': '1' } });
           return error instanceof AgentNameError || error instanceof PermissionError ? problemReply(400, { detail: error.message }) : errorReply(error);
         }
       },
@@ -95,7 +96,11 @@ export function adminMcpRoutes(control: McpControl, errorReply: (error: unknown)
       pattern: '/mcp/agents/:id',
       handler: (_ctx, params) => {
         if (control.agents === undefined) return unavailable();
-        return control.agents.revoke(params.id ?? '') ? jsonReply(200, { ok: true, id: params.id ?? '' }) : problemReply(404, { detail: `No agent "${params.id ?? ''}".` });
+        try {
+          return control.agents.revoke(params.id ?? '') ? jsonReply(200, { ok: true, id: params.id ?? '' }) : problemReply(404, { detail: `No agent "${params.id ?? ''}".` });
+        } catch (error) {
+          return error instanceof AgentListBusyError ? problemReply(503, { detail: error.message, headers: { 'retry-after': '1' } }) : errorReply(error);
+        }
       },
     },
     { method: 'GET', pattern: '/mcp/connections', handler: () => jsonReply(200, control.connections?.list() ?? []) },
