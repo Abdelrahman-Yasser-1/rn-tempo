@@ -246,6 +246,8 @@ export interface FaultsDef {
   slowDownload?: number;
 }
 
+export type Rotation = 'matching' | 'sequential' | 'random';
+
 interface EndpointBase {
   id: string;
   method: HttpMethodName;
@@ -261,6 +263,8 @@ interface EndpointBase {
   aliases?: string[];
   tags?: string[];
   scenarios?: Record<string, Scenario>;
+  /** How the route's own scenarios answer: by their rules (`matching`, the default), in order or at random (M20). */
+  rotation?: Rotation;
   /** Fingerprint of the endpoint as an API file import made it. */
   importedFrom?: string;
 }
