@@ -26,13 +26,16 @@ function loginOf(definition: Pick<Backend, 'auth'>): { username: string; passwor
  * The request body of a built-in endpoint (`auth`, `users`, `graphql`), or `undefined` when it takes none or is not JSON (`upload`).
  * The same schema feeds the OpenAPI document, `/__docs`, Try it and the Request tab, so they cannot disagree.
  */
-export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, 'auth'>): BuiltinRequest | undefined {
+export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, 'auth'>, secrets: 'redact' | 'include' = 'redact'): BuiltinRequest | undefined {
   const login = loginOf(definition);
+  // The public OpenAPI document and `/__docs` show placeholders: only the admin API (Try it) gets the seed password and OTP code.
+  const password = secrets === 'include' ? login.password : '<password>';
+  const otpCode = secrets === 'include' ? definition.auth.otpCode : '<code>';
   switch (endpoint.type) {
     case 'auth':
       switch (endpoint.action) {
         case 'login':
-          return { body: obj({ username: str, password: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['username', 'password']), bodyRequired: true, example: { username: login.username, password: login.password } };
+          return { body: obj({ username: str, password: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['username', 'password']), bodyRequired: true, example: { username: login.username, password } };
         case 'refresh':
           return { body: obj({ refreshToken: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['refreshToken']), bodyRequired: true, example: { refreshToken: 'the refreshToken from the login answer' } };
         case 'register':
@@ -42,7 +45,7 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
         case 'forgotPassword':
           return { body: obj({ email: str }, ['email']), bodyRequired: true, example: { email: login.email } };
         case 'otpVerify':
-          return { body: obj({ target: str, code: str, purpose: str }, ['target', 'code']), bodyRequired: true, example: { target: login.email, code: definition.auth.otpCode } };
+          return { body: obj({ target: str, code: str, purpose: str }, ['target', 'code']), bodyRequired: true, example: { target: login.email, code: otpCode } };
         case 'otpResend':
           return { body: obj({ target: str, purpose: str }, ['target']), bodyRequired: true, example: { target: login.email } };
         case 'me':

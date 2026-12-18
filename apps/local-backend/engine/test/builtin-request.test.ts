@@ -44,12 +44,15 @@ describe('AC-M8: body schemas and examples for built-in endpoints', () => {
     expect(empty.status).toBe(400);
   });
 
-  it('AC-M8: /__docs (OpenAPI) shows the same required fields and example', async () => {
+  it('AC-M8: /__docs (OpenAPI) shows the same required fields, with placeholders for the password and OTP code', async () => {
     const { url } = await serve(definition);
-    const document = (await (await fetch(`${url}/__docs/openapi.json`)).json()) as { paths: Record<string, Record<string, { requestBody?: { required: boolean; content: Record<string, { schema: { required: string[] }; example: unknown }> } }>> };
+    const raw = await (await fetch(`${url}/__docs/openapi.json`)).text();
+    expect(raw).not.toContain('emilyspass');
+    expect(raw).not.toContain('246810');
+    const document = JSON.parse(raw) as { paths: Record<string, Record<string, { requestBody?: { required: boolean; content: Record<string, { schema: { required: string[] }; example: unknown }> } }>> };
     const media = document.paths['/auth/login']?.post?.requestBody?.content['application/json'];
     expect(media?.schema.required).toEqual(['username', 'password']);
-    expect(media?.example).toEqual({ username: 'emilys', password: 'emilyspass' });
+    expect(media?.example).toEqual({ username: 'emilys', password: '<password>' });
   });
 
   it('AC-M8: every body-taking built-in has rules, and its example is accepted', async () => {
@@ -83,6 +86,6 @@ describe('AC-M8: body schemas and examples for built-in endpoints', () => {
 
   it('AC-M8: a backend without seed users shows a made-up login', () => {
     const document = buildOpenApi(parseBackend({ name: 'x', endpoints: [{ id: 'login', type: 'auth', action: 'login', method: 'POST', path: '/auth/login' }] })) as { paths: Record<string, { post: { requestBody: { content: Record<string, { example: unknown }> } } }> };
-    expect(document.paths['/auth/login']?.post.requestBody.content['application/json']?.example).toEqual({ username: 'username', password: 'password' });
+    expect(document.paths['/auth/login']?.post.requestBody.content['application/json']?.example).toEqual({ username: 'username', password: '<password>' });
   });
 });

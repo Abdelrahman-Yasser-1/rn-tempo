@@ -202,7 +202,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
         if (found === undefined) return problemReply(404, { detail: `No endpoint "${params.id ?? ''}".` });
         const own = found.type === 'static' ? found.request : undefined;
         if (own !== undefined) return jsonReply(200, { source: 'definition', ...(own.body === undefined ? {} : { body: own.body }), ...(own.bodyRequired === undefined ? {} : { bodyRequired: own.bodyRequired }), ...(own.example === undefined ? {} : { example: own.example }) } satisfies EndpointRequestRules);
-        const builtin = builtinRequestOf(found, engine.definition);
+        const builtin = builtinRequestOf(found, engine.definition, 'include');
         return jsonReply(200, (builtin === undefined ? { source: 'none' } : { source: 'builtin', ...builtin }) satisfies EndpointRequestRules);
       },
     },
