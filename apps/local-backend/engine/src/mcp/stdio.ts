@@ -11,7 +11,7 @@ import { DefinitionError } from '../schema.ts';
 import { httpAdminClient } from './admin-client.ts';
 import { BatchTracker } from './batch.ts';
 import { listRunning, mcpHomeDir, readOrCreateToken, type RunningBackendRecord } from './home.ts';
-import { DISABLE_TOOLS_HEADER, PROFILE_HEADER } from './http.ts';
+import { DISABLE_TOOLS_HEADER, PROFILE_HEADER, TRANSPORT_HEADER } from './http.ts';
 import { permissionsFor, readMcpSettings, type McpProfile } from './permissions.ts';
 import { createMcpServer } from './server.ts';
 
@@ -26,6 +26,8 @@ export interface StdioOptions {
   profile?: McpProfile;
   /** Tools to turn off by name, on top of the ones the app turns off. */
   disableTools?: readonly string[];
+  /** The token of a named agent (made in the app). Without it the shared token is used. */
+  token?: string;
   stdin?: Readable;
   stdout?: Writable;
 }
@@ -88,7 +90,7 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
   const record = chooseBackend(listRunning(home), options);
   const local = new StdioServerTransport(options.stdin, options.stdout);
   if (record !== undefined) {
-    const headers: Record<string, string> = { authorization: `Bearer ${readOrCreateToken(home)}` };
+    const headers: Record<string, string> = { authorization: `Bearer ${options.token ?? readOrCreateToken(home)}`, [TRANSPORT_HEADER]: 'stdio' };
     if (options.profile !== undefined) headers[PROFILE_HEADER] = options.profile;
     if (options.disableTools !== undefined && options.disableTools.length > 0) headers[DISABLE_TOOLS_HEADER] = options.disableTools.join(',');
     let current = record;
