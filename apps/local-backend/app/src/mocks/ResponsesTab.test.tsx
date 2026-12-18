@@ -40,6 +40,7 @@ const definition: Definition = {
 function setup({ role = 'owner' }: { role?: Role } = {}) {
   const puts: EndpointDef[] = [];
   const picks: HttpRequest[] = [];
+  const resets: string[] = [];
   let current = definition;
   let active: Record<string, string> = {};
   const api = makeApi({
@@ -56,6 +57,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
         active = Object.fromEntries(Object.entries(active).filter(([key]) => key !== params.id));
         return { ok: true, active };
       },
+      'POST /endpoints/:id/rotation/reset': (_request, params) => (resets.push(params.id ?? ''), { ok: true, endpointId: params.id }),
       'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
       'GET /data/:collection': () => ({ rows: [{ id: 1, title: 'Lamp', category: 'a', ownerId: 3 }], total: 12, skip: 0, limit: 3 }),
       'PUT /endpoints/:id': (request, params) => {
@@ -74,7 +76,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
     </ToastProvider>,
     api,
   );
-  return { puts, picks };
+  return { puts, picks, resets };
 }
 
 const openResponses = async (route?: RegExp) => {
@@ -86,6 +88,32 @@ const chipNames = (list: HTMLElement) => within(list).getAllByRole('option').map
 const saveBar = () => screen.getByRole('group', { name: 'Unsaved response changes' });
 
 describe('Mocks route Responses', () => {
+  it('AC-M20: Rotation is a segmented control that saves the mode, and Reset rotation calls the engine', async () => {
+    const { puts, resets } = setup();
+    await openResponses();
+    const mode = screen.getByRole('radiogroup', { name: 'Rotation' });
+    expect(within(mode).getByRole('radio', { name: 'Matching' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Reset rotation' })).toBeNull();
+    await userEvent.click(within(mode).getByRole('radio', { name: 'Sequential' }));
+    await waitFor(() => { expect(puts).toHaveLength(1); });
+    expect(puts[0]).toMatchObject({ id: 'post.checkout', rotation: 'sequential' });
+    expect(Object.keys(puts[0]?.scenarios ?? {})).toEqual(['card_declined', 'no_auth', 'slow_bank']);
+    expect(await screen.findByText('Each request gets the next scenario, then the first again.')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset rotation' }));
+    await waitFor(() => { expect(resets).toEqual(['post.checkout']); });
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Random' }));
+    await waitFor(() => { expect(puts[1]).toMatchObject({ rotation: 'random' }); });
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Matching' }));
+    await waitFor(() => { expect(puts).toHaveLength(3); });
+    expect(puts[2]).not.toHaveProperty('rotation');
+  });
+
+  it('AC-M20: a viewer sees the mode but cannot change it', async () => {
+    setup({ role: 'viewer' });
+    await openResponses();
+    expect(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Sequential' })).toBeDisabled();
+  });
+
   it('AC-M23: UX-9 a chip click only selects; Make live pins it, Stop pinning unpins, and the mode reads as a sentence', async () => {
     const { picks } = setup();
     const chips = await openResponses();

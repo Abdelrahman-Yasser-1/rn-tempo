@@ -3,7 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type Keybo
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
-import type { CollectionDef, DataPage, EndpointDef, Scenarios } from '../api/types';
+import type { CollectionDef, DataPage, EndpointDef, Rotation, Scenarios } from '../api/types';
+import { RadioGroup } from '../ui/controls';
 import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { KeyValueTable, type KeyValueLabels, type KeyValueRow } from '../components/KeyValueTable';
 import { useToast } from '../components/Toast';
@@ -48,6 +49,13 @@ import {
 } from './responses';
 import { statusTone } from './routes';
 import { Skeleton } from '../ui/Skeleton';
+
+/** How a route's own scenarios answer (M20). Sequential starts again after the last one, and on restart or Reset rotation. */
+const ROTATION_MODES: readonly { id: Rotation; name: string; about: string }[] = [
+  { id: 'matching', name: 'Matching', about: 'The first scenario whose rules match.' },
+  { id: 'sequential', name: 'Sequential', about: 'Each request gets the next scenario, then the first again.' },
+  { id: 'random', name: 'Random', about: 'Each request gets one of the scenarios at random.' },
+];
 
 const NORMAL = 'normal';
 
@@ -549,6 +557,23 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
     mutationFn: (name: string | null) => (name === null ? adminSend(api, backend, 'DELETE', `/scenarios/${id}`) : adminSend(api, backend, 'PUT', `/scenarios/${id}`, { name })),
     onSettled: onSaved,
   });
+  /** The rotation mode saves on its own, like Make live: it is a route setting, not part of a scenario's draft (M20). */
+  const rotate = useMutation({
+    mutationFn: (mode: Rotation) => {
+      // Matching is the default, so it leaves the key out.
+      const next: Record<string, unknown> = { ...endpoint };
+      if (mode === 'matching') delete next.rotation;
+      else next.rotation = mode;
+      return adminSend(api, backend, 'PUT', `/endpoints/${id}`, next);
+    },
+    onSettled: onSaved,
+  });
+  const resetRotation = useMutation({
+    mutationFn: () => adminSend(api, backend, 'POST', `/endpoints/${id}/rotation/reset`),
+    onSuccess: () => {
+      addToast({ message: `Rotation of ${route} starts again from the first scenario.` });
+    },
+  });
   const save = useMutation({
     mutationFn: (value: ResponsesDraft) => adminSend(api, backend, 'PUT', `/endpoints/${id}`, withResponses(endpoint, value)),
     onSuccess: async (_reply, value) => {
@@ -751,6 +776,27 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           : 'The first scenario that matches responds, else Normal.'}{' '}
         <HelpIcon text={`The order decides which scenario matches first: drag a scenario or press ⌥↑ and ⌥↓.${savedNames.length === 0 ? ' Save a scenario to pin it with Make live.' : ''}`} />
       </p>
+      <div className="mocks-row-line mocks-rotation">
+        <RadioGroup
+          name={`${groupName}-rotation`}
+          label="Rotation"
+          variant="segmented"
+          value={endpoint.rotation ?? 'matching'}
+          disabled={!canWrite || rotate.isPending}
+          onChange={(mode) => { rotate.mutate(mode); }}
+          options={ROTATION_MODES.map((mode) => ({ value: mode.id, label: mode.name }))}
+        />
+        {canWrite && (endpoint.rotation ?? 'matching') !== 'matching' ? (
+          <button type="button" className="ghost" disabled={resetRotation.isPending} onClick={() => { resetRotation.mutate(); }}>
+            Reset rotation
+          </button>
+        ) : null}
+        <span className="mocks-muted">
+          {ROTATION_MODES.find((mode) => mode.id === (endpoint.rotation ?? 'matching'))?.about}
+          {(endpoint.rotation ?? 'matching') !== 'matching' && savedNames.length === 0 ? ' Save a scenario to rotate through.' : ''}
+        </span>
+      </div>
+      {rotate.error === null && resetRotation.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(rotate.error ?? resetRotation.error)}</p>}
       {faults === null ? null : <p className="mocks-muted" aria-label="Endpoint faults">{faults}</p>}
       {pick.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(pick.error)}</p>}
 
