@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +18,7 @@ import { adminRoutes, makeApi, reply, renderWithApi, type RouteHandler } from '.
 import { observeWidth } from '../test/resize';
 
 import { RequestsScreen } from './RequestsScreen';
+import { requestEnvironmentMenu } from './EnvironmentMenu';
 
 const BACKEND = '/work/shop';
 const tree: RunnerTree = {
@@ -2128,12 +2129,12 @@ describe('AC-M23: UX-15 one list and an environment menu', () => {
     expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
   });
 
-  it('AC-M23: UX-15 the toolbar menu picks the environment, opens on Ctrl+E and closes on Escape', async () => {
+  it('AC-M23: UX-15 the toolbar menu picks the environment, opens on the Environment command and closes on Escape', async () => {
     setup();
     const trigger = await screen.findByRole('button', { name: /^Environment:/ });
     expect(trigger).toHaveTextContent('Environment: Local');
     expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull();
-    fireEvent.keyDown(document, { key: 'e', ctrlKey: true });
+    act(() => { requestEnvironmentMenu(); });
     const list = await screen.findByRole('list', { name: 'Environments' });
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(list, { key: 'Escape' });

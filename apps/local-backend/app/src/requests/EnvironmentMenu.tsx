@@ -3,8 +3,20 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
 
-/** The key that opens the environment menu (UX-15): ⌘E, or Ctrl+E on Windows and Linux. */
+/** The command's shortcut (⌘E, Ctrl+E on Windows and Linux); `commands/registry.ts` owns the key. */
 export const ENVIRONMENT_SHORTCUT = { key: 'E' } as const;
+
+const OPEN_EVENT = 'mockyard:open-environment-menu';
+let pending = false;
+
+/**
+ * Asks the Requests toolbar to open its environment menu. The command may run before Requests has mounted (it opens
+ * Requests first), so the request is kept until a menu takes it.
+ */
+export function requestEnvironmentMenu(): void {
+  pending = true;
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
 
 /**
  * The environment, in the Requests toolbar (UX-15): a button with the active name that opens a small menu to pick another
@@ -29,17 +41,15 @@ export function EnvironmentMenu({
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const modified = event.metaKey || event.ctrlKey;
-      if (modified && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'e') {
-        if (document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return;
-        event.preventDefault();
-        setOpen((now) => !now);
-      }
+    const take = () => {
+      if (!pending) return;
+      pending = false;
+      setOpen(true);
     };
-    document.addEventListener('keydown', onKey);
+    take();
+    window.addEventListener(OPEN_EVENT, take);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_EVENT, take);
     };
   }, []);
 
