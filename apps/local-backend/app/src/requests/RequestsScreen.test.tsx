@@ -111,6 +111,14 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** The environment menu lives in the toolbar (UX-15): open it if it is closed, and give back its list. */
+const environmentList = async (): Promise<HTMLElement> => {
+  const open = screen.queryByRole('list', { name: 'Environments' });
+  if (open !== null) return open;
+  await userEvent.click(await screen.findByRole('button', { name: /^Environment:/ }));
+  return screen.findByRole('list', { name: 'Environments' });
+};
+
 describe('Requests', () => {
   it('lists saved requests and environments, and opens a request in a tab', async () => {
     setup();
@@ -125,7 +133,7 @@ describe('Requests', () => {
     );
     expect(screen.getByRole('tab', { name: /List products/ })).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Local/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -152,9 +160,10 @@ describe('Requests', () => {
         problems: [{ name: 'broken', message: 'Unexpected token' }],
       }),
     });
+    await environmentList();
     expect(await screen.findByText('Could not read environments/broken.json.')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toBeInTheDocument();
@@ -511,6 +520,7 @@ describe('Requests', () => {
       },
       'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl checkout' }),
     });
+    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Show all' }));
     const view = screen.getByRole('region', { name: 'History' });
     expect(within(view).getByText('2 of 200 kept · newest first')).toBeInTheDocument();
@@ -552,6 +562,7 @@ describe('Requests', () => {
         },
       ],
     });
+    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
     await screen.findByRole('button', { name: 'Show all' });
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Collections' }), {
       key: 'y',
@@ -564,7 +575,7 @@ describe('Requests', () => {
     );
     expect(screen.queryByRole('region', { name: 'History' })).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -1737,7 +1748,7 @@ describe('Tests', () => {
     ).toBeInTheDocument();
 
     await userEvent.click(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     );
@@ -1754,7 +1765,10 @@ describe('Tests', () => {
 });
 
 describe('Environments', () => {
-  const manage = () => userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
+  const manage = async () => {
+    await environmentList();
+    await userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
+  };
   const nav = () => screen.getByRole('navigation', { name: 'Environment list' });
 
   it('says secret values are in the .data folder by default', async () => {
@@ -1942,7 +1956,7 @@ describe('Environments', () => {
     expect(screen.getByRole('button', { name: 'Active' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Back to requests' }));
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -2043,7 +2057,7 @@ describe('Environments', () => {
       }),
     });
     await userEvent.click(
-      await within(screen.getByRole('list', { name: 'Environments' })).findByRole('button', {
+      await within(await environmentList()).findByRole('button', {
         name: /Staging/,
       }),
     );
@@ -2096,6 +2110,39 @@ describe('Settings', () => {
     expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
       settings: { followRedirects: false, timeoutMs: 2500, proxy: 'http://proxy.local:8080' },
     });
+  });
+});
+
+describe('AC-M23: UX-15 one list and an environment menu', () => {
+  it('AC-M23: UX-15 Collections and History are one list with a switch, and History says when it is empty', async () => {
+    setup({ 'GET /runner/history': () => [] });
+    const pane = await screen.findByRole('navigation', { name: 'Collections' });
+    const list = within(pane).getByRole('radiogroup', { name: 'List' });
+    expect(within(list).getByRole('radio', { name: 'Collections' })).toBeChecked();
+    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
+    expect(within(pane).queryByRole('list', { name: 'Environments' })).toBeNull();
+    await userEvent.click(within(list).getByRole('radio', { name: 'History' }));
+    expect(within(pane).queryByRole('button', { name: /List products/ })).toBeNull();
+    expect(within(pane).getByText('Nothing sent yet. Requests you send show up here.')).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole('radio', { name: 'Collections' }));
+    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-15 the toolbar menu picks the environment, opens on Ctrl+E and closes on Escape', async () => {
+    setup();
+    const trigger = await screen.findByRole('button', { name: /^Environment:/ });
+    expect(trigger).toHaveTextContent('Environment: Local');
+    expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull();
+    fireEvent.keyDown(document, { key: 'e', ctrlKey: true });
+    const list = await screen.findByRole('list', { name: 'Environments' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(list, { key: 'Escape' });
+    await waitFor(() => { expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull(); });
+    expect(trigger).toHaveFocus();
+    await userEvent.click(trigger);
+    await userEvent.click(within(await screen.findByRole('list', { name: 'Environments' })).getByRole('button', { name: /Staging/ }));
+    expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Environment:/ })).toHaveTextContent('Environment: Staging');
   });
 });
 
