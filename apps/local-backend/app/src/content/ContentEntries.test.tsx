@@ -235,7 +235,8 @@ describe('Content entries: the editor beside the list', () => {
     });
     const saved = await editor('Article entry 9');
     expect(within(saved).getByText('Draft saved.')).toBeInTheDocument();
-    expect(within(saved).getByRole('heading', { name: 'Entry 9' })).toBeInTheDocument();
+    // UX-12: the editor is titled with the saved entry's title (the fake server's 'Hello'), not its number.
+    expect(within(saved).getByRole('heading', { level: 3 })).toHaveTextContent(/^Hello$/);
   });
 
   it('AC-D2-86: names a number or JSON it cannot read and sends nothing; shows the engine message when it refuses a save', async () => {
