@@ -138,6 +138,38 @@ describe('AC-M19: a token for each agent', () => {
 });
 
 describe('AC-M19: the agent registry', () => {
+  it('AC-M19: an authenticate that overlaps a revoke cannot bring the revoked agent back, and creates are not lost', () => {
+    const dir = tempDir();
+    const a = new AgentRegistry(dir);
+    const b = new AgentRegistry(dir);
+    const keep = a.create('keep');
+    const gone = a.create('gone');
+    expect(a.authenticate(gone.token)?.id).toBe(gone.id);
+    // Interleave: one registry keeps authenticating the agent while the other revokes it and makes new ones.
+    expect(b.revoke(gone.id)).toBe(true);
+    for (let i = 0; i < 5; i += 1) {
+      expect(a.authenticate(gone.token)).toBeUndefined();
+      expect(a.authenticate(keep.token)?.id).toBe(keep.id);
+    }
+    const added = [b.create('x'), a.create('y'), b.create('z')];
+    const names = a.list().map((agent) => agent.name).sort();
+    expect(names).toEqual(['keep', 'x', 'y', 'z']);
+    expect(added.every((agent) => a.authenticate(agent.token)?.id === agent.id)).toBe(true);
+    expect(readFileSync(join(dir, 'agents.json'), 'utf8')).not.toContain(gone.id);
+    expect(readFileSync(join(dir, 'agents-usage.json'), 'utf8')).not.toContain(gone.id);
+    expect(new AgentRegistry(dir).authenticate(gone.token)).toBeUndefined();
+  });
+
+  it('AC-M19: a revoked agent gets 401 even while it keeps calling', async () => {
+    const { admin, mcp } = await start();
+    const agent = (await json(await admin('/mcp/agents', 'POST', { name: 'busy' }))) as { id: string; token: string };
+    const calls = Array.from({ length: 10 }, () => ping(mcp, agent.token));
+    const revoke = admin(`/mcp/agents/${agent.id}`, 'DELETE');
+    await Promise.all([...calls, revoke]);
+    expect((await ping(mcp, agent.token)).status).toBe(401);
+    expect(((await (await admin('/mcp/agents')).json()) as unknown[]).length).toBe(0);
+  });
+
   it('AC-M19: keeps only hashes, survives a new instance, and throttles lastUsedAt writes', () => {
     const dir = tempDir();
     let at = new Date('2026-01-01T00:00:00.000Z');
