@@ -878,15 +878,28 @@
   background: var(--md-panel);
 }
 
-@media (max-width: 959px) {
+/* The routes column never stacks over the route (UX-11): it narrows to 240 px, and ⌃⌘S folds it to a strip. */
+.mocks[data-routes='hidden'] {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+.mocks-routes-strip {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--md-s4);
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+}
+.mocks-routes-strip button,
+.mocks-fold {
+  min-width: 24px;
+  padding: 0 var(--md-s2);
+}
+@media (max-width: 1179px) {
   .mocks {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(120px, 34%) minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
   }
-  .mocks-routes {
-    border-right: 0;
-    border-bottom: 1px solid var(--md-line);
-  }
+}
+@media (max-width: 959px) {
   .mocks-request,
   .mocks-responses,
   .mocks-try,
@@ -1111,4 +1124,13 @@
   .mocks-import {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.mocks-routes[hidden] {
+  display: none;
+}
+.mocks-routes-head .mocks-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
