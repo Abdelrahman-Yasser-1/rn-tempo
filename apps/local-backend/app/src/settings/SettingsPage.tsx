@@ -172,7 +172,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
         }
       }}
     >
-      <nav className="settings-nav" aria-label="Settings sections">
+      <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
         <p className="settings-nav-group">{backend.name}</p>
         <ul>
           {sections.map((section) => (

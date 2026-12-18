@@ -58,7 +58,7 @@ function Issued({ backend, status, agent, profile, onDone }: Readonly<{ backend:
     <div className="stack">
       <div role="group" aria-label="New agent token" className="settings-subform settings-once">
         <strong>{`Token for ${agent.name}`}</strong>
-        <p className="settings-note warn">Copy it now. It is shown only once; Mockyard keeps a hash.</p>
+        <p className="settings-note warn">Copy it now. It is shown only once; only a hash is kept.</p>
         <p className="share-link">
           <code>{agent.token}</code> <CopyButton text={agent.token} name="Copy the agent token" />
         </p>
