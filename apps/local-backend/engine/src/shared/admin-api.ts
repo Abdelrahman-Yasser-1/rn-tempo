@@ -81,7 +81,7 @@ export interface Stats {
 // ---- scenarios
 
 /** How the scenario of a request was chosen: `then` when an earlier scenario handed over, `normal` when the endpoint responded without one. */
-export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'normal';
+export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'rotation' | 'normal';
 
 /** `GET /scenarios`. */
 export interface Scenarios {

@@ -837,7 +837,7 @@ export class Engine {
         // Counted when chosen, not when answered, so requests sent together still hand over after the right number.
         this.advanceHandover(endpointId, choice, input);
         // The plan was made before the body was read, so it only knew the header, the hand-over and the forced scenario.
-        if (choice.matchedBy === 'when') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
+        if (choice.matchedBy === 'when' || choice.matchedBy === 'rotation') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
       }
       outcome = await this.hold(plan.network, ctx.signal);
       if (outcome === 'closed') {

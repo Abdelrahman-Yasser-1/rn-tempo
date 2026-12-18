@@ -48,6 +48,7 @@ describe('reading a logged request', () => {
   it('AC-D3-13: says why the response was chosen, or who served it instead', () => {
     expect(matchedLine(entry())).toBe('Matched by the scenario header x-tempo-scenario: card-declined → scenario "Card declined".');
     expect(matchedLine(entry({ matchedBy: 'when', scenario: 'Added' }))).toBe('Matched by a when-condition: scenario "Added".');
+    expect(matchedLine(entry({ matchedBy: 'rotation', scenario: 'Pending' }))).toBe('Matched by Rotation (sequential/random): scenario "Pending".');
     expect(matchedLine(entry({ matchedBy: 'normal', scenario: undefined }))).toBe('Matched by the default response.');
     expect(matchedLine(entry({ proxied: true, matchedBy: undefined }))).toMatch(/^Passthrough/);
     expect(matchedLine(entry({ status: 404, matchedBy: undefined }))).toBe('No endpoint matched this method and path.');
