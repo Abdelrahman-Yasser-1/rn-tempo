@@ -188,10 +188,12 @@ interface ScenarioPanelProps {
   onMakeLive?: () => void;
   /** Set while this scenario is the pinned one. */
   onStopPinning?: () => void;
+  /** Opens the scenario's menu (Make live or Stop pinning, Delete) from the visible ⋯ (UX-8). */
+  onMenu?: (trigger: HTMLElement) => void;
 }
 
 /** The selected scenario (E3): its name, "When the request…", "Then", and "Respond with" with its body and headers. */
-function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onMakeLive, onStopPinning }: ScenarioPanelProps) {
+function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onMakeLive, onStopPinning, onMenu }: ScenarioPanelProps) {
   const set = (patch: Partial<ScenarioItem>) => {
     onChange({ ...item, ...patch });
   };
@@ -222,6 +224,18 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
           {onStopPinning === undefined ? null : (
             <button type="button" onClick={onStopPinning}>
               Stop pinning
+            </button>
+          )}
+          {onMenu === undefined ? null : (
+            <button
+              type="button"
+              className="ghost"
+              aria-haspopup="menu"
+              aria-label={`More actions for ${item.name}`}
+              title="More actions (Shift+F10 on the chip, Del deletes)"
+              onClick={(event) => { onMenu(event.currentTarget); }}
+            >
+              ⋯
             </button>
           )}
         </div>
@@ -771,6 +785,9 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
             ? { onMakeLive: () => { const name = savedName(current.key); if (name !== null) pick.mutate(name); } }
             : {})}
           {...(canWrite && live !== undefined && savedName(current.key) === live ? { onStopPinning: () => { pick.mutate(null); } } : {})}
+          {...(canWrite
+            ? { onMenu: (trigger: HTMLElement) => { setChipMenu({ key: current.key, items: chipMenuItems(current.key), position: menuPosition(trigger), trigger }); } }
+            : {})}
         />
       )}
 

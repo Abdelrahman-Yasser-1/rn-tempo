@@ -240,6 +240,17 @@ describe('Mocks route Responses', () => {
     expect(Object.keys(puts[0]?.scenarios ?? {})).toEqual(['card_declined', 'no_auth', 'slow_bank']);
   });
 
+  it('AC-M23: UX-8 the selected scenario has a visible ⋯ menu with Delete, and Undo brings it back', async () => {
+    setup();
+    const chips = await openResponses();
+    await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for no_auth' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(within(chips).queryByRole('option', { name: /^no_auth/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(within(chips).getByRole('option', { name: /^no_auth/ })).toBeInTheDocument();
+  });
+
   it('AC-D1-41: a collection route shows its table settings and a preview with current data under Normal', async () => {
     const { puts } = setup();
     const chips = await openResponses(/^GET \/products/);
