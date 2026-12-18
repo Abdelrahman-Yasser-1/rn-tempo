@@ -166,7 +166,7 @@ export function StoppedServer({ backend, canEdit }: { backend: BackendStatus; ca
     },
   });
   const taken = portTaken(backend);
-  const [port, setPort] = useState(String((backend.configuredPort ?? 8443) + (taken ? 1 : 0)));
+  const [port, setPort] = useState(String(backend.suggestedPort ?? (backend.configuredPort ?? 8443) + (taken ? 1 : 0)));
   const value = whole(port, 1, 65_535);
   return (
     <SettingRow label="Port" htmlFor="settings-start-port" help={`Start ${backend.name} to change its saved port, HTTPS and CORS.`}>

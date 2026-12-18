@@ -216,6 +216,27 @@ it('AC-M23: UX-4 a port clash shows once, on the card, with a Use port button th
     expect(api.startBackend).toHaveBeenLastCalledWith(STOPPED.path, 8557);
   });
 });
+it('AC-M23: UX-4 Use port N survives the refetch after a failed start, as the desktop fleet now keeps the failure', async () => {
+  const message = 'Port 8556 is already in use.';
+  const clashed = { ...STOPPED, state: 'error' as const, error: message, suggestedPort: 8557 };
+  let failed = false;
+  const api = makeApi({
+    // The list reads Stopped until a start fails, then keeps reporting the failure (fleet.rs keeps it per backend).
+    listBackends: vi.fn(() => Promise.resolve([failed ? clashed : STOPPED])),
+    startBackend: vi.fn(() => {
+      failed = true;
+      return Promise.resolve(clashed);
+    }),
+  });
+  renderWithApi(<Home {...props()} />, api);
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+  await waitFor(() => {
+    expect(api.listBackends).toHaveBeenCalledTimes(2);
+  });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  expect(within(await screen.findByRole('listitem', { name: 'shop' })).getByRole('button', { name: 'Use port 8557' })).toBeInTheDocument();
+});
 it('AC-M23: UX-4 a start the engine refuses outright shows once, on the card', async () => {
   const api = makeApi({
     listBackends: () => Promise.resolve([STOPPED]),
