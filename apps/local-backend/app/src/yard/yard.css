@@ -817,6 +817,47 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   margin: 0 auto;
   padding: 24px 28px;
 }
+.agents-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s4);
+}
+.agents-head h2 {
+  margin: 0;
+}
+.agents-tokens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.agents-token {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4);
+  min-height: 36px;
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-sm);
+}
+.agents-token-name {
+  font-family: var(--md-mono);
+  color: var(--md-chalk);
+}
+.agents-label {
+  display: block;
+  margin-bottom: var(--md-s2);
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+}
+.agents-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .agents-snippet {
   margin: 8px 0;
   padding: 10px 12px;
