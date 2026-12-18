@@ -14,6 +14,6 @@ Up and Down move through the routes; Enter moves to the detail, where Request, R
 
 Request lists the path params, query, headers and body fields; a collection route takes its fields from the table, and Fields from opens it in Content. On a fixed response, edit the headers and the example body, then Save. Responses edits and reorders the scenarios; a click selects one, Make live pins it. Try it sends a real request; in a narrow window its response is a tab. Checks lists requests that broke the linked OpenAPI file. GraphQL, WebSocket, server event and capture routes open on Query, Live or Captured.
 
-With no routes yet, Import a file comes first: OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. Both it and New route open Add routes beside the list; pasting a cURL command in Mocks opens Paste cURL, already read. Editing actions depend on your access.
+With no routes yet, Import a file comes first: OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. Both it and New route open Add routes beside the list; pasting a cURL command opens Paste cURL, already read. Editing actions depend on your access.
 
 See Local backend security.

@@ -19,6 +19,6 @@ With no certificate, HTTPS reads off, and Create certificate makes one and turns
 
 Check an origin says whether a page on that origin may call the backend. If the port is taken, Start on this port starts the backend once on another one, so you can save it.
 
-Viewers and editors on a team server see every section read-only. Hide all tips, at the foot of each section, turns tips off.
+Viewers and editors on a team server see every section read-only. Hide all tips, at each section's foot, turns tips off.
 
 See Local backend security.
