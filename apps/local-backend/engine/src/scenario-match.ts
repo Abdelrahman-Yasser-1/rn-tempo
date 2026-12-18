@@ -14,7 +14,7 @@ export type Rotate = (names: readonly string[]) => string;
 export type ScenarioChoice =
   /** No scenario: the endpoint answers as usual. `then` when a hand-over chose the normal response. */
   | { matchedBy: 'normal' | 'then' }
-  | { matchedBy: 'header' | 'then' | 'forced' | 'rotation' | 'when'; name: string; scenario: Scenario }
+  | { matchedBy: 'header' | 'then' | 'forced' | 'when'; name: string; scenario: Scenario; /** Picked by the endpoint's rotation. */ rotated?: true }
   /** The `x-tempo-scenario` header named a scenario the endpoint does not have. */
   | { matchedBy: 'header'; name: string; unknown: true };
 
@@ -63,7 +63,8 @@ export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: st
   if ((endpoint.rotation === 'sequential' || endpoint.rotation === 'random') && rotate !== undefined && own.length > 0) {
     const name = rotate(own);
     const scenario = endpoint.scenarios[name];
-    if (scenario !== undefined) return { matchedBy: 'rotation', name, scenario };
+    if (scenario !== undefined) // Reported as `when`: the engine picked it by its own rule, not the caller (the app has no separate label for rotation yet).
+    return { matchedBy: 'when', name, scenario, rotated: true };
   }
   let body: unknown = UNREAD;
   const readBody = (): unknown => {

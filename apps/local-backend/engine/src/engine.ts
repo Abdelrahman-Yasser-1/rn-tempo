@@ -640,7 +640,7 @@ export class Engine {
    * `x-tempo-scenario` header is a one-off and counts for nothing; a normal answer ends the run.
    */
   private advanceHandover(endpointId: string, choice: ScenarioChoice, input: MatchInput): void {
-    if (choice.matchedBy === 'header' || choice.matchedBy === 'rotation') return;
+    if (choice.matchedBy === 'header' || ('rotated' in choice && choice.rotated === true)) return;
     if (!('scenario' in choice)) {
       this.scenarioRuns.delete(endpointId);
       return;
