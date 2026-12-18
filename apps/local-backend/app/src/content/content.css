@@ -305,7 +305,17 @@
 }
 
 /* Below 1280px there is no room beside the table, so an editor covers it, full height, until it closes (UX-12). */
+/* Back shows on the narrow sheet in place of the ✕ (UX-12). */
+.content-back {
+  display: none;
+}
 @media (max-width: 1279px) {
+  .content-record .content-back {
+    display: inline-flex;
+  }
+  .content-record .content-close {
+    display: none;
+  }
   .content-split:has(> .content-record) {
     position: relative;
   }

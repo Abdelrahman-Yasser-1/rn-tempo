@@ -258,9 +258,11 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
   return (
     <aside className="content-record entries-editor" aria-label={heading} onKeyDown={onKeyDown}>
       <div className="content-record-head">
+        {/* On the narrow sheet a labelled Back stands in for the ✕ (UX-12). */}
+        <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={onClose}>‹ Back</button>
         <h3 dir="auto">{isNew ? `New ${title} entry` : entryTitle(saved, type, config.defaultLocale)}</h3>
         <span className="grow" />
-        <button type="button" className="ghost content-icon" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
+        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
       </div>
       <div ref={body} className="content-record-body">
         <div className="entries-status">
@@ -420,9 +422,10 @@ export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId:
     return (
       <aside className="content-record entries-editor" aria-label={`Entry ${String(entryId)}`}>
         <div className="content-record-head">
+          <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={rest.onClose}>‹ Back</button>
           <h3>{`Entry ${String(entryId)}`}</h3>
           <span className="grow" />
-          <button type="button" className="ghost content-icon" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
+          <button type="button" className="ghost content-icon content-close" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
         </div>
         <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <Skeleton label="Reading the entry" />}</div>
       </aside>
