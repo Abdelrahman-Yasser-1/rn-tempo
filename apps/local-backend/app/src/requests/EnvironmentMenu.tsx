@@ -6,7 +6,7 @@ import { shortcutLabel } from '../commands/registry';
 /** The command's shortcut (⌘E, Ctrl+E on Windows and Linux); `commands/registry.ts` owns the key. */
 export const ENVIRONMENT_SHORTCUT = { key: 'E' } as const;
 
-const OPEN_EVENT = 'mockyard:open-environment-menu';
+const OPEN_EVENT = 'app:open-environment-menu';
 let pending = false;
 
 /**
