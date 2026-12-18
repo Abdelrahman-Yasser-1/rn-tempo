@@ -20,14 +20,14 @@ describe('Simulate in the Settings draft (T17.D4, S3)', () => {
   it('AC-D4-11: reads the simulation and writes it back unchanged, keeping the keys it has no control for', () => {
     const form = formFrom(definition);
     expect(form.simulate).toMatchObject({ network: { preset: '3g-slow' }, offline: false, latency: { mode: 'range', min: '100', max: '900' }, failRate: '5', failStatus: '503', dropRate: '2', limit: { on: true, requests: '10', key: 'user' }, testMode: true, session: 'cookie' });
-    expect(changesOf(form, form, false)).toEqual([]);
+    expect(changesOf(form, form)).toEqual([]);
     expect(definitionFrom(definition, form, false)).toMatchObject({ network: definition.network, latency: definition.latency, testMode: true, faults: definition.faults, auth: { mode: 'cookie' }, cors: definition.cors });
   });
 
   it('AC-D4-11: names each simulation change and writes it in the same definition', () => {
     const base = formFrom(definition);
     const form = { ...base, simulate: { ...base.simulate, offline: true, failRate: '0', limit: { ...base.simulate.limit, on: false }, testMode: false, session: 'bearer' as const } };
-    expect(changesOf(base, form, false)).toEqual(['network', 'server errors', 'rate limit', 'test mode', 'session mode']);
+    expect(changesOf(base, form)).toEqual(['network', 'server errors', 'rate limit', 'test mode', 'session mode']);
     const saved = definitionFrom(definition, form, false);
     expect(saved.faults).toEqual({ failureBody: { error: 'down' }, dropRate: 0.02, offline: true, slowDownload: 64 });
     expect('testMode' in saved).toBe(false);
@@ -37,7 +37,7 @@ describe('Simulate in the Settings draft (T17.D4, S3)', () => {
   it('AC-D4-11: turning simulation off clears every simulation but keeps test mode and the session mode', () => {
     const base = formFrom(definition);
     const off = { ...base, simulate: simulationOff(base.simulate) };
-    expect(changesOf(base, off, false)).toEqual(['network', 'delay', 'server errors', 'dropped connections', 'rate limit', 'slow transfers']);
+    expect(changesOf(base, off)).toEqual(['network', 'delay', 'server errors', 'dropped connections', 'rate limit', 'slow transfers']);
     const saved = definitionFrom(definition, off, false);
     expect(saved.faults).toEqual({ failureBody: { error: 'down' } });
     expect('network' in saved || 'latency' in saved).toBe(false);

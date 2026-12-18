@@ -76,7 +76,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft ?? base;
-  const changes = base === null || form === null ? [] : changesOf(base, form, team);
+  const changes = base === null || form === null ? [] : changesOf(base, form);
   const problems = form === null ? {} : problemsOf(form);
   const valid = Object.keys(problems).length === 0;
   const restart = base !== null && form !== null && running && needsRestart(base, form);

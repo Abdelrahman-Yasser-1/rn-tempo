@@ -32,6 +32,8 @@ export interface CorsForm {
 export interface SettingsForm {
   port: string;
   https: boolean;
+  /** Listen on every address (a phone on Wi-Fi can reach it) or only on this computer. A missing field means on. */
+  listenOnNetwork: boolean;
   publicAccess: 'open' | 'key';
   cors: CorsForm;
   accessMin: string;
@@ -54,6 +56,7 @@ export function formFrom(definition: Definition): SettingsForm {
   return {
     port: String(definition.port ?? 8443),
     https: definition.https ?? true,
+    listenOnNetwork: definition.listenOnNetwork ?? true,
     publicAccess: definition.publicAccess ?? 'open',
     cors: {
       on: cors !== undefined,
@@ -94,11 +97,12 @@ export function problemsOf(form: SettingsForm): Problems {
 const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((item, index) => item.trim() === b[index]?.trim());
 
 /** What changed, in the words the save bar names, in the order the page shows them. */
-export function changesOf(base: SettingsForm, form: SettingsForm, team: boolean): string[] {
+export function changesOf(base: SettingsForm, form: SettingsForm): string[] {
   const changed: string[] = [];
   if (form.port.trim() !== base.port) changed.push('port');
   if (form.https !== base.https) changed.push('HTTPS');
-  if (team && form.publicAccess !== base.publicAccess) changed.push('public API access');
+  if (form.listenOnNetwork !== base.listenOnNetwork) changed.push('listen on your network');
+  if (form.publicAccess !== base.publicAccess) changed.push('public API access');
   if (form.cors.on !== base.cors.on) changed.push('CORS');
   else if (form.cors.on) {
     if (form.cors.any !== base.cors.any || (!form.cors.any && !sameList(form.cors.origins, base.cors.origins))) changed.push('CORS origins');
@@ -114,9 +118,9 @@ export function changesOf(base: SettingsForm, form: SettingsForm, team: boolean)
   return changed;
 }
 
-/** The port and HTTPS apply when the backend starts; everything else here the engine reloads at once. */
+/** The port, HTTPS and the network bind apply when the backend starts; everything else here the engine reloads at once. */
 export function needsRestart(base: SettingsForm, form: SettingsForm): boolean {
-  return form.port.trim() !== base.port || form.https !== base.https;
+  return form.port.trim() !== base.port || form.https !== base.https || form.listenOnNetwork !== base.listenOnNetwork;
 }
 
 /** The definition to save: the form's values over the definition read, keeping every other key as it was. */
@@ -135,7 +139,8 @@ export function definitionFrom(definition: Definition, form: SettingsForm, team:
     ...rest,
     port: whole(form.port, 1, 65_535) ?? 8443,
     https: form.https,
-    ...(team ? { publicAccess: form.publicAccess } : {}),
+    ...(team || form.publicAccess !== (definition.publicAccess ?? 'open') ? { publicAccess: form.publicAccess } : {}),
+    ...(form.listenOnNetwork !== (definition.listenOnNetwork ?? true) ? { listenOnNetwork: form.listenOnNetwork } : {}),
     auth: { ...definition.auth, accessTtlMin: whole(form.accessMin, 1, 525_600) ?? 30, refreshTtlDays: whole(form.refreshDays, 1, 3650) ?? 30 },
     media: { ...definition.media, maxBytes: (whole(form.maxMb, 1, 100_000) ?? 100) * MB },
     ...(cors === undefined ? {} : { cors }),
