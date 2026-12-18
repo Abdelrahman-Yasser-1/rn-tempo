@@ -12,9 +12,44 @@
   min-height: 0;
   font-size: var(--md-fs-base);
 }
-@media (max-width: 959px) {
+@media (min-width: 900px) and (max-width: 959px) {
   .content-place {
     grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+/* Below 900 px, the one breakpoint for section lists (UX-10): tables, users, media and entries become a row of tabs. */
+@media (max-width: 899px) {
+  .content-place {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .content-sections {
+    display: flex;
+    align-items: center;
+    gap: var(--md-s2);
+    padding: var(--md-s2) var(--md-s5);
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .content-sections-head {
+    order: 1;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .content-sections-head h2,
+  .content-group {
+    display: none;
+  }
+  .content-sections > div,
+  .content-sections ul {
+    display: flex;
+    gap: var(--md-s2);
+  }
+  .content-sections button.content-section {
+    width: auto;
+    white-space: nowrap;
   }
 }
 .content-sections {

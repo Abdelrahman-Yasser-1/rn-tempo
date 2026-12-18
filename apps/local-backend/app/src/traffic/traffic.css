@@ -589,12 +589,12 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 959px) {
+/* Below 900 px, the one breakpoint for section lists (UX-10), the list becomes one row of tabs. */
+@media (max-width: 899px) {
   .traffic {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  /* Below 960px the section list becomes one row of tabs, so the screen keeps its height (design, Density). */
   .traffic-sections {
     display: flex;
     align-items: center;
@@ -618,6 +618,8 @@
   .traffic-sections button[aria-current='page'] {
     box-shadow: inset 0 -2px 0 var(--md-live);
   }
+}
+@media (max-width: 959px) {
   .traffic-main {
     padding: var(--md-s7);
   }
