@@ -1066,7 +1066,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
                   }}
                   title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
                 >
-                  {layout === 'below' ? 'Beside' : 'Below'}
+                  Below
                 </button>
               ),
             })}
