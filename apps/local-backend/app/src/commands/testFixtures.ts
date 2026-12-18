@@ -25,7 +25,6 @@ export function makeActions(): CommandActions {
     stop: vi.fn(),
     restart: vi.fn(),
     connect: vi.fn(),
-    deviceQr: vi.fn(),
     share: vi.fn(),
     copyAddress: vi.fn(),
     reveal: vi.fn(),

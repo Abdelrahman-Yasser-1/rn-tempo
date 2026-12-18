@@ -60,7 +60,6 @@ export type CommandActions = Readonly<{
   stop: () => void;
   restart: () => void | Promise<void>;
   connect: () => void;
-  deviceQr: () => void;
   /** Opens Share a link for the selected backend (T17.I3). */
   share: () => void;
   copyAddress: () => void | Promise<void>;
@@ -292,15 +291,8 @@ export function createRegistry(
       running,
       'Start a backend you can manage and wait for pending actions',
     ),
-    command('backend:connect', 'Connect a device…', 'Backend', actions.connect, project),
-    command(
-      'backend:device-qr',
-      'Show device QR…',
-      'Backend',
-      actions.deviceQr,
-      (c) => c.desktop && c.hasProject && c.running,
-      'Start a backend in the desktop app to show its device QR',
-    ),
+    // The one QR entry: Connect holds the phone address QR and, over HTTPS, the CA one (UX-17).
+    command('backend:connect', 'Connect a device (QR)…', 'Backend', actions.connect, project),
     command(
       'backend:share',
       'Share a link…',

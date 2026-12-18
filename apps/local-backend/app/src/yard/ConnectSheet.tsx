@@ -154,6 +154,12 @@ export function ConnectSheet({
                   <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
                 </div>
               )}
+              {phone && backend.scheme === 'https' && (
+                <div className="signal-qr">
+                  <QrCode text={`${phone}/__ca.pem`} label="QR code to download the CA on a phone" />
+                  <p className="signal-muted">Install this CA on the phone first, so it trusts the backend&apos;s HTTPS.</p>
+                </div>
+              )}
               {tabbed && (
                 <ShareSummary
                   backend={backend}

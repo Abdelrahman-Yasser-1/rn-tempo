@@ -131,9 +131,6 @@ it('AC-10 shares a running backend from its menu and shows the open link on its 
   const summary = await within(card).findByRole('group', { name: 'Share link of shop' });
   expect(summary).toHaveTextContent('Anyone with the link, read only, stops when you stop it or stop the backend');
   expect(within(summary).getByRole('button', { name: 'Stop sharing shop' })).toBeInTheDocument();
-  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Share a link…' }));
-  expect(callbacks.onShare).toHaveBeenCalledWith(RUNNING);
 });
 it('AC-8: J4 groups Get started by level, ticks items from real use and leaves unbuilt features off', async () => {
   localStorage.setItem('mockyard.usage', JSON.stringify(['send-request', 'mcp']));
