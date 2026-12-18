@@ -75,3 +75,21 @@ describe('ContextMenu', () => {
     expect(screen.getByText('Open')).toHaveFocus();
   });
 });
+
+it('AC-M23: UX-16 the click that opens a menu does not close it, when the menu commits during that click', async () => {
+  // A browser can commit the menu while the opening click is still bubbling to document. Rendering inside a listener
+  // on the way does the same here.
+  const onClose = vi.fn();
+  const opener = document.createElement('button');
+  document.body.append(opener);
+  opener.addEventListener('click', () => {
+    render(<ContextMenu label="Actions" position={{ x: 0, y: 0 }} onClose={onClose} items={[{ id: 'a', label: 'A', onSelect: vi.fn() }]} />);
+  });
+  opener.click();
+  expect(screen.getByRole('menu', { name: 'Actions' })).toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fireEvent.click(document.body);
+  expect(onClose).toHaveBeenCalledOnce();
+  opener.remove();
+});
