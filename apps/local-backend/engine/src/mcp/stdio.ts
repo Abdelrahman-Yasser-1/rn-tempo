@@ -5,14 +5,16 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { isJSONRPCRequest, type JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
 
+import { sameToken } from '../admin.ts';
 import { startBackend } from '../app.ts';
 import { BRAND } from '../brand.ts';
 import { DefinitionError } from '../schema.ts';
+import { AgentRegistry } from './agents.ts';
 import { httpAdminClient } from './admin-client.ts';
 import { BatchTracker } from './batch.ts';
 import { listRunning, mcpHomeDir, readOrCreateToken, type RunningBackendRecord } from './home.ts';
 import { DISABLE_TOOLS_HEADER, PROFILE_HEADER, TRANSPORT_HEADER } from './http.ts';
-import { permissionsFor, readMcpSettings, type McpProfile } from './permissions.ts';
+import { narrow, permissionsFor, readMcpSettings, type McpProfile } from './permissions.ts';
 import { createMcpServer } from './server.ts';
 
 export interface StdioOptions {
@@ -148,10 +150,20 @@ export async function runMcpStdio(options: StdioOptions = {}): Promise<StdioSess
     };
   }
   if (options.dir === undefined) throw new DefinitionError('No backend folder to serve.');
-  const running = await startBackend(options.dir, { host: '127.0.0.1', port: 0 });
+  // Serving the folder here must be as strict as the running engine: a named agent's token is checked (a revoked or
+  // unknown one is refused) and narrows what it may do, and handlers run only in a folder somebody trusted.
+  let agentProfile: McpProfile | undefined;
+  if (options.token !== undefined) {
+    if (!sameToken(options.token, readOrCreateToken(home))) {
+      const agent = new AgentRegistry(home).authenticate(options.token);
+      if (agent === undefined) throw new DefinitionError('The agent token was refused: it is revoked or unknown. Make a new agent in the app.');
+      agentProfile = agent.profile;
+    }
+  }
+  const running = await startBackend(options.dir, { host: '127.0.0.1', port: 0, requireTrust: true });
   const api = httpAdminClient(`http://127.0.0.1:${String(running.admin.port)}`, running.admin.token);
   const settings = readMcpSettings(home);
-  const permissions = permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
+  const permissions = narrow(permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]), agentProfile === undefined ? {} : { profile: agentProfile });
   const server = createMcpServer({ api, batches: new BatchTracker(), permissions, baseUrl: `${running.scheme}://127.0.0.1:${String(running.port)}`, dir: running.engine.folder.dir, home });
   await server.connect(local);
   return {
