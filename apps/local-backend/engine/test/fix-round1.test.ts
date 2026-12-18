@@ -18,7 +18,7 @@ afterEach(async () => {
 it('AC-M2: a backend started through the hub binds by its listenOnNetwork field', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lb-hub-bind-'));
   dirs.push(dir);
-  const registry = new BackendRegistry(dir, { start: { https: false, watch: false }, firstPort: 40_000 + Math.floor(Math.random() * 10_000) });
+  const registry = new BackendRegistry(dir, { start: { https: false, watch: false, userDataHome: tempDir() }, firstPort: 40_000 + Math.floor(Math.random() * 10_000) });
   try {
     for (const [id, preset, host] of [['quiet', 'empty', '127.0.0.1'], ['open', 'tempo-template', '0.0.0.0']] as const) {
       await registry.create({ id, name: id, preset, port: null });
