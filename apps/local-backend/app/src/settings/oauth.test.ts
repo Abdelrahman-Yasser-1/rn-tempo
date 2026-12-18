@@ -16,7 +16,7 @@ describe('the Sign-in and OAuth draft (T17.D4, S4)', () => {
   it('AC-D4-15: reads the OAuth mock and writes it back unchanged, and a backend without one keeps none', () => {
     const form = formFrom(withOauth);
     expect(form.oauth).toEqual({ present: true, enabled: true, look: 'apple', clients: [{ saved: 'ios-app', clientId: 'ios-app', redirects: ['acme://oauth/callback'] }] });
-    expect(changesOf(form, form, false)).toEqual([]);
+    expect(changesOf(form, form)).toEqual([]);
     expect(definitionFrom(withOauth, form, false).oauth).toEqual(withOauth.oauth);
     const plain: Definition = { name: 'shop', port: 8556, https: true, endpoints: [] };
     expect('oauth' in definitionFrom(plain, formFrom(plain), false)).toBe(false);
@@ -36,7 +36,7 @@ describe('the Sign-in and OAuth draft (T17.D4, S4)', () => {
         ],
       },
     };
-    expect(changesOf(base, form, false)).toEqual(['OAuth mock', 'OAuth look', 'OAuth clients']);
+    expect(changesOf(base, form)).toEqual(['OAuth mock', 'OAuth look', 'OAuth clients']);
     expect(needsRestart(base, form)).toBe(false);
     expect(definitionFrom(withOauth, form, false).oauth).toEqual({
       enabled: false,
