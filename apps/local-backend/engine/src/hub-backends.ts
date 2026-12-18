@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 
 import { certificateMissingAddresses, createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
+import { FolderTrust } from './folder-trust.ts';
 import { startBackend, type RunningBackend, type StartOptions } from './app.ts';
 import { errorReply } from './admin.ts';
 import { nextFreePort, portFree } from './free-port.ts';
@@ -243,6 +244,8 @@ export class BackendRegistry implements BackendHost {
       rmSync(folder, { recursive: true, force: true });
       throw error;
     }
+    // What the app creates itself is trusted, like `create` on the command line; a mounted team server never asks.
+    if (this.options.mounted !== true) new FolderTrust(folder, false, this.options.start?.userDataHome).set(true);
     prepareDataDir(folder);
     this.unremove(input.id);
     return { ...this.status(input.id), portChange: assigned === requested ? null : { requested, assigned, reason } };
@@ -286,6 +289,7 @@ export class BackendRegistry implements BackendHost {
       ...(this.options.start ?? {}),
       ...(port === null ? {} : { port }),
       adminListener: false,
+      requireTrust: !mounted,
       ...(mounted ? { mounted: { prefix: `/b/${id}` }, https: false } : {}),
       ...(accessKey === undefined ? {} : { accessKey: (key: string | undefined): boolean => accessKey(id, key) }),
     });
