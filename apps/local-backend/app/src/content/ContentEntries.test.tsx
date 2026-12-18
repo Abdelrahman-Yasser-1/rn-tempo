@@ -291,6 +291,25 @@ describe('Content entries: the editor beside the list', () => {
     expect(bodyOf(seen[0])).toEqual({ slug: 'hello', values: { en: { title: 'Hello', body: 'Some **bold** text' }, ar: { title: 'مرحبا' } } });
   });
 
+  it('AC-M4: with nine locales every one is reachable, the open one is always a tab, and pa-Arab reads right to left', async () => {
+    const nine = ['en', 'ar', 'fr', 'de', 'es', 'ja', 'pt-BR', 'pa-Arab', 'ku-Latn'];
+    setup({ routes: { 'GET /content/config': () => ({ ...config, locales: nine }) } });
+    const panel = await openHello();
+    const tabs = within(panel).getByRole('tablist', { name: 'Languages' });
+    expect(within(tabs).getAllByRole('tab').map((tab) => tab.getAttribute('data-locale'))).toEqual(nine.slice(0, 8));
+    await userEvent.click(within(panel).getByRole('button', { name: 'More languages' }));
+    const menu = await screen.findByRole('menu', { name: 'More languages' });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['ku-Latn (missing)']);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'ku-Latn (missing)' }));
+    expect(within(tabs).getByRole('tab', { name: 'ku-Latn (missing)' })).toHaveAttribute('aria-selected', 'true');
+    // The tab it replaced moves behind the menu, so nothing is lost.
+    expect(within(tabs).queryByRole('tab', { name: /^pa-Arab/ })).toBeNull();
+    await userEvent.click(within(panel).getByRole('button', { name: 'More languages' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'pa-Arab (missing)' }));
+    expect(within(panel).getByLabelText('title · text *')).toHaveAttribute('dir', 'rtl');
+    expect(within(panel).getByText(/right to left/)).toBeInTheDocument();
+  });
+
   it('AC-M13: the Markdown body uses the text face in an Arabic locale, and the monospace face in English', async () => {
     setup();
     const panel = await openHello();

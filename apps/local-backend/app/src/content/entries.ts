@@ -1,13 +1,21 @@
 import type { ContentConfig, ContentFieldDef, ContentTypeDef, Definition, EntrySummary } from '../api/types';
 import { TYPE_WORDS } from '../lib/content';
 
-/** Languages written right to left, by their base subtag (`ar`, `ar-EG`, `fa-IR`…). */
-const RTL = new Set(['ar', 'arc', 'ckb', 'dv', 'fa', 'he', 'iw', 'ks', 'ku', 'ps', 'sd', 'syr', 'ug', 'ur', 'yi']);
+// The engine's rule decides a locale's direction, so the app and the public API agree (LOC-4: `pa-Arab` is right to left).
+export { directionOf } from '../../../engine/src/shared/locales';
 
-/** `rtl` for a locale written right to left (Arabic, Hebrew, Persian, Urdu…), else `ltr`. */
-export function directionOf(locale: string): 'ltr' | 'rtl' {
-  const base = locale.trim().toLowerCase().split(/[-_]/)[0] ?? '';
-  return RTL.has(base) ? 'rtl' : 'ltr';
+/** Tabs shown before the rest go behind a menu. */
+export const MAX_LOCALE_TABS = 8;
+
+/**
+ * The locale tabs to show and the ones behind the "More" menu. With up to eight locales every one has a tab. With more,
+ * the first eight do, and a picked locale from the menu takes the last tab so the open one is always a tab.
+ */
+export function visibleLocales(locales: readonly string[], active: string): { shown: string[]; more: string[] } {
+  if (locales.length <= MAX_LOCALE_TABS) return { shown: [...locales], more: [] };
+  const shown = locales.slice(0, MAX_LOCALE_TABS);
+  if (!shown.includes(active) && locales.includes(active)) shown[MAX_LOCALE_TABS - 1] = active;
+  return { shown, more: locales.filter((code) => !shown.includes(code)) };
 }
 
 /** The words for a direction, as the design writes them. */
