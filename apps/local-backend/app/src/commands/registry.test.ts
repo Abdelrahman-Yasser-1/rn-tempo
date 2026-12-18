@@ -28,6 +28,7 @@ describe('Signal commands', () => {
         'go:agents',
         'go:share',
         'view:toggle-sidebar',
+        'requests:environment',
         'backend:start-stop',
         'backend:restart',
         'backend:connect',
@@ -116,6 +117,17 @@ describe('Signal commands', () => {
     expect(palette).toEqual(expect.arrayContaining(['go:agents', 'go:share']));
     await executeCommand(commands, 'go:agents', { ...context, hasProject: false });
     expect(actions.area).toHaveBeenCalledWith('agents');
+  });
+  it('AC-M23: UX-15 ⌘E is the Environment menu command, in the View menu, the palette and the shortcuts, and only with Requests', async () => {
+    const actions = makeActions();
+    const commands = createRegistry(actions, projects, context);
+    const command = commands.find((c) => c.id === 'requests:environment');
+    expect(command?.shortcut).toEqual({ key: 'e' });
+    expect(buildMenu(commands, context).find((e) => e.id === 'View')?.children?.map((e) => e.id)).toContain('requests:environment');
+    expect(rankCommands(commands, 'environment').map((c) => c.id)).toContain('requests:environment');
+    expect(command?.when({ ...context, availablePlaces: ['mocks'] })).toBe(false);
+    await executeCommand(commands, 'requests:environment', { ...context, availablePlaces: ['runner'] });
+    expect(actions.environment).toHaveBeenCalled();
   });
   it('AC-2 native Settings alias leaves Command 8 owned by the keyboard handler', () => {
     const commands = createRegistry(makeActions(), projects, context);

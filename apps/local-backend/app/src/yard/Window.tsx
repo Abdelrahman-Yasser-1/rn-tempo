@@ -1,3 +1,4 @@
+import { requestEnvironmentMenu } from '../requests/EnvironmentMenu';
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
 import type { ShowTarget } from '../guide/checklist';
@@ -296,6 +297,10 @@ function SignalWindow() {
         dispatch({ type: 'area', area });
       },
       toggleSidebar: toggle,
+      environment: () => {
+        dispatch({ type: 'place', place: 'runner' });
+        requestEnvironmentMenu();
+      },
       theme: theme.setTheme,
       search: () => {
         setPalette('search');
