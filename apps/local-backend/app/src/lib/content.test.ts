@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContentTypeDef } from '../api/types';
 
-import { entryBody, entryToForm, fromLocalInput, isBlankLocale, localeFromForm, missingForPublish, toLocalInput } from './content';
+import { entryBody, entryToForm, FIELD_WORDS, fieldLabel, fromLocalInput, isBlankLocale, localeFromForm, missingForPublish, toLocalInput } from './content';
 
 const type: ContentTypeDef = {
   name: 'article',
@@ -54,5 +54,15 @@ describe('content forms', () => {
     expect(fromLocalInput('')).toBeNull();
     expect(fromLocalInput('nope')).toBeNull();
     expect(toLocalInput(null)).toBe('');
+  });
+});
+
+describe('AC-M23: UX-23 field labels', () => {
+  it('AC-M23: UX-23 says the type once, as one short qualifier, with * for required', () => {
+    expect(fieldLabel('title', FIELD_WORDS.string, true)).toBe('title · text *');
+    expect(fieldLabel('body (Markdown)', FIELD_WORDS.richText, false)).toBe('body (Markdown)');
+    expect(fieldLabel('body', FIELD_WORDS.richText, false)).toBe('body · Markdown');
+    expect(fieldLabel('price', 'number', false)).toBe('price · number');
+    expect(fieldLabel('summary text', FIELD_WORDS.text, false)).toBe('summary text · long text');
   });
 });

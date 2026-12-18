@@ -13,6 +13,26 @@ export const TYPE_WORDS: Record<ContentFieldType, string> = {
   list: 'List of texts',
 };
 
+/** One short qualifier per field type for an editor's label, in D1's `TITLE · AR` shape (UX-23). */
+export const FIELD_WORDS: Record<ContentFieldType, string> = {
+  string: 'text',
+  text: 'long text',
+  richText: 'Markdown',
+  number: 'number',
+  boolean: 'yes or no',
+  date: 'date',
+  enum: 'one of a list',
+  media: 'file',
+  json: 'JSON',
+  list: 'list',
+};
+
+/** A field's label: its name, the type once (left off when the name already says it), and * when required (UX-23). */
+export function fieldLabel(name: string, word: string, required: boolean): string {
+  const says = name.toLowerCase().includes(word.toLowerCase());
+  return `${name}${says ? '' : ` · ${word}`}${required ? ' *' : ''}`;
+}
+
 export const STATUS_WORDS: Record<EntryStatus, string> = { draft: 'Draft', published: 'Published', scheduled: 'Scheduled' };
 
 export const labelOf = (item: { name: string; label?: string }): string => (item.label !== undefined && item.label !== '' ? item.label : item.name);
