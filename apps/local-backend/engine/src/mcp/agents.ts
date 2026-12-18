@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { McpAgent, McpConnection } from '../shared/admin-api.ts';
@@ -7,6 +7,9 @@ import { DEFAULT_PROFILE, isProfile, type McpProfile } from './permissions.ts';
 
 /** The agent tokens, next to the shared token and the settings in the MCP home. */
 export const AGENTS_FILE = 'agents.json';
+/** When each agent last called, by agent id. Never read for authentication, so a stale write here cannot bring a token back. */
+export const USAGE_FILE = 'agents-usage.json';
+const LOCK_FILE = 'agents.lock';
 /** A connection counts as live when the agent was seen this recently. */
 export const LIVE_WINDOW_MS = 60_000;
 /** `lastUsedAt` is saved at most this often per agent, so a busy agent does not rewrite the file on every call. */
@@ -19,7 +22,6 @@ interface StoredAgent {
   id: string;
   name: string;
   createdAt: string;
-  lastUsedAt: string | null;
   profile: McpProfile;
   /** sha256 of the token, hex. The token itself is shown once and never kept. */
   hash: string;
@@ -29,10 +31,12 @@ const hashOf = (token: string): string => createHash('sha256').update(token).dig
 
 export class AgentNameError extends Error {}
 
+type Usage = Record<string, string>;
+
 const isStored = (value: unknown): value is StoredAgent => {
   if (typeof value !== 'object' || value === null) return false;
   const agent = value as Record<string, unknown>;
-  return typeof agent.id === 'string' && typeof agent.name === 'string' && typeof agent.createdAt === 'string' && (agent.lastUsedAt === null || typeof agent.lastUsedAt === 'string') && isProfile(agent.profile) && typeof agent.hash === 'string';
+  return typeof agent.id === 'string' && typeof agent.name === 'string' && typeof agent.createdAt === 'string' && isProfile(agent.profile) && typeof agent.hash === 'string';
 };
 
 /** A name for the agents list: trimmed, one line, 1 to 64 characters. */
@@ -69,38 +73,87 @@ export class AgentRegistry {
     }
   }
 
-  private write(agents: StoredAgent[]): void {
+  private readUsage(): Usage {
+    try {
+      const value: unknown = JSON.parse(readFileSync(join(this.dir, USAGE_FILE), 'utf8'));
+      return typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string')) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private writeFile(name: string, value: unknown): void {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    const file = join(this.dir, AGENTS_FILE);
+    const file = join(this.dir, name);
     const temp = `${file}.${String(process.pid)}.tmp`;
-    writeFileSync(temp, `${JSON.stringify({ agents }, null, 2)}\n`, { mode: 0o600 });
+    writeFileSync(temp, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
     chmodSync(temp, 0o600);
     renameSync(temp, file);
   }
 
-  list(): McpAgent[] {
-    return this.read().map(({ hash: _hash, ...agent }) => agent);
+  /**
+   * Changes the token list under a lock file, so two writers (this process or another backend's) never both read the old
+   * list and each write back a version without the other's change. The read and the write happen inside the lock.
+   */
+  private change(edit: (agents: StoredAgent[]) => StoredAgent[]): void {
+    mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    const lock = join(this.dir, LOCK_FILE);
+    let held = false;
+    for (let attempt = 0; attempt < 200 && !held; attempt += 1) {
+      try {
+        closeSync(openSync(lock, 'wx', 0o600));
+        held = true;
+      } catch {
+        try {
+          // A lock left by a crashed process is taken over after a few seconds.
+          if (Date.now() - statSync(lock).mtimeMs > 5_000) rmSync(lock, { force: true });
+        } catch {
+          // Released meanwhile.
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+      }
+    }
+    try {
+      this.writeFile(AGENTS_FILE, { agents: edit(this.read()) });
+    } finally {
+      if (held) rmSync(lock, { force: true });
+    }
   }
 
-  /** Makes an agent and its token. `profile` defaults to `defaultProfile` (the saved MCP profile). */
+  list(): McpAgent[] {
+    const usage = this.readUsage();
+    return this.read().map(({ hash: _hash, ...agent }) => ({ ...agent, lastUsedAt: usage[agent.id] ?? null }));
+  }
+
+  /** Makes an agent and its token. */
   create(name: string, profile: McpProfile = DEFAULT_PROFILE): { id: string; name: string; token: string } {
     const token = `agt_${randomBytes(32).toString('hex')}`;
-    const agent: StoredAgent = { id: randomUUID(), name, createdAt: this.now().toISOString(), lastUsedAt: null, profile, hash: hashOf(token) };
-    this.write([...this.read(), agent]);
+    const agent: StoredAgent = { id: randomUUID(), name, createdAt: this.now().toISOString(), profile, hash: hashOf(token) };
+    this.change((agents) => [...agents, agent]);
     return { id: agent.id, name, token };
   }
 
   /** Removes the agent: its token stops working at once. False when there is no such agent. */
   revoke(id: string): boolean {
-    const agents = this.read();
-    const kept = agents.filter((agent) => agent.id !== id);
-    if (kept.length === agents.length) return false;
-    this.write(kept);
-    this.touched.delete(id);
-    return true;
+    let removed = false;
+    this.change((agents) => {
+      const kept = agents.filter((agent) => agent.id !== id);
+      removed = kept.length !== agents.length;
+      return kept;
+    });
+    if (removed) {
+      this.touched.delete(id);
+      const { [id]: _gone, ...rest } = this.readUsage();
+      this.writeFile(USAGE_FILE, rest);
+    }
+    return removed;
   }
 
-  /** The agent a presented token belongs to (and the moment it was used is saved), or `undefined` for any other token. */
+  /**
+   * The agent a presented token belongs to, or `undefined` for any other token. The moment of use goes to the separate
+   * usage file (at most every 5 seconds per agent); the token list is never written here, so a call that overlaps a
+   * revoke cannot put the revoked token back.
+   */
   authenticate(token: string | undefined): McpAgent | undefined {
     if (token === undefined || !token.startsWith('agt_')) return undefined;
     const want = Buffer.from(hashOf(token));
@@ -111,11 +164,9 @@ export class AgentRegistry {
     if (found === undefined) return undefined;
     const at = this.now();
     const last = this.touched.get(found.id);
-    if (found.lastUsedAt === null || last === undefined || at.getTime() - last >= TOUCH_EVERY_MS) {
+    if (last === undefined || at.getTime() - last >= TOUCH_EVERY_MS) {
       this.touched.set(found.id, at.getTime());
-      // Re-read so a change made since (a revoke, another backend's touch) is not undone.
-      const current = this.read();
-      if (current.some((agent) => agent.id === found.id)) this.write(current.map((agent) => (agent.id === found.id ? { ...agent, lastUsedAt: at.toISOString() } : agent)));
+      this.writeFile(USAGE_FILE, { ...this.readUsage(), [found.id]: at.toISOString() });
     }
     const { hash: _hash, ...info } = found;
     return { ...info, lastUsedAt: at.toISOString() };
