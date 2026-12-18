@@ -98,16 +98,16 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
 });
 it('AC-M23: UX-16 a card has one primary action, Connect in place of QR, and no repeated name', async () => {
   const callbacks = props();
-  const named = { ...RUNNING, path: 'shop' };
+  const named = { ...RUNNING, path: '/work/Shop', name: 'shop' };
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([named]) }));
   const card = await screen.findByRole('listitem', { name: 'shop' });
   const visible = within(card).getAllByRole('button').filter((button) => !button.classList.contains('yard-card-open'));
   expect(visible.map((button) => button.textContent)).toEqual(['⋮', 'Connect', 'Stop']);
-  expect(within(card).queryByText('shop', { selector: '.signal-folder' })).toBeNull();
+  expect(card.querySelector('.signal-folder')).toBeNull();
   fireEvent.click(within(card).getByRole('button', { name: 'Connect shop' }));
   expect(callbacks.onConnect).toHaveBeenCalledWith(named);
   fireEvent.click(within(card).getByRole('button', { name: 'Open shop' }));
-  expect(callbacks.onOpen).toHaveBeenCalledWith('shop');
+  expect(callbacks.onOpen).toHaveBeenCalledWith('/work/Shop');
 });
 it('AC-10 shares a running backend from its menu and shows the open link on its card (T17.I3)', async () => {
   const callbacks = { ...props(), onShare: vi.fn() };
