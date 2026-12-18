@@ -30,6 +30,8 @@ pub struct BackendStatus {
     pub notice: Option<String>,
     /// The engine's last words when it stopped on its own.
     pub error: Option<String>,
+    /// A free port the engine offers after a start failed because the port was taken.
+    pub suggested_port: Option<u16>,
     pub log_tail: Vec<String>,
 }
 
@@ -66,6 +68,7 @@ impl Fleet {
             configured_port: configured_port(path),
             notice: None,
             error: None,
+            suggested_port: None,
             log_tail: Vec::new(),
         };
         let name = registry::display_name(path);
@@ -93,6 +96,7 @@ impl Fleet {
                     code.map_or(String::new(), |code| format!(" (exit code {code})")),
                     engine.failure_message()
                 )),
+                suggested_port: engine.suggested_port(),
                 log_tail: engine.tail(),
                 ..base(RunState::Error, name)
             },
@@ -131,7 +135,7 @@ impl Fleet {
                 lock(&self.engines).insert(path.to_path_buf(), Arc::new(engine));
                 self.status(path)
             }
-            Err(message) => BackendStatus {
+            Err(failure) => BackendStatus {
                 path: path.to_string_lossy().into_owned(),
                 name: registry::display_name(path),
                 state: RunState::Error,
@@ -139,8 +143,9 @@ impl Fleet {
                 port: None,
                 configured_port: configured_port(path),
                 notice: None,
-                error: Some(message.clone()),
-                log_tail: message.lines().map(str::to_string).collect(),
+                suggested_port: failure.suggested_port,
+                log_tail: failure.message.lines().map(str::to_string).collect(),
+                error: Some(failure.message),
             },
         }
     }
@@ -229,6 +234,24 @@ mod tests {
         );
         assert_eq!(status.state, RunState::Error);
         assert!(status.error.unwrap().contains("already in use"));
+        assert_eq!(status.suggested_port, None);
+    }
+
+    #[test]
+    fn a_busy_port_start_offers_the_suggested_port() {
+        let dir = tempdir().unwrap();
+        let fleet = Fleet::default();
+        let status = fleet.start(
+            &shell(
+                r#"echo 'Port 8556 is already in use.' >&2; echo '{"event":"error","code":"EADDRINUSE","port":8556,"suggestedPort":8557}'; exit 1"#,
+            ),
+            dir.path(),
+            None,
+        );
+        assert_eq!(status.state, RunState::Error);
+        assert_eq!(status.suggested_port, Some(8557));
+        let json = serde_json::to_value(&status).unwrap();
+        assert_eq!(json["suggestedPort"], 8557);
     }
 
     #[test]
