@@ -269,7 +269,7 @@ export function LiveRequests({
         </p>
       ) : (
         <div className={selected === undefined ? 'traffic-body' : 'traffic-body split'} onKeyDown={sendAgain}>
-          <div className="traffic-table-wrap">
+          <div className="traffic-table-wrap" data-scroll-x>
             <table className="traffic-table" aria-label="Requests" onKeyDown={step}>
               <thead>
                 <tr>

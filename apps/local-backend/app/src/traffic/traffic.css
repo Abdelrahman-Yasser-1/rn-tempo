@@ -627,4 +627,19 @@
   .traffic-send-body {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Stacked, the table and the detail each scroll in their own part of the height, so the detail never covers the
+     last rows (UX-13). */
+  .traffic-body.split {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .traffic-body.split > .traffic-table-wrap {
+    flex: none;
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+  .traffic-body.split > .traffic-detail {
+    flex: none;
+  }
 }

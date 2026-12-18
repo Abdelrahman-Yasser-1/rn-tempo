@@ -269,7 +269,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
           {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
           {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
           <ErrorNote error={error} />
-          <div className="content-scroll">
+          <div className="content-scroll" data-scroll-x>
             {table.fields.length === 0 ? (
               <p className="content-empty">{`${table.name} has no fields yet.${canWrite ? ' Open the Fields tab to add the first one.' : ''}`}</p>
             ) : page.data === undefined ? (

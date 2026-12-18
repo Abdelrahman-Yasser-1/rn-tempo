@@ -189,6 +189,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
           ) : list.length === 0 ? (
             <p className="content-empty">{q === '' ? 'No app users yet. Choose Add user, or let your app register one.' : 'No user matches that search.'}</p>
           ) : (
+            <div className="users-table-scroll" data-scroll-x>
             <table className="users-table" aria-labelledby="users-app-users">
               <thead>
                 <tr>
@@ -217,6 +218,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
           {more ? <p className="muted users-more">{`Showing ${String(list.length)} of ${String(users.data.total)}. Search to find the others.`}</p> : null}
         </div>
