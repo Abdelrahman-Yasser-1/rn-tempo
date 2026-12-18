@@ -6,6 +6,7 @@ import { HelpLink } from '../guide/HelpLink';
 import { errorMessage } from '../lib/errors';
 import { CopyButton } from '../ui/CopyButton';
 import { QrCode } from '../ui/QrCode';
+import { CLOUDFLARED_DOWNLOADS, installCommand, readTeamServer, saveTeamServer } from './teamServer';
 import { EXPIRY_NAMES, VISIBILITY_NAMES, endedReason, expiresText, useShare, type ShareRequest } from './useShare';
 import { Checkbox, RadioGroup } from '../ui/controls';
 
@@ -79,7 +80,10 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
   const [visibility, setVisibility] = useState<ShareVisibility>('private');
   const [expiry, setExpiry] = useState<ShareExpiry>('1h');
   const [readOnly, setReadOnly] = useState(false);
-  const [server, setServer] = useState('');
+  /** The team server shared through before. Team members is offered only once there is one (M18). */
+  const [teamServer, setTeamServer] = useState<string | null>(readTeamServer);
+  const [adding, setAdding] = useState(false);
+  const [server, setServer] = useState(teamServer ?? '');
   const [token, setToken] = useState('');
 
   if (!enabled) return <p>Start {backend.name} to share a link to it.</p>;
@@ -116,6 +120,10 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
     start.mutate(request, {
       onSuccess: () => {
         setToken('');
+        if (visibility === 'team') {
+          saveTeamServer(server.trim());
+          setTeamServer(server.trim());
+        }
       },
     });
   };
@@ -139,9 +147,35 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
           disabled={start.isPending}
           value={visibility}
           onChange={setVisibility}
-          options={VISIBILITIES.map((value) => ({ value, label: VISIBILITY_NAMES[value], description: VISIBILITY_ABOUT[value] }))}
+          options={VISIBILITIES.filter((value) => value !== 'team' || teamServer !== null).map((value) => ({ value, label: VISIBILITY_NAMES[value], description: VISIBILITY_ABOUT[value] }))}
         />
       </div>
+      {teamServer !== null ? null : adding ? (
+        <div className="row">
+          <label className="stack tight">
+            Team server
+            <input type="url" value={server} placeholder="https://team.example.com" autoComplete="url" onChange={(event) => { setServer(event.target.value); }} />
+          </label>
+          <button
+            type="button"
+            disabled={!/^https?:\/\/\S+$/.test(server.trim())}
+            onClick={() => {
+              saveTeamServer(server.trim());
+              setTeamServer(server.trim());
+              setVisibility('team');
+              setAdding(false);
+            }}
+          >
+            Use this server
+          </button>
+        </div>
+      ) : (
+        <p>
+          <button type="button" className="link" onClick={() => { setAdding(true); }}>
+            Share through a team server…
+          </button>
+        </p>
+      )}
       {visibility === 'public' && (
         <p className="share-warning" role="note">
           A public link has no key. Share it only for data you don&apos;t mind anyone seeing.
@@ -204,16 +238,31 @@ export function SharePanel({ backend }: { backend: BackendStatus }) {
         Read only: let through GET and HEAD requests only
       </label>
       {blocked && (
-        <p role="alert">
-          {provider.reason ?? `${provider.name} can't run on this computer.`}
-        </p>
+        <div className="share-missing" role="alert" id={`${ids}-why`}>
+          <p>{provider.reason ?? `${provider.name} can't run on this computer.`}</p>
+          {provider.name === 'cloudflared' ? (
+            <>
+              {installCommand() === null ? null : (
+                <p className="share-command">
+                  <code>{installCommand()}</code> <CopyButton text={installCommand() ?? ''} name="Copy the install command" />
+                </p>
+              )}
+              <p>
+                <a href={CLOUDFLARED_DOWNLOADS} target="_blank" rel="noreferrer noopener">
+                  Other ways to install cloudflared
+                </a>{' '}
+                <CopyButton text={CLOUDFLARED_DOWNLOADS} label="Copy link" name="Copy the download link" />
+              </p>
+            </>
+          ) : null}
+        </div>
       )}
       {start.isError && <p role="alert">{errorMessage(start.error)}</p>}
       <p className="signal-muted">The link stops when you stop {backend.name} or quit the app.</p>
       <div className="actions">
         <HelpLink page="share-a-backend">How share links work</HelpLink>
         <span className="signal-grow" />
-        <button type="submit" className="primary" disabled={blocked || teamMissing || start.isPending}>
+        <button type="submit" className="primary" disabled={blocked || teamMissing || start.isPending} {...(blocked ? { 'aria-describedby': `${ids}-why`, title: 'Install cloudflared first' } : {})}>
           {start.isPending ? 'Opening the link…' : 'Share'}
         </button>
       </div>

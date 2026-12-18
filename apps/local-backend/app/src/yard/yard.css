@@ -941,6 +941,17 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   border-radius: 6px;
   padding: 8px 10px;
 }
+.share-missing {
+  border: 1px solid var(--md-live);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.share-missing p {
+  margin: 0 0 var(--md-s2);
+}
+.share-command code {
+  font-family: var(--md-mono);
+}
 .share-active .actions,
 .share-form .actions {
   display: flex;
