@@ -123,7 +123,7 @@ function QuickStart({ framework }: { framework: Framework }) {
 }
 
 /** "Connect your app" (T17.F3): pick the framework and where the app runs, then copy the snippet. */
-export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
+export function SnippetsPanel({ backend, lan, networkOff = false }: { backend: BackendStatus; lan: string | null; networkOff?: boolean }) {
   const id = useId();
   const api = useApi();
   // Setup's framework choice (T17.J2) picks the first snippet; the person can change it here.
@@ -132,7 +132,10 @@ export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: s
   const definition = useAdminQuery<Definition>(backend.path, '/definition');
   const scheme = backend.scheme ?? 'https';
   const port = backend.port ?? backend.configuredPort ?? 8443;
-  const url = baseUrl(target, scheme, port, lan);
+  // A backend that listens on this Mac only has no phone target (M2); the others stay.
+  const targets = networkOff ? TARGETS.filter((item) => item.id !== 'phone') : TARGETS;
+  const shownTarget = networkOff && target === 'phone' ? 'mac' : target;
+  const url = baseUrl(shownTarget, scheme, port, lan);
   const path = examplePath(definition.data?.endpoints ?? []);
   const keyMode = api.team === null && definition.data?.publicAccess === 'key';
   const accessKey = useAccessKey(backend, keyMode);
@@ -164,13 +167,13 @@ export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: s
         <label>
           Runs on
           <select
-            value={target}
+            value={shownTarget}
             onChange={(event) => {
               const next = TARGETS.find((item) => item.id === event.target.value);
               if (next !== undefined) setTarget(next.id);
             }}
           >
-            {TARGETS.map((item) => (
+            {targets.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.label}
               </option>
