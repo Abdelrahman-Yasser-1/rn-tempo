@@ -1,5 +1,7 @@
 /** "Connect your app" (T17.F3): a short, copyable snippet per framework for the backend's address on one client. */
 
+import { shellQuote } from './shell';
+
 export type Framework =
   | 'web-vite'
   | 'web-next'
@@ -79,7 +81,7 @@ function withAccessKey(framework: Framework, snippet: Snippet, key: string): Sni
       case 'kotlin':
         return code.replace(/val body = java\.net\.URL\((.*)\)\.readText\(\)/, `val connection = java.net.URL($1).openConnection()\nconnection.setRequestProperty("${ACCESS_KEY_HEADER}", "${key}")\nval body = connection.getInputStream().bufferedReader().readText()`);
       case 'curl':
-        return code.replace(/^curl /, `curl -H '${ACCESS_KEY_HEADER}: ${key}' `);
+        return code.replace(/^curl /, `curl -H ${shellQuote(`${ACCESS_KEY_HEADER}: ${key}`)} `);
       default:
         return code.replace(/fetch\((`[^`]*`)\)/, `fetch($1, { headers: { ${header} } })`);
     }
@@ -211,7 +213,7 @@ function plainSnippetFor(
         blocks: [
           {
             caption: 'Terminal',
-            code: https ? `curl --cacert ${CA} ${url}${example}` : `curl ${url}${example}`,
+            code: https ? `curl --cacert ${CA} ${shellQuote(`${url}${example}`)}` : `curl ${shellQuote(`${url}${example}`)}`,
           },
         ],
         notes: [],

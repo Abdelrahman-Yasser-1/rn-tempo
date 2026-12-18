@@ -1,4 +1,5 @@
 import { BRAND } from '../brand';
+import { shellQuote } from './shell';
 
 /** The coding agents the AI & MCP page writes a setup for, plus the note for a project's AGENTS.md. */
 export const AGENT_TARGETS = ['claude-code', 'codex', 'cursor', 'agents-md'] as const;
@@ -56,10 +57,10 @@ export function agentSnippet(target: AgentTarget, connection: AgentConnection): 
   if (connection.transport === 'stdio' && target !== 'agents-md') {
     const args = ['-y', BRAND.packages.engine, 'mcp', ...(connection.dir === undefined ? [] : [connection.dir])];
     const env = connection.token === '' ? {} : { [AGENT_TOKEN_ENV]: connection.token };
-    const run = `npx ${args.slice(1).map((arg) => (/^[\w@./:-]+$/.test(arg) ? arg : JSON.stringify(arg))).join(' ')}`;
+    const run = `npx ${args.slice(1).map(shellQuote).join(' ')}`;
     switch (target) {
       case 'claude-code':
-        return `claude mcp add ${name}${connection.token === '' ? '' : ` -e ${AGENT_TOKEN_ENV}=${connection.token}`} -- ${run}`;
+        return `claude mcp add ${shellQuote(name)}${connection.token === '' ? '' : ` -e ${shellQuote(`${AGENT_TOKEN_ENV}=${connection.token}`)}`} -- ${run}`;
       case 'codex':
         return [`[mcp_servers.${tomlString(name)}]`, `command = "npx"`, `args = ${JSON.stringify(args)}`, ...(connection.token === '' ? [] : [`env = { ${AGENT_TOKEN_ENV} = ${tomlString(connection.token)} }`])].join('\n');
       case 'cursor':
@@ -68,7 +69,7 @@ export function agentSnippet(target: AgentTarget, connection: AgentConnection): 
   }
   switch (target) {
     case 'claude-code':
-      return `claude mcp add --transport http ${name} ${connection.url} --header "Authorization: ${bearer}"`;
+      return `claude mcp add --transport http ${shellQuote(name)} ${shellQuote(connection.url)} --header ${shellQuote(`Authorization: ${bearer}`)}`;
     case 'codex':
       return [`[mcp_servers.${tomlString(name)}]`, `url = ${tomlString(connection.url)}`, `http_headers = { "Authorization" = ${tomlString(bearer)} }`].join('\n');
     case 'cursor':
