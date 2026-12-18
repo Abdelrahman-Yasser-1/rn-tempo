@@ -177,6 +177,15 @@ pub async fn pick_new_folder(
     }))
 }
 
+/// The new backend's status, and the port change when its preset port was taken.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreatedBackend {
+    #[serde(flatten)]
+    pub status: BackendStatus,
+    pub port_change: Option<cli::PortChange>,
+}
+
 #[tauri::command]
 pub async fn create_backend(
     app: AppHandle,
@@ -185,7 +194,7 @@ pub async fn create_backend(
     name: String,
     preset: Preset,
     port: Option<u16>,
-) -> Res<BackendStatus> {
+) -> Res<CreatedBackend> {
     let dir = state.take_picked(&path)?;
     if !files::is_empty_folder(&dir) {
         return Err("That folder is not empty. Choose an empty or new folder.".to_string());
@@ -208,7 +217,12 @@ pub async fn create_backend(
         ));
     }
     register(&app, &state, &dir)?;
-    Ok(state.fleet.status(&dir))
+    let status = state.fleet.status(&dir);
+    let port_change = cli::port_change(&output.stdout, &status.name);
+    Ok(CreatedBackend {
+        status,
+        port_change,
+    })
 }
 
 /// Percent-encodes everything but unreserved characters, so a file name is one safe query value.
