@@ -81,6 +81,8 @@ function SignalWindow() {
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
+  /** Mocks' routes column, folded with the sidebar shortcut inside Mocks (UX-11). */
+  const [routesHidden, setRoutesHidden] = useState(false);
   /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
   const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
@@ -113,6 +115,11 @@ function SignalWindow() {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
   const toggle = () => {
+    // Inside Mocks there is no Backends column; the same shortcut folds the routes column (UX-11).
+    if (state.route.kind === 'place' && state.route.place === 'mocks') {
+      setRoutesHidden((hidden) => !hidden);
+      return;
+    }
     if (sidebarVisible && document.activeElement?.closest('#signal-backends'))
       document.getElementById('signal-sidebar-toggle')?.focus();
     dispatch({ type: 'toggleSidebar', automaticVisible: !narrow });
@@ -483,6 +490,10 @@ function SignalWindow() {
                       show={() => (
                         <MocksScreen
                           backend={backend}
+                          routesHidden={routesHidden}
+                          onToggleRoutes={() => {
+                            setRoutesHidden((hidden) => !hidden);
+                          }}
                           onOpenTable={(name) => {
                             setContentTable({ backend: backend.path, name });
                             open(backend.path, 'content');

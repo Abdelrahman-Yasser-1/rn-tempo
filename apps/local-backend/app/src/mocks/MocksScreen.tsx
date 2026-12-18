@@ -32,7 +32,18 @@ const hitsWord = (count: number): string => `${count.toLocaleString()} ${count =
  * beside them, or Add routes (E6) in its place. Pasting a cURL command in Mocks opens Add routes on Paste cURL, already
  * read. `onOpenTable` opens a collection's table in the Content place.
  */
-export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; onOpenTable?: (collection: string) => void }) {
+export function MocksScreen({
+  backend,
+  onOpenTable,
+  routesHidden = false,
+  onToggleRoutes,
+}: {
+  backend: BackendStatus;
+  onOpenTable?: (collection: string) => void;
+  /** The routes column folds away (⌃⌘S or its button) instead of stacking above the route (UX-11). */
+  routesHidden?: boolean;
+  onToggleRoutes?: () => void;
+}) {
   const path = backend.path;
   const api = useApi();
   const me = useMe();
@@ -194,8 +205,15 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
   };
 
   return (
-    <div className="mocks" onPaste={onPaste}>
-      <aside className="mocks-routes" aria-labelledby="mocks-routes-title">
+    <div className="mocks" data-routes={routesHidden ? 'hidden' : 'shown'} onPaste={onPaste}>
+      {routesHidden && onToggleRoutes ? (
+        <div className="mocks-routes-strip">
+          <button type="button" className="ghost" aria-label="Show routes" title="Show routes (⌃⌘S)" onClick={onToggleRoutes}>
+            ›
+          </button>
+        </div>
+      ) : null}
+      <aside className="mocks-routes" aria-labelledby="mocks-routes-title" hidden={routesHidden}>
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
           {/* The counts the place header used to repeat (UX-7). */}
@@ -205,6 +223,11 @@ export function MocksScreen({ backend, onOpenTable }: { backend: BackendStatus; 
             {pinnedCount === 0 ? '' : ` · ${String(pinnedCount)} pinned`}
           </span>
           <span className="mocks-head-tools">
+            {onToggleRoutes ? (
+              <button type="button" className="ghost mocks-fold" aria-label="Hide routes" title="Hide routes (⌃⌘S)" onClick={onToggleRoutes}>
+                ‹
+              </button>
+            ) : null}
             {endpoints.length === 0 ? null : (
               <ExportMenu
                 backend={path}

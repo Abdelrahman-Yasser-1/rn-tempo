@@ -489,3 +489,27 @@ it.each(['mocks', 'content', 'runner', 'traffic', 'settings'] as const)('AC-M16:
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(document.querySelectorAll('[data-nudge]').length).toBeLessThanOrEqual(1);
 });
+
+it('AC-M23: UX-11 the sidebar shortcut folds the Mocks routes column away and back, and the column never stacks', async () => {
+  document.documentElement.dataset.os = 'macos';
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+  const definition = { name: 'shop', collections: [], endpoints: [{ id: 'get.a', type: 'static', method: 'GET', path: '/a', response: { status: 200, body: {} } }] };
+  renderWithApi(
+    <Window />,
+    makeApi({
+      listBackends: () => Promise.resolve([RUNNING]),
+      admin: adminRoutes({
+        'GET /definition': () => definition,
+        'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+        'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+      }),
+    }),
+  );
+  expect(await screen.findByRole('heading', { name: 'Routes' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
+  expect(screen.queryByRole('heading', { name: 'Routes' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Show routes' }));
+  expect(screen.getByRole('heading', { name: 'Routes' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide routes' }));
+  expect(screen.queryByRole('heading', { name: 'Routes' })).toBeNull();
+});
