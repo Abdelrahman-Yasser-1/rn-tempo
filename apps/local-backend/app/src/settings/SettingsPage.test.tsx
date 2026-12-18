@@ -24,11 +24,14 @@ const definition = {
 
 function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] } }: { backend?: BackendStatus; role?: Role; certs?: CertInfo } = {}) {
   const puts: HttpRequest[] = [];
+  const trust = { path: '/work/shop', required: true, trusted: true, handlers: 2 };
   const api = makeApi({
     admin: adminRoutes({
       'GET /definition': () => definition,
       'PUT /definition': (request) => (puts.push(request), JSON.parse(request.body ?? '{}') as unknown),
       'GET /stats': () => ({}),
+      'GET /trust': () => trust,
+      'PUT /trust': (request) => (puts.push(request), Object.assign(trust, JSON.parse(request.body ?? '{}') as { trusted: boolean })),
       'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }),
     }),
     certInfo: () => Promise.resolve(certs),
@@ -49,7 +52,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
   it('AC-D4-1: lists the sections and shows one at a time', async () => {
     setup();
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Simulate', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Backup']);
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Simulate', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Folder trust', 'Backup']);
     expect(within(nav).getByRole('button', { name: 'Server and HTTPS' })).toHaveAttribute('aria-current', 'page');
     expect(await server()).toBeVisible();
     await userEvent.click(within(nav).getByRole('button', { name: 'Automated tests' }));
@@ -126,6 +129,25 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(api.engineCli).toHaveBeenCalledWith('/work/shop', { kind: 'certs' });
     expect(await within(section).findByText('Certificate written to /work/shop/.data/certs. Restart shop to use it.')).toBeInTheDocument();
     expect(section).not.toHaveTextContent('trust mac');
+  });
+
+  it('AC-M1: Folder trust shows the state and Stop trusting sends PUT trusted: false', async () => {
+    const { puts } = setup();
+    await userEvent.click(await screen.findByRole('button', { name: 'Folder trust' }));
+    const section = await screen.findByRole('region', { name: 'Folder trust' });
+    expect(await within(section).findByText('Trusted')).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: 'Stop trusting' }));
+    await waitFor(() => {
+      expect(puts.map((request) => request.path)).toContain('/trust');
+    });
+    expect(body(puts.find((request) => request.path === '/trust'))).toEqual({ trusted: false });
+    expect(await within(section).findByText('Not trusted')).toBeInTheDocument();
+  });
+
+  it('AC-M1: no Folder trust section below owner', async () => {
+    setup({ role: 'admin' });
+    await server();
+    expect(screen.queryByRole('button', { name: 'Folder trust' })).toBeNull();
   });
 
   it('AC-M12: says the network address changed and remakes the certificate in one press', async () => {
