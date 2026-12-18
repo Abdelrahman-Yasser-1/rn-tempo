@@ -308,6 +308,12 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(screen.getByRole('region', { name: 'Push and webhooks' })).toHaveTextContent('Push keys are shown to admins only.');
   });
 
+  it('AC-M23: UX-4 the stopped-server port starts at the suggested port when there is one', async () => {
+    setup({ backend: { ...STOPPED, state: 'error', error: 'port 8556 is already in use', suggestedPort: 8600 } });
+    const section = await server();
+    expect(within(section).getByLabelText('Port')).toHaveValue('8600');
+  });
+
   it('AC-D4-8: while the backend cannot start on a taken port, it says so and starts on another', async () => {
     const { api } = setup({ backend: { ...STOPPED, state: 'error', error: 'port 8556 is already in use' } });
     const section = await server();
