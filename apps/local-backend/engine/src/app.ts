@@ -42,6 +42,7 @@ import { httpAdminClient } from './mcp/admin-client.ts';
 import { mcpHomeDir, readOrCreateToken, recordRunning } from './mcp/home.ts';
 import { AgentActivity } from './mcp/activity.ts';
 import { BatchTracker } from './mcp/batch.ts';
+import { AgentRegistry, McpConnections } from './mcp/agents.ts';
 import { createMcpListener, MCP_PATH } from './mcp/http.ts';
 import { permissionsFor, readMcpSettings, type McpProfile } from './mcp/permissions.ts';
 
@@ -166,6 +167,8 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
   let openMcp: (() => Promise<void>) | undefined;
   const mcpHome = options.mcp !== undefined && options.mounted === undefined && options.adminListener !== false ? (options.mcp.dir ?? mcpHomeDir()) : undefined;
   const agentActivity = new AgentActivity();
+  const agents = mcpHome === undefined ? undefined : new AgentRegistry(mcpHome);
+  const connections = new McpConnections();
   const adminServer = createAdminServer(manager, {
     routes: [
       {
@@ -236,6 +239,8 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
             }
           },
           activity: agentActivity,
+          ...(agents === undefined ? {} : { agents }),
+          connections,
         },
         errorReply,
       ),
@@ -262,7 +267,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
     const adminPort = options.adminListener === false ? 0 : await listenOn(adminServer.server, options.adminPort ?? 0, '127.0.0.1');
     if (options.mcp !== undefined && mcpHome !== undefined && adminPort !== 0) {
       const mcpOptions = options.mcp;
-      const backend = { adminPort, adminToken: adminServer.token, dataDir: folder.dataDir, name: engine.definition.name, dir: engine.folder.dir, baseUrl: `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}` };
+      const backend = { ...(agents === undefined ? {} : { agents }), connections, adminPort, adminToken: adminServer.token, dataDir: folder.dataDir, name: engine.definition.name, dir: engine.folder.dir, baseUrl: `${tls === undefined ? 'http' : 'https'}://127.0.0.1:${String(port)}` };
       openMcp = async (): Promise<void> => {
         mcp ??= await startMcp(mcpOptions, backend);
       };
@@ -336,7 +341,7 @@ interface RunningMcp {
  * Opens the MCP listener (ADR-022) and writes the record the `mcp` command attaches by. The port of the last run is tried
  * first, so a client configured with the HTTP address keeps working; when it is taken a free port is used.
  */
-async function startMcp(options: McpOptions, backend: { adminPort: number; adminToken: string; dataDir: string; name: string; dir: string; baseUrl: string }): Promise<RunningMcp> {
+async function startMcp(options: McpOptions, backend: { agents?: AgentRegistry; connections: McpConnections; adminPort: number; adminToken: string; dataDir: string; name: string; dir: string; baseUrl: string }): Promise<RunningMcp> {
   const home = options.dir ?? mcpHomeDir();
   const portFile = join(backend.dataDir, 'mcp-port');
   const api = httpAdminClient(`http://127.0.0.1:${String(backend.adminPort)}`, backend.adminToken);
@@ -344,7 +349,7 @@ async function startMcp(options: McpOptions, backend: { adminPort: number; admin
     const settings = readMcpSettings(home);
     return permissionsFor(options.profile ?? settings.profile, [...settings.disabledTools, ...(options.disableTools ?? [])]);
   };
-  const server = createMcpListener({ context: { api, batches: new BatchTracker(), baseUrl: backend.baseUrl, dir: backend.dir, home }, token: readOrCreateToken(home), permissions });
+  const server = createMcpListener({ context: { api, batches: new BatchTracker(), baseUrl: backend.baseUrl, dir: backend.dir, home }, token: readOrCreateToken(home), permissions, ...(backend.agents === undefined ? {} : { agents: backend.agents }), connections: backend.connections });
   const last = Number(readTextOr(portFile).trim());
   let port: number;
   if (options.port !== undefined) port = await listenOn(server, options.port, '127.0.0.1');

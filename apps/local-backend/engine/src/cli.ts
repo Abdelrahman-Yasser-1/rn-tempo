@@ -158,7 +158,10 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
 
 /** `mcp`: stdout carries the protocol only, so every message for a person goes to stderr. */
 async function mcp(dir: string | undefined, values: { backend?: string | undefined; profile?: string | undefined; 'disable-tools'?: string | undefined }): Promise<void> {
+  // A named agent's token comes from the environment, so it never shows in a process list.
+  const agentToken = process.env.TEMPO_MCP_TOKEN;
   const session = await runMcpStdio({
+    ...(agentToken === undefined || agentToken === '' ? {} : { token: agentToken }),
     ...(dir === undefined ? {} : { dir: resolve(dir) }),
     ...(values.backend === undefined ? {} : { backend: values.backend }),
     ...mcpLimits(values.profile, values['disable-tools']),

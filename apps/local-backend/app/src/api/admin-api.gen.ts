@@ -1225,6 +1225,40 @@ export interface McpToken {
   token: string;
 }
 
+/** One agent in `GET /mcp/agents`. The token is never listed. */
+export interface McpAgent {
+  id: string;
+  name: string;
+  createdAt: string;
+  /** When the agent last called any backend's MCP endpoint, or `null` if it never has. */
+  lastUsedAt: string | null;
+  /** The most the agent may do: `read-only`, `standard` or `full`. The app's own MCP setting can only narrow it further. */
+  profile: 'read-only' | 'standard' | 'full';
+}
+
+/** `POST /mcp/agents` body: `{ name, profile? }`. The answer is `McpAgentCreated`. */
+export interface McpAgentCreate {
+  name: string;
+  profile?: 'read-only' | 'standard' | 'full';
+}
+
+/** `POST /mcp/agents` answer (201): the token is shown this once and stored hashed. */
+export interface McpAgentCreated {
+  id: string;
+  name: string;
+  token: string;
+}
+
+/** One caller in `GET /mcp/connections` (this backend, since it started). `agentId` is `null` for the shared token. */
+export interface McpConnection {
+  agentId: string | null;
+  name: string;
+  transport: 'http' | 'stdio';
+  lastSeenAt: string;
+  /** Seen in the last 60 seconds. */
+  live: boolean;
+}
+
 /** One MCP tool call in the Agent activity feed. */
 export interface AgentActivityEntry {
   id: string;
