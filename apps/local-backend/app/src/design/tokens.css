@@ -12,7 +12,8 @@
   --md-line3: rgba(255, 246, 235, 0.2);
   --md-chalk: #efe9e0;
   --md-dim: #a69e93;
-  --md-faint: #6f6860;
+  /* Raised from the design's #6f6860 so faint text meets AA; borders keep it as control-border (UX-21). */
+  --md-faint: #8f877c;
   --md-ghost: #4a443e;
   --md-live: #ffb43c;
   --md-machine: #93a9ff;
@@ -92,7 +93,7 @@
   --md-line3: rgba(20, 18, 15, 0.26);
   --md-chalk: #14120f;
   --md-dim: #5c554c;
-  --md-faint: #8a8279;
+  --md-faint: #67605a;
   --md-ghost: #b8b0a5;
   --md-live: #a05d00;
   --md-machine: #3f51c4;

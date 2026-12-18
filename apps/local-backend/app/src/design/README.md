@@ -17,8 +17,9 @@ from the OS.
 
 - **Surfaces:** `ink` (page), `panel`, `elev`, `elev2` (hover and selected rows),
   `input`; lines `line`, `line2`, `line3`.
-- **Text:** `chalk`, `dim` (secondary), `faint`, `ghost` (placeholders only; it
-  does not meet AA for text).
+- **Text:** `chalk`, `dim` (secondary), `faint` (counts and hints; raised from
+  the design file so it meets 4.5:1 on `elev2`, UX-21), `ghost` (placeholders
+  only; it does not meet AA for text).
 - **Signals, one meaning each:** `live` (you, local, live, the primary action),
   `machine` (agents and machine-written data), `healthy` (2xx, passing), `failed`
   (errors, 4xx/5xx, blocked), `mock` (mock origin, fixtures). Each has a `-dim`
