@@ -140,3 +140,12 @@ it('AC-9 a web snippet shows the CORS rule and adds the dev origin, keeping the 
     expect(puts).toEqual([{ faults, cors: { origins: ['https://app.test', 'http://localhost:5173'] } }]);
   });
 });
+it('AC-M23: UX-18 Your app reads addresses, then the snippet, then the QR, with no second Your app heading', async () => {
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
+  const addresses = await screen.findByRole('list', { name: 'Addresses' });
+  const qr = await screen.findByRole('img', { name: 'QR code for the phone API address' });
+  const snippet = await screen.findByRole('region', { name: 'Snippet' });
+  expect(addresses.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(snippet.compareDocumentPosition(qr) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: 'Your app' })).toBeNull();
+});

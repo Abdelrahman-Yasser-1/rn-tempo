@@ -7,7 +7,7 @@ level: basics
 ---
 # Point your app at the backend
 
-Choose Connect in the toolbar after opening a backend. Start it to see its addresses. Copy the address appropriate for the device running your app, and use it as the API base address in your app's configuration.
+Choose Connect in the toolbar or on a Home card. Start the backend to see its addresses, then the snippet, then the QR codes, which sit beside them in a wide window. Copy the address appropriate for the device running your app, and use it as the API base address in your app's configuration.
 
 This Mac and iOS simulator use `localhost`. The Android emulator uses `10.0.2.2`, which reaches the host computer from the emulator. Phone on Wi-Fi uses this computer's network address. Your phone must be on the same Wi-Fi network and able to reach that address and port.
 
