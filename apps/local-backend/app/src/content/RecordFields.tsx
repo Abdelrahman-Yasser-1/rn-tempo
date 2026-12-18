@@ -116,7 +116,7 @@ function MediaField({ backend, field, id, value, readOnly, onChange }: FieldCont
 export function FieldControl(props: FieldControlProps) {
   const { field, id, value, multiline, problemId, readOnly, onChange } = props;
   const text = typeof value === 'string' ? value : '';
-  const common = { id, 'aria-invalid': problemId === undefined ? undefined : true, 'aria-describedby': problemId };
+  const common = { id, 'aria-invalid': problemId === undefined ? undefined : true, 'aria-describedby': problemId, ...(field.required === true ? { 'aria-required': true } : {}) };
   switch (field.type) {
     case 'boolean':
       return (

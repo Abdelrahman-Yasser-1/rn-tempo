@@ -46,7 +46,7 @@ interface ControlProps {
  */
 function FieldControl({ backend, field, id, label, value, placeholder, invalid, problemId, locale, onChange }: ControlProps) {
   const text = followsDirection(field) ? { dir: directionOf(locale), lang: locale } : {};
-  const common = { id, value, 'aria-invalid': invalid, 'aria-describedby': problemId, ...text };
+  const common = { id, value, 'aria-invalid': invalid, 'aria-describedby': problemId, ...(field.required === true ? { 'aria-required': true } : {}), ...text };
   switch (field.type) {
     case 'text':
       return <textarea rows={4} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />;
@@ -311,12 +311,13 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
               const id = `${base}-${locale}-${field.name}`;
               const problem = problems[`${locale}.${field.name}`];
               const problemId = problem === undefined ? undefined : `${id}-problem`;
-              const label = fieldLabel(name, FIELD_WORDS[field.type], field.required === true);
+              const label = fieldLabel(name, FIELD_WORDS[field.type]);
+              const mark = field.required === true ? <span aria-hidden="true"> *</span> : null;
               const hint = locale !== config.defaultLocale && type.localized === true && field.type !== 'media' && field.type !== 'json' ? (fallback[field.name] ?? '') : '';
               const grouped = field.type === 'media' || field.type === 'json';
               return (
                 <div key={`${locale}-${field.name}`} className="content-record-field">
-                  {grouped ? <span className="content-record-label">{label}</span> : <label className="content-record-label" htmlFor={id}>{label}</label>}
+                  {grouped ? <span className="content-record-label">{label}{mark}</span> : <label className="content-record-label" htmlFor={id}>{label}{mark}</label>}
                   <FieldControl backend={backend} field={field} id={id} label={grouped ? label : name} value={active[field.name] ?? ''} placeholder={hint} invalid={problem !== undefined} problemId={problemId} locale={locale} onChange={(value) => { setValue(field.name, value); }} />
                   {problem === undefined ? null : <span id={problemId} className="error content-record-problem">{problem}</span>}
                 </div>

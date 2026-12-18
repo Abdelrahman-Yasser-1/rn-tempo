@@ -212,6 +212,7 @@ describe('Content entries: the editor beside the list', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'New entry' }));
     const panel = await editor('New Article entry');
     expect(within(panel).getByLabelText('title · text *')).toHaveFocus();
+    expect(within(panel).getByRole('textbox', { name: 'title · text' })).toHaveAttribute('aria-required', 'true');
     await userEvent.type(within(panel).getByLabelText('title · text *'), 'Hello world');
     await userEvent.type(within(panel).getByLabelText('summary · long text'), 'A short note');
     await userEvent.type(within(panel).getByLabelText('body · Markdown'), '# Title');
