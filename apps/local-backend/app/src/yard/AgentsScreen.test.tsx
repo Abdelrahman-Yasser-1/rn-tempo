@@ -1,10 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import type { AgentActivityEntry, McpSettingsInfo, McpStatus } from '../api/admin-api.gen';
+import type { AgentActivityEntry, McpAgent, McpConnection, McpSettingsInfo, McpStatus } from '../api/admin-api.gen';
 import type { HttpRequest } from '../api/types';
 import { agentSnippet, maskedSnippet, serverName } from '../lib/agentSnippets';
-import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
+import { adminRoutes, makeApi, renderWithApi, reply, RUNNING, STOPPED } from '../test/fakeApi';
 import { AgentsScreen, batchesOf } from './AgentsScreen';
 
 const TOKEN = ['agent', 'token', 'for', 'tests'].join('-');
@@ -35,7 +35,18 @@ const entry = (id: string, title: string, undo?: string, ok = true): AgentActivi
   ...(undo === undefined ? {} : { undo }),
 });
 
+const AGENTS: McpAgent[] = [
+  { id: 'a1', name: 'claude-code', createdAt: '2026-12-17T10:00:00Z', lastUsedAt: new Date(Date.now() - 2 * 60_000).toISOString(), profile: 'standard' },
+  { id: 'a2', name: 'cursor', createdAt: '2026-12-17T10:00:00Z', lastUsedAt: null, profile: 'read-only' },
+];
+const CONNECTIONS: McpConnection[] = [
+  { agentId: 'a1', name: 'claude-code', transport: 'stdio', lastSeenAt: new Date().toISOString(), live: true },
+  { agentId: null, name: 'Shared token', transport: 'http', lastSeenAt: '2026-12-18T08:00:00Z', live: false },
+];
+
 function setup(entries: AgentActivityEntry[] = [], enabled = true) {
+  let agents = [...AGENTS];
+  const created: HttpRequest[] = [];
   let settings: McpSettingsInfo = { enabled, profile: 'standard', disabledTools: [] };
   const restored: string[] = [];
   const admin = adminRoutes({
@@ -45,6 +56,18 @@ function setup(entries: AgentActivityEntry[] = [], enabled = true) {
       return statusOf(settings);
     },
     'GET /mcp/token': () => ({ token: TOKEN }),
+    'GET /mcp/agents': () => agents,
+    'POST /mcp/agents': (request: HttpRequest) => {
+      created.push(request);
+      const body = JSON.parse(request.body ?? '{}') as { name: string; profile: McpAgent['profile'] };
+      agents = [...agents, { id: 'a3', name: body.name, createdAt: '2026-12-18T10:00:00Z', lastUsedAt: null, profile: body.profile }];
+      return reply({ id: 'a3', name: body.name, token: `agt_${'f'.repeat(64)}` }, 201);
+    },
+    'DELETE /mcp/agents/:id': (_request: HttpRequest, params: Record<string, string>) => {
+      agents = agents.filter((agent) => agent.id !== params.id);
+      return { ok: true, id: params.id };
+    },
+    'GET /mcp/connections': () => CONNECTIONS,
     'GET /mcp/activity': () => ({ entries }),
     'POST /snapshots/:id/restore': (_request, params) => {
       restored.push(params.id ?? '');
@@ -53,7 +76,7 @@ function setup(entries: AgentActivityEntry[] = [], enabled = true) {
   });
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin });
   renderWithApi(<AgentsScreen recent={[RUNNING.path]} />, api);
-  return { admin, restored, settings: () => settings };
+  return { admin, restored, created, settings: () => settings };
 }
 
 it('AC-G4: writes a setup for each agent, with the token only in the copy', () => {
@@ -76,6 +99,7 @@ it('AC-G4: shows the address, hides the token until asked, and copies the setup 
   const writeText = vi.fn(() => Promise.resolve());
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   setup();
+  fireEvent.click(await screen.findByRole('radio', { name: 'HTTP' }));
   expect(await screen.findByText(URL)).toBeInTheDocument();
   expect(screen.queryByText(TOKEN)).not.toBeInTheDocument();
   expect(screen.getByLabelText('Claude Code setup').textContent).not.toContain(TOKEN);
@@ -131,4 +155,73 @@ it('AC-M23: UX-20 with MCP off the page has one action, Turn on MCP for the back
   fireEvent.click(turnOn);
   await waitFor(() => { expect(settings().enabled).toBe(true); });
   expect(await screen.findByRole('region', { name: 'Agent access' })).toBeInTheDocument();
+});
+
+it('AC-M19: lists each agent with its profile and when it was used, and Revoke removes only that agent', async () => {
+  setup();
+  const list = await screen.findByRole('list', { name: 'Agent tokens' });
+  const rows = within(list).getAllByRole('listitem');
+  expect(rows[0]).toHaveTextContent('claude-code');
+  expect(rows[0]).toHaveTextContent('Standard');
+  expect(rows[0]).toHaveTextContent('used 2 min ago');
+  expect(rows[1]).toHaveTextContent('cursor');
+  expect(rows[1]).toHaveTextContent('never used');
+  fireEvent.click(within(list).getByRole('button', { name: 'Revoke cursor' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Revoke cursor?' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Revoke' }));
+  await waitFor(() => { expect(within(screen.getByRole('list', { name: 'Agent tokens' })).getAllByRole('listitem')).toHaveLength(1); });
+  expect(within(screen.getByRole('list', { name: 'Agent tokens' })).getByText('claude-code')).toBeInTheDocument();
+});
+
+it('AC-M19: Add agent names the agent, picks a profile, shows the token once with Copy and a matching setup', async () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  const { created } = setup();
+  fireEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Add agent' });
+  const make = within(dialog).getByRole('button', { name: 'Make token' });
+  expect(make).toBeDisabled();
+  fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'codex-dev' } });
+  fireEvent.click(within(dialog).getByRole('radio', { name: /Read only/ }));
+  fireEvent.click(make);
+  const token = `agt_${'f'.repeat(64)}`;
+  expect(await within(dialog).findByText(token)).toBeInTheDocument();
+  expect(JSON.parse(created[0]?.body ?? '{}')).toEqual({ name: 'codex-dev', profile: 'read-only' });
+  const setupText = within(dialog).getByLabelText('Claude Code setup with the new token').textContent;
+  expect(setupText).toContain(`-e TEMPO_MCP_TOKEN=${token}`);
+  fireEvent.click(within(dialog).getByRole('radio', { name: 'HTTP' }));
+  expect(within(dialog).getByLabelText('Claude Code setup with the new token').textContent).toContain(`Bearer ${token}`);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Copy the agent token' }));
+  await waitFor(() => { expect(writeText).toHaveBeenCalledWith(token); });
+  expect(within(dialog).getByRole('list', { name: 'Tools of the Read only profile' })).toHaveTextContent('status');
+  expect(within(dialog).getByRole('list', { name: 'Tools of the Read only profile' })).not.toHaveTextContent('update_record');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+  await waitFor(() => { expect(screen.queryByRole('dialog', { name: 'Add agent' })).toBeNull(); });
+  // The token is not on the page any more, only the agent's name.
+  expect(screen.queryByText(token)).toBeNull();
+  expect(await within(await screen.findByRole('list', { name: 'Agent tokens' })).findByText('codex-dev')).toBeInTheDocument();
+});
+
+it('AC-M19: the Connected list says live or idle, and the transport choice changes the setup', async () => {
+  setup();
+  const connected = await screen.findByRole('region', { name: 'Connected agents' });
+  const rows = await within(connected).findAllByRole('listitem');
+  expect(rows[0]).toHaveTextContent('claude-code');
+  expect(rows[0]).toHaveTextContent('live');
+  expect(rows[1]).toHaveTextContent('Shared token');
+  expect(rows[1]).toHaveTextContent('idle');
+  const connect = await screen.findByRole('region', { name: 'Connect an agent' });
+  expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('mcp ');
+  expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('npx @rn-tempo/local-backend mcp');
+  fireEvent.click(within(connect).getByRole('radio', { name: 'HTTP' }));
+  expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('--transport http');
+});
+
+it('AC-M19: tool chips follow the profile', async () => {
+  setup();
+  const access = await screen.findByRole('region', { name: 'Agent access' });
+  const chips = within(access).getByRole('list', { name: 'Tools of the Standard profile' });
+  expect(chips).toHaveTextContent('status');
+  expect(chips).toHaveTextContent('update_record');
+  expect(chips).not.toHaveTextContent('delete_endpoint');
 });

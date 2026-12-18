@@ -19,13 +19,23 @@ export const AGENT_TARGET_WHERE: Record<AgentTarget, string> = {
   'agents-md': 'Paste this into your app’s AGENTS.md (or CLAUDE.md), so the agent knows the backend is there.',
 };
 
+/** How an agent reaches the backend: HTTP on 127.0.0.1, or a stdio command the agent starts itself (M19). */
+export type AgentTransport = 'http' | 'stdio';
+
 export interface AgentConnection {
   /** The backend's name, which becomes the MCP server's name. */
   backend: string;
   /** The Streamable HTTP address, ending in `/mcp`. */
   url: string;
   token: string;
+  /** `http` when missing. */
+  transport?: AgentTransport;
+  /** The backend folder, for the stdio command `mcp <dir>`. */
+  dir?: string;
 }
+
+/** The environment variable `mcp` reads an agent token from. */
+export const AGENT_TOKEN_ENV = 'TEMPO_MCP_TOKEN';
 
 /** A name every agent accepts for an MCP server: lower-case letters, digits and dashes, starting with the product's name. */
 export function serverName(backend: string): string {
@@ -43,6 +53,19 @@ const tomlString = (value: string): string => JSON.stringify(value);
 export function agentSnippet(target: AgentTarget, connection: AgentConnection): string {
   const name = serverName(connection.backend);
   const bearer = `Bearer ${connection.token}`;
+  if (connection.transport === 'stdio' && target !== 'agents-md') {
+    const args = ['-y', BRAND.packages.engine, 'mcp', ...(connection.dir === undefined ? [] : [connection.dir])];
+    const env = connection.token === '' ? {} : { [AGENT_TOKEN_ENV]: connection.token };
+    const run = `npx ${args.slice(1).map((arg) => (/^[\w@./:-]+$/.test(arg) ? arg : JSON.stringify(arg))).join(' ')}`;
+    switch (target) {
+      case 'claude-code':
+        return `claude mcp add ${name}${connection.token === '' ? '' : ` -e ${AGENT_TOKEN_ENV}=${connection.token}`} -- ${run}`;
+      case 'codex':
+        return [`[mcp_servers.${tomlString(name)}]`, `command = "npx"`, `args = ${JSON.stringify(args)}`, ...(connection.token === '' ? [] : [`env = { ${AGENT_TOKEN_ENV} = ${tomlString(connection.token)} }`])].join('\n');
+      case 'cursor':
+        return JSON.stringify({ mcpServers: { [name]: { command: 'npx', args, ...(connection.token === '' ? {} : { env }) } } }, null, 2);
+    }
+  }
   switch (target) {
     case 'claude-code':
       return `claude mcp add --transport http ${name} ${connection.url} --header "Authorization: ${bearer}"`;
