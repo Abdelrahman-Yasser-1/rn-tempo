@@ -39,7 +39,7 @@ const portOf = (dir: string, id: string): number => (JSON.parse(readFileSync(joi
 describe('UX-4: a free port at create time', () => {
   it('UX-4: two creates with the same preset get different ports, and the second says so', async () => {
     const dir = temp();
-    const registry = new BackendRegistry(dir, { firstPort: base });
+    const registry = new BackendRegistry(dir, { firstPort: base, start: { userDataHome: tempDir() } });
     const first = await registry.create({ id: 'one', name: 'one', preset: 'products', port: null });
     const second = await registry.create({ id: 'two', name: 'two', preset: 'products', port: null });
     expect(first.portChange).toBeNull();
@@ -57,7 +57,7 @@ describe('UX-4: a free port at create time', () => {
   it('UX-4: a port something listens on is skipped', async () => {
     const dir = temp();
     await occupy(base + 100);
-    const registry = new BackendRegistry(dir, { firstPort: base + 100 });
+    const registry = new BackendRegistry(dir, { firstPort: base + 100, start: { userDataHome: tempDir() } });
     const made = await registry.create({ id: 'shop', name: 'shop', preset: 'empty', port: null });
     expect(made.portChange).toMatchObject({ requested: base + 100, assigned: base + 101 });
     expect(made.portChange?.reason).toContain('already in use');
@@ -66,7 +66,7 @@ describe('UX-4: a free port at create time', () => {
 
   it('UX-4: a start that hits a port in use carries suggestedPort, on the answer and on the status', async () => {
     const dir = temp();
-    const registry = new BackendRegistry(dir, { firstPort: base + 200, start: { https: false, host: '127.0.0.1', watch: false } });
+    const registry = new BackendRegistry(dir, { firstPort: base + 200, start: { https: false, host: '127.0.0.1', watch: false, userDataHome: tempDir() } });
     try {
       await registry.create({ id: 'a', name: 'a', preset: 'empty', port: null });
       await occupy(portOf(dir, 'a'));

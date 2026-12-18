@@ -5,10 +5,12 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { FolderTrust } from '../src/folder-trust.ts';
 import { BackendRegistry, publicPathOk } from '../src/hub-backends.ts';
 import { startWeb, type RunningWeb } from '../src/web.ts';
 
 let dirs: string[] = [];
+const homeOf = new Map<string, string>();
 let sites: { web: RunningWeb; registry: BackendRegistry }[] = [];
 const base = 30_000 + Math.floor(Math.random() * 20_000);
 let nextPort = base;
@@ -34,7 +36,10 @@ interface Answer {
 async function open(existing?: string) {
   const dir = existing ?? mkdtempSync(join(tmpdir(), 'lb-hub-'));
   if (existing === undefined) dirs.push(dir);
-  const registry = new BackendRegistry(dir, { start: { https: false, host: '127.0.0.1', watch: false }, firstPort: nextPort });
+  const home = existing === undefined ? mkdtempSync(join(tmpdir(), 'lb-hub-home-')) : homeOf.get(existing) ?? mkdtempSync(join(tmpdir(), 'lb-hub-home-'));
+  homeOf.set(dir, home);
+  if (!dirs.includes(home)) dirs.push(home);
+  const registry = new BackendRegistry(dir, { start: { https: false, host: '127.0.0.1', watch: false, userDataHome: home }, firstPort: nextPort });
   const web = await startWeb({ host: registry, adminPort: 0 });
   sites.push({ web, registry });
   const origin = `http://127.0.0.1:${String(web.port)}`;
@@ -62,8 +67,28 @@ async function open(existing?: string) {
     req.end(JSON.stringify({ code: web.loginCode }));
   });
   const send = (method: string, path: string, options: { body?: unknown; raw?: Buffer } = {}): Promise<Answer> => call(method, path, { ...options, headers: { cookie: login.cookie, origin, 'x-csrf-token': login.csrf } });
-  return { dir, registry, web, send, origin };
+  return { dir, home, registry, web, send, origin };
 }
+
+describe('the web dashboard asks for trust like the desktop app (AC-M1)', () => {
+  it('AC-M1: a folder created through the hub is trusted and runs its handlers', async () => {
+    const { send } = await open();
+    await send('POST', '/__hub/backends', { body: { id: 'mine', name: 'Mine', preset: 'tempo-template', port: null } });
+    const started = status(await send('POST', '/__hub/backends/mine/start', { body: {} }));
+    expect((await fetch(`http://127.0.0.1:${String(started.port)}/stats/summary`)).status).toBe(200);
+  });
+
+  it('AC-M1: an opened folder nobody trusted answers 503 on handlers until the owner trusts it', async () => {
+    const { send, dir, home } = await open();
+    await send('POST', '/__hub/backends', { body: { id: 'clone', name: 'Clone', preset: 'tempo-template', port: null } });
+    new FolderTrust(join(dir, 'clone'), true, home).set(false);
+    const started = status(await send('POST', '/__hub/backends/clone/start', { body: {} }));
+    const url = `http://127.0.0.1:${String(started.port)}/stats/summary`;
+    expect((await fetch(url)).status).toBe(503);
+    expect((await send('PUT', '/__admin/b/clone/trust', { body: { trusted: true } })).status).toBe(200);
+    expect((await fetch(url)).status).toBe(200);
+  });
+});
 
 const status = (answer: Answer): { path: string; name: string; state: string; port: number | null; scheme: string | null; error: string | null } => answer.json() as never;
 
