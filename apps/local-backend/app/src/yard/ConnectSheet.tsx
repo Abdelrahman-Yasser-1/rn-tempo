@@ -2,14 +2,15 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { HelpLink } from '../guide/HelpLink';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../api/context';
-import type { BackendStatus } from '../api/types';
-import { keys } from '../hooks/lb';
+import type { BackendStatus, Definition } from '../api/types';
+import { keys, useAdminQuery } from '../hooks/lb';
 import { useMe } from '../hooks/team';
 import { addressRows, type AddressRow } from '../lib/addresses';
 import { CopyButton } from '../ui/CopyButton';
 import { Modal } from '../ui/Modal';
 import { QrCode } from '../ui/QrCode';
 import { DevicesPanel } from './DevicesPanel';
+import { NetworkOffNotice } from './NetworkOffNotice';
 import { SharePanel } from '../share/SharePanel';
 import { ShareSummary } from '../share/ShareSummary';
 import { SnippetsPanel } from './SnippetsPanel';
@@ -24,10 +25,13 @@ export function ConnectSheet({
   backend,
   onClose,
   children,
+  onSettings,
 }: {
   backend: BackendStatus;
   onClose: () => void;
   children?: ReactNode;
+  /** Opens Settings, where Server has Listen on your network. */
+  onSettings?: () => void;
 }) {
   const api = useApi();
   const me = useMe();
@@ -39,6 +43,12 @@ export function ConnectSheet({
     queryFn: () => api.certInfo(backend.path),
     enabled: backend.state === 'running' && api.team === null,
   });
+  const definition = useAdminQuery<Definition>(backend.path, '/definition', {
+    enabled: backend.state === 'running' && api.team === null,
+  });
+  // A backend that listens on this Mac only has no address a phone can reach, so none is shown (M2).
+  const networkOff = api.team === null && definition.data?.listenOnNetwork === false;
+  const lan = networkOff ? null : (certs.data?.lan ?? null);
   const rows: AddressRow[] =
     backend.state !== 'running'
       ? []
@@ -49,7 +59,7 @@ export function ConnectSheet({
               url: `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`,
             },
           ]
-        : addressRows(backend, certs.data?.lan ?? null);
+        : addressRows(backend, lan).filter((row) => !(networkOff && row.label === 'Phone on Wi-Fi'));
   const phone = rows.find((row) => row.label === 'Phone on Wi-Fi')?.url ?? null;
   const pick = (next: Tab) => {
     setTab(next);
@@ -109,7 +119,7 @@ export function ConnectSheet({
           aria-labelledby="signal-connect-tab-devices"
           className="signal-connect"
         >
-          <DevicesPanel backend={backend} lan={certs.data?.lan ?? null} />
+          <DevicesPanel backend={backend} lan={lan} networkOff={networkOff} {...(onSettings ? { onSettings } : {})} />
         </div>
       ) : (
         <div
@@ -135,6 +145,7 @@ export function ConnectSheet({
             <div className="signal-connect-app">
               <div className="signal-connect-main">
                 <p className="signal-muted">Use one of these as the API address in your app.</p>
+                {networkOff && <NetworkOffNotice onSettings={onSettings} />}
                 {certs.isError && <p role="alert">{certs.error.message}</p>}
                 <ul className="signal-addresses" aria-label="Addresses">
                   {rows.map((row) => (
@@ -161,7 +172,7 @@ export function ConnectSheet({
                     }}
                   />
                 )}
-                {tabbed && <SnippetsPanel backend={backend} lan={certs.data?.lan ?? null} />}
+                {tabbed && <SnippetsPanel backend={backend} lan={lan} networkOff={networkOff} />}
               </div>
               {phone && (
                 <div className="signal-connect-qr">
