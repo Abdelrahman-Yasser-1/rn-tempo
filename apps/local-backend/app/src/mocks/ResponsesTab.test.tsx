@@ -86,25 +86,29 @@ const chipNames = (list: HTMLElement) => within(list).getAllByRole('option').map
 const saveBar = () => screen.getByRole('group', { name: 'Unsaved response changes' });
 
 describe('Mocks route Responses', () => {
-  it('AC-D1-35: chips show each scenario with status and delay, Normal is the default, and Always one scenario pins one as Live', async () => {
+  it('AC-M23: UX-9 a chip click only selects; Make live pins it, Stop pinning unpins, and the mode reads as a sentence', async () => {
     const { picks } = setup();
     const chips = await openResponses();
     expect(chipNames(chips)).toEqual(['Normal, 200, Default', 'card_declined, 402 · 120 ms', 'no_auth, 401', 'slow_bank, 200 · 4000 ms']);
-    expect(screen.getByRole('radio', { name: 'The matching scenario' })).toBeChecked();
+    const gets = screen.getByRole('status', { name: 'Your app gets' });
+    expect(gets).toHaveTextContent('Your app gets: the first matching scenario');
     await userEvent.click(within(chips).getByRole('option', { name: /^card_declined/ }));
-    await userEvent.click(screen.getByRole('radio', { name: 'Always one scenario' }));
+    expect(picks).toHaveLength(0);
+    expect(chipNames(chips)[0]).toBe('Normal, 200, Default');
+    await userEvent.click(screen.getByRole('button', { name: 'Make live' }));
     await waitFor(() => {
       expect(chipNames(chips)).toContain('card_declined, 402 · 120 ms, Live');
     });
     expect(picks[0]).toMatchObject({ method: 'PUT', path: '/scenarios/post.checkout', body: JSON.stringify({ name: 'card_declined' }) });
-    expect(chipNames(chips)[0]).toBe('Normal, 200');
-    expect(screen.getByText('Every request gets card_declined, whatever it sends.')).toBeInTheDocument();
+    expect(gets).toHaveTextContent('Your app gets: card_declined (pinned)');
     await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Always use this one' }));
+    expect(picks).toHaveLength(1);
+    fireEvent.contextMenu(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Make live' }));
     await waitFor(() => {
       expect(chipNames(chips)).toContain('no_auth, 401, Live');
     });
-    await userEvent.click(screen.getByRole('radio', { name: 'The matching scenario' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Stop pinning' })[0] as HTMLElement);
     await waitFor(() => {
       expect(chipNames(chips)[0]).toBe('Normal, 200, Default');
     });
@@ -268,7 +272,7 @@ describe('Mocks route Responses', () => {
     setup({ role: 'viewer' });
     const chips = await openResponses();
     expect(screen.queryByRole('button', { name: '+ Add scenario' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Always one scenario' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Make live' })).toBeNull();
     await userEvent.click(within(chips).getByRole('option', { name: /^slow_bank/ }));
     await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
     expect(chipNames(chips).slice(1).map((name) => name?.split(',')[0])).toEqual(['card_declined', 'no_auth', 'slow_bank']);
