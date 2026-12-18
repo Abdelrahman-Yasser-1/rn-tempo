@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -10,7 +10,7 @@ import { useToast } from '../components/Toast';
 import { useAdminQuery } from '../hooks/lb';
 import { faultsSummary } from '../lib/endpointFaults';
 import { errorMessage } from '../lib/errors';
-import { Checkbox, RadioGroup, Switch } from '../ui/controls';
+import { Checkbox, Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
 import { SchemaView } from '../ui/SchemaView';
 import {
@@ -184,12 +184,14 @@ interface ScenarioPanelProps {
   onChange: (item: ScenarioItem) => void;
   onRename: (name: string) => void;
   onDelete: () => void;
-  /** Set in "Always one scenario" when this saved scenario is not the one in use. */
-  onAlways?: () => void;
+  /** Pins this saved scenario so every request gets it (UX-9). */
+  onMakeLive?: () => void;
+  /** Set while this scenario is the pinned one. */
+  onStopPinning?: () => void;
 }
 
 /** The selected scenario (E3): its name, "When the request…", "Then", and "Respond with" with its body and headers. */
-function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onDelete, onAlways }: ScenarioPanelProps) {
+function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onDelete, onMakeLive, onStopPinning }: ScenarioPanelProps) {
   const set = (patch: Partial<ScenarioItem>) => {
     onChange({ ...item, ...patch });
   };
@@ -212,9 +214,14 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
             <span>Name</span>
             <input aria-label="Scenario name" value={item.name} readOnly={!editable} onChange={(event) => { onRename(event.target.value); }} />
           </label>
-          {onAlways === undefined ? null : (
-            <button type="button" onClick={onAlways}>
-              Always use this one
+          {onMakeLive === undefined ? null : (
+            <button type="button" onClick={onMakeLive}>
+              Make live
+            </button>
+          )}
+          {onStopPinning === undefined ? null : (
+            <button type="button" onClick={onStopPinning}>
+              Stop pinning
             </button>
           )}
           {editable ? (
@@ -230,7 +237,7 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
           <ConditionsTable rows={item.when} label="Condition" editable={editable} onChange={(when) => { set({ when }); }} />
         )}
         {item.when.length === 0 ? (
-          <p className="mocks-muted">No conditions: this scenario responds only when it is picked, with Always one scenario or the x-tempo-scenario header.</p>
+          <p className="mocks-muted">No conditions: this scenario responds only when it is picked, with Make live or the x-tempo-scenario header.</p>
         ) : null}
 
         <h3 className="mocks-label">Then</h3>
@@ -496,6 +503,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const [edits, setEdits] = useState<ResponsesDraft | null>(null);
   const [selected, setSelected] = useState(NORMAL);
   const [menu, setMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);
+  const [chipMenu, setChipMenu] = useState<{ key: string; position: MenuPosition; trigger: HTMLElement } | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const chips = useRef<HTMLDivElement>(null);
   const focusChip = useRef<string | null>(null);
@@ -513,7 +521,6 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const shown = current === undefined ? NORMAL : selected;
   const collection = endpoint.type === 'crud' ? collections.find((item) => item.name === endpoint.collection) : undefined;
   const savedName = (key: string): string | null => (key.startsWith('saved:') && savedNames.includes(key.slice(6)) ? key.slice(6) : null);
-  const pinTarget = savedName(shown) ?? savedNames[0] ?? null;
 
   useEffect(() => {
     if (focusChip.current === null) return;
@@ -647,7 +654,23 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           event.currentTarget.focus();
           select(key);
         }}
-        onKeyDown={(event) => { chipKey(event, key); }}
+        onKeyDown={(event) => {
+          if (canWrite && key !== NORMAL && ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu')) {
+            event.preventDefault();
+            setChipMenu({ key, position: menuPosition(event.currentTarget), trigger: event.currentTarget });
+            return;
+          }
+          chipKey(event, key);
+        }}
+        {...(canWrite && key !== NORMAL
+          ? {
+              onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
+                event.preventDefault();
+                select(key);
+                setChipMenu({ key, position: { x: event.clientX, y: event.clientY }, trigger: event.currentTarget });
+              },
+            }
+          : {})}
         {...(movable ? { onDragStart: (event: DragEvent<HTMLDivElement>) => { dragging.current = key; event.dataTransfer.effectAllowed = 'move'; } } : {})}
         {...(canWrite ? { onDragOver: (event: DragEvent<HTMLDivElement>) => { if (dragging.current !== null) event.preventDefault(); }, onDrop: (event: DragEvent<HTMLDivElement>) => { drop(event, key); } } : {})}
       >
@@ -659,6 +682,21 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
       </div>
     );
   };
+  /** The chip's menu: Make live or Stop pinning (UX-9). */
+  const chipMenuItems = (key: string): MenuItem[] => {
+    const name = savedName(key);
+    const isLive = name !== null && name === live;
+    return [
+      isLive
+        ? { id: 'unpin', label: 'Stop pinning', onSelect: () => { pick.mutate(null); } }
+        : {
+            id: 'live',
+            label: 'Make live',
+            ...(name === null ? { disabledReason: 'Save the scenario first' } : {}),
+            onSelect: () => { if (name !== null) pick.mutate(name); },
+          },
+    ];
+  };
   const toneOf = (status: number | null): string => (status === null ? 'ok' : statusTone(status));
   const faults = faultsSummary(endpoint.faults);
   const liveIsOwn = live !== undefined && draft.items.some((item) => item.key === savedKey(live));
@@ -666,16 +704,16 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   return (
     <div className="mocks-view">
       <div className="mocks-row-line mocks-gets">
-        <span className="mocks-label" id={`${groupName}-label`}>Your app gets</span>
-        <RadioGroup
-          variant="segmented"
-          name={groupName}
-          label="Your app gets"
-          value={always ? 'always' : 'matching'}
-          disabled={!canWrite || pick.isPending}
-          onChange={(value) => { if (value === 'matching') pick.mutate(null); else if (pinTarget !== null) pick.mutate(pinTarget); }}
-          options={[{ value: 'matching', label: 'The matching scenario' }, { value: 'always', label: 'Always one scenario', disabled: pinTarget === null }]}
-        />
+        {/* The mode as a sentence; pinning is one explicit action, Make live, never a chip click (UX-9). */}
+        <p className="mocks-gets-line" role="status" aria-label="Your app gets" id={`${groupName}-label`}>
+          <span className="mocks-label">Your app gets:</span>{' '}
+          <strong>{always ? `${live} (pinned)` : 'the first matching scenario'}</strong>
+        </p>
+        {canWrite && always ? (
+          <button type="button" className="ghost" disabled={pick.isPending} onClick={() => { pick.mutate(null); }}>
+            Stop pinning
+          </button>
+        ) : null}
         {canWrite ? (
           <button
             type="button"
@@ -696,7 +734,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
               ? `Every request gets the built-in ${live}.`
               : `The pinned scenario ${live} no longer exists, so the matching scenario responds.`
           : 'The first scenario whose conditions all match responds; otherwise Normal. The order decides: drag a scenario or press ⌥↑ and ⌥↓.'}
-        {savedNames.length === 0 && !always ? ' Save a scenario to pin it with Always one scenario.' : ''}
+        {savedNames.length === 0 && !always ? ' Save a scenario to pin it with Make live.' : ''}
       </p>
       {faults === null ? null : <p className="mocks-muted" aria-label="Endpoint faults">{faults}</p>}
       {pick.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(pick.error)}</p>}
@@ -729,9 +767,10 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           onChange={(item) => { setItems((items) => items.map((entry) => (entry.key === item.key ? item : entry))); }}
           onRename={(name) => { setItems((items) => renameItem(items, current.key, name)); }}
           onDelete={() => { remove(current); }}
-          {...(canWrite && always && savedName(current.key) !== null && savedName(current.key) !== live
-            ? { onAlways: () => { const name = savedName(current.key); if (name !== null) pick.mutate(name); } }
+          {...(canWrite && savedName(current.key) !== null && savedName(current.key) !== live
+            ? { onMakeLive: () => { const name = savedName(current.key); if (name !== null) pick.mutate(name); } }
             : {})}
+          {...(canWrite && live !== undefined && savedName(current.key) === live ? { onStopPinning: () => { pick.mutate(null); } } : {})}
         />
       )}
 
@@ -753,6 +792,13 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
         </div>
       ) : null}
 
+      <ContextMenu
+        label={chipMenu === null ? 'Scenario actions' : `Actions for ${savedName(chipMenu.key) ?? 'scenario'}`}
+        items={chipMenu === null ? [] : chipMenuItems(chipMenu.key)}
+        position={chipMenu?.position ?? null}
+        returnFocus={chipMenu?.trigger}
+        onClose={() => { setChipMenu(null); }}
+      />
       <ContextMenu
         label="Add scenario"
         items={menu === null ? [] : menuItems}

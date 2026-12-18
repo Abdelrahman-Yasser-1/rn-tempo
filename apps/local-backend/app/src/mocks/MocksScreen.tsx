@@ -109,7 +109,7 @@ export function MocksScreen({
       ? `${me.data?.publicOrigin ?? window.location.origin}/b/${path}`
       : `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? data.port ?? 8443)}`;
   const urlOf = (endpoint: EndpointDef) => endpointUrl(origin, data, endpoint.path);
-  /** The scenario a route is pinned to with Always one scenario, as the row shows it (UX-6). */
+  /** The scenario a route is pinned to with Make live, as the row shows it (UX-6). */
   const pinOf = (endpoint: EndpointDef): { label: string; tone: string } | null => {
     const name = scenarios.data?.active[endpoint.id];
     if (name === undefined) return null;
