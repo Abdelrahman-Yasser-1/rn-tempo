@@ -31,6 +31,8 @@
 .md-tab-unsaved { background: var(--md-live); }
 .md-tab-close:hover, .md-tabs-more:hover { background: var(--md-elev); }
 .md-tabs button:focus-visible, .md-tab-panel:focus-visible { outline: none; box-shadow: var(--md-focus); }
+/* The tab strip scrolls sideways and clips anything drawn outside a tab, so a tab's ring sits inside it (UX-22). */
+.md-tabs .md-tab:focus-visible, .md-tabs .md-tab-close:focus-visible { box-shadow: inset 0 0 0 2px var(--md-live); }
 .md-tab-panel { color: var(--md-chalk); background: var(--md-ink); }
 
 .md-tabs-underline .md-tab-wrap[data-active='true'] {
