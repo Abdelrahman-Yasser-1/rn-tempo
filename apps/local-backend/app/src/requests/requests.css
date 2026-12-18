@@ -610,12 +610,39 @@
   color: var(--md-machine);
 }
 
+/* Below 960 px the list folds to a 32 px strip; Show collections lays it over the work area (UX-15). */
+.runner-list-strip {
+  display: none;
+}
 @media (max-width: 959px) {
   .runner {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .runner-list-strip {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: var(--md-s5);
+    border: 0;
+    border-right: 1px solid var(--md-line);
+    border-radius: 0;
+    background: var(--md-panel);
+    color: var(--md-dim);
+  }
+  .runner-list-strip:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--md-live);
   }
   .runner-collections {
     display: none;
+  }
+  .runner[data-list='open'] > .runner-collections {
+    display: flex;
+    position: absolute;
+    inset: 0 auto 0 32px;
+    width: min(280px, calc(100% - 32px));
+    z-index: 5;
+    box-shadow: var(--md-shadow-popover);
   }
 }
 .runner-graphql label.runner-inline {
