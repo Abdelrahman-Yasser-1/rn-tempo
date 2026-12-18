@@ -99,6 +99,12 @@ beforeEach(() => {
 const POLLED = { timeout: 3000 };
 
 describe('Live requests', () => {
+  it('AC-M23: UX-15 a live request keeps the Response below switch', async () => {
+    setup({});
+    await openLive('WS', 'wss://example.com/live');
+    expect(screen.getByRole('button', { name: 'Response below' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('connects a WebSocket, shows and sends messages, and disconnects', async () => {
     const live = fakeLive('websocket');
     live.add({ direction: 'info', type: 'info', data: 'Connected' });
