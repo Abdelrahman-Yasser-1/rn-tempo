@@ -194,6 +194,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
   /** Below the side-by-side width the response is a tab beside the request (UX-3). */
   const stacked = workWidth !== null && workWidth < SIDE_BY_SIDE;
   const [paneView, setPaneView] = useState<'request' | 'response'>('request');
+  /** Below 960 px the list is folded; Show collections opens it over the work area (UX-15). */
+  const [listOpen, setListOpen] = useState(false);
   const changeLayout = (next: PaneLayout) => {
     setLayout(next);
     saveLayout(next);
@@ -1088,7 +1090,29 @@ export function RequestsScreen({ backend }: { backend: string }) {
       />
     );
   return (
-    <div className="runner" onKeyDown={keyDown}>
+    <div
+      className="runner"
+      onKeyDown={keyDown}
+      {...(listOpen ? { 'data-list': 'open' } : {})}
+      onClickCapture={(event) => {
+        // Choosing a request or folder in the open narrow list folds it away again.
+        if (!listOpen) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('.runner-collections :is(.runner-tree button:not(.runner-chevron-button), button[aria-label="New request"])') !== null) setListOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="runner-list-strip"
+        aria-label="Show collections"
+        aria-expanded={listOpen}
+        title="Collections, environments and history"
+        onClick={() => {
+          setListOpen(!listOpen);
+        }}
+      >
+        <span aria-hidden="true">{listOpen ? '‹' : '›'}</span>
+      </button>
       <CollectionsPane
         tree={tree.data}
         environments={list}

@@ -122,7 +122,10 @@ const VISITS = [
     id: 'requests',
     screens: 'R1',
     place: 'Requests',
-    steps: [{ role: 'button', name: 'New request', exact: true, within: { role: 'navigation', name: 'Collections' } }],
+    steps: [
+      { role: 'button', name: 'Show collections', ifVisible: true },
+      { role: 'button', name: 'New request', exact: true, within: { role: 'navigation', name: 'Collections' } },
+    ],
     probe: { role: 'textbox', name: 'URL' },
   },
   {
@@ -466,8 +469,14 @@ async function take(page, visit, size, tone) {
   const key = `${size.id}-${tone}`;
   try {
     await open(page, visit);
-    for (const action of visit.steps ?? [])
+    for (const action of visit.steps ?? []) {
+      // An `ifVisible` step is clicked only when it shows, as a folded list's strip does in a narrow window.
+      if (action.ifVisible === true) {
+        const shows = await locate(page, action).waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false);
+        if (!shows) continue;
+      }
       await locate(page, action).click({ timeout: STEP_TIMEOUT });
+    }
     if (visit.probe !== undefined)
       await locate(page, visit.probe).waitFor({ timeout: STEP_TIMEOUT });
     // Let transitions and late queries settle.

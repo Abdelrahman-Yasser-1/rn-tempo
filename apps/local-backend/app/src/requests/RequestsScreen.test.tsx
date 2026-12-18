@@ -131,6 +131,20 @@ describe('Requests', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('AC-M23: UX-15 below 960 px the list is one button away, and opening a request folds it again', async () => {
+    setup();
+    const runner = document.querySelector('.runner') as HTMLElement;
+    const show = screen.getByRole('button', { name: 'Show collections' });
+    expect(show).toHaveAttribute('aria-expanded', 'false');
+    expect(runner).not.toHaveAttribute('data-list', 'open');
+    await userEvent.click(show);
+    expect(runner).toHaveAttribute('data-list', 'open');
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    await screen.findByRole('textbox', { name: 'URL' });
+    expect(runner).not.toHaveAttribute('data-list', 'open');
+  });
+
   it('names environment files it could not read', async () => {
     setup({
       'GET /runner/environments': () => ({
