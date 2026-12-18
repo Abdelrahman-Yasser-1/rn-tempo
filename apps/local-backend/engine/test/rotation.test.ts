@@ -111,5 +111,6 @@ describe('AC-M20: scenario rotation', () => {
     await states(url, 1);
     const log = await json(await admin(backend, '/requests'));
     expect(JSON.stringify(log)).toContain('"scenario":"pending"');
+    expect(JSON.stringify(log)).toContain('"matchedBy":"rotation"');
   });
 });
