@@ -976,3 +976,14 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
     gap: var(--md-s4);
   }
 }
+
+/* Agents: the backend choice as a left-aligned form row (UX-20). */
+.agents-backend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  margin: var(--md-s6) 0;
+}
+.agents-backend-row select {
+  min-width: 200px;
+}

@@ -243,6 +243,33 @@ function Access({ status, running }: { status: McpStatus; running: readonly Back
   );
 }
 
+/** MCP off: one action that turns it on, and Learn more (UX-20, guide kit rule 1). */
+function McpOff({ backend, running }: { backend: BackendStatus; running: readonly BackendStatus[] }) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const turnOn = useMutation({
+    mutationFn: async () => {
+      for (const one of running) await adminSend(api, one.path, 'PUT', '/mcp/settings', { enabled: true });
+    },
+    onSettled: async () => {
+      await Promise.all(running.map((one) => queryClient.invalidateQueries({ queryKey: keys.of(one.path) })));
+    },
+  });
+  return (
+    <section className="signal-empty agents-off" aria-label="MCP is off">
+      <h2>MCP is off</h2>
+      <p className="muted">Agents connect to a running backend over MCP. Turning it on applies to every backend on this computer.</p>
+      <div className="signal-actions">
+        <button type="button" className="primary" disabled={turnOn.isPending} onClick={() => { turnOn.mutate(); }}>
+          Turn on MCP for {backend.name}
+        </button>
+        <HelpLink page="ai-agents">Learn more</HelpLink>
+      </div>
+      {turnOn.isError && <p role="alert">{errorMessage(turnOn.error)}</p>}
+    </section>
+  );
+}
+
 /** The Agents place: the AI & MCP page (T17.G4). Settings, setup snippets and the activity feed of one running backend. */
 export function AgentsScreen({ recent }: { recent: readonly string[] }) {
   const backends = useBackends();
@@ -263,16 +290,17 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
       ) : (
         <>
           {running.length > 1 && (
-            <label className="row">
-              Backend
-              <select value={backend.path} onChange={(event) => setChosen(event.target.value)}>
+            // A plain left-aligned form row, like every other field (UX-20).
+            <div className="agents-backend-row">
+              <label htmlFor="agents-backend">Backend</label>
+              <select id="agents-backend" value={backend.path} onChange={(event) => setChosen(event.target.value)}>
                 {running.map((candidate) => (
                   <option key={candidate.path} value={candidate.path}>
                     {candidate.name}
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           )}
           {status.isError ? (
             <p role="alert">{errorMessage(status.error)}</p>
@@ -280,6 +308,8 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
             <Skeleton label="Reading the agent settings" variant="settings" rows={3} />
           ) : !status.data.available ? (
             <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
+          ) : !status.data.settings.enabled ? (
+            <McpOff backend={backend} running={running} />
           ) : (
             <>
               <Access status={status.data} running={running} />
