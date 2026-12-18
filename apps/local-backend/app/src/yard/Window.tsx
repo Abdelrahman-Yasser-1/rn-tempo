@@ -37,6 +37,7 @@ import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import { UsePort } from './UsePort';
+import { TrustNotice } from './TrustNotice';
 import {
   AREA_ABOUT,
   AREA_NAMES,
@@ -407,6 +408,7 @@ function SignalWindow() {
               }}
             />
           )}
+          {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
           {backend && backend.state !== 'running' && (
             <div
               className={`signal-notice ${backend.state}`}
