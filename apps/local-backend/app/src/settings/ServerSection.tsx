@@ -8,6 +8,7 @@ import { keys } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { Hint } from '../ui/bits';
 
+import { AccessKeyRow } from './AccessKey';
 import { CertificateRows } from './Certificate';
 import { checkOrigin, ORIGIN, whole, type CorsCheck, type Problems, type SettingsForm } from './draft';
 import { SettingRow, Switch } from './parts';
@@ -29,6 +30,7 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
   const runningElsewhere = running && backend.port !== null && String(backend.port) !== base.port;
   const corsOn = form.cors.on;
   const noCert = certs !== undefined && !certs.hasCert;
+  const team = api.team !== null;
   return (
     <>
       <SettingRow label="Port" htmlFor="settings-port" help={`Changing it restarts ${backend.name}.`}>
@@ -54,14 +56,16 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
         <Switch id="settings-https" checked={form.https && !noCert} disabled={noCert} onChange={(https) => { update((f) => ({ ...f, https })); }} />
       </SettingRow>
       <CertificateRows backend={backend} certs={certs} https={form.https} onCreated={form.https ? undefined : () => { update((f) => ({ ...f, https: true })); }} />
-      {api.team === null ? null : (
-        <SettingRow label="Public API access" htmlFor="settings-public" help="Open: anyone who can reach the server can call this backend's API. Key: every request needs an x-tempo-access-key header with a key of scope public, made under Team, API keys.">
-          <select id="settings-public" value={form.publicAccess} aria-describedby="settings-public-help" onChange={(event) => { update((f) => ({ ...f, publicAccess: event.target.value === 'key' ? 'key' : 'open' })); }}>
-            <option value="open">Open</option>
-            <option value="key">Needs an access key</option>
-          </select>
-        </SettingRow>
-      )}
+      <SettingRow label="Listen on your network" htmlFor="settings-network" help={`Lets phones and other computers on your Wi-Fi reach this backend${certs?.lan ? ` at ${certs.lan}` : ''}. Off keeps it on this computer. A change restarts ${backend.name}.`}>
+        <Switch id="settings-network" checked={form.listenOnNetwork} onChange={(listenOnNetwork) => { update((f) => ({ ...f, listenOnNetwork })); }} />
+      </SettingRow>
+      <SettingRow label="Public API access" htmlFor="settings-public" help={team ? "Open: anyone who can reach the server can call this backend's API. Key: every request needs an x-tempo-access-key header with a key of scope public, made under Team, API keys." : 'Open: anyone who can reach this backend can call its API. Key: every request needs the x-tempo-access-key header.'}>
+        <select id="settings-public" value={form.publicAccess} aria-describedby="settings-public-help" onChange={(event) => { update((f) => ({ ...f, publicAccess: event.target.value === 'key' ? 'key' : 'open' })); }}>
+          <option value="open">Open</option>
+          <option value="key">{team ? 'Needs an access key' : 'Key'}</option>
+        </select>
+      </SettingRow>
+      {team || form.publicAccess !== 'key' ? null : <AccessKeyRow backend={backend} saved={base.publicAccess === 'key'} />}
       <SettingRow label="CORS" htmlFor="settings-cors" help="Lets web apps on another origin call this backend from a browser. Off: browsers block those calls. Apps on phones and simulators don't need it.">
         <Switch id="settings-cors" checked={corsOn} onChange={(on) => { update((f) => ({ ...f, cors: { ...f.cors, on } })); }} />
       </SettingRow>

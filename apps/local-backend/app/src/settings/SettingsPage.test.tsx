@@ -31,6 +31,8 @@ function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, has
       'PUT /definition': (request) => (puts.push(request), JSON.parse(request.body ?? '{}') as unknown),
       'GET /stats': () => ({}),
       'GET /trust': () => trust,
+      'GET /access-key': () => ({ key: 'a'.repeat(64) }),
+      'POST /access-key/rotate': () => ({ key: 'b'.repeat(64) }),
       'PUT /trust': (request) => (puts.push(request), Object.assign(trust, JSON.parse(request.body ?? '{}') as { trusted: boolean })),
       'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }),
     }),
@@ -150,6 +152,43 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(screen.queryByRole('button', { name: 'Folder trust' })).toBeNull();
   });
 
+  it('AC-M2: the Listen on your network switch shows the address and saves listenOnNetwork, with a restart', async () => {
+    const { puts, api } = setup();
+    const section = await server();
+    const network = await within(section).findByRole('switch', { name: 'Listen on your network' });
+    expect(network).toHaveAttribute('aria-checked', 'true');
+    expect(section).toHaveTextContent('at 192.168.1.20');
+    await userEvent.click(network);
+    expect(bar()).toHaveTextContent('listen on your network');
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save and restart' }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(body(puts[0])).toMatchObject({ listenOnNetwork: false });
+    expect(body(puts[0])).not.toHaveProperty('publicAccess');
+    await waitFor(() => {
+      expect(api.startBackend).toHaveBeenCalled();
+    });
+  });
+
+  it('AC-M2: Key is offered locally, shows the key with Copy, and Rotate asks first', async () => {
+    const { puts } = setup();
+    const section = await server();
+    expect(within(section).queryByText('Access key')).toBeNull();
+    await userEvent.selectOptions(await within(section).findByLabelText('Public API access'), 'key');
+    expect(await within(section).findByText('a'.repeat(64))).toBeInTheDocument();
+    expect(within(section).getByText('Key mode starts when you save.')).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Copy access key' })).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: 'Rotate' }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rotate' }));
+    expect(await within(section).findByText('b'.repeat(64))).toBeInTheDocument();
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(body(puts[0])).toMatchObject({ publicAccess: 'key' });
+  });
+
   it('AC-M12: says the network address changed and remakes the certificate in one press', async () => {
     const { api } = setup({ certs: { hasCert: true, hasCa: true, lan: '192.168.7.9', missingAddresses: ['192.168.7.9'] } });
     const section = await server();
@@ -243,7 +282,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     // `?` help may mention a simulator; only real buttons are device actions.
     expect(within(section).queryAllByRole('button', { name: /Android|iOS|simulator/i }).filter((el) => el.tagName === 'BUTTON')).toHaveLength(0);
     expect(api.listDevices).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText('Public API access')).toBeNull();
+    expect(screen.getByLabelText('Public API access')).toHaveDisplayValue('Open');
   });
 
   it('AC-D4-5: checks whether a browser call from a pasted origin would pass, with the settings on screen', async () => {

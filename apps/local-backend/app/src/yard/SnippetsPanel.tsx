@@ -23,6 +23,7 @@ import {
 } from '../lib/snippets';
 import { preferredFramework } from '../guide/onboardingState';
 import { CopyButton } from '../ui/CopyButton';
+import { useAccessKey } from '../settings/AccessKey';
 
 interface Cors {
   origins?: '*' | string[];
@@ -124,6 +125,7 @@ function QuickStart({ framework }: { framework: Framework }) {
 /** "Connect your app" (T17.F3): pick the framework and where the app runs, then copy the snippet. */
 export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
   const id = useId();
+  const api = useApi();
   // Setup's framework choice (T17.J2) picks the first snippet; the person can change it here.
   const [framework, setFramework] = useState<Framework>(() => preferredFramework() ?? 'react-native');
   const [target, setTarget] = useState<ClientTarget>(() => FRAMEWORKS.find((item) => item.id === framework)?.target ?? 'ios-simulator');
@@ -132,7 +134,9 @@ export function SnippetsPanel({ backend, lan }: { backend: BackendStatus; lan: s
   const port = backend.port ?? backend.configuredPort ?? 8443;
   const url = baseUrl(target, scheme, port, lan);
   const path = examplePath(definition.data?.endpoints ?? []);
-  const snippet = url === null ? null : snippetFor(framework, url, path, scheme === 'https');
+  const keyMode = api.team === null && definition.data?.publicAccess === 'key';
+  const accessKey = useAccessKey(backend, keyMode);
+  const snippet = url === null ? null : snippetFor(framework, url, path, scheme === 'https', keyMode ? (accessKey.data?.key ?? 'YOUR_ACCESS_KEY') : undefined);
   return (
     <section className="signal-snippets" aria-labelledby={`${id}-heading`}>
       <div className="signal-section-heading">
