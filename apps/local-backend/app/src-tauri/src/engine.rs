@@ -280,6 +280,45 @@ pub fn parse_ready_line(line: &str) -> Option<Ready> {
     })
 }
 
+/// The engine's stdout line for a start that failed on a busy port (UX-4):
+/// `{"event":"error","code":"EADDRINUSE","port":N,"suggestedPort":M}`. Returns the free port it offers.
+pub fn parse_suggested_port(line: &str) -> Option<u16> {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct ErrorLine {
+        event: String,
+        code: Option<String>,
+        suggested_port: Option<u16>,
+    }
+    let parsed: ErrorLine = serde_json::from_str(line.trim()).ok()?;
+    (parsed.event == "error" && parsed.code.as_deref() == Some("EADDRINUSE"))
+        .then_some(parsed.suggested_port)
+        .flatten()
+        .filter(|port| *port > 0)
+}
+
+/// A start that failed: the last lines the engine printed, and the free port it offered when the port was taken.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StartFailure {
+    pub message: String,
+    pub suggested_port: Option<u16>,
+}
+
+impl StartFailure {
+    fn plain(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            suggested_port: None,
+        }
+    }
+}
+
+impl std::fmt::Display for StartFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Phase {
     Starting,
@@ -290,6 +329,8 @@ pub enum Phase {
 struct Shared {
     phase: Mutex<Phase>,
     tail: Mutex<VecDeque<String>>,
+    /// A free port the engine offered after the port was taken. Kept out of the log tail.
+    suggested_port: Mutex<Option<u16>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -316,7 +357,7 @@ pub struct Engine {
 
 impl Engine {
     /// Starts the engine and waits for its `ready` line. On a failure the error carries the last stderr lines.
-    pub fn start(launch: &Launch, args: &[OsString], dir: &Path) -> Result<Self, String> {
+    pub fn start(launch: &Launch, args: &[OsString], dir: &Path) -> Result<Self, StartFailure> {
         let mut command = launch.command(args);
         command
             .current_dir(dir)
@@ -325,13 +366,14 @@ impl Engine {
             .stderr(Stdio::piped());
         let mut child = command
             .spawn()
-            .map_err(|error| format!("Could not start the engine: {error}"))?;
+            .map_err(|error| StartFailure::plain(format!("Could not start the engine: {error}")))?;
         let stdin = child.stdin.take();
         let stdout = child.stdout.take();
         let stderr = child.stderr.take();
         let shared = Arc::new(Shared {
             phase: Mutex::new(Phase::Starting),
             tail: Mutex::new(VecDeque::new()),
+            suggested_port: Mutex::new(None),
         });
         let stopping = Arc::new(AtomicBool::new(false));
         if let Some(out) = stdout {
@@ -340,6 +382,8 @@ impl Engine {
                 for line in BufReader::new(out).lines().map_while(Result::ok) {
                     if let Some(ready) = parse_ready_line(&line) {
                         *lock(&shared.phase) = Phase::Running(ready);
+                    } else if let Some(port) = parse_suggested_port(&line) {
+                        *lock(&shared.suggested_port) = Some(port);
                     } else {
                         push_line(&shared, &line);
                     }
@@ -378,7 +422,7 @@ impl Engine {
         }
     }
 
-    fn wait_until_ready(&self) -> Result<(), String> {
+    fn wait_until_ready(&self) -> Result<(), StartFailure> {
         let started = Instant::now();
         loop {
             self.poll_exit();
@@ -387,11 +431,16 @@ impl Engine {
                 Phase::Exited { .. } => {
                     // Give the reader threads a moment to deliver the last lines.
                     std::thread::sleep(Duration::from_millis(100));
-                    return Err(self.failure_message());
+                    return Err(StartFailure {
+                        message: self.failure_message(),
+                        suggested_port: self.suggested_port(),
+                    });
                 }
                 Phase::Starting if started.elapsed() > READY_TIMEOUT => {
                     self.kill();
-                    return Err("The engine did not become ready in 30 seconds.".to_string());
+                    return Err(StartFailure::plain(
+                        "The engine did not become ready in 30 seconds.",
+                    ));
                 }
                 Phase::Starting => std::thread::sleep(Duration::from_millis(40)),
             }
@@ -402,6 +451,11 @@ impl Engine {
     pub fn phase(&self) -> Phase {
         self.poll_exit();
         lock(&self.shared.phase).clone()
+    }
+
+    /// The free port the engine offered when its port was taken.
+    pub fn suggested_port(&self) -> Option<u16> {
+        *lock(&self.shared.suggested_port)
     }
 
     pub fn tail(&self) -> Vec<String> {
@@ -700,7 +754,36 @@ mod tests {
         )
         .map(|_| ())
         .unwrap_err();
-        assert!(error.contains("EADDRINUSE"), "{error}");
+        assert!(error.message.contains("EADDRINUSE"), "{error}");
+        assert_eq!(error.suggested_port, None);
+    }
+
+    #[test]
+    fn reads_the_port_the_engine_suggests() {
+        let line = r#"{"event":"error","code":"EADDRINUSE","port":8556,"suggestedPort":8557}"#;
+        assert_eq!(parse_suggested_port(line), Some(8557));
+        for other in [
+            r#"{"event":"error","code":"EADDRINUSE","port":8556}"#,
+            r#"{"event":"error","code":"EACCES","suggestedPort":8557}"#,
+            r#"{"event":"ready","suggestedPort":8557}"#,
+            r#"{"event":"error","code":"EADDRINUSE","suggestedPort":0}"#,
+            "EADDRINUSE: port 8556 is busy",
+        ] {
+            assert_eq!(parse_suggested_port(other), None, "{other}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_busy_port_failure_carries_the_suggested_port_and_hides_the_json_line() {
+        let dir = tempdir().unwrap();
+        let script = r#"echo 'Port 8556 is already in use. Port 8557 is free: start with --port 8557.' >&2; echo '{"event":"error","code":"EADDRINUSE","port":8556,"suggestedPort":8557}'; exit 1"#;
+        let error = Engine::start(&shell(script), &[], dir.path())
+            .map(|_| ())
+            .unwrap_err();
+        assert_eq!(error.suggested_port, Some(8557));
+        assert!(error.message.contains("already in use"), "{error}");
+        assert!(!error.message.contains("suggestedPort"), "{error}");
     }
 
     #[cfg(unix)]
@@ -725,6 +808,7 @@ mod tests {
         let shared = Shared {
             phase: Mutex::new(Phase::Starting),
             tail: Mutex::new(VecDeque::new()),
+            suggested_port: Mutex::new(None),
         };
         for index in 0..300 {
             push_line(&shared, &format!("line {index}"));
