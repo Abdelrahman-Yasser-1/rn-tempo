@@ -195,6 +195,18 @@ describe('Tables (T17.D2, design D2)', () => {
     expect(await screen.findByText('Imported 2 records.')).toBeInTheDocument();
   });
 
+  it('AC-M23: UX-12 the record sheet has a visible Back that closes it', async () => {
+    setup();
+    const id = await screen.findByRole('gridcell', { name: '2' });
+    id.focus();
+    await userEvent.keyboard('{Enter}');
+    const sheet = screen.getByRole('complementary', { name: 'Record 2 of products' });
+    const back = within(sheet).getByRole('button', { name: 'Back to products' });
+    expect(back).toHaveTextContent('Back');
+    await userEvent.click(back);
+    expect(screen.queryByRole('complementary', { name: 'Record 2 of products' })).toBeNull();
+  });
+
   it('AC-D2-19: ↵ on the id opens the record, and a header sorts the grid', async () => {
     const { api } = setup();
     const id = await screen.findByRole('gridcell', { name: '2' });

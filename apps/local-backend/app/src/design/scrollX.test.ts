@@ -18,3 +18,9 @@ it('AC-M23: UX-13 a horizontal scroller holds its first column and fades its edg
   expect(css).toMatch(/\[data-scroll-x\][^{]*\{[^}]*overflow-x:\s*auto/);
   expect(css).toMatch(/:where\(th, td\):first-child\s*\{[^}]*position:\s*sticky/);
 });
+
+it('AC-M23: UX-12 below 1280 px the sheet shows Back and hides the ✕; wider, the ✕ and no Back', () => {
+  const css = read('content/content.css');
+  expect(css).toMatch(/\.content-back\s*\{[^}]*display:\s*none/);
+  expect(css).toMatch(/@media \(max-width: 1279px\)\s*\{[^@]*\.content-record \.content-back\s*\{[^}]*display:\s*inline-flex[^@]*\.content-record \.content-close\s*\{[^}]*display:\s*none/);
+});

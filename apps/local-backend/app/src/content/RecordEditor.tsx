@@ -103,6 +103,8 @@ export function RecordEditor({ backend, table, row, canWrite, onStep, onChanged,
   return (
     <aside className="content-record" aria-label={title} onKeyDown={onKeyDown}>
       <div className="content-record-head">
+        {/* On the narrow sheet a labelled Back stands in for the ✕ (UX-12). */}
+        <button type="button" className="ghost content-back" aria-label={`Back to ${table.name}`} onClick={onClose}>‹ Back</button>
         <h3 className={isNew ? undefined : 'mono'}>{isNew ? 'New record' : key}</h3>
         <span className="grow" />
         {isNew ? null : (
@@ -111,7 +113,7 @@ export function RecordEditor({ backend, table, row, canWrite, onStep, onChanged,
             <button type="button" className="ghost content-icon" aria-label="Next record" aria-keyshortcuts="Alt+ArrowDown" disabled={onStep.down === undefined} onClick={onStep.down}>↓</button>
           </>
         )}
-        <button type="button" className="ghost content-icon" aria-label={isNew ? 'Close the new record' : `Close record ${key}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
+        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new record' : `Close record ${key}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
       </div>
       <div ref={first} className="content-record-body">
         {readOnly ? <p className="muted content-record-note">You can read this record. Editors and owners can change it.</p> : null}

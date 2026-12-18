@@ -330,6 +330,15 @@ describe('Content entries: the editor beside the list', () => {
     expect(within(panel).getByLabelText('headline · text')).toHaveValue('Hi');
   });
 
+  it('AC-M23: UX-12 the entry sheet has a visible Back that closes it', async () => {
+    setup();
+    const panel = await openHello();
+    const back = within(panel).getByRole('button', { name: 'Back to the entries' });
+    expect(back).toHaveTextContent('Back');
+    await userEvent.click(back);
+    await waitFor(() => { expect(screen.queryByRole('complementary', { name: 'Article entry 1' })).toBeNull(); });
+  });
+
   it('AC-D2-90: moving to another entry or closing with unsaved changes asks first; Esc closes', async () => {
     setup();
     const panel = await openHello();
