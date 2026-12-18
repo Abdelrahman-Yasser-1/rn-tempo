@@ -948,3 +948,31 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   flex: 1 1 180px;
   margin: 0;
 }
+
+/* Connect's Your app: addresses and the snippet first, the QR codes beside them when the window is 900 px or wider (UX-18). */
+.signal-connect-app {
+  display: grid;
+  gap: var(--md-s7);
+}
+.signal-connect-main {
+  display: grid;
+  gap: var(--md-s6);
+  min-width: 0;
+}
+.signal-connect-qr {
+  display: grid;
+  gap: var(--md-s6);
+  align-content: start;
+}
+@media (min-width: 900px) {
+  .signal-connect-app {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+}
+@media (min-width: 900px) {
+  .signal-connect-qr .signal-qr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-s4);
+  }
+}

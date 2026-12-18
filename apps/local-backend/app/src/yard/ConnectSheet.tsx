@@ -122,54 +122,62 @@ export function ConnectSheet({
               }
             : {})}
         >
-          <div className="signal-section-heading">
-            <h3>Your app</h3>
-          </div>
+          {/* The tab already says Your app; only the untabbed sheet needs the heading (UX-18). */}
+          {!tabbed && (
+            <div className="signal-section-heading">
+              <h3>Your app</h3>
+            </div>
+          )}
           {backend.state !== 'running' ? (
             <p>Start {backend.name} to connect your app.</p>
           ) : (
-            <>
-              <p className="signal-muted">Use one of these as the API address in your app.</p>
-              {certs.isError && <p role="alert">{certs.error.message}</p>}
-              <ul className="signal-addresses" aria-label="Addresses">
-                {rows.map((row) => (
-                  <li key={row.label}>
-                    <strong>{row.label}</strong>
-                    {row.url ? (
-                      <>
-                        <code>{row.url}</code>
-                        <CopyButton text={row.url} />
-                      </>
-                    ) : (
-                      <span className="signal-muted">
-                        {certs.isPending ? 'Checking network address…' : row.note}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            // Addresses, then the snippet, then the QR codes, which sit in a side column when there is room (UX-18).
+            <div className="signal-connect-app">
+              <div className="signal-connect-main">
+                <p className="signal-muted">Use one of these as the API address in your app.</p>
+                {certs.isError && <p role="alert">{certs.error.message}</p>}
+                <ul className="signal-addresses" aria-label="Addresses">
+                  {rows.map((row) => (
+                    <li key={row.label}>
+                      <strong>{row.label}</strong>
+                      {row.url ? (
+                        <>
+                          <code>{row.url}</code>
+                          <CopyButton text={row.url} />
+                        </>
+                      ) : (
+                        <span className="signal-muted">
+                          {certs.isPending ? 'Checking network address…' : row.note}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {tabbed && (
+                  <ShareSummary
+                    backend={backend}
+                    onDetails={() => {
+                      pick('share');
+                    }}
+                  />
+                )}
+                {tabbed && <SnippetsPanel backend={backend} lan={certs.data?.lan ?? null} />}
+              </div>
               {phone && (
-                <div className="signal-qr">
-                  <QrCode text={phone} label="QR code for the phone API address" />
-                  <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
+                <div className="signal-connect-qr">
+                  <div className="signal-qr">
+                    <QrCode text={phone} label="QR code for the phone API address" />
+                    <p className="signal-muted">Scan on a phone on the same Wi-Fi network.</p>
+                  </div>
+                  {backend.scheme === 'https' && (
+                    <div className="signal-qr">
+                      <QrCode text={`${phone}/__ca.pem`} label="QR code to download the CA on a phone" />
+                      <p className="signal-muted">Install this CA on the phone first, so it trusts the backend&apos;s HTTPS.</p>
+                    </div>
+                  )}
                 </div>
               )}
-              {phone && backend.scheme === 'https' && (
-                <div className="signal-qr">
-                  <QrCode text={`${phone}/__ca.pem`} label="QR code to download the CA on a phone" />
-                  <p className="signal-muted">Install this CA on the phone first, so it trusts the backend&apos;s HTTPS.</p>
-                </div>
-              )}
-              {tabbed && (
-                <ShareSummary
-                  backend={backend}
-                  onDetails={() => {
-                    pick('share');
-                  }}
-                />
-              )}
-              {tabbed && <SnippetsPanel backend={backend} lan={certs.data?.lan ?? null} />}
-            </>
+            </div>
           )}
           <HelpLink page="connect">Learn more</HelpLink>
         </div>
