@@ -68,6 +68,12 @@ export function homeNudge({
   return levels.every((level) => done(level.items)) ? 'tip' : 'get-started';
 }
 
+/** A folder line that only says the name again, like `shop` under Shop, is left off the card (UX-16). */
+function repeatsName(backend: BackendStatus): boolean {
+  const folder = backend.path.split(/[\\/]/).filter(Boolean).at(-1) ?? backend.path;
+  return folder.toLowerCase() === backend.name.toLowerCase();
+}
+
 export function Home({
   onOpen,
   onCreate,
@@ -231,7 +237,7 @@ export function Home({
                         <BackendState state={backend.state} word />
                       </span>
                     </div>
-                    {backend.path !== backend.name && (
+                    {!repeatsName(backend) && (
                       <div className="signal-folder" title={backend.path}>
                         {backend.path}
                       </div>
