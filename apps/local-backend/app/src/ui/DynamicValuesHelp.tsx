@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 
-import { PLACEHOLDER_HELP } from '../lib/placeholders';
+import { FAKE_HELPERS, PLACEHOLDER_HELP } from '../lib/placeholders';
 
 /** A button that opens a list of the `{{...}}` dynamic values a response may use. */
 export function DynamicValuesHelp() {
@@ -26,6 +26,15 @@ export function DynamicValuesHelp() {
           </p>
           <dl>
             {PLACEHOLDER_HELP.map((item) => (
+              <div key={item.token}>
+                <dt>{item.token}</dt>
+                <dd>{item.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3>Made-up values</h3>
+          <dl aria-label="Made-up values">
+            {FAKE_HELPERS.map((item) => (
               <div key={item.token}>
                 <dt>{item.token}</dt>
                 <dd>{item.meaning}</dd>

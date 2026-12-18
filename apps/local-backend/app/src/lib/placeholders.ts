@@ -17,9 +17,33 @@ export const PLACEHOLDER_HELP: { token: string; meaning: string }[] = [
   { token: '{{uuid}}', meaning: 'A new unique id.' },
   { token: '{{seq}}', meaning: 'A counter of the requests this endpoint has had (1, 2, 3 ...).' },
   { token: '{{random.int 1 100}}', meaning: 'A whole number from 1 to 100.' },
-  { token: '{{fake.name}}', meaning: 'A made-up name. {{fake.email}} and {{fake.sentence}} work too.' },
+  { token: '{{fake.name}}', meaning: 'A made-up name. More made-up values are listed under "Made-up values" below.' },
   { token: '{{with.x}}', meaning: 'In a response template: a value passed with "with".' },
   { token: '\\{{', meaning: 'Write \\{{ to show a literal {{ .' },
+];
+
+/** The `{{fake.*}}` helpers the engine knows (M21). A bracketed part is an optional argument. */
+export const FAKE_HELPERS: { token: string; meaning: string }[] = [
+  { token: '{{fake.name}}', meaning: 'A full name.' },
+  { token: '{{fake.firstName}}', meaning: 'A first name.' },
+  { token: '{{fake.lastName}}', meaning: 'A last name.' },
+  { token: '{{fake.nameAr}}', meaning: 'A full name in Arabic.' },
+  { token: '{{fake.email}}', meaning: 'An email address.' },
+  { token: '{{fake.phone}}', meaning: 'A phone number.' },
+  { token: '{{fake.street}}', meaning: 'A street address.' },
+  { token: '{{fake.city}}', meaning: 'A city.' },
+  { token: '{{fake.address}}', meaning: 'A full address.' },
+  { token: '{{fake.image 640 480}}', meaning: 'An image address; width and height are optional.' },
+  { token: '{{fake.avatar}}', meaning: 'A profile picture address.' },
+  { token: '{{fake.word}}', meaning: 'One word.' },
+  { token: '{{fake.words 3}}', meaning: 'Several words; the count is optional.' },
+  { token: '{{fake.sentence}}', meaning: 'A sentence.' },
+  { token: '{{fake.paragraph}}', meaning: 'A paragraph.' },
+  { token: '{{fake.pastDate}}', meaning: 'A date in the past.' },
+  { token: '{{fake.futureDate}}', meaning: 'A date in the future.' },
+  { token: '{{fake.uuid}}', meaning: 'A unique id.' },
+  { token: '{{fake.boolean}}', meaning: 'true or false.' },
+  { token: '{{fake.number 1 100}}', meaning: 'A whole number; min and max are optional.' },
 ];
 
 export interface TextRange {

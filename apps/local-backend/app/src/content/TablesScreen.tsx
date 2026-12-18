@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { adminGet, adminSend } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
 import { atLeast } from '../api/team';
+import type { GenerateRowsResult } from '../api/admin-api.gen';
 import type { CollectionDef, DataPage, Definition, FieldDef } from '../api/types';
 import { ConfirmDialog, ContextMenu, menuPosition, useToast, type MenuItem, type MenuPosition } from '../components';
 import { emptySelection, type SelectionState } from '../components/useSelection';
@@ -20,7 +21,7 @@ import { FieldsSheet, TableTabs, TableViewPanel, type TableView } from './Fields
 import { Grid, type GridMenuRequest } from './Grid';
 import { previousValues } from './record';
 import { RecordEditor } from './RecordEditor';
-import { ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
+import { generatedNote, GenerateRowsDialog, ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
 import { cellValue, duplicateValues, nextSort, planImport, rowKey, servedAt, tableSummary, unchanged, type ImportPlan, type Row, type Sort } from './tables';
 import { Skeleton } from '../ui/Skeleton';
 
@@ -70,6 +71,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const [deleting, setDeleting] = useState<readonly string[] | null>(null);
   const [setting, setSetting] = useState(false);
   const [dropping, setDropping] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [importing, setImporting] = useState<{ fileName: string; plan: ImportPlan } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -98,6 +100,15 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
       setSelection(emptySelection);
       if (openRow !== null && keys.includes(rowKey(openRow))) go(null);
       report('Deleted', result);
+      await refresh();
+    },
+  });
+  const generate = useMutation({
+    mutationFn: (input: { count: number; seed?: string }) => adminSend<GenerateRowsResult>(api, backend, 'POST', `/content/tables/${encodeURIComponent(table.name)}/generate`, input),
+    onSuccess: async (result) => {
+      setGenerating(false);
+      restart();
+      setNote(generatedNote(result));
       await refresh();
     },
   });
@@ -210,6 +221,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   ];
   const moreItems: MenuItem[] = [
     ...(canReveal ? [{ id: 'reveal', label: 'Show database file', onSelect: () => { reveal.mutate(); } }] : []),
+    ...(canWrite ? [{ id: 'generate', label: 'Generate rows…', disabledReason: table.fields.length === 0 ? 'Add a field first' : undefined, onSelect: () => { generate.reset(); setGenerating(true); } }] : []),
     ...(canWrite ? [{ id: 'drop', label: `Delete the table ${table.name}…`, danger: true, onSelect: () => { setDropping(true); } }] : []),
   ];
   const rowItems = (keys: readonly string[]): MenuItem[] => {
@@ -343,6 +355,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
           onConfirm={() => { if (deleting !== null && !remove.isPending) remove.mutate(deleting); }}
         />
         {setting ? <SetFieldDialog fields={table.fields} count={selected.length} busy={setField.isPending} error={setField.error} onClose={() => { setSetting(false); }} onApply={(field, value) => { setField.mutate({ field, value }); }} /> : null}
+        {generating ? <GenerateRowsDialog table={table.name} busy={generate.isPending} error={generate.error} onClose={() => { if (!generate.isPending) setGenerating(false); }} onGenerate={(input) => { generate.mutate(input); }} /> : null}
         {importing === null ? null : (
           <ImportPreviewDialog table={table.name} fileName={importing.fileName} plan={importing.plan} busy={importRows.isPending} error={importRows.error} onClose={() => { setImporting(null); }} onImport={() => { importRows.mutate(importing.plan); }} />
         )}
