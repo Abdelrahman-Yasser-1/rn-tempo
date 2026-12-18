@@ -82,7 +82,7 @@ function setup(entries: AgentActivityEntry[] = [], enabled = true) {
 it('AC-G4: writes a setup for each agent, with the token only in the copy', () => {
   const connection = { backend: 'My Shop', url: URL, token: TOKEN };
   expect(serverName('My Shop')).toMatch(/-my-shop$/);
-  expect(agentSnippet('claude-code', connection)).toBe(`claude mcp add --transport http ${serverName('My Shop')} ${URL} --header "Authorization: Bearer ${TOKEN}"`);
+  expect(agentSnippet('claude-code', connection)).toBe(`claude mcp add --transport http ${serverName('My Shop')} ${URL} --header 'Authorization: Bearer ${TOKEN}'`);
   expect(JSON.parse(agentSnippet('cursor', connection))).toEqual({ mcpServers: { [serverName('My Shop')]: { url: URL, headers: { Authorization: `Bearer ${TOKEN}` } } } });
   expect(agentSnippet('codex', connection)).toContain(`http_headers = { "Authorization" = "Bearer ${TOKEN}" }`);
   expect(agentSnippet('agents-md', connection)).not.toContain(TOKEN);
