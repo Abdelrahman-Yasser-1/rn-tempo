@@ -498,6 +498,8 @@ async function take(page, visit, size, tone) {
     const reason = failure instanceof Error ? failure.message.split('\n')[0] : String(failure);
     skipped.push({ visit: visit.id, size: size.id, tone, reason });
     console.warn(`skipped ${visit.id} (${key}): ${reason}`);
+    // What the page showed when the visit failed, to see why without a rerun.
+    await page.screenshot({ path: join(out, `skipped-${visit.id}-${key}.jpg`), type: 'jpeg', quality: 70 }).catch(() => undefined);
   }
 }
 
