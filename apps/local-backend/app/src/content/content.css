@@ -304,6 +304,21 @@
   font-size: var(--md-fs-sm);
 }
 
+/* Below 1280px there is no room beside the table, so an editor covers it, full height, until it closes (UX-12). */
+@media (max-width: 1279px) {
+  .content-split:has(> .content-record) {
+    position: relative;
+  }
+  .content-split > .content-record {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: auto;
+    border-left: 0;
+    background: var(--md-ink);
+  }
+}
+
 /* D3: the record editor beside the table. The grid keeps its width less the editor's 280px, as in the design. */
 .content-split {
   display: flex;

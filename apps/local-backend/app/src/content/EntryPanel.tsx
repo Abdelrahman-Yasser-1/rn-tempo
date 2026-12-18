@@ -258,7 +258,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
   return (
     <aside className="content-record entries-editor" aria-label={heading} onKeyDown={onKeyDown}>
       <div className="content-record-head">
-        <h3>{isNew ? `New ${title} entry` : `Entry ${String(saved.id)}`}</h3>
+        <h3 dir="auto">{isNew ? `New ${title} entry` : entryTitle(saved, type, config.defaultLocale)}</h3>
         <span className="grow" />
         <button type="button" className="ghost content-icon" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
       </div>
@@ -400,6 +400,16 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
       />
     </aside>
   );
+}
+
+/** The editor's title: the entry's first text in its default language, then its slug, then its number (UX-12). */
+function entryTitle(entry: EntryDetail, type: ContentTypeDef, locale: string): string {
+  const values = entry.values[locale] ?? {};
+  for (const field of type.fields) {
+    const value = values[field.name];
+    if ((field.type === 'string' || field.type === 'text') && typeof value === 'string' && value.trim() !== '') return value;
+  }
+  return entry.slug ?? `Entry ${String(entry.id)}`;
 }
 
 /** Loads an entry, then shows its editor; `entryId` `null` is a new entry. */
