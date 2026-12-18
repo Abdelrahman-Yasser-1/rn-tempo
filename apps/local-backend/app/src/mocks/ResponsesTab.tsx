@@ -7,6 +7,7 @@ import type { CollectionDef, DataPage, EndpointDef, Scenarios } from '../api/typ
 import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { KeyValueTable, type KeyValueLabels, type KeyValueRow } from '../components/KeyValueTable';
 import { useToast } from '../components/Toast';
+import { HelpIcon } from '../guide/HelpIcon';
 import { useAdminQuery } from '../hooks/lb';
 import { faultsSummary } from '../lib/endpointFaults';
 import { errorMessage } from '../lib/errors';
@@ -183,7 +184,6 @@ interface ScenarioPanelProps {
   editable: boolean;
   onChange: (item: ScenarioItem) => void;
   onRename: (name: string) => void;
-  onDelete: () => void;
   /** Pins this saved scenario so every request gets it (UX-9). */
   onMakeLive?: () => void;
   /** Set while this scenario is the pinned one. */
@@ -191,7 +191,7 @@ interface ScenarioPanelProps {
 }
 
 /** The selected scenario (E3): its name, "When the request…", "Then", and "Respond with" with its body and headers. */
-function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onDelete, onMakeLive, onStopPinning }: ScenarioPanelProps) {
+function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, onMakeLive, onStopPinning }: ScenarioPanelProps) {
   const set = (patch: Partial<ScenarioItem>) => {
     onChange({ ...item, ...patch });
   };
@@ -224,11 +224,6 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
               Stop pinning
             </button>
           )}
-          {editable ? (
-            <button type="button" className="danger" aria-label={`Delete scenario ${item.name}`} onClick={onDelete}>
-              Delete
-            </button>
-          ) : null}
         </div>
         {item.extra.description === undefined ? null : <p className="mocks-muted">{item.extra.description}</p>}
 
@@ -360,8 +355,9 @@ function CrudNormal({ backend, endpoint, collection, settings, editable, onChang
   const preview = page.data === undefined ? undefined : crudPreview(endpoint, page.data.rows, page.data.total, settings.listShape);
   return (
     <div className="mocks-responses">
-      <div className="mocks-request-col">
-        <h3 className="mocks-label">Table settings</h3>
+      {/* Closed by default, so the chips and the selected scenario come first (UX-8). */}
+      <details className="mocks-request-col mocks-disclosure">
+        <summary className="mocks-label">Table settings</summary>
         {collection === undefined ? <p className="mocks-muted">The {endpoint.collection} table does not exist.</p> : null}
         {lists ? (
           <label className="mocks-field">
@@ -403,9 +399,9 @@ function CrudNormal({ backend, endpoint, collection, settings, editable, onChang
             <p className="mocks-muted">The q query searches these.</p>
           </fieldset>
         ) : null}
-      </div>
-      <div className="mocks-request-col">
-        <h3 className="mocks-label">Preview with current data</h3>
+      </details>
+      <details className="mocks-request-col mocks-disclosure">
+        <summary className="mocks-label">Preview with current data</summary>
         {page.isError ? <p className="mocks-error">{errorMessage(page.error)}</p> : null}
         {preview === undefined ? (
           page.isError ? null : <Skeleton label="Reading the rows" variant="table" />
@@ -417,7 +413,7 @@ function CrudNormal({ backend, endpoint, collection, settings, editable, onChang
             The first {String(page.data.rows.length)} of {String(page.data.total)} rows, before the backend's success wrapper.
           </p>
         )}
-      </div>
+      </details>
     </div>
   );
 }
@@ -503,7 +499,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const [edits, setEdits] = useState<ResponsesDraft | null>(null);
   const [selected, setSelected] = useState(NORMAL);
   const [menu, setMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);
-  const [chipMenu, setChipMenu] = useState<{ key: string; position: MenuPosition; trigger: HTMLElement } | null>(null);
+  const [chipMenu, setChipMenu] = useState<{ key: string; items: MenuItem[]; position: MenuPosition; trigger: HTMLElement } | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const chips = useRef<HTMLDivElement>(null);
   const focusChip = useRef<string | null>(null);
@@ -657,7 +653,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
         onKeyDown={(event) => {
           if (canWrite && key !== NORMAL && ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu')) {
             event.preventDefault();
-            setChipMenu({ key, position: menuPosition(event.currentTarget), trigger: event.currentTarget });
+            setChipMenu({ key, items: chipMenuItems(key), position: menuPosition(event.currentTarget), trigger: event.currentTarget });
             return;
           }
           chipKey(event, key);
@@ -667,7 +663,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
               onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
                 event.preventDefault();
                 select(key);
-                setChipMenu({ key, position: { x: event.clientX, y: event.clientY }, trigger: event.currentTarget });
+                setChipMenu({ key, items: chipMenuItems(key), position: { x: event.clientX, y: event.clientY }, trigger: event.currentTarget });
               },
             }
           : {})}
@@ -686,6 +682,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const chipMenuItems = (key: string): MenuItem[] => {
     const name = savedName(key);
     const isLive = name !== null && name === live;
+    const item = draft.items.find((entry) => entry.key === key);
     return [
       isLive
         ? { id: 'unpin', label: 'Stop pinning', onSelect: () => { pick.mutate(null); } }
@@ -695,6 +692,9 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
             ...(name === null ? { disabledReason: 'Save the scenario first' } : {}),
             onSelect: () => { if (name !== null) pick.mutate(name); },
           },
+      { id: 'sep', separator: true },
+      // Delete lives here and on Del, with Undo, not beside the Name input (UX-8).
+      { id: 'delete', label: 'Delete', danger: true, onSelect: () => { if (item !== undefined) remove(item, true); } },
     ];
   };
   const toneOf = (status: number | null): string => (status === null ? 'ok' : statusTone(status));
@@ -726,15 +726,16 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           </button>
         ) : null}
       </div>
-      <p className="mocks-muted">
+      {/* The mode explanation is one sentence or help behind ?, not a paragraph above the chips (UX-8). */}
+      <p className="mocks-muted mocks-gets-note">
         {always
           ? liveIsOwn
             ? `Every request gets ${live}, whatever it sends.`
             : Object.hasOwn(BUILTIN_SCENARIOS, live)
               ? `Every request gets the built-in ${live}.`
               : `The pinned scenario ${live} no longer exists, so the matching scenario responds.`
-          : 'The first scenario whose conditions all match responds; otherwise Normal. The order decides: drag a scenario or press ⌥↑ and ⌥↓.'}
-        {savedNames.length === 0 && !always ? ' Save a scenario to pin it with Make live.' : ''}
+          : 'The first scenario that matches responds, else Normal.'}{' '}
+        <HelpIcon text={`The order decides which scenario matches first: drag a scenario or press ⌥↑ and ⌥↓.${savedNames.length === 0 ? ' Save a scenario to pin it with Make live.' : ''}`} />
       </p>
       {faults === null ? null : <p className="mocks-muted" aria-label="Endpoint faults">{faults}</p>}
       {pick.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(pick.error)}</p>}
@@ -766,7 +767,6 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           editable={canWrite}
           onChange={(item) => { setItems((items) => items.map((entry) => (entry.key === item.key ? item : entry))); }}
           onRename={(name) => { setItems((items) => renameItem(items, current.key, name)); }}
-          onDelete={() => { remove(current); }}
           {...(canWrite && savedName(current.key) !== null && savedName(current.key) !== live
             ? { onMakeLive: () => { const name = savedName(current.key); if (name !== null) pick.mutate(name); } }
             : {})}
@@ -794,7 +794,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
 
       <ContextMenu
         label={chipMenu === null ? 'Scenario actions' : `Actions for ${savedName(chipMenu.key) ?? 'scenario'}`}
-        items={chipMenu === null ? [] : chipMenuItems(chipMenu.key)}
+        items={chipMenu?.items ?? []}
         position={chipMenu?.position ?? null}
         returnFocus={chipMenu?.trigger}
         onClose={() => { setChipMenu(null); }}

@@ -220,7 +220,11 @@ describe('Mocks route Responses', () => {
     const { puts } = setup();
     const chips = await openResponses();
     await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete scenario no_auth' }));
+    // UX-8: no Delete beside the Name input; it lives in the chip's menu (and Del).
+    const nameLine = screen.getByRole('textbox', { name: 'Scenario name' }).closest('.mocks-name-line') as HTMLElement;
+    expect(within(nameLine).queryByRole('button', { name: /Delete/ })).toBeNull();
+    fireEvent.contextMenu(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     expect(within(chips).queryByRole('option', { name: /^no_auth/ })).toBeNull();
     expect(screen.getByText('Removed the scenario no_auth. Save to keep the change.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -240,6 +244,12 @@ describe('Mocks route Responses', () => {
     const { puts } = setup();
     const chips = await openResponses(/^GET \/products/);
     expect(chipNames(chips)).toEqual(['Normal, 200, Default']);
+    // UX-8: both start closed, so the chips and the editor come first.
+    for (const name of ['Table settings', 'Preview with current data']) {
+      const summary = screen.getByText(name, { selector: 'summary' });
+      expect(summary.closest('details')).not.toHaveAttribute('open');
+      await userEvent.click(summary);
+    }
     expect(await screen.findByLabelText('Preview with current data')).toHaveTextContent('"products": [');
     expect(screen.getByText('The first 1 of 12 rows, before the backend\'s success wrapper.')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'List shape' }), 'paged');
