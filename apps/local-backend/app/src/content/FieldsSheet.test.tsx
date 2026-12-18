@@ -196,7 +196,7 @@ describe('Fields sheet (T17.D2, design D4)', () => {
     setup();
     (await screen.findByRole('gridcell', { name: '1' })).focus();
     await userEvent.keyboard('{Enter}');
-    const total = within(screen.getByRole('complementary', { name: 'Record 1 of orders' })).getByLabelText('total · number · required');
+    const total = within(screen.getByRole('complementary', { name: 'Record 1 of orders' })).getByLabelText('total · number *');
     await userEvent.clear(total);
     await userEvent.type(total, '25');
     await userEvent.click(screen.getByRole('tab', { name: 'Fields 3' }));

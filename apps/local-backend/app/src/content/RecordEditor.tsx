@@ -1,3 +1,4 @@
+import { fieldLabel } from '../lib/content';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -118,7 +119,7 @@ export function RecordEditor({ backend, table, row, canWrite, onStep, onChanged,
           const id = `${base}-${field.name}`;
           const problem = problems[field.name];
           const problemId = problem === undefined ? undefined : `${id}-problem`;
-          const label = `${field.name} · ${typeLabel(field, saved[field.name])}${field.required === true ? ' · required' : ''}`;
+          const label = fieldLabel(field.name, typeLabel(field, saved[field.name]), field.required === true);
           const labelled = field.type === 'relation' || field.type === 'media';
           return (
             <div key={field.name} className={field.type === 'boolean' ? 'content-record-field inline' : 'content-record-field'}>

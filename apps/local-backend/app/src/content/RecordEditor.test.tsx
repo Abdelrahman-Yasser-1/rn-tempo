@@ -73,7 +73,7 @@ describe('Record editor (T17.D2, design D3)', () => {
     setup();
     const editor = await open('1');
     expect(screen.getByRole('grid', { name: 'Records of products' })).toBeInTheDocument();
-    expect(within(editor).getByLabelText('name · text · required')).toHaveValue('Canvas tote');
+    expect(within(editor).getByLabelText('name · text *')).toHaveValue('Canvas tote');
     expect(within(editor).getByLabelText('price · number')).toHaveValue('320');
     expect(within(editor).getByRole('switch', { name: 'in_stock · boolean' })).toBeChecked();
     expect(within(editor).getByLabelText('released · date and time')).toHaveValue('2026-11-30T10:00:00Z');
@@ -119,10 +119,10 @@ describe('Record editor (T17.D2, design D3)', () => {
     expect(seen).toHaveLength(0);
     await userEvent.click(within(editor).getByRole('button', { name: 'Revert' }));
     expect(price).toHaveValue('320');
-    await userEvent.type(within(editor).getByLabelText('name · text · required'), '!');
+    await userEvent.type(within(editor).getByLabelText('name · text *'), '!');
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     expect(await within(editor).findByText('Must be unique.')).toBeInTheDocument();
-    expect(within(editor).getByLabelText('name · text · required')).toHaveAttribute('aria-invalid', 'true');
+    expect(within(editor).getByLabelText('name · text *')).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('AC-D3-4: moving to another row moves the editor, and unsaved changes are asked about first', async () => {
@@ -131,12 +131,12 @@ describe('Record editor (T17.D2, design D3)', () => {
     await userEvent.keyboard('{ArrowDown}');
     const second = screen.getByRole('complementary', { name: 'Record 2 of products' });
     expect(first).not.toBeInTheDocument();
-    await userEvent.type(within(second).getByLabelText('name · text · required'), ' XL');
+    await userEvent.type(within(second).getByLabelText('name · text *'), ' XL');
     await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
     const ask = screen.getByRole('alertdialog', { name: 'Discard changes to record 2?' });
     expect(ask).toHaveTextContent('Your changes to name are not saved.');
     await userEvent.click(within(ask).getByRole('button', { name: 'Keep editing' }));
-    expect(within(second).getByLabelText('name · text · required')).toHaveValue('Tempo tee XL');
+    expect(within(second).getByLabelText('name · text *')).toHaveValue('Tempo tee XL');
     await userEvent.click(within(second).getByRole('button', { name: 'Previous record' }));
     await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
     expect(screen.getByRole('complementary', { name: 'Record 1 of products' })).toBeInTheDocument();
@@ -146,10 +146,10 @@ describe('Record editor (T17.D2, design D3)', () => {
     const { seen } = setup();
     await userEvent.click(await screen.findByRole('button', { name: 'New record' }));
     const editor = screen.getByRole('complementary', { name: 'New record in products' });
-    expect(within(editor).getByLabelText('name · text · required')).toHaveFocus();
+    expect(within(editor).getByLabelText('name · text *')).toHaveFocus();
     await userEvent.click(within(editor).getByRole('button', { name: 'Add record' }));
     expect(within(editor).getByText('Required.')).toBeInTheDocument();
-    await userEvent.type(within(editor).getByLabelText('name · text · required'), 'Mug');
+    await userEvent.type(within(editor).getByLabelText('name · text *'), 'Mug');
     await userEvent.selectOptions(within(editor).getByLabelText('category · enum'), 'apparel');
     await userEvent.click(within(editor).getByRole('button', { name: 'Choose supplier' }));
     await userEvent.click(await screen.findByRole('button', { name: '7 · Delta Mills' }));
@@ -188,7 +188,7 @@ describe('Record editor (T17.D2, design D3)', () => {
     setup({ role: 'viewer' });
     const editor = await open('1');
     expect(within(editor).getByText('You can read this record. Editors and owners can change it.')).toBeInTheDocument();
-    expect(within(editor).getByLabelText('name · text · required')).toHaveAttribute('readonly');
+    expect(within(editor).getByLabelText('name · text *')).toHaveAttribute('readonly');
     expect(within(editor).getByRole('switch', { name: 'in_stock · boolean' })).toBeDisabled();
     expect(within(editor).getByLabelText('category · enum')).toBeDisabled();
     expect(within(editor).queryByRole('button', { name: 'Save' })).toBeNull();

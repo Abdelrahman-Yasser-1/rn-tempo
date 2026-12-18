@@ -5,7 +5,7 @@ import { useApi } from '../api/context';
 import type { ContentConfig, ContentFieldDef, ContentTypeDef, EntryDetail, EntryStatus, EntryVersion } from '../api/types';
 import { ConfirmDialog, StatusChip } from '../components';
 import { useAdminQuery } from '../hooks/lb';
-import { blankLocale, entryBody, entryToForm, fromLocalInput, isBlankLocale, labelOf, missingForPublish, STATUS_WORDS, toLocalInput, TYPE_WORDS, whenText, type EntryForm } from '../lib/content';
+import { blankLocale, entryBody, entryToForm, fromLocalInput, isBlankLocale, labelOf, missingForPublish, STATUS_WORDS, toLocalInput, FIELD_WORDS, fieldLabel, whenText, type EntryForm } from '../lib/content';
 import { errorMessage } from '../lib/errors';
 import { Markdown } from '../ui/Markdown';
 import { MediaPicker } from '../ui/MediaPicker';
@@ -309,7 +309,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
               const id = `${base}-${locale}-${field.name}`;
               const problem = problems[`${locale}.${field.name}`];
               const problemId = problem === undefined ? undefined : `${id}-problem`;
-              const label = `${name} · ${TYPE_WORDS[field.type]}${field.required === true ? ' · required' : ''}`;
+              const label = fieldLabel(name, FIELD_WORDS[field.type], field.required === true);
               const hint = locale !== config.defaultLocale && type.localized === true && field.type !== 'media' && field.type !== 'json' ? (fallback[field.name] ?? '') : '';
               const grouped = field.type === 'media' || field.type === 'json';
               return (

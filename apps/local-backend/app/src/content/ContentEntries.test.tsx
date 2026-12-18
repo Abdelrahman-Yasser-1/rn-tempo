@@ -211,16 +211,16 @@ describe('Content entries: the editor beside the list', () => {
     const { seen } = setup();
     await userEvent.click(await screen.findByRole('button', { name: 'New entry' }));
     const panel = await editor('New Article entry');
-    expect(within(panel).getByLabelText('title · Short text · required')).toHaveFocus();
-    await userEvent.type(within(panel).getByLabelText('title · Short text · required'), 'Hello world');
-    await userEvent.type(within(panel).getByLabelText('summary · Long text'), 'A short note');
-    await userEvent.type(within(panel).getByLabelText('body · Markdown text'), '# Title');
-    await userEvent.type(within(panel).getByLabelText('views · Number'), '12');
-    await userEvent.selectOptions(within(panel).getByLabelText('featured · Yes or no'), 'true');
-    await userEvent.type(within(panel).getByLabelText('publishedOn · Date'), '2026-11-17');
-    await userEvent.selectOptions(within(panel).getByLabelText('kind · One of a list'), 'tip');
+    expect(within(panel).getByLabelText('title · text *')).toHaveFocus();
+    await userEvent.type(within(panel).getByLabelText('title · text *'), 'Hello world');
+    await userEvent.type(within(panel).getByLabelText('summary · long text'), 'A short note');
+    await userEvent.type(within(panel).getByLabelText('body · Markdown'), '# Title');
+    await userEvent.type(within(panel).getByLabelText('views · number'), '12');
+    await userEvent.selectOptions(within(panel).getByLabelText('featured · yes or no'), 'true');
+    await userEvent.type(within(panel).getByLabelText('publishedOn · date'), '2026-11-17');
+    await userEvent.selectOptions(within(panel).getByLabelText('kind · one of a list'), 'tip');
     await userEvent.type(within(panel).getByLabelText('meta · JSON'), '{{"a":1}');
-    await userEvent.type(within(panel).getByLabelText('tags · List of texts'), 'x{Enter}y');
+    await userEvent.type(within(panel).getByLabelText('tags · list'), 'x{Enter}y');
     await userEvent.click(within(panel).getByRole('button', { name: 'Choose file…' }));
     const picker = screen.getByRole('dialog', { name: 'Choose a media file' });
     await userEvent.click(await within(picker).findByRole('button', { name: 'Use cat.png' }));
@@ -241,16 +241,16 @@ describe('Content entries: the editor beside the list', () => {
   it('AC-D2-86: names a number or JSON it cannot read and sends nothing; shows the engine message when it refuses a save', async () => {
     const { seen } = setup({ routes: { 'PUT /content/entries/:id': () => reply({ detail: 'slug: That slug is already used by another "article" entry.' }, 409) } });
     const panel = await openHello();
-    await userEvent.type(within(panel).getByLabelText('views · Number'), 'many');
+    await userEvent.type(within(panel).getByLabelText('views · number'), 'many');
     await userEvent.type(within(panel).getByLabelText('meta · JSON'), '{{nope');
     await userEvent.click(within(panel).getByRole('button', { name: 'Save draft' }));
     expect(await within(panel).findByText('Must be a number.')).toBeInTheDocument();
     expect(within(panel).getByText('Must be valid JSON.')).toBeInTheDocument();
-    expect(within(panel).getByLabelText('views · Number')).toHaveAttribute('aria-invalid', 'true');
+    expect(within(panel).getByLabelText('views · number')).toHaveAttribute('aria-invalid', 'true');
     expect(seen).toHaveLength(0);
-    await userEvent.clear(within(panel).getByLabelText('views · Number'));
+    await userEvent.clear(within(panel).getByLabelText('views · number'));
     await userEvent.clear(within(panel).getByLabelText('meta · JSON'));
-    await userEvent.type(within(panel).getByLabelText('summary · Long text'), 'x');
+    await userEvent.type(within(panel).getByLabelText('summary · long text'), 'x');
     await userEvent.click(within(panel).getByRole('button', { name: 'Save draft' }));
     expect(await within(panel).findByRole('alert')).toHaveTextContent('already used');
   });
@@ -261,8 +261,8 @@ describe('Content entries: the editor beside the list', () => {
     const tabs = within(panel).getByRole('tablist', { name: 'Languages' });
     const english = within(tabs).getByRole('tab', { name: 'en (default)' });
     expect(english).toHaveAttribute('aria-selected', 'true');
-    expect(within(panel).getByLabelText('title · Short text · required')).toHaveValue('Hello');
-    expect(within(panel).getByLabelText('title · Short text · required')).toHaveAttribute('dir', 'ltr');
+    expect(within(panel).getByLabelText('title · text *')).toHaveValue('Hello');
+    expect(within(panel).getByLabelText('title · text *')).toHaveAttribute('dir', 'ltr');
     expect(within(panel).getByText('English · left to right')).toBeInTheDocument();
     english.focus();
     await userEvent.keyboard('{ArrowRight}');
@@ -270,19 +270,19 @@ describe('Content entries: the editor beside the list', () => {
     expect(arabic).toHaveFocus();
     expect(arabic).toHaveAttribute('aria-selected', 'true');
     expect(within(panel).getByText('العربية · right to left')).toBeInTheDocument();
-    const title = within(panel).getByLabelText('title · Short text · required');
+    const title = within(panel).getByLabelText('title · text *');
     // The empty Arabic title shows the English one as a hint, holds nothing, and runs right to left.
     expect(title).toHaveValue('');
     expect(title).toHaveAttribute('placeholder', 'Hello');
     expect(title).toHaveAttribute('dir', 'rtl');
     expect(title).toHaveAttribute('lang', 'ar');
-    expect(within(panel).getByLabelText('body · Markdown text')).toHaveAttribute('dir', 'rtl');
+    expect(within(panel).getByLabelText('body · Markdown')).toHaveAttribute('dir', 'rtl');
     // A number keeps reading left to right.
-    expect(within(panel).getByLabelText('views · Number')).not.toHaveAttribute('dir');
+    expect(within(panel).getByLabelText('views · number')).not.toHaveAttribute('dir');
     await userEvent.type(title, 'مرحبا');
     expect(within(tabs).getByRole('tab', { name: 'ar' })).toBeInTheDocument();
     await userEvent.click(within(tabs).getByRole('tab', { name: 'en (default)' }));
-    expect(within(panel).getByLabelText('title · Short text · required')).toHaveValue('Hello');
+    expect(within(panel).getByLabelText('title · text *')).toHaveValue('Hello');
     expect(within(panel).getByText('Unsaved changes')).toBeInTheDocument();
     await userEvent.click(within(panel).getByRole('button', { name: 'Save draft' }));
     await waitFor(() => { expect(calls(seen)).toEqual(['PUT /content/entries/1']); });
@@ -292,7 +292,7 @@ describe('Content entries: the editor beside the list', () => {
   it('AC-M13: the Markdown body uses the text face in an Arabic locale, and the monospace face in English', async () => {
     setup();
     const panel = await openHello();
-    const body = () => within(panel).getByLabelText('body · Markdown text');
+    const body = () => within(panel).getByLabelText('body · Markdown');
     expect(body()).toHaveClass('entries-mono');
     await userEvent.click(within(within(panel).getByRole('tablist', { name: 'Languages' })).getByRole('tab', { name: 'ar (missing)' }));
     expect(body()).toHaveAttribute('dir', 'rtl');
@@ -305,9 +305,9 @@ describe('Content entries: the editor beside the list', () => {
   it('AC-D2-88: removes a language that was saved and is now emptied (null), and drops a cleared field; ⌘S saves', async () => {
     const { seen } = setup({ routes: { 'GET /content/entries/:id': () => detail({ values: { en: { title: 'Hello', summary: 'S' }, ar: { title: 'مرحبا' } } }) } });
     const panel = await openHello();
-    await userEvent.clear(within(panel).getByLabelText('summary · Long text'));
+    await userEvent.clear(within(panel).getByLabelText('summary · long text'));
     await userEvent.click(within(panel).getByRole('tab', { name: 'ar' }));
-    const title = within(panel).getByLabelText('title · Short text · required');
+    const title = within(panel).getByLabelText('title · text *');
     await userEvent.clear(title);
     fireEvent.keyDown(title, { key: 's', metaKey: true });
     await waitFor(() => { expect(seen).toHaveLength(1); });
@@ -326,13 +326,13 @@ describe('Content entries: the editor beside the list', () => {
     const panel = await editor('Home entry 5');
     expect(within(panel).queryByRole('tablist')).toBeNull();
     expect(within(panel).getByText('English · left to right · this type is not translated')).toBeInTheDocument();
-    expect(within(panel).getByLabelText('headline · Short text')).toHaveValue('Hi');
+    expect(within(panel).getByLabelText('headline · text')).toHaveValue('Hi');
   });
 
   it('AC-D2-90: moving to another entry or closing with unsaved changes asks first; Esc closes', async () => {
     setup();
     const panel = await openHello();
-    await userEvent.type(within(panel).getByLabelText('summary · Long text'), 'unsaved');
+    await userEvent.type(within(panel).getByLabelText('summary · long text'), 'unsaved');
     await userEvent.click(screen.getByRole('button', { name: 'Open Entry 2' }));
     const ask = screen.getByRole('alertdialog', { name: 'Discard changes to entry 1?' });
     await userEvent.click(within(ask).getByRole('button', { name: 'Keep editing' }));
@@ -341,7 +341,7 @@ describe('Content entries: the editor beside the list', () => {
     await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Discard changes to entry 1?' })).getByRole('button', { name: 'Discard changes' }));
     await waitFor(() => { expect(screen.queryByRole('complementary', { name: 'Article entry 1' })).toBeNull(); });
     const again = await openHello();
-    fireEvent.keyDown(within(again).getByLabelText('summary · Long text'), { key: 'Escape' });
+    fireEvent.keyDown(within(again).getByLabelText('summary · long text'), { key: 'Escape' });
     await waitFor(() => { expect(screen.queryByRole('complementary', { name: 'Article entry 1' })).toBeNull(); });
   });
 });
@@ -350,7 +350,7 @@ describe('Content entries: draft and publish', () => {
   it('AC-D2-91: Publish saves what changed, then publishes; the live entry offers Save changes and Unpublish', async () => {
     const { seen } = setup();
     const panel = await openHello();
-    await userEvent.type(within(panel).getByLabelText('summary · Long text'), 'More');
+    await userEvent.type(within(panel).getByLabelText('summary · long text'), 'More');
     await userEvent.click(within(panel).getByRole('button', { name: 'Publish' }));
     await waitFor(() => { expect(calls(seen)).toEqual(['PUT /content/entries/1', 'POST /content/entries/1/publish']); });
     expect(await within(panel).findByText('Published. It is now in the public API.')).toBeInTheDocument();
@@ -369,7 +369,7 @@ describe('Content entries: draft and publish', () => {
     expect(await within(panel).findByRole('alert')).toHaveTextContent('Fill in title (en) before publishing.');
     expect(within(panel).getByRole('tab', { name: /^en/ })).toHaveAttribute('aria-selected', 'true');
     expect(seen).toHaveLength(0);
-    await userEvent.type(within(panel).getByLabelText('title · Short text · required'), 'T');
+    await userEvent.type(within(panel).getByLabelText('title · text *'), 'T');
     await userEvent.click(within(panel).getByRole('button', { name: 'Save draft' }));
     await waitFor(() => { expect(seen).toHaveLength(1); });
     await userEvent.click(within(panel).getByRole('button', { name: 'Publish' }));
@@ -542,7 +542,7 @@ describe('Content types (T17.D2, design D7)', () => {
     expect(screen.queryByRole('button', { name: 'New entry' })).toBeNull();
     expect(screen.queryByRole('button', { name: '+ New type' })).toBeNull();
     expect(within(panel).getByText('You can read this entry. Editors and owners can change it.')).toBeInTheDocument();
-    expect(within(panel).getByLabelText('title · Short text · required')).toBeDisabled();
+    expect(within(panel).getByLabelText('title · text *')).toBeDisabled();
     expect(within(panel).queryByRole('button', { name: 'Save draft' })).toBeNull();
     expect(within(panel).queryByRole('button', { name: 'Revert to version 1' })).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: 'Fields and locales' }));
