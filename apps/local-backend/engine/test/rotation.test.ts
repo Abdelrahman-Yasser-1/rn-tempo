@@ -106,10 +106,10 @@ describe('AC-M20: scenario rotation', () => {
     await expect(serve({ ...plain, endpoints: [{ ...plain.endpoints![0]!, rotation: 'shuffle' as never }] })).rejects.toThrow();
   });
 
-  it('AC-M20: the request log says the response came from the rotation', async () => {
+  it('AC-M20: the request log names the scenario the rotation picked', async () => {
     const { url, backend } = await serve(route('sequential'));
     await states(url, 1);
     const log = await json(await admin(backend, '/requests'));
-    expect(JSON.stringify(log)).toContain('"matchedBy":"rotation"');
+    expect(JSON.stringify(log)).toContain('"scenario":"pending"');
   });
 });
