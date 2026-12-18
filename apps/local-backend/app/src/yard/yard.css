@@ -524,6 +524,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 }
 .yard-switcher-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s4);
   min-height: var(--md-row);
@@ -1049,4 +1050,21 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 }
 .agents-backend-row select {
   min-width: 200px;
+}
+
+.yard-network {
+  margin: var(--md-s2) 0 0;
+  font-size: var(--md-fs-xs);
+}
+.yard-network.warn {
+  color: var(--md-mock);
+}
+.yard-network button {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+}
+.yard-switcher-row .yard-network {
+  flex-basis: 100%;
+  margin: 0;
 }

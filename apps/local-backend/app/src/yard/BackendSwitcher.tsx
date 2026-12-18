@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 
 import type { BackendStatus } from '../api/types';
 import { Popover } from '../components/Popover';
+import { NetworkLine } from './NetworkLine';
 import { BackendState, backendPort, STATE_WORD } from './BackendState';
 
 export type BackendSwitcherProps = Readonly<{
@@ -91,6 +92,7 @@ export function BackendSwitcher({ backend, backends, onSwitch }: BackendSwitcher
                 <BackendState state={row.state} />
                 <span className="signal-grow">{row.name}</span>
                 {port !== null && <code className="yard-port">:{port}</code>}
+                <NetworkLine backend={row} />
               </div>
             );
           })}
