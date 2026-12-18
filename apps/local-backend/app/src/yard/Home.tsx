@@ -90,6 +90,8 @@ export function Home({
   const backends = useBackends();
   const list = backends.data ?? [];
   const [error, setError] = useState<string | null>(null);
+  /** A start the engine refused outright (an HTTP error), by backend path, for the card to show. */
+  const [startErrors, setStartErrors] = useState<Readonly<Record<string, string>>>({});
   const [menu, setMenu] = useState<{
     backend: BackendStatus;
     position: MenuPosition;
@@ -120,8 +122,21 @@ export function Home({
   const running = list.filter((backend) => backend.state === 'running');
   const run = (backend: BackendStatus) => {
     const kind = backend.state === 'running' ? 'stop' : 'start';
-    // A start that fails leaves its reason on the backend, and the card shows it there: once (UX-4).
-    engine.mutate({ kind, paths: [backend.path] }, kind === 'stop' ? { onError: report } : {});
+    if (kind === 'stop') {
+      engine.mutate({ kind, paths: [backend.path] }, { onError: report });
+      return;
+    }
+    setStartErrors((existing) => Object.fromEntries(Object.entries(existing).filter(([path]) => path !== backend.path)));
+    // A failed start shows on its card, once: the engine's backend.error when it set one, else the refusal (UX-4).
+    engine.mutate(
+      { kind, paths: [backend.path] },
+      {
+        onError: (failure) => {
+          const message = failure instanceof Error ? failure.message : String(failure);
+          setStartErrors((existing) => ({ ...existing, [backend.path]: message }));
+        },
+      },
+    );
   };
   const trusted = devices.data?.devices.some((device) => device.trust === 'trusted') === true;
   const used = new Set<UsageFlag>([...usage, ...(list.length > 0 ? ['project' as const] : []), ...(trusted ? ['trust-https' as const] : [])]);
@@ -242,12 +257,16 @@ export function Home({
                         {backend.path}
                       </div>
                     )}
-                    {backend.error && (
+                    {backend.error ? (
                       <div className="yard-card-error">
                         <p className="signal-row-error">{backend.error}</p>
                         <UsePort backend={backend} disabled={!manage} />
                       </div>
-                    )}
+                    ) : startErrors[backend.path] !== undefined && backend.state !== 'running' ? (
+                      <div className="yard-card-error">
+                        <p className="signal-row-error" role="alert">{startErrors[backend.path]}</p>
+                      </div>
+                    ) : null}
                     {api.team === null && (
                       <ShareSummary
                         backend={backend}
