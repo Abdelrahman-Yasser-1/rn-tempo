@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { allowPlaceholders, isPlaceholderText, placeholderRanges } from './placeholders';
+import { allowPlaceholders, FAKE_HELPERS, isPlaceholderText, placeholderRanges } from './placeholders';
 
 describe('AC-LP-6 placeholders in the editor', () => {
   it('AC-LP-6 finds {{...}} tokens and skips escaped, unclosed and nested ones', () => {
@@ -48,5 +48,12 @@ describe('AC-LP-6 schema diagnostics ignore placeholders', () => {
     allowPlaceholders(schema);
     expect(schema).toEqual(original);
     expect(allowPlaceholders({ properties: { a: {} } })).toEqual({ properties: { a: {} } });
+  });
+});
+
+describe('made-up value helpers (M21)', () => {
+  it('AC-M21: lists every fake helper the engine knows, and nothing it does not', () => {
+    const names = FAKE_HELPERS.map((item) => item.token.replace(/^\{\{fake\./, '').replace(/\}\}$/, '').split(' ')[0]);
+    expect(names).toEqual(['name', 'firstName', 'lastName', 'nameAr', 'email', 'phone', 'street', 'city', 'address', 'image', 'avatar', 'word', 'words', 'sentence', 'paragraph', 'pastDate', 'futureDate', 'uuid', 'boolean', 'number']);
   });
 });
