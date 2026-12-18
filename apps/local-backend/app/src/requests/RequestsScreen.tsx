@@ -53,6 +53,7 @@ import { HistoryView } from './HistoryView';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
+import { EnvironmentMenu } from './EnvironmentMenu';
 import { usageOf, withCopied } from './environments';
 import { EnvironmentsEditor } from './EnvironmentsEditor';
 import { liveHides, liveKind, liveOpenBody } from './live';
@@ -1113,9 +1114,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </button>
       <CollectionsPane
         tree={tree.data}
-        environments={list}
-        environmentProblems={environments.data?.problems ?? []}
-        environment={shownEnvironment}
         history={history.data ?? []}
         {...(tab?.path === undefined ? {} : { current: tab.path })}
         edited={edited}
@@ -1126,12 +1124,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
         }}
         {...(canWrite ? { onRun: startRun } : {})}
         onNew={newRequest}
-        onEnvironment={pickEnvironment}
-        onManage={() => {
-          setViewing(false);
-          setFolderOn(null);
-          setManaging(true);
-        }}
         onRestore={restore}
         onHistory={showHistory}
         onFolder={showFolder}
@@ -1241,6 +1233,19 @@ export function RequestsScreen({ backend }: { backend: string }) {
         />
       ) : (
         <div className="runner-work" ref={work}>
+          <div className="runner-toolbar">
+            <EnvironmentMenu
+              environments={list}
+              active={shownEnvironment}
+              problems={environments.data?.problems ?? []}
+              onPick={pickEnvironment}
+              onManage={() => {
+                setViewing(false);
+                setFolderOn(null);
+                setManaging(true);
+              }}
+            />
+          </div>
           {drafts.tabs.length > 0 && (
             <Tabs
               id={TAB_GROUP}

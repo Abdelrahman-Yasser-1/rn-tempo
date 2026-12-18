@@ -20,4 +20,4 @@ Under Tests, add checks on the response and copy values into variables. They run
 
 The response shows its status, time, size and body as Pretty, Raw, Tree or Preview; Below moves it under the request. In Tree, a click copies a value's path. Save as mock keeps it as a scenario.
 
-Paste a cURL command into the URL to import it. Code copies it as cURL or writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` for git. History restores the latest sends. When narrow, › shows the list. A folder's view runs, renames, reorders and moves its requests.
+Paste a cURL command into the URL to import it. Code copies it as cURL or writes it in fetch, axios, Python, Swift, Kotlin or Dart. Save keeps the request as a file under `requests/` for git. History restores sends; ⌘E opens the environment menu. When narrow, › shows the list. A folder's view runs, renames, reorders and moves its requests.
