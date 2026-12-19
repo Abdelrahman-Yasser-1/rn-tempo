@@ -41,7 +41,7 @@ const stats = {
   ],
 };
 
-function setup({ role = 'owner', data = definition, active = {} }: { role?: Role; data?: Definition; active?: Record<string, string> } = {}) {
+function setup({ role = 'owner', data = definition, active = {}, trust }: { role?: Role; data?: Definition; active?: Record<string, string>; trust?: { required: boolean; trusted: boolean; handlers: number } } = {}) {
   const calls = { posts: [] as HttpRequest[], deletes: [] as HttpRequest[] };
   let current = data;
   const api = makeApi({
@@ -49,6 +49,7 @@ function setup({ role = 'owner', data = definition, active = {} }: { role?: Role
       'GET /definition': () => current,
       'GET /scenarios': () => ({ active, endpoints: [] }),
       'GET /stats': () => stats,
+      ...(trust === undefined ? {} : { 'GET /trust': () => ({ path: '/work/shop', ...trust }) }),
       'GET /users': () => ({ users: [], total: 0, skip: 0, limit: 100 }),
       'POST /endpoints': (request) => {
         calls.posts.push(request);
@@ -237,5 +238,21 @@ describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', 
     setup();
     await screen.findByRole('heading', { level: 2, name: 'GET /products' });
     expect(screen.queryByText('All products')).toBeNull();
+  });
+
+  it('AC-M1: a handler route reads "Blocked until trusted" while its folder is not trusted', async () => {
+    const handlers: Definition = { ...definition, endpoints: [...(definition.endpoints ?? []), { id: 'get.report', type: 'handler', method: 'GET', path: '/report', file: 'report.ts' }] };
+    setup({ data: handlers, trust: { required: true, trusted: false, handlers: 1 } });
+    const row = await screen.findByRole('option', { name: /^GET \/report.*blocked until trusted$/ });
+    expect(within(row).getByText('Blocked until trusted')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^GET \/products, 12 hits/ })).not.toHaveTextContent('Blocked');
+  });
+
+  it('AC-M1: no chip once the folder is trusted', async () => {
+    const handlers: Definition = { ...definition, endpoints: [...(definition.endpoints ?? []), { id: 'get.report', type: 'handler', method: 'GET', path: '/report', file: 'report.ts' }] };
+    setup({ data: handlers, trust: { required: true, trusted: true, handlers: 1 } });
+    await screen.findByRole('option', { name: /^GET \/report/ });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(screen.queryByText('Blocked until trusted')).toBeNull();
   });
 });

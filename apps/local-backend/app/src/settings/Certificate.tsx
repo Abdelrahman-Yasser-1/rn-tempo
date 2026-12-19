@@ -64,6 +64,17 @@ export function CertificateRows({ backend, certs, https, onCreated }: { backend:
           Create certificate
         </button>
       </div>
+    ) : certs.missingAddresses.length > 0 ? (
+      <div className="settings-callout" data-tone="warn" role="status" aria-label="Network address changed">
+        <strong>Your network address changed</strong>
+        <p>
+          Your network address changed. Make a new certificate so phones trust it.
+          <span className="settings-note"> Missing: {certs.missingAddresses.join(', ')}.</span>
+        </p>
+        <button type="button" className="primary" disabled={create.isPending} onClick={() => { create.mutate(); }}>
+          Remake certificate
+        </button>
+      </div>
     ) : (
       <div className="settings-callout" data-tone={https === false ? undefined : 'ok'} role="status" aria-label={https === false ? 'Certificate ready' : 'HTTPS is on'}>
         <strong>{https === false ? 'Certificate ready' : 'HTTPS is on'}</strong>

@@ -4,6 +4,16 @@ import type { RequestEntry } from './admin-api.gen';
 
 export type RunState = 'stopped' | 'starting' | 'running' | 'error';
 
+/** Why a new backend got another port than the one wanted (UX-4). */
+export interface PortChange {
+  requested: number;
+  assigned: number;
+  reason: string;
+}
+
+/** What creating a backend answers: its status, and the port change when its port was taken. */
+export type CreatedBackend = BackendStatus & { portChange?: PortChange | null };
+
 export interface BackendStatus {
   path: string;
   name: string;
@@ -31,6 +41,8 @@ export interface CertInfo {
   hasCert: boolean;
   hasCa: boolean;
   lan: string | null;
+  /** Current LAN addresses the certificate does not name (M12). */
+  missingAddresses: string[];
 }
 
 /** One of the fixed engine commands the app may run. */
@@ -244,6 +256,8 @@ export interface FaultsDef {
   slowDownload?: number;
 }
 
+export type Rotation = 'matching' | 'sequential' | 'random';
+
 interface EndpointBase {
   id: string;
   method: HttpMethodName;
@@ -259,6 +273,8 @@ interface EndpointBase {
   aliases?: string[];
   tags?: string[];
   scenarios?: Record<string, Scenario>;
+  /** How the route's own scenarios answer: by their rules (`matching`, the default), in order or at random (M20). */
+  rotation?: Rotation;
   /** Fingerprint of the endpoint as an API file import made it. */
   importedFrom?: string;
 }
@@ -309,6 +325,8 @@ export interface Definition {
   https?: boolean;
   /** Team server: `key` makes the public API need an access key. */
   publicAccess?: 'open' | 'key';
+  /** Listen on 0.0.0.0 (true, the default) or only on 127.0.0.1. Applies when the backend starts. */
+  listenOnNetwork?: boolean;
   auth?: {
     accessTtlMin?: number;
     maxAccessTtlMin?: number;

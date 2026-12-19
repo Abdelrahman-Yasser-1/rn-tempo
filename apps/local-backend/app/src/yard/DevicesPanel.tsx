@@ -21,6 +21,7 @@ import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { CopyButton } from '../ui/CopyButton';
 import { QrCode } from '../ui/QrCode';
+import { NetworkOffNotice } from './NetworkOffNotice';
 
 /** The first line a trust command printed, or its error. */
 function firstLine(output: CliOutput): string {
@@ -38,7 +39,7 @@ function firstLine(output: CliOutput): string {
  * The Connect sheet's Devices tab (C2, C3): every simulator, emulator, USB device and the Mac's browsers, with the base
  * URL each one uses, its CA trust state and an Install action. Nothing changes a device until its button is pressed.
  */
-export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: string | null }) {
+export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: { backend: BackendStatus; lan: string | null; networkOff?: boolean; onSettings?: () => void }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const desktop = api.capabilities.trustLocalDevices;
@@ -219,10 +220,12 @@ export function DevicesPanel({ backend, lan }: { backend: BackendStatus; lan: st
       )}
       <section aria-labelledby="signal-phone-heading" className="signal-phone">
         <h3 id="signal-phone-heading">Phone or tablet on Wi-Fi</h3>
+        {networkOff ? <NetworkOffNotice onSettings={onSettings} /> : (
         <p className="signal-muted">
           Once a phone on the same Wi-Fi calls this backend, it shows in the list for an hour.
         </p>
-        {!https ? (
+        )}
+        {networkOff ? null : !https ? (
           <p className="signal-muted">
             Use the Phone on Wi-Fi address from Your app. It needs the same Wi-Fi network as this
             Mac.

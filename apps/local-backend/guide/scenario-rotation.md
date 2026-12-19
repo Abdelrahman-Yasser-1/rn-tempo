@@ -19,3 +19,5 @@ Name the scenarios in the order you want to see them, such as `pending`, `pendin
 The `x-tempo-scenario` header, a scenario you selected for the route and a hand-over from `then` still come first. Built-in scenarios never join the rotation.
 
 The position lives in memory, so a restart begins again at the first scenario. To start again without restarting, send `POST /__admin/endpoints/<route id>/rotation/reset` with the admin token. The request log names the scenario each response used.
+
+In the app, Responses has a Rotation control with Matching, Sequential and Random, and a Reset rotation button.

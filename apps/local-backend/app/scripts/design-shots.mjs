@@ -253,6 +253,13 @@ const VISITS = [
     probe: { role: 'tab', name: /^ar/ },
   },
   {
+    id: 'content-entry-nine-locales',
+    screens: 'D1 (nine locales, M4)',
+    place: 'Content',
+    steps: [inContent('Content'), { role: 'button', name: /^Open / }],
+    probe: { role: 'button', name: 'More languages' },
+  },
+  {
     id: 'content-types',
     screens: 'D7',
     place: 'Content',
@@ -408,7 +415,29 @@ async function open(page, visit) {
  * bars and "peak at" time move with the minute the run happens in.
  */
 const VOLATILE =
-  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+
+/**
+ * The LAN address shown in Settings and on the backend cards is the machine's own, so every runner draws a different
+ * one, and a longer address wraps the text below it. The shots use this one instead.
+ */
+const SHOT_LAN = '192.168.1.20';
+
+/**
+ * A masked time still takes the width of its text, and "1:05 PM" is narrower than "12:05 PM", so a table column or a
+ * line of text moved with the hour the run happened in. Before each shot every time element gets one fixed width for
+ * its kind (a date and time, or a clock time) so the layout no longer depends on when the shots are taken.
+ */
+function steadyTimes() {
+  for (const time of document.querySelectorAll('time')) {
+    const width = /\d{4}/.test(time.textContent ?? '') ? 24 : 12;
+    time.style.display = 'inline-block';
+    time.style.width = `${String(width)}ch`;
+    time.style.overflow = 'hidden';
+    time.style.whiteSpace = 'nowrap';
+    time.style.verticalAlign = 'bottom';
+  }
+}
 
 /**
  * The UX review's two layout checks (section 4), run in the page on `main`. No-overlap: in every grid or row-flex box,
@@ -486,6 +515,7 @@ async function take(page, visit, size, tone) {
       layout.push({ visit: visit.id, size: size.id, problems });
       if (problems.length > 0) console.warn(`layout ${visit.id} (${size.id}): ${problems.join('; ')}`);
     }
+    await page.evaluate(steadyTimes);
     const file = `${visit.id}-${key}.jpg`;
     await page.screenshot({ path: join(out, file), type: 'jpeg', quality: 80 });
     if (writePng) {
@@ -533,7 +563,11 @@ const shopFile = join(backends, 'shop', 'backend.json');
 const shop = JSON.parse(readFileSync(shopFile, 'utf8'));
 shop.endpoints.push(...EXTRA_ROUTES);
 // One content type with an entry, so Content shows its entries (D1) and fields (D7) screens.
-shop.content = { locales: ['en', 'ar'], defaultLocale: 'en' };
+// Nine locales (M4): the tabs wrap and the ninth goes behind the More menu; pa-Arab is right to left, ku-Latn is not.
+shop.content = {
+  locales: ['en', 'ar', 'fr', 'es', 'de', 'tr', 'fa', 'pa-Arab', 'ku-Latn'],
+  defaultLocale: 'en',
+};
 shop.contentTypes = [
   {
     name: 'announcement',
@@ -561,6 +595,16 @@ const web = await startWeb(backends);
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.route('**/__hub/backends/*/cert-info', async (route) => {
+    const response = await route.fetch();
+    const info = await response.json();
+    const real = info.lan;
+    if (real) {
+      info.lan = SHOT_LAN;
+      info.missingAddresses = info.missingAddresses.map((address) => (address === real ? SHOT_LAN : address));
+    }
+    await route.fulfill({ response, json: info });
+  });
   const page = await context.newPage();
   await signIn(page, web.origin, web.code);
   await start(page, 'Shop');

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
 import type { ActiveShare, ShareStatus } from '../api/admin-api.gen';
 import type { HttpRequest } from '../api/types';
@@ -8,9 +8,15 @@ import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/f
 import { ConnectSheet } from '../yard/ConnectSheet';
 import { ShareDialog } from './ShareDialog';
 import { ShareScreen } from './ShareScreen';
+import { saveTeamServer } from './teamServer';
 import { expiresText } from './useShare';
 
 const LINK = 'https://calm-river.trycloudflare.com';
+
+beforeEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.os;
+});
 
 function setup(options: { available?: boolean; reason?: string; lastEnded?: ShareStatus['lastEnded'] } = {}) {
   let share: ActiveShare | null = null;
@@ -71,6 +77,7 @@ it('AC-I3-1 shares a private link for an hour by default, with the URL, a QR and
 });
 
 it('AC-I3-2 sends read-only, the expiry and a team link with its server and token', async () => {
+  saveTeamServer('https://team.example.com');
   const { admin, sent } = setup();
   renderWithApi(<ShareDialog backend={RUNNING} onClose={() => undefined} />, makeApi({ admin }));
   const dialog = await screen.findByRole('dialog', { name: 'Share shop' });
@@ -98,13 +105,42 @@ it('AC-I3-3 warns before and after a public link', async () => {
   expect(await within(dialog).findByText('Anyone with this address can use the API.')).toBeInTheDocument();
 });
 
-it('AC-I3-4 says why it cannot share when cloudflared is missing, but still allows a team link', async () => {
+it('AC-I3-4 AC-M18 says how to install cloudflared when it is missing, and Share stays disabled with that reason', async () => {
+  document.documentElement.dataset.os = 'macos';
   const { admin } = setup({ available: false, reason: 'cloudflared is not installed. Install it to share a link.' });
   renderWithApi(<ShareDialog backend={RUNNING} onClose={() => undefined} />, makeApi({ admin }));
   const dialog = await screen.findByRole('dialog', { name: 'Share shop' });
-  expect(await within(dialog).findByRole('alert')).toHaveTextContent('cloudflared is not installed');
-  expect(within(dialog).getByRole('button', { name: 'Share' })).toBeDisabled();
-  fireEvent.click(within(dialog).getByRole('radio', { name: /Team members/ }));
+  const alert = await within(dialog).findByRole('alert');
+  expect(alert).toHaveTextContent('cloudflared is not installed');
+  expect(within(alert).getByText('brew install cloudflared')).toBeInTheDocument();
+  expect(within(alert).getByRole('button', { name: 'Copy the install command' })).toBeInTheDocument();
+  expect(within(alert).getByRole('link', { name: 'Other ways to install cloudflared' })).toHaveAttribute('href', expect.stringContaining('developers.cloudflare.com'));
+  const share = within(dialog).getByRole('button', { name: 'Share' });
+  expect(share).toBeDisabled();
+  expect(share).toHaveAccessibleDescription(/cloudflared is not installed/);
+});
+
+it('AC-M18: Windows and Linux get the download link and no brew command', async () => {
+  document.documentElement.dataset.os = 'windows';
+  const { admin } = setup({ available: false, reason: 'cloudflared is not installed.' });
+  renderWithApi(<ShareDialog backend={RUNNING} onClose={() => undefined} />, makeApi({ admin }));
+  const alert = await screen.findByRole('alert');
+  expect(within(alert).queryByText('brew install cloudflared')).toBeNull();
+  expect(within(alert).getByRole('link', { name: 'Other ways to install cloudflared' })).toBeInTheDocument();
+});
+
+it('AC-M18: Team members shows only when a team server is connected, and a team link needs no cloudflared', async () => {
+  const { admin } = setup({ available: false, reason: 'cloudflared is not installed.' });
+  renderWithApi(<ShareDialog backend={RUNNING} onClose={() => undefined} />, makeApi({ admin }));
+  const dialog = await screen.findByRole('dialog', { name: 'Share shop' });
+  await within(dialog).findByRole('radio', { name: /Anyone with the link/ });
+  expect(within(dialog).queryByRole('radio', { name: /Team members/ })).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Share through a team server…' }));
+  const use = within(dialog).getByRole('button', { name: 'Use this server' });
+  expect(use).toBeDisabled();
+  fireEvent.change(within(dialog).getByLabelText('Team server'), { target: { value: 'https://team.example.com' } });
+  fireEvent.click(use);
+  expect(within(dialog).getByRole('radio', { name: /Team members/ })).toBeChecked();
   expect(within(dialog).queryByRole('alert')).toBeNull();
 });
 

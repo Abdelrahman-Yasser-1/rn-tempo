@@ -22,12 +22,13 @@ import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
 import { TeamSection } from './TeamSection';
 import { TestsSection } from './TestsSection';
+import { TrustSection } from './TrustSection';
 import { simulationOf } from './simulate';
 
 import './settings.css';
 import { Skeleton } from '../ui/Skeleton';
 
-export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'backup';
+export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
 
 const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'server', label: 'Server and HTTPS', about: '' },
@@ -37,6 +38,7 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
   { id: 'team', label: 'Team', about: 'who can open this backend and what they may do; changes save at once' },
+  { id: 'trust', label: 'Folder trust', about: 'whether this folder may run its handler code; changes save at once' },
   { id: 'backup', label: 'Backup', about: 'export, restore and the tools of this backend' },
 ];
 
@@ -70,11 +72,11 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const sections = SECTIONS.filter((section) => section.id !== 'team' || (team && canEdit));
+  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft ?? base;
-  const changes = base === null || form === null ? [] : changesOf(base, form, team);
+  const changes = base === null || form === null ? [] : changesOf(base, form);
   const problems = form === null ? {} : problemsOf(form);
   const valid = Object.keys(problems).length === 0;
   const restart = base !== null && form !== null && running && needsRestart(base, form);
@@ -151,6 +153,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
     push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
     team: () => needsRunning(<TeamSection backend={backend} />),
+    trust: () => needsRunning(<TrustSection backend={backend} />),
     backup: () => <BackupSection backend={backend} onOpen={onOpen} onRemoved={() => { onRemoved?.(); }} />,
   };
   const currentSection = sections.find((section) => section.id === current) ?? sections[0];
@@ -169,7 +172,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
         }
       }}
     >
-      <nav className="settings-nav" aria-label="Settings sections">
+      <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
         <p className="settings-nav-group">{backend.name}</p>
         <ul>
           {sections.map((section) => (

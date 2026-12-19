@@ -19,6 +19,7 @@ import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
 import { BackendState, backendPort } from './BackendState';
+import { NetworkLine } from './NetworkLine';
 import { UsePort } from './UsePort';
 import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
@@ -267,6 +268,12 @@ export function Home({
                         <p className="signal-row-error" role="alert">{startErrors[backend.path]}</p>
                       </div>
                     ) : null}
+                    <NetworkLine
+                      backend={backend}
+                      onSettings={() => {
+                        onOpen(backend.path, 'settings');
+                      }}
+                    />
                     {api.team === null && (
                       <ShareSummary
                         backend={backend}

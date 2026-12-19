@@ -36,10 +36,10 @@ function occupy(port: number, host = '127.0.0.1'): Promise<void> {
 
 const portOf = (dir: string, id: string): number => (JSON.parse(readFileSync(join(dir, id, 'backend.json'), 'utf8')) as { port: number }).port;
 
-describe('UX-4: a free port at create time', () => {
-  it('UX-4: two creates with the same preset get different ports, and the second says so', async () => {
+describe('AC-M23: UX-4: a free port at create time', () => {
+  it('AC-M23: UX-4: two creates with the same preset get different ports, and the second says so', async () => {
     const dir = temp();
-    const registry = new BackendRegistry(dir, { firstPort: base });
+    const registry = new BackendRegistry(dir, { firstPort: base, start: { userDataHome: temp() } });
     const first = await registry.create({ id: 'one', name: 'one', preset: 'products', port: null });
     const second = await registry.create({ id: 'two', name: 'two', preset: 'products', port: null });
     expect(first.portChange).toBeNull();
@@ -54,19 +54,19 @@ describe('UX-4: a free port at create time', () => {
     expect(new Set([portOf(dir, 'one'), portOf(dir, 'two'), portOf(dir, 'three')]).size).toBe(3);
   });
 
-  it('UX-4: a port something listens on is skipped', async () => {
+  it('AC-M23: UX-4: a port something listens on is skipped', async () => {
     const dir = temp();
     await occupy(base + 100);
-    const registry = new BackendRegistry(dir, { firstPort: base + 100 });
+    const registry = new BackendRegistry(dir, { firstPort: base + 100, start: { userDataHome: temp() } });
     const made = await registry.create({ id: 'shop', name: 'shop', preset: 'empty', port: null });
     expect(made.portChange).toMatchObject({ requested: base + 100, assigned: base + 101 });
     expect(made.portChange?.reason).toContain('already in use');
     expect(portOf(dir, 'shop')).toBe(base + 101);
   });
 
-  it('UX-4: a start that hits a port in use carries suggestedPort, on the answer and on the status', async () => {
+  it('AC-M23: UX-4: a start that hits a port in use carries suggestedPort, on the answer and on the status', async () => {
     const dir = temp();
-    const registry = new BackendRegistry(dir, { firstPort: base + 200, start: { https: false, host: '127.0.0.1', watch: false } });
+    const registry = new BackendRegistry(dir, { firstPort: base + 200, start: { https: false, host: '127.0.0.1', watch: false, userDataHome: temp() } });
     try {
       await registry.create({ id: 'a', name: 'a', preset: 'empty', port: null });
       await occupy(portOf(dir, 'a'));
@@ -84,10 +84,10 @@ describe('UX-4: a free port at create time', () => {
   });
 });
 
-describe('UX-4: the CLI', () => {
+describe('AC-M23: UX-4: the CLI', () => {
   const cli = join(import.meta.dirname, '../src/cli.ts');
 
-  it('UX-4: create without --port moves off a taken preset port and says so', async () => {
+  it('AC-M23: UX-4: create without --port moves off a taken preset port and says so', async () => {
     try {
       await occupy(8443, '0.0.0.0');
     } catch {
@@ -103,14 +103,14 @@ describe('UX-4: the CLI', () => {
     expect((JSON.parse(readFileSync(join(dir, 'backend.json'), 'utf8')) as { port: number }).port).toBe(line.port);
   });
 
-  it('UX-4: create with --port keeps the port it was given', () => {
+  it('AC-M23: UX-4: create with --port keeps the port it was given', () => {
     const dir = join(temp(), 'fixed');
     const result = spawnSync('node', [cli, 'create', dir, '--preset', 'empty', '--port', String(base + 300)], { encoding: 'utf8', timeout: 30_000 });
     expect(result.status).toBe(0);
     expect(JSON.parse(result.stdout.trim()) as unknown).toMatchObject({ event: 'created', port: base + 300 });
   });
 
-  it('UX-4: serve on a port in use prints one JSON error line with suggestedPort and exits 1', async () => {
+  it('AC-M23: UX-4: serve on a port in use prints one JSON error line with suggestedPort and exits 1', async () => {
     const dir = join(temp(), 'busy');
     expect(spawnSync('node', [cli, 'create', dir, '--preset', 'empty', '--port', String(base + 400)], { encoding: 'utf8', timeout: 30_000 }).status).toBe(0);
     await occupy(base + 400);

@@ -8,7 +8,7 @@ questions: [How do I use a value from one response in the next request?, How do 
 ---
 # Chain requests with variables
 
-1. Open Requests. Under Environments, choose Manage environments, select Local and choose Duplicate. Local is built in and can't keep copied values, but the copy can. Name it, for example `Dev`, then choose Back to requests and pick `Dev` in the Environments list to make it active.
+1. Open Requests. Choose Environment at the top right (⌘E), then Manage environments, select Local and choose Duplicate. Local is built in and can't keep copied values, but the copy can. Name it, for example `Dev`, then choose Back to requests and pick `Dev` from the Environment menu to make it active.
 2. Send the first request, such as a login.
 3. Under Tests, choose Add variable. Name it `token`, keep JSON value and type the path, such as `accessToken` or `data.items[0].id`. In the response, choose a value under Tree to copy its path.
 4. Choose Run checks again or send it again. Under Tests in the response, the copied value shows with Put in Dev. Choose it to keep the value in the environment.

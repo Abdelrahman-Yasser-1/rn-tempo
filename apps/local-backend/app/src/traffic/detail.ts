@@ -33,6 +33,7 @@ const MATCHED: Record<MatchedBy, string> = {
   then: 'the scenario before it',
   forced: 'the scenario picked in Mocks',
   when: 'a when-condition',
+  rotation: 'Rotation (sequential/random)',
   normal: 'the default response',
 };
 

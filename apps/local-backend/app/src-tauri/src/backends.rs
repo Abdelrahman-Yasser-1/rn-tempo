@@ -130,6 +130,7 @@ pub async fn list_backends(app: AppHandle, state: State<'_, AppState>) -> Res<Ve
                 port: None,
                 configured_port: None,
                 notice: None,
+                suggested_port: None,
                 error: Some(
                     "This folder was moved or deleted. Remove it from the list.".to_string(),
                 ),
@@ -176,6 +177,15 @@ pub async fn pick_new_folder(
     }))
 }
 
+/// The new backend's status, and the port change when its preset port was taken.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreatedBackend {
+    #[serde(flatten)]
+    pub status: BackendStatus,
+    pub port_change: Option<cli::PortChange>,
+}
+
 #[tauri::command]
 pub async fn create_backend(
     app: AppHandle,
@@ -184,7 +194,7 @@ pub async fn create_backend(
     name: String,
     preset: Preset,
     port: Option<u16>,
-) -> Res<BackendStatus> {
+) -> Res<CreatedBackend> {
     let dir = state.take_picked(&path)?;
     if !files::is_empty_folder(&dir) {
         return Err("That folder is not empty. Choose an empty or new folder.".to_string());
@@ -207,7 +217,12 @@ pub async fn create_backend(
         ));
     }
     register(&app, &state, &dir)?;
-    Ok(state.fleet.status(&dir))
+    let status = state.fleet.status(&dir);
+    let port_change = cli::port_change(&output.stdout, &status.name);
+    Ok(CreatedBackend {
+        status,
+        port_change,
+    })
 }
 
 /// Percent-encodes everything but unreserved characters, so a file name is one safe query value.
@@ -338,6 +353,88 @@ pub struct CertInfo {
     pub has_ca: bool,
     /// This Mac's address on the local network, for a phone on Wi-Fi.
     pub lan: Option<String>,
+    /// Current LAN addresses the certificate does not name, so a phone would not trust it (M12).
+    pub missing_addresses: Vec<String>,
+}
+
+/// Decodes the first PEM block of `pem` (standard base64, whitespace ignored). `None` when there is none.
+fn pem_der(pem: &str) -> Option<Vec<u8>> {
+    let body: String = pem
+        .lines()
+        .skip_while(|line| !line.starts_with("-----BEGIN"))
+        .skip(1)
+        .take_while(|line| !line.starts_with("-----END"))
+        .collect();
+    let (mut bytes, mut buffer, mut bits) = (Vec::new(), 0u32, 0u32);
+    for ch in body
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace() && *b != b'=')
+    {
+        let value = match ch {
+            b'A'..=b'Z' => ch - b'A',
+            b'a'..=b'z' => ch - b'a' + 26,
+            b'0'..=b'9' => ch - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return None,
+        };
+        buffer = (buffer << 6) | u32::from(value);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            bytes.push(((buffer >> bits) & 0xff) as u8);
+        }
+    }
+    (!bytes.is_empty()).then_some(bytes)
+}
+
+/// Whether the certificate's subject alternative names list this IPv4 address. It looks for the SAN extension
+/// (OID 2.5.29.17) and then for an `iPAddress` name (tag 0x87, length 4) with these four bytes.
+fn certificate_names_ip(pem: &str, address: std::net::Ipv4Addr) -> bool {
+    const SAN_OID: [u8; 5] = [0x06, 0x03, 0x55, 0x1d, 0x11];
+    let Some(der) = pem_der(pem) else {
+        return false;
+    };
+    let Some(start) = der.windows(SAN_OID.len()).position(|w| w == SAN_OID) else {
+        return false;
+    };
+    let [a, b, c, d] = address.octets();
+    der[start..]
+        .windows(6)
+        .any(|w| w == [0x87, 0x04, a, b, c, d])
+}
+
+/// Reads a certificate file the way `cert_info` guards it: only a plain file (not a symlink, FIFO or device), and at
+/// most 64 KiB. Anything else counts as no certificate.
+fn read_cert_pem(path: &Path) -> Option<String> {
+    use std::io::Read;
+    if !std::fs::symlink_metadata(path).ok()?.is_file() {
+        return None;
+    }
+    let mut text = String::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take(64 * 1024)
+        .read_to_string(&mut text)
+        .ok()?;
+    Some(text)
+}
+
+/// The LAN address if the certificate at `dir` (a `.data/certs` folder) does not name it. Empty when it does.
+fn missing_addresses(dir: &Path, lan: Option<&str>) -> Vec<String> {
+    let Some(lan) = lan else {
+        return Vec::new();
+    };
+    let Ok(address) = lan.parse::<std::net::Ipv4Addr>() else {
+        return Vec::new();
+    };
+    let named =
+        read_cert_pem(&dir.join("cert.pem")).is_some_and(|pem| certificate_names_ip(&pem, address));
+    if named {
+        Vec::new()
+    } else {
+        vec![lan.to_string()]
+    }
 }
 
 /// This machine's LAN address: the source address the OS would use to reach the internet. Nothing is sent.
@@ -355,10 +452,12 @@ pub fn cert_info(state: State<'_, AppState>, path: String) -> Res<CertInfo> {
         std::fs::symlink_metadata(dir.join(".data/certs").join(name))
             .is_ok_and(|meta| meta.is_file())
     };
+    let lan = lan_address();
     Ok(CertInfo {
         has_cert: plain("cert.pem") && plain("key.pem"),
         has_ca: plain("rootCA.pem"),
-        lan: lan_address(),
+        missing_addresses: missing_addresses(&dir.join(".data/certs"), lan.as_deref()),
+        lan,
     })
 }
 
@@ -990,6 +1089,70 @@ pub fn unsubscribe_requests(state: State<'_, AppState>, path: String) -> Res<()>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A certificate for `localhost`, `127.0.0.1` and `192.168.1.20` (made with openssl; no key is needed here).
+    const CERT: &str = "-----BEGIN CERTIFICATE-----
+MIIBbTCCARSgAwIBAgIUS7hbmmnUJYKjSuCYFBrLHSGC914wCgYIKoZIzj0EAwIw
+DDEKMAgGA1UEAwwBdDAeFw0yNjEyMTgxNzIxMDZaFw0zNjEyMTUxNzIxMDZaMAwx
+CjAIBgNVBAMMAXQwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASXXcASW+mxy6B2
+dBdHFfdYRlrz0EXuZa6oQXXKpJQcS+YjNZu/dNNRAUIaYM+AQ6u5F3DhgmTlN90r
+6RioNAv3o1QwUjAdBgNVHQ4EFgQUQX8lAJ7yUdtaFybWZHwBWHfoPkkwDwYDVR0T
+AQH/BAUwAwEB/zAgBgNVHREEGTAXgglsb2NhbGhvc3SHBH8AAAGHBMCoARQwCgYI
+KoZIzj0EAwIDRwAwRAIgQEI9tWhy6mAF+/hGxxrp5r9e0okViE8bXCislqpyz4IC
+IGDdNWfjX5UBKA6gWd9Xj5y8btMNRx6euogEjauxUgjt
+-----END CERTIFICATE-----
+";
+
+    #[test]
+    fn a_certificate_names_only_the_addresses_in_its_san() {
+        let named = |a: [u8; 4]| certificate_names_ip(CERT, std::net::Ipv4Addr::from(a));
+        assert!(named([192, 168, 1, 20]));
+        assert!(named([127, 0, 0, 1]));
+        assert!(!named([192, 168, 1, 21]));
+        assert!(!named([10, 0, 0, 5]));
+        assert!(!certificate_names_ip(
+            "not a pem",
+            std::net::Ipv4Addr::LOCALHOST
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_or_oversized_certificate_counts_as_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real.pem");
+        std::fs::write(&real, CERT).unwrap();
+        std::os::unix::fs::symlink(&real, dir.path().join("cert.pem")).unwrap();
+        assert_eq!(
+            missing_addresses(dir.path(), Some("192.168.1.20")),
+            vec!["192.168.1.20".to_string()]
+        );
+        let big = tempfile::tempdir().unwrap();
+        let mut text = " ".repeat(70 * 1024);
+        text.push_str(CERT);
+        std::fs::write(big.path().join("cert.pem"), text).unwrap();
+        assert_eq!(
+            missing_addresses(big.path(), Some("192.168.1.20")),
+            vec!["192.168.1.20".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_changed_lan_address_is_reported_as_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("cert.pem"), CERT).unwrap();
+        assert!(missing_addresses(dir.path(), Some("192.168.1.20")).is_empty());
+        assert_eq!(
+            missing_addresses(dir.path(), Some("192.168.7.9")),
+            vec!["192.168.7.9".to_string()]
+        );
+        assert!(missing_addresses(dir.path(), None).is_empty());
+        let empty = tempfile::tempdir().unwrap();
+        assert_eq!(
+            missing_addresses(empty.path(), Some("10.0.0.2")),
+            vec!["10.0.0.2".to_string()]
+        );
+    }
 
     #[test]
     fn request_items_stay_under_the_requests_folder() {

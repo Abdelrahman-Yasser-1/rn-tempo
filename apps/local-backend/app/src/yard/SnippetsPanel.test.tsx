@@ -24,3 +24,17 @@ it('AC-8 J8 links the picked framework to its quick start only when that page ex
   fireEvent.change(snippet.getByRole('combobox', { name: 'Framework' }), { target: { value: 'kotlin' } });
   expect(snippet.queryByRole('button', { name: 'Flutter quick start' })).not.toBeInTheDocument();
 });
+
+it('AC-M2: Connect adds the access key header when the backend is in Key mode', async () => {
+  const api = makeApi({
+    admin: adminRoutes({
+      'GET /definition': () => ({ ...DEFINITION, publicAccess: 'key' }),
+      'GET /settings/faults': () => ({ faults: {} }),
+      'GET /access-key': () => ({ key: 'c'.repeat(64) }),
+    }),
+  });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  const snippet = within(await screen.findByRole('region', { name: 'Snippet' }));
+  fireEvent.change(snippet.getByRole('combobox', { name: 'Framework' }), { target: { value: 'curl' } });
+  expect(await snippet.findByText(new RegExp(`x-tempo-access-key: ${'c'.repeat(64)}`))).toBeInTheDocument();
+});

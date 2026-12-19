@@ -7,11 +7,13 @@ import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { HelpLink } from '../guide/HelpLink';
 import { keys, useAdminQuery, useBackends, useRefresh } from '../hooks/lb';
-import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, maskedSnippet, type AgentTarget } from '../lib/agentSnippets';
+import { AGENT_TARGET_NAMES, AGENT_TARGET_WHERE, AGENT_TARGETS, agentSnippet, maskedSnippet, type AgentTarget, type AgentTransport } from '../lib/agentSnippets';
+import { useRoleOn } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Checkbox, RadioGroup } from '../ui/controls';
 import { Skeleton } from '../ui/Skeleton';
+import { AgentTokens, ConnectedAgents, ToolChips, TRANSPORT_OPTIONS } from './AgentTokens';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
   { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
@@ -146,9 +148,13 @@ function Activity({ backend }: { backend: BackendStatus }) {
 function Connect({ backend, status }: { backend: BackendStatus; status: McpStatus }) {
   const api = useApi();
   const [target, setTarget] = useState<AgentTarget>('claude-code');
+  // stdio first, as G2 draws it: the agent starts the server itself and needs no address.
+  const [transport, setTransport] = useState<AgentTransport>('stdio');
   const [shown, setShown] = useState<string | undefined>();
   const readToken = async (): Promise<string> => (await adminGet<McpToken>(api, backend.path, '/mcp/token')).token;
   const url = status.url;
+  const http = transport === 'http' && target !== 'agents-md';
+  const connection = { backend: backend.name, url: url ?? '', token: '', transport, dir: status.dir };
 
   return (
     <section className="card" aria-label="Connect an agent">
@@ -157,25 +163,31 @@ function Connect({ backend, status }: { backend: BackendStatus; status: McpStatu
         <p className="muted">Turn agent access on to get the address and setup.</p>
       ) : (
         <>
-          <p>
-            Address <code>{url}</code>. It answers on this computer only, and stays the same between runs.
-          </p>
-          <div className="row">
-            <span>
-              Token <code>{shown ?? '•'.repeat(16)}</code>
-            </span>
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => {
-                if (shown !== undefined) setShown(undefined);
-                else void readToken().then(setShown, () => undefined);
-              }}
-            >
-              {shown === undefined ? 'Show' : 'Hide'}
-            </button>
-            <CopyFetched label="Copy token" read={readToken} />
-          </div>
+          <RadioGroup name="agent-transport" label="Transport" variant="segmented" value={transport} onChange={setTransport} options={TRANSPORT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))} />
+          <p className="muted">{TRANSPORT_OPTIONS.find((option) => option.value === transport)?.description}</p>
+          {transport === 'http' && (
+            <>
+              <p>
+                Address <code>{url}</code>. It answers on this computer only, and stays the same between runs.
+              </p>
+              <div className="row">
+                <span>
+                  Token <code>{shown ?? '•'.repeat(16)}</code>
+                </span>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => {
+                    if (shown !== undefined) setShown(undefined);
+                    else void readToken().then(setShown, () => undefined);
+                  }}
+                >
+                  {shown === undefined ? 'Show' : 'Hide'}
+                </button>
+                <CopyFetched label="Copy token" read={readToken} />
+              </div>
+            </>
+          )}
           <div role="tablist" aria-label="Agent" className="row">
             {AGENT_TARGETS.map((id) => (
               <button key={id} type="button" role="tab" aria-selected={target === id} className={target === id ? 'selected' : 'ghost'} onClick={() => setTarget(id)}>
@@ -185,14 +197,15 @@ function Connect({ backend, status }: { backend: BackendStatus; status: McpStatu
           </div>
           <p className="muted">{AGENT_TARGET_WHERE[target]}</p>
           <pre className="agents-snippet" aria-label={`${AGENT_TARGET_NAMES[target]} setup`}>
-            {maskedSnippet(target, { backend: backend.name, url, token: '' })}
+            {http ? maskedSnippet(target, connection) : agentSnippet(target, connection)}
           </pre>
           <CopyFetched
-            key={target}
+            key={`${target}-${transport}`}
             label={target === 'agents-md' ? 'Copy AGENTS.md snippet' : `Copy for ${AGENT_TARGET_NAMES[target]}`}
-            read={async () => agentSnippet(target, { backend: backend.name, url, token: target === 'agents-md' ? '' : await readToken() })}
+            read={async () => agentSnippet(target, { ...connection, token: http ? await readToken() : '' })}
           />
-          {target !== 'agents-md' && <p className="muted">The copy holds the token. Keep it out of files you commit.</p>}
+          {http && <p className="muted">The copy holds the shared token. Keep it out of files you commit, or add an agent above to give it its own.</p>}
+          {transport === 'stdio' && target !== 'agents-md' && <p className="muted">An agent token goes in the {`TEMPO_MCP_TOKEN`} environment variable; Add agent shows the setup with it.</p>}
         </>
       )}
     </section>
@@ -238,6 +251,7 @@ function Access({ status, running }: { status: McpStatus; running: readonly Back
       <p className="muted">
         {String(on)} of {String(status.tools.length)} tools are on. These settings apply to every backend on this computer.
       </p>
+      <ToolChips status={status} profile={settings.profile} />
       {save.isError && <p role="alert">{errorMessage(save.error)}</p>}
     </section>
   );
@@ -277,6 +291,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
   const [chosen, setChosen] = useState<string | undefined>();
   const backend = running.find((candidate) => candidate.path === chosen) ?? running[0];
   const status = useAdminQuery<McpStatus>(backend?.path ?? '', '/mcp', { enabled: backend !== undefined });
+  const owner = useRoleOn(backend?.path ?? '') === 'owner';
 
   return (
     <div className="screen agents-screen">
@@ -313,7 +328,9 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
           ) : (
             <>
               <Access status={status.data} running={running} />
+              {owner && <AgentTokens backend={backend} status={status.data} />}
               <Connect backend={backend} status={status.data} />
+              {owner && <ConnectedAgents backend={backend} />}
               <Activity backend={backend} />
             </>
           )}

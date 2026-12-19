@@ -17,6 +17,7 @@ import { formatBytes } from '../lib/format';
 import { JsonEditor } from '../ui/JsonEditor';
 import { SIDE_BY_SIDE, useWidth } from '../ui/useWidth';
 import { newKey } from './responses';
+import { useRequestRules } from './useRequestRules';
 import { statusTone } from './routes';
 import {
   buildRequest,
@@ -109,7 +110,16 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
   /** The log ids of the requests Try it sent, so they are not listed as the app's. */
   const [ownIds, setOwnIds] = useState<ReadonlySet<number>>(new Set());
   const users = useAdminQuery<UsersPage>(backend, '/users?limit=100');
+  const builtin = useRequestRules(backend, endpoint);
   const route = `${endpoint.method} ${endpoint.path}`;
+
+  // A built-in route's example body fills an empty body once the engine has published it (M8).
+  const example = builtin?.example === undefined ? null : JSON.stringify(builtin.example, null, 2);
+  const [filled, setFilled] = useState<string | null>(null);
+  if (example !== null && filled !== example) {
+    setFilled(example);
+    if (draft.method !== 'GET' && draft.body.trim() === '') setDraft({ ...draft, body: example });
+  }
 
   const set = (patch: Partial<TryDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -382,7 +392,7 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
                 onChange={(value) => {
                   set({ body: value });
                 }}
-                schema={endpoint.type === 'static' ? endpoint.request?.body : undefined}
+                schema={endpoint.type === 'static' ? endpoint.request?.body : builtin?.schema}
                 height={150}
               />
             </div>
@@ -528,7 +538,9 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
             <tbody>
               {appRequests.map((item) => (
                 <tr key={item.id}>
-                  <td className="v">{clock(new Date(item.at))}</td>
+                  <td className="v">
+                    <time dateTime={new Date(item.at).toISOString()}>{clock(new Date(item.at))}</time>
+                  </td>
                   <td className="v">{item.url}</td>
                   <td>
                     <span className={`mocks-status ${statusTone(item.status)}`}>{item.status === 0 ? 'closed' : item.status}</span>

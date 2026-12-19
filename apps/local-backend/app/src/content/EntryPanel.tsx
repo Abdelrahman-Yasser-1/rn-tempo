@@ -9,9 +9,10 @@ import { blankLocale, entryBody, entryToForm, fromLocalInput, isBlankLocale, lab
 import { errorMessage } from '../lib/errors';
 import { Markdown } from '../ui/Markdown';
 import { MediaPicker } from '../ui/MediaPicker';
+import { MenuButton } from '../ui/controls';
 import { ResponseEditor } from '../ui/ResponseEditor';
 import { ErrorNote } from '../ui/bits';
-import { DIRECTION_WORDS, directionOf, followsDirection, localeName } from './entries';
+import { DIRECTION_WORDS, directionOf, followsDirection, localeName, visibleLocales } from './entries';
 import { Skeleton } from '../ui/Skeleton';
 
 type Pending = Readonly<{ kind: 'unpublish' } | { kind: 'delete' } | { kind: 'revert'; version: number }>;
@@ -236,8 +237,8 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
-    const index = locales.indexOf(locale);
-    const next = locales[(index + step + locales.length) % locales.length] ?? locale;
+    const index = shown.indexOf(locale);
+    const next = shown[(index + step + shown.length) % shown.length] ?? locale;
     setLocale(next);
     tabs.current?.querySelector<HTMLElement>(`[data-locale="${next}"]`)?.focus();
   };
@@ -247,6 +248,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
     if (problems[key] !== undefined) setProblems((now) => Object.fromEntries(Object.entries(now).filter(([name]) => name !== key)));
   };
 
+  const { shown, more } = visibleLocales(locales, locale);
   const active = form[locale] ?? blankLocale(type);
   const fallback = form[config.defaultLocale] ?? blankLocale(type);
   const latest = versions.data?.items[0]?.version;
@@ -267,8 +269,8 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
       <div ref={body} className="content-record-body">
         <div className="entries-status">
           <EntryStatusChip status={status} />
-          {status === 'published' && publishAt !== null ? <span className="muted">{`Live since ${whenText(publishAt)}`}</span> : null}
-          {status === 'scheduled' && publishAt !== null ? <span className="muted">{`Goes live ${whenText(publishAt)}`}</span> : null}
+          {status === 'published' && publishAt !== null ? <span className="muted">Live since <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
+          {status === 'scheduled' && publishAt !== null ? <span className="muted">Goes live <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
           {isNew ? <span className="muted">Not saved yet</span> : changed ? <span className="warning">Unsaved changes</span> : null}
         </div>
         {canWrite ? null : <p className="muted content-record-note">You can read this entry. Editors and owners can change it.</p>}
@@ -279,28 +281,39 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
             <input id={`${base}-slug`} className="entries-mono" value={slug} placeholder="whats-new" onChange={(event) => { setSlug(event.target.value); }} />
           </div>
           {type.localized === true ? (
-            <div ref={tabs} className="entries-locales" role="tablist" aria-label="Languages" onKeyDown={onTabKey}>
-              {locales.map((code) => {
-                const blank = isBlankLocale(form[code]);
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    role="tab"
-                    data-locale={code}
-                    id={`${base}-tab-${code}`}
-                    aria-controls={`${base}-panel`}
-                    aria-selected={locale === code}
-                    tabIndex={locale === code ? 0 : -1}
-                    className={blank ? 'missing' : undefined}
-                    onClick={() => { setLocale(code); }}
-                  >
-                    {code}
-                    {code === config.defaultLocale ? ' (default)' : ''}
-                    {blank ? ' (missing)' : ''}
-                  </button>
-                );
-              })}
+            <div className="entries-locale-bar">
+              <div ref={tabs} className="entries-locales" role="tablist" aria-label="Languages" onKeyDown={onTabKey}>
+                {shown.map((code) => {
+                  const blank = isBlankLocale(form[code]);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="tab"
+                      data-locale={code}
+                      id={`${base}-tab-${code}`}
+                      aria-controls={`${base}-panel`}
+                      aria-selected={locale === code}
+                      tabIndex={locale === code ? 0 : -1}
+                      className={blank ? 'missing' : undefined}
+                      onClick={() => { setLocale(code); }}
+                    >
+                      {code}
+                      {code === config.defaultLocale ? ' (default)' : ''}
+                      {blank ? ' (missing)' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {more.length === 0 ? null : (
+                <MenuButton
+                  label="More languages"
+                  items={more.map((code) => ({ id: code, label: `${code}${code === config.defaultLocale ? ' (default)' : ''}${isBlankLocale(form[code]) ? ' (missing)' : ''}` }))}
+                  onSelect={setLocale}
+                >
+                  {`More (${String(more.length)})`}
+                </MenuButton>
+              )}
             </div>
           ) : null}
           <div id={`${base}-panel`} className="entries-panel" {...(type.localized === true ? { role: 'tabpanel', 'aria-labelledby': `${base}-tab-${locale}` } : {})}>
@@ -346,7 +359,10 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
               <ul>
                 {versions.data.items.map((item) => (
                   <li key={item.version}>
-                    <span>{`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · ${whenText(item.savedAt)}`}</span>
+                    <span>
+                      {`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · `}
+                      <time dateTime={item.savedAt}>{whenText(item.savedAt)}</time>
+                    </span>
                     {item.version === latest ? (
                       <span className="muted">current</span>
                     ) : canWrite ? (

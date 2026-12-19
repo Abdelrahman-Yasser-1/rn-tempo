@@ -1,3 +1,4 @@
+import { requestEnvironmentMenu } from '../requests/EnvironmentMenu';
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
 import type { ShowTarget } from '../guide/checklist';
@@ -37,6 +38,7 @@ import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import { UsePort } from './UsePort';
+import { TrustNotice } from './TrustNotice';
 import {
   AREA_ABOUT,
   AREA_NAMES,
@@ -295,6 +297,10 @@ function SignalWindow() {
         dispatch({ type: 'area', area });
       },
       toggleSidebar: toggle,
+      environment: () => {
+        dispatch({ type: 'place', place: 'runner' });
+        requestEnvironmentMenu();
+      },
       theme: theme.setTheme,
       search: () => {
         setPalette('search');
@@ -407,6 +413,7 @@ function SignalWindow() {
               }}
             />
           )}
+          {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
           {backend && backend.state !== 'running' && (
             <div
               className={`signal-notice ${backend.state}`}
@@ -632,6 +639,14 @@ function SignalWindow() {
             onClose={() => {
               setConnecting(null);
             }}
+            {...(canEditSettings(roleFor(connectBackend.path))
+              ? {
+                  onSettings: () => {
+                    setConnecting(null);
+                    open(connectBackend.path, 'settings');
+                  },
+                }
+              : {})}
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>

@@ -30,6 +30,32 @@ impl Preset {
     }
 }
 
+/// What `create` says about the port: the preset's port was taken, so another one was used.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PortChange {
+    pub requested: u16,
+    pub assigned: u16,
+    pub reason: String,
+}
+
+/// Reads the `created` line of `create`'s stdout. `Some` only when the engine moved off the port that was wanted.
+pub fn port_change(stdout: &str, name: &str) -> Option<PortChange> {
+    stdout.lines().find_map(|line| {
+        let value: serde_json::Value = serde_json::from_str(line.trim()).ok()?;
+        if value.get("event")?.as_str()? != "created" {
+            return None;
+        }
+        let requested = u16::try_from(value.get("requestedPort")?.as_u64()?).ok()?;
+        let assigned = u16::try_from(value.get("port")?.as_u64()?).ok()?;
+        (requested != assigned).then(|| PortChange {
+            requested,
+            assigned,
+            reason: format!("Port {requested} was taken, so {name} uses {assigned}."),
+        })
+    })
+}
+
 /// A simulator id is hex digits and dashes and starts with a hex digit, so it can never read as a flag.
 pub fn valid_udid(value: &str) -> bool {
     value.len() <= 64
@@ -201,6 +227,17 @@ pub fn run(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn create_reports_a_port_change_only_when_the_port_moved() {
+        let moved =
+            r#"{"event":"created","path":"/x/backend.json","port":8444,"requestedPort":8443}"#;
+        let change = port_change(&format!("noise\n{moved}\n"), "Shop").expect("a change");
+        assert_eq!((change.requested, change.assigned), (8443, 8444));
+        assert_eq!(change.reason, "Port 8443 was taken, so Shop uses 8444.");
+        assert!(port_change(r#"{"event":"created","path":"p","port":8443}"#, "Shop").is_none());
+        assert!(port_change("not json", "Shop").is_none());
+    }
+
     use super::*;
 
     fn strings(args: Vec<OsString>) -> Vec<String> {

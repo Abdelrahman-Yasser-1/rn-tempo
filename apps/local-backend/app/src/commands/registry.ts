@@ -70,6 +70,8 @@ export type CommandActions = Readonly<{
   /** Opens a workspace place on the rail: Agents or Share. */
   area: (area: Area) => void;
   toggleSidebar: () => void;
+  /** Opens Requests, then its Environment menu (UX-15). */
+  environment: () => void;
   theme: (value: 'light' | 'dark' | 'system') => void;
   search: () => void;
   docs: () => void | Promise<void>;
@@ -117,6 +119,8 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'go:content': { key: '4' },
   'go:agents': { key: '5' },
   'go:share': { key: '6' },
+  // Opens Requests and its environment menu (UX-15).
+  'requests:environment': { key: 'e' },
   'go:traffic': { key: '7' },
   'go:settings': { key: '8' },
   'app:search': { key: 'k' },
@@ -348,6 +352,14 @@ export function createRegistry(
       }),
       kind: 'project' as const,
     })),
+    command(
+      'requests:environment',
+      'Environment menu',
+      'View',
+      actions.environment,
+      (c) => c.hasProject && c.availablePlaces.includes('runner'),
+      'Open a backend with Requests first',
+    ),
     command('app:help', 'Help for this screen', 'Help', actions.help),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
     ...(actions.tips

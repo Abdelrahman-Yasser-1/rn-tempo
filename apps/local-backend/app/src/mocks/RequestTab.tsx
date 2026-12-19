@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
+import { useRequestRules } from './useRequestRules';
 import {
   collectionRows,
   crudTakesBody,
@@ -134,7 +135,8 @@ export function RequestTab({
   const params = paramRows(endpoint);
   const query = schemaRows(endpoint.type === 'static' ? endpoint.request?.query : undefined);
   const collection = endpoint.type === 'crud' ? collections.find((item) => item.name === endpoint.collection) : undefined;
-  const bodyRows = endpoint.type === 'crud' ? collectionRows(endpoint, collection) : schemaRows(endpoint.type === 'static' ? endpoint.request?.body : undefined);
+  const builtin = useRequestRules(backend, endpoint);
+  const bodyRows = endpoint.type === 'crud' ? collectionRows(endpoint, collection) : schemaRows(endpoint.type === 'static' ? endpoint.request?.body : builtin?.schema);
 
   return (
     <div className="mocks-request">
@@ -264,7 +266,22 @@ export function RequestTab({
         {endpoint.type === 'crud' && crudTakesBody(endpoint) && collection === undefined ? (
           <p className="mocks-muted">The {endpoint.collection} table does not exist.</p>
         ) : null}
-        {endpoint.type !== 'crud' && !describes ? <p className="mocks-muted">No body rules: anything is accepted.</p> : null}
+        {builtin === null ? null : (
+          <>
+            <p className="mocks-muted">
+              Built-in rules of this route. {builtin.required ? 'A body is required.' : 'The body is optional.'}
+            </p>
+            {builtin.example === undefined ? null : (
+              <div className="mocks-editor">
+                <div className="mocks-editor-tool">
+                  <span className="mocks-muted">Example body · used by Try it</span>
+                </div>
+                <JsonEditor label="Example body" value={JSON.stringify(builtin.example, null, 2)} onChange={() => undefined} schema={builtin.schema} height={120} readOnly />
+              </div>
+            )}
+          </>
+        )}
+        {endpoint.type !== 'crud' && !describes && builtin === null ? <p className="mocks-muted">No body rules: anything is accepted.</p> : null}
         {bodyRows.length === 0 ? null : (
           <>
             <h3 className="mocks-label">Body fields</h3>
