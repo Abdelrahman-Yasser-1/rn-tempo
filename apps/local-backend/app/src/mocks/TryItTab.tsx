@@ -538,7 +538,9 @@ export function TryItTab({ backend, endpoint, origin, basePath, canWrite, sendOn
             <tbody>
               {appRequests.map((item) => (
                 <tr key={item.id}>
-                  <td className="v">{clock(new Date(item.at))}</td>
+                  <td className="v">
+                    <time dateTime={new Date(item.at).toISOString()}>{clock(new Date(item.at))}</time>
+                  </td>
                   <td className="v">{item.url}</td>
                   <td>
                     <span className={`mocks-status ${statusTone(item.status)}`}>{item.status === 0 ? 'closed' : item.status}</span>
