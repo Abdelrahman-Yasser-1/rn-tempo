@@ -116,7 +116,7 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
                   schema.mutate(token);
                 }}
               >
-                {schema.isPending ? 'Loading…' : loaded === undefined ? 'Load schema' : 'Reload'}
+                {schema.isPending ? 'Reading…' : loaded === undefined ? 'Load schema' : 'Reload'}
               </button>
             ) : null}
           </div>

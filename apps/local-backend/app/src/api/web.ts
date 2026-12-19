@@ -1,6 +1,6 @@
 import { WEB_CAPABILITIES, problemMessage, type Backend, type WebSession } from './client';
 import type { ApiKeyInfo, AuditEntry, AuditFilter, KeyScope, Me, Member, MemberRole, SetupLink, TeamAccount, TeamApi } from './team';
-import type { BackendStatus, CertInfo, CliOutput, EventsState, HttpReply, HttpRequest, ImportFile, RequestEntry, RequestEvent, UploadProgress, UploadSummary } from './types';
+import type { BackendStatus, CertInfo, CreatedBackend, CliOutput, EventsState, HttpReply, HttpRequest, ImportFile, RequestEntry, RequestEvent, UploadProgress, UploadSummary } from './types';
 
 /** Header the server requires on every mutating request made with the session cookie. */
 export const CSRF_HEADER = 'x-csrf-token';
@@ -53,9 +53,14 @@ function hasControlChar(text: string): boolean {
   return false;
 }
 
+/**
+ * Refuses a route that could leave its backend's admin prefix. Encoded dots, slashes and backslashes count only in the
+ * path: the query string never changes where a request goes, and a saved request's name sits there (`?path=Shop%20API%2F2`).
+ */
 export function checkAdminRoute(route: string): void {
   const [pathPart = ''] = route.split('?', 1);
   const lower = route.toLowerCase();
+  const lowerPath = pathPart.toLowerCase();
   const bad =
     !route.startsWith('/') ||
     route.startsWith('//') ||
@@ -64,7 +69,8 @@ export function checkAdminRoute(route: string): void {
     hasControlChar(route) ||
     pathPart.includes('//') ||
     pathPart.split('/').some((segment) => segment === '..' || segment === '.') ||
-    /%2e|%2f|%5c|%00/.test(lower);
+    /%2e|%2f|%5c/.test(lowerPath) ||
+    lower.includes('%00');
   if (bad) throw new Error('That is not a valid admin route.');
 }
 
@@ -239,7 +245,7 @@ export function createWebTransport(deps: WebDeps): Backend {
       return found;
     },
     pickNewFolder: unsupported('Choosing a folder'),
-    createBackend: (path, name, preset, port) => hub<BackendStatus>('POST', '/backends', { id: path, name, preset, port }),
+    createBackend: (path, name, preset, port) => hub<CreatedBackend>('POST', '/backends', { id: path, name, preset, port }),
     openBackend: unsupported('Choosing a folder'),
     removeBackend: async (path) => {
       closeStream(path);

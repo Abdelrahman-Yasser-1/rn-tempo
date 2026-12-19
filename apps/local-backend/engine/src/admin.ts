@@ -5,6 +5,8 @@ import type { FieldIssue } from './shared/problem.ts';
 
 import { adminAuthRoutes } from './admin-users.ts';
 import { adminContentRoutes, contentErrorReply } from './admin-content.ts';
+import { builtinRequestOf } from './builtin-request.ts';
+import { adminGenerateRoutes } from './admin-generate.ts';
 import { adminMediaRoutes } from './admin-media.ts';
 import { adminSettingsRoutes } from './admin-settings.ts';
 import { adminProxyRoutes } from './proxy-record.ts';
@@ -20,7 +22,7 @@ import { DefinitionError, type Collection } from './schema.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
 import { validateRecord } from './values.ts';
-import type { DataPage, EngineInfo, NetworkDeviceList, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
+import type { DataPage, EndpointRequestRules, EngineInfo, RotationReset, NetworkDeviceList, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
 
 /** Every admin route starts with this. The public listener has no route under it. */
 export const ADMIN_PREFIX = '/__admin';
@@ -147,7 +149,19 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
   };
   const asObject = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 
+  const trustStatus = () => ({ path: engine.folderTrust.path, trusted: engine.folderTrust.trusted, required: engine.folderTrust.required, handlers: engine.definition.endpoints.filter((endpoint) => endpoint.type === 'handler').length });
   const routes: AdminRoute[] = [
+    { method: 'GET', pattern: '/access-key', handler: () => jsonReply(200, { key: engine.accessKey.read() }) },
+    { method: 'POST', pattern: '/access-key/rotate', handler: () => jsonReply(200, { key: engine.accessKey.rotate() }) },
+    { method: 'GET', pattern: '/trust', handler: () => jsonReply(200, trustStatus()) },
+    { method: 'PUT', pattern: '/trust', handler: (ctx) => {
+      const parsed = readJson(ctx);
+      if (!parsed.ok) return parsed.reply;
+      const trusted = asObject(parsed.value).trusted;
+      if (typeof trusted !== 'boolean') return problemReply(400, { detail: 'trusted must be a boolean.' });
+      engine.folderTrust.set(trusted);
+      return jsonReply(200, trustStatus());
+    } },
     { method: 'GET', pattern: '/info', handler: () => jsonReply(200, { name: engine.definition.name, startedAt: engine.startedAt, port: engine.definition.port, https: engine.definition.https, lastReloadError: manager.lastReloadError ?? null } satisfies EngineInfo) },
     {
       method: 'GET',
@@ -178,6 +192,25 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
         const found = (manager.definition().endpoints ?? []).find((endpoint) => endpoint.id === params.id);
         return found === undefined ? problemReply(404, { detail: `No endpoint "${params.id ?? ''}".` }) : jsonReply(200, found);
       },
+    },
+    {
+      // T17.M8: the body rules and example of a route, for the Request tab: its own `request` (static) or a built-in's.
+      method: 'GET',
+      pattern: '/endpoints/:id/request',
+      handler: (_ctx, params) => {
+        const found = engine.definition.endpoints.find((endpoint) => endpoint.id === params.id);
+        if (found === undefined) return problemReply(404, { detail: `No endpoint "${params.id ?? ''}".` });
+        const own = found.type === 'static' ? found.request : undefined;
+        if (own !== undefined) return jsonReply(200, { source: 'definition', ...(own.body === undefined ? {} : { body: own.body }), ...(own.bodyRequired === undefined ? {} : { bodyRequired: own.bodyRequired }), ...(own.example === undefined ? {} : { example: own.example }) } satisfies EndpointRequestRules);
+        const builtin = builtinRequestOf(found, engine.definition, 'include');
+        return jsonReply(200, (builtin === undefined ? { source: 'none' } : { source: 'builtin', ...builtin }) satisfies EndpointRequestRules);
+      },
+    },
+    {
+      // T17.M20: starts the endpoint's sequential (and seeded random) rotation again from its first scenario.
+      method: 'POST',
+      pattern: '/endpoints/:id/rotation/reset',
+      handler: (_ctx, params) => (engine.resetRotation(params.id ?? '') ? jsonReply(200, { ok: true, endpointId: params.id ?? '' } satisfies RotationReset) : problemReply(404, { detail: `No endpoint "${params.id ?? ''}".` })),
     },
     { method: 'PUT', pattern: '/endpoints/:id', handler: (ctx, params) => withBody(ctx, (value) => applying(() => manager.replaceEndpoint(params.id ?? '', value as never))) },
     { method: 'DELETE', pattern: '/endpoints/:id', handler: (_ctx, params) => applying(() => manager.removeEndpoint(params.id ?? '')) },
@@ -330,6 +363,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
     ...adminAuthRoutes(engine),
     ...adminMediaRoutes(engine),
     ...adminContentRoutes(engine, manager, errorReply),
+    ...adminGenerateRoutes(engine, errorReply),
     ...adminSettingsRoutes(manager, errorReply),
     ...adminProxyRoutes(engine, manager, errorReply),
     ...(extras.routes ?? []),
@@ -447,16 +481,16 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
 export function adminRouteList(extras: AdminExtras = {}): string[] {
   return [
     'GET /info', 'GET /project', 'GET /definition', 'PUT /definition', 'POST /reload', 'GET /endpoints', 'POST /endpoints', 'GET /endpoints/x', 'PUT /endpoints/x',
-    'DELETE /endpoints/x', 'GET /collections', 'POST /collections', 'GET /collections/x', 'DELETE /collections/x', 'POST /collections/x/rename',
+    'DELETE /endpoints/x', 'POST /endpoints/x/rotation/reset', 'GET /endpoints/x/request', 'GET /collections', 'POST /collections', 'GET /collections/x', 'DELETE /collections/x', 'POST /collections/x/rename',
     'POST /collections/x/fields', 'PUT /collections/x/fields/y', 'DELETE /collections/x/fields/y', 'POST /collections/x/fields/y/rename',
     'GET /data/x', 'GET /data/x/1', 'POST /data/x', 'PUT /data/x/1', 'PATCH /data/x/1', 'DELETE /data/x/1', 'GET /scenarios', 'PUT /scenarios/x',
-    'DELETE /scenarios/x', 'DELETE /scenarios', 'GET /requests', 'GET /devices/network', 'GET /oauth', 'PUT /oauth', 'POST /oauth/clients/x/secret', 'DELETE /oauth/clients/x/secret', 'GET /push', 'PUT /push/fcm', 'PUT /push/apns', 'DELETE /push/fcm', 'DELETE /push/apns', 'POST /push/send', 'GET /inbox', 'GET /inbox/1', 'POST /inbox/1/replay', 'DELETE /inbox', 'GET /webhooks', 'POST /webhooks', 'GET /webhooks/x', 'GET /webhooks/x/full', 'PUT /webhooks/x', 'DELETE /webhooks/x', 'POST /webhooks/x/rotate-secret', 'POST /webhooks/x/test', 'GET /webhook-deliveries', 'GET /webhook-deliveries/x', 'POST /webhook-deliveries/x/redeliver', 'POST /graphql/generate', 'GET /realtime/x/clients', 'GET /realtime/x/messages', 'POST /realtime/x/send', 'DELETE /realtime/x/clients/y', 'GET /events', 'GET /settings/network', 'PUT /settings/network', 'GET /settings/faults', 'PUT /settings/faults', 'GET /settings/responses', 'PUT /settings/responses', 'GET /settings/proxy', 'PUT /settings/proxy', 'GET /proxy/recordings', 'POST /proxy/recordings/apply', 'DELETE /proxy/recordings',
+    'GET /access-key', 'POST /access-key/rotate', 'GET /trust', 'PUT /trust', 'DELETE /scenarios/x', 'DELETE /scenarios', 'GET /requests', 'GET /devices/network', 'GET /oauth', 'PUT /oauth', 'POST /oauth/clients/x/secret', 'DELETE /oauth/clients/x/secret', 'GET /push', 'PUT /push/fcm', 'PUT /push/apns', 'DELETE /push/fcm', 'DELETE /push/apns', 'POST /push/send', 'GET /inbox', 'GET /inbox/1', 'POST /inbox/1/replay', 'DELETE /inbox', 'GET /webhooks', 'POST /webhooks', 'GET /webhooks/x', 'GET /webhooks/x/full', 'PUT /webhooks/x', 'DELETE /webhooks/x', 'POST /webhooks/x/rotate-secret', 'POST /webhooks/x/test', 'GET /webhook-deliveries', 'GET /webhook-deliveries/x', 'POST /webhook-deliveries/x/redeliver', 'POST /graphql/generate', 'GET /realtime/x/clients', 'GET /realtime/x/messages', 'POST /realtime/x/send', 'DELETE /realtime/x/clients/y', 'GET /events', 'GET /settings/network', 'PUT /settings/network', 'GET /settings/faults', 'PUT /settings/faults', 'GET /settings/responses', 'PUT /settings/responses', 'GET /settings/proxy', 'PUT /settings/proxy', 'GET /proxy/recordings', 'POST /proxy/recordings/apply', 'DELETE /proxy/recordings',
     'GET /users', 'POST /users', 'GET /users/1', 'PUT /users/1', 'PATCH /users/1', 'DELETE /users/1', 'POST /users/1/password', 'POST /users/1/disable',
     'POST /users/1/enable', 'POST /users/1/revoke', 'POST /users/1/token', 'GET /sessions', 'DELETE /sessions/1',
     'GET /media', 'POST /media', 'GET /media/usage', 'GET /media/1', 'GET /media/1/file', 'GET /media/1/used-by', 'DELETE /media/1',
     'GET /content/config', 'GET /content/types', 'POST /content/types', 'GET /content/types/x', 'PUT /content/types/x', 'DELETE /content/types/x', 'POST /content/types/x/fields',
     'DELETE /content/types/x/fields/y', 'POST /content/types/x/fields/y/rename', 'GET /content/entries', 'POST /content/entries', 'GET /content/entries/1', 'PUT /content/entries/1',
-    'DELETE /content/entries/1', 'POST /content/entries/1/publish', 'POST /content/entries/1/unpublish', 'POST /content/entries/1/schedule', 'GET /content/entries/1/versions',
+    'DELETE /content/entries/1', 'POST /content/entries/1/publish', 'POST /content/entries/1/unpublish', 'POST /content/entries/1/schedule', 'POST /content/tables/x/generate', 'GET /content/entries/1/versions',
     'GET /content/entries/1/versions/1', 'POST /content/entries/1/revert', ...(extras.routes ?? []).map((route) => `${route.method} ${route.pattern}`),
   ].map((entry) => entry.replace(' /', ` ${ADMIN_PREFIX}/`));
 }

@@ -18,6 +18,7 @@ import {
   type KeyPlace,
 } from './auth';
 import { OauthSignIn, type OauthSignInProps } from './OauthSignIn';
+import { Checkbox, RadioGroup } from '../ui/controls';
 
 export type AuthSectionProps = Readonly<{
   request: RunnerRequest;
@@ -56,26 +57,20 @@ export function AuthSection({ request, auth, onChange, oauth }: AuthSectionProps
   return (
     <div className="runner-auth">
       <div className="runner-body-bar">
-        <div className="runner-body-kinds" role="radiogroup" aria-label="Auth type">
-          {AUTH_KINDS.map((item) => (
-            <label key={item.id} className={auth.kind === item.id ? 'on' : undefined}>
-              <input
-                type="radio"
-                name="runner-auth-kind"
-                checked={auth.kind === item.id}
-                onChange={() => {
-                  const next = stateFor(item.id, auth);
-                  onChange(switchAuth(request, auth, next), next);
-                }}
-              />
-              {item.label}
-            </label>
-          ))}
-        </div>
+        <RadioGroup
+          variant="segmented"
+          name="runner-auth-kind"
+          label="Auth type"
+          value={auth.kind}
+          onChange={(id) => {
+            const next = stateFor(id, auth);
+            onChange(switchAuth(request, auth, next), next);
+          }}
+          options={AUTH_KINDS.map((item) => ({ value: item.id, label: item.label }))}
+        />
         {auth.kind !== 'none' && (
           <label className="runner-inline">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={reveal}
               onChange={(event) => {
                 setReveal(event.target.checked);

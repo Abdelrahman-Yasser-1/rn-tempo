@@ -13,6 +13,9 @@ describe('content entry helpers (T17.D2)', () => {
   it('AC-D2-103: knows which locales are written right to left, by their base code', () => {
     expect(['ar', 'ar-EG', 'he-IL', 'fa', 'ur_PK'].map(directionOf)).toEqual(['rtl', 'rtl', 'rtl', 'rtl', 'rtl']);
     expect(['en', 'fr', 'zh-Hant', 'pt-BR'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr', 'ltr']);
+    // LOC-4: the script subtag wins over the base language, as in the engine.
+    expect(['pa-Arab', 'ku-Arab', 'az-Arab'].map(directionOf)).toEqual(['rtl', 'rtl', 'rtl']);
+    expect(['ku-Latn', 'ar-Latn', 'fa-Cyrl'].map(directionOf)).toEqual(['ltr', 'ltr', 'ltr']);
   });
 
   it('AC-D2-104: words a type like the design, and lists the languages an entry still misses', () => {

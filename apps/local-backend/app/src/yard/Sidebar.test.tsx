@@ -5,6 +5,14 @@ import { revealTitle } from '../commands/registry';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { Sidebar } from './Sidebar';
 import { initialSignalState } from './signalStore';
+it('AC-M22: the Backends header says how many are running, and just "running" when all are', () => {
+  renderWithApi(
+    <Sidebar state={initialSignalState()} dispatch={vi.fn()} backends={[RUNNING]} onCreate={vi.fn()} onConnect={vi.fn()} onForget={vi.fn()} canCreate roleFor={() => 'owner'} />,
+    makeApi(),
+  );
+  expect(screen.getByText('· 1 running')).toBeInTheDocument();
+});
+
 it('AC-1 groups backends by state with their ports, moves between rows and opens with Enter (A2)', () => {
   const dispatch = vi.fn();
   const blog: BackendStatus = { ...STOPPED, path: '/work/blog', name: 'blog', configuredPort: 8557 };
@@ -22,7 +30,7 @@ it('AC-1 groups backends by state with their ports, moves between rows and opens
     makeApi(),
   );
   expect(screen.getByRole('heading', { level: 2, name: 'Backends' })).toBeInTheDocument();
-  expect(screen.getByLabelText('1 of 2 running')).toHaveTextContent('1/2');
+  expect(screen.getByText('· 1 of 2 running')).toBeInTheDocument();
   const running = screen.getByRole('region', { name: 'Running' });
   const stopped = screen.getByRole('region', { name: 'Stopped' });
   const shop = within(running).getByRole('button', { name: 'shop, Running' });

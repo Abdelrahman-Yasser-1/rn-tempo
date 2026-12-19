@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   RunnerEnvironment,
@@ -15,8 +15,10 @@ import type {
 import type { HttpRequest } from '../api/types';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, reply, renderWithApi, type RouteHandler } from '../test/fakeApi';
+import { observeWidth } from '../test/resize';
 
 import { RequestsScreen } from './RequestsScreen';
+import { requestEnvironmentMenu } from './EnvironmentMenu';
 
 const BACKEND = '/work/shop';
 const tree: RunnerTree = {
@@ -110,6 +112,14 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/** The environment menu lives in the toolbar (UX-15): open it if it is closed, and give back its list. */
+const environmentList = async (): Promise<HTMLElement> => {
+  const open = screen.queryByRole('list', { name: 'Environments' });
+  if (open !== null) return open;
+  await userEvent.click(await screen.findByRole('button', { name: /^Environment:/ }));
+  return screen.findByRole('list', { name: 'Environments' });
+};
+
 describe('Requests', () => {
   it('lists saved requests and environments, and opens a request in a tab', async () => {
     setup();
@@ -124,10 +134,24 @@ describe('Requests', () => {
     );
     expect(screen.getByRole('tab', { name: /List products/ })).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Local/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('AC-M23: UX-15 below 960 px the list is one button away, and opening a request folds it again', async () => {
+    setup();
+    const runner = document.querySelector('.runner') as HTMLElement;
+    const show = screen.getByRole('button', { name: 'Show collections' });
+    expect(show).toHaveAttribute('aria-expanded', 'false');
+    expect(runner).not.toHaveAttribute('data-list', 'open');
+    await userEvent.click(show);
+    expect(runner).toHaveAttribute('data-list', 'open');
+    const pane = screen.getByRole('navigation', { name: 'Collections' });
+    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    await screen.findByRole('textbox', { name: 'URL' });
+    expect(runner).not.toHaveAttribute('data-list', 'open');
   });
 
   it('names environment files it could not read', async () => {
@@ -137,9 +161,10 @@ describe('Requests', () => {
         problems: [{ name: 'broken', message: 'Unexpected token' }],
       }),
     });
+    await environmentList();
     expect(await screen.findByText('Could not read environments/broken.json.')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toBeInTheDocument();
@@ -240,7 +265,11 @@ describe('Requests', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
       target: { value: '{{baseUrl}}/v1/products' },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    // UX-15: Copy as cURL is in the Code menu; the URL bar holds Send, Save and Code only.
+    const bar = screen.getByRole('textbox', { name: 'URL' }).closest('.runner-urlbar') as HTMLElement;
+    expect(within(bar).getAllByRole('button').map((button) => button.firstChild?.textContent)).toEqual(['Send', 'Save', 'Code']);
+    await userEvent.click(within(bar).getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Copy as cURL/ }));
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith(command);
     expect(json(calls('POST', '/runner/code')[0] as HttpRequest)).toEqual({
@@ -266,7 +295,8 @@ describe('Requests', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), {
       target: { value: 'https://example.com' },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Copy as cURL' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Copy as cURL/ }));
     expect(await screen.findByRole('button', { name: 'Copy failed' })).toBeInTheDocument();
   });
 
@@ -321,6 +351,7 @@ describe('Requests', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Other languages/ }));
     expect(
       within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Python' }),
     ).toBeChecked();
@@ -490,6 +521,7 @@ describe('Requests', () => {
       },
       'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl checkout' }),
     });
+    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Show all' }));
     const view = screen.getByRole('region', { name: 'History' });
     expect(within(view).getByText('2 of 200 kept · newest first')).toBeInTheDocument();
@@ -531,6 +563,7 @@ describe('Requests', () => {
         },
       ],
     });
+    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
     await screen.findByRole('button', { name: 'Show all' });
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Collections' }), {
       key: 'y',
@@ -543,7 +576,7 @@ describe('Requests', () => {
     );
     expect(screen.queryByRole('region', { name: 'History' })).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -1412,12 +1445,25 @@ describe('Response views', () => {
     expect(calls('DELETE', '/runner/cookies')[1]?.path).toBe('/runner/cookies');
   });
 
+  it('AC-M23: UX-15 the Response below switch shows before the first send and after a failed one', async () => {
+    setup({ 'POST /runner/send': () => reply({ detail: 'connect ECONNREFUSED 127.0.0.1:9' }, 502) });
+    await newRequest();
+    const toggle = () => within(screen.getByRole('region', { name: 'Response' })).getByRole('button', { name: 'Response below' });
+    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle());
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('ECONNREFUSED');
+    expect(toggle()).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('puts the response below the request and back, and keeps the choice', async () => {
     setup({ 'POST /runner/send': () => orderResponse });
     await sendIt();
     const separator = screen.getByRole('separator', { name: 'Request and response' });
     expect(separator).toHaveAttribute('aria-orientation', 'vertical');
-    const toggle = screen.getByRole('button', { name: 'Response below' });
+    // UX-15: the layout switch is a view control of the response, not a URL bar button.
+    const toggle = within(screen.getByRole('region', { name: 'Response' })).getByRole('button', { name: 'Response below' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -1703,7 +1749,7 @@ describe('Tests', () => {
     ).toBeInTheDocument();
 
     await userEvent.click(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     );
@@ -1720,7 +1766,10 @@ describe('Tests', () => {
 });
 
 describe('Environments', () => {
-  const manage = () => userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
+  const manage = async () => {
+    await environmentList();
+    await userEvent.click(screen.getByRole('button', { name: 'Manage environments' }));
+  };
   const nav = () => screen.getByRole('navigation', { name: 'Environment list' });
 
   it('says secret values are in the .data folder by default', async () => {
@@ -1908,7 +1957,7 @@ describe('Environments', () => {
     expect(screen.getByRole('button', { name: 'Active' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Back to requests' }));
     expect(
-      within(screen.getByRole('list', { name: 'Environments' })).getByRole('button', {
+      within(await environmentList()).getByRole('button', {
         name: /Staging/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -2009,7 +2058,7 @@ describe('Environments', () => {
       }),
     });
     await userEvent.click(
-      await within(screen.getByRole('list', { name: 'Environments' })).findByRole('button', {
+      await within(await environmentList()).findByRole('button', {
         name: /Staging/,
       }),
     );
@@ -2062,5 +2111,57 @@ describe('Settings', () => {
     expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
       settings: { followRedirects: false, timeoutMs: 2500, proxy: 'http://proxy.local:8080' },
     });
+  });
+});
+
+describe('AC-M23: UX-15 one list and an environment menu', () => {
+  it('AC-M23: UX-15 Collections and History are one list with a switch, and History says when it is empty', async () => {
+    setup({ 'GET /runner/history': () => [] });
+    const pane = await screen.findByRole('navigation', { name: 'Collections' });
+    const list = within(pane).getByRole('radiogroup', { name: 'List' });
+    expect(within(list).getByRole('radio', { name: 'Collections' })).toBeChecked();
+    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
+    expect(within(pane).queryByRole('list', { name: 'Environments' })).toBeNull();
+    await userEvent.click(within(list).getByRole('radio', { name: 'History' }));
+    expect(within(pane).queryByRole('button', { name: /List products/ })).toBeNull();
+    expect(within(pane).getByText('Nothing sent yet. Requests you send show up here.')).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole('radio', { name: 'Collections' }));
+    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-15 the toolbar menu picks the environment, opens on the Environment command and closes on Escape', async () => {
+    setup();
+    const trigger = await screen.findByRole('button', { name: /^Environment:/ });
+    expect(trigger).toHaveTextContent('Environment: Local');
+    expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull();
+    act(() => { requestEnvironmentMenu(); });
+    const list = await screen.findByRole('list', { name: 'Environments' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(list, { key: 'Escape' });
+    await waitFor(() => { expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull(); });
+    expect(trigger).toHaveFocus();
+    await userEvent.click(trigger);
+    await userEvent.click(within(await screen.findByRole('list', { name: 'Environments' })).getByRole('button', { name: /Staging/ }));
+    expect(screen.queryByRole('list', { name: 'Environments' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Environment:/ })).toHaveTextContent('Environment: Staging');
+  });
+});
+
+describe('AC-M23: UX-3 Requests at narrow widths', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  it('shows Response as a tab when the request and response do not fit side by side, and ⌘↵ switches to it', async () => {
+    observeWidth(700);
+    setup();
+    await newRequest();
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), { target: { value: '{{baseUrl}}/v1/products' } });
+    const views = screen.getByRole('tablist', { name: 'Request and response' });
+    expect(within(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), { key: 'Enter', metaKey: true });
+    expect(within(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
+    const response = await screen.findByRole('region', { name: 'Response' });
+    expect(await within(response).findByText('200 OK')).toBeInTheDocument();
   });
 });

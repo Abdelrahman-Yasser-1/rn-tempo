@@ -8,6 +8,9 @@ import { RequestLog } from './shared/request-log.ts';
 import { BUILTIN_SCENARIOS, SCENARIO_HEADER } from './shared/scenarios.ts';
 import { chooseScenario, conditionMatches, findScenario, type HandedTo, type MatchInput, type ScenarioChoice } from './scenario-match.ts';
 
+import { FolderTrust, untrustedFolder } from './folder-trust.ts';
+
+import { AccessKey } from './access-key.ts';
 import { Accounts } from './accounts.ts';
 import { authHandler, AuthService, notSignedIn, usersHandler } from './auth.ts';
 import { ContentService, modelOf } from './content.ts';
@@ -53,6 +56,9 @@ import type { NetworkDeviceList } from './shared/admin-api.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
+  requireTrust?: boolean;
+  /** Override the machine user data home for isolated embedded engines. */
+  userDataHome?: string;
   /** Waits for a delay. Tests pass a faster one. It must return early when `signal` aborts. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   /** Keep the database in memory (SQLite `:memory:`) instead of `.data/db.sqlite`. The test kit uses it; nothing survives `close()`. */
@@ -116,6 +122,8 @@ function refuseSignIn(socket: Duplex, ctx: RequestCtx): void {
  */
 export class Engine {
   readonly folder: BackendFolder;
+  readonly folderTrust: FolderTrust;
+  readonly accessKey: AccessKey;
   readonly store: Store;
   readonly requests = new RequestLog();
   /** Proxied responses kept while `proxy.record` is on (T17.H2). */
@@ -164,6 +172,8 @@ export class Engine {
   /** Turns delays off for every request (`--test-mode`). */
   readonly testMode: boolean;
   private readonly seed: string;
+  /** Whether the caller gave a seed (`--seed`): `random` rotations are then repeatable. */
+  private readonly seeded: boolean;
   private requestCounter = 0;
   private closed = false;
   /** What `{{now}}` shows in test mode. A test kit can move it. */
@@ -173,6 +183,10 @@ export class Engine {
   private readonly scenarioPicks = new Map<string, string>();
   /** Where a scenario's `then` handed over, per endpoint: a scenario name, or `null` for the normal response. */
   private readonly handovers = new Map<string, HandedTo>();
+  /** How many requests each endpoint's `sequential` rotation has answered (in memory, so a restart starts again). */
+  private readonly rotationCounts = new Map<string, number>();
+  /** The seeded generators of `random` rotations, one per endpoint, when the engine has a seed or runs in test mode. */
+  private readonly rotationRngs = new Map<string, Rng>();
   /** The scenario that answered an endpoint's last requests, and how many in a row (for `then.after`). */
   private readonly scenarioRuns = new Map<string, { name: string; count: number }>();
   private queue: Promise<unknown> = Promise.resolve();
@@ -180,12 +194,15 @@ export class Engine {
 
   private constructor(folder: BackendFolder, store: Store, content: ContentService, state: State, options: EngineOptions) {
     this.folder = folder;
+    this.accessKey = new AccessKey(folder.dataDir);
+    this.folderTrust = new FolderTrust(folder.dir, options.requireTrust, options.userDataHome);
     this.databasePath = options.memory === true ? null : join(folder.dataDir, DATABASE_FILE);
     this.store = store;
     this.state = state;
     this.publicPrefix = options.publicPrefix ?? '';
     this.testMode = options.testMode === true;
     this.seed = options.seed ?? randomBytes(8).toString('hex');
+    this.seeded = options.seed !== undefined;
     const now = options.now ?? ((): Date => new Date());
     this.auth = new AuthService(new Accounts(store.db, now), loadJwtSecret(folder.dataDir), () => this.state.definition.auth, now, () => {
       const origins = this.state.definition.cors?.origins;
@@ -193,7 +210,7 @@ export class Engine {
     }, options.testMode === true ? options.testTokens : undefined);
     this.media = new MediaService(folder.dataDir, store.db, now);
     this.content = content;
-    this.handlers = new HandlerPool(options.logger);
+    this.handlers = new HandlerPool(options.logger, () => this.folderTrust.allowed);
     this.events = new EventBus(now);
     this.realtime = new Realtime({ events: this.events, definition: () => this.state.definition, now });
     this.secrets = new SecretStore(folder.dataDir);
@@ -516,6 +533,8 @@ export class Engine {
       // A changed definition can change any hand-over, so every one starts again.
       this.handovers.clear();
       this.scenarioRuns.clear();
+      for (const id of this.rotationCounts.keys()) if (!ids.has(id)) this.rotationCounts.delete(id);
+      for (const id of this.rotationRngs.keys()) if (!ids.has(id)) this.rotationRngs.delete(id);
       for (const id of this.sequences.keys()) if (!ids.has(id)) this.sequences.delete(id);
       return plan;
     });
@@ -574,6 +593,35 @@ export class Engine {
     }
   }
 
+  /**
+   * The next scenario of an endpoint's rotation. `sequential` counts requests (in memory); `random` uses a generator
+   * seeded from the engine's seed (or the fixed test-mode seed) when there is one, else `Math.random`.
+   */
+  private rotate(endpointId: string, names: readonly string[], testMode: boolean): string {
+    const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
+    if (endpoint?.rotation === 'random') {
+      const seeded = this.seeded || testMode;
+      let rng = this.rotationRngs.get(endpointId);
+      if (seeded && rng === undefined) {
+        rng = new Rng(`${testMode ? TEST_MODE_SEED : this.seed}:rotation:${endpointId}`);
+        this.rotationRngs.set(endpointId, rng);
+      }
+      const index = seeded && rng !== undefined ? rng.int(0, names.length - 1) : Math.floor(Math.random() * names.length);
+      return names[index] ?? names[0] ?? '';
+    }
+    const count = this.rotationCounts.get(endpointId) ?? 0;
+    this.rotationCounts.set(endpointId, count + 1);
+    return names[count % names.length] ?? names[0] ?? '';
+  }
+
+  /** Starts an endpoint's rotation again from its first scenario. False for an unknown endpoint. */
+  resetRotation(endpointId: string): boolean {
+    if (!this.state.definition.endpoints.some((candidate) => candidate.id === endpointId)) return false;
+    this.rotationCounts.delete(endpointId);
+    this.rotationRngs.delete(endpointId);
+    return true;
+  }
+
   private restartHandover(endpointId: string): void {
     this.handovers.delete(endpointId);
     this.scenarioRuns.delete(endpointId);
@@ -592,7 +640,7 @@ export class Engine {
    * `x-tempo-scenario` header is a one-off and counts for nothing; a normal answer ends the run.
    */
   private advanceHandover(endpointId: string, choice: ScenarioChoice, input: MatchInput): void {
-    if (choice.matchedBy === 'header') return;
+    if (choice.matchedBy === 'header' || ('rotated' in choice && choice.rotated === true)) return;
     if (!('scenario' in choice)) {
       this.scenarioRuns.delete(endpointId);
       return;
@@ -785,11 +833,11 @@ export class Engine {
           if (missing.length > 0) ctx.missingHeaders = missing;
         }
         const input: MatchInput = { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText };
-        choice = chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId));
+        choice = chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId), (names) => this.rotate(endpointId ?? '', names, plan.testMode));
         // Counted when chosen, not when answered, so requests sent together still hand over after the right number.
         this.advanceHandover(endpointId, choice, input);
         // The plan was made before the body was read, so it only knew the header, the hand-over and the forced scenario.
-        if (choice.matchedBy === 'when') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
+        if (choice.matchedBy === 'when' || choice.matchedBy === 'rotation') plan.network = withScenarioDelay(plan.network, choice.scenario.delayMs);
       }
       outcome = await this.hold(plan.network, ctx.signal);
       if (outcome === 'closed') {
@@ -803,7 +851,9 @@ export class Engine {
       } else if ((match?.kind === 'none' || match?.kind === 'method') && this.proxyOn()) {
         reply = await this.proxyRequest(ctx);
       } else if (match?.kind === 'none') {
-        reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` }), undefined, this.placeholders(ctx, undefined, {}));
+        const prefixed = mountPath(this.state.definition.basePath, ctx.path);
+        const hint = prefixed !== ctx.path && this.state.router.match(ctx.method, prefixed).kind === 'found' ? `Did you mean ${prefixed}?` : undefined;
+        reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.${hint === undefined ? '' : ` ${hint}`}`, ...(hint === undefined ? {} : { extra: { hint } }) }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'method') {
         reply = this.finalize(problemReply(405, { detail: `${ctx.method} is not allowed here.`, headers: { allow: match.allowed.join(', ') } }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'found') {
@@ -811,7 +861,9 @@ export class Engine {
         const values = this.placeholders(ctx, endpoint, match.params);
         ctx.values = values;
         const gate = this.faultGate(ctx, endpoint, plan.faults);
-        if (gate.reply !== undefined) {
+        if (endpoint.type === 'handler' && !this.folderTrust.allowed) {
+          reply = untrustedFolder();
+        } else if (gate.reply !== undefined) {
           reply = this.finalize(gate.reply, endpoint, values);
         } else {
           reply = this.finalize(await this.run(ctx, endpoint, values, choice ?? { matchedBy: 'normal' }, () => match.route.handler(ctx, match.params)), endpoint, values);
@@ -996,6 +1048,8 @@ export class Engine {
       uuid: () => (test ? seededUuid(rng) : randomUUID()),
       seq: () => seq,
       rng,
+      origin: ctx.origin,
+      prefix: this.publicPrefix,
     };
   }
 

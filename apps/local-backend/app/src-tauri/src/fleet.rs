@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 
-use crate::engine::{self, Engine, Launch, Phase, Ready};
+use crate::engine::{self, Engine, Launch, Phase, Ready, StartFailure};
 use crate::registry;
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -30,6 +30,8 @@ pub struct BackendStatus {
     pub notice: Option<String>,
     /// The engine's last words when it stopped on its own.
     pub error: Option<String>,
+    /// A free port the engine offers after a start failed because the port was taken.
+    pub suggested_port: Option<u16>,
     pub log_tail: Vec<String>,
 }
 
@@ -37,6 +39,9 @@ pub struct BackendStatus {
 pub struct Fleet {
     engines: Mutex<HashMap<PathBuf, Arc<Engine>>>,
     starting: Mutex<HashSet<PathBuf>>,
+    /// The last start that failed, per backend, until the next start or stop. Without it the next status call would
+    /// read Stopped and the app would lose the error and the suggested port a moment after showing them.
+    failed: Mutex<HashMap<PathBuf, StartFailure>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -66,6 +71,7 @@ impl Fleet {
             configured_port: configured_port(path),
             notice: None,
             error: None,
+            suggested_port: None,
             log_tail: Vec::new(),
         };
         let name = registry::display_name(path);
@@ -73,6 +79,14 @@ impl Fleet {
             return base(RunState::Starting, name);
         }
         let Some(engine) = self.engine(path) else {
+            if let Some(failure) = lock(&self.failed).get(path) {
+                return BackendStatus {
+                    error: Some(failure.message.clone()),
+                    suggested_port: failure.suggested_port,
+                    log_tail: failure.message.lines().map(str::to_string).collect(),
+                    ..base(RunState::Error, name)
+                };
+            }
             return base(RunState::Stopped, name);
         };
         match engine.phase() {
@@ -93,6 +107,7 @@ impl Fleet {
                     code.map_or(String::new(), |code| format!(" (exit code {code})")),
                     engine.failure_message()
                 )),
+                suggested_port: engine.suggested_port(),
                 log_tail: engine.tail(),
                 ..base(RunState::Error, name)
             },
@@ -124,6 +139,7 @@ impl Fleet {
         }
         lock(&self.starting).insert(path.to_path_buf());
         lock(&self.engines).remove(path);
+        lock(&self.failed).remove(path);
         let result = Engine::start(launch, &engine::serve_args(path, port), path);
         lock(&self.starting).remove(path);
         match result {
@@ -131,21 +147,15 @@ impl Fleet {
                 lock(&self.engines).insert(path.to_path_buf(), Arc::new(engine));
                 self.status(path)
             }
-            Err(message) => BackendStatus {
-                path: path.to_string_lossy().into_owned(),
-                name: registry::display_name(path),
-                state: RunState::Error,
-                scheme: None,
-                port: None,
-                configured_port: configured_port(path),
-                notice: None,
-                error: Some(message.clone()),
-                log_tail: message.lines().map(str::to_string).collect(),
-            },
+            Err(failure) => {
+                lock(&self.failed).insert(path.to_path_buf(), failure);
+                self.status(path)
+            }
         }
     }
 
     pub fn stop(&self, path: &Path) {
+        lock(&self.failed).remove(path);
         let engine = lock(&self.engines).remove(path);
         if let Some(engine) = engine {
             engine.stop();
@@ -229,6 +239,49 @@ mod tests {
         );
         assert_eq!(status.state, RunState::Error);
         assert!(status.error.unwrap().contains("already in use"));
+        assert_eq!(status.suggested_port, None);
+    }
+
+    #[test]
+    fn a_busy_port_start_offers_the_suggested_port() {
+        let dir = tempdir().unwrap();
+        let fleet = Fleet::default();
+        let status = fleet.start(
+            &shell(
+                r#"echo 'Port 8556 is already in use.' >&2; echo '{"event":"error","code":"EADDRINUSE","port":8556,"suggestedPort":8557}'; exit 1"#,
+            ),
+            dir.path(),
+            None,
+        );
+        assert_eq!(status.state, RunState::Error);
+        assert_eq!(status.suggested_port, Some(8557));
+        let json = serde_json::to_value(&status).unwrap();
+        assert_eq!(json["suggestedPort"], 8557);
+    }
+
+    #[test]
+    fn a_failed_start_is_remembered_until_the_next_start_or_stop() {
+        let dir = tempdir().unwrap();
+        let fleet = Fleet::default();
+        fleet.start(
+            &shell(
+                r#"echo 'Port 8556 is already in use.' >&2; echo '{"event":"error","code":"EADDRINUSE","port":8556,"suggestedPort":8557}'; exit 1"#,
+            ),
+            dir.path(),
+            None,
+        );
+        // A later list_backends call must still say error, with the suggested port.
+        let again = fleet.status(dir.path());
+        assert_eq!(again.state, RunState::Error);
+        assert_eq!(again.suggested_port, Some(8557));
+        assert!(again.error.unwrap().contains("already in use"));
+        fleet.stop(dir.path());
+        assert_eq!(fleet.status(dir.path()).state, RunState::Stopped);
+        // A new start replaces the old failure.
+        fleet.start(&shell("echo boom >&2; exit 1"), dir.path(), None);
+        let second = fleet.status(dir.path());
+        assert_eq!(second.state, RunState::Error);
+        assert_eq!(second.suggested_port, None);
     }
 
     #[test]

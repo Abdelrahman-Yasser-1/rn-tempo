@@ -1,6 +1,7 @@
+import { X509Certificate } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync } from 'node:fs';
-import { networkInterfaces } from 'node:os';
+import { chmodSync, copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
 import { join } from 'node:path';
 
 import { BRAND } from '../brand.ts';
@@ -107,4 +108,18 @@ export function lanAddress(): string | undefined {
     }
   }
   return undefined;
+}
+
+/** Current LAN IPv4 addresses absent from the certificate's IP subject alternative names. */
+export function missingCertificateAddresses(cert: Pick<X509Certificate, 'checkIP'> | undefined, interfaces: Record<string, NetworkInterfaceInfo[] | undefined> = networkInterfaces()): string[] {
+  const addresses = Object.values(interfaces).flatMap((items) => (items ?? []).filter((info) => !info.internal && info.family === 'IPv4').map((info) => info.address));
+  return [...new Set(addresses)].filter((address) => cert?.checkIP(address) === undefined);
+}
+
+/** Reads the leaf afresh: a replaced certificate or a new interface is reflected on the next status call. */
+export function certificateMissingAddresses(dir: string): string[] {
+  let cert: X509Certificate | undefined;
+  try { cert = new X509Certificate(readFileSync(join(dir, CERT_FILE))); }
+  catch { /* A missing or malformed certificate covers no current address. */ }
+  return missingCertificateAddresses(cert);
 }

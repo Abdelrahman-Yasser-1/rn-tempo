@@ -80,6 +80,68 @@
 .runner-filter {
   width: 100%;
 }
+/* Collections or History: one list with a switch (UX-15). */
+.runner-switch {
+  display: inline-flex;
+  gap: var(--md-s1);
+  padding: var(--md-s1);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+}
+.runner-collections .runner-switch button {
+  width: auto;
+  padding: var(--md-s2) var(--md-s4);
+  border-radius: var(--md-r1);
+}
+.runner-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--md-s2) var(--md-s4) 0;
+}
+.runner-env-menu {
+  position: relative;
+}
+.runner-env-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  font-size: var(--md-fs-sm);
+}
+.runner-env-pop {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  margin-top: var(--md-s2);
+  padding: var(--md-s3);
+  background: var(--md-panel);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r2);
+  box-shadow: var(--md-shadow-popover);
+}
+.runner-env-pop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.runner-env-pop li button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--md-chalk);
+  text-align: left;
+  padding: var(--md-s2) var(--md-s4);
+}
+.runner-env-pop li button:hover {
+  background: var(--md-elev);
+}
+.runner-env-pop .runner-manage {
+  width: 100%;
+}
+
 .runner-collections ul {
   list-style: none;
   margin: 0;
@@ -161,6 +223,7 @@
 }
 .runner-urlbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s4);
 }
@@ -172,7 +235,8 @@
 .runner-url {
   position: relative;
   flex: 1;
-  min-width: 0;
+  /* The URL never gets narrower than this, at any width (UX-3, M7); the buttons wrap below it instead. */
+  min-width: min(360px, 100%);
 }
 .runner-url input,
 .runner-url-mirror {
@@ -268,6 +332,36 @@
   min-height: 0;
   display: flex;
 }
+/* The request and the response as tabs, when the pane can't hold both side by side (UX-3). */
+.runner-stacked {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.runner-stacked > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+.runner-views {
+  display: flex;
+  gap: var(--md-s5);
+  padding: 0 var(--md-s7);
+  border-bottom: 1px solid var(--md-line);
+}
+.runner-views [role='tab'] {
+  min-height: var(--md-control);
+  padding: 0 var(--md-s1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.runner-views [role='tab'][aria-selected='true'] {
+  color: var(--md-chalk);
+  box-shadow: inset 0 -2px 0 var(--md-live);
+}
 .runner-split > * {
   flex: 1;
   min-width: 0;
@@ -318,37 +412,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--md-s4);
-}
-.runner-body-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-s2);
-}
-/* The modes read as tabs; the radio inside each stays for the keyboard and screen readers. */
-.runner-body-kinds label {
-  position: relative;
-  padding: var(--md-s2) var(--md-s4);
-  border-radius: var(--md-r1);
-  color: var(--md-dim);
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-sm);
-  cursor: pointer;
-}
-.runner-body-kinds label.on {
-  color: var(--md-chalk);
-  background: var(--md-elev);
-  box-shadow: inset 0 0 0 1px var(--md-line);
-}
-.runner-body-kinds input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-.runner-body-kinds label:has(input:focus-visible) {
-  outline: 2px solid var(--md-live);
-  outline-offset: 1px;
 }
 .runner-type-chip {
   padding: var(--md-s1) var(--md-s4);
@@ -609,12 +672,39 @@
   color: var(--md-machine);
 }
 
+/* Below 960 px the list folds to a 32 px strip; Show collections lays it over the work area (UX-15). */
+.runner-list-strip {
+  display: none;
+}
 @media (max-width: 959px) {
   .runner {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .runner-list-strip {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: var(--md-s5);
+    border: 0;
+    border-right: 1px solid var(--md-line);
+    border-radius: 0;
+    background: var(--md-panel);
+    color: var(--md-dim);
+  }
+  .runner-list-strip:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--md-live);
   }
   .runner-collections {
     display: none;
+  }
+  .runner[data-list='open'] > .runner-collections {
+    display: flex;
+    position: absolute;
+    inset: 0 auto 0 32px;
+    width: min(280px, calc(100% - 32px));
+    z-index: 5;
+    box-shadow: var(--md-shadow-popover);
   }
 }
 .runner-graphql label.runner-inline {

@@ -335,10 +335,6 @@
   align-items: center;
   gap: 8px;
 }
-.signal-device-qr {
-  display: grid;
-  gap: 20px;
-}
 @media (max-width: 650px) {
   .signal-home {
     padding: 20px 16px;
@@ -497,6 +493,53 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 .yard-crumbs strong {
   font-weight: 600;
 }
+/* The backend crumb switches backends (UX-1): it reads as the crumb it is, with a caret, not as a button. */
+.signal-window .yard-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s3);
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s3);
+  margin-left: calc(-1 * var(--md-s3));
+  color: var(--md-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-r1);
+  cursor: pointer;
+}
+.signal-window .yard-switch:hover,
+.signal-window .yard-switch[aria-expanded='true'] {
+  color: var(--md-chalk);
+  background: var(--md-elev2);
+}
+.yard-switch-caret {
+  font-size: var(--md-fs-xs);
+  color: var(--md-faint);
+}
+.yard-switcher {
+  display: grid;
+  gap: 1px;
+  min-width: 220px;
+  margin: calc(-1 * var(--md-s4));
+}
+.yard-switcher-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+  min-height: var(--md-row);
+  padding: 0 var(--md-s4);
+  border-radius: var(--md-r1);
+  cursor: pointer;
+}
+.yard-switcher-row:hover,
+.yard-switcher-row:focus-visible {
+  background: var(--md-elev2);
+}
+.yard-switcher-row[aria-selected='true'] {
+  color: var(--md-chalk);
+  background: var(--md-live-dim);
+}
 .yard-crumbs .signal-muted {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -599,6 +642,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: 12px;
 }
 .yard-card {
+  position: relative;
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -606,6 +650,34 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   border-radius: 10px;
   background: var(--md-panel);
   min-width: 0;
+}
+.yard-card:hover {
+  border-color: var(--md-control-border);
+}
+/* The name is the Open action; its ::after covers the card so a click anywhere opens it (UX-16). */
+.yard-card-open {
+  all: unset;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--md-chalk);
+}
+.yard-card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.yard-card-open:focus-visible::after {
+  box-shadow: var(--md-focus);
+}
+/* Everything else on the card stays clickable above the Open layer. */
+.yard-card :is(button, a, input, [role='group']):not(.yard-card-open) {
+  position: relative;
+  z-index: 1;
 }
 .yard-card-head {
   display: flex;
@@ -746,6 +818,47 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   margin: 0 auto;
   padding: 24px 28px;
 }
+.agents-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s4);
+}
+.agents-head h2 {
+  margin: 0;
+}
+.agents-tokens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.agents-token {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4);
+  min-height: 36px;
+  border-bottom: 1px solid var(--md-line);
+  font-size: var(--md-fs-sm);
+}
+.agents-token-name {
+  font-family: var(--md-mono);
+  color: var(--md-chalk);
+}
+.agents-label {
+  display: block;
+  margin-bottom: var(--md-s2);
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+}
+.agents-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .agents-snippet {
   margin: 8px 0;
   padding: 10px 12px;
@@ -795,6 +908,17 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
 }
 .yard-simbar strong {
   font-weight: 600;
+}
+.yard-trustbar code {
+  font-family: var(--md-mono);
+}
+.yard-trustbar .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .yard-simbar-act {
   flex: none;
@@ -855,13 +979,92 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: 4px;
 }
 .share-warning {
-  border: 1px solid var(--warn);
+  border: 1px solid var(--md-live);
   border-radius: 6px;
   padding: 8px 10px;
+}
+.share-missing {
+  border: 1px solid var(--md-live);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.share-missing p {
+  margin: 0 0 var(--md-s2);
+}
+.share-command code {
+  font-family: var(--md-mono);
 }
 .share-active .actions,
 .share-form .actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* A start failure on a card, with its one fix beside it (UX-4). */
+.yard-card-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+}
+.yard-card-error .signal-row-error {
+  flex: 1 1 180px;
+  margin: 0;
+}
+
+/* Connect's Your app: addresses and the snippet first, the QR codes beside them when the window is 900 px or wider (UX-18). */
+.signal-connect-app {
+  display: grid;
+  gap: var(--md-s7);
+}
+.signal-connect-main {
+  display: grid;
+  gap: var(--md-s6);
+  min-width: 0;
+}
+.signal-connect-qr {
+  display: grid;
+  gap: var(--md-s6);
+  align-content: start;
+}
+@media (min-width: 900px) {
+  .signal-connect-app {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+}
+@media (min-width: 900px) {
+  .signal-connect-qr .signal-qr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-s4);
+  }
+}
+
+/* Agents: the backend choice as a left-aligned form row (UX-20). */
+.agents-backend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s5);
+  margin: var(--md-s6) 0;
+}
+.agents-backend-row select {
+  min-width: 200px;
+}
+
+.yard-network {
+  margin: var(--md-s2) 0 0;
+  font-size: var(--md-fs-xs);
+}
+.yard-network.warn {
+  color: var(--md-mock);
+}
+.yard-network button {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+}
+.yard-switcher-row .yard-network {
+  flex-basis: 100%;
+  margin: 0;
 }

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { startBackend } from '../src/app.ts';
 import { listRunning, readOrCreateToken, recordRunning } from '../src/mcp/home.ts';
+import { AgentRegistry } from '../src/mcp/agents.ts';
 import { loopbackOrigin } from '../src/mcp/http.ts';
 import { chooseBackend, runMcpStdio } from '../src/mcp/stdio.ts';
 import type { BackendInput } from '../src/schema.ts';
@@ -25,7 +26,7 @@ const SHOP: BackendInput = {
 
 async function mcpBackend(): Promise<{ home: string; url: string; token: string; dir: string; publicUrl: string }> {
   const home = tempDir();
-  const { dir, backend, url: publicUrl } = await serve(SHOP, { mcp: { dir: home } });
+  const { dir, backend, url: publicUrl } = await serve(SHOP, { mcp: { dir: home, profile: 'standard' } });
   if (backend.mcp === undefined) throw new Error('no MCP endpoint');
   return { home, url: backend.mcp.url, token: readOrCreateToken(home), dir, publicUrl };
 }
@@ -204,7 +205,47 @@ describe('stdio', () => {
     expect(session).toMatchObject({ mode: 'headless', name: 'shop' });
     await pipes.ask(INITIALIZE);
     const list = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
-    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['status', 'list_endpoints', 'get_logs', 'set_active_scenario', 'create_record', 'create_endpoint']));
+    expect((list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(['status', 'list_endpoints', 'get_logs']));
+    await session.close();
+  });
+
+  it('AC-M19: a revoked agent token is refused when the folder is served headless', async () => {
+    const home = tempDir();
+    const dir = tempDir();
+    writeFileSync(join(dir, 'backend.json'), JSON.stringify(SHOP));
+    const agents = new AgentRegistry(home);
+    const made = agents.create('Cursor', 'read-only');
+    agents.revoke(made.id);
+    const pipes = stdioPipes();
+    await expect(runMcpStdio({ home, dir, token: made.token, stdin: pipes.stdin, stdout: pipes.stdout })).rejects.toThrow(/revoked or unknown/);
+    await expect(runMcpStdio({ home, dir, token: 'agt_nope', stdin: pipes.stdin, stdout: pipes.stdout })).rejects.toThrow(/revoked or unknown/);
+  });
+
+  it('AC-M19: a live agent narrows the headless session to its own profile', async () => {
+    const home = tempDir();
+    const dir = tempDir();
+    writeFileSync(join(dir, 'backend.json'), JSON.stringify(SHOP));
+    const made = new AgentRegistry(home).create('Reader', 'read-only');
+    const pipes = stdioPipes();
+    const session = await runMcpStdio({ home, dir, token: made.token, profile: 'full', stdin: pipes.stdin, stdout: pipes.stdout });
+    await pipes.ask(INITIALIZE);
+    const list = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+    const names = (list.result as { tools: { name: string }[] }).tools.map((tool) => tool.name);
+    expect(names).toContain('status');
+    expect(names).not.toContain('set_handler');
+    await session.close();
+  });
+
+  it('AC-M1: a headless folder nobody trusted refuses handler writes', async () => {
+    const home = tempDir();
+    const dir = tempDir();
+    writeFileSync(join(dir, 'backend.json'), JSON.stringify(SHOP));
+    const pipes = stdioPipes();
+    const session = await runMcpStdio({ home, dir, profile: 'full', stdin: pipes.stdin, stdout: pipes.stdout });
+    await pipes.ask(INITIALIZE);
+    const call = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'set_handler', arguments: { name: 'x.js', code: 'export default () => ({});' } } });
+    expect((call.result as { isError?: boolean }).isError).toBe(true);
+    expect(JSON.stringify(call.result)).toContain('trust the folder');
     await session.close();
   });
 });

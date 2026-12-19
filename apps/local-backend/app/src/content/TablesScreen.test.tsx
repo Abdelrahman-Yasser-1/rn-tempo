@@ -54,6 +54,60 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+describe('Generate rows (M21)', () => {
+  const answer = { created: 25, seed: 'abc123', ids: [1, 2] };
+
+  const setupGenerate = () => {
+    const calls: HttpRequest[] = [];
+    setup({ routes: { 'POST /content/tables/products/generate': (request) => (calls.push(request), answer) } });
+    return { seen: calls };
+  };
+
+  it('AC-M21: Generate rows sends the count and the seed, then says what it made and the seed', async () => {
+    const { seen } = setupGenerate();
+    await screen.findByRole('gridcell', { name: 'Lamp' });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for products' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Generate rows…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Generate rows for products' });
+    const count = within(dialog).getByLabelText('How many rows (1 to 1000)');
+    await userEvent.clear(count);
+    await userEvent.type(count, '25');
+    await userEvent.type(within(dialog).getByLabelText('Seed (optional)'), 'abc123');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Generate' }));
+    await waitFor(() => { expect(seen.some((request) => request.path.endsWith('/generate'))).toBe(true); });
+    expect(body(seen.find((request) => request.path.endsWith('/generate')))).toEqual({ count: 25, seed: 'abc123' });
+    expect(await screen.findByText('Generated 25 rows. Seed abc123 makes them again.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Generate rows for products' })).toBeNull();
+  });
+
+  it('AC-M21: the count must be 1 to 1000, and a seed left empty is not sent', async () => {
+    const { seen } = setupGenerate();
+    await screen.findByRole('gridcell', { name: 'Lamp' });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for products' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Generate rows…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Generate rows for products' });
+    const count = within(dialog).getByLabelText('How many rows (1 to 1000)');
+    for (const bad of ['0', '1001', '2.5', '']) {
+      await userEvent.clear(count);
+      if (bad !== '') await userEvent.type(count, bad);
+      expect(within(dialog).getByRole('button', { name: 'Generate' })).toBeDisabled();
+    }
+    await userEvent.clear(count);
+    await userEvent.type(count, '1000');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Generate' }));
+    await waitFor(() => { expect(seen.some((request) => request.path.endsWith('/generate'))).toBe(true); });
+    expect(body(seen.find((request) => request.path.endsWith('/generate')))).toEqual({ count: 1000 });
+  });
+
+  it('AC-M21: a viewer is not offered Generate rows', async () => {
+    setup({ role: 'viewer' });
+    await screen.findByRole('gridcell', { name: 'Lamp' });
+    const more = screen.queryByRole('button', { name: 'More actions for products' });
+    if (more !== null) await userEvent.click(more);
+    expect(screen.queryByRole('menuitem', { name: 'Generate rows…' })).toBeNull();
+  });
+});
+
 describe('Tables (T17.D2, design D2)', () => {
   it('AC-D2-10: shows the records in a grid under a header with the count, address and fields', async () => {
     setup();
@@ -193,6 +247,18 @@ describe('Tables (T17.D2, design D2)', () => {
     await waitFor(() => { expect(seen).toHaveLength(2); });
     expect(seen.map(body)).toEqual([{ title: 'Chair', price: 25 }, { title: 'Stool', price: 12 }]);
     expect(await screen.findByText('Imported 2 records.')).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-12 the record sheet has a visible Back that closes it', async () => {
+    setup();
+    const id = await screen.findByRole('gridcell', { name: '2' });
+    id.focus();
+    await userEvent.keyboard('{Enter}');
+    const sheet = screen.getByRole('complementary', { name: 'Record 2 of products' });
+    const back = within(sheet).getByRole('button', { name: 'Back to products' });
+    expect(back).toHaveTextContent('Back');
+    await userEvent.click(back);
+    expect(screen.queryByRole('complementary', { name: 'Record 2 of products' })).toBeNull();
   });
 
   it('AC-D2-19: ↵ on the id opens the record, and a header sorts the grid', async () => {

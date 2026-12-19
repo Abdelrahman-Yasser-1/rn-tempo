@@ -104,7 +104,9 @@ describe('Sign-in and OAuth (T17.D4, S4)', () => {
     setup();
     const list = await within(section()).findByLabelText('OAuth addresses');
     expect(list).toHaveTextContent('Token endpointhttps://localhost:8556/oauth/token');
-    expect(within(list).getByRole('button', { name: 'Copy Discovery https://localhost:8556/.well-known/openid-configuration' })).toBeInTheDocument();
+    // UX-14: the button says Copy; its name says which address, so six of them fit on one line each.
+    const discovery = within(list).getByRole('button', { name: 'Copy Discovery' });
+    expect(discovery).toHaveTextContent(/^Copy$/);
     expect(within(section()).getByLabelText('react-native-app-auth config')).toHaveTextContent("redirectUrl: 'acme://oauth/callback'");
     expect(within(section()).getByText(/Issuer https:\/\/localhost:8556\/oauth\./)).toBeInTheDocument();
     expect(within(section()).getByRole('group', { name: 'Who can issue tokens' })).toHaveTextContent('Anyone who opens this backend in the app can also issue a token for an app user.');

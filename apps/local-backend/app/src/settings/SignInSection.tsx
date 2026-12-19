@@ -15,6 +15,7 @@ import type { Problems, SettingsForm } from './draft';
 import { LOOK_LABELS, OAUTH_LOOKS, redirectOk, type OauthClientForm, type OauthForm, type OauthLook } from './oauth';
 import { SignInRows } from './OtherSections';
 import { SettingRow, Switch } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 type Update = (change: (form: SettingsForm) => SettingsForm) => void;
 
@@ -70,7 +71,7 @@ export function SignInSection({ backend, team, form, problems, update }: { backe
       </SettingRow>
       <ClientsRow backend={backend} oauth={oauth} view={view.data} problem={problems.oauthClients} set={set} />
       <SettingRow label="Addresses to paste" help="Your app's OAuth or OpenID Connect library needs these. They change with the port and HTTPS.">
-        {view.isError ? <ErrorNote error={view.error} /> : view.data === undefined ? <p className="settings-note">Loading the addresses…</p> : <Addresses view={view.data} />}
+        {view.isError ? <ErrorNote error={view.error} /> : view.data === undefined ? <Skeleton label="Reading the addresses" /> : <Addresses view={view.data} />}
       </SettingRow>
       <SignInRows form={form} problems={problems} update={update} />
       <SettingRow label="Who can issue tokens" help="The engine sets this rule; it can't be changed here.">
@@ -96,7 +97,7 @@ function Addresses({ view }: { view: OauthView }) {
             <dt>{label}</dt>
             <dd>
               <code>{view.endpoints[key]}</code>
-              <CopyButton text={view.endpoints[key]} label={`Copy ${label}`} />
+              <CopyButton text={view.endpoints[key]} name={`Copy ${label}`} />
             </dd>
           </div>
         ))}

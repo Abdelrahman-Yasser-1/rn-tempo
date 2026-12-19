@@ -4,11 +4,13 @@ import type { DataPage, FieldDef, MediaItem } from '../api/types';
 import { useAdminQuery } from '../hooks/lb';
 import { formatBytes } from '../lib/format';
 import { scalarText } from '../lib/rows';
+import { Switch } from '../ui/controls';
 import { PickDialog } from '../ui/MediaPicker';
 import { Modal } from '../ui/Modal';
 import { ErrorNote } from '../ui/bits';
 import { relationLabel } from './record';
 import type { Row } from './tables';
+import { Skeleton } from '../ui/Skeleton';
 
 export interface FieldControlProps {
   backend: string;
@@ -37,7 +39,7 @@ function RelationDialog({ backend, table, onPick, onClose }: Readonly<{ backend:
         </label>
         <ErrorNote error={page.error} />
         {page.data === undefined ? (
-          <p className="muted" role="status">Loading the records…</p>
+          <Skeleton label="Reading the records" variant="table" />
         ) : rows.length === 0 ? (
           <p className="muted">{q === '' ? `${table} has no records yet.` : 'No record matches that search.'}</p>
         ) : (
@@ -92,7 +94,7 @@ function MediaField({ backend, field, id, value, readOnly, onChange }: FieldCont
       {text === '' ? (
         <span className="muted">No file</span>
       ) : chosen.data === undefined ? (
-        <span className="muted">{chosen.isError ? 'This file is missing from Media.' : 'Loading…'}</span>
+        <span className="muted">{chosen.isError ? 'This file is missing from Media.' : 'Reading the file…'}</span>
       ) : (
         <>
           <span className="mono content-record-file">{chosen.data.originalName}</span>
@@ -114,11 +116,11 @@ function MediaField({ backend, field, id, value, readOnly, onChange }: FieldCont
 export function FieldControl(props: FieldControlProps) {
   const { field, id, value, multiline, problemId, readOnly, onChange } = props;
   const text = typeof value === 'string' ? value : '';
-  const common = { id, 'aria-invalid': problemId === undefined ? undefined : true, 'aria-describedby': problemId };
+  const common = { id, 'aria-invalid': problemId === undefined ? undefined : true, 'aria-describedby': problemId, ...(field.required === true ? { 'aria-required': true } : {}) };
   switch (field.type) {
     case 'boolean':
       return (
-        <input {...common} type="checkbox" role="switch" className="content-switch" checked={value === true} disabled={readOnly} onChange={(event) => { onChange(event.target.checked); }} />
+        <Switch id={id} describedBy={problemId} checked={value === true} disabled={readOnly} onChange={onChange} />
       );
     case 'enum':
       return (

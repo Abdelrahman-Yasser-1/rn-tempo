@@ -8,11 +8,14 @@ questions: [How do I log in as a test user?, How do I add a test account?]
 ---
 # Log in as a test user
 
-1. Make sure the backend has sign-in endpoints. Backends made with the Mobile app or Shop API demo preset already do, and their test users are `emilys` / `emilyspass` and `sam` / `sampass`. Otherwise open Mocks, choose Add endpoint, pick Sign-in under What should it do? and the Log in step, which answers `POST /auth/login`.
-2. To add your own account, put it in `auth.seedUsers` in `backend.json`, with a `username`, a `password` and, if you like, an `email` and names. When the file is saved, the backend creates any seeded user it has not made before. The password is stored hashed.
-3. Open Requests and send `POST {{baseUrl}}/auth/login` with a JSON Body such as `{ "username": "sam", "password": "sampass" }`.
-4. The answer holds the user, an `accessToken` and a `refreshToken`. Under Tests, add a variable named `token` that reads the JSON value `accessToken`, so later requests can use it. The Chain requests with variables page shows how.
-5. On a request to an endpoint marked Needs sign-in, choose Authorization, pick Bearer and type `{{token}}` as the Token. Without it, the endpoint answers 401.
-6. Your app signs in the same way, with the same login call.
+1. Make sure the backend has sign-in endpoints. Mobile app includes `emilys` / `emilyspass`; Shop demo includes `sam` / `sampass`. Otherwise, in Mocks choose Add endpoint, Sign-in, then Log in (`POST /auth/login`).
+2. Add accounts through `auth.seedUsers` in `backend.json`, with `username`, `password` and optional profile fields. Saving creates users not previously seeded; passwords are hashed.
+3. In Requests, send `POST {{baseUrl}}/auth/login` with a JSON body: `{ "username": "sam", "password": "sampass" }`.
+4. The answer includes the user, `accessToken` and `refreshToken`. Under Tests, extract `accessToken` into a variable named `token`. See Chain requests with variables.
+5. For endpoints marked Needs sign-in, choose Authorization → Bearer and enter `{{token}}`. Your app uses the same login and bearer header. Missing or invalid tokens return 401.
 
-The app has no screen that lists app users yet. To use an HttpOnly cookie instead of tokens, change Sign-in mode under Faults, CORS and sessions in Settings.
+New presets except Mobile app require bearer sign-in for CRUD writes: POST, PUT, PATCH and DELETE. CRUD starter and Products need a login endpoint and app user first. Shop demo's saved collection signs in before Place an order; cart quotes remain open. Existing backends keep their auth settings.
+
+Login intentionally returns **400 Invalid credentials** for bad usernames or passwords, preserving DummyJSON compatibility. Clients should treat 400 from login as bad credentials and allow another attempt.
+
+For an HttpOnly cookie instead, change Sign-in mode in Settings.

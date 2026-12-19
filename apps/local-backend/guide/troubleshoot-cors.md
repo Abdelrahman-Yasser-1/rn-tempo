@@ -21,3 +21,5 @@ For other origins, open Settings and find Faults, CORS and sessions:
 5. Choose Save faults and CORS. It applies to the next request.
 
 The `x-tempo-*` headers are allowed in a preflight by default. When the proxy forwards a request, the CORS headers still come from this backend's settings.
+
+New presets except Mobile app allow `http://localhost:*` and `http://127.0.0.1:*`: any port on those exact hosts. Blocked preflights return 403 **CORS blocked**, naming `cors`, including when CORS is off. Add other origins explicitly.

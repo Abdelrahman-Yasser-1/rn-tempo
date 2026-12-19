@@ -99,6 +99,16 @@ export function writeFileAtomic(path: string, text: string): void {
 
 /** A starting definition. The `products` preset is a small dummyjson-style collection with its endpoints. */
 export function presetDefinition(name: string, preset: Preset): BackendInput {
+  const definition = rawPresetDefinition(name, preset);
+  definition.listenOnNetwork = preset === 'tempo-template' || preset === 'shop-demo';
+  if (preset !== 'tempo-template') {
+    definition.cors = { origins: ['http://localhost:*', 'http://127.0.0.1:*'] };
+    definition.endpoints = definition.endpoints?.map((endpoint) => endpoint.type === 'crud' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(endpoint.method) ? { ...endpoint, auth: 'bearer' } : endpoint);
+  }
+  return definition;
+}
+
+function rawPresetDefinition(name: string, preset: Preset): BackendInput {
   const bundle = presetBundle(preset, name);
   if (bundle !== undefined) return bundle.definition;
   const base: BackendInput = { name, port: 8443, https: true, collections: [], endpoints: [] };

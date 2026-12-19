@@ -61,8 +61,6 @@ export interface RouteDetailProps {
   spec: string | null;
   /** The backend's address as the app reaches it, before the base path. */
   origin: string;
-  /** The route's hits and last status, as the list shows them. */
-  stat: { hits: number; last: number | null } | null;
   /** The view picked; null, or one this route lacks, shows the route's first view. */
   tab: DetailTab | null;
   onTab: (tab: DetailTab) => void;
@@ -80,7 +78,12 @@ export interface RouteDetailProps {
   onImport?: () => void;
 }
 
-const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
+/**
+ * Whether a route's summary says more than its method and path. Short summaries ("List products" under GET /products,
+ * "Sign in" under /auth/login) only name the operation, so the detail leaves them out (UX-7).
+ */
+export const describes = (summary: string | undefined): summary is string =>
+  summary !== undefined && summary.trim().split(/\s+/).length > 4;
 
 /** The selected route (E2): its heading and actions, then Request, Responses, Try it (E4) and Checks as a segmented control. */
 export function RouteDetail({
@@ -90,7 +93,6 @@ export function RouteDetail({
   scenarios,
   spec,
   origin,
-  stat,
   tab,
   onTab,
   sends,
@@ -120,12 +122,25 @@ export function RouteDetail({
         <h2 id="mocks-detail-title" tabIndex={-1} ref={headingRef}>
           <span className={`mocks-method ${method}`}>{endpoint.method}</span> <span className="mocks-path">{endpoint.path}</span>
         </h2>
+        {/* Only the kind: the hits and the last status are on the route's row already (UX-7). */}
         <span className="mocks-muted">
           {kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type]}
           {endpoint.auth === 'bearer' ? ' · Needs sign-in' : ''}
-          {stat === null ? '' : ` · ${hitsWord(stat.hits)}`}
-          {stat === null || stat.last === null ? '' : ` · last status ${String(stat.last)}`}
         </span>
+        <div className="mocks-detail-tabs">
+          <Tabs
+            id="mocks-route"
+            variant="segmented"
+            fixed
+            tabs={items}
+            activeId={active}
+            labels={LABELS}
+            onActivate={(id) => { onTab(id as DetailTab); }}
+            onClose={none}
+            onPin={none}
+            onReorder={none}
+          />
+        </div>
         <div className="mocks-actions">
           <Write>
             <button type="button" aria-label={`Edit ${endpoint.method} ${endpoint.path}`} onClick={onEdit}>
@@ -134,20 +149,8 @@ export function RouteDetail({
           </Write>
         </div>
       </div>
-      {endpoint.summary === undefined ? null : <p className="mocks-summary">{endpoint.summary}</p>}
+      {describes(endpoint.summary) ? <p className="mocks-summary">{endpoint.summary}</p> : null}
       <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
-      <Tabs
-        id="mocks-route"
-        variant="segmented"
-        fixed
-        tabs={items}
-        activeId={active}
-        labels={LABELS}
-        onActivate={(id) => { onTab(id as DetailTab); }}
-        onClose={none}
-        onPin={none}
-        onReorder={none}
-      />
       {tabs.map((id) => (
         <TabPanel key={id} groupId="mocks-route" tabId={id} active={id === active}>
           {id !== active ? null : id === 'kind' ? (

@@ -14,6 +14,7 @@ import { ErrorNote } from '../ui/bits';
 
 import { emptyExpectation, EXPECT_METHODS, expectationProblem, expectationsOf, needsCount, TIMES_LABELS, type ExpectationRow, type ExpectMethod, type Times } from './expectations';
 import { SettingRow } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 const timeOf = (iso: string): string => new Date(iso).toLocaleTimeString();
 
@@ -43,7 +44,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
   return (
     <>
       <SettingRow label="Expected requests" help="Did the app send these? A check reads the last 500 requests of this backend. A path can use :name for one part and a final * for the rest; a ?query part must match too.">
-        <table className="settings-table" aria-label="Expected requests">
+        <div className="settings-table-scroll" data-scroll-x><table className="settings-table" aria-label="Expected requests">
           <thead>
             <tr>
               <th scope="col">Method</th>
@@ -96,7 +97,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
         <div className="settings-actions">
           <button type="button" onClick={() => { setRows((list) => [...list, emptyExpectation()]); }}>
             + Add expectation
@@ -134,7 +135,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
             <p className={report.ok ? 'settings-note pass' : 'settings-note fail'} role="status">
               {report.ok ? 'Every expected request was seen.' : `${String(report.results.filter((result) => !result.ok).length)} of ${String(report.results.length)} expected requests failed.`}
             </p>
-            <table className="settings-table" aria-label="Results">
+            <div className="settings-table-scroll" data-scroll-x><table className="settings-table" aria-label="Results">
               <thead>
                 <tr>
                   <th scope="col">Expected</th>
@@ -161,7 +162,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         )}
       </SettingRow>
@@ -221,11 +222,11 @@ function CiSessionKeys({ backend, canEdit }: { backend: BackendStatus; canEdit: 
               </div>
             )}
             {keys.data === undefined ? (
-              <p className="settings-note">Loading the keys…</p>
+              <Skeleton label="Reading the keys" />
             ) : list.length === 0 ? (
               <p className="settings-note">No CI session keys yet.</p>
             ) : (
-              <table className="settings-table" aria-label="CI session keys">
+              <div className="settings-table-scroll" data-scroll-x><table className="settings-table" aria-label="CI session keys">
                 <thead>
                   <tr>
                     <th scope="col">Name</th>
@@ -252,7 +253,7 @@ function CiSessionKeys({ backend, canEdit }: { backend: BackendStatus; canEdit: 
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
             <form
               className="settings-inline"

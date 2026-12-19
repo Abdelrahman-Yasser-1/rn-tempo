@@ -7,6 +7,7 @@ import { useBackends } from '../hooks/lb';
 import { ShareDialog } from './ShareDialog';
 import { ShareSummary } from './ShareSummary';
 import { canShare, useShare } from './useShare';
+import { Skeleton } from '../ui/Skeleton';
 
 function ShareRow({ backend, onShare }: { backend: BackendStatus; onShare: (backend: BackendStatus) => void }) {
   const { share } = useShare(backend);
@@ -57,7 +58,7 @@ export function ShareScreen() {
       {!canShare(api) ? (
         <p className="signal-muted">Backends on a team server already have a public address, so they need no share link.</p>
       ) : list.length === 0 ? (
-        <p className="signal-muted">{backends.isLoading ? 'Loading backends…' : 'Create or open a backend to share it.'}</p>
+        backends.isLoading ? <Skeleton label="Reading the backends" variant="list" rows={3} /> : <p className="signal-muted">Create or open a backend to share it.</p>
       ) : (
         <ul className="share-rows" aria-label="Backends">
           {list.map((backend) => (

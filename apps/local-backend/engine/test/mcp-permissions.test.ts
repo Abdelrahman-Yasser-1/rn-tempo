@@ -27,7 +27,7 @@ const SHOP: BackendInput = {
   endpoints: [{ id: 'list-products', type: 'static', method: 'GET', path: '/products', body: [], scenarios: { empty: { status: 200 }, broken: { status: 500 } } }],
 };
 
-async function mcpBackend(settings?: object): Promise<{ home: string; url: string; token: string; publicUrl: string; adminBase: string; adminToken: string }> {
+async function mcpBackend(settings: object = { profile: 'standard' }): Promise<{ home: string; url: string; token: string; publicUrl: string; adminBase: string; adminToken: string }> {
   const home = tempDir();
   if (settings !== undefined) writeFileSync(join(home, SETTINGS_FILE), JSON.stringify(settings));
   const { backend, url: publicUrl } = await serve(SHOP, { mcp: { dir: home } });
@@ -73,11 +73,11 @@ describe('profiles and scopes', () => {
 
   it('read the saved settings, with defaults for a missing or broken file', () => {
     const home = tempDir();
-    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'standard', disabledTools: [] });
+    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'read-only', disabledTools: [] });
     writeFileSync(join(home, SETTINGS_FILE), '{"profile":"root","disabledTools":["a",1]}');
-    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'standard', disabledTools: ['a'] });
+    expect(readMcpSettings(home)).toEqual({ enabled: true, profile: 'read-only', disabledTools: ['a'] });
     writeFileSync(join(home, SETTINGS_FILE), 'nope');
-    expect(readMcpSettings(home).profile).toBe('standard');
+    expect(readMcpSettings(home).profile).toBe('read-only');
   });
 });
 

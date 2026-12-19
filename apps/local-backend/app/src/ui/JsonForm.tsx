@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 
 import type { JsonSchema } from '../api/types';
 import { fieldsFor, getAt, parseScalar, setAt, writeText, type FormField } from '../lib/jsonForm';
+import { Checkbox } from './controls';
 
 interface Props {
   schema: JsonSchema | undefined;
@@ -35,8 +36,7 @@ function Field({ field, root, onChange }: { field: FormField; root: unknown; onC
   if (field.kind === 'boolean') {
     return (
       <label className="check">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={current === true}
           onChange={(event) => {
             put(event.target.checked);

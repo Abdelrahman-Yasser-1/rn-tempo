@@ -290,7 +290,7 @@ describe('Mocks, other kinds (E7)', () => {
     const { calls } = setup();
     await choose(/^ANY \/hooks\/stripe/);
     expect(views()).toEqual(['Captured', 'Request']);
-    expect(screen.getByText('Capture · 0 hits')).toBeInTheDocument();
+    expect(screen.getByText('Capture')).toBeInTheDocument();
     expect(await screen.findByText('1 captured request · responds 202')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Capture address' })).toHaveValue('https://localhost:8556/api/hooks/stripe');
     expect(calls.inbox[0]?.path).toBe('/inbox?endpoint=hook.stripe');

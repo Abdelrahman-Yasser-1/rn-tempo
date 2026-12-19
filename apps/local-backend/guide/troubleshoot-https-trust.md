@@ -15,3 +15,5 @@ Trusted on lists the simulators, emulators and devices the desktop app can see, 
 For a phone, use the QR code under Phone or tablet on Wi-Fi. It downloads the public certificate; the QR in Connect contains only the API address. On iPhone, install the downloaded profile in General → VPN & Device Management, then enable full trust in General → About → Certificate Trust Settings. On Android, install it as a CA certificate in the device's security settings. Android apps may also need a debug network security configuration that trusts user-installed CAs.
 
 The browser dashboard does not change local trust stores; use the desktop app. Check the displayed result before retrying your app.
+
+After changing networks, Server and HTTPS says "Your network address changed" when the certificate lacks your current address. Choose Remake certificate so phones trust it.

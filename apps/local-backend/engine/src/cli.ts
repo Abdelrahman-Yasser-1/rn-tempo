@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { BRAND } from './brand.ts';
 import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
+import { FolderTrust } from './folder-trust.ts';
 import { startBackend } from './app.ts';
 import { checkContract, formatReport, parseOpenApi } from './contract.ts';
 import { formatImport, importFromCli } from './import/cli-import.ts';
@@ -17,7 +18,8 @@ import { formatExpectationReport } from './shared/expectations.ts';
 import { exportSnapshot, importSnapshot } from './snapshot.ts';
 import { generateTypes } from './types-gen.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { readDefinitionText, createBackend, PRESETS, prepareDataDir, type Preset } from './folder.ts';
+import { readDefinitionText, createBackend, presetDefinition, PRESETS, prepareDataDir, type Preset } from './folder.ts';
+import { nextFreePort, portFree } from './free-port.ts';
 import { DefinitionError } from './schema.ts';
 import { trustAndroid, trustIos, trustMac } from './trust.ts';
 import { BackendRegistry } from './hub-backends.ts';
@@ -49,7 +51,7 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
   ${BRAND.packages.cliUsageName} server owner reset-password --email <email> [--password-stdin] [--reset-totp]
   ${BRAND.packages.cliUsageName} mcp    [<dir>] [--backend <name>] [--profile read-only|standard|full] [--disable-tools <a,b>]
                               MCP over stdio for an AI agent: attaches to a running backend, or serves <dir> itself
-  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--mcp-port <n>] [--no-mcp]
+  ${BRAND.packages.cliUsageName} serve  <dir> [--port <n>] [--http] [--admin-port <n>] [--no-watch] [--parent-stdin] [--test-mode] [--seed <text>] [--mcp-port <n>] [--no-mcp]
                               [--mcp-profile read-only|standard|full] [--mcp-disable-tools <a,b>]
 
 With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
@@ -58,12 +60,13 @@ http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backen
 
 --test-mode turns every delay, throttle and timeout off (and fixes {{now}} and the random values); a request can opt back in
 with the header x-tempo-test-delays: 1.
+--seed <text> makes random choices (random delays, {{random.int}}, {{fake.*}} and a random response rotation) repeat.
 
 serve prints one JSON line on stdout when it is ready, with the admin port and its token.
 That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
 clients need the token in ~/.tempo-local-backend/mcp/token.
 
-MCP profiles: read-only reads; standard (the default) also makes changes that a snapshot undoes; full also deletes,
+MCP profiles: read-only (the default) reads; standard also makes changes that a snapshot undoes; full also deletes,
 sets handler code and calls hosts outside the backend. An automatic snapshot is saved before each batch of changes.
 mcp --profile, attached to a running backend, can only narrow what that backend allows.
 `;
@@ -79,16 +82,25 @@ function mcpLimits(profile: string | undefined, disable: string | undefined): { 
   return { ...(profile === undefined ? {} : { profile: parseProfile(profile) }), ...(names.length === 0 ? {} : { disableTools: names }) };
 }
 
-async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'test-mode'?: boolean | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
+async function serve(dir: string, values: { port?: string | undefined; http?: boolean | undefined; 'admin-port'?: string | undefined; 'no-watch'?: boolean | undefined; 'parent-stdin'?: boolean | undefined; 'require-trust'?: boolean | undefined; 'test-mode'?: boolean | undefined; seed?: string | undefined; 'mcp-port'?: string | undefined; 'no-mcp'?: boolean | undefined; 'mcp-profile'?: string | undefined; 'mcp-disable-tools'?: string | undefined }): Promise<void> {
   const mcpPort = values['mcp-port'] === undefined ? undefined : Number(values['mcp-port']);
   if (mcpPort !== undefined && !(Number.isInteger(mcpPort) && mcpPort >= 0 && mcpPort <= 65_535)) throw new DefinitionError('--mcp-port must be a number from 0 to 65535.');
   const running = await startBackend(dir, {
+    requireTrust: values['require-trust'] === true,
     ...(values['no-mcp'] === true ? {} : { mcp: { ...(mcpPort === undefined ? {} : { port: mcpPort }), ...mcpLimits(values['mcp-profile'], values['mcp-disable-tools']) } }),
     ...(values.port === undefined ? {} : { port: Number(values.port) }),
     ...(values.http === true ? { https: false } : {}),
     ...(values['admin-port'] === undefined ? {} : { adminPort: Number(values['admin-port']) }),
     ...(values['no-watch'] === true ? { watch: false } : {}),
     ...(values['test-mode'] === true ? { testMode: true } : {}),
+    ...(values.seed === undefined ? {} : { seed: values.seed }),
+  }).catch(async (error: unknown) => {
+    if ((error as { code?: string }).code !== 'EADDRINUSE') throw error;
+    // A port in use is the common first-run failure: say which port is free, in words and as one JSON line the app reads.
+    const tried = values.port === undefined ? readDefinitionText(join(resolve(dir), 'backend.json')).definition.port : Number(values.port);
+    const suggestedPort = await nextFreePort(tried + 1).catch(() => undefined);
+    process.stdout.write(`${JSON.stringify({ event: 'error', code: 'EADDRINUSE', port: tried, ...(suggestedPort === undefined ? {} : { suggestedPort }) })}\n`);
+    throw new DefinitionError(`Port ${String(tried)} is already in use.${suggestedPort === undefined ? '' : ` Port ${String(suggestedPort)} is free: start with --port ${String(suggestedPort)}.`}`);
   });
   if (running.notice !== undefined) err(running.notice);
   err(`${running.engine.definition.name}: ${running.scheme}://localhost:${running.port}  (docs at /__docs)`);
@@ -146,7 +158,10 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
 
 /** `mcp`: stdout carries the protocol only, so every message for a person goes to stderr. */
 async function mcp(dir: string | undefined, values: { backend?: string | undefined; profile?: string | undefined; 'disable-tools'?: string | undefined }): Promise<void> {
+  // A named agent's token comes from the environment, so it never shows in a process list.
+  const agentToken = process.env.TEMPO_MCP_TOKEN;
   const session = await runMcpStdio({
+    ...(agentToken === undefined || agentToken === '' ? {} : { token: agentToken }),
     ...(dir === undefined ? {} : { dir: resolve(dir) }),
     ...(values.backend === undefined ? {} : { backend: values.backend }),
     ...mcpLimits(values.profile, values['disable-tools']),
@@ -190,7 +205,9 @@ async function main(): Promise<void> {
       http: { type: 'boolean' },
       'no-watch': { type: 'boolean' },
       'parent-stdin': { type: 'boolean' },
+      'require-trust': { type: 'boolean' },
       'test-mode': { type: 'boolean' },
+      seed: { type: 'string' },
       'backends-dir': { type: 'string' },
       'no-open': { type: 'boolean' },
       'data-dir': { type: 'string' },
@@ -228,8 +245,15 @@ async function main(): Promise<void> {
       if (!(PRESETS as readonly string[]).includes(preset)) throw new DefinitionError(`Unknown preset "${preset}". Use ${PRESETS.join(' or ')}.`);
       const port = values.port === undefined ? undefined : Number(values.port);
       if (port !== undefined && !(Number.isInteger(port) && port >= 1 && port <= 65_535)) throw new DefinitionError('--port must be a number from 1 to 65535.');
-      createBackend(root, { name: values.name ?? root.split('/').pop() ?? 'backend', preset: preset as Preset, ...(port === undefined ? {} : { port }) });
+      const name = values.name ?? root.split('/').pop() ?? 'backend';
+      // Without --port the preset's own port is kept when it is free; when something listens on it, the next free one is used.
+      const presetPort = presetDefinition(name, preset as Preset).port ?? 8443;
+      const chosen = port ?? (await portFree(presetPort) ? presetPort : await nextFreePort(presetPort + 1));
+      createBackend(root, { name, preset: preset as Preset, port: chosen });
+      new FolderTrust(root).set(true);
       err(`Created ${join(root, 'backend.json')}`);
+      if (chosen !== presetPort && port === undefined) err(`Port ${String(presetPort)} is already in use, so ${name} uses port ${String(chosen)}.`);
+      process.stdout.write(`${JSON.stringify({ event: 'created', path: join(root, 'backend.json'), port: chosen, ...(chosen !== presetPort && port === undefined ? { requestedPort: presetPort } : {}) })}\n`);
       return;
     }
     case 'certs': {

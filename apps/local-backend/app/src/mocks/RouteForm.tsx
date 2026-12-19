@@ -8,6 +8,7 @@ import { blankForm, changeType, endpointFrom, formFrom, newId, problemsOf, type 
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { RouteFields } from './RouteFields';
+import { Radio } from '../ui/controls';
 
 /** The kinds a route can be, as Add shows them (E6): what each does, in a line. */
 export const ROUTE_KINDS: readonly { value: EndpointType; label: string; help: string }[] = [
@@ -85,9 +86,8 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
         <legend className="mocks-label">What should it do?</legend>
         {ROUTE_KINDS.map((kind) => (
           <label key={kind.value} className="mocks-kind">
-            <input
+            <Radio
               id={`${ids}-kind-${kind.value}`}
-              type="radio"
               name={`${ids}-kind`}
               value={kind.value}
               checked={form.type === kind.value}

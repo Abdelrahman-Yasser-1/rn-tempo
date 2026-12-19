@@ -1,15 +1,16 @@
 import { closeSync, constants, createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-import { createCerts, lanAddress, realRunner } from './shared/certs.ts';
+import { certificateMissingAddresses, createCerts, lanAddress, realRunner } from './shared/certs.ts';
 
+import { FolderTrust } from './folder-trust.ts';
 import { startBackend, type RunningBackend, type StartOptions } from './app.ts';
 import { errorReply } from './admin.ts';
+import { nextFreePort, portFree } from './free-port.ts';
 import { createBackend, DEFINITION_FILE, PRESETS, prepareDataDir, readDefinitionText, type Preset } from './folder.ts';
 import type { BackendHost } from './hub.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
@@ -36,13 +37,22 @@ export interface BackendStatusJson {
   configuredPort: number | null;
   notice: string | null;
   error: string | null;
+  /** When the backend could not start because its port is in use: a free port to offer ("Use port N"). */
+  suggestedPort: number | null;
   logTail: string[];
+}
+
+/** What `create` answers: the new backend, and the port change when the first choice was taken. */
+export interface CreatedBackendJson extends BackendStatusJson {
+  /** `null` when the backend got the port it asked for (or the preset's). */
+  portChange: { requested: number; assigned: number; reason: string } | null;
 }
 
 interface Entry {
   running?: RunningBackend;
   starting?: Promise<RunningBackend>;
   error?: string;
+  suggestedPort?: number;
 }
 
 const HANDLER_EXAMPLE = "// A handler answers requests with your own code. It is trusted code, not a sandbox.\nexport default async function (ctx) {\n  ctx.log.info('handler called', { method: ctx.req.method });\n  return { status: 200, body: { ok: true, path: ctx.req.path } };\n}\n";
@@ -62,15 +72,6 @@ function isFile(path: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** True when nothing listens on the port (on every address a backend would use). */
-function portFree(port: number): Promise<boolean> {
-  return new Promise((done) => {
-    const probe = createNetServer();
-    probe.once('error', () => done(false));
-    probe.listen(port, '0.0.0.0', () => probe.close(() => done(true)));
-  });
 }
 
 export interface RegistryOptions {
@@ -183,6 +184,7 @@ export class BackendRegistry implements BackendHost {
       configuredPort,
       notice: running?.notice ?? null,
       error: running === undefined ? error : null,
+      suggestedPort: running === undefined && entry?.suggestedPort !== undefined ? entry.suggestedPort : null,
       logTail: [],
     };
   }
@@ -193,8 +195,8 @@ export class BackendRegistry implements BackendHost {
 
   // ---- changes
 
-  /** A free port for a new backend: the first one from 8443 up that no listed backend uses and nothing listens on. */
-  private async freePort(): Promise<number> {
+  /** The ports the listed and unlisted backend folders are set to (a stopped backend still holds its port). */
+  private usedPorts(): Set<number> {
     const used = new Set<number>();
     for (const id of this.allIds()) {
       try {
@@ -203,29 +205,50 @@ export class BackendRegistry implements BackendHost {
         // A broken definition holds no port.
       }
     }
-    if (this.options.mounted === true) return this.options.firstPort ?? FIRST_PORT;
-    for (let port = this.options.firstPort ?? FIRST_PORT; port < 65_535; port += 1) {
-      if (!used.has(port) && (await portFree(port))) return port;
-    }
-    throw new DefinitionError('No free port found.');
+    return used;
   }
 
-  async create(input: { id: string; name: string; preset: Preset; port: number | null }): Promise<BackendStatusJson> {
+  /** The first port from `from` up that no backend folder uses and nothing listens on. */
+  private async freePort(from: number = this.options.firstPort ?? FIRST_PORT): Promise<number> {
+    if (this.options.mounted === true) return this.options.firstPort ?? FIRST_PORT;
+    try {
+      return await nextFreePort(from, this.usedPorts());
+    } catch {
+      throw new DefinitionError('No free port found.');
+    }
+  }
+
+  async create(input: { id: string; name: string; preset: Preset; port: number | null }): Promise<CreatedBackendJson> {
     const folder = this.folder(input.id);
     if (existsSync(folder)) throw new ConflictError(`A folder named "${input.id}" already exists in the backends directory. Open it instead, or pick another name.`);
     if (!(PRESETS as readonly string[]).includes(input.preset)) throw new DefinitionError(`Unknown preset "${input.preset}".`);
     const name = input.name.trim();
     if (name === '' || name.length > 64) throw new DefinitionError('Give the backend a name of up to 64 characters.');
     if (input.port !== null && !(Number.isInteger(input.port) && input.port >= 1 && input.port <= 65_535)) throw new DefinitionError('The port must be a number from 1 to 65535.');
+    // The port asked for (or the preset's) is kept when it is free; when a backend already has it or something listens on
+    // it, the next free one is used and the answer says so.
+    const requested = input.port ?? this.options.firstPort ?? FIRST_PORT;
+    let assigned = requested;
+    let reason = '';
+    if (this.options.mounted !== true) {
+      const used = this.usedPorts();
+      const listening = used.has(requested) ? false : !(await portFree(requested));
+      if (used.has(requested) || listening) {
+        assigned = await this.freePort(requested + 1);
+        reason = `Port ${String(requested)} ${used.has(requested) ? 'belongs to another backend' : 'is already in use'}, so ${name} uses port ${String(assigned)}.`;
+      }
+    }
     try {
-      createBackend(folder, { name, preset: input.preset, port: input.port ?? (await this.freePort()) });
+      createBackend(folder, { name, preset: input.preset, port: assigned });
     } catch (error) {
       rmSync(folder, { recursive: true, force: true });
       throw error;
     }
+    // What the app creates itself is trusted, like `create` on the command line; a mounted team server never asks.
+    if (this.options.mounted !== true) new FolderTrust(folder, false, this.options.start?.userDataHome).set(true);
     prepareDataDir(folder);
     this.unremove(input.id);
-    return this.status(input.id);
+    return { ...this.status(input.id), portChange: assigned === requested ? null : { requested, assigned, reason } };
   }
 
   private unremove(id: string): void {
@@ -263,20 +286,29 @@ export class BackendRegistry implements BackendHost {
     const mounted = this.options.mounted === true;
     const accessKey = this.options.accessKey;
     entry.starting ??= startBackend(folder, {
-      host: '0.0.0.0',
       ...(this.options.start ?? {}),
       ...(port === null ? {} : { port }),
       adminListener: false,
+      requireTrust: !mounted,
       ...(mounted ? { mounted: { prefix: `/b/${id}` }, https: false } : {}),
       ...(accessKey === undefined ? {} : { accessKey: (key: string | undefined): boolean => accessKey(id, key) }),
     });
     try {
       entry.running = await entry.starting;
       delete entry.error;
+      delete entry.suggestedPort;
     } catch (error) {
       const code = (error as { code?: string }).code;
-      entry.error = code === 'EADDRINUSE' ? `That port is already in use. Choose another port in Settings, or stop whatever uses it.` : firstLine(error, 'The backend could not start.');
-      throw new ConflictError(entry.error);
+      delete entry.suggestedPort;
+      let suggestedPort: number | undefined;
+      if (code === 'EADDRINUSE' && !mounted) {
+        // The port tried is the one asked for, else the one the definition holds; offer the next free one above it.
+        const tried = port ?? this.status(id).configuredPort ?? this.options.firstPort ?? FIRST_PORT;
+        suggestedPort = await this.freePort(tried + 1).catch(() => undefined);
+        if (suggestedPort !== undefined) entry.suggestedPort = suggestedPort;
+      }
+      entry.error = code === 'EADDRINUSE' ? `That port is already in use. Choose another port in Settings, or stop whatever uses it.${suggestedPort === undefined ? '' : ` Port ${String(suggestedPort)} is free.`}` : firstLine(error, 'The backend could not start.');
+      throw new ConflictError(entry.error, suggestedPort === undefined ? undefined : { suggestedPort });
     } finally {
       delete entry.starting;
     }
@@ -291,6 +323,7 @@ export class BackendRegistry implements BackendHost {
     if (entry !== undefined) {
       delete entry.running;
       delete entry.error;
+      delete entry.suggestedPort;
     }
     await running?.stop();
     return this.status(id);
@@ -335,7 +368,7 @@ export class BackendRegistry implements BackendHost {
 
   private certInfo(id: string): Reply {
     const certs = join(this.known(id), '.data', 'certs');
-    return jsonReply(200, { hasCert: isFile(join(certs, 'cert.pem')) && isFile(join(certs, 'key.pem')), hasCa: isFile(join(certs, 'rootCA.pem')), lan: lanAddress() ?? null });
+    return jsonReply(200, { hasCert: isFile(join(certs, 'cert.pem')) && isFile(join(certs, 'key.pem')), hasCa: isFile(join(certs, 'rootCA.pem')), lan: lanAddress() ?? null, missingAddresses: certificateMissingAddresses(certs) });
   }
 
   private makeCerts(id: string): Reply {
@@ -498,7 +531,7 @@ export class BackendRegistry implements BackendHost {
         try {
           return await run(ctx, params);
         } catch (error) {
-          if (error instanceof ConflictError) return problemReply(409, { detail: error.message });
+          if (error instanceof ConflictError) return problemReply(409, { detail: error.message, ...(error.extra === undefined ? {} : { extra: error.extra }) });
           if (error instanceof NotListedError) return problemReply(404, { detail: error.message });
           return errorReply(error);
         }
@@ -559,5 +592,13 @@ export class BackendRegistry implements BackendHost {
 }
 
 
-export class ConflictError extends Error {}
+export class ConflictError extends Error {
+  /** Extra fields of the problem answer, such as `suggestedPort` for a port that is in use. */
+  readonly extra: Record<string, unknown> | undefined;
+
+  constructor(message: string, extra?: Record<string, unknown>) {
+    super(message);
+    this.extra = extra;
+  }
+}
 export class NotListedError extends Error {}

@@ -8,6 +8,7 @@ import { ErrorNote } from '../ui/bits';
 
 import { OneTimeValue } from './OneTimeValue';
 import { SettingRow } from './parts';
+import { Skeleton } from '../ui/Skeleton';
 
 const ROLES: readonly MemberRole[] = ['viewer', 'editor', 'admin'];
 const ROLE_HELP: Record<MemberRole, string> = {
@@ -77,7 +78,7 @@ export function TeamMembers({ team, backend }: { team: TeamApi; backend: string 
         )}
         {link === null ? null : <OneTimeValue title={`Setup link for ${link.who}`} value={setupLink(window.location.origin, link.setup.token)} note={linkNote(link.setup)} onDone={() => { setLink(null); }} />}
         {members.data === undefined ? (
-          members.isError ? null : <p className="settings-note">Loading the members…</p>
+          members.isError ? null : <Skeleton label="Reading the members" variant="table" />
         ) : members.data.length === 0 ? (
           <p className="settings-note">No members yet. Invite someone below.</p>
         ) : (
@@ -268,7 +269,7 @@ export function AllAccounts({ team }: { team: TeamApi }) {
     <SettingRow wide label="All accounts" help="Everyone with an account on this server, shown to the server owner only. Disabling an account signs it out everywhere and blocks sign-in until you enable it again.">
       <ErrorNote error={accounts.error ?? flip.error} />
       {accounts.data === undefined ? (
-        accounts.isError ? null : <p className="settings-note">Loading the accounts…</p>
+        accounts.isError ? null : <Skeleton label="Reading the accounts" variant="table" />
       ) : (
         <table className="settings-table" aria-label="All accounts">
           <thead>

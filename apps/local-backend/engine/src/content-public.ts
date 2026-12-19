@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 
+import { directionOf, matchLocale, preferredLocale } from './shared/locales.ts';
+
 import { isBlankValue } from './content-values.ts';
 import { modelOf, type ContentModel, type ContentService, type EntryRow, type LocaleValues } from './content.ts';
 import { jsonReply, problemReply, type Reply, type RequestCtx } from './http.ts';
@@ -35,6 +37,7 @@ export interface PublicEntry {
   type: string;
   slug: string | null;
   locale: string;
+  dir: 'rtl' | 'ltr';
   availableLocales: string[];
   fallbackFields: string[];
   publishedAt: string | null;
@@ -72,14 +75,20 @@ function shape(
 ): PublicEntry {
   const localized = type.localized === true;
   const wanted = localized ? (values[locale] ?? {}) : (values[model.defaultLocale] ?? {});
-  const fallback = values[model.defaultLocale] ?? {};
+  const base = matchLocale(locale.split('-')[0] ?? locale, model.locales);
+  const fallbacks = [...new Set([base, model.defaultLocale])].filter((code): code is string => code !== undefined && code !== locale);
   const fields: Record<string, unknown> = {};
   const fallbackFields: string[] = [];
   for (const field of type.fields) {
     let value: unknown = wanted[field.name];
-    if (isBlankValue(value) && localized && locale !== model.defaultLocale && !isBlankValue(fallback[field.name])) {
-      value = fallback[field.name];
-      fallbackFields.push(field.name);
+    if (isBlankValue(value) && localized) {
+      for (const code of fallbacks) {
+        const candidate = values[code]?.[field.name];
+        if (isBlankValue(candidate)) continue;
+        value = candidate;
+        fallbackFields.push(field.name);
+        break;
+      }
     }
     if (value === undefined) value = null;
     if (field.type === 'media' && typeof value === 'string') {
@@ -93,6 +102,7 @@ function shape(
     type: row.type,
     slug: row.slug,
     locale: localized ? locale : model.defaultLocale,
+    dir: directionOf(localized ? locale : model.defaultLocale),
     availableLocales: localized ? model.locales.filter((code) => Object.values(values[code] ?? {}).some((value) => !isBlankValue(value))) : [model.defaultLocale],
     fallbackFields,
     publishedAt: row.publishAt,
@@ -142,9 +152,10 @@ export function handleContent(deps: PublicContentDeps, ctx: RequestCtx): Reply |
   }
   const type = model.types.find((candidate) => candidate.name === parts[0]);
   if (type === undefined || parts.length > 2) return problemReply(404, { detail: `No content type "${parts[0] ?? ''}".` });
-  const locale = ctx.query.get('locale') ?? model.defaultLocale;
-  if (!model.locales.includes(locale)) {
-    return problemReply(400, { detail: `locale: Unknown locale "${locale}". Use one of: ${model.locales.join(', ')}.`, errors: [{ path: 'locale', message: 'Unknown locale.' }] });
+  const explicit = ctx.query.get('locale');
+  const locale = explicit === null ? preferredLocale(String(ctx.headers['accept-language'] ?? ''), model.locales) ?? model.defaultLocale : matchLocale(explicit, model.locales);
+  if (locale === undefined) {
+    return problemReply(400, { detail: `locale: Unknown locale "${explicit}". Use one of: ${model.locales.join(', ')}.`, errors: [{ path: 'locale', message: 'Unknown locale.' }] });
   }
   const one = (row: EntryRow | undefined, what: string): Reply => {
     if (row === undefined) return problemReply(404, { detail: `No published ${type.name} ${what}.` });

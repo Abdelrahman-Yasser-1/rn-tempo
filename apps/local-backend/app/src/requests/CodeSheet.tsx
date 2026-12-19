@@ -11,6 +11,7 @@ import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 import { liveKind } from './live';
 import { pieces, resolve } from './model';
+import { Checkbox, RadioGroup } from '../ui/controls';
 
 /** The languages of the Code sheet (R12), in the order the design shows them. */
 export const CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
@@ -169,24 +170,16 @@ export function CodeSheet({ title, request, environment, generate, onClose }: Co
     <Modal title={`Copy ${title} as code`} onClose={onClose} wide>
       <div className="runner-code-sheet">
         <div className="runner-view-tools">
-          <div className="runner-body-kinds" role="radiogroup" aria-label="Language">
-            {targets.map((item) => (
-              <label key={item.id} className={target === item.id ? 'on' : undefined}>
-                <input
-                  type="radio"
-                  name="runner-code-target"
-                  checked={target === item.id}
-                  onChange={() => {
-                    pick(item.id);
-                  }}
-                />
-                {item.label}
-              </label>
-            ))}
-          </div>
+          <RadioGroup
+            variant="segmented"
+            name="runner-code-target"
+            label="Language"
+            value={target}
+            onChange={pick}
+            options={targets.map((item) => ({ value: item.id, label: item.label }))}
+          />
           <label className="runner-code-fill">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={fill}
               onChange={(event) => {
                 setFill(event.target.checked);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { RunnerOauthToken } from '../api/admin-api.gen';
 import { errorMessage } from '../lib/errors';
+import { Skeleton } from '../ui/Skeleton';
 
 export type OauthSignInProps = Readonly<{
   /** The backend's OAuth clients, or undefined while they load. Empty when OAuth is off. */
@@ -25,7 +26,7 @@ export function OauthSignIn({ clients, canWrite, signIn }: OauthSignInProps) {
     error?: string;
     done?: RunnerOauthToken & { user: string };
   }>({});
-  if (clients === undefined) return <p className="runner-muted">Loading the OAuth clients…</p>;
+  if (clients === undefined) return <Skeleton label="Reading the OAuth clients" />;
   if (clients.length === 0)
     return (
       <p className="runner-muted">

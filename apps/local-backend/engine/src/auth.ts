@@ -9,6 +9,7 @@ import type { Handler } from './router.ts';
 import type { AuthConfigValue, AuthEndpoint, UsersEndpoint } from './schema.ts';
 import { UniqueViolationError } from './store.ts';
 import { APP_CSRF_COOKIE, APP_CSRF_HEADER, APP_SESSION_COOKIE } from './constants.ts';
+import { originMatches } from './cors.ts';
 import { readCookie } from './web-auth.ts';
 import { hashPassword, hashPasswordSync, MAX_PASSWORD_LENGTH, signAccessToken, verifyAccessToken, verifyPassword } from './tokens.ts';
 
@@ -145,6 +146,10 @@ export class AuthService {
     return createHmac('sha256', this.secret).update(`csrf:${accessToken}`).digest('base64url');
   }
 
+  private corsAllows(origin: string): boolean {
+    return this.corsOrigins().some((rule) => originMatches(rule, origin));
+  }
+
   private csrfOk(ctx: RequestCtx, accessToken: string): boolean {
     const header = ctx.headers[APP_CSRF_HEADER];
     const given = Buffer.from(typeof header === 'string' ? header : '');
@@ -153,8 +158,9 @@ export class AuthService {
     const origin = typeof ctx.headers.origin === 'string' ? ctx.headers.origin : undefined;
     // Native clients send no Origin and must use the header. A browser always sends one on an unsafe request.
     if (origin === undefined) return false;
-    const allowed = origin === ctx.origin || this.corsOrigins().includes(origin);
-    if (ctx.headers['sec-fetch-site'] === 'cross-site' && !this.corsOrigins().includes(origin)) return false;
+    const listed = this.corsAllows(origin);
+    const allowed = origin === ctx.origin || listed;
+    if (ctx.headers['sec-fetch-site'] === 'cross-site' && !listed) return false;
     return allowed;
   }
 
@@ -162,7 +168,7 @@ export class AuthService {
   private streamOriginOk(ctx: RequestCtx): boolean {
     const origin = typeof ctx.headers.origin === 'string' ? ctx.headers.origin : undefined;
     if (origin === undefined) return ctx.headers['sec-fetch-site'] === 'same-origin';
-    if (this.corsOrigins().includes(origin)) return true;
+    if (this.corsAllows(origin)) return true;
     return origin === ctx.origin && ctx.headers['sec-fetch-site'] !== 'cross-site';
   }
 

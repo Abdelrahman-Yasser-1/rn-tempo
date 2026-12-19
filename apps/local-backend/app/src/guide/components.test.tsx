@@ -65,3 +65,10 @@ it('AC-6: a help popover remains keyboard reachable inside a form dialog', async
   await userEvent.keyboard('{Enter}');
   expect(screen.getByRole('dialog', { name: 'Help' })).toHaveFocus();
 });
+it('AC-M16: a tip shows on the first visit only: a tip seen in an earlier session stays hidden', () => {
+  localStorage.setItem('mockyard.tips.seen', JSON.stringify(['earlier-tip']));
+  render(<><Tip id="earlier-tip" screen="home">Earlier tip</Tip><Tip id="new-tip" screen="home">New tip</Tip></>);
+  expect(screen.queryByText('Earlier tip')).toBeNull();
+  expect(screen.getByText('New tip')).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('mockyard.tips.seen') ?? '[]')).toEqual(['earlier-tip', 'new-tip']);
+});

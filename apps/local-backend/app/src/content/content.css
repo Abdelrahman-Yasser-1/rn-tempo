@@ -12,9 +12,44 @@
   min-height: 0;
   font-size: var(--md-fs-base);
 }
-@media (max-width: 959px) {
+@media (min-width: 900px) and (max-width: 959px) {
   .content-place {
     grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+/* Below 900 px, the one breakpoint for section lists (UX-10): tables, users, media and entries become a row of tabs. */
+@media (max-width: 899px) {
+  .content-place {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .content-sections {
+    display: flex;
+    align-items: center;
+    gap: var(--md-s2);
+    padding: var(--md-s2) var(--md-s5);
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .content-sections-head {
+    order: 1;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .content-sections-head h2,
+  .content-group {
+    display: none;
+  }
+  .content-sections > div,
+  .content-sections ul {
+    display: flex;
+    gap: var(--md-s2);
+  }
+  .content-sections button.content-section {
+    width: auto;
+    white-space: nowrap;
   }
 }
 .content-sections {
@@ -269,6 +304,31 @@
   font-size: var(--md-fs-sm);
 }
 
+/* Below 1280px there is no room beside the table, so an editor covers it, full height, until it closes (UX-12). */
+/* Back shows on the narrow sheet in place of the ✕ (UX-12). */
+.content-back {
+  display: none;
+}
+@media (max-width: 1279px) {
+  .content-record .content-back {
+    display: inline-flex;
+  }
+  .content-record .content-close {
+    display: none;
+  }
+  .content-split:has(> .content-record) {
+    position: relative;
+  }
+  .content-split > .content-record {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: auto;
+    border-left: 0;
+    background: var(--md-ink);
+  }
+}
+
 /* D3: the record editor beside the table. The grid keeps its width less the editor's 280px, as in the design. */
 .content-split {
   display: flex;
@@ -427,42 +487,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A boolean is a switch (role="switch" on a checkbox), drawn like the design's toggle. */
-.content-switch {
-  appearance: none;
-  position: relative;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 17px;
-  margin: 0;
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-full);
-  background: var(--md-elev2);
-  cursor: pointer;
-}
-.content-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--md-faint);
-  transition: left var(--md-d2);
-}
-.content-switch:checked {
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.content-switch:checked::after {
-  left: 15px;
-  background: var(--md-live);
-}
-.content-switch:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
 .content-record-foot {
   display: flex;
   align-items: center;
@@ -495,11 +519,6 @@
 .content-pick button:hover {
   background: var(--md-elev);
 }
-@media (prefers-reduced-motion: reduce) {
-  .content-switch::after {
-    transition: none;
-  }
-}
 
 /* Users and tokens (D5): the app users beside the sessions signed in now and the token just issued. */
 .users-body {
@@ -512,7 +531,8 @@
   gap: var(--md-s8);
   padding: var(--md-s8) var(--md-s9);
 }
-@media (max-width: 959px) {
+/* "Signed in now" stacks under the users table below 1280 px, so the table keeps its columns (UX-13). */
+@media (max-width: 1279px) {
   .users-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -878,4 +898,9 @@ button.media-use:hover {
   background: var(--md-machine-dim);
   font-size: var(--md-fs-xs);
   line-height: 1.5;
+}
+
+/* A tip sits inside the screen's padded column, in line with the header and the filters. */
+.guide-tip[data-screen='data'] {
+  margin: var(--md-s5) var(--md-s9) 0;
 }

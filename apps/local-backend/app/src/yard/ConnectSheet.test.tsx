@@ -11,8 +11,12 @@ it('AC-1 lists the four client addresses and the phone QR on the Your app tab', 
   expect(addresses.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
   expect(await addresses.findByText('https://192.168.1.20:8556')).toBeInTheDocument();
   expect(addresses.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
-  expect(screen.getByRole('img', { name: /QR/ })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'QR code for the phone API address' })).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Your app' })).toHaveAttribute('aria-selected', 'true');
+});
+it('AC-M23: UX-17 Connect is the one QR: over HTTPS it also has the CA download for a phone', async () => {
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
+  expect(await screen.findByRole('img', { name: 'QR code to download the CA on a phone' })).toBeInTheDocument();
 });
 it('AC-2 does not offer stopped addresses or fabricate a network address', () => {
   renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());
@@ -135,4 +139,52 @@ it('AC-9 a web snippet shows the CORS rule and adds the dev origin, keeping the 
   await waitFor(() => {
     expect(puts).toEqual([{ faults, cors: { origins: ['https://app.test', 'http://localhost:5173'] } }]);
   });
+});
+it('AC-M23: UX-18 Your app reads addresses, then the snippet, then the QR, with no second Your app heading', async () => {
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
+  const addresses = await screen.findByRole('list', { name: 'Addresses' });
+  const qr = await screen.findByRole('img', { name: 'QR code for the phone API address' });
+  const snippet = await screen.findByRole('region', { name: 'Snippet' });
+  expect(addresses.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(snippet.compareDocumentPosition(qr) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: 'Your app' })).toBeNull();
+});
+
+const OFF = (listenOnNetwork: boolean) =>
+  makeApi({
+    admin: adminRoutes({
+      'GET /definition': () => ({ name: 'shop', port: 8556, https: true, listenOnNetwork, endpoints: [], collections: [] }),
+      'GET /settings/faults': () => ({ faults: {} }),
+    }),
+  });
+const NOTICE = /This backend listens on this Mac only\. Turn on Listen on your network in Settings › Server to use it from a phone\./;
+
+it('AC-M2: with Listen on your network off, Connect hides the phone address and QR codes and says why', async () => {
+  const onSettings = vi.fn();
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} onSettings={onSettings} />, OFF(false));
+  expect(await screen.findByText(NOTICE)).toBeInTheDocument();
+  const addresses = within(screen.getByRole('list', { name: 'Addresses' }));
+  expect(addresses.queryByText('Phone on Wi-Fi')).toBeNull();
+  expect(addresses.getByText('This Mac')).toBeInTheDocument();
+  expect(addresses.getByText('Android emulator')).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /QR code/ })).toBeNull();
+  const runsOn = within(screen.getByRole('combobox', { name: 'Runs on' }));
+  expect(runsOn.queryByRole('option', { name: 'Phone on Wi-Fi' })).toBeNull();
+  expect(runsOn.getByRole('option', { name: 'iOS Simulator' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Open Settings' }));
+  expect(onSettings).toHaveBeenCalledOnce();
+});
+
+it('AC-M2: the Devices tab shows the same line instead of the phone CA code', async () => {
+  const api = { ...OFF(false), listDevices: vi.fn(() => Promise.resolve(LIST)) };
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
+  fireEvent.click(screen.getByRole('tab', { name: 'Devices' }));
+  expect(await screen.findByText(NOTICE)).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: /phone/ })).toBeNull();
+});
+
+it('AC-M2: with Listen on your network on, the phone address and QR codes stay', async () => {
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, OFF(true));
+  expect(await screen.findByRole('img', { name: 'QR code for the phone API address' })).toBeInTheDocument();
+  expect(screen.queryByText(NOTICE)).toBeNull();
 });

@@ -8,7 +8,7 @@ export function GetStarted({ used, onShowMe }: Readonly<{ used: ReadonlySet<Usag
   const items = levels.flatMap((level) => level.items);
   const done = items.filter((item) => used.has(item.flag)).length;
   return (
-    <section aria-labelledby="signal-started">
+    <section aria-labelledby="signal-started" data-nudge="get-started">
       <div className="signal-section-heading">
         <h2 id="signal-started">Get started</h2>
         <span className="signal-muted">{done} of {items.length} done</span>

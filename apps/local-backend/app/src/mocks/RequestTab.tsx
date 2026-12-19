@@ -6,7 +6,9 @@ import { useApi } from '../api/context';
 import type { CollectionDef, EndpointDef } from '../api/types';
 import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
+import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
+import { useRequestRules } from './useRequestRules';
 import {
   collectionRows,
   crudTakesBody,
@@ -22,20 +24,8 @@ import {
 } from './request';
 
 /** A Required or Needs sign-in switch. Without `onChange` it only shows the value. */
-function Switch({ on, label, onChange, locked = false }: { on: boolean; label: string; onChange?: (on: boolean) => void; locked?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      className="mocks-switch"
-      disabled={onChange === undefined || locked}
-      onClick={() => onChange?.(!on)}
-    >
-      <i aria-hidden="true" />
-    </button>
-  );
+function RouteSwitch({ on, label, onChange, locked = false }: { on: boolean; label: string; onChange?: (on: boolean) => void; locked?: boolean }) {
+  return <Switch checked={on} label={label} disabled={onChange === undefined || locked} onChange={(next) => { onChange?.(next); }} />;
 }
 
 /** A read-only table of path params, query params or body fields. */
@@ -55,7 +45,7 @@ function FieldTable({ rows, label, nameTitle, showExample = false, locked = fals
             <td className="k">{row.name}</td>
             <td className="v">{showExample ? (row.example ?? row.type) : row.type}</td>
             <td>
-              <Switch on={row.required} label={`${row.name} required`} locked={locked} />
+              <RouteSwitch on={row.required} label={`${row.name} required`} locked={locked} />
             </td>
           </tr>
         ))}
@@ -145,7 +135,8 @@ export function RequestTab({
   const params = paramRows(endpoint);
   const query = schemaRows(endpoint.type === 'static' ? endpoint.request?.query : undefined);
   const collection = endpoint.type === 'crud' ? collections.find((item) => item.name === endpoint.collection) : undefined;
-  const bodyRows = endpoint.type === 'crud' ? collectionRows(endpoint, collection) : schemaRows(endpoint.type === 'static' ? endpoint.request?.body : undefined);
+  const builtin = useRequestRules(backend, endpoint);
+  const bodyRows = endpoint.type === 'crud' ? collectionRows(endpoint, collection) : schemaRows(endpoint.type === 'static' ? endpoint.request?.body : builtin?.schema);
 
   return (
     <div className="mocks-request">
@@ -171,7 +162,7 @@ export function RequestTab({
                 </td>
                 <td className="v">Bearer {'{{token}}'}</td>
                 <td>
-                  <Switch on label="Authorization required, set by Needs sign-in" locked />
+                  <RouteSwitch on label="Authorization required, set by Needs sign-in" locked />
                 </td>
                 {editable ? <td /> : null}
               </tr>
@@ -194,7 +185,7 @@ export function RequestTab({
                   </>
                 )}
                 <td>
-                  <Switch on={row.required} label={`${row.name.trim() === '' ? `Header ${String(index + 1)}` : row.name} required`} {...(editable ? { onChange: (on: boolean) => { change(row, { required: on }); } } : {})} />
+                  <RouteSwitch on={row.required} label={`${row.name.trim() === '' ? `Header ${String(index + 1)}` : row.name} required`} {...(editable ? { onChange: (on: boolean) => { change(row, { required: on }); } } : {})} />
                 </td>
                 {editable ? (
                   <td>
@@ -224,7 +215,7 @@ export function RequestTab({
         ) : null}
 
         <div className="mocks-signin">
-          <Switch on={signIn} label="Needs sign-in" {...(canWrite ? { onChange: (on: boolean) => { setEdits((current) => ({ ...current, signIn: on })); } } : {})} />
+          <RouteSwitch on={signIn} label="Needs sign-in" {...(canWrite ? { onChange: (on: boolean) => { setEdits((current) => ({ ...current, signIn: on })); } } : {})} />
           <span aria-hidden="true">Needs sign-in</span>
           <span className="mocks-muted">adds a required Authorization header</span>
         </div>
@@ -275,7 +266,22 @@ export function RequestTab({
         {endpoint.type === 'crud' && crudTakesBody(endpoint) && collection === undefined ? (
           <p className="mocks-muted">The {endpoint.collection} table does not exist.</p>
         ) : null}
-        {endpoint.type !== 'crud' && !describes ? <p className="mocks-muted">No body rules: anything is accepted.</p> : null}
+        {builtin === null ? null : (
+          <>
+            <p className="mocks-muted">
+              Built-in rules of this route. {builtin.required ? 'A body is required.' : 'The body is optional.'}
+            </p>
+            {builtin.example === undefined ? null : (
+              <div className="mocks-editor">
+                <div className="mocks-editor-tool">
+                  <span className="mocks-muted">Example body · used by Try it</span>
+                </div>
+                <JsonEditor label="Example body" value={JSON.stringify(builtin.example, null, 2)} onChange={() => undefined} schema={builtin.schema} height={120} readOnly />
+              </div>
+            )}
+          </>
+        )}
+        {endpoint.type !== 'crud' && !describes && builtin === null ? <p className="mocks-muted">No body rules: anything is accepted.</p> : null}
         {bodyRows.length === 0 ? null : (
           <>
             <h3 className="mocks-label">Body fields</h3>

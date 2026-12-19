@@ -10,6 +10,7 @@ import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 
 import { SettingRow } from './parts';
+import { Checkbox } from '../ui/controls';
 
 /** What `GET /push` reads: whether each provider is set up and its ids, never a credential, and the last test sends. */
 interface PushView {
@@ -253,7 +254,7 @@ function TestPushRow({ backend }: { backend: BackendStatus }) {
         </label>
         {send.platform === 'apns' ? (
           <label className="settings-inline">
-            <input type="checkbox" checked={send.sandbox} onChange={(event) => { setSend({ ...send, sandbox: event.target.checked }); }} />
+            <Checkbox checked={send.sandbox} onChange={(event) => { setSend({ ...send, sandbox: event.target.checked }); }} />
             Sandbox (development builds)
           </label>
         ) : null}

@@ -9,6 +9,7 @@ import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { ImportReview, importBody } from './ImportReview';
 import { RouteForm } from './RouteForm';
+import { RadioGroup } from '../ui/controls';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 /** The name a pasted cURL command is kept under in the backend's import record. */
@@ -216,14 +217,14 @@ export function AddRoutes({ backend, definition, tab, curl = '', onTab, onClose,
         <h2 id={`${ids}-title`} tabIndex={-1} ref={heading}>
           Add routes
         </h2>
-        <div className="mocks-seg" role="radiogroup" aria-label="How to add">
-          {(Object.keys(TAB_TITLES) as AddTab[]).map((id) => (
-            <label key={id}>
-              <input type="radio" name={`${ids}-how`} checked={tab === id} onChange={() => { onTab(id); }} />
-              <span>{TAB_TITLES[id]}</span>
-            </label>
-          ))}
-        </div>
+        <RadioGroup
+          variant="segmented"
+          name={`${ids}-how`}
+          label="How to add"
+          value={tab}
+          onChange={onTab}
+          options={(Object.keys(TAB_TITLES) as AddTab[]).map((id) => ({ value: id, label: TAB_TITLES[id] }))}
+        />
         <div className="mocks-actions">
           <button type="button" className="mocks-icon" aria-label="Close Add routes" onClick={onClose}>
             ✕

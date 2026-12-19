@@ -12,16 +12,18 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 
 | Id                       | Title                      | macOS                       | Windows and Linux          |
 | ------------------------ | -------------------------- | --------------------------- | -------------------------- |
-| `go:home`                | Home                       | ⌘0                          | Ctrl+0                     |
-| `go:mocks`               | Mocks                      | ⌘1                          | Ctrl+1                     |
-| `go:content`             | Content                    | ⌘3                          | Ctrl+3                     |
-| `go:traffic`             | Traffic                    | ⌘4                          | Ctrl+4                     |
-| `go:settings`            | Settings                   | ⌘5; Backend menu: ⌘,        | Ctrl+5; Backend menu: Ctrl+, |
+| `go:home`                | Home                       | ⌘1                          | Ctrl+1                     |
+| `go:runner`              | Requests                   | ⌘2                          | Ctrl+2                     |
+| `go:mocks`               | Mocks                      | ⌘3                          | Ctrl+3                     |
+| `go:content`             | Content                    | ⌘4                          | Ctrl+4                     |
+| `go:agents`              | Agents                     | ⌘5                          | Ctrl+5                     |
+| `go:share`               | Share                      | ⌘6                          | Ctrl+6                     |
+| `go:traffic`             | Traffic                    | ⌘7                          | Ctrl+7                     |
+| `go:settings`            | Settings                   | ⌘8; Backend menu: ⌘,        | Ctrl+8; Backend menu: Ctrl+, |
 | `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         | Ctrl+B                     |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
-| `backend:connect`        | Connect a device…          | —                           | —                          |
-| `backend:device-qr`      | Show device QR…            | —                           | —                          |
+| `backend:connect`        | Connect a device (QR)…     | —                           | —                          |
 | `backend:share`          | Share a link…              | —                           | —                          |
 | `backend:copy-address`   | Copy address               | —                           | —                          |
 | `backend:show-in-finder` | Show in Finder; Show in File Explorer (Windows); Show in file manager (Linux) | — | — |
@@ -49,13 +51,13 @@ Native roles are not in the palette; the OS gives them their keys.
 | `native.minimize`   | Minimize (⌘M)                  | Minimize                 | —                        |
 | `native.maximize`   | Zoom                           | Maximize                 | —                        |
 
-⌘2 is reserved for Requests in phase E. Import and Export are absent until Endpoints exposes command actions. The Help
+⌘1 to ⌘6 follow the rail from top to bottom (T17.M15). Import and Export are absent until Endpoints exposes command actions. The Help
 menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
 Home, sidebar visibility, Search, Appearance and backend destinations are always
 available. Places require an open backend and `available()` access. Start/Stop
 requires management permission and no pending engine operation; Restart also
-requires a running backend. Connect requires an open backend, Show device QR a running backend in the desktop app, Copy address a
+requires a running backend. Connect (the one QR entry) requires an open backend, Copy address a
 running backend, and Show in Finder the desktop app. Stop all stops running
 backends the user can manage, including from Home. Desktop creation/opening is
 always available; web creation keeps the owner rule and opening uses the existing
@@ -71,7 +73,7 @@ outside the palette, preserving operating-system editing behavior.
 empty groups. Appearance is a View submenu; all non-role ids also appear in the
 palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
 menu alias in the registry. Once native accelerators are installed, the keyboard
-handler yields only matching accelerators to the OS, leaving ⌘5 handled locally.
+handler yields only matching accelerators to the OS, leaving ⌘8 handled locally.
 Help uses the current route, or Connect while its sheet is open. ⌘K
 keeps action ranking and appends a Guide group with page summaries; choosing a
 page opens Help. Help can open above Connect and yields to other dialogs.

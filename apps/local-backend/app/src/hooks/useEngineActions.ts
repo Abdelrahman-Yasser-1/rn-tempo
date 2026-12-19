@@ -7,11 +7,12 @@ export function useEngineActions() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (action: { kind: 'start' | 'stop'; paths: readonly string[] }) => {
+    /** `port` starts on that port in place of the configured one (UX-4's Use port). */
+    mutationFn: async (action: { kind: 'start' | 'stop'; paths: readonly string[]; port?: number }) => {
       const results = await Promise.allSettled(
         action.paths.map(async (path) => {
           const status = await (action.kind === 'start'
-            ? api.startBackend(path, null)
+            ? api.startBackend(path, action.port ?? null)
             : api.stopBackend(path));
           queryClient.setQueryData<BackendStatus[]>(keys.backends, (previous) =>
             previous?.map((backend) => (backend.path === path ? status : backend)),

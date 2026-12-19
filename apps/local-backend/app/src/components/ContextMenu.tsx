@@ -135,10 +135,15 @@ function OpenMenu({ label, items, position, onClose, returnFocus }: ContextMenuP
       if (event.target instanceof Node && !container.current?.contains(event.target)) closeRef.current();
     };
     const close = () => { closeRef.current(); };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('click', outside);
+    // A browser can commit the menu while the click that opened it is still bubbling to document, so the outside
+    // listeners start on the next task; otherwise that same click closes the menu at once.
+    const listen = window.setTimeout(() => {
+      document.addEventListener('pointerdown', outside);
+      document.addEventListener('click', outside);
+    }, 0);
     window.addEventListener('resize', close);
     return () => {
+      window.clearTimeout(listen);
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('click', outside);
       window.removeEventListener('resize', close);

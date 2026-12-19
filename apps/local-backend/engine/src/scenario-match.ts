@@ -8,10 +8,13 @@ export type { MatchedBy };
 /** The longest text a `matches` condition tests, so a large header or body cannot make one regular expression slow. */
 export const MAX_MATCH_INPUT_CHARS = 10_000;
 
+/** Picks one of an endpoint's own scenario names for `rotation: "sequential" | "random"` (the engine keeps the state). */
+export type Rotate = (names: readonly string[]) => string;
+
 export type ScenarioChoice =
   /** No scenario: the endpoint answers as usual. `then` when a hand-over chose the normal response. */
   | { matchedBy: 'normal' | 'then' }
-  | { matchedBy: 'header' | 'then' | 'forced' | 'when'; name: string; scenario: Scenario }
+  | { matchedBy: 'header' | 'then' | 'forced' | 'when' | 'rotation'; name: string; scenario: Scenario; /** Picked by the endpoint's rotation. */ rotated?: true }
   /** The `x-tempo-scenario` header named a scenario the endpoint does not have. */
   | { matchedBy: 'header'; name: string; unknown: true };
 
@@ -36,11 +39,12 @@ export type HandedTo = string | null;
 
 /**
  * Chooses the scenario of one request, in this order: the `x-tempo-scenario` header, where an earlier scenario's `then`
- * handed over, the scenario forced with the admin API, the first scenario (in definition order) whose `when` conditions
+ * handed over, the scenario forced with the admin API, the endpoint's rotation (`sequential` or `random`, over its own
+ * scenarios in definition order), the first scenario (in definition order) whose `when` conditions
  * all match, then none. A scenario without conditions, or with an empty list, never matches by itself; nor does a
  * built-in. A hand-over to the normal response stops `when` matches too, so "fail twice, then succeed" stays succeeded.
  */
-export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: string | undefined, handedTo?: HandedTo): ScenarioChoice {
+export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: string | undefined, handedTo?: HandedTo, rotate?: Rotate): ScenarioChoice {
   const header = input.headers[SCENARIO_HEADER];
   if (typeof header === 'string' && header !== '') {
     const scenario = findScenario(endpoint, header);
@@ -54,6 +58,12 @@ export function chooseScenario(endpoint: Endpoint, input: MatchInput, forced: st
   if (forced !== undefined) {
     const scenario = findScenario(endpoint, forced);
     if (scenario !== undefined) return { matchedBy: 'forced', name: forced, scenario };
+  }
+  const own = Object.keys(endpoint.scenarios);
+  if ((endpoint.rotation === 'sequential' || endpoint.rotation === 'random') && rotate !== undefined && own.length > 0) {
+    const name = rotate(own);
+    const scenario = endpoint.scenarios[name];
+    if (scenario !== undefined) return { matchedBy: 'rotation', name, scenario, rotated: true };
   }
   let body: unknown = UNREAD;
   const readBody = (): unknown => {

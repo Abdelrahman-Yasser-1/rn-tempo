@@ -40,6 +40,7 @@ const definition: Definition = {
 function setup({ role = 'owner' }: { role?: Role } = {}) {
   const puts: EndpointDef[] = [];
   const picks: HttpRequest[] = [];
+  const resets: string[] = [];
   let current = definition;
   let active: Record<string, string> = {};
   const api = makeApi({
@@ -56,6 +57,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
         active = Object.fromEntries(Object.entries(active).filter(([key]) => key !== params.id));
         return { ok: true, active };
       },
+      'POST /endpoints/:id/rotation/reset': (_request, params) => (resets.push(params.id ?? ''), { ok: true, endpointId: params.id }),
       'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
       'GET /data/:collection': () => ({ rows: [{ id: 1, title: 'Lamp', category: 'a', ownerId: 3 }], total: 12, skip: 0, limit: 3 }),
       'PUT /endpoints/:id': (request, params) => {
@@ -74,7 +76,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
     </ToastProvider>,
     api,
   );
-  return { puts, picks };
+  return { puts, picks, resets };
 }
 
 const openResponses = async (route?: RegExp) => {
@@ -86,25 +88,55 @@ const chipNames = (list: HTMLElement) => within(list).getAllByRole('option').map
 const saveBar = () => screen.getByRole('group', { name: 'Unsaved response changes' });
 
 describe('Mocks route Responses', () => {
-  it('AC-D1-35: chips show each scenario with status and delay, Normal is the default, and Always one scenario pins one as Live', async () => {
+  it('AC-M20: Rotation is a segmented control that saves the mode, and Reset rotation calls the engine', async () => {
+    const { puts, resets } = setup();
+    await openResponses();
+    const mode = screen.getByRole('radiogroup', { name: 'Rotation' });
+    expect(within(mode).getByRole('radio', { name: 'Matching' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Reset rotation' })).toBeNull();
+    await userEvent.click(within(mode).getByRole('radio', { name: 'Sequential' }));
+    await waitFor(() => { expect(puts).toHaveLength(1); });
+    expect(puts[0]).toMatchObject({ id: 'post.checkout', rotation: 'sequential' });
+    expect(Object.keys(puts[0]?.scenarios ?? {})).toEqual(['card_declined', 'no_auth', 'slow_bank']);
+    expect(await screen.findByText('Each request gets the next scenario, then the first again.')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset rotation' }));
+    await waitFor(() => { expect(resets).toEqual(['post.checkout']); });
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Random' }));
+    await waitFor(() => { expect(puts[1]).toMatchObject({ rotation: 'random' }); });
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Matching' }));
+    await waitFor(() => { expect(puts).toHaveLength(3); });
+    expect(puts[2]).not.toHaveProperty('rotation');
+  });
+
+  it('AC-M20: a viewer sees the mode but cannot change it', async () => {
+    setup({ role: 'viewer' });
+    await openResponses();
+    expect(within(screen.getByRole('radiogroup', { name: 'Rotation' })).getByRole('radio', { name: 'Sequential' })).toBeDisabled();
+  });
+
+  it('AC-M23: UX-9 a chip click only selects; Make live pins it, Stop pinning unpins, and the mode reads as a sentence', async () => {
     const { picks } = setup();
     const chips = await openResponses();
     expect(chipNames(chips)).toEqual(['Normal, 200, Default', 'card_declined, 402 · 120 ms', 'no_auth, 401', 'slow_bank, 200 · 4000 ms']);
-    expect(screen.getByRole('radio', { name: 'The matching scenario' })).toBeChecked();
+    const gets = screen.getByRole('status', { name: 'Your app gets' });
+    expect(gets).toHaveTextContent('Your app gets: the first matching scenario');
     await userEvent.click(within(chips).getByRole('option', { name: /^card_declined/ }));
-    await userEvent.click(screen.getByRole('radio', { name: 'Always one scenario' }));
+    expect(picks).toHaveLength(0);
+    expect(chipNames(chips)[0]).toBe('Normal, 200, Default');
+    await userEvent.click(screen.getByRole('button', { name: 'Make live' }));
     await waitFor(() => {
       expect(chipNames(chips)).toContain('card_declined, 402 · 120 ms, Live');
     });
     expect(picks[0]).toMatchObject({ method: 'PUT', path: '/scenarios/post.checkout', body: JSON.stringify({ name: 'card_declined' }) });
-    expect(chipNames(chips)[0]).toBe('Normal, 200');
-    expect(screen.getByText('Every request gets card_declined, whatever it sends.')).toBeInTheDocument();
+    expect(gets).toHaveTextContent('Your app gets: card_declined (pinned)');
     await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Always use this one' }));
+    expect(picks).toHaveLength(1);
+    fireEvent.contextMenu(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Make live' }));
     await waitFor(() => {
       expect(chipNames(chips)).toContain('no_auth, 401, Live');
     });
-    await userEvent.click(screen.getByRole('radio', { name: 'The matching scenario' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Stop pinning' })[0] as HTMLElement);
     await waitFor(() => {
       expect(chipNames(chips)[0]).toBe('Normal, 200, Default');
     });
@@ -216,7 +248,11 @@ describe('Mocks route Responses', () => {
     const { puts } = setup();
     const chips = await openResponses();
     await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete scenario no_auth' }));
+    // UX-8: no Delete beside the Name input; it lives in the chip's menu (and Del).
+    const nameLine = screen.getByRole('textbox', { name: 'Scenario name' }).closest('.mocks-name-line') as HTMLElement;
+    expect(within(nameLine).queryByRole('button', { name: /Delete/ })).toBeNull();
+    fireEvent.contextMenu(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     expect(within(chips).queryByRole('option', { name: /^no_auth/ })).toBeNull();
     expect(screen.getByText('Removed the scenario no_auth. Save to keep the change.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -232,10 +268,27 @@ describe('Mocks route Responses', () => {
     expect(Object.keys(puts[0]?.scenarios ?? {})).toEqual(['card_declined', 'no_auth', 'slow_bank']);
   });
 
+  it('AC-M23: UX-8 the selected scenario has a visible ⋯ menu with Delete, and Undo brings it back', async () => {
+    setup();
+    const chips = await openResponses();
+    await userEvent.click(within(chips).getByRole('option', { name: /^no_auth/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for no_auth' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    expect(within(chips).queryByRole('option', { name: /^no_auth/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(within(chips).getByRole('option', { name: /^no_auth/ })).toBeInTheDocument();
+  });
+
   it('AC-D1-41: a collection route shows its table settings and a preview with current data under Normal', async () => {
     const { puts } = setup();
     const chips = await openResponses(/^GET \/products/);
     expect(chipNames(chips)).toEqual(['Normal, 200, Default']);
+    // UX-8: both start closed, so the chips and the editor come first.
+    for (const name of ['Table settings', 'Preview with current data']) {
+      const summary = screen.getByText(name, { selector: 'summary' });
+      expect(summary.closest('details')).not.toHaveAttribute('open');
+      await userEvent.click(summary);
+    }
     expect(await screen.findByLabelText('Preview with current data')).toHaveTextContent('"products": [');
     expect(screen.getByText('The first 1 of 12 rows, before the backend\'s success wrapper.')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'List shape' }), 'paged');
@@ -268,7 +321,7 @@ describe('Mocks route Responses', () => {
     setup({ role: 'viewer' });
     const chips = await openResponses();
     expect(screen.queryByRole('button', { name: '+ Add scenario' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Always one scenario' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Make live' })).toBeNull();
     await userEvent.click(within(chips).getByRole('option', { name: /^slow_bank/ }));
     await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
     expect(chipNames(chips).slice(1).map((name) => name?.split(',')[0])).toEqual(['card_declined', 'no_auth', 'slow_bank']);

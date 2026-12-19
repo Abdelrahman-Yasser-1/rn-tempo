@@ -7,6 +7,7 @@ import type { Definition, EndpointDef, HttpRequest, RequestEntry } from '../api/
 import { ToastProvider } from '../components/Toast';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, reply, renderWithApi, RUNNING } from '../test/fakeApi';
+import { observeWidth } from '../test/resize';
 import { MocksScreen } from './MocksScreen';
 
 const checkout: EndpointDef = {
@@ -259,5 +260,51 @@ describe('Mocks Try it', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Try it' }));
     await screen.findByRole('form', { name: 'Request' });
     expect(api.tryIt).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AC-M23: UX-3 Try it at narrow widths', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('shows Response as a tab when request and response do not fit side by side, and ⌘↵ switches to it', async () => {
+    observeWidth(700);
+    const { api } = setup();
+    const form = await openTryIt();
+    expect(within(form).getByRole('group', { name: 'URL' })).toBeInTheDocument();
+    const views = within(form).getByRole('tablist', { name: 'Try it views' });
+    expect(within(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
+    await userEvent.click(within(form).getByRole('textbox', { name: 'Path' }));
+    await userEvent.keyboard('{Meta>}{Enter}{/Meta}');
+    await waitFor(() => {
+      expect(api.tryIt).toHaveBeenCalledTimes(1);
+    });
+    expect(within(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-3 rule 5: side by side from 800 px (a 420 px request and a 380 px response), as at the default 1180 window', async () => {
+    observeWidth(880);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).queryByRole('tablist', { name: 'Try it views' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
+  });
+
+  it('AC-M23: UX-3 rule 5: one pixel under 800 px the response becomes a tab', async () => {
+    observeWidth(799);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).getByRole('tablist', { name: 'Try it views' })).toBeInTheDocument();
+  });
+
+  it('keeps request and response side by side when both fit', async () => {
+    observeWidth(1100);
+    setup();
+    const form = await openTryIt();
+    expect(within(form).queryByRole('tablist', { name: 'Try it views' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Response' })).toBeInTheDocument();
   });
 });

@@ -215,12 +215,13 @@ it('AC-7 keeps Home when Mocks is chosen with no backends', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
 });
 
-it('AC-7 opens Traffic from a backend card on Home', async () => {
+it('AC-M15: Traffic opened from a backend card menu on Home keeps Home lit on the rail', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const card = await screen.findByRole('listitem', { name: 'shop' });
-  fireEvent.click(within(card).getByRole('button', { name: 'Traffic' }));
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Traffic' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
-  expect(within(screen.getByRole('navigation', { name: 'Places' })).queryByRole('button', { current: 'page' })).toBeNull();
+  expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { current: 'page' })).toHaveAccessibleName('Home');
 });
 
 it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one click away', async () => {
@@ -448,4 +449,67 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   expect(await screen.findByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
   expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
+});
+
+describe('AC-M23: UX-1 the Backends column lives on Home only', () => {
+  const OTHER = { ...STOPPED, path: '/work/blog', name: 'blog' };
+  it('shows no Backends column inside a backend, and keeps it on Home', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    await screen.findByRole('button', { name: 'Switch backend: shop' });
+    expect(screen.queryByRole('navigation', { name: 'Backends' })).toBeNull();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Home' }));
+    expect(await screen.findByRole('navigation', { name: 'Backends' })).toBeInTheDocument();
+  });
+  it('switches backend from the breadcrumb and stays in Content', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch backend: shop' }));
+    const switcher = screen.getByRole('listbox', { name: 'Backends' });
+    expect(within(switcher).getByRole('option', { name: /^shop/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(switcher).getByRole('option', { name: /^blog/ }));
+    expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Content');
+  });
+  it('moves through the switcher with the arrow keys and Enter', async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'settings' }));
+    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch backend: shop' }));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
+  });
+});
+
+it.each(['mocks', 'content', 'runner', 'traffic', 'settings'] as const)('AC-M16: a fresh profile sees at most one nudge in %s', async (place) => {
+  localStorage.clear();
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place }));
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
+  await screen.findByRole('button', { name: 'Switch backend: shop' });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(document.querySelectorAll('[data-nudge]').length).toBeLessThanOrEqual(1);
+});
+
+it('AC-M23: UX-11 the sidebar shortcut folds the Mocks routes column away and back, and the column never stacks', async () => {
+  document.documentElement.dataset.os = 'macos';
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+  const definition = { name: 'shop', collections: [], endpoints: [{ id: 'get.a', type: 'static', method: 'GET', path: '/a', response: { status: 200, body: {} } }] };
+  renderWithApi(
+    <Window />,
+    makeApi({
+      listBackends: () => Promise.resolve([RUNNING]),
+      admin: adminRoutes({
+        'GET /definition': () => definition,
+        'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+        'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+      }),
+    }),
+  );
+  expect(await screen.findByRole('heading', { name: 'Routes' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
+  expect(screen.queryByRole('heading', { name: 'Routes' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Show routes' }));
+  expect(screen.getByRole('heading', { name: 'Routes' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide routes' }));
+  expect(screen.queryByRole('heading', { name: 'Routes' })).toBeNull();
 });

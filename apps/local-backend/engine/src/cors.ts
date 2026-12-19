@@ -12,6 +12,7 @@ export interface CorsResult {
   headers: Record<string, string>;
   /** An `OPTIONS` request that asks permission (`Access-Control-Request-Method`): answer 204 with these headers and stop. */
   preflight: boolean;
+  blocked?: boolean;
 }
 
 const one = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
@@ -27,10 +28,10 @@ export function corsFor(cors: Cors | undefined, method: string, headers: Incomin
   if (origin === undefined) return none;
   // The backend's share link counts as an allowed origin (ADR-019), with or without a `cors` setting.
   if (extraOrigins.includes(origin)) return corsFor({ ...(cors ?? SHARE_CORS), origins: [origin] }, method, headers);
-  if (cors === undefined) return none;
   const preflight = method === 'OPTIONS' && one(headers['access-control-request-method']) !== undefined;
-  const allowed = cors.origins === '*' || cors.origins.includes(origin);
-  if (!allowed) return { headers: { vary: 'Origin' }, preflight };
+  if (cors === undefined) return { ...none, preflight, blocked: preflight };
+  const allowed = cors.origins === '*' || cors.origins.some((rule) => originMatches(rule, origin));
+  if (!allowed) return { headers: { vary: 'Origin' }, preflight, blocked: preflight };
   const out: Record<string, string> = {
     'access-control-allow-origin': cors.origins === '*' ? '*' : origin,
     ...(cors.origins === '*' ? {} : { vary: 'Origin' }),
@@ -44,4 +45,14 @@ export function corsFor(cors: Cors | undefined, method: string, headers: Incomin
     out['access-control-expose-headers'] = (cors.exposeHeaders ?? DEFAULT_EXPOSED).join(', ');
   }
   return { headers: out, preflight };
+}
+
+/** A wildcard is allowed only for the port, never for the host or scheme. */
+export function originMatches(rule: string, origin: string): boolean {
+  if (rule === origin) return true;
+  if (!rule.endsWith(':*')) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.origin === origin && `${parsed.protocol}//${parsed.hostname}` === rule.slice(0, -2);
+  } catch { return false; }
 }

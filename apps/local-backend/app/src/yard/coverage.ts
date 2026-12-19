@@ -93,7 +93,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'BackendView',
     source: 'shell/BackendView.tsx',
     feature: 'The backend name, its state and its folder above the tabs',
-    home: { status: 'mounted', screens: ['A2'], component: 'yard/Sidebar.tsx', where: 'mocks', probe: { role: 'button', name: 'shop, Running', within: { role: 'navigation', name: 'Backends' } } },
+    home: { status: 'mounted', screens: ['A2'], component: 'yard/BackendSwitcher.tsx', where: 'mocks', probe: { role: 'button', name: 'Switch backend: shop' }, note: 'The title bar crumb shows the backend and switches it (UX-1); the Backends column shows on Home.' },
   },
   {
     id: 'backend-view.tabs',
@@ -198,7 +198,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Endpoints',
     source: 'tabs/ExportMenu.tsx',
     feature: 'Export as OpenAPI, Postman or a backend archive',
-    home: { status: 'mounted', screens: ['E6'], component: 'mocks/MocksScreen.tsx', where: 'mocks', probe: { role: 'combobox', name: 'Export' } },
+    home: { status: 'mounted', screens: ['E6'], component: 'mocks/MocksScreen.tsx', where: 'mocks', probe: { role: 'button', name: 'More route actions' }, note: 'In the Routes header menu, with Import a file (UX-7).' },
   },
   {
     id: 'endpoints.graphql',

@@ -1,10 +1,24 @@
+import { HelpIcon } from '../guide/HelpIcon';
 import { useId, type ReactNode } from 'react';
+
+import { Switch as ControlSwitch } from '../ui/controls';
 
 /**
  * One setting: its name and a line of help on the left, its control on the right (S1). With `htmlFor` the name labels
  * that one control and the help describes it (`${htmlFor}-help`); without it the controls form a named group. A `wide`
  * row puts its control under the name, for a table that needs the whole width.
  */
+/** Help under a label is one sentence; the rest opens from ? beside it (UX-19). */
+function ShortHelp({ text }: Readonly<{ text: string }>) {
+  const split = /^(.+?[.!?])\s+(\S.*)$/s.exec(text);
+  if (split === null) return text;
+  return (
+    <>
+      {split[1]} <HelpIcon text={split[2] ?? ''} />
+    </>
+  );
+}
+
 export function SettingRow({ label, help, htmlFor, wide = false, children }: { label: string; help?: ReactNode; htmlFor?: string; wide?: boolean; children: ReactNode }) {
   const id = useId();
   const helpId = htmlFor === undefined ? `${id}-help` : `${htmlFor}-help`;
@@ -22,7 +36,7 @@ export function SettingRow({ label, help, htmlFor, wide = false, children }: { l
         )}
         {help === undefined ? null : (
           <p id={helpId} className="settings-row-help">
-            {help}
+            {typeof help === 'string' ? <ShortHelp text={help} /> : help}
           </p>
         )}
       </div>
@@ -37,20 +51,7 @@ export function SettingRow({ label, help, htmlFor, wide = false, children }: { l
   );
 }
 
-/** A checkbox drawn as a switch. Its name comes from the row (`id` with `SettingRow htmlFor`) or from `label`. */
-export function Switch({ id, checked, onChange, label }: { id?: string; checked: boolean; onChange: (next: boolean) => void; label?: string }) {
-  return (
-    <input
-      id={id}
-      type="checkbox"
-      role="switch"
-      className="settings-switch"
-      checked={checked}
-      aria-label={label}
-      aria-describedby={id === undefined ? undefined : `${id}-help`}
-      onChange={(event) => {
-        onChange(event.target.checked);
-      }}
-    />
-  );
+/** The shared switch, named by the row (`id` with `SettingRow htmlFor`) or by `label`; it points at the row's help text. */
+export function Switch({ id, checked, onChange, label, disabled }: { id?: string; checked: boolean; onChange: (next: boolean) => void; label?: string; disabled?: boolean }) {
+  return <ControlSwitch id={id} checked={checked} onChange={onChange} label={label} disabled={disabled} describedBy={id === undefined ? undefined : `${id}-help`} />;
 }

@@ -24,6 +24,10 @@ export const isKeyScope = (value: unknown): value is ApiKeyScope => typeof value
  */
 export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /events': 'viewer',
+  'GET /access-key': 'admin',
+  'POST /access-key/rotate': 'admin',
+  'GET /trust': 'owner',
+  'PUT /trust': 'owner',
   'GET /info': 'viewer',
   /** Absolute paths on the machine the engine runs on. */
   'GET /project': 'owner',
@@ -35,6 +39,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /endpoints/:id': 'viewer',
   'PUT /endpoints/:id': 'editor',
   'DELETE /endpoints/:id': 'editor',
+  'POST /endpoints/:id/rotation/reset': 'editor',
+  'GET /endpoints/:id/request': 'viewer',
   'GET /collections': 'viewer',
   'POST /collections': 'editor',
   'GET /collections/:name': 'viewer',
@@ -136,6 +142,8 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /content/entries/:id/versions': 'viewer',
   'GET /content/entries/:id/versions/:version': 'viewer',
   'POST /content/entries/:id/revert': 'editor',
+  /** Fills a table with made-up rows: the same power as adding rows by hand. */
+  'POST /content/tables/:table/generate': 'editor',
   'GET /settings/network': 'viewer',
   'PUT /settings/network': 'admin',
   'GET /settings/faults': 'viewer',
@@ -191,6 +199,11 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'GET /mcp': 'owner',
   'PUT /mcp/settings': 'owner',
   'GET /mcp/token': 'owner',
+  /** A named token per agent (T17.M19): tokens and who is connected belong to this computer, like the rest of MCP. */
+  'GET /mcp/agents': 'owner',
+  'POST /mcp/agents': 'owner',
+  'DELETE /mcp/agents/:id': 'owner',
+  'GET /mcp/connections': 'owner',
   'GET /mcp/activity': 'viewer',
   /** The MCP tools report each call with the backend's own token. */
   'POST /mcp/activity': 'owner',
@@ -209,9 +222,10 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
 export const READ_DEFINITION_ROUTES: ReadonlySet<string> = new Set(['GET /definition', 'GET /test-snapshot']);
 
 /** Fields of `backend.json` that are settings, not content: changing them takes an admin. */
-const SETTINGS_FIELDS = ['publicAccess', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
+const SETTINGS_FIELDS = ['publicAccess', 'listenOnNetwork', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
 const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   publicAccess: 'open',
+  listenOnNetwork: true,
   port: 8443,
   https: true,
   certsDir: undefined,

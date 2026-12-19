@@ -22,13 +22,18 @@ const definition = {
   collections: [],
 };
 
-function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, hasCa: true, lan: '192.168.1.20' } }: { backend?: BackendStatus; role?: Role; certs?: CertInfo } = {}) {
+function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] } }: { backend?: BackendStatus; role?: Role; certs?: CertInfo } = {}) {
   const puts: HttpRequest[] = [];
+  const trust = { path: '/work/shop', required: true, trusted: true, handlers: 2 };
   const api = makeApi({
     admin: adminRoutes({
       'GET /definition': () => definition,
       'PUT /definition': (request) => (puts.push(request), JSON.parse(request.body ?? '{}') as unknown),
       'GET /stats': () => ({}),
+      'GET /trust': () => trust,
+      'GET /access-key': () => ({ key: 'a'.repeat(64) }),
+      'POST /access-key/rotate': () => ({ key: 'b'.repeat(64) }),
+      'PUT /trust': (request) => (puts.push(request), Object.assign(trust, JSON.parse(request.body ?? '{}') as { trusted: boolean })),
       'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }),
     }),
     certInfo: () => Promise.resolve(certs),
@@ -49,7 +54,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
   it('AC-D4-1: lists the sections and shows one at a time', async () => {
     setup();
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Simulate', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Backup']);
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Simulate', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Folder trust', 'Backup']);
     expect(within(nav).getByRole('button', { name: 'Server and HTTPS' })).toHaveAttribute('aria-current', 'page');
     expect(await server()).toBeVisible();
     await userEvent.click(within(nav).getByRole('button', { name: 'Automated tests' }));
@@ -117,7 +122,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
   });
 
   it('AC-D4-4: says HTTPS is off when there is no certificate, and creates one in place of the CLI hint', async () => {
-    const { api } = setup({ certs: { hasCert: false, hasCa: false, lan: null } });
+    const { api } = setup({ certs: { hasCert: false, hasCa: false, lan: null, missingAddresses: [] } });
     const section = await server();
     const off = await within(section).findByRole('status', { name: 'HTTPS is off' });
     expect(off).toHaveTextContent('There is no certificate yet, so shop responds over plain HTTP.');
@@ -126,6 +131,126 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(api.engineCli).toHaveBeenCalledWith('/work/shop', { kind: 'certs' });
     expect(await within(section).findByText('Certificate written to /work/shop/.data/certs. Restart shop to use it.')).toBeInTheDocument();
     expect(section).not.toHaveTextContent('trust mac');
+  });
+
+  it('AC-M1: Folder trust shows the state and Stop trusting sends PUT trusted: false', async () => {
+    const { puts } = setup();
+    await userEvent.click(await screen.findByRole('button', { name: 'Folder trust' }));
+    const section = await screen.findByRole('region', { name: 'Folder trust' });
+    expect(await within(section).findByText('Trusted')).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: 'Stop trusting' }));
+    await waitFor(() => {
+      expect(puts.map((request) => request.path)).toContain('/trust');
+    });
+    expect(body(puts.find((request) => request.path === '/trust'))).toEqual({ trusted: false });
+    expect(await within(section).findByText('Not trusted')).toBeInTheDocument();
+  });
+
+  it('AC-M1: no Folder trust section below owner', async () => {
+    setup({ role: 'admin' });
+    await server();
+    expect(screen.queryByRole('button', { name: 'Folder trust' })).toBeNull();
+  });
+
+  it('AC-M2: the Listen on your network switch shows the address and saves listenOnNetwork, with a restart', async () => {
+    const { puts, api } = setup();
+    const section = await server();
+    const network = await within(section).findByRole('switch', { name: 'Listen on your network' });
+    expect(network).toHaveAttribute('aria-checked', 'true');
+    expect(section).toHaveTextContent('at 192.168.1.20');
+    await userEvent.click(network);
+    expect(bar()).toHaveTextContent('listen on your network');
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save and restart' }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(body(puts[0])).toMatchObject({ listenOnNetwork: false });
+    expect(body(puts[0])).not.toHaveProperty('publicAccess');
+    await waitFor(() => {
+      expect(api.startBackend).toHaveBeenCalled();
+    });
+  });
+
+  it('AC-M2: Key is offered locally, shows the key with Copy, and Rotate asks first', async () => {
+    const { puts } = setup();
+    const section = await server();
+    expect(within(section).queryByText('Access key')).toBeNull();
+    await userEvent.selectOptions(await within(section).findByLabelText('Public API access'), 'key');
+    expect(await within(section).findByText('a'.repeat(64))).toBeInTheDocument();
+    expect(within(section).getByText('Key mode starts when you save.')).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Copy access key' })).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: 'Rotate' }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rotate' }));
+    expect(await within(section).findByText('b'.repeat(64))).toBeInTheDocument();
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(body(puts[0])).toMatchObject({ publicAccess: 'key' });
+  });
+
+  it('AC-M12: says the network address changed and remakes the certificate in one press', async () => {
+    const { api } = setup({ certs: { hasCert: true, hasCa: true, lan: '192.168.7.9', missingAddresses: ['192.168.7.9'] } });
+    const section = await server();
+    const card = await within(section).findByRole('status', { name: 'Network address changed' });
+    expect(card).toHaveTextContent('Your network address changed. Make a new certificate so phones trust it.');
+    expect(card).toHaveTextContent('192.168.7.9');
+    vi.mocked(api.engineCli).mockResolvedValue({ code: 0, stdout: '', stderr: 'Certificate written to /work/shop/.data/certs.\n' });
+    await userEvent.click(within(card).getByRole('button', { name: 'Remake certificate' }));
+    expect(api.engineCli).toHaveBeenCalledWith('/work/shop', { kind: 'certs' });
+  });
+
+  it('AC-M12: a certificate that names every address shows no warning', async () => {
+    setup();
+    const section = await server();
+    expect(await within(section).findByRole('status', { name: 'HTTPS is on' })).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: 'Remake certificate' })).toBeNull();
+  });
+
+  it('AC-M23: UX-5 with no certificate the HTTPS switch reads off, like the card, until Create certificate turns it on', async () => {
+    let hasCert = false;
+    const api = makeApi({
+      admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
+      certInfo: () => Promise.resolve({ hasCert, hasCa: hasCert, lan: null, missingAddresses: [] }),
+    });
+    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
+    const section = await server();
+    const off = await within(section).findByRole('status', { name: 'HTTPS is off' });
+    const https = within(section).getByRole('switch', { name: 'HTTPS' });
+    expect(https).toHaveAttribute('aria-checked', 'false');
+    expect(https).toBeDisabled();
+    vi.mocked(api.engineCli).mockImplementation(() => {
+      hasCert = true;
+      return Promise.resolve({ code: 0, stdout: '', stderr: 'Certificate written.\n' });
+    });
+    await userEvent.click(within(off).getByRole('button', { name: 'Create certificate' }));
+    expect(await within(section).findByRole('status', { name: 'HTTPS is on' })).toBeInTheDocument();
+    expect(within(section).getByRole('switch', { name: 'HTTPS' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('AC-M23: UX-19 no section repeats the save-bar explanation, and long help is one line plus ?', async () => {
+    localStorage.clear();
+    setup();
+    await server();
+    const nav = screen.getByRole('navigation', { name: 'Settings sections' });
+    for (const button of within(nav).getAllByRole('button')) {
+      fireEvent.click(button);
+      expect(screen.queryAllByText(/wait in the save bar/)).toHaveLength(0);
+    }
+    // Help written with inline code (a template example) stays as written; plain help is one sentence.
+    for (const help of [...document.querySelectorAll('.settings-row-help')].filter((el) => el.querySelector('code') === null)) {
+      expect(help.textContent.replace(/\?$/, '').trim(), help.textContent).not.toMatch(/\.\s+\S/);
+    }
+  });
+
+  it('AC-M16: Settings holds Hide all tips, which turns every tip off', async () => {
+    localStorage.clear();
+    setup();
+    await server();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide all tips' }));
+    expect(localStorage.getItem('mockyard.tips.enabled')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Show tips' })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-nudge]')).toHaveLength(0);
   });
 
   it('AC-D4-4: shows HTTPS on with the trust state, and making a new certificate asks first', async () => {
@@ -147,16 +272,17 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const api = makeApi({
       capabilities: WEB_CAPABILITIES,
       admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
-      certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20' }),
+      certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] }),
     });
     renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
     const section = await server();
     expect(await within(section).findByText(/Device discovery and installing the CA run in the desktop app/)).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Make a new certificate…' })).toBeInTheDocument();
     expect(within(section).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
-    expect(within(section).queryByRole('button', { name: /Android|iOS|simulator/i })).toBeNull();
+    // `?` help may mention a simulator; only real buttons are device actions.
+    expect(within(section).queryAllByRole('button', { name: /Android|iOS|simulator/i }).filter((el) => el.tagName === 'BUTTON')).toHaveLength(0);
     expect(api.listDevices).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText('Public API access')).toBeNull();
+    expect(screen.getByLabelText('Public API access')).toHaveDisplayValue('Open');
   });
 
   it('AC-D4-5: checks whether a browser call from a pasted origin would pass, with the settings on screen', async () => {
@@ -180,6 +306,12 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(bar()).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Push and webhooks' }));
     expect(screen.getByRole('region', { name: 'Push and webhooks' })).toHaveTextContent('Push keys are shown to admins only.');
+  });
+
+  it('AC-M23: UX-4 the stopped-server port starts at the suggested port when there is one', async () => {
+    setup({ backend: { ...STOPPED, state: 'error', error: 'port 8556 is already in use', suggestedPort: 8600 } });
+    const section = await server();
+    expect(within(section).getByLabelText('Port')).toHaveValue('8600');
   });
 
   it('AC-D4-8: while the backend cannot start on a taken port, it says so and starts on another', async () => {
@@ -237,7 +369,8 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const simulate = screen.getByRole('region', { name: 'Simulate' });
     const simulation = await within(simulate).findByRole('switch', { name: 'Simulation' });
     expect(simulation).toBeChecked();
-    expect(within(simulate).getByText(/5% server errors \(500\)\. Turn it off here or from the bar on any screen\./)).toBeInTheDocument();
+    expect(within(simulate).getByText(/5% server errors \(500\)\./)).toBeInTheDocument();
+    expect(within(simulate).getByRole('button', { name: 'Turn it off here or from the bar on any screen.' })).toBeInTheDocument();
     await userEvent.click(simulation);
     expect(simulation).not.toBeChecked();
     expect(within(simulate).getByLabelText('Server errors')).toHaveValue('0');

@@ -3,12 +3,15 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 
 import { loopbackHost, sameToken } from '../admin.ts';
+import type { AgentRegistry, McpConnections } from './agents.ts';
 import { isProfile, narrow, parseToolList, type McpPermissions } from './permissions.ts';
 import { createMcpServer } from './server.ts';
 import { MCP_TOOLS, type McpTool, type ToolContext } from './tools.ts';
 
 /** The one path the MCP listener answers. */
 export const MCP_PATH = '/mcp';
+/** What the Connected list calls a caller that used the shared token. */
+export const SHARED_TOKEN_NAME = 'Shared token';
 const MAX_BODY = 4 * 1024 * 1024;
 
 export interface McpHttpOptions {
@@ -18,11 +21,17 @@ export interface McpHttpOptions {
   /** The permissions every request starts from, read per request so a change in the app applies at once. */
   permissions: () => McpPermissions;
   tools?: readonly McpTool[];
+  /** Named agent tokens (T17.M19). A request may carry one of these instead of the shared `token`. */
+  agents?: AgentRegistry;
+  /** Where each call is noted, for the Connected list. */
+  connections?: McpConnections;
 }
 
 /** Headers a client sends to narrow its own permissions (the `mcp` command passes `--profile` and `--disable-tools` this way). */
 export const PROFILE_HEADER = 'x-tempo-mcp-profile';
 export const DISABLE_TOOLS_HEADER = 'x-tempo-mcp-disable-tools';
+/** Sent by the `mcp` command's relay so the Connected list can tell stdio from HTTP. */
+export const TRANSPORT_HEADER = 'x-tempo-mcp-transport';
 
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const isLoopback = (address: string | undefined): boolean => address !== undefined && LOOPBACK_ADDRESSES.has(address);
@@ -83,8 +92,14 @@ export function createMcpHttpHandler(options: McpHttpOptions): (req: IncomingMes
       if (origin !== undefined && !loopbackOrigin(origin)) return refuse(res, 403, 'Origin not allowed.');
       if (path !== MCP_PATH) return refuse(res, 404, 'Not found. The MCP endpoint is /mcp.');
       if (req.method !== 'POST') return refuse(res, 405, 'This server is stateless: send every message with POST.', { allow: 'POST' });
-      if (!sameToken(bearer(req), options.token)) return refuse(res, 401, 'Missing or wrong MCP token.', { 'www-authenticate': 'Bearer' });
-      await answerMcp(req, res, options.permissions(), options.context, tools);
+      const presented = bearer(req);
+      // The shared token (kept for older setups) or the token of a named agent; a revoked agent's token is neither.
+      const agent = sameToken(presented, options.token) ? undefined : options.agents?.authenticate(presented);
+      if (agent === undefined && !sameToken(presented, options.token)) return refuse(res, 401, 'Missing or wrong MCP token.', { 'www-authenticate': 'Bearer' });
+      options.connections?.record({ agentId: agent?.id ?? null, name: agent?.name ?? SHARED_TOKEN_NAME, transport: req.headers[TRANSPORT_HEADER] === 'stdio' ? 'stdio' : 'http' });
+      // An agent may be narrower than the app's setting, never wider.
+      const base = options.permissions();
+      await answerMcp(req, res, agent === undefined ? base : narrow(base, { profile: agent.profile }), options.context, tools);
     })();
   };
 }

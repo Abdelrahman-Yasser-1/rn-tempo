@@ -2,11 +2,12 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 import { isSensitiveKey } from './shared/redact.ts';
 
-import { FIRST, LAST, Rng, WORDS } from './import/generate.ts';
+import { Fake } from './fake.ts';
+import type { Rng } from './import/generate.ts';
 
 /**
  * Logic-less dynamic values for responses: `{{params.id}}`, `{{query.q}}`, `{{body.user.name}}`, `{{headers.x_request_id}}`,
- * `{{user.id}}`, `{{now}}`, `{{uuid}}`, `{{seq}}`, `{{random.int 1 100}}`, `{{fake.name}}` and the `{{with.x}}` values of a
+ * `{{user.id}}`, `{{now}}`, `{{uuid}}`, `{{seq}}`, `{{random.int 1 100}}`, `{{fake.name}}` (see `fake.ts` for every `fake.*` helper) and the `{{with.x}}` values of a
  * template reference.
  *
  * There is no evaluation here. A tiny tokenizer cuts a string at `{{ ... }}`; each token is a dotted path of
@@ -48,6 +49,10 @@ export interface PlaceholderContext {
   /** The value of `{{seq}}` for this request (the same for every use in one response). */
   seq: () => number;
   rng: Rng;
+  /** Where this server is reached (`http://host:port`), so `{{fake.image}}` gives an address a phone can open. */
+  origin?: string | undefined;
+  /** The public prefix of a team-server mount. */
+  prefix?: string | undefined;
   /** Extra roots: `with` (a template reference's values), or `status`, `message` and `errors` in an error template. */
   vars?: Record<string, unknown> | undefined;
   /** When set, a lone `{{body}}` is this (the endpoint's answer, inside the success wrapper), not the request body. */
@@ -117,21 +122,6 @@ function walk(value: unknown, segments: readonly string[]): unknown {
   return current;
 }
 
-function fakeValue(kind: string | undefined, rng: Rng): string | undefined {
-  switch (kind) {
-    case 'name':
-      return `${rng.pick(FIRST)} ${rng.pick(LAST)}`;
-    case 'email':
-      return `${rng.pick(WORDS)}.${rng.hex(4)}@example.com`;
-    case 'sentence': {
-      const words = Array.from({ length: rng.int(5, 9) }, () => rng.pick(WORDS));
-      return `${words.join(' ').replace(/^./, (first) => first.toUpperCase())}.`;
-    }
-    default:
-      return undefined;
-  }
-}
-
 function lookup(token: Token, ctx: PlaceholderContext): unknown {
   const [root, ...rest] = token.path;
   switch (root) {
@@ -166,7 +156,7 @@ function lookup(token: Token, ctx: PlaceholderContext): unknown {
       return ctx.rng.int(low, high);
     }
     case 'fake':
-      return rest.length === 1 ? fakeValue(rest[0], ctx.rng) : undefined;
+      return rest.length === 1 ? new Fake(ctx.rng, { now: ctx.now, ...(ctx.origin === undefined ? {} : { origin: ctx.origin }), ...(ctx.prefix === undefined ? {} : { prefix: ctx.prefix }) }).helper(rest[0] ?? '', token.args) : undefined;
     default:
       return root !== undefined && ctx.vars !== undefined && Object.hasOwn(ctx.vars, root) ? walk(ctx.vars[root], rest) : undefined;
   }

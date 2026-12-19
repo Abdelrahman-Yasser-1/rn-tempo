@@ -21,6 +21,7 @@ import { directionOf, missingLocales, typeSummary } from './entries';
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
 
 import './entries.css';
+import { Skeleton } from '../ui/Skeleton';
 
 /** How often the entries are read again, so a scheduled entry turns Published on its own. */
 const REFRESH_MS = 5000;
@@ -78,9 +79,9 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
       </div>
       {full && canWrite ? <p className="muted content-line">This type holds one entry. Edit it, or delete it to start again.</p> : null}
       <ErrorNote error={page.error} />
-      <div className="content-scroll">
+      <div className="content-scroll" data-scroll-x>
         {page.data === undefined ? (
-          page.isError ? null : <p className="muted content-empty" role="status">Loading the entries…</p>
+          page.isError ? null : <Skeleton label="Reading the entries" variant="list" />
         ) : items.length === 0 ? (
           <p className="content-empty">{status === '' && q === '' ? (canWrite ? 'No entries yet. Choose New entry to write the first one.' : 'No entries yet.') : 'No entry matches.'}</p>
         ) : (
@@ -105,7 +106,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                     </td>
                     <td>
                       <EntryStatusChip status={entry.status} />
-                      {entry.status === 'scheduled' && entry.publishAt !== null ? <span className="muted">{` ${whenText(entry.publishAt)}`}</span> : null}
+                      {entry.status === 'scheduled' && entry.publishAt !== null ? <span className="muted"> <time dateTime={entry.publishAt}>{whenText(entry.publishAt)}</time></span> : null}
                     </td>
                     <td>
                       {type.localized === true ? (
@@ -117,7 +118,9 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                         <span className="muted">{`${config.defaultLocale} only`}</span>
                       )}
                     </td>
-                    <td className="v">{whenText(entry.updatedAt)}</td>
+                    <td className="v">
+                      <time dateTime={entry.updatedAt}>{whenText(entry.updatedAt)}</time>
+                    </td>
                   </tr>
                 );
               })}
@@ -197,7 +200,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   };
 
   if (types.isError || config.isError) return <div className="content-legacy"><ErrorNote error={types.error ?? config.error} /></div>;
-  if (types.data === undefined || config.data === undefined) return <p className="muted content-empty" role="status">Loading the content…</p>;
+  if (types.data === undefined || config.data === undefined) return <Skeleton label="Reading the content" variant="list" />;
   const settings = config.data;
 
   const typeDialogs = (

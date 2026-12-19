@@ -13,6 +13,35 @@ export const TYPE_WORDS: Record<ContentFieldType, string> = {
   list: 'List of texts',
 };
 
+/** One short qualifier per field type for an editor's label, in D1's `TITLE · AR` shape (UX-23). */
+export const FIELD_WORDS: Record<ContentFieldType, string> = {
+  string: 'text',
+  text: 'long text',
+  richText: 'Markdown',
+  number: 'number',
+  boolean: 'yes or no',
+  date: 'date',
+  enum: 'one of a list',
+  media: 'file',
+  json: 'JSON',
+  list: 'list',
+};
+
+/** The whole words of a name: `publishDate`, `created_at` and `release date` split into their words. */
+const wordsOf = (text: string): string[] =>
+  text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word !== '');
+
+/**
+ * A field's label: its name and the type once, left off when the name already says it in whole words
+ * ("update" does not say "date"). A required field's * is drawn beside it, hidden from screen readers,
+ * and the control carries aria-required (UX-23).
+ */
+export function fieldLabel(name: string, word: string): string {
+  const own = new Set(wordsOf(name));
+  const says = wordsOf(word).every((part) => own.has(part));
+  return `${name}${says ? '' : ` · ${word}`}`;
+}
+
 export const STATUS_WORDS: Record<EntryStatus, string> = { draft: 'Draft', published: 'Published', scheduled: 'Scheduled' };
 
 export const labelOf = (item: { name: string; label?: string }): string => (item.label !== undefined && item.label !== '' ? item.label : item.name);

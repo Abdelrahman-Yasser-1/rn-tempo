@@ -13,6 +13,7 @@ import type { ShowTarget } from './checklist';
 import { createDemo, DEMO_NAME } from './demo';
 import { callLine, FRAMEWORK_CHOICES, ONBOARDING_STEPS, readOnboarding, saveOnboarding, setupBackend, type OnboardingState } from './onboardingState';
 import './guide.css';
+import { Radio } from '../ui/controls';
 
 /** The tour that Next steps offers once: Mocks, where most people start. */
 const FIRST_TOUR: ShowTarget = { page: 'endpoints', place: 'mocks' };
@@ -111,7 +112,7 @@ export function Onboarding({
     </p>
   );
   return (
-    <section className="guide-onboarding" aria-labelledby={`${id}-title`}>
+    <section className="guide-onboarding" aria-labelledby={`${id}-title`} data-nudge="setup">
       <div className="guide-onboarding-head">
         <h2 id={`${id}-title`}>Set up</h2>
         <span className="signal-muted">
@@ -143,8 +144,7 @@ export function Onboarding({
           <legend>What does your app use? It picks the snippet in Connect and the CORS check for web apps.</legend>
           {FRAMEWORK_CHOICES.map((choice) => (
             <label key={choice.id}>
-              <input
-                type="radio"
+              <Radio
                 name={`${id}-framework`}
                 checked={framework === choice.id}
                 onChange={() => { saveOnboarding({ framework: choice.id }); }}

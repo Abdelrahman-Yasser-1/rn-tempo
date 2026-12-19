@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
+import type { GenerateRowsResult } from '../api/admin-api.gen';
 import type { FieldDef } from '../api/types';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
@@ -127,4 +128,45 @@ export function ImportPreviewDialog({ table, fileName, plan, busy, error, onClos
       </div>
     </Modal>
   );
+}
+
+/** Generate rows (M21): a count from 1 to 1000 and an optional seed; the same seed makes the same rows again. */
+export function GenerateRowsDialog({ table, busy, error, onClose, onGenerate }: Readonly<{ table: string; busy: boolean; error: unknown; onClose: () => void; onGenerate: (input: { count: number; seed?: string }) => void }>) {
+  const [count, setCount] = useState('20');
+  const [seed, setSeed] = useState('');
+  const amount = Number(count);
+  const valid = Number.isInteger(amount) && amount >= 1 && amount <= 1000;
+  return (
+    <Modal title={`Generate rows for ${table}`} onClose={onClose}>
+      <form
+        className="stack"
+        aria-label={`Generate rows for ${table}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (valid && !busy) onGenerate({ count: amount, ...(seed.trim() === '' ? {} : { seed: seed.trim() }) });
+        }}
+      >
+        <p className="muted">Adds made-up records that fit each field of {table}. Fields with a rule, such as an enum or a unique value, are respected.</p>
+        <label className="stack tight">
+          How many rows (1 to 1000)
+          <input type="number" min={1} max={1000} step={1} inputMode="numeric" value={count} aria-invalid={!valid} disabled={busy} onChange={(event) => { setCount(event.target.value); }} />
+        </label>
+        <label className="stack tight">
+          Seed (optional)
+          <input value={seed} placeholder="Leave empty for a new one" autoComplete="off" disabled={busy} onChange={(event) => { setSeed(event.target.value); }} />
+        </label>
+        <p className="muted">The same seed on the same fields gives the same rows.</p>
+        <ErrorNote error={error === null ? null : errorMessage(error)} />
+        <div className="row end">
+          <button type="button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="primary" disabled={!valid || busy}>{busy ? 'Generating…' : 'Generate'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** What the engine answered, as one sentence for the table's status line. */
+export function generatedNote(result: GenerateRowsResult): string {
+  return `Generated ${String(result.created)} ${result.created === 1 ? 'row' : 'rows'}. Seed ${result.seed} makes them again.`;
 }

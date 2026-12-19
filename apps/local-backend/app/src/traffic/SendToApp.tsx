@@ -9,6 +9,7 @@ import { useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { Switch } from '../ui/controls';
 import {
   deliveryState,
   liveEndpoints,
@@ -262,15 +263,7 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
                 <p className="traffic-muted">Leave Title and Body empty for a silent data push.</p>
                 {platform === 'apns' ? (
                   <label className="traffic-follow">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      className="traffic-switch"
-                      checked={push.sandbox}
-                      onChange={(event) => {
-                        setPush({ ...push, sandbox: event.target.checked });
-                      }}
-                    />
+                    <Switch label="Sandbox (development builds)" checked={push.sandbox} onChange={(sandbox) => { setPush({ ...push, sandbox }); }} />
                     Sandbox (development builds)
                   </label>
                 ) : null}

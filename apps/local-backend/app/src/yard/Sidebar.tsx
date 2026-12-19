@@ -12,7 +12,6 @@ import { revealTitle } from '../commands/registry';
 import { useMe } from '../hooks/team';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { BackendState, backendPort, STATE_WORD } from './BackendState';
-import { DeviceQrSheet } from './DeviceQrSheet';
 import { PLACE_NAMES } from './places';
 import type { SignalAction, SignalState } from './signalStore';
 
@@ -56,7 +55,6 @@ export function Sidebar({
     returnFocus: HTMLElement;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const report = (error: unknown) => {
     setError(error instanceof Error ? error.message : String(error));
   };
@@ -163,18 +161,6 @@ export function Sidebar({
             },
           ]
         : []),
-      ...(api.team === null
-        ? [
-            {
-              id: 'qr',
-              label: 'Show device QR…',
-              disabledReason: backend.state === 'running' ? undefined : 'Start the backend first',
-              onSelect: () => {
-                setQrFor(backend);
-              },
-            },
-          ]
-        : []),
       {
         id: 'copy',
         label: 'Copy address',
@@ -231,9 +217,7 @@ export function Sidebar({
     <nav id="signal-backends" className="signal-sidebar" aria-label="Backends" hidden={hidden} ref={root}>
       <div className="yard-list-head">
         <h2>Backends</h2>
-        <span className="yard-count" aria-label={`${running} of ${backends.length} running`}>
-          {running}/{backends.length}
-        </span>
+        <span className="yard-count">· {running === backends.length ? `${String(running)} running` : `${String(running)} of ${String(backends.length)} running`}</span>
         {canCreate && (
           <button type="button" className="signal-quiet" aria-label="New backend" title="New backend" onClick={onCreate}>
             ＋
@@ -289,14 +273,6 @@ export function Sidebar({
         }}
         items={menu ? menuItems(menu.backend) : []}
       />
-      {qrFor && (
-        <DeviceQrSheet
-          backend={qrFor}
-          onClose={() => {
-            setQrFor(null);
-          }}
-        />
-      )}
     </nav>
   );
 }

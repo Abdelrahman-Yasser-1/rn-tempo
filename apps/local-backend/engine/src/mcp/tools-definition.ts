@@ -1,3 +1,4 @@
+import { UNTRUSTED_DETAIL } from '../folder-trust.ts';
 import { lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -157,7 +158,9 @@ export const DEFINITION_TOOLS: readonly McpTool[] = [
       code: z.string().min(1).describe('The file content.'),
       overwrite: z.boolean().default(false).describe('Replace the file if it exists.'),
     },
-    async run({ dir }, { name, code, overwrite }) {
+    async run({ dir, api }, { name, code, overwrite }) {
+      const trust = await admin(api, 'GET', '/trust') as { required: boolean; trusted: boolean };
+      if (trust.required && !trust.trusted) throw new ToolError(UNTRUSTED_DETAIL);
       if (dir === undefined) throw new ToolError('This server has no backend folder to write handlers in.');
       if (!handlerFileName(name)) throw new ToolError('Use a plain name such as hello.js (letters, digits, dash, underscore).');
       if (Buffer.byteLength(code) > MAX_HANDLER_BYTES) throw new ToolError(`A handler can be at most ${String(MAX_HANDLER_BYTES / 1024)} KB.`);

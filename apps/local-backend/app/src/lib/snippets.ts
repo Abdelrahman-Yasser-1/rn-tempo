@@ -1,5 +1,7 @@
 /** "Connect your app" (T17.F3): a short, copyable snippet per framework for the backend's address on one client. */
 
+import { shellQuote } from './shell';
+
 export type Framework =
   | 'web-vite'
   | 'web-next'
@@ -63,8 +65,46 @@ export interface Snippet {
 
 const CA = '"$(mkcert -CAROOT)/rootCA.pem"';
 
-/** The snippet for a framework and an address. `path` is an example route of the backend, such as `/products`. */
+/** The header a backend in Key mode asks for (M2). */
+export const ACCESS_KEY_HEADER = 'x-tempo-access-key';
+
+/** Adds the access key header to the calls in a snippet, for a backend whose Public API access is Key. */
+function withAccessKey(framework: Framework, snippet: Snippet, key: string): Snippet {
+  const header = `'${ACCESS_KEY_HEADER}': '${key}'`;
+  const change = (code: string): string => {
+    switch (framework) {
+      case 'flutter':
+        return code.replace(/http\.get\((Uri\.parse\([^)]*\))\)/, `http.get($1, headers: {${header}})`);
+      case 'swift':
+        return code
+          .replace(/let \(data, _\) = try await URLSession\.shared\.data\(from: (.*)\)$/m, `var request = URLRequest(url: $1)\nrequest.setValue("${key}", forHTTPHeaderField: "${ACCESS_KEY_HEADER}")\nlet (data, _) = try await URLSession.shared.data(for: request)`);
+      case 'kotlin':
+        return code.replace(/val body = java\.net\.URL\((.*)\)\.readText\(\)/, `val connection = java.net.URL($1).openConnection()\nconnection.setRequestProperty("${ACCESS_KEY_HEADER}", "${key}")\nval body = connection.getInputStream().bufferedReader().readText()`);
+      case 'curl':
+        return code.replace(/^curl /, `curl -H ${shellQuote(`${ACCESS_KEY_HEADER}: ${key}`)} `);
+      default:
+        return code.replace(/fetch\((`[^`]*`)\)/, `fetch($1, { headers: { ${header} } })`);
+    }
+  };
+  return { ...snippet, blocks: snippet.blocks.map((block) => (block.code.includes('NODE_EXTRA_CA_CERTS') || block.caption.startsWith('.env') || block.caption.startsWith('Expo (.env)') ? block : { ...block, code: change(block.code) })) };
+}
+
+/**
+ * The snippet for a framework and an address. `path` is an example route of the backend, such as `/products`. With
+ * `accessKey` (the backend's Public API access is Key) every call sends the `x-tempo-access-key` header.
+ */
 export function snippetFor(
+  framework: Framework,
+  url: string,
+  path: string,
+  https: boolean,
+  accessKey?: string,
+): Snippet {
+  const snippet = plainSnippetFor(framework, url, path, https);
+  return accessKey === undefined ? snippet : withAccessKey(framework, snippet, accessKey);
+}
+
+function plainSnippetFor(
   framework: Framework,
   url: string,
   path: string,
@@ -173,7 +213,7 @@ export function snippetFor(
         blocks: [
           {
             caption: 'Terminal',
-            code: https ? `curl --cacert ${CA} ${url}${example}` : `curl ${url}${example}`,
+            code: https ? `curl --cacert ${CA} ${shellQuote(`${url}${example}`)}` : `curl ${shellQuote(`${url}${example}`)}`,
           },
         ],
         notes: [],

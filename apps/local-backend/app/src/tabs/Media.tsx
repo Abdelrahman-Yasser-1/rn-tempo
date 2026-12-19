@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { CopyButton } from '../ui/CopyButton';
 import { EmptyState, ErrorNote } from '../ui/bits';
 import { Write } from '../hooks/team';
+import { Skeleton } from '../ui/Skeleton';
 
 /**
  * A preview made only from bytes Rust sent for an image, video or audio file, shown through a `blob:` URL.
@@ -201,7 +202,7 @@ export function Media({ backend }: { backend: BackendStatus }) {
       )}
       <ErrorNote error={[upload.error, dropped.error, download.error, page.error].find((item) => item !== null) ?? null} />
       {page.data === undefined ? (
-        <p className="muted">Loading…</p>
+        <Skeleton label="Reading the files" variant="list" rows={4} />
       ) : items.length === 0 ? (
         <EmptyState>{filter === '' && q === '' ? 'No files yet. Choose Upload files, or drop some here.' : 'No file matches.'}</EmptyState>
       ) : (

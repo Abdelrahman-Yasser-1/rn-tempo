@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type {
   RunnerExample,
@@ -25,6 +25,8 @@ const VIEW_NAMES: Record<View, string> = {
 };
 
 export type ResponsePaneProps = Readonly<{
+  /** The Response below switch, shown in the head (UX-15). */
+  layoutToggle?: ReactNode;
   response: RunnerResponse | undefined;
   error: string | null;
   sending: boolean;
@@ -296,6 +298,7 @@ export function ResponsePane({
   examples = [],
   saveExample,
   deleteExample,
+  layoutToggle,
 }: ResponsePaneProps) {
   const [view, setView] = useState<View>('body');
   const [savingMock, setSavingMock] = useState(false);
@@ -313,15 +316,19 @@ export function ResponsePane({
       />
     );
   const picker = <ExamplePicker examples={examples} onOpen={setOpenExample} />;
+  // The layout switch shows in every state, not only once a response has come (UX-15).
+  const emptyHead = layoutToggle === undefined ? null : <div className="runner-response-head">{layoutToggle}</div>;
   if (sending)
     return (
       <section className="runner-response" aria-label="Response">
+        {emptyHead}
         <p className="runner-muted">Sending…</p>
       </section>
     );
   if (error !== null)
     return (
       <section className="runner-response" aria-label="Response">
+        {emptyHead}
         <p role="alert" className="runner-error">
           {error}
         </p>
@@ -330,6 +337,7 @@ export function ResponsePane({
   if (response === undefined)
     return (
       <section className="runner-response" aria-label="Response">
+        {emptyHead}
         <p className="runner-muted">Send the request to see its response here.</p>
         {picker}
       </section>
@@ -371,6 +379,7 @@ export function ResponsePane({
           </button>
         )}
         {picker}
+        {layoutToggle}
       </div>
       {response.localToken !== undefined && (
         <p className="runner-muted runner-local-token" role="status">

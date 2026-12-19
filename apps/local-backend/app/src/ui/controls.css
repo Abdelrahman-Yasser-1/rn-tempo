@@ -1,0 +1,356 @@
+/* The Night Yard controls (T17.M5, T17.M6). Colours, sizes and motion come from the --md-* tokens. */
+
+/* Checkbox and radio: the native input, drawn by the design. It stays a real input for the keyboard and assistive technology. */
+.md-check,
+.md-radio {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--md-control-border);
+  background: var(--md-input);
+  color: var(--md-on-live);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background var(--md-d1), border-color var(--md-d1);
+}
+.md-check {
+  border-radius: 3px;
+}
+.md-radio {
+  border-radius: 50%;
+}
+.md-check:checked,
+.md-radio:checked {
+  border-color: var(--md-live);
+}
+.md-check:checked {
+  background: var(--md-live);
+}
+.md-check:checked::after {
+  content: '';
+  position: absolute;
+  left: 3.5px;
+  top: 0.5px;
+  width: 3px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.md-radio:checked::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--md-live);
+}
+.md-check:focus-visible,
+.md-radio:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.md-check:disabled,
+.md-radio:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-check[aria-invalid='true'],
+.md-radio[aria-invalid='true'] {
+  border-color: var(--md-failed);
+}
+
+/* Switch: 30 by 17 whatever the flex direction of its row (a column flexbox must not turn the width into a height). */
+.md-switch {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 30px;
+  height: 17px;
+  min-width: 30px;
+  min-height: 17px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--md-line2);
+  border-radius: var(--md-full);
+  background: var(--md-elev2);
+  cursor: pointer;
+  transition: background var(--md-d2), border-color var(--md-d2);
+}
+.md-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--md-full);
+  background: var(--md-faint);
+  transition: left var(--md-d2) var(--md-ease), background var(--md-d2);
+}
+.md-switch[aria-checked='true'] {
+  border-color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.md-switch[aria-checked='true'] i {
+  left: 15px;
+  background: var(--md-live);
+}
+.md-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.md-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-switch,
+  .md-switch i,
+  .md-check,
+  .md-radio {
+    transition: none;
+  }
+}
+
+/* Radio cards: a stack of rows, label above description, left aligned. */
+.md-radio-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s2);
+  min-width: 0;
+}
+.md-radio-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--md-s5);
+  padding: var(--md-s4) var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: transparent;
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+  text-align: start;
+  cursor: pointer;
+}
+.md-radio-card:hover {
+  background: var(--md-elev);
+}
+.md-radio-card.on {
+  border-color: var(--md-line3);
+  background: var(--md-elev);
+}
+.md-radio-card .md-radio {
+  margin-top: 2px;
+}
+.md-radio-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+.md-radio-label {
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-medium);
+}
+.md-radio-desc {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  line-height: var(--md-lh-ui);
+}
+
+/* Segmented: one compact row; the native radio is visually hidden and the whole segment is the target. */
+.md-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 1px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-input);
+}
+.md-seg-item {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--md-s5);
+  border-radius: var(--md-r2);
+  color: var(--md-faint);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+  cursor: pointer;
+  user-select: none;
+}
+.md-seg-item:hover {
+  color: var(--md-chalk);
+}
+.md-seg-item.on {
+  background: var(--md-elev2);
+  color: var(--md-chalk);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.md-seg-item:has(:focus-visible) {
+  box-shadow: var(--md-focus);
+}
+.md-seg-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* File picker: one button showing the file (or "Choose file…"), then Clear. */
+.md-file {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--md-s4);
+  min-width: 0;
+}
+.md-file-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s4);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--md-control);
+  padding: 0 var(--md-s5);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r2);
+  background: var(--md-input);
+  color: var(--md-chalk);
+  font: inherit;
+  cursor: pointer;
+}
+.md-file-button:hover:not(:disabled) {
+  border-color: var(--md-line3);
+  background: var(--md-elev);
+}
+.md-file-button:focus-visible,
+.md-file-clear:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.md-file-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-file-preview {
+  display: inline-flex;
+  flex: none;
+}
+.md-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-file-name.empty,
+.md-file-note {
+  color: var(--md-dim);
+}
+.md-file-clear {
+  min-height: var(--md-control);
+  padding: 0 var(--md-s4);
+  border: 1px solid transparent;
+  border-radius: var(--md-r2);
+  background: transparent;
+  color: var(--md-failed);
+  font: inherit;
+  cursor: pointer;
+}
+.md-file-clear:hover:not(:disabled) {
+  background: var(--md-failed-dim);
+}
+
+/* Menu button: a button that opens a list of actions. */
+.md-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s4);
+  min-height: var(--md-control);
+  padding: 0 var(--md-s5);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r2);
+  background: var(--md-input);
+  color: var(--md-chalk);
+  font: inherit;
+  cursor: pointer;
+}
+.md-menu-button:hover:not(:disabled),
+.md-menu-button[aria-expanded='true'] {
+  border-color: var(--md-line3);
+  background: var(--md-elev);
+}
+.md-menu-button:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.md-menu-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-menu-caret {
+  flex: none;
+  color: var(--md-dim);
+}
+
+/* A titled group of controls, in place of a browser fieldset and legend. */
+.md-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.md-field-title {
+  margin: 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
+}
+/* A checkbox with its text beside it. */
+.md-check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--md-s4);
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+  cursor: pointer;
+}
+/* Two or more labelled fields on one row, the label above each input, inputs on one line. */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 11rem);
+  align-items: end;
+  gap: var(--md-s6);
+}
+.field-row > label {
+  min-width: 0;
+  white-space: nowrap;
+}
+.field-row input {
+  width: 100%;
+  min-width: 0;
+}
+.md-file-preview .picked-thumb {
+  width: 28px;
+}
+.md-file-preview .picked-thumb .thumb {
+  height: 20px;
+  width: 28px;
+  object-fit: cover;
+}

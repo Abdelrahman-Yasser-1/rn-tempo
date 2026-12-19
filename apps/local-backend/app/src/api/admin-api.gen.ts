@@ -82,7 +82,7 @@ export interface Stats {
 // ---- scenarios
 
 /** How the scenario of a request was chosen: `then` when an earlier scenario handed over, `normal` when the endpoint responded without one. */
-export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'normal';
+export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'rotation' | 'normal';
 
 /** `GET /scenarios`. */
 export interface Scenarios {
@@ -175,6 +175,32 @@ export interface NetworkDeviceList {
 }
 
 // ---- data, media and users
+
+/** `POST /content/tables/:table/generate`: how many rows were added, the seed that makes them again, and their ids. */
+export interface GenerateRowsResult {
+  created: number;
+  seed: string;
+  ids: number[];
+}
+
+/**
+ * `GET /endpoints/:id/request`: what a route expects in its JSON body. `definition`: the route's own `request`. `builtin`:
+ * the rules of an `auth`, `users` or `graphql` endpoint, with an example that works (the first seed user's login for `auth`
+ * login). `none`: no JSON body rules (a CRUD route reads its fields from its table).
+ */
+export interface EndpointRequestRules {
+  source: 'definition' | 'builtin' | 'none';
+  /** JSON Schema of the body: field names, types and which are required. */
+  body?: unknown;
+  bodyRequired?: boolean;
+  example?: unknown;
+}
+
+/** `POST /endpoints/:id/rotation/reset`: the endpoint's rotation starts again from its first scenario. */
+export interface RotationReset {
+  ok: true;
+  endpointId: string;
+}
 
 /** `GET /data/:collection`. */
 export interface DataPage {
@@ -1199,6 +1225,40 @@ export interface McpToken {
   token: string;
 }
 
+/** One agent in `GET /mcp/agents`. The token is never listed. */
+export interface McpAgent {
+  id: string;
+  name: string;
+  createdAt: string;
+  /** When the agent last called any backend's MCP endpoint, or `null` if it never has. */
+  lastUsedAt: string | null;
+  /** The most the agent may do: `read-only`, `standard` or `full`. The app's own MCP setting can only narrow it further. */
+  profile: 'read-only' | 'standard' | 'full';
+}
+
+/** `POST /mcp/agents` body: `{ name, profile? }`. The answer is `McpAgentCreated`. */
+export interface McpAgentCreate {
+  name: string;
+  profile?: 'read-only' | 'standard' | 'full';
+}
+
+/** `POST /mcp/agents` answer (201): the token is shown this once and stored hashed. */
+export interface McpAgentCreated {
+  id: string;
+  name: string;
+  token: string;
+}
+
+/** One caller in `GET /mcp/connections` (this backend, since it started). `agentId` is `null` for the shared token. */
+export interface McpConnection {
+  agentId: string | null;
+  name: string;
+  transport: 'http' | 'stdio';
+  lastSeenAt: string;
+  /** Seen in the last 60 seconds. */
+  live: boolean;
+}
+
 /** One MCP tool call in the Agent activity feed. */
 export interface AgentActivityEntry {
   id: string;
@@ -1216,4 +1276,23 @@ export interface AgentActivityEntry {
 /** `GET /mcp/activity`: the newest tool calls first. */
 export interface AgentActivityList {
   entries: AgentActivityEntry[];
+}
+
+/** Machine-local folder trust, GET/PUT /__admin/trust. */
+export interface FolderTrustInfo {
+  path: string;
+  trusted: boolean;
+  required: boolean;
+  handlers: number;
+}
+
+/** Local public API key: GET /__admin/access-key and POST /__admin/access-key/rotate (admin only). */
+export interface LocalAccessKey { key: string; }
+
+/** GET /__hub/backends/:id/cert-info, recomputed for the current network. */
+export interface CertificateStatus {
+  hasCert: boolean;
+  hasCa: boolean;
+  lan: string | null;
+  missingAddresses: string[];
 }

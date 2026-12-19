@@ -1,3 +1,4 @@
+import { requestEnvironmentMenu } from '../requests/EnvironmentMenu';
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
 import type { ShowTarget } from '../guide/checklist';
@@ -32,11 +33,12 @@ import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
 import { canShare } from '../share/useShare';
-import { DeviceQrSheet } from './DeviceQrSheet';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
 import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
+import { UsePort } from './UsePort';
+import { TrustNotice } from './TrustNotice';
 import {
   AREA_ABOUT,
   AREA_NAMES,
@@ -46,11 +48,14 @@ import {
   type RailId,
 } from './places';
 import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
+import { Skeleton } from '../ui/Skeleton';
 
 /** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
 const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
 // Each place loads when it first opens, so the first download stays small (AC-LP-6).
 const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
+/** What each place's first-load skeleton looks like. */
+const PLACE_SKELETONS: Record<Place, 'list' | 'table' | 'settings'> = { mocks: 'list', content: 'list', runner: 'list', traffic: 'table', settings: 'settings' };
 const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
 const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
 const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
@@ -78,9 +83,10 @@ function SignalWindow() {
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
+  /** Mocks' routes column, folded with the sidebar shortcut inside Mocks (UX-11). */
+  const [routesHidden, setRoutesHidden] = useState(false);
   /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
   const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
-  const [qrFor, setQrFor] = useState<BackendStatus | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -95,7 +101,8 @@ function SignalWindow() {
   const [narrow, setNarrow] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959px)').matches,
   );
-  const sidebarVisible = state.sidebarVisible ?? !narrow;
+  /** The Backends column belongs to Home only (UX-1); inside a backend the title bar's crumb switches backends. */
+  const sidebarVisible = state.route.kind === 'home' && (state.sidebarVisible ?? !narrow);
   const list = backends.data ?? [];
   const route = state.route;
   const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
@@ -110,6 +117,11 @@ function SignalWindow() {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
   const toggle = () => {
+    // Inside Mocks there is no Backends column; the same shortcut folds the routes column (UX-11).
+    if (state.route.kind === 'place' && state.route.place === 'mocks') {
+      setRoutesHidden((hidden) => !hidden);
+      return;
+    }
     if (sidebarVisible && document.activeElement?.closest('#signal-backends'))
       document.getElementById('signal-sidebar-toggle')?.focus();
     dispatch({ type: 'toggleSidebar', automaticVisible: !narrow });
@@ -226,7 +238,7 @@ function SignalWindow() {
     hasProject: Boolean(backend),
     hasDocs: true,
     desktop: api.capabilities.mode === 'desktop',
-    modalOpen: dialog !== null || connecting !== null || sharing !== null || qrFor !== null || removing !== null || shortcuts || helpPage !== null,
+    modalOpen: dialog !== null || connecting !== null || sharing !== null || removing !== null || shortcuts || helpPage !== null,
     helpAvailable: connecting !== null && helpPage === null,
     tipsEnabled: tips.enabled,
     canShare: canShare(api),
@@ -254,9 +266,6 @@ function SignalWindow() {
       connect: () => {
         if (backend) setConnecting(backend);
       },
-      deviceQr: () => {
-        if (backend) setQrFor(backend);
-      },
       share: () => {
         if (backend) setSharing(backend);
       },
@@ -277,11 +286,21 @@ function SignalWindow() {
           paths: list.filter((b) => b.state === 'running' && canManage(b.path)).map((b) => b.path),
         });
       },
-      activate: open,
+      // ⌘K's Open <backend> switches like the title bar crumb: it keeps the place you are in (UX-1).
+      activate: (path) => {
+        open(path, route.kind === 'place' ? route.place : undefined);
+      },
       place: (place) => {
         dispatch({ type: 'place', place });
       },
+      area: (area) => {
+        dispatch({ type: 'area', area });
+      },
       toggleSidebar: toggle,
+      environment: () => {
+        dispatch({ type: 'place', place: 'runner' });
+        requestEnvironmentMenu();
+      },
       theme: theme.setTheme,
       search: () => {
         setPalette('search');
@@ -318,7 +337,8 @@ function SignalWindow() {
           ? place
           : place === 'runner'
             ? 'requests'
-            : null;
+            : // Traffic and Settings open from a backend's card on Home, so Home stays lit (T17.M15).
+              'home';
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;
@@ -344,8 +364,12 @@ function SignalWindow() {
     <div className="signal-app">
       <div className="signal-window yard-window" data-sidebar={sidebarVisible} data-guide={guideOpen}>
         <Toolbar
-          sidebarVisible={sidebarVisible}
+          sidebarVisible={route.kind === 'home' ? sidebarVisible : undefined}
           backend={backend}
+          backends={list}
+          onSwitch={(path) => {
+            open(path, route.kind === 'place' ? route.place : undefined);
+          }}
           place={route.kind === 'place' ? place : undefined}
           area={route.kind === 'area' ? route.area : undefined}
           canCreate={canCreate}
@@ -389,6 +413,7 @@ function SignalWindow() {
               }}
             />
           )}
+          {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
           {backend && backend.state !== 'running' && (
             <div
               className={`signal-notice ${backend.state}`}
@@ -414,6 +439,7 @@ function SignalWindow() {
               ) : backend.state === 'error' ? (
                 <>
                   <p>{backend.error ?? `${backend.name} could not start.`}</p>
+                  <UsePort backend={backend} disabled={!canManage(backend.path)} />
                   {canManage(backend.path) && (
                     <button
                       type="button"
@@ -452,6 +478,7 @@ function SignalWindow() {
                 onOpenFolder={openFolder}
                 onForget={setRemoving}
                 onShare={setSharing}
+                onConnect={setConnecting}
                 onShowMe={showMe}
                 onGuide={showGuide}
                 canCreate={canCreate}
@@ -461,15 +488,19 @@ function SignalWindow() {
               <RoleProvider role={roleFor(backend.path)}>
                 <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
                   <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
-                  <Suspense fallback={<p className="muted" role="status">{`Loading ${PLACE_NAMES[place]}…`}</p>}>
+                  <Suspense fallback={<Skeleton label={`Reading ${PLACE_NAMES[place]}`} variant={PLACE_SKELETONS[place]} />}>
                   {place === 'runner' ? (
-                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<p className="muted" role="status">Loading Requests…</p>}><RequestsScreen backend={path} /></Suspense>} />
+                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<Skeleton label="Reading Requests" variant="list" />}><RequestsScreen backend={path} /></Suspense>} />
                   ) : place === 'mocks' ? (
                     <BackendOnly
                       backend={backend}
                       show={() => (
                         <MocksScreen
                           backend={backend}
+                          routesHidden={routesHidden}
+                          onToggleRoutes={() => {
+                            setRoutesHidden((hidden) => !hidden);
+                          }}
                           onOpenTable={(name) => {
                             setContentTable({ backend: backend.path, name });
                             open(backend.path, 'content');
@@ -505,7 +536,7 @@ function SignalWindow() {
                 <h1>Backend unavailable</h1>
                 <p>
                   {backends.isPending
-                    ? 'Loading backend…'
+                    ? 'Reading the backend…'
                     : 'This backend is no longer in the list.'}
                 </p>
                 <button
@@ -608,6 +639,14 @@ function SignalWindow() {
             onClose={() => {
               setConnecting(null);
             }}
+            {...(canEditSettings(roleFor(connectBackend.path))
+              ? {
+                  onSettings: () => {
+                    setConnecting(null);
+                    open(connectBackend.path, 'settings');
+                  },
+                }
+              : {})}
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>
@@ -617,14 +656,6 @@ function SignalWindow() {
             backend={list.find((b) => b.path === sharing.path) ?? sharing}
             onClose={() => {
               setSharing(null);
-            }}
-          />
-        )}
-        {qrFor && (
-          <DeviceQrSheet
-            backend={qrFor}
-            onClose={() => {
-              setQrFor(null);
             }}
           />
         )}

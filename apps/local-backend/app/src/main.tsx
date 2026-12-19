@@ -9,8 +9,9 @@ import { withUsage } from './guide/usage';
 import { App } from './shell/App';
 import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
-import './styles.css';
 import './design/tokens.css';
+import './ui/base.css';
+import './styles.css';
 import './yard/yard.css';
 
 // Pick the window chrome before the first render, following the transport selection's build mode.

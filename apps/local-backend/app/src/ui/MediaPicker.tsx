@@ -5,8 +5,10 @@ import { useAdminQuery } from '../hooks/lb';
 import { formatBytes } from '../lib/format';
 import { Thumb } from '../tabs/Media';
 
+import { FilePicker } from './controls';
 import { Modal } from './Modal';
 import { EmptyState, ErrorNote } from './bits';
+import { Skeleton } from './Skeleton';
 
 /** Choose one of the files in the Media tab's library. */
 export function PickDialog({ backend, onPick, onClose }: { backend: string; onPick: (item: MediaItem) => void; onClose: () => void }) {
@@ -28,7 +30,7 @@ export function PickDialog({ backend, onPick, onClose }: { backend: string; onPi
       </label>
       <ErrorNote error={page.error} />
       {page.data === undefined ? (
-        <p className="muted">Loading…</p>
+        <Skeleton label="Reading the files" variant="list" rows={4} />
       ) : items.length === 0 ? (
         <EmptyState>{q === '' ? 'The library is empty. Upload files in the Media tab first.' : 'No file matches.'}</EmptyState>
       ) : (
@@ -68,41 +70,20 @@ export function PickDialog({ backend, onPick, onClose }: { backend: string; onPi
 export function MediaPicker({ backend, label, value, onChange }: { backend: string; label: string; value: string; onChange: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const chosen = useAdminQuery<MediaItem>(backend, `/media/${encodeURIComponent(value)}`, { enabled: value !== '' });
+  const fileName = value === '' ? null : (chosen.data?.originalName ?? (chosen.isError ? 'This file is missing from the library.' : 'Reading the file…'));
   return (
-    <div className="media-picker" role="group" aria-label={label}>
-      {value === '' ? (
-        <span className="muted">No file chosen.</span>
-      ) : chosen.data === undefined ? (
-        <span className="muted">{chosen.isError ? 'This file is missing from the library.' : 'Loading…'}</span>
-      ) : (
-        <div className="row">
-          <div className="picked-thumb">
-            <Thumb backend={backend} item={chosen.data} />
-          </div>
-          <span>{chosen.data.originalName}</span>
-        </div>
-      )}
-      <div className="row">
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          {value === '' ? 'Choose file…' : 'Change file…'}
-        </button>
-        {value === '' ? null : (
-          <button
-            type="button"
-            className="ghost bad"
-            onClick={() => {
-              onChange('');
-            }}
-          >
-            Clear
-          </button>
-        )}
-      </div>
+    <div className="media-picker">
+      <FilePicker
+        label={label}
+        fileName={fileName}
+        preview={chosen.data === undefined ? undefined : <span className="picked-thumb"><Thumb backend={backend} item={chosen.data} /></span>}
+        onPick={() => {
+          setOpen(true);
+        }}
+        onClear={() => {
+          onChange('');
+        }}
+      />
       {open ? (
         <PickDialog
           backend={backend}

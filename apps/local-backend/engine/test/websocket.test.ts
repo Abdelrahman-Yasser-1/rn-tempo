@@ -6,7 +6,7 @@ import { deepEqual, matchesRule, parseJsonPath } from '../src/ws-rules.ts';
 
 import { serve, stopAll } from './helpers.ts';
 import { endpoints, openWs } from './realtime-helpers.ts';
-import { rawCall, startSite, stopTeams } from './team-helpers.ts';
+import { openWrites, rawCall, startSite, stopTeams } from './team-helpers.ts';
 
 afterEach(async () => {
   await stopAll();
@@ -351,6 +351,7 @@ describe('team server', () => {
 
   it('AC-LP-7 serves a websocket under /s/<id>/ of a CI session, and stopping the server closes open sockets', async () => {
     const site = await teamWith({ on: ['products.created'] });
+    await openWrites(site);
     const made = await site.owner.hub('POST', '/backends/demo/api-keys', { name: 'ci', scope: 'sessions' });
     const key = (made.json() as { key: string }).key;
     const session = await rawCall(site.team.port, { method: 'POST', path: '/b/demo/__sessions', headers: { authorization: `Bearer ${key}` } });

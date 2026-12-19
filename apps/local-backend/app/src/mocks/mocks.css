@@ -106,6 +106,31 @@
   font-family: var(--md-mono);
   font-size: var(--md-fs-sm);
 }
+/* A pinned scenario sits under the path, in its status colour (UX-6). */
+.mocks-pin {
+  grid-column: 2 / -1;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
+  padding: 0 var(--md-s2);
+  border-radius: var(--md-r1);
+  font: var(--md-fs-xs) var(--md-mono);
+}
+.mocks-pin.ok {
+  color: var(--md-healthy);
+  background: var(--md-healthy-dim);
+}
+.mocks-pin.warn {
+  color: var(--md-live);
+  background: var(--md-live-dim);
+}
+.mocks-pin.bad {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
 .mocks-stat {
   display: inline-flex;
   align-items: center;
@@ -146,28 +171,34 @@
   min-height: 0;
   overflow: auto;
 }
-.mocks-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--md-s6);
-  padding: var(--md-s8) var(--md-s9) var(--md-s7);
-  border-bottom: 1px solid var(--md-line);
-}
-.mocks-title {
-  font-size: var(--md-fs-title);
-  font-weight: var(--md-fw-semibold);
-  color: var(--md-chalk);
-}
-.mocks-sub {
-  margin: var(--md-s2) 0 0;
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-}
 .mocks-spec {
+  margin: calc(-1 * var(--md-s3)) 0 var(--md-s4);
+  padding: 0 var(--md-s7);
   color: var(--md-faint);
   font-family: var(--md-mono);
   font-size: var(--md-fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Import and Export live behind ⋯ beside + in the Routes header (UX-7). */
+.mocks-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s2);
+  margin-left: auto;
+}
+.mocks-head-tools .mocks-add {
+  margin-left: 0;
+}
+.mocks-routes-head .mocks-more {
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s4);
+  border-color: transparent;
+  background: transparent;
+}
+.mocks-routes-head .mocks-more .md-menu-caret {
+  display: none;
 }
 .mocks-actions {
   display: flex;
@@ -197,6 +228,9 @@
 }
 .mocks-detail-head .mocks-actions {
   margin-left: auto;
+}
+.mocks-detail-tabs {
+  min-width: 0;
 }
 .mocks-empty {
   display: flex;
@@ -310,40 +344,6 @@
   font-family: var(--md-mono);
   font-size: var(--md-fs-xs);
 }
-.mocks-switch {
-  position: relative;
-  flex: none;
-  width: 30px;
-  height: 17px;
-  min-height: 0;
-  padding: 0;
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-full);
-  background: var(--md-elev2);
-  cursor: pointer;
-}
-.mocks-switch i {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: var(--md-full);
-  background: var(--md-faint);
-}
-.mocks-switch[aria-checked='true'] {
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.mocks-switch[aria-checked='true'] i {
-  left: auto;
-  right: 2px;
-  background: var(--md-live);
-}
-.mocks-switch:disabled {
-  cursor: default;
-}
-.mocks-switch:focus-visible,
 .mocks-link:focus-visible,
 .mocks-icon:focus-visible,
 .mocks-add-row:focus-visible {
@@ -398,7 +398,16 @@
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
 }
+/* The hint gives way to the JSON badge: it shortens, the badge never sits over it (UX-14). */
+.mocks-editor-tool > .mocks-muted {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .mocks-chip {
+  flex: none;
   margin-left: auto;
   padding: 0 var(--md-s3);
   border: 1px solid var(--md-line2);
@@ -447,44 +456,6 @@
 /* Responses (E3): "Your app gets", the scenario chips, then the selected scenario or Normal in two columns. */
 .mocks-gets {
   flex-wrap: wrap;
-}
-.mocks-seg {
-  display: inline-flex;
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-r2);
-  overflow: hidden;
-}
-.mocks-seg label {
-  position: relative;
-  display: block;
-}
-.mocks-seg input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.mocks-seg span {
-  display: block;
-  padding: var(--md-s2) var(--md-s4);
-  border-right: 1px solid var(--md-line);
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-}
-.mocks-seg label:last-child span {
-  border-right: 0;
-}
-.mocks-seg input:checked + span {
-  background: var(--md-elev2);
-  color: var(--md-chalk);
-}
-.mocks-seg input:focus-visible + span {
-  outline: 2px solid var(--md-live);
-  outline-offset: -2px;
-}
-.mocks-seg input:disabled + span {
-  opacity: 0.6;
 }
 .mocks-add-scenario {
   margin-left: auto;
@@ -644,11 +615,39 @@
   gap: var(--md-s8);
   padding-top: var(--md-s4);
 }
-.mocks-try-col {
+.mocks-try[data-stacked='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mocks-try-col,
+.mocks-try-details {
   display: flex;
   flex-direction: column;
   gap: var(--md-s3);
   min-width: 0;
+}
+.mocks-try-details[hidden],
+.mocks-try-col[hidden] {
+  display: none;
+}
+/* Request and Response as tabs, when the pane can't hold both (UX-3). */
+.mocks-try-views {
+  display: flex;
+  gap: var(--md-s5);
+  margin-top: var(--md-s4);
+  border-bottom: 1px solid var(--md-line);
+}
+.mocks-try-views [role='tab'] {
+  min-height: var(--md-control);
+  padding: 0 var(--md-s1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.mocks-try-views [role='tab'][aria-selected='true'] {
+  color: var(--md-chalk);
+  box-shadow: inset 0 -2px 0 var(--md-live);
 }
 .mocks-try-col > .mocks-label {
   margin-bottom: 0;
@@ -675,7 +674,8 @@
   display: flex;
   flex: 1;
   align-items: center;
-  min-width: 0;
+  /* The URL never gets narrower than this, at any width (UX-3, M7). */
+  min-width: min(360px, 100%);
   height: 32px;
   padding: 0 0 0 var(--md-s5);
   border: 1px solid var(--md-line2);
@@ -887,15 +887,28 @@
   background: var(--md-panel);
 }
 
-@media (max-width: 959px) {
+/* The routes column never stacks over the route (UX-11): it narrows to 240 px, and ⌃⌘S folds it to a strip. */
+.mocks[data-routes='hidden'] {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+.mocks-routes-strip {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--md-s4);
+  background: var(--md-panel);
+  border-right: 1px solid var(--md-line);
+}
+.mocks-routes-strip button,
+.mocks-fold {
+  min-width: 24px;
+  padding: 0 var(--md-s2);
+}
+@media (max-width: 1179px) {
   .mocks {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(120px, 34%) minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
   }
-  .mocks-routes {
-    border-right: 0;
-    border-bottom: 1px solid var(--md-line);
-  }
+}
+@media (max-width: 959px) {
   .mocks-request,
   .mocks-responses,
   .mocks-try,
@@ -904,7 +917,6 @@
   .mocks-graphql-pair {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mocks-head,
   .mocks-detail {
     padding-left: var(--md-s7);
     padding-right: var(--md-s7);
@@ -958,9 +970,6 @@
 }
 
 /* Add routes (E6) and a route's Edit or Duplicate form, in the main column: the kinds as tiles, then the fields. */
-.mocks-add-routes .mocks-detail-head .mocks-seg {
-  margin-left: var(--md-s4);
-}
 .mocks-form {
   display: flex;
   flex-direction: column;
@@ -1124,4 +1133,21 @@
   .mocks-import {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.mocks-routes[hidden] {
+  display: none;
+}
+.mocks-routes-head .mocks-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Table settings and the preview open on demand (UX-8). */
+.mocks-disclosure > summary {
+  cursor: pointer;
+  margin-bottom: var(--md-s4);
+}
+.mocks-disclosure:not([open]) {
+  align-self: start;
 }

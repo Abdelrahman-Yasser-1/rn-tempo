@@ -5,13 +5,15 @@ import { useApi } from '../api/context';
 import type { ContentConfig, ContentFieldDef, ContentTypeDef, EntryDetail, EntryStatus, EntryVersion } from '../api/types';
 import { ConfirmDialog, StatusChip } from '../components';
 import { useAdminQuery } from '../hooks/lb';
-import { blankLocale, entryBody, entryToForm, fromLocalInput, isBlankLocale, labelOf, missingForPublish, STATUS_WORDS, toLocalInput, TYPE_WORDS, whenText, type EntryForm } from '../lib/content';
+import { blankLocale, entryBody, entryToForm, fromLocalInput, isBlankLocale, labelOf, missingForPublish, STATUS_WORDS, toLocalInput, FIELD_WORDS, fieldLabel, whenText, type EntryForm } from '../lib/content';
 import { errorMessage } from '../lib/errors';
 import { Markdown } from '../ui/Markdown';
 import { MediaPicker } from '../ui/MediaPicker';
+import { MenuButton } from '../ui/controls';
 import { ResponseEditor } from '../ui/ResponseEditor';
 import { ErrorNote } from '../ui/bits';
-import { DIRECTION_WORDS, directionOf, followsDirection, localeName } from './entries';
+import { DIRECTION_WORDS, directionOf, followsDirection, localeName, visibleLocales } from './entries';
+import { Skeleton } from '../ui/Skeleton';
 
 type Pending = Readonly<{ kind: 'unpublish' } | { kind: 'delete' } | { kind: 'revert'; version: number }>;
 
@@ -45,14 +47,14 @@ interface ControlProps {
  */
 function FieldControl({ backend, field, id, label, value, placeholder, invalid, problemId, locale, onChange }: ControlProps) {
   const text = followsDirection(field) ? { dir: directionOf(locale), lang: locale } : {};
-  const common = { id, value, 'aria-invalid': invalid, 'aria-describedby': problemId, ...text };
+  const common = { id, value, 'aria-invalid': invalid, 'aria-describedby': problemId, ...(field.required === true ? { 'aria-required': true } : {}), ...text };
   switch (field.type) {
     case 'text':
       return <textarea rows={4} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />;
     case 'richText':
       return (
         <>
-          <textarea className="entries-mono" rows={7} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />
+          <textarea className={text.dir === 'rtl' ? 'entries-text' : 'entries-mono'} rows={7} placeholder={placeholder} {...common} onChange={(event) => { onChange(event.target.value); }} />
           {value.trim() === '' ? null : <div {...text}><Markdown source={value} label={`Preview of ${label}`} /></div>}
         </>
       );
@@ -235,8 +237,8 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
-    const index = locales.indexOf(locale);
-    const next = locales[(index + step + locales.length) % locales.length] ?? locale;
+    const index = shown.indexOf(locale);
+    const next = shown[(index + step + shown.length) % shown.length] ?? locale;
     setLocale(next);
     tabs.current?.querySelector<HTMLElement>(`[data-locale="${next}"]`)?.focus();
   };
@@ -246,6 +248,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
     if (problems[key] !== undefined) setProblems((now) => Object.fromEntries(Object.entries(now).filter(([name]) => name !== key)));
   };
 
+  const { shown, more } = visibleLocales(locales, locale);
   const active = form[locale] ?? blankLocale(type);
   const fallback = form[config.defaultLocale] ?? blankLocale(type);
   const latest = versions.data?.items[0]?.version;
@@ -257,15 +260,17 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
   return (
     <aside className="content-record entries-editor" aria-label={heading} onKeyDown={onKeyDown}>
       <div className="content-record-head">
-        <h3>{isNew ? `New ${title} entry` : `Entry ${String(saved.id)}`}</h3>
+        {/* On the narrow sheet a labelled Back stands in for the ✕ (UX-12). */}
+        <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={onClose}>‹ Back</button>
+        <h3 dir="auto">{isNew ? `New ${title} entry` : entryTitle(saved, type, config.defaultLocale)}</h3>
         <span className="grow" />
-        <button type="button" className="ghost content-icon" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
+        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
       </div>
       <div ref={body} className="content-record-body">
         <div className="entries-status">
           <EntryStatusChip status={status} />
-          {status === 'published' && publishAt !== null ? <span className="muted">{`Live since ${whenText(publishAt)}`}</span> : null}
-          {status === 'scheduled' && publishAt !== null ? <span className="muted">{`Goes live ${whenText(publishAt)}`}</span> : null}
+          {status === 'published' && publishAt !== null ? <span className="muted">Live since <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
+          {status === 'scheduled' && publishAt !== null ? <span className="muted">Goes live <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
           {isNew ? <span className="muted">Not saved yet</span> : changed ? <span className="warning">Unsaved changes</span> : null}
         </div>
         {canWrite ? null : <p className="muted content-record-note">You can read this entry. Editors and owners can change it.</p>}
@@ -276,28 +281,39 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
             <input id={`${base}-slug`} className="entries-mono" value={slug} placeholder="whats-new" onChange={(event) => { setSlug(event.target.value); }} />
           </div>
           {type.localized === true ? (
-            <div ref={tabs} className="entries-locales" role="tablist" aria-label="Languages" onKeyDown={onTabKey}>
-              {locales.map((code) => {
-                const blank = isBlankLocale(form[code]);
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    role="tab"
-                    data-locale={code}
-                    id={`${base}-tab-${code}`}
-                    aria-controls={`${base}-panel`}
-                    aria-selected={locale === code}
-                    tabIndex={locale === code ? 0 : -1}
-                    className={blank ? 'missing' : undefined}
-                    onClick={() => { setLocale(code); }}
-                  >
-                    {code}
-                    {code === config.defaultLocale ? ' (default)' : ''}
-                    {blank ? ' (missing)' : ''}
-                  </button>
-                );
-              })}
+            <div className="entries-locale-bar">
+              <div ref={tabs} className="entries-locales" role="tablist" aria-label="Languages" onKeyDown={onTabKey}>
+                {shown.map((code) => {
+                  const blank = isBlankLocale(form[code]);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="tab"
+                      data-locale={code}
+                      id={`${base}-tab-${code}`}
+                      aria-controls={`${base}-panel`}
+                      aria-selected={locale === code}
+                      tabIndex={locale === code ? 0 : -1}
+                      className={blank ? 'missing' : undefined}
+                      onClick={() => { setLocale(code); }}
+                    >
+                      {code}
+                      {code === config.defaultLocale ? ' (default)' : ''}
+                      {blank ? ' (missing)' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {more.length === 0 ? null : (
+                <MenuButton
+                  label="More languages"
+                  items={more.map((code) => ({ id: code, label: `${code}${code === config.defaultLocale ? ' (default)' : ''}${isBlankLocale(form[code]) ? ' (missing)' : ''}` }))}
+                  onSelect={setLocale}
+                >
+                  {`More (${String(more.length)})`}
+                </MenuButton>
+              )}
             </div>
           ) : null}
           <div id={`${base}-panel`} className="entries-panel" {...(type.localized === true ? { role: 'tabpanel', 'aria-labelledby': `${base}-tab-${locale}` } : {})}>
@@ -308,12 +324,13 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
               const id = `${base}-${locale}-${field.name}`;
               const problem = problems[`${locale}.${field.name}`];
               const problemId = problem === undefined ? undefined : `${id}-problem`;
-              const label = `${name} · ${TYPE_WORDS[field.type]}${field.required === true ? ' · required' : ''}`;
+              const label = fieldLabel(name, FIELD_WORDS[field.type]);
+              const mark = field.required === true ? <span aria-hidden="true"> *</span> : null;
               const hint = locale !== config.defaultLocale && type.localized === true && field.type !== 'media' && field.type !== 'json' ? (fallback[field.name] ?? '') : '';
               const grouped = field.type === 'media' || field.type === 'json';
               return (
                 <div key={`${locale}-${field.name}`} className="content-record-field">
-                  {grouped ? <span className="content-record-label">{label}</span> : <label className="content-record-label" htmlFor={id}>{label}</label>}
+                  {grouped ? <span className="content-record-label">{label}{mark}</span> : <label className="content-record-label" htmlFor={id}>{label}{mark}</label>}
                   <FieldControl backend={backend} field={field} id={id} label={grouped ? label : name} value={active[field.name] ?? ''} placeholder={hint} invalid={problem !== undefined} problemId={problemId} locale={locale} onChange={(value) => { setValue(field.name, value); }} />
                   {problem === undefined ? null : <span id={problemId} className="error content-record-problem">{problem}</span>}
                 </div>
@@ -337,12 +354,15 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
           <section className="entries-versions" aria-label="Versions">
             <h4 className="content-record-label">{`Versions · the last ${String(config.versionsKept)} are kept`}</h4>
             {versions.data === undefined ? (
-              <p className="muted" role="status">Loading the versions…</p>
+              <Skeleton label="Reading the versions" />
             ) : (
               <ul>
                 {versions.data.items.map((item) => (
                   <li key={item.version}>
-                    <span>{`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · ${whenText(item.savedAt)}`}</span>
+                    <span>
+                      {`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · `}
+                      <time dateTime={item.savedAt}>{whenText(item.savedAt)}</time>
+                    </span>
                     {item.version === latest ? (
                       <span className="muted">current</span>
                     ) : canWrite ? (
@@ -401,6 +421,16 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
   );
 }
 
+/** The editor's title: the entry's first text in its default language, then its slug, then its number (UX-12). */
+function entryTitle(entry: EntryDetail, type: ContentTypeDef, locale: string): string {
+  const values = entry.values[locale] ?? {};
+  for (const field of type.fields) {
+    const value = values[field.name];
+    if ((field.type === 'string' || field.type === 'text') && typeof value === 'string' && value.trim() !== '') return value;
+  }
+  return entry.slug ?? `Entry ${String(entry.id)}`;
+}
+
 /** Loads an entry, then shows its editor; `entryId` `null` is a new entry. */
 export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId: number | null }) {
   const { entryId, ...rest } = props;
@@ -409,11 +439,12 @@ export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId:
     return (
       <aside className="content-record entries-editor" aria-label={`Entry ${String(entryId)}`}>
         <div className="content-record-head">
+          <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={rest.onClose}>‹ Back</button>
           <h3>{`Entry ${String(entryId)}`}</h3>
           <span className="grow" />
-          <button type="button" className="ghost content-icon" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
+          <button type="button" className="ghost content-icon content-close" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
         </div>
-        <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <p className="muted" role="status">Loading the entry…</p>}</div>
+        <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <Skeleton label="Reading the entry" />}</div>
       </aside>
     );
   }

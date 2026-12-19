@@ -5,7 +5,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
 import { ConfirmDialog } from '../components';
-import { Tip } from '../guide/Tip';
+import { useTips } from '../guide/Tip';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
@@ -22,11 +22,13 @@ import { SignInSection } from './SignInSection';
 import { SimulateSection } from './SimulateSection';
 import { TeamSection } from './TeamSection';
 import { TestsSection } from './TestsSection';
+import { TrustSection } from './TrustSection';
 import { simulationOf } from './simulate';
 
 import './settings.css';
+import { Skeleton } from '../ui/Skeleton';
 
-export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'backup';
+export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
 
 const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'server', label: 'Server and HTTPS', about: '' },
@@ -36,6 +38,7 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
   { id: 'team', label: 'Team', about: 'who can open this backend and what they may do; changes save at once' },
+  { id: 'trust', label: 'Folder trust', about: 'whether this folder may run its handler code; changes save at once' },
   { id: 'backup', label: 'Backup', about: 'export, restore and the tools of this backend' },
 ];
 
@@ -57,6 +60,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const api = useApi();
   const queryClient = useQueryClient();
   const role = useRole();
+  const tips = useTips();
   const canEdit = canEditSettings(role);
   const team = api.team !== null;
   const running = backend.state === 'running';
@@ -68,11 +72,11 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const sections = SECTIONS.filter((section) => section.id !== 'team' || (team && canEdit));
+  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft ?? base;
-  const changes = base === null || form === null ? [] : changesOf(base, form, team);
+  const changes = base === null || form === null ? [] : changesOf(base, form);
   const problems = form === null ? {} : problemsOf(form);
   const valid = Object.keys(problems).length === 0;
   const restart = base !== null && form !== null && running && needsRestart(base, form);
@@ -131,7 +135,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const simulating = data !== undefined && simulationOf(data).length > 0;
   const needsRunning = (body: ReactNode) => (running ? body : <p className="settings-note">Start {backend.name} to see and change these settings.</p>);
   const loaded = (body: (value: Definition) => ReactNode) =>
-    needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <p className="settings-note">Loading the settings…</p> : body(data));
+    needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <Skeleton label="Reading the settings" variant="settings" /> : body(data));
   const body: Record<SectionId, () => ReactNode> = {
     server: () => (
       <>
@@ -149,6 +153,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
     push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
     team: () => needsRunning(<TeamSection backend={backend} />),
+    trust: () => needsRunning(<TrustSection backend={backend} />),
     backup: () => <BackupSection backend={backend} onOpen={onOpen} onRemoved={() => { onRemoved?.(); }} />,
   };
   const currentSection = sections.find((section) => section.id === current) ?? sections[0];
@@ -167,7 +172,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
         }
       }}
     >
-      <nav className="settings-nav" aria-label="Settings sections">
+      <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
         <p className="settings-nav-group">{backend.name}</p>
         <ul>
           {sections.map((section) => (
@@ -189,11 +194,8 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
           <h2>{currentSection?.label}</h2>
           <p>{currentSection?.id === 'server' ? serverAbout(backend) : currentSection?.about}</p>
         </div>
-        {canEdit ? (
-          <Tip id="settings-save-bar" screen="settings">
-            Changes to Server and HTTPS, Responses, Simulate and Sign-in and OAuth wait in the save bar until you save them.
-          </Tip>
-        ) : (
+        {/* The save bar explains itself when a change appears; no tip repeats it (UX-19). */}
+        {canEdit ? null : (
           <div className="settings-callout settings-view-only" role="status" aria-label="View only">
             <strong>View only</strong>
             <p>You are {role === 'admin' || role === 'editor' ? 'an' : 'a'} {role} on this team server. Ask an admin to change settings.</p>
@@ -222,7 +224,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
             <strong>
               {changes.length} unsaved change{changes.length === 1 ? '' : 's'}
             </strong>
-            <span>{changes.join(', ')}</span>
+            <span>{changes.join(', ')}. Nothing is saved until you save.</span>
             <button type="button" className="ghost" disabled={save.isPending} onClick={() => { setDiscarding(true); }}>
               Discard
             </button>
@@ -232,6 +234,12 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
           </div>
         ) : null}
         {save.error === null ? null : <ErrorNote error={errorMessage(save.error)} />}
+        {/* Tips are an app preference, so this sits at the foot of every section, not in one of them (T17.M16). */}
+        <p className="settings-tips">
+          <button type="button" className="signal-quiet" onClick={() => { tips.setEnabled(!tips.enabled); }}>
+            {tips.enabled ? 'Hide all tips' : 'Show tips'}
+          </button>
+        </p>
       </div>
       <ConfirmDialog
         open={discarding}

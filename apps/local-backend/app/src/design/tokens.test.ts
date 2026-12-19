@@ -50,15 +50,16 @@ describe('T17.C12 Night Yard tokens', () => {
     expect(Object.keys(lightTokens).sort()).toEqual(Object.keys(darkTokens).sort());
   });
 
-  it('AC-2: takes every dark colour from the design file unchanged', () => {
+  it('AC-2: takes every dark colour from the design file unchanged, except faint, raised for AA text (UX-21)', () => {
     for (const [name, value] of Object.entries(design.color.dark)) {
+      if (name === 'faint') continue;
       expect(darkTokens[name as keyof DesignTokens], name).toBe(normalise(value));
     }
   });
 
   it('AC-2: takes the light mapping from the design file, with amber darkened to pass AA on the page', () => {
     for (const [name, value] of Object.entries(design.color.light)) {
-      if (name === 'live') continue;
+      if (name === 'live' || name === 'faint') continue;
       expect(lightTokens[name as keyof DesignTokens], name).toBe(normalise(value));
     }
     expect(design.color.light.live).toBe('#A86200');
@@ -90,6 +91,10 @@ describe('T17.C12 Night Yard tokens', () => {
         [status, 'panel', tokens.panel, 4.5] as const,
         [status, `${status}-dim on panel`, tint(`${status}-dim`), 4.5] as const,
       ]),
+      // Faint is text too (hit counts, list counts): AA on the lightest dark surface (UX-21).
+      ...(['ink', 'panel', 'elev', 'elev2'] as const).map(
+        (surface) => ['faint', surface, tokens[surface], 4.5] as const,
+      ),
       ['control-border', 'ink', tokens.ink, 3],
       ['control-border', 'panel', tokens.panel, 3],
     ];
