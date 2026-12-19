@@ -415,7 +415,13 @@ async function open(page, visit) {
  * bars and "peak at" time move with the minute the run happens in.
  */
 const VOLATILE =
-  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+
+/**
+ * The LAN address shown in Settings and on the backend cards is the machine's own, so every runner draws a different
+ * one, and a longer address wraps the text below it. The shots use this one instead.
+ */
+const SHOT_LAN = '192.168.1.20';
 
 /**
  * The UX review's two layout checks (section 4), run in the page on `main`. No-overlap: in every grid or row-flex box,
@@ -572,6 +578,16 @@ const web = await startWeb(backends);
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.route('**/__hub/backends/*/cert-info', async (route) => {
+    const response = await route.fetch();
+    const info = await response.json();
+    const real = info.lan;
+    if (real) {
+      info.lan = SHOT_LAN;
+      info.missingAddresses = info.missingAddresses.map((address) => (address === real ? SHOT_LAN : address));
+    }
+    await route.fulfill({ response, json: info });
+  });
   const page = await context.newPage();
   await signIn(page, web.origin, web.code);
   await start(page, 'Shop');
