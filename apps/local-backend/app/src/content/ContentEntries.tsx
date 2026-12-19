@@ -106,7 +106,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                     </td>
                     <td>
                       <EntryStatusChip status={entry.status} />
-                      {entry.status === 'scheduled' && entry.publishAt !== null ? <span className="muted">{` ${whenText(entry.publishAt)}`}</span> : null}
+                      {entry.status === 'scheduled' && entry.publishAt !== null ? <span className="muted"> <time dateTime={entry.publishAt}>{whenText(entry.publishAt)}</time></span> : null}
                     </td>
                     <td>
                       {type.localized === true ? (
@@ -118,7 +118,9 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                         <span className="muted">{`${config.defaultLocale} only`}</span>
                       )}
                     </td>
-                    <td className="v">{whenText(entry.updatedAt)}</td>
+                    <td className="v">
+                      <time dateTime={entry.updatedAt}>{whenText(entry.updatedAt)}</time>
+                    </td>
                   </tr>
                 );
               })}
