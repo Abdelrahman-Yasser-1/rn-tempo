@@ -269,8 +269,8 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
       <div ref={body} className="content-record-body">
         <div className="entries-status">
           <EntryStatusChip status={status} />
-          {status === 'published' && publishAt !== null ? <span className="muted">{`Live since ${whenText(publishAt)}`}</span> : null}
-          {status === 'scheduled' && publishAt !== null ? <span className="muted">{`Goes live ${whenText(publishAt)}`}</span> : null}
+          {status === 'published' && publishAt !== null ? <span className="muted">Live since <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
+          {status === 'scheduled' && publishAt !== null ? <span className="muted">Goes live <time dateTime={publishAt}>{whenText(publishAt)}</time></span> : null}
           {isNew ? <span className="muted">Not saved yet</span> : changed ? <span className="warning">Unsaved changes</span> : null}
         </div>
         {canWrite ? null : <p className="muted content-record-note">You can read this entry. Editors and owners can change it.</p>}
@@ -359,7 +359,10 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
               <ul>
                 {versions.data.items.map((item) => (
                   <li key={item.version}>
-                    <span>{`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · ${whenText(item.savedAt)}`}</span>
+                    <span>
+                      {`Version ${String(item.version)} · ${item.reason === 'create' ? 'created' : item.reason === 'revert' ? 'reverted' : 'saved'} · `}
+                      <time dateTime={item.savedAt}>{whenText(item.savedAt)}</time>
+                    </span>
                     {item.version === latest ? (
                       <span className="muted">current</span>
                     ) : canWrite ? (
