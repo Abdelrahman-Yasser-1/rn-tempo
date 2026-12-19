@@ -1,0 +1,470 @@
+{
+  "sizes": [
+    "1280",
+    "1180",
+    "800"
+  ],
+  "tones": [
+    "dark",
+    "light"
+  ],
+  "visits": [
+    {
+      "id": "home",
+      "screens": "A1",
+      "shots": {
+        "1280-dark": "home-1280-dark.jpg",
+        "1180-dark": "home-1180-dark.jpg",
+        "800-dark": "home-800-dark.jpg",
+        "1280-light": "home-1280-light.jpg",
+        "1180-light": "home-1180-light.jpg",
+        "800-light": "home-800-light.jpg"
+      }
+    },
+    {
+      "id": "requests",
+      "screens": "R1",
+      "shots": {
+        "1280-dark": "requests-1280-dark.jpg",
+        "1180-dark": "requests-1180-dark.jpg",
+        "800-dark": "requests-800-dark.jpg",
+        "1280-light": "requests-1280-light.jpg",
+        "1180-light": "requests-1180-light.jpg",
+        "800-light": "requests-800-light.jpg"
+      }
+    },
+    {
+      "id": "connect",
+      "screens": "C1",
+      "shots": {
+        "1280-dark": "connect-1280-dark.jpg",
+        "1180-dark": "connect-1180-dark.jpg",
+        "800-dark": "connect-800-dark.jpg",
+        "1280-light": "connect-1280-light.jpg",
+        "1180-light": "connect-1180-light.jpg",
+        "800-light": "connect-800-light.jpg"
+      }
+    },
+    {
+      "id": "share",
+      "screens": "I2",
+      "shots": {
+        "1280-dark": "share-1280-dark.jpg",
+        "1180-dark": "share-1180-dark.jpg",
+        "800-dark": "share-800-dark.jpg",
+        "1280-light": "share-1280-light.jpg",
+        "1180-light": "share-1180-light.jpg",
+        "800-light": "share-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-request",
+      "screens": "E1, E2",
+      "shots": {
+        "1280-dark": "mocks-request-1280-dark.jpg",
+        "1180-dark": "mocks-request-1180-dark.jpg",
+        "800-dark": "mocks-request-800-dark.jpg",
+        "1280-light": "mocks-request-1280-light.jpg",
+        "1180-light": "mocks-request-1180-light.jpg",
+        "800-light": "mocks-request-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-responses",
+      "screens": "E3",
+      "shots": {
+        "1280-dark": "mocks-responses-1280-dark.jpg",
+        "1180-dark": "mocks-responses-1180-dark.jpg",
+        "800-dark": "mocks-responses-800-dark.jpg",
+        "1280-light": "mocks-responses-1280-light.jpg",
+        "1180-light": "mocks-responses-1180-light.jpg",
+        "800-light": "mocks-responses-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-try-it",
+      "screens": "E4",
+      "shots": {
+        "1280-dark": "mocks-try-it-1280-dark.jpg",
+        "1180-dark": "mocks-try-it-1180-dark.jpg",
+        "800-dark": "mocks-try-it-800-dark.jpg",
+        "1280-light": "mocks-try-it-1280-light.jpg",
+        "1180-light": "mocks-try-it-1180-light.jpg",
+        "800-light": "mocks-try-it-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-checks",
+      "screens": "E5",
+      "shots": {
+        "1280-dark": "mocks-checks-1280-dark.jpg",
+        "1180-dark": "mocks-checks-1180-dark.jpg",
+        "800-dark": "mocks-checks-800-dark.jpg",
+        "1280-light": "mocks-checks-1280-light.jpg",
+        "1180-light": "mocks-checks-1180-light.jpg",
+        "800-light": "mocks-checks-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-add",
+      "screens": "E6",
+      "shots": {
+        "1280-dark": "mocks-add-1280-dark.jpg",
+        "1180-dark": "mocks-add-1180-dark.jpg",
+        "800-dark": "mocks-add-800-dark.jpg",
+        "1280-light": "mocks-add-1280-light.jpg",
+        "1180-light": "mocks-add-1180-light.jpg",
+        "800-light": "mocks-add-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-import",
+      "screens": "E6",
+      "shots": {
+        "1280-dark": "mocks-import-1280-dark.jpg",
+        "1180-dark": "mocks-import-1180-dark.jpg",
+        "800-dark": "mocks-import-800-dark.jpg",
+        "1280-light": "mocks-import-1280-light.jpg",
+        "1180-light": "mocks-import-1180-light.jpg",
+        "800-light": "mocks-import-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-graphql",
+      "screens": "E7",
+      "shots": {
+        "1280-dark": "mocks-graphql-1280-dark.jpg",
+        "1180-dark": "mocks-graphql-1180-dark.jpg",
+        "800-dark": "mocks-graphql-800-dark.jpg",
+        "1280-light": "mocks-graphql-1280-light.jpg",
+        "1180-light": "mocks-graphql-1180-light.jpg",
+        "800-light": "mocks-graphql-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-websocket",
+      "screens": "E7",
+      "shots": {
+        "1280-dark": "mocks-websocket-1280-dark.jpg",
+        "1180-dark": "mocks-websocket-1180-dark.jpg",
+        "800-dark": "mocks-websocket-800-dark.jpg",
+        "1280-light": "mocks-websocket-1280-light.jpg",
+        "1180-light": "mocks-websocket-1180-light.jpg",
+        "800-light": "mocks-websocket-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-sse",
+      "screens": "E7",
+      "shots": {
+        "1280-dark": "mocks-sse-1280-dark.jpg",
+        "1180-dark": "mocks-sse-1180-dark.jpg",
+        "800-dark": "mocks-sse-800-dark.jpg",
+        "1280-light": "mocks-sse-1280-light.jpg",
+        "1180-light": "mocks-sse-1180-light.jpg",
+        "800-light": "mocks-sse-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-capture",
+      "screens": "E7",
+      "shots": {
+        "1280-dark": "mocks-capture-1280-dark.jpg",
+        "1180-dark": "mocks-capture-1180-dark.jpg",
+        "800-dark": "mocks-capture-800-dark.jpg",
+        "1280-light": "mocks-capture-1280-light.jpg",
+        "1180-light": "mocks-capture-1180-light.jpg",
+        "800-light": "mocks-capture-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-empty",
+      "screens": "E8, X2",
+      "shots": {
+        "1280-dark": "mocks-empty-1280-dark.jpg",
+        "1180-dark": "mocks-empty-1180-dark.jpg",
+        "800-dark": "mocks-empty-800-dark.jpg",
+        "1280-light": "mocks-empty-1280-light.jpg",
+        "1180-light": "mocks-empty-1180-light.jpg",
+        "800-light": "mocks-empty-800-light.jpg"
+      }
+    },
+    {
+      "id": "mocks-stopped",
+      "screens": "X3",
+      "shots": {
+        "1280-dark": "mocks-stopped-1280-dark.jpg",
+        "1180-dark": "mocks-stopped-1180-dark.jpg",
+        "800-dark": "mocks-stopped-800-dark.jpg",
+        "1280-light": "mocks-stopped-1280-light.jpg",
+        "1180-light": "mocks-stopped-1180-light.jpg",
+        "800-light": "mocks-stopped-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-tables",
+      "screens": "D2",
+      "shots": {
+        "1280-dark": "content-tables-1280-dark.jpg",
+        "1180-dark": "content-tables-1180-dark.jpg",
+        "800-dark": "content-tables-800-dark.jpg",
+        "1280-light": "content-tables-1280-light.jpg",
+        "1180-light": "content-tables-1180-light.jpg",
+        "800-light": "content-tables-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-record",
+      "screens": "D3",
+      "shots": {
+        "1280-dark": "content-record-1280-dark.jpg",
+        "1180-dark": "content-record-1180-dark.jpg",
+        "800-dark": "content-record-800-dark.jpg",
+        "1280-light": "content-record-1280-light.jpg",
+        "1180-light": "content-record-1180-light.jpg",
+        "800-light": "content-record-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-fields",
+      "screens": "D4",
+      "shots": {
+        "1280-dark": "content-fields-1280-dark.jpg",
+        "1180-dark": "content-fields-1180-dark.jpg",
+        "800-dark": "content-fields-800-dark.jpg",
+        "1280-light": "content-fields-1280-light.jpg",
+        "1180-light": "content-fields-1180-light.jpg",
+        "800-light": "content-fields-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-users",
+      "screens": "D5",
+      "shots": {
+        "1280-dark": "content-users-1280-dark.jpg",
+        "1180-dark": "content-users-1180-dark.jpg",
+        "800-dark": "content-users-800-dark.jpg",
+        "1280-light": "content-users-1280-light.jpg",
+        "1180-light": "content-users-1180-light.jpg",
+        "800-light": "content-users-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-media",
+      "screens": "D6",
+      "shots": {
+        "1280-dark": "content-media-1280-dark.jpg",
+        "1180-dark": "content-media-1180-dark.jpg",
+        "800-dark": "content-media-800-dark.jpg",
+        "1280-light": "content-media-1280-light.jpg",
+        "1180-light": "content-media-1180-light.jpg",
+        "800-light": "content-media-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-entries",
+      "screens": "D1",
+      "shots": {
+        "1280-dark": "content-entries-1280-dark.jpg",
+        "1180-dark": "content-entries-1180-dark.jpg",
+        "800-dark": "content-entries-800-dark.jpg",
+        "1280-light": "content-entries-1280-light.jpg",
+        "1180-light": "content-entries-1180-light.jpg",
+        "800-light": "content-entries-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-entry",
+      "screens": "D1",
+      "shots": {
+        "1280-dark": "content-entry-1280-dark.jpg",
+        "1180-dark": "content-entry-1180-dark.jpg",
+        "800-dark": "content-entry-800-dark.jpg",
+        "1280-light": "content-entry-1280-light.jpg",
+        "1180-light": "content-entry-1180-light.jpg",
+        "800-light": "content-entry-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-entry-arabic",
+      "screens": "D1 (Arabic, right to left)",
+      "shots": {
+        "1280-dark": "content-entry-arabic-1280-dark.jpg",
+        "1180-dark": "content-entry-arabic-1180-dark.jpg",
+        "800-dark": "content-entry-arabic-800-dark.jpg",
+        "1280-light": "content-entry-arabic-1280-light.jpg",
+        "1180-light": "content-entry-arabic-1180-light.jpg",
+        "800-light": "content-entry-arabic-800-light.jpg"
+      }
+    },
+    {
+      "id": "content-types",
+      "screens": "D7",
+      "shots": {
+        "1280-dark": "content-types-1280-dark.jpg",
+        "1180-dark": "content-types-1180-dark.jpg",
+        "800-dark": "content-types-800-dark.jpg",
+        "1280-light": "content-types-1280-light.jpg",
+        "1180-light": "content-types-1180-light.jpg",
+        "800-light": "content-types-800-light.jpg"
+      }
+    },
+    {
+      "id": "agents",
+      "screens": "G1, G2",
+      "shots": {
+        "1280-dark": "agents-1280-dark.jpg",
+        "1180-dark": "agents-1180-dark.jpg",
+        "800-dark": "agents-800-dark.jpg",
+        "1280-light": "agents-1280-light.jpg",
+        "1180-light": "agents-1180-light.jpg",
+        "800-light": "agents-800-light.jpg"
+      }
+    },
+    {
+      "id": "share-dialog",
+      "screens": "I1 (Connect, Share a link)",
+      "shots": {
+        "1280-dark": "share-dialog-1280-dark.jpg",
+        "1180-dark": "share-dialog-1180-dark.jpg",
+        "800-dark": "share-dialog-800-dark.jpg",
+        "1280-light": "share-dialog-1280-light.jpg",
+        "1180-light": "share-dialog-1180-light.jpg",
+        "800-light": "share-dialog-800-light.jpg"
+      }
+    },
+    {
+      "id": "traffic-live",
+      "screens": "T1",
+      "shots": {
+        "1280-dark": "traffic-live-1280-dark.jpg",
+        "1180-dark": "traffic-live-1180-dark.jpg",
+        "800-dark": "traffic-live-800-dark.jpg",
+        "1280-light": "traffic-live-1280-light.jpg",
+        "1180-light": "traffic-live-1180-light.jpg",
+        "800-light": "traffic-live-800-light.jpg"
+      }
+    },
+    {
+      "id": "traffic-detail",
+      "screens": "T2",
+      "shots": {
+        "1280-dark": "traffic-detail-1280-dark.jpg",
+        "1180-dark": "traffic-detail-1180-dark.jpg",
+        "800-dark": "traffic-detail-800-dark.jpg",
+        "1280-light": "traffic-detail-1280-light.jpg",
+        "1180-light": "traffic-detail-1180-light.jpg",
+        "800-light": "traffic-detail-800-light.jpg"
+      }
+    },
+    {
+      "id": "traffic-log",
+      "screens": "T3",
+      "shots": {
+        "1280-dark": "traffic-log-1280-dark.jpg",
+        "1180-dark": "traffic-log-1180-dark.jpg",
+        "800-dark": "traffic-log-800-dark.jpg",
+        "1280-light": "traffic-log-1280-light.jpg",
+        "1180-light": "traffic-log-1180-light.jpg",
+        "800-light": "traffic-log-800-light.jpg"
+      }
+    },
+    {
+      "id": "traffic-send",
+      "screens": "T4",
+      "shots": {
+        "1280-dark": "traffic-send-1280-dark.jpg",
+        "1180-dark": "traffic-send-1180-dark.jpg",
+        "800-dark": "traffic-send-800-dark.jpg",
+        "1280-light": "traffic-send-1280-light.jpg",
+        "1180-light": "traffic-send-1180-light.jpg",
+        "800-light": "traffic-send-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-server",
+      "screens": "S1, S2",
+      "shots": {
+        "1280-dark": "settings-server-1280-dark.jpg",
+        "1180-dark": "settings-server-1180-dark.jpg",
+        "800-dark": "settings-server-800-dark.jpg",
+        "1280-light": "settings-server-1280-light.jpg",
+        "1180-light": "settings-server-1180-light.jpg",
+        "800-light": "settings-server-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-responses",
+      "screens": "S1",
+      "shots": {
+        "1280-dark": "settings-responses-1280-dark.jpg",
+        "1180-dark": "settings-responses-1180-dark.jpg",
+        "800-dark": "settings-responses-800-dark.jpg",
+        "1280-light": "settings-responses-1280-light.jpg",
+        "1180-light": "settings-responses-1180-light.jpg",
+        "800-light": "settings-responses-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-simulate",
+      "screens": "S3",
+      "shots": {
+        "1280-dark": "settings-simulate-1280-dark.jpg",
+        "1180-dark": "settings-simulate-1180-dark.jpg",
+        "800-dark": "settings-simulate-800-dark.jpg",
+        "1280-light": "settings-simulate-1280-light.jpg",
+        "1180-light": "settings-simulate-1180-light.jpg",
+        "800-light": "settings-simulate-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-sign-in",
+      "screens": "S4",
+      "shots": {
+        "1280-dark": "settings-sign-in-1280-dark.jpg",
+        "1180-dark": "settings-sign-in-1180-dark.jpg",
+        "800-dark": "settings-sign-in-800-dark.jpg",
+        "1280-light": "settings-sign-in-1280-light.jpg",
+        "1180-light": "settings-sign-in-1180-light.jpg",
+        "800-light": "settings-sign-in-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-push",
+      "screens": "S5",
+      "shots": {
+        "1280-dark": "settings-push-1280-dark.jpg",
+        "1180-dark": "settings-push-1180-dark.jpg",
+        "800-dark": "settings-push-800-dark.jpg",
+        "1280-light": "settings-push-1280-light.jpg",
+        "1180-light": "settings-push-1180-light.jpg",
+        "800-light": "settings-push-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-tests",
+      "screens": "S6",
+      "shots": {
+        "1280-dark": "settings-tests-1280-dark.jpg",
+        "1180-dark": "settings-tests-1180-dark.jpg",
+        "800-dark": "settings-tests-800-dark.jpg",
+        "1280-light": "settings-tests-1280-light.jpg",
+        "1180-light": "settings-tests-1180-light.jpg",
+        "800-light": "settings-tests-800-light.jpg"
+      }
+    },
+    {
+      "id": "settings-backup",
+      "screens": "S8",
+      "shots": {
+        "1280-dark": "settings-backup-1280-dark.jpg",
+        "1180-dark": "settings-backup-1180-dark.jpg",
+        "800-dark": "settings-backup-800-dark.jpg",
+        "1280-light": "settings-backup-1280-light.jpg",
+        "1180-light": "settings-backup-1180-light.jpg",
+        "800-light": "settings-backup-800-light.jpg"
+      }
+    }
+  ],
+  "skipped": []
+}
