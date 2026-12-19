@@ -424,6 +424,22 @@ const VOLATILE =
 const SHOT_LAN = '192.168.1.20';
 
 /**
+ * A masked time still takes the width of its text, and "1:05 PM" is narrower than "12:05 PM", so a table column or a
+ * line of text moved with the hour the run happened in. Before each shot every time element gets one fixed width for
+ * its kind (a date and time, or a clock time) so the layout no longer depends on when the shots are taken.
+ */
+function steadyTimes() {
+  for (const time of document.querySelectorAll('time')) {
+    const width = /\d{4}/.test(time.textContent ?? '') ? 24 : 12;
+    time.style.display = 'inline-block';
+    time.style.width = `${String(width)}ch`;
+    time.style.overflow = 'hidden';
+    time.style.whiteSpace = 'nowrap';
+    time.style.verticalAlign = 'bottom';
+  }
+}
+
+/**
  * The UX review's two layout checks (section 4), run in the page on `main`. No-overlap: in every grid or row-flex box,
  * no two in-flow children intersect by more than a pixel. No-overflow: no element whose `overflow-x` is not `visible`
  * is wider inside than its box (by more than 2 px), unless it or an ancestor is marked `data-scroll-x`. Text cut with
@@ -499,6 +515,7 @@ async function take(page, visit, size, tone) {
       layout.push({ visit: visit.id, size: size.id, problems });
       if (problems.length > 0) console.warn(`layout ${visit.id} (${size.id}): ${problems.join('; ')}`);
     }
+    await page.evaluate(steadyTimes);
     const file = `${visit.id}-${key}.jpg`;
     await page.screenshot({ path: join(out, file), type: 'jpeg', quality: 80 });
     if (writePng) {
