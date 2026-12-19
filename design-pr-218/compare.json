@@ -199,97 +199,97 @@
       "name": "content-entry-arabic-1180-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 36,
+      "differing": 14,
       "total": 896800,
-      "percent": 0.004
+      "percent": 0.0016
     },
     {
       "name": "content-entry-arabic-1180-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 28,
+      "differing": 14,
       "total": 896800,
-      "percent": 0.0031
+      "percent": 0.0016
     },
     {
       "name": "content-entry-arabic-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 36,
+      "differing": 14,
       "total": 1024000,
-      "percent": 0.0035
+      "percent": 0.0014
     },
     {
       "name": "content-entry-arabic-1280-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 28,
+      "differing": 14,
       "total": 1024000,
-      "percent": 0.0027
+      "percent": 0.0014
     },
     {
       "name": "content-entry-arabic-800-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 14,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0029
+      "percent": 0
     },
     {
       "name": "content-entry-arabic-800-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 14,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0029
+      "percent": 0
     },
     {
       "name": "content-entry-nine-locales-1180-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 36,
+      "differing": 14,
       "total": 896800,
-      "percent": 0.004
+      "percent": 0.0016
     },
     {
       "name": "content-entry-nine-locales-1180-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 28,
+      "differing": 14,
       "total": 896800,
-      "percent": 0.0031
+      "percent": 0.0016
     },
     {
       "name": "content-entry-nine-locales-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 36,
+      "differing": 14,
       "total": 1024000,
-      "percent": 0.0035
+      "percent": 0.0014
     },
     {
       "name": "content-entry-nine-locales-1280-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 28,
+      "differing": 14,
       "total": 1024000,
-      "percent": 0.0027
+      "percent": 0.0014
     },
     {
       "name": "content-entry-nine-locales-800-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 14,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0029
+      "percent": 0
     },
     {
       "name": "content-entry-nine-locales-800-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 14,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0029
+      "percent": 0
     },
     {
       "name": "content-fields-1180-dark.png",
@@ -679,49 +679,49 @@
       "name": "mocks-capture-1180-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 150,
+      "differing": 171,
       "total": 896800,
-      "percent": 0.0167
+      "percent": 0.0191
     },
     {
       "name": "mocks-capture-1180-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 158,
+      "differing": 170,
       "total": 896800,
-      "percent": 0.0176
+      "percent": 0.019
     },
     {
       "name": "mocks-capture-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 150,
+      "differing": 171,
       "total": 1024000,
-      "percent": 0.0146
+      "percent": 0.0167
     },
     {
       "name": "mocks-capture-1280-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 158,
+      "differing": 170,
       "total": 1024000,
-      "percent": 0.0154
+      "percent": 0.0166
     },
     {
       "name": "mocks-capture-800-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 150,
+      "differing": 171,
       "total": 480000,
-      "percent": 0.0313
+      "percent": 0.0356
     },
     {
       "name": "mocks-capture-800-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 158,
+      "differing": 170,
       "total": 480000,
-      "percent": 0.0329
+      "percent": 0.0354
     },
     {
       "name": "mocks-checks-1180-dark.png",
