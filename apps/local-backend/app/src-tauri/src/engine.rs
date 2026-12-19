@@ -159,9 +159,41 @@ pub fn engine_launch(login_path: Option<String>) -> Result<Launch, String> {
     #[cfg(debug_assertions)]
     #[allow(clippy::print_stderr)]
     {
-        eprintln!("engine: {}", launch.describe());
+        eprintln!(
+            "engine: {} ({})",
+            launch.describe(),
+            engine_version(&dev_engine_dir())
+        );
     }
     Ok(launch)
+}
+
+/// The `version` of an engine `package.json`.
+#[cfg(debug_assertions)]
+fn package_version(text: &str) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    Some(value.get("version")?.as_str()?.to_string())
+}
+
+/// The engine package version and, when git is there, the commit of the source tree, for the development log.
+#[cfg(debug_assertions)]
+fn engine_version(engine_dir: &Path) -> String {
+    let version = std::fs::read_to_string(engine_dir.join("package.json"))
+        .ok()
+        .and_then(|text| package_version(&text))
+        .unwrap_or_else(|| "unknown version".to_string());
+    let commit = Command::new("git")
+        .args(["describe", "--always", "--dirty"])
+        .current_dir(engine_dir)
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
+        .filter(|text| !text.is_empty());
+    match commit {
+        Some(commit) => format!("engine {version}, {commit}"),
+        None => format!("engine {version}"),
+    }
 }
 
 impl Launch {
@@ -519,6 +551,18 @@ impl Engine {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(debug_assertions)]
+    #[test]
+    fn ac_m9_the_log_names_the_engine_package_version() {
+        assert_eq!(
+            package_version(r#"{"name":"x","version":"1.2.3"}"#).as_deref(),
+            Some("1.2.3")
+        );
+        assert_eq!(package_version("{}"), None);
+        assert!(engine_version(&dev_engine_dir()).starts_with("engine "));
+        assert!(engine_version(Path::new("/nonexistent")).contains("unknown version"));
+    }
+
     use super::*;
     use tempfile::tempdir;
 
