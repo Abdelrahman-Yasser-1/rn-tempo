@@ -1,0 +1,253 @@
+---
+title: OTA updates with hot-updater
+description: Ship JavaScript fixes to installed apps without a store release, from a server you own.
+---
+
+Use this page when you want to fix a bug in the JavaScript code without waiting for a store review.
+
+An **OTA (over-the-air) update** is a new JavaScript bundle that the installed app downloads and runs at its next start. It is not in the template because it needs a server and storage of your own, and every team has different rules about who may push code to users.
+
+Versions: `hot-updater`, `@hot-updater/react-native` and `@hot-updater/supabase` 1.2.11. Keep the three on the same version. This recipe was written from their source and docs. It was not run in the template.
+
+## What an update can change
+
+| Change | OTA update | Store release |
+| --- | --- | --- |
+| Code in `src/`, translations, images | Yes | Yes |
+| A new or upgraded native library | **No** | Yes |
+| `ios/` and `android/` files, permissions, icons | **No** | Yes |
+| Values in `.env.<env>` | **No**, they are built into the native app | Yes |
+
+If an update uses native code that the installed app does not have, the app can crash. Follow one rule: **a native change means a new app version**. Updates are then sent to one app version only.
+
+Apple and Google allow this for fixes. They do not allow an update that changes what the app is for. Read their current rules before you start.
+
+## 1. Install
+
+The CLI needs Node 22.23.4+, 24.22.1+ or 26.12.1+. That is newer than the template's minimum, so check `node --version` first.
+
+<CommandTabs yarn="add -E @hot-updater/react-native@1.2.11" npm="npm install --save-exact @hot-updater/react-native@1.2.11" />
+
+<CommandTabs yarn="add -DE hot-updater@1.2.11 @hot-updater/supabase@1.2.11" npm="npm install --save-dev --save-exact hot-updater@1.2.11 @hot-updater/supabase@1.2.11" />
+
+This page uses Supabase as the server. Cloudflare, AWS, Firebase and others have their own package.
+
+Add the owner to `dependencies` in `eslint.config.mjs`:
+
+```js
+'@hot-updater/react-native': {
+  kind: 'owned',
+  owners: ['src/services/ota/**', 'hot-updater.config.ts'],
+  message: 'OTA updates go through @services/ota.',
+},
+```
+
+## 2. Create the server
+
+```bash
+npx hot-updater init
+```
+
+It asks for your provider, creates the server parts, and writes two files:
+
+| File | Commit it? |
+| --- | --- |
+| `hot-updater.config.ts` | Yes |
+| `.env.hotupdater` | **No**. It holds the keys that can publish code to your users. The template's `.gitignore` already covers it (`.env.*`). |
+
+`init` also gives you the server URL and an API key for the app. The key is saved as `HOT_UPDATER_API_KEY` in `.env.hotupdater`. You need both in step 3. Skip the app code it prints and use the code below.
+
+`yarn lint:env` compares every `.env.*` file with `.env.example`, so it now fails on `.env.hotupdater`. Leave that file out in `readEnvFiles` in `scripts/check-env.mjs`:
+
+```js
+for (const name of readdirSync(root)) {
+  if (name === '.env.hotupdater') {
+    continue; // Keys of the update server, not of the app.
+  }
+```
+
+`tempo doctor` has the same check built in and still reports this one file. You can ignore that line.
+
+In `hot-updater.config.ts`, set the strategy that matches the rule above:
+
+```ts
+updateStrategy: 'appVersion',
+```
+
+Then add `"hot-updater.config.ts"` to `entry` in `knip.json`, so the unused-code check sees the two CLI packages.
+
+## 3. Add the env keys
+
+In `src/config/parseEnv.ts`:
+
+```ts
+OTA_BASE_URL: z.string().default(''),
+OTA_API_KEY: z.string().default(''),
+```
+
+Add both keys to `.env.example` and to every `.env.<env>` file. Leave them empty where you do not want updates. `OTA_API_KEY` is the value of `HOT_UPDATER_API_KEY`; without it the server refuses the app. This one key may be inside the app. The other keys in `.env.hotupdater` may not. See [Add an env var](/docs/guides/add-env-var).
+
+## 4. Write the service
+
+Create `src/services/ota/ota.ts`:
+
+```ts
+import { HotUpdater } from '@hot-updater/react-native';
+import type { ComponentType } from 'react';
+
+import { ENV } from '@config/env';
+import { logger } from '@services/logger/logger';
+
+/**
+ * Checks for an update when the app starts. A normal update is downloaded in the background and
+ * runs at the next start. A forced one restarts the app as soon as it is downloaded.
+ */
+export function withOtaUpdates(rootComponent: ComponentType): ComponentType {
+  if (__DEV__ || ENV.OTA_BASE_URL === '') {
+    return rootComponent;
+  }
+  const hotUpdater = HotUpdater.init({
+    baseURL: ENV.OTA_BASE_URL,
+    requestHeaders: { 'x-api-key': ENV.OTA_API_KEY },
+    onError: (error) => {
+      logger.warn('OTA: the update failed', error);
+    },
+  });
+  return hotUpdater.wrap({ updateStrategy: 'appVersion' })(rootComponent);
+}
+```
+
+Use it in `index.js`:
+
+```js
+import { withOtaUpdates } from './src/services/ota/ota';
+
+const Root = withOtaUpdates(App);
+
+AppRegistry.registerComponent(appName, () => Root);
+```
+
+`HotUpdater.init` also tells the native side that the new bundle started. If a bundle crashes before that, the library goes back to the last one that worked.
+
+## 5. iOS
+
+1. In `ios/TempoApp/SceneDelegate.swift`, add `import HotUpdater` and change the release line of `bundleURL()`:
+
+   ```swift
+   override func bundleURL() -> URL? {
+     #if DEBUG
+     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+     #else
+     HotUpdater.bundleURL()
+     #endif
+   }
+   ```
+
+2. In `ios/TempoApp/Info.plist`, set the channel:
+
+   ```xml
+   <key>HOT_UPDATER_CHANNEL</key>
+   <string>$(APP_ENV)</string>
+   ```
+
+3. Run `yarn pods`.
+
+A **channel** is a named stream of updates. `APP_ENV` is already `dev`, `staging` or `prod` for each build, so each environment gets its own channel.
+
+## 6. Android
+
+1. In `android/app/src/main/java/com/rntempo/app/MainApplication.kt`, add `import com.hotupdater.HotUpdater` and pass the bundle file:
+
+   ```kotlin
+   getDefaultReactHost(
+     context = applicationContext,
+     packageList = // unchanged
+     jsBundleFilePath =
+       if (BuildConfig.DEBUG) null else HotUpdater.getJSBundleFile(applicationContext),
+   )
+   ```
+
+2. In `android/app/build.gradle`, add `otaChannel` to `manifestPlaceholders` of each flavor:
+
+   ```groovy
+   // dev
+   manifestPlaceholders = [deepLinkScheme: "tempo-dev", deepLinkHost: "example.invalid", otaChannel: "dev"]
+   ```
+
+   Use `otaChannel: "staging"` and `otaChannel: "prod"` in the other two.
+
+3. In `android/app/src/main/AndroidManifest.xml`, inside `<application>`:
+
+   ```xml
+   <meta-data android:name="com.hotupdater.CHANNEL" android:value="${otaChannel}" />
+   ```
+
+<Callout title="Do not skip the channel" type="warn">
+  A build without a channel listens to `production`. Your updates go to `prod`, so that build never gets any.
+</Callout>
+
+## 7. Sign the bundles
+
+Without a signature, anyone who gets into your storage can run code in your app. Create a key pair once and put the public half in the native projects:
+
+```bash
+npx hot-updater secrets issue bundle-signing-key
+npx hot-updater keys export-public
+```
+
+The first command also adds `signing: secret('bundle-signing-key')` to `hot-updater.config.ts`. Check that it is there: without it, bundles are not signed.
+
+Back up the private key and never commit it. Release a new store build after this step, because the public key is native.
+
+## Publish an update
+
+Start from the commit of the released version plus your fix. Keep `version` in `package.json` the same as in the store, because the force-update check reads it from the bundle.
+
+```bash
+node scripts/icons-prune.mjs --exec npx hot-updater deploy -p ios -c staging -t 1.4.0
+node scripts/icons-prune.mjs --exec npx hot-updater deploy -p android -c staging -t 1.4.0
+```
+
+`icons-prune` keeps only the icons the app uses, as the release scripts do. Test on `staging`, then run the same commands with `-c prod`. Add `-f` for a forced update.
+
+### Undo an update
+
+```bash
+npx hot-updater bundle list -c prod -p ios
+npx hot-updater bundle disable <id>
+```
+
+Devices return to the previous bundle after their next check.
+
+## Test it
+
+Add a Jest mock to `jest.setup.ts`:
+
+```ts
+jest.mock('@hot-updater/react-native', () => ({
+  HotUpdater: { init: jest.fn(() => ({ wrap: () => (component: unknown) => component })) },
+}));
+```
+
+Debug builds never update, so use release builds:
+
+1. Install the staging app with `yarn ios:staging:release` or `yarn android:staging:release`.
+2. Change a visible text and deploy it to `staging` for the installed version.
+3. Open the app and wait for the download. Close it and open it again: the new text shows.
+4. Disable the bundle, then open the app twice: the old text is back.
+5. Deploy to `prod` and check that the staging app does not change.
+
+## Remove it
+
+1. Undo the changes in `index.js`, `SceneDelegate.swift`, `Info.plist`, `MainApplication.kt`, `build.gradle` and `AndroidManifest.xml`, including the public key entries (`HOT_UPDATER_PUBLIC_KEY`, `com.hotupdater.PUBLIC_KEY`).
+2. Delete `src/services/ota/`, `hot-updater.config.ts`, `.env.hotupdater`, the two env keys, the Jest mock, the entries in `eslint.config.mjs` and `knip.json`, and the change in `scripts/check-env.mjs`.
+3. Remove the packages and run `yarn pods`:
+
+   <CommandTabs yarn="remove hot-updater @hot-updater/react-native @hot-updater/supabase" npm="npm uninstall hot-updater @hot-updater/react-native @hot-updater/supabase" />
+
+4. Release a new store version. Keep the server until few users have an older one.
+
+## Related
+
+- [Run each environment](/docs/getting-started/run-envs)
+- [hot-updater documentation](https://hot-updater.dev)
