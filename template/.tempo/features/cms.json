@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
   "name": "cms",
   "title": "CMS",
-  "description": "Read published, localized content from Tempo or Sanity.",
+  "description": "Read published, localized content from Mockrain or Sanity.",
   "defaultEnabled": false,
   "requires": [],
   "conflicts": [],
