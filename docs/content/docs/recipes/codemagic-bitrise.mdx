@@ -1,0 +1,201 @@
+---
+title: Codemagic and Bitrise
+description: Run the template's fastlane lanes on Codemagic or Bitrise instead of GitHub Actions.
+---
+
+Codemagic and Bitrise are hosted build services for mobile apps. This recipe runs the template's existing fastlane lanes on one of them. A lane is a named build script, for example `ios beta`, which builds the iOS app and sends it to testers.
+
+## Why it is not in the template
+
+The template ships one CI setup, for GitHub Actions. The build logic lives in `fastlane/Fastfile`, so another service only has to prepare the machine and call a lane.
+
+<Callout title="Not run on these services" type="warn">
+  These files were written from the Codemagic and Bitrise docs and from the template's GitHub workflow. They have not run on either service. Start with a dev or staging build, and expect to adjust machine and tool versions.
+</Callout>
+
+## Before you start
+
+- Keep the `ci-github` module. `tempo feature remove ci-github` also deletes the `fastlane/` folder. To stop builds on GitHub, delete `.github/workflows/build.yml` by hand. Before that, look at `release.yml`, which starts it.
+- Make sure the lane works on your Mac first: `bundle exec fastlane ios build env:staging`. The lanes are listed in `fastlane/README.md`.
+
+There is no dependency to install and no app code to change.
+
+## 1. Add the secrets
+
+Add these in the service's settings: in Codemagic as environment variables in a group named `tempo`, marked **Secret**, and in Bitrise under **Secrets**.
+
+Use the names from `fastlane/README.md`, because the lanes read exactly those. Which ones you need depends on the lane:
+
+| Lane | Secrets |
+| --- | --- |
+| iOS, all | `MATCH_GIT_URL`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION`, `APPLE_TEAM_ID` |
+| iOS to TestFlight | `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_KEY_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_KEY_CONTENT` |
+| `beta` to Firebase App Distribution | `FIREBASE_SERVICE_ACCOUNT_JSON`, and `FIREBASE_APP_ID_<ENV>_<PLATFORM>`, for example `FIREBASE_APP_ID_STAGING_IOS` |
+| Android prod | `TEMPO_UPLOAD_STORE_BASE64`, `TEMPO_UPLOAD_STORE_PASSWORD`, `TEMPO_UPLOAD_KEY_ALIAS`, `TEMPO_UPLOAD_KEY_PASSWORD` |
+| `android release` | `PLAY_JSON_KEY` |
+
+`MATCH_GIT_BASIC_AUTHORIZATION` lets match, the fastlane tool that fetches signing certificates, clone your private certificates repository over HTTPS. Its value is the base64 of `<git user>:<access token>`.
+
+The script below also reads these files as base64. This keeps line breaks and `$` characters intact. Create a value with `base64 -i .env.staging | pbcopy` on a Mac.
+
+| Secret | File |
+| --- | --- |
+| `ENV_FILE_STAGING_BASE64`, `ENV_FILE_PROD_BASE64` | `.env.staging`, `.env.prod` |
+| `FIREBASE_ANDROID_STAGING`, `FIREBASE_ANDROID_PROD` | `google-services.json` of that environment |
+| `FIREBASE_IOS_STAGING`, `FIREBASE_IOS_PROD` | `GoogleService-Info.plist` of that environment |
+
+The Firebase files are only needed when the environment has `FIREBASE_ENABLED=true`.
+
+## 2. Add the build script
+
+Both services run the same script. It prepares the project like the GitHub workflow does, sets the build number and runs one lane.
+
+```bash title="scripts/ci/lane.sh"
+#!/usr/bin/env bash
+# Usage: bash scripts/ci/lane.sh <android|ios> <build|beta|release> <dev|staging|prod>
+set -euo pipefail
+
+PLATFORM="$1"
+LANE="$2"
+APP_ENV="$3"
+SUFFIX="$(printf '%s' "$APP_ENV" | tr '[:lower:]' '[:upper:]')"
+
+# Writes the base64 value of the variable named $1 to the file $2. Does nothing when it is empty.
+write_file() {
+  local value="${!1:-}"
+  if [ -n "$value" ]; then
+    mkdir -p "$(dirname "$2")"
+    printf '%s' "$value" | base64 --decode > "$2"
+  fi
+}
+
+# .env.dev is in git; the other env files come from secrets.
+if [ "$APP_ENV" != "dev" ]; then
+  write_file "ENV_FILE_${SUFFIX}_BASE64" ".env.${APP_ENV}"
+  write_file "FIREBASE_ANDROID_${SUFFIX}" "firebase/${APP_ENV}/google-services.json"
+  write_file "FIREBASE_IOS_${SUFFIX}" "firebase/${APP_ENV}/GoogleService-Info.plist"
+fi
+
+corepack enable
+yarn install --immutable
+bundle install
+if [ "$PLATFORM" = "ios" ]; then
+  yarn pods
+fi
+
+# The Fastfile reads the build number from GITHUB_RUN_NUMBER.
+COUNTER="${PROJECT_BUILD_NUMBER:-${BITRISE_BUILD_NUMBER:?No build number found}}"
+export GITHUB_RUN_NUMBER="$((COUNTER + ${BUILD_NUMBER_OFFSET:-0}))"
+
+bundle exec fastlane "$PLATFORM" "$LANE" env:"$APP_ENV"
+```
+
+<Callout title="The build number must keep growing" type="warn">
+  Stores refuse a build whose number is not higher than the last one. If you already uploaded builds from GitHub, set `BUILD_NUMBER_OFFSET` to the last uploaded number. Without `GITHUB_RUN_NUMBER`, the Fastfile uses the minutes since 1970, which is a very large number that you cannot go back from.
+</Callout>
+
+## 3a. Codemagic
+
+Create `codemagic.yaml` in the project root:
+
+```yaml title="codemagic.yaml"
+workflows:
+  ios-staging:
+    name: iOS staging
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      groups:
+        - tempo
+      node: 24
+      ruby: 3.4
+      xcode: latest
+    scripts:
+      - name: Build and send to testers
+        script: bash scripts/ci/lane.sh ios beta staging
+    artifacts:
+      - build/ios/*.ipa
+
+  android-staging:
+    name: Android staging
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - tempo
+      node: 24
+      ruby: 3.4
+      java: 17
+    scripts:
+      - name: Set the Android SDK location
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+      - name: Build and send to testers
+        script: bash scripts/ci/lane.sh android beta staging
+    artifacts:
+      - android/app/build/outputs/apk/**/release/*.apk
+```
+
+For a store build, copy a workflow, call `lane.sh ios release prod` or `lane.sh android release prod`, and start it on version tags:
+
+```yaml
+triggering:
+  events:
+    - tag
+  tag_patterns:
+    - pattern: 'v*'
+      include: true
+```
+
+## 3b. Bitrise
+
+Create `bitrise.yml` in the project root, and set the project to read its configuration from the repository:
+
+```yaml title="bitrise.yml"
+format_version: '11'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: react-native
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-latest-stable
+
+tools:
+  nodejs: 24:latest
+  ruby: 3.4:latest
+
+workflows:
+  ios-staging:
+    steps:
+      - activate-ssh-key@4: {}
+      - git-clone@8: {}
+      - script@1:
+          title: Build and send to testers
+          inputs:
+            - content: bash scripts/ci/lane.sh ios beta staging
+      - deploy-to-bitrise-io@2:
+          inputs:
+            - deploy_path: build/ios
+```
+
+For Android, copy the workflow, call `lane.sh android beta staging` and set `deploy_path` to `android/app/build/outputs/apk/staging/release`. The build needs Java 17, so check which Java version your stack uses.
+
+## Test it
+
+1. Check the script's syntax: `bash -n scripts/ci/lane.sh`.
+2. Start the Android staging workflow by hand. It needs the fewest secrets.
+3. In the log, check that the lane uses the build number you expect.
+4. Start the iOS staging workflow. If signing fails, check the `MATCH_*` secrets first.
+5. Install both builds from Firebase App Distribution.
+
+## Common problems
+
+| Problem | Cause |
+| --- | --- |
+| `corepack: command not found` | The machine uses a Node version without Corepack. Check that it uses Node 24. |
+| `yarn install` says that the lockfile would be modified | Yarn 1 ran instead of the version in `package.json`. Check that `corepack enable` ran. |
+| The match step cannot clone the repository | `MATCH_GIT_BASIC_AUTHORIZATION` is missing, or its token has expired. |
+| The build stops with an env error, or the app does at start | The `.env` secret for that environment is missing or out of date. See [Add an env var](/docs/guides/add-env-var). |
+
+## Remove it
+
+Delete `codemagic.yaml` or `bitrise.yml` and `scripts/ci/lane.sh`, then delete the secrets in the service. If you deleted `build.yml`, restore it from git.
