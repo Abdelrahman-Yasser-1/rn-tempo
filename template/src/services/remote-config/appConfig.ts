@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { FLAG_DEFAULTS, type FlagKey } from '@services/flags/flags';
 
-const FLAG_KEYS = Object.keys(FLAG_DEFAULTS) as [FlagKey, ...FlagKey[]];
+const flag = z.boolean().optional();
+const FLAGS_SHAPE = Object.fromEntries(
+  Object.keys(FLAG_DEFAULTS).map((key) => [key, flag]),
+) as Record<FlagKey, typeof flag>;
 const PlatformValues = z.object({ ios: z.string(), android: z.string() });
 
 /** Remote app configuration (contract C13 `GET /app-config`). */
@@ -10,8 +13,9 @@ export const AppConfigSchema = z.object({
   minSupportedVersion: PlatformValues,
   latestVersion: PlatformValues,
   maintenance: z.object({ enabled: z.boolean(), message: z.string().optional() }),
-  // Partial: the server only needs to send the flags it wants to override.
-  flags: z.partialRecord(z.enum(FLAG_KEYS), z.boolean()),
+  // The server only sends the flags it wants to override. Flags this version does not know are dropped:
+  // rejecting them would lose the version gate and maintenance in every older app.
+  flags: z.object(FLAGS_SHAPE),
   storeUrls: PlatformValues,
 });
 
