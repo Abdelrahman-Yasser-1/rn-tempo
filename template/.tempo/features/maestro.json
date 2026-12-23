@@ -8,7 +8,10 @@
   "conflicts": [],
   "deleteGlobs": [
     "e2e/**",
-    ".github/workflows/e2e.yml"
+    ".github/workflows/e2e.yml",
+    "scripts/e2e-build.mjs",
+    "scripts/__tests__/e2e-build.test.mjs",
+    "android/app/src/devRelease/**"
   ],
   "dependencies": [],
   "devDependencies": [],
@@ -18,6 +21,11 @@
       "file": "package.json",
       "op": "remove",
       "path": "/scripts/e2e"
+    },
+    {
+      "file": "package.json",
+      "op": "remove",
+      "path": "/scripts/e2e:build"
     }
   ],
   "postRemove": [],

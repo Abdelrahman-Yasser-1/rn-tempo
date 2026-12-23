@@ -13,7 +13,8 @@
     "src/navigation/ItemsNavigation.test.tsx",
     "src/services/i18n/plurals.test.ts",
     "specs/items/**",
-    "e2e/flows/items-*.yaml"
+    "e2e/flows/items-*.yaml",
+    "e2e/flows/items-browse.yaml"
   ],
   "dependencies": [],
   "devDependencies": [],

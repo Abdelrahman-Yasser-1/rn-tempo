@@ -9,7 +9,8 @@
   "deleteGlobs": [
     "src/services/cms/**",
     "src/features/whats-new/**",
-    "src/locales/{en,ar,es,de,fr}/whats-new.json"
+    "src/locales/{en,ar,es,de,fr}/whats-new.json",
+    "e2e/flows/cms-whats-new.yaml"
   ],
   "dependencies": [],
   "devDependencies": [],
