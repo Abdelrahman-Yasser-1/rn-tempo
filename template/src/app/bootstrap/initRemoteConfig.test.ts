@@ -7,7 +7,10 @@ import { server } from '@test-utils/msw/server';
 import { initRemoteConfig } from './initRemoteConfig';
 
 const url = `${ENV.API_BASE_URL}${ENV.APP_CONFIG_PATH}`;
-const withMaintenance = (enabled: boolean) => ({ ...DEFAULT_APP_CONFIG, maintenance: { enabled } });
+const withMaintenance = (isOn: boolean) => ({
+  ...DEFAULT_APP_CONFIG,
+  maintenance: { enabled: isOn },
+});
 
 // Retry on the maintenance screen runs the startup steps again.
 test('asks the server again on every run', async () => {
