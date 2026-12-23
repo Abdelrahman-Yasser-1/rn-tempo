@@ -16,12 +16,12 @@ const fixtures = path.join(
 );
 
 /** Lints every file of a fixture project and returns { 'src/...': ['rule/id', ...] }. */
-async function lintFixture(name) {
+async function lintFixture(name, options = { stories: true }) {
   const cwd = path.join(fixtures, name);
   const eslint = new ESLint({
     cwd,
     overrideConfigFile: true,
-    overrideConfig: createConfig({ root: cwd, structure: true }),
+    overrideConfig: createConfig({ root: cwd, structure: true, ...options }),
   });
   const results = await eslint.lintFiles(["src/**"]);
   return Object.fromEntries(
@@ -474,6 +474,16 @@ describe("eslint-config fixtures", () => {
       expect(texts.join("\n")).toMatch(pattern);
     },
   );
+
+  it("requires a story for every shared component only when `stories` is on", async () => {
+    const storyless = "src/shared/components/NoStory/NoStory.tsx";
+    const without = await lintFixture("invalid", { stories: false });
+
+    expect(invalid[storyless]).toContain("project-structure/folder-structure");
+    expect(without[storyless]).not.toContain(
+      "project-structure/folder-structure",
+    );
+  });
 
   it("reports a disable directive that silences nothing", async () => {
     const texts = await lintMessages(

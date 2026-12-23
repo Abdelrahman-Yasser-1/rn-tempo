@@ -20,9 +20,9 @@ export { DEPENDENCY_POLICY, findPolicyEntry, rnTempoPlugin };
 
 /**
  * Builds the RN-TEMPO flat config.
- * @param {{ root: string, structure?: boolean, dependencies?: Record<string, object> }} options `root` is the project folder (usually `import.meta.dirname`); `dependencies` adds or overrides entries of `DEPENDENCY_POLICY`.
+ * @param {{ root: string, structure?: boolean, stories?: boolean, dependencies?: Record<string, object> }} options `root` is the project folder (usually `import.meta.dirname`); `structure` turns the folder and import rules on, and `stories` makes them require a story for every shared component; `dependencies` adds or overrides entries of `DEPENDENCY_POLICY`.
  */
-export function createConfig({ root, structure = false, dependencies = {} }) {
+export function createConfig({ root, structure = false, stories = false, dependencies = {} }) {
   return [
     ...baseConfig(root),
     ...reactConfig(),
@@ -32,7 +32,7 @@ export function createConfig({ root, structure = false, dependencies = {} }) {
     ...dependenciesConfig(dependencies),
     ...screenLogicConfig(),
     ...testsConfig(),
-    ...(structure ? [...boundariesConfig(root), ...structureConfig(root)] : []),
+    ...(structure ? [...boundariesConfig(root), ...structureConfig(root, { stories })] : []),
     eslintConfigPrettier,
     {
       // eslint-config-prettier switches `curly` off; braces are always required here.
