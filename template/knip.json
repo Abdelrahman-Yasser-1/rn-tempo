@@ -9,7 +9,7 @@
   ],
   "project": ["src/**/*.{ts,tsx}"],
   "ignoreDependencies": ["babel-jest", "@babel/runtime"],
-  "ignoreBinaries": ["adb"],
+  "ignoreBinaries": ["adb", "maestro"],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     "src/navigation/types.ts": ["types"],
