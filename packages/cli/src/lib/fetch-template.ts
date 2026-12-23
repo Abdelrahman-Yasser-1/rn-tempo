@@ -27,7 +27,10 @@ export type FetchOptions = {
   cwd: string;
 };
 
-/** Copies a local template, skipping dependency and build folders and local AI state. */
+/** Files that tools leave in a checkout and git ignores; a downloaded template never has them. */
+const LOCAL_FILES = new Set([path.join('.ai', '.current.json'), 'projectStructure.cache.json']);
+
+/** Copies a local template, skipping dependency and build folders, local AI state and lint caches. */
 export async function copyLocalTemplate(source: string, dest: string): Promise<void> {
   await mkdir(dest, { recursive: true });
   await cp(source, dest, {
@@ -38,7 +41,7 @@ export async function copyLocalTemplate(source: string, dest: string): Promise<v
       if (rel === '') return true;
       if (rel === path.join('vendor', 'bundle')) return false;
       const segments = rel.split(path.sep);
-      return !segments.some((segment) => IGNORED_DIRS.has(segment)) && rel !== path.join('.ai', '.current.json');
+      return !segments.some((segment) => IGNORED_DIRS.has(segment)) && !LOCAL_FILES.has(rel);
     },
   });
 }

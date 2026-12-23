@@ -73,3 +73,15 @@ It does not edit `backend/backend.json`.
 Error codes include `UNKNOWN_FEATURE`, `FEATURE_ENABLED`, `FEATURE_REQUIRED`,
 `FEATURE_CONFLICT`, `MANIFESTS_MISSING`, `TEMPLATE_NOT_FOUND`, `TEMPLATE_DOWNLOAD_FAILED`
 and `NOT_A_TEMPO_PROJECT`.
+
+## Marking code in the template
+
+Code that belongs to a module sits in a file only that module owns (its `deleteGlobs`), or carries a marker. Removing a module must leave a project that still typechecks, lints and is formatted, so:
+
+- Mark an import on its own line: `import { Card } from '@shared/components/Card'; // @tempo-feature:samples`. The import sorter moves lines, and it can move an import out of a `start`/`end` pair.
+- Mark only what the module alone uses. An import that other code in the file needs stays unmarked.
+- In a `start`/`end` pair, put the blank line that separates the block inside it, right after `start`. Otherwise removal leaves two blank lines.
+- A package that shared code imports is not a module's `dependencies` entry, even if one module uses it most.
+- List translations that only the module uses in its `jsonPatches`.
+
+`yarn workspace create-tempo-app test:e2e` creates a project with the default modules and one with none, and checks both.
