@@ -1,0 +1,36 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-1 AC-2
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- assertVisible:
+    id: tabs.settings
+    rightOf:
+      id: tabs.home
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.language
+- tapOn:
+    id: language.option-ar
+- tapOn:
+    id: language.dialog.confirm
+# The app restarts to mirror the layout: Home is now on the right.
+- extendedWaitUntil:
+    visible:
+      id: tabs.home
+      rightOf:
+        id: tabs.settings
+    timeout: 60000
+- tapOn:
+    id: tabs.settings
+- assertVisible:
+    id: settings.header.title
+    text: الإعدادات
