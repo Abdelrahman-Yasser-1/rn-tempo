@@ -1,0 +1,245 @@
+---
+title: Offline data and queued changes
+description: Keep server data after a restart and send changes made offline when the connection returns.
+---
+
+Use this page when people must read their data without a connection, or create things offline that are sent later.
+
+It is not in the template because saving server data on the device is a choice per app: some data is too private or too short-lived to keep.
+
+Versions: `@tanstack/react-query-persist-client` and `@tanstack/query-async-storage-persister` 5.104.5. They must match the installed `@tanstack/react-query`, which is 5.104.5. This recipe was written from the source of those versions. It was not run on a device here.
+
+## What the template does today
+
+TanStack Query keeps server data in memory. While the app runs, it already pauses requests when the device is offline and continues when it is back. After a restart the memory is empty, and paused changes are lost.
+
+This recipe saves chosen queries and paused changes in the encrypted MMKV storage.
+
+| You get | You do not get |
+| --- | --- |
+| Lists and details visible after an offline start | Search in data the user never opened |
+| Changes made offline, sent later, also after a restart | Conflict handling when two people edit the same thing |
+
+If you need the second column, you need a local database with a sync service, not this recipe.
+
+## 1. Install
+
+<CommandTabs yarn="add -E @tanstack/react-query-persist-client@5.104.5 @tanstack/query-async-storage-persister@5.104.5" npm="npm install --save-exact @tanstack/react-query-persist-client@5.104.5 @tanstack/query-async-storage-persister@5.104.5" />
+
+There is no native code. Add the owners to `dependencies` in `eslint.config.mjs`:
+
+```js
+'@tanstack/react-query-persist-client': {
+  kind: 'owned',
+  owners: ['src/services/query-cache/**'],
+  message: 'Saving queries goes through @services/query-cache.',
+},
+'@tanstack/query-async-storage-persister': {
+  kind: 'owned',
+  owners: ['src/services/query-cache/**'],
+  message: 'Saving queries goes through @services/query-cache.',
+},
+```
+
+## 2. Write the service
+
+Create `src/services/query-cache/queryCache.ts`:
+
+```ts
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import type { QueryKey } from '@tanstack/react-query';
+import {
+  persistQueryClientRestore,
+  persistQueryClientSubscribe,
+} from '@tanstack/react-query-persist-client';
+
+import { queryClient } from '@services/http/queryClient';
+import { getArea } from '@services/storage/storage';
+
+/** Raise this number when the shape of a saved query or change is different from the last release. */
+const CACHE_VERSION = '1';
+/** Saved data older than this is deleted. */
+const MAX_AGE = 24 * 60 * 60 * 1000;
+
+// The storage opens during bootstrap, so the area is read on each call and not once here.
+const persister = createAsyncStoragePersister({
+  key: 'query-cache',
+  storage: {
+    getItem: (key) => getArea('cache').getString(key),
+    setItem: (key, value) => {
+      getArea('cache').setString(key, value);
+    },
+    removeItem: (key) => {
+      getArea('cache').remove(key);
+    },
+  },
+});
+
+type PersistCandidate = {
+  meta: Record<string, unknown> | undefined;
+  state: { status: string };
+};
+
+const options = {
+  queryClient,
+  persister,
+  maxAge: MAX_AGE,
+  buster: CACHE_VERSION,
+  dehydrateOptions: {
+    shouldDehydrateQuery: ({ meta, state }: PersistCandidate) =>
+      meta?.persist === true && state.status === 'success',
+  },
+};
+
+/** Saves every query whose key starts with `queryKey`. Call before `startQueryCache`. */
+export function persistQueries(queryKey: QueryKey): void {
+  queryClient.setQueryDefaults(queryKey, { gcTime: MAX_AGE, meta: { persist: true } });
+}
+
+/** Loads the saved data, starts saving, then sends the changes that were waiting. */
+export async function startQueryCache(): Promise<void> {
+  try {
+    await persistQueryClientRestore(options);
+  } finally {
+    persistQueryClientSubscribe(options);
+  }
+  // Not awaited: startup must not wait for the network.
+  void queryClient.resumePausedMutations();
+}
+
+/** Deletes the saved data. Call on sign-out. */
+export async function clearQueryCache(): Promise<void> {
+  await persister.removeClient();
+}
+```
+
+- **Nothing is saved unless you name it** with `persistQueries`. Leave out anything you would not want on a lost phone.
+- **`gcTime`** is how long an unused query stays in memory. The template's 5 minutes would drop loaded data before a screen asks for it, so saved queries get the same age limit as the storage.
+
+## 3. Make a change survive a restart
+
+A function cannot be saved, only its input can. So after a restart TanStack Query needs to look up which function sends the change. You register that function under a **mutation key**.
+
+Create `src/features/items/api/offline.ts`:
+
+```ts
+import { queryClient, shouldRetry } from '@services/http/queryClient';
+import { logger } from '@services/logger/logger';
+import { persistQueries } from '@services/query-cache/queryCache';
+
+import { createItem } from './items.api';
+import { itemKeys } from './keys';
+
+/** Registers what this feature saves and how its waiting changes are sent. */
+export function registerOfflineItems(): void {
+  persistQueries(itemKeys.all);
+  queryClient.setMutationDefaults(itemKeys.create(), {
+    mutationFn: createItem,
+    // One at a time, in the order the user made them.
+    scope: { id: 'items' },
+    // Weak Wi-Fi counts as online, so try again when the server cannot be reached.
+    retry: shouldRetry,
+    // The screen is gone after a restart, so the refresh is repeated here.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.lists() }),
+    onError: (error) => {
+      logger.warn('Items: a waiting change was not saved', error);
+    },
+  });
+}
+```
+
+Then:
+
+1. In `api/keys.ts`, add `create: () => [...itemKeys.all, 'create'] as const,`.
+2. In `api/mutations.ts`, add `mutationKey: itemKeys.create(),` to `useCreateItemMutation`.
+3. Export `registerOfflineItems` from `src/features/items/index.ts`, and list it under **Public API** in the feature's `README.md`.
+
+## 4. Start it after the session is known
+
+Waiting changes need the user's token, so this step runs after `auth`. Create `src/app/bootstrap/initQueryCache.ts`:
+
+```ts
+import { registerOfflineItems } from '@features/items';
+import { startQueryCache } from '@services/query-cache/queryCache';
+
+export async function initQueryCache(): Promise<void> {
+  registerOfflineItems();
+  await startQueryCache();
+}
+```
+
+Add it to `src/app/bootstrap/bootstrap.ts` as [Add a step](/docs/architecture/bootstrap#add-a-step) explains, with this entry:
+
+```ts
+{
+  id: 'query-cache',
+  dependsOn: ['auth'],
+  onError: 'continue',
+  failureMessage: 'Saved data could not be loaded, continuing without it',
+  run: async () => {
+    await steps.initQueryCache();
+  },
+},
+```
+
+<Callout title="Do not use PersistQueryClientProvider here" type="warn">
+  TanStack's docs show this component. In this app the providers mount before the storage is open, so it would fail with `StorageNotReadyError`.
+</Callout>
+
+## 5. Delete it on sign-out
+
+In `src/features/auth/store/auth.store.ts`, `signOut` already empties the memory. Delete the saved copy too, or the next user of the phone could see it:
+
+```ts
+queryClient.clear();
+await tokenStore.clear();
+await clearQueryCache();
+```
+
+Keep the tokens first: they must be deleted even if the storage call fails. Changes that were still waiting are deleted as well. If that matters, warn the user before signing out.
+
+## 6. Tell the user
+
+An offline change is **paused**: it has not failed and has not succeeded. `isPending` stays `true`, so a button that shows a spinner would spin until the connection returns. Read `isPaused` from the mutation:
+
+```ts
+const createItem = useCreateItemMutation();
+const isWaiting = createItem.isPaused;
+```
+
+Show a text such as "Saved. It will be sent when you are online." in all five languages ([Add translation keys](/docs/guides/add-translation-keys)) and let the user leave the screen.
+
+## Know the limits
+
+- **A change can be sent twice**, for example when the answer is lost and the app tries again. Send a unique id with each change and let the server ignore one it has seen.
+- **Waiting changes are deleted** after `MAX_AGE`, and when you raise `CACHE_VERSION`. Pick the age with that in mind.
+- **A change that fails is dropped.** Only changes started while offline wait. If the server refuses one later, or cannot be reached after two more tries, it is gone. After a restart no screen is open to show the error, so tell the user in `onError` if the change matters.
+- **Do not queue files.** A picked file is a temporary path that may not exist after a restart.
+- **Keep it small.** All saved data is written as one text. Save the lists people need, not everything.
+
+## Test it
+
+In Jest, storage and network are already mocked. Test the round trip in `src/services/query-cache/queryCache.test.ts`: open the storage with `initStorage()`, call `persistQueries(['demo'])` and `startQueryCache()`, set data for `['demo']` and for `['other']`, wait for the save, and check that the saved text holds the first and not the second.
+
+On a device:
+
+| Do this | Expect |
+| --- | --- |
+| Open the list, close the app, turn on airplane mode, open it | The list shows |
+| Offline, create an item, close the app, go online, open it | The item is sent once |
+| Offline, create two items, go online | Both are sent, in order |
+| Sign out, sign in as another user offline | No data of the first user |
+
+## Remove it
+
+1. Delete `src/services/query-cache/`, `api/offline.ts`, `initQueryCache.ts`, the bootstrap step and its line in `bootstrap.test.ts`.
+2. Undo the mutation key, the export and README line of the feature, and the call in `signOut`.
+3. Delete the old data once: call `getArea('cache').remove('query-cache')` in a bootstrap step for one release.
+4. Remove the entries in `eslint.config.mjs` and the packages:
+
+   <CommandTabs yarn="remove @tanstack/react-query-persist-client @tanstack/query-async-storage-persister" npm="npm uninstall @tanstack/react-query-persist-client @tanstack/query-async-storage-persister" />
+
+## Related
+
+- [Storage](/docs/architecture/storage)
+- [Data flow](/docs/architecture/data-flow)
