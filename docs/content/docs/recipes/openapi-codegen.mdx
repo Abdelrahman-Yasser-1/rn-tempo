@@ -1,0 +1,171 @@
+---
+title: Generate API code from OpenAPI
+description: Turn your backend's OpenAPI file into typed TanStack Query hooks that use the template's HTTP client.
+---
+
+Use this page when your backend publishes an OpenAPI file and you do not want to write each request by hand.
+
+**OpenAPI** is a file (JSON or YAML) that describes every endpoint of an API. **orval** is a tool that reads it and writes TypeScript: types, checks for the responses, and hooks.
+
+It is not in the template because it only helps when the backend has such a file and keeps it correct. Without one, [add an endpoint](/docs/guides/add-an-endpoint) by hand.
+
+Version: `orval` 8.55.0. The configuration follows its documentation. The adapter in step 2 was type-checked, but orval itself was not run here, so read the first generated files carefully.
+
+## How it fits
+
+Generated hooks do not call the network themselves. They call one small function of yours, the **mutator**, which passes the request to `request()` from `@services/http`. So the base URL, the token, the refresh after a 401 and the error type stay as they are.
+
+```text
+generated hook → apiClient (yours) → request() → your API
+```
+
+## 1. Install
+
+<CommandTabs yarn="add -DE orval@8.55.0" npm="npm install --save-dev --save-exact orval@8.55.0" />
+
+It is a tool for your computer, so it goes in `devDependencies`. It is not part of the app, has no native code and needs no entry in `eslint.config.mjs`.
+
+## 2. Write the mutator
+
+Create `src/services/api-client/apiClient.ts`:
+
+```ts
+import { z } from 'zod';
+
+import type { ApiError } from '@services/http/errors';
+import { request } from '@services/http/request';
+
+type Options = RequestInit & { schema?: z.ZodType };
+
+/** For responses without a schema: only an empty body is accepted. */
+const emptyBody = z.custom((data) => data === undefined || data === null || data === '');
+
+/** The function that generated code calls for every request. */
+export async function apiClient<T>(
+  url: string,
+  { schema = emptyBody, method = 'GET', headers, body, signal }: Readonly<Options>,
+): Promise<T> {
+  return request<T>(
+    {
+      url,
+      method,
+      data: body,
+      headers: toPlainHeaders(headers),
+      ...(signal ? { signal } : {}),
+    },
+    schema as z.ZodType<T>,
+  );
+}
+
+function toPlainHeaders(headers: RequestInit['headers']): Record<string, string> {
+  const plain: Record<string, string> = {};
+  new Headers(headers).forEach((value, name) => {
+    plain[name] = value;
+  });
+  return plain;
+}
+
+/** orval uses this as the error type of every generated hook. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- orval always passes a type argument
+export type ErrorType<Body> = ApiError;
+```
+
+orval passes no schema when an endpoint returns nothing, or returns a plain text or number. The first case works. The second fails with an `ApiError` on purpose, because nothing would check the value: write that endpoint by hand.
+
+## 3. Configure orval
+
+Save the OpenAPI file as `openapi.json` in the project root and commit it. A change in the API is then visible in the pull request.
+
+Create `orval.config.ts` next to it:
+
+```ts
+import { defineConfig } from 'orval';
+
+export default defineConfig({
+  api: {
+    input: { target: './openapi.json' },
+    output: {
+      mode: 'single',
+      target: './src/services/api-client/generated/endpoints.ts',
+      schemas: { path: './src/services/api-client/generated/schemas', type: 'zod' },
+      client: 'react-query',
+      httpClient: 'fetch',
+      clean: true,
+      formatter: 'prettier',
+      override: {
+        includeSchemaInArguments: true,
+        mutator: { path: './src/services/api-client/apiClient.ts', name: 'apiClient' },
+        fetch: { runtimeValidation: true, includeHttpResponseReturnType: false },
+      },
+    },
+  },
+});
+```
+
+| Option | Why |
+| --- | --- |
+| `httpClient: 'fetch'` | Sets how orval calls the mutator. The app still uses the template's client. |
+| `includeSchemaInArguments`, `runtimeValidation` | Give the mutator the Zod schema, so every response is checked. |
+| `includeHttpResponseReturnType: false` | Hooks return the body, not `{ data, status, headers }`. |
+| `clean` | Deletes old generated files first. Never edit files in `generated/`. |
+
+Add a script to `package.json`:
+
+```json
+"api:generate": "orval --config ./orval.config.ts"
+```
+
+## 4. Leave generated files out of the style checks
+
+Generated code does not follow the template's rules, and nobody edits it. Add these entries:
+
+| File | Add |
+| --- | --- |
+| `eslint.config.mjs`, in `ignores` | `'src/services/api-client/generated'` |
+| `.ls-lint.yml`, in `ignore` | `src/services/api-client/generated` |
+| `knip.json` | `"ignore": ["src/services/api-client/generated/**"]` |
+| `.prettierignore` | `openapi.json` |
+
+TypeScript still checks these files, which is what you want: `yarn typecheck` shows you when the API and the app no longer match.
+
+## 5. Generate and use it
+
+```bash
+yarn api:generate
+yarn typecheck
+```
+
+Commit the generated files. Then wrap the hook in the feature that needs it, for example in `src/features/orders/api/queries.ts`. The names come from the `operationId` of each endpoint, so yours are different:
+
+```ts
+import { useGetOrder } from '@services/api-client/generated/endpoints';
+
+/** One order by id. */
+export function useOrderQuery(id: number) {
+  return useGetOrder(id);
+}
+```
+
+Screens use `useOrderQuery`, never the generated hook. When the backend renames an endpoint, you change one line.
+
+Keep in mind:
+
+- **Paths** in the OpenAPI file are added to `API_BASE_URL`. If they already start with `/v1`, the base URL must not end with it.
+- **Query keys** are generated too. To refresh data after a change, use the generated key function (such as `getGetOrderQueryKey`) in the feature, not a key you typed.
+- **Texts** for errors stay in the feature: `getErrorMessageKey(error)` works as with handwritten requests. See [HTTP](/docs/architecture/http).
+
+## Test it
+
+1. Test the mutator in `src/services/api-client/apiClient.test.ts` with `request` mocked: it passes the URL, the method, the body and the schema, and its default schema rejects a text body.
+2. Run the app against your API and open a screen that uses a generated hook.
+3. Change a field type in `openapi.json`, run `yarn api:generate` and `yarn typecheck`, and check that the error points at your code. Then undo it.
+
+To notice a forgotten run, let CI run `yarn api:generate` and then `git diff --exit-code src/services/api-client/generated`.
+
+## Remove it
+
+1. Replace each generated hook in the features' `api/` folders with a handwritten one: [Add an endpoint](/docs/guides/add-an-endpoint). Screens do not change.
+2. Delete `src/services/api-client/`, `orval.config.ts`, `openapi.json`, the script and the ignore entries of step 4.
+3. Remove the package:
+
+   <CommandTabs yarn="remove orval" npm="npm uninstall orval" />
