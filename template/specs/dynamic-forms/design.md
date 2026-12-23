@@ -4,10 +4,10 @@ Spec: [`spec.md`](spec.md) · ADR-015 in the template docs.
 
 ## Placement
 
-One component module, `src/shared/components/DynamicForm` (`shared-ui`): `components/` (`FormBuilder`, `MultiStepFormBuilder`, `FormFlow`, `FieldRenderer`, `BoundField`, `RepeatField`, `ReviewStep`, `FieldRegistry`), `hooks/`, `utils/` (the pure logic), `drafts/`, `flows/` (registry and demo flows), `screens/DynamicFormFlowScreen/`, `types.ts`, `constants.ts` and `index.ts`. Outside code imports `@shared/components/DynamicForm` only.
+Two folders. `src/shared/components/DynamicForm` is the form engine, a component module (`shared-ui`): `components/` (`FormBuilder`, `MultiStepFormBuilder`, `FormFlow`, `FieldRenderer`, `BoundField`, `RepeatField`, `ReviewStep`, `FieldRegistry`), `hooks/`, `utils/` (the pure logic), `drafts/`, `types.ts`, `constants.ts` and `index.ts`. Outside code imports `@shared/components/DynamicForm` only. `src/features/dynamic-forms` holds the screen (`screens/DynamicFormFlowScreen/`) and the flows (`utils/flows.ts` and the two demos).
 
 - `drafts` takes the auth state through `initDraftCleanup(source)`; `app/bootstrap/initFormDrafts.ts` passes the auth store, so the module imports no feature.
-- The folder cannot import navigation, so the screen takes its route params from `DynamicFormFlowParams`.
+- The engine cannot import navigation. The screen is in a feature, so it takes its route params from `RootStackParamList`.
 - `types.ts` is the pure model: `FieldTypeShape` types `props` as `unknown`, and `components/FieldRegistry` instantiates the same config types with the typed `Form*` props.
 
 ## Screens and navigation
