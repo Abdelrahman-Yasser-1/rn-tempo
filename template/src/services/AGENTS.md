@@ -8,9 +8,8 @@ Infrastructure code with no UI of its own: HTTP, storage, secure storage, securi
 
 ```
 services/<kebab-name>/
-  index.ts                      public API of the service
+  <camelName>.ts (+ test)       usually named after the service: toast/toast.ts
   <PascalName>.tsx (+ test)     only when the service ships a provider or component
-  <camelName>.ts (+ test)
   <kebab-sub>/                  one nested level at most (services/security/pinning/)
 ```
 
@@ -18,7 +17,7 @@ Two nested levels is a lint error.
 
 ## Rules
 
-- Import a service through its alias and barrel: `@services/<name>`. Never import another service's internals.
+- Import the file you need through the alias: `@services/toast/toast`. Services have no barrel, except optional modules (`app-icon`, `cms`), which export through `index.ts` because features depend on them as a whole.
 - All HTTP goes through `request()` from `@services/http` with a Zod schema. Storage goes through `@services/storage`; tokens only through `@services/secure-storage`.
 - Read env through `ENV` from `@config/env`, never `process.env` or `react-native-config` directly.
 - Log through `@services/logger`: no `console`, no secrets, tokens or PII in log lines.
@@ -28,6 +27,6 @@ Two nested levels is a lint error.
 
 ## Generators
 
-There is no generator for a service folder. Copy the shape of an existing one (for example `src/services/toast`), keep the barrel, and add the tests in the same commit.
+There is no generator for a service folder. Copy the shape of an existing one (for example `src/services/toast`), and add the tests in the same commit.
 
 Full rules: `ai/rules/architecture.md`, `ai/rules/api.md`, `ai/rules/state.md`, `ai/rules/security.md`.

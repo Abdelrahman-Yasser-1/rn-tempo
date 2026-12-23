@@ -69,7 +69,7 @@ Import through an alias, never through `../` (lint error). `./` is fine inside t
 
 Barrels name their exports: `export { Button } from './Button';` and `export type { ButtonProps } from './types';`. `export *` is a lint error.
 
-An `index.ts` barrel is allowed only at: each feature root, each component/screen folder, `src/shared/components/index.ts`, `src/shared/hooks/index.ts`, `src/shared/utils/index.ts`, `src/theme/index.ts`, `src/assets/*/index.ts`.
+An `index.ts` barrel is allowed only at: each feature root, each component/screen folder, `src/shared/components/index.ts`, `src/shared/hooks/index.ts`, `src/shared/utils/index.ts`, `src/theme/index.ts`, `src/assets/*/index.ts`, and the optional services `src/services/app-icon` and `src/services/cms`.
 
 ## Boundary matrix
 
