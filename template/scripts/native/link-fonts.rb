@@ -39,6 +39,10 @@ group = project.main_group.find_subpath('Fonts', true)
 group.set_source_tree('SOURCE_ROOT')
 group.set_path(Pathname.new(FONT_DIR).relative_path_from(Pathname.new(File.dirname(PROJECT))).to_s) # ../src/assets/fonts
 
+group.files.reject { |f| fonts.include?(f.path) }.each do |ref|
+  target.resources_build_phase.remove_file_reference(ref)
+  ref.remove_from_project
+end
 fonts.each do |name|
   ref = group.files.find { |f| f.path == name } || group.new_file(name)
   next if target.resources_build_phase.files_references.include?(ref)

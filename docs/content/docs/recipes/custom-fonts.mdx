@@ -36,9 +36,8 @@ fc-scan --format '%{postscriptname}\n' Inter-Bold.ttf
 
    <CommandTabs yarn="fonts:link" npm="npm run fonts:link" />
 
-4. Open `ios/TempoApp.xcworkspace` in Xcode. In the **Fonts** group, delete the four IBM Plex entries (**Remove Reference**).
 
-Step 4 is needed because the script does not remove old fonts from the Xcode project. An iOS build would then look for files that no longer exist.
+The script also removes fonts that are no longer in the folder.
 
 | Platform | What the script does |
 | --- | --- |
@@ -75,4 +74,4 @@ If iOS shows its system font, the file name and the PostScript name are differen
 
 ## Undo it
 
-Restore the IBM Plex files, `themes.ts` and `tokens.test.ts` from git. Delete your font files, run `yarn fonts:link`, and remove your fonts from the **Fonts** group in Xcode.
+Restore the IBM Plex files, `themes.ts` and `tokens.test.ts` from git. Delete your font files, and run `yarn fonts:link`.
