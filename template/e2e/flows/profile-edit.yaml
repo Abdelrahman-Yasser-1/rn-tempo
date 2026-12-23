@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-1 AC-2 AC-3
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.profile
+- assertVisible:
+    id: profile.name
+    text: Emily .*
+- assertVisible:
+    id: profile.email
+- tapOn:
+    id: profile.edit-button
+# An empty name is rejected in the form.
+- tapOn:
+    id: edit-profile.last-name-input
+- eraseText
+- hideKeyboard
+- tapOn:
+    id: edit-profile.save-button
+- assertVisible:
+    id: edit-profile.last-name-input.error
+# Only the last name changes: other flows check the greeting, which uses the first name.
+- tapOn:
+    id: edit-profile.last-name-input
+- inputText: Tester
+- hideKeyboard
+- tapOn:
+    id: edit-profile.save-button
+- extendedWaitUntil:
+    visible:
+      id: profile.name
+      text: Emily Tester
+    timeout: 15000
