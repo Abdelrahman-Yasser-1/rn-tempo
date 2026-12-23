@@ -1,0 +1,88 @@
+---
+title: HTTP client and tokens
+description: The files behind every API call, from the typed request to the refresh of an expired session.
+---
+
+Every API call goes through `src/services/http/`. A feature never uses axios, the HTTP library, directly. That way each request gets the same address, headers, timeout and error type.
+
+| File | Its job |
+| --- | --- |
+| `request.ts` | The function you call: sends a request and checks the answer |
+| `client.ts` | The axios instance: headers, session refresh, error conversion |
+| `errors.ts` | `ApiError`, its codes and the message key of each |
+| `queryClient.ts` | TanStack Query settings: caching and retries |
+| `skipRefresh.ts` | Endpoints where a `401` is a normal answer |
+| `sensitiveEndpoints.ts` | Endpoints that tools must not record |
+| `src/services/secure-storage/tokenStore.ts` | Where the session tokens are kept |
+
+## request()
+
+<AnnotatedCode file="template/src/services/http/request.ts">
+  <Note line={10}>You pass a Zod schema that describes the answer you expect. The result has that type.</Note>
+  <Note line={15}>Whatever went wrong, the caller gets an `ApiError`.</Note>
+  <Note line={20}>When the API returns something else, the details are in the debug log.</Note>
+</AnnotatedCode>
+
+To call a new endpoint, follow [Add an endpoint](/docs/guides/add-an-endpoint).
+
+## What client.ts adds
+
+Before a request leaves, `decorateRequest` sets:
+
+| Added | Value |
+| --- | --- |
+| Base URL | `API_BASE_URL`, or the address picked in the [debug menu](/docs/architecture/debug-menu) |
+| `Authorization` | `Bearer` and the access token, when there is one |
+| `Accept-Language` | The app language |
+| `x-request-id` | A new id, so you can find the request in server logs |
+
+## When the session expires
+
+The server answers `401` when the access token is too old. The client then uses the refresh token to get a new pair and sends the request again. The screen does not notice.
+
+<AnnotatedCode file="template/src/services/http/client.ts" region="handle-unauthorized">
+  <Note line={6}>For example a wrong password. It must reach the screen as an error.</Note>
+  <Note line={15}>The request was already sent twice, so sign the user out.</Note>
+  <Note line={24}>Skipped when another request has refreshed the token in the meantime.</Note>
+  <Note line={25}>Requests that fail together share one refresh.</Note>
+  <Note line={30}>The network failed, which says nothing about the session. The user stays signed in.</Note>
+  <Note line={36}>Sends the original request again with the new token.</Note>
+</AnnotatedCode>
+
+[HTTP client rules](/docs/architecture/http) covers the endpoints that skip this.
+
+## Where tokens live
+
+Tokens are kept by `react-native-keychain` and nowhere else on the device. On iOS it uses the system Keychain. On Android it writes an encrypted file, and the Android Keystore holds the key. These docs call both "the keychain".
+
+<AnnotatedCode file="template/src/services/secure-storage/tokenStore.ts" highlight="30-36">
+  <Note line={12}>A copy in memory, because the client needs the token without waiting.</Note>
+  <Note line={15}>The auth step of the bootstrap loads the tokens once.</Note>
+  <Note line={34}>An iOS setting: readable only while the device is unlocked, and never moved to another device.</Note>
+  <Note line={54}>Used on sign-out.</Note>
+</AnnotatedCode>
+
+Never put a token in a Zustand store, in `@services/storage` or in a log.
+
+## Caching and retries
+
+`queryClient.ts` sets the defaults for all server data: it is fresh for 30 seconds and leaves the cache 5 minutes after the last screen stops using it. Network errors, timeouts and server errors are tried two more times. Other errors, such as `404`, are not. Set a different value in the hook of one query when it needs one, and leave the defaults alone.
+
+## When you change these files
+
+| You want to | Edit |
+| --- | --- |
+| Send a header with every request | `decorateRequest` in `client.ts` |
+| Change the refresh call to match your API | `REFRESH_PATH`, `RefreshResponseSchema` and `performRefresh` in `client.ts` |
+| Return a `401` to the screen as it is | `skipRefresh.ts` |
+| Add an error code and its message | `errors.ts` and the `errors.json` files |
+
+## Check your change
+
+```sh
+yarn jest src/services/http src/services/secure-storage
+```
+
+Then sign in to a dev build and open the network log from the debug menu. It leaves out the endpoints that carry passwords or personal data.
+
+Written for axios 1.20, TanStack Query 5.104 and react-native-keychain 10.0.

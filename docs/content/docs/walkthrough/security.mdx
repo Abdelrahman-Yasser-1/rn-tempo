@@ -1,0 +1,100 @@
+---
+title: Security
+description: The checks that run at startup, how pinning is set up, and how data on the device is encrypted.
+---
+
+The template protects three things: the connection to your API, the device the app runs on, and the data it saves. This page shows the files behind each.
+
+| File | What it does |
+| --- | --- |
+| `src/app/bootstrap/initSecurity.ts` | Runs the checks when the app starts |
+| `src/services/security/pinning/pinning.ts` | Accepts only your server's key |
+| `src/services/security/integrity/integrity.ts` | Looks for a rooted or jailbroken device |
+| `src/services/storage/encryptionKey.ts` | Creates the key that encrypts saved data |
+| `src/app/bootstrap/securityStore.ts` | Holds problems found while the app runs |
+
+Pinning and the device check are optional modules, `ssl-pinning` and `device-integrity`.
+
+## The startup check
+
+<AnnotatedCode file="template/src/app/bootstrap/initSecurity.ts" highlight="36-51">
+  <Note line={17}>Also called later, when a server shows a wrong key while the app is in use.</Note>
+  <Note line={38}>Pinning goes first, because no request may leave before it is ready.</Note>
+  <Note line={46}>The first failure stops startup and shows the security screen.</Note>
+</AnnotatedCode>
+
+If a check itself crashes, the app also stops. It never continues without knowing the result.
+
+## SSL pinning
+
+HTTPS trusts any certificate that a known authority signed. Pinning is stricter: the app holds a hash of your server's public key, called a pin, and refuses every other key.
+
+<AnnotatedCode file="template/src/services/security/pinning/pinning.ts" highlight="30-39,49-62">
+  <Note line={32}>A prod build without pinning does not start.</Note>
+  <Note line={44}>The host comes from `API_BASE_URL`.</Note>
+  <Note line={51}>Subdomains of that host are pinned too.</Note>
+  <Note line={59}>Replaces the app with the security screen.</Note>
+</AnnotatedCode>
+
+Set it up in the env file of the environment:
+
+1. Get the pin of the key your server uses now:
+
+   ```sh
+   openssl s_client -connect api.example.com:443 -servername api.example.com </dev/null \
+     | openssl x509 -pubkey -noout \
+     | openssl pkey -pubin -outform der \
+     | openssl dgst -sha256 -binary | openssl base64
+   ```
+
+2. Get a second pin, from a backup key you have not used yet. The app requires at least two.
+3. Set `SSL_PINS=<first pin>,<second pin>` and `SSL_PINNING_ENABLED=true`.
+4. Build the app again.
+
+<Callout title="Plan the key change" type="warn">
+  When your server starts using a key that is not in `SSL_PINS`, every installed app stops working until the user updates. Release an app that has the new pin before you change the key.
+</Callout>
+
+Only the `API_BASE_URL` host is pinned. If the app calls another host, such as a separate `CMS_BASE_URL`, that connection uses normal HTTPS.
+
+## Device check
+
+A rooted (Android) or jailbroken (iOS) device lets other programs read or change your app.
+
+<AnnotatedCode file="template/src/services/security/integrity/integrity.ts" highlight="40-50">
+  <Note line={27}>True when a debugger is attached.</Note>
+  <Note line={30}>Hooks change how your code behaves while it runs. Android only.</Note>
+  <Note line={41}>Never runs in a debug build, where a debugger is normal.</Note>
+  <Note line={49}>Blocks the app in prod. Other environments only write a warning to the log.</Note>
+</AnnotatedCode>
+
+Turn it on with `DEVICE_INTEGRITY_ENABLED=true`. A determined attacker can get around such checks, so keep the real rules on your server.
+
+## Saved data
+
+Two stores hold data on the device:
+
+| Data | Where | Protected by |
+| --- | --- | --- |
+| Session tokens | The keychain | The operating system. See [HTTP client and tokens](/docs/walkthrough/http-and-tokens#where-tokens-live) |
+| Settings, saved stores, cache | MMKV, a fast key-value store | AES-256 encryption |
+
+The key for MMKV is random. It is created on the first launch and kept in the keychain:
+
+<AnnotatedCode file="template/src/services/storage/encryptionKey.ts" highlight="49-67">
+  <Note line={11}>24 random bytes become 32 characters of text, the longest key MMKV takes.</Note>
+  <Note line={52}>Use the existing key if there is one.</Note>
+  <Note line={61}>`isNew` tells the storage service that older data can no longer be read.</Note>
+</AnnotatedCode>
+
+[Storage](/docs/architecture/storage) explains the storage areas and [what happens when the key is lost](/docs/architecture/storage#when-the-encryption-key-is-lost).
+
+## Check your change
+
+```sh
+yarn jest src/services/security src/services/storage src/app/bootstrap
+```
+
+To see pinning work, build an environment with two wrong pins and start the app. The first request must fail and the security screen must appear. This was not tried on a device while this page was written.
+
+Written for react-native-ssl-public-key-pinning 1.2, jail-monkey 3.0, react-native-mmkv 4.3 and react-native-keychain 10.0.

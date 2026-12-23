@@ -1,0 +1,80 @@
+---
+title: App start
+description: What happens between tapping the icon and seeing the first screen, file by file.
+---
+
+When the app opens, this happens:
+
+1. `index.js` prepares libraries that must load first.
+2. `src/app/providers/AppProviders.tsx` wraps the app in shared services.
+3. `src/app/App.tsx` starts the steps in `src/app/bootstrap/bootstrap.ts` while the splash screen is visible.
+4. When they are done, `App.tsx` shows the right screen for the result.
+
+## index.js
+
+<AnnotatedCode file="template/index.js">
+  <Note line={2}>Adds the secure random numbers that the storage key needs.</Note>
+  <Note line={5}>Registers the themes. Any file that creates styles must load after this.</Note>
+  <Note line={20}>Records requests for the network log, outside prod only.</Note>
+  <Note line={24}>Android and iOS can start the app in the background for a message, so this sits outside React.</Note>
+  <Note line={27}>Hands the root component to React Native.</Note>
+</AnnotatedCode>
+
+The order of the first two imports matters. Add your own imports below them.
+
+## AppProviders
+
+A provider is a component that makes something available to everything inside it.
+
+<AnnotatedCode file="template/src/app/providers/AppProviders.tsx" highlight="23-38">
+  <Note line={26}>TanStack Query: loads and caches server data.</Note>
+  <Note line={27}>Translations.</Note>
+  <Note line={28}>Shows an error screen instead of a blank app when rendering fails.</Note>
+  <Note line={31}>Shows short messages above everything else.</Note>
+</AnnotatedCode>
+
+To add a provider, place it inside the ones it needs. If it can fail, put it inside `ErrorBoundary`.
+
+Tests do not use this file. If components need your provider in tests, add it to `renderWithProviders` as well. See [Test setup](/docs/walkthrough/tests#renderwithproviders).
+
+## Bootstrap
+
+`bootstrap.ts` lists the startup steps. With every module installed, they run in this order:
+
+`storage`, `crash-reporting`, `theme`, `i18n`, `security`, `auth`, `remote-config`, `push`
+
+Each step names the steps it needs and what to do when it fails. A failed theme is harmless and the app goes on. Failed storage stops the app. [App bootstrap](/docs/architecture/bootstrap) explains the rules and shows how to add a step.
+
+`useBootstrap.ts` runs the list once and returns `loading`, `ready` or `blocked`. It also tells the HTTP client to sign the user out when a session cannot be saved.
+
+## App.tsx
+
+`App` puts `AppContent` inside the providers. `AppContent` starts the listeners for the network state and for waiting deep links, then decides what to show:
+
+<AnnotatedCode file="template/src/app/App.tsx" region="startup-gate">
+  <Note line={3}>Nothing to draw yet: the native splash screen still covers the app.</Note>
+  <Note line={5}>A security problem found while the app runs replaces the whole app.</Note>
+  <Note line={9}>Startup stopped: security problem, forced update, maintenance or a startup error.</Note>
+  <Note line={14}>The normal case. See Navigation and deep links.</Note>
+  <Note line={15}>Developer tools. Not loaded in release builds.</Note>
+</AnnotatedCode>
+
+## When you change these files
+
+| You want to | Edit |
+| --- | --- |
+| Load a polyfill, which adds a missing JavaScript feature | `index.js`, at the top |
+| Prepare a service before the first screen | `bootstrap.ts`, as a new step |
+| Share something with every screen | `AppProviders.tsx` |
+| React to an event for the whole life of the app | A `useEffect` in `AppContent` |
+
+Keep startup short. Everything in `bootstrap.ts` makes the splash screen stay longer.
+
+## Check your change
+
+```sh
+yarn jest src/app
+yarn android:dev
+```
+
+Close the app fully and open it again. Reloading from Metro does not show the native splash screen.
