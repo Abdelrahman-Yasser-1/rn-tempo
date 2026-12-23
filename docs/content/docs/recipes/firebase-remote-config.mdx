@@ -1,0 +1,201 @@
+---
+title: Firebase Remote Config for flags
+description: Read feature flags from Firebase Remote Config, on top of the template's own app config.
+---
+
+Firebase Remote Config is a list of values that you edit in the Firebase console and the app downloads. This recipe uses it to switch feature flags without a new release. The screens do not change: they keep calling `useFeatureFlag`.
+
+## Why it is not in the template
+
+The template already reads flags from your own backend, through `GET /app-config` ([ADR 010](/docs/adr/010-app-config-endpoint)). Firebase is a second source that is only useful if your team already works in the Firebase console, and it also needs the Firebase Analytics package.
+
+<Callout title="Not run on a device" type="info">
+  The code was written from the source of `@react-native-firebase/remote-config` 27.1.0. It was not built or run against a real Firebase project.
+</Callout>
+
+## How a flag gets its value
+
+The first source in this list that has a value wins:
+
+1. The override in the debug menu (never in prod).
+2. Firebase Remote Config, which this recipe adds.
+3. The `flags` object of `/app-config`.
+4. `FLAG_DEFAULTS` in `src/services/flags/flags.ts`.
+
+## Before you start
+
+Set up the [`firebase-core` module](/docs/features/firebase-core): each environment needs its files in `firebase/<env>/` and `FIREBASE_ENABLED=true`. An environment without Firebase keeps working and skips source 2. No new env key is needed.
+
+## 1. Install
+
+All `@react-native-firebase` packages must have the same version. The template has `@react-native-firebase/app` 27.1.0, so install 27.1.0 even if a newer version exists. Remote Config lists the analytics package as a required peer, which means you must install it too.
+
+<CommandTabs yarn="yarn add -E @react-native-firebase/remote-config@27.1.0 @react-native-firebase/analytics@27.1.0" npm="npm install --save-exact @react-native-firebase/remote-config@27.1.0 @react-native-firebase/analytics@27.1.0" />
+
+Add both to `dependencies` in `eslint.config.mjs`:
+
+```js title="eslint.config.mjs"
+export const dependencies = {
+  '@react-native-firebase/remote-config': {
+    kind: 'owned',
+    owners: ['src/services/remote-config/**'],
+    message: 'Use useFeatureFlag from @services/flags/useFeatureFlag.',
+  },
+  '@react-native-firebase/analytics': {
+    kind: 'native',
+    reason: 'Peer of remote-config; no JS import.',
+  },
+};
+```
+
+If you already followed the [analytics recipe](/docs/recipes/analytics), keep its entry for the analytics package and skip step 2.
+
+## 2. Keep analytics off
+
+The analytics package collects data as soon as it is installed. Turn that off in two places.
+
+In `firebase.json`, add these keys to the `react-native` object:
+
+```json title="firebase.json"
+{
+  "react-native": {
+    "analytics_auto_collection_enabled": false,
+    "google_analytics_adid_collection_enabled": false
+  }
+}
+```
+
+At the top of `ios/Podfile`, leave out the advertising id support:
+
+```ruby title="ios/Podfile"
+$RNFirebaseAnalyticsWithoutAdIdSupport = true
+```
+
+Native steps: run `yarn pods` for iOS. Android needs nothing more.
+
+## 3. Read the flags from Firebase
+
+```ts title="src/services/remote-config/firebaseFlags.ts"
+import {
+  fetchAndActivate,
+  getRemoteConfig,
+  getValue,
+  type RemoteConfig,
+} from '@react-native-firebase/remote-config';
+
+import { ENV } from '@config/env';
+import { isFirebaseEnabled } from '@services/firebase/firebase';
+import { FLAG_DEFAULTS, type FlagKey } from '@services/flags/flags';
+import { logger } from '@services/logger/logger';
+
+import type { AppConfig } from './appConfig';
+
+const FLAG_KEYS = Object.keys(FLAG_DEFAULTS) as FlagKey[];
+/** Startup waits for the flags, so give up quickly on a slow network. */
+const FETCH_TIMEOUT_MS = 3000;
+const PROD_FETCH_INTERVAL_MS = 60 * 60_000;
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+/** Downloads new values. When that fails or is slow, the values of the last download stay. */
+async function refresh(remoteConfig: RemoteConfig): Promise<void> {
+  try {
+    await Promise.race([fetchAndActivate(remoteConfig), wait(FETCH_TIMEOUT_MS)]);
+  } catch (error) {
+    logger.warn('Firebase flags not refreshed', error);
+  }
+}
+
+/** The flags set in Firebase Remote Config. Never throws; without Firebase the result is empty. */
+export async function fetchFirebaseFlags(): Promise<AppConfig['flags']> {
+  if (!isFirebaseEnabled()) {
+    return {};
+  }
+  try {
+    const remoteConfig = getRemoteConfig();
+    remoteConfig.settings = {
+      fetchTimeoutMillis: FETCH_TIMEOUT_MS,
+      minimumFetchIntervalMillis: ENV.APP_ENV === 'prod' ? PROD_FETCH_INTERVAL_MS : 0,
+    };
+    await refresh(remoteConfig);
+
+    const flags: AppConfig['flags'] = {};
+    for (const key of FLAG_KEYS) {
+      const value = getValue(remoteConfig, key);
+      if (value.getSource() === 'remote') {
+        flags[key] = value.asBoolean();
+      }
+    }
+    return flags;
+  } catch (error) {
+    logger.warn('Firebase flags unavailable', error);
+    return {};
+  }
+}
+```
+
+Two details matter here:
+
+- **The source check.** A key that does not exist in the console reads as `false`. Without the check, a missing `onboardingEnabled` would turn onboarding off.
+- **The timeout.** The splash screen stays up until the flags arrive or fail, and the SDK's default limit is 60 seconds. `Promise.race` enforces the limit in JavaScript, because the SDK can apply the new setting after the first download has started.
+
+Now merge the result in `src/services/remote-config/remoteConfig.ts`. Rename the current `fetchAppConfig` to `fetchServerConfig`, remove its `export`, and add a new `fetchAppConfig`. Both requests run at the same time, and a failure of one does not affect the other.
+
+```ts title="src/services/remote-config/remoteConfig.ts"
+import { fetchFirebaseFlags } from './firebaseFlags';
+
+/** Fetches the server's config; on any failure returns the defaults so startup is never blocked. */
+async function fetchServerConfig(): Promise<AppConfig> {
+  try {
+    return await request({ url: ENV.APP_CONFIG_PATH }, AppConfigSchema);
+  } catch (error) {
+    logger.warn('App config unavailable, using defaults', error);
+    return DEFAULT_APP_CONFIG;
+  }
+}
+
+/** The server's config, with the flags from Firebase on top. */
+export async function fetchAppConfig(): Promise<AppConfig> {
+  const [config, firebaseFlags] = await Promise.all([fetchServerConfig(), fetchFirebaseFlags()]);
+  return { ...config, flags: { ...config.flags, ...firebaseFlags } };
+}
+```
+
+## 4. Create the flags in the console
+
+In each Firebase project, open Remote Config and add a parameter of type Boolean. Its name must equal the key in `FLAG_DEFAULTS`, for example `itemsCreateEnabled`. Publish the changes.
+
+To add a new flag, add it to `FLAG_DEFAULTS` first. The app ignores names that are not there.
+
+In prod the app downloads new values at most once per hour. Do not put secrets in Remote Config: anyone with the app can read the values.
+
+## Test it
+
+Add a mock to `jest.setup.ts`:
+
+```ts title="jest.setup.ts"
+jest.mock('@react-native-firebase/remote-config', () => ({
+  getRemoteConfig: jest.fn(() => ({})),
+  fetchAndActivate: jest.fn(() => Promise.resolve(true)),
+  getValue: jest.fn(() => ({ getSource: () => 'static', asBoolean: () => false })),
+}));
+```
+
+The existing `remoteConfig.test.ts` needs no change, because `FIREBASE_ENABLED` is `false` in `.env.dev` and the Firebase flags are then empty. In a new `firebaseFlags.test.ts`, check three cases: Firebase off returns `{}`, only values with source `remote` are returned, and a rejected `fetchAndActivate` does not throw.
+
+Then try it in a staging build:
+
+1. Set `itemsCreateEnabled` to `false` in the staging project and publish.
+2. Close the app and open it again. Creating an item is no longer possible.
+3. Turn on airplane mode and open the app again. It still starts, and the flag keeps its last value.
+
+## Remove it
+
+Do this before you remove the `firebase-core` module.
+
+1. Delete `firebaseFlags.ts` and its test, and put `remoteConfig.ts` back as it was.
+2. Remove the mock, the `eslint.config.mjs` entries, the two `firebase.json` keys and the Podfile line. Keep the analytics parts if you use the analytics recipe.
+3. Run `yarn remove @react-native-firebase/remote-config @react-native-firebase/analytics`, then `yarn pods`.
