@@ -70,8 +70,9 @@ Do not upload a local build to a store. Its build number is higher than any numb
 ### Release a version
 
 1. Once, allow **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
-2. Merge your work to `main`. The workflow opens a release pull request with the next version and the changelog.
-3. Merge that pull request. The tag is made, and a prod build goes to Google Play's internal track and TestFlight.
+2. Add the prod secrets from the table above. The build in step 4 needs them.
+3. Merge your work to `main`. The workflow opens a release pull request with the next version and the changelog.
+4. Merge that pull request. The tag is made, and a prod build goes to Google Play's internal track and TestFlight.
 
 The workflows and lanes were read, not run, for this page.
 

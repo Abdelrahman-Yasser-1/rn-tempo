@@ -85,6 +85,9 @@ const logout = useLogout(); // call it to sign out
 
 If your sign-in answer has other field names, change `LoginResponseSchema` first, then `onSuccess` of `useLoginMutation` in `api/mutations.ts`, which splits the tokens from the user.
 
-When you rename an endpoint, also update `SKIP_REFRESH_PATHS` and `SENSITIVE_ENDPOINTS` in `src/services/http`. They match the path exactly.
+When you rename an endpoint, also check two lists in `src/services/http`:
+
+- `SKIP_REFRESH_PATHS`: requests where a `401` means a wrong password or code. For any other path, a `401` starts a token refresh.
+- `SENSITIVE_ENDPOINTS`: requests with private data, which must stay out of the network log.
 
 This is a core feature, so `tempo feature remove` does not cover it. The expected behaviour is written in `specs/auth/spec.md`.
