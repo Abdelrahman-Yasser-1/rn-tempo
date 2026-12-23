@@ -103,6 +103,12 @@ describe('tempo g <kind> --json', () => {
     expect(await pathExists(path.join(dir, 'src/features/items/screens/BalanceDetailsScreen'))).toBe(false);
   });
 
+  it('offers --feature only on the kinds that use it', () => {
+    const kinds = generateCommand.subCommands as Record<string, { args: Record<string, unknown> }>;
+    const withFeature = Object.keys(kinds).filter((kind) => 'feature' in kinds[kind]!.args);
+    expect(withFeature).toEqual(['screen', 'component', 'hook', 'store', 'query']);
+  });
+
   it('prints an ok: false error document with the error code when the run fails', async () => {
     await runCommand(generateCommand, { rawArgs: ['store', 'cart', '--feature', 'missing', '--json', '--cwd', dir] });
 

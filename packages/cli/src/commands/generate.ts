@@ -57,7 +57,6 @@ function generator(kind: string, description: string, run: Run, extra: Record<st
     args: {
       ...writeArgs,
       name: { type: 'positional', description: 'Name (kebab-case, camelCase or PascalCase)', required: true },
-      feature: { type: 'string', description: 'Feature the file belongs to' },
       ...extra,
     },
     async run({ args }) {
@@ -69,6 +68,10 @@ function generator(kind: string, description: string, run: Run, extra: Record<st
     },
   });
 }
+
+const featureArgs = {
+  feature: { type: 'string', description: 'Feature the file belongs to' },
+} as const;
 
 const registerArgs = {
   register: { type: 'boolean', description: 'Add the screen to the stack navigator as well as navigation/types.ts' },
@@ -86,23 +89,35 @@ const screen = generator(
   'screen',
   'Generate a screen inside a feature and add its route',
   (name, cwd, args) => generateScreen(name, requireFeature(args.feature, 'screen'), optionsFor(cwd, args)),
-  registerArgs,
+  { ...featureArgs, ...registerArgs },
 );
 
-const component = generator('component', 'Generate a component (shared, or inside a feature with --feature)', (name, cwd, args) =>
-  generateComponent(name, args.feature, optionsFor(cwd, args)),
+const component = generator(
+  'component',
+  'Generate a component (shared, or inside a feature with --feature)',
+  (name, cwd, args) => generateComponent(name, args.feature, optionsFor(cwd, args)),
+  featureArgs,
 );
 
-const hook = generator('hook', 'Generate a hook (shared, or inside a feature with --feature)', (name, cwd, args) =>
-  generateHook(name, args.feature, optionsFor(cwd, args)),
+const hook = generator(
+  'hook',
+  'Generate a hook (shared, or inside a feature with --feature)',
+  (name, cwd, args) => generateHook(name, args.feature, optionsFor(cwd, args)),
+  featureArgs,
 );
 
-const store = generator('store', 'Generate a Zustand store inside a feature', (name, cwd, args) =>
-  generateStore(name, requireFeature(args.feature, 'store'), optionsFor(cwd, args)),
+const store = generator(
+  'store',
+  'Generate a Zustand store inside a feature',
+  (name, cwd, args) => generateStore(name, requireFeature(args.feature, 'store'), optionsFor(cwd, args)),
+  featureArgs,
 );
 
-const query = generator('query', 'Generate a TanStack Query hook inside a feature', (name, cwd, args) =>
-  generateQuery(name, requireFeature(args.feature, 'query'), optionsFor(cwd, args)),
+const query = generator(
+  'query',
+  'Generate a TanStack Query hook inside a feature',
+  (name, cwd, args) => generateQuery(name, requireFeature(args.feature, 'query'), optionsFor(cwd, args)),
+  featureArgs,
 );
 
 const endpoint = defineCommand({
