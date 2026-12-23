@@ -4,7 +4,10 @@
   "icon": "ruler",
   "pages": [
     "index",
+    "verification",
+    "rule-examples",
     "lint-rules",
+    "eslint-rules",
     "logical-properties",
     "..."
   ]
