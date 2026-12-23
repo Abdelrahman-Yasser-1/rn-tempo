@@ -23,7 +23,6 @@ tempo generate feature <name> [options]
 | `<name>` | Name (kebab-case, camelCase or PascalCase) |
 | `--force` | Overwrite files that already exist |
 | `--dry-run` | Print what would be created without writing |
-| `--feature <value>` | Feature the file belongs to |
 | `--register` | Add the screen to the stack navigator as well as navigation/types.ts |
 | `--stack <value>` | Stack the route belongs to, e.g. Home (default) |
 
@@ -125,7 +124,7 @@ Every command above also accepts the [shared options](/docs/cli#shared-options).
 
 ## Things to know
 
-- `screen`, `store` and `query` need `--feature`. Without it they stop with `MISSING_FEATURE`. `component` and `hook` are shared when you leave it out. `feature` accepts the option but ignores it.
+- `screen`, `store` and `query` need `--feature`. Without it they stop with `MISSING_FEATURE`. `component` and `hook` are shared when you leave it out.
 - `feature` also creates the locale files and `specs/<name>/`. See [The spec flow](/docs/ai/spec-flow).
 - [Add an endpoint](/docs/guides/add-an-endpoint) explains `endpoint` step by step.
 - Existing files are never overwritten unless you pass `--force`. `endpoint` has no `--force`: it extends existing files and stops when the name is taken.
