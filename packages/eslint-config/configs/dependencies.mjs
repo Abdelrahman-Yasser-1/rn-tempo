@@ -83,12 +83,12 @@ export const DEPENDENCY_POLICY = {
     'The splash screen is hidden from app bootstrap.',
   ),
   'react-native-network-logger': owned(
-    ['src/app/bootstrap/**', 'src/app/screens/NetworkLogScreen/**'],
+    ['src/app/bootstrap/**', 'src/features/debug/screens/NetworkLogScreen/**'],
     'The network logger is started in bootstrap and shown in NetworkLogScreen.',
   ),
   'react-native-shake': owned(
-    ['src/app/providers/**'],
-    'Shake detection belongs to the app providers.',
+    ['src/features/debug/hooks/**'],
+    'Shake detection opens the debug menu; it belongs to the debug feature.',
   ),
 
   '@react-native-firebase/app': owned(
