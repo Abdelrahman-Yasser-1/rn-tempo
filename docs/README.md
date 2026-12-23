@@ -15,8 +15,6 @@ yarn workspace docs test     # vitest
 
 Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, page order) and an `index.mdx`.
 
-The Mockyard section (`/docs/mockyard`) is the exception: its pages are the app's guide files in `apps/local-backend/guide/*.md`, read in place by a second collection in `source.config.ts`. Only its overview, `content/docs/mockyard/index.mdx`, lives here. The sidebar groups the pages by their `level` front matter (quick starts, named `quickstart-<framework>`, come first), so a new guide page appears on the site with no change in `docs/`. Edit guide pages in the app's folder; `src/lib/mockyard-guide.ts` holds the section logic.
-
 ## Deploy on Vercel
 
 The owner connects the Vercel project; nothing in this repo creates one.

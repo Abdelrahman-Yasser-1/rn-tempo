@@ -21,7 +21,7 @@ The **API source** section chooses where the app's requests go, with no `.env` e
 | Source | Behavior |
 | --- | --- |
 | Build default (`env`) | The build's own setting: `ENV.API_BASE_URL` and the base URL override below. |
-| Tempo backend (`backend`) | Requests go to the URL below, which wins over the base URL override. |
+| Mockrain (`backend`) | Requests go to the URL below, which wins over the base URL override. |
 
 The choice is stored in MMKV (`app.api-source`, with `app.backend-url` for the URL) and applies **after an app restart**, like the base URL override. The URL defaults to `https://localhost:8443` on iOS and `https://10.0.2.2:8443` on Android, and can be edited for a phone (use the LAN URL the backend shows), or for a team server's backend: `https://<host>/b/<name>`. See [Local HTTPS](/docs/backend/local-https#api-source-switch).
 

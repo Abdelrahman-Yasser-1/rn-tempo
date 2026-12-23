@@ -1,0 +1,32 @@
+---
+title: "ADR-023: Mockrain as an outside dependency"
+description: "The local backend app left this repository; the template installs it as a pinned package file"
+---
+
+- **Status:** accepted · 2026-12-23
+- **Supersedes:** [ADR-018](/docs/adr/018-mockyard)
+
+## Context
+
+The local backend started in this repository as `apps/local-backend` and was renamed Mockyard. It is now a standalone product, [Mockrain](https://github.com/Abdelrahman-Yasser-1/mockrain), with its own repository, CI and docs. Two copies would drift apart, and its 1,151 files made this repository harder to understand.
+
+The template still needs it: `yarn backend`, the whole Jest suite and the end-to-end flows run on its engine. It is not published to npm yet.
+
+## Decision
+
+- Remove the app, its CI workflows, its guide pages and its specs from this repository.
+- The template depends on `mockrain` through a package file in `backend/engine/`, built with `yarn pack` from a named Mockrain commit. The commit is part of the file name.
+- ADRs 019 to 022 described the app only. They live in the Mockrain repository, and their numbers are not reused here.
+- When Mockrain is on npm, the `file:` value becomes an exact version and `backend/engine/` is deleted.
+
+## Consequences
+
+- A fresh clone and a generated project install without npm access to Mockrain and without building anything.
+- The repository carries a binary of about 2.5 MB. Each update adds another to the history, so update it on purpose, not on every Mockrain commit.
+- Names follow Mockrain: `setupMockrainBackend`, `MOCKRAIN_*` variables and `x-mockrain-*` headers. CI needs `MOCKRAIN_BACKEND_URL` and `MOCKRAIN_SESSIONS_KEY` in place of the `TEMPO_*` names.
+
+## Alternatives
+
+- **A git dependency:** Yarn would clone and build the whole Mockrain repository on every uncached install.
+- **Wait for npm:** blocks the removal and every test in the template until the first release.
+- **Keep the engine here and only remove the app:** two copies of the same code to maintain.

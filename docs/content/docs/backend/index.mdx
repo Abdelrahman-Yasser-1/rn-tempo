@@ -1,23 +1,76 @@
 ---
 title: Backend
-description: "Mockyard gives an RN-TEMPO app a real API for development and tests, and a team server shares it."
+description: "How the template uses Mockrain: a real local API for development, tests and end-to-end runs."
 ---
 
-An RN-TEMPO app talks to an HTTP API. While the real API does not exist, the app talks to Mockyard: a real HTTP server, with a database, that runs from a folder (`backend/` in the template).
+An RN-TEMPO app talks to an HTTP API. Until your real API exists, that API is [Mockrain](https://github.com/Abdelrahman-Yasser-1/mockrain): a separate open-source tool that serves a folder as a real HTTP server with a database. There are no mock files in the template and no mock mode in the app.
 
-## What you get
+## One folder, three uses
 
-| | What it is |
+Everything is defined in `template/backend/`:
+
+| Path | Commit it? | What it is |
+| --- | --- | --- |
+| `backend.json` | yes | Endpoints, collections, saved responses, users and content |
+| `seed/` | yes | The starting rows |
+| `handlers/` | yes | JavaScript for endpoints that need logic |
+| `engine/` | yes | The pinned Mockrain package (see [below](#where-mockrain-comes-from)) |
+| `.data/` | **no** | Database, uploads, certificates and logs (git-ignored) |
+
+The same folder answers in three places:
+
+| Where | How it runs |
 | --- | --- |
-| [Local Backend](/docs/backend/local-backend) | A desktop app and a CLI that serve the folder over HTTPS: sign-in, data, file upload, a small CMS and a request log. |
-| [Local HTTPS](/docs/backend/local-https) | A certificate for the simulator, the emulator and real devices. |
-| [Team server](/docs/backend/team-server) | The same backends on one server, with accounts, roles and API keys. |
-| [Test without mock data](/docs/backend/test-without-mocks) | Jest and CI run against the same backend, in memory. |
+| Development | `yarn backend` serves it to your simulator, emulator or phone |
+| Jest | `yarn test` starts a fresh copy in memory for each test file. See [Test without mock data](/docs/backend/test-without-mocks) |
+| End-to-end tests | Maestro flows run against `yarn backend`, or a temporary copy on a team server in CI |
 
-## One definition
+## Run it
 
-The backend is described by `backend/backend.json`, plus seed data and handler files. You edit it in the app, or in a text editor. The development app, the Jest tests and the CI end-to-end run all read that one folder.
+```sh
+yarn backend                       # HTTPS on 8443 once a certificate exists, HTTP otherwise
+yarn backend --http --port 8555    # plain HTTP on a port you choose
+```
 
-There are no mock files in the template and no mock mode in the app. A test that needs a special answer overrides one route with MSW's `server.use(...)`.
+Sign in with `emilys` / `emilyspass`. For HTTPS, create a certificate once: [Local HTTPS](/docs/backend/local-https).
 
-Start with [Local Backend](/docs/backend/local-backend).
+## Connect the app
+
+A dev build calls the `API_BASE_URL` of `.env.dev`. To use your local backend without a rebuild:
+
+1. Open the **debug menu** (shake the device, or use the `debug` deep link).
+2. Under **API source**, pick **Mockrain** and set the URL for your target.
+3. Close the app completely and open it again.
+
+| Target | URL |
+| --- | --- |
+| iOS simulator | `https://localhost:8443` |
+| Android emulator | `https://10.0.2.2:8443` |
+| Real phone | `https://<your computer's Wi-Fi address>:8443` |
+| Team server | `https://<host>/b/<name>` |
+
+Changes to `backend.json` apply live. Only changing the API source needs a restart.
+
+## Change what it answers
+
+- **Add an endpoint:** `yarn tempo g endpoint <feature>.<name>` writes the app side and the backend side together. See [Add an endpoint](/docs/guides/add-an-endpoint).
+- **Edit by hand:** `backend/backend.json` is plain JSON.
+- **Edit in a window:** open the `backend/` folder in the Mockrain desktop app, or run `yarn mockrain web` for the same screens in a browser.
+
+Everything else (saved responses, slow networks, webhooks, OpenAPI import, the team server) is covered by [Mockrain's own guide](https://github.com/Abdelrahman-Yasser-1/mockrain/tree/main/guide).
+
+## Where Mockrain comes from
+
+Mockrain is not on npm yet, so the template carries it as a package file, `backend/engine/mockrain-<version>-<commit>.tgz`, pinned in `package.json`. New projects get the file too, so a fresh install needs nothing else.
+
+To update it, in a clone of the Mockrain repository:
+
+```sh
+yarn install
+cd engine
+yarn pack --out <your-app>/backend/engine/mockrain-0.0.0-<commit>.tgz
+```
+
+Use `yarn pack`, not `npm pack`: only Yarn writes the published entry points into the package. Then point `mockrain` in `devDependencies` at the new file, delete the old one and run `yarn install && yarn test`. Once Mockrain is on npm, replace the `file:` value with the version and delete `backend/engine/`.
+
+The decision is recorded in [ADR-023](/docs/adr/023-mockrain-as-a-dependency).

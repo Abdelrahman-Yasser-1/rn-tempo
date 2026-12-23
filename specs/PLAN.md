@@ -2419,3 +2419,8 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Endpoints:** each endpoint has Request, Responses, Try it and Checks. Scenarios gain request conditions (`when`), an additive engine contract (T17.D0), so existing backends keep working.
     - **Plan:** phases C and D are re-planned in the WS17 spec (T17.C7–C11, T17.D0–D5). PR #70 rebases onto `main` after this amendment and is reworked in place. Later phases add their own screens when they ship. Screen IDs in the design are the acceptance reference.
 
+64. **Mockyard leaves the repository, and the remaining order changes (owner, 2026-12-23).**
+    - **Mockrain:** the local backend app is an independent product in its own repository, `Abdelrahman-Yasser-1/mockrain`. `apps/`, its CI workflows, its guide section and `specs/ws17-backend-app-v2` are removed here. WS17 is closed in this plan; its open tasks continue there. See ADR-023.
+    - **Dependency:** the template installs Mockrain from a package file in `template/backend/engine/` until it is published to npm. The engine names in earlier amendments (`@rn-tempo/local-backend`, `setupTempoBackend`, `TEMPO_BACKEND*`, `x-tempo-*`) are now `mockrain`, `setupMockrainBackend`, `MOCKRAIN_BACKEND*` and `x-mockrain-*`.
+    - **Order:** structure (amendment 65) → WS11 → WS13 → WS14 → WS15 phases D–I. This replaces the order in amendment 62.
+    - Publishing to npm and tagging a release stay owner decisions.

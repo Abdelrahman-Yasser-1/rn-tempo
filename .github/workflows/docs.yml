@@ -7,8 +7,6 @@ on:
       # AnnotatedCode quotes real files, so code changes can break the docs build.
       - 'template/**'
       - 'packages/**'
-      # The Mockyard section is built from the app's guide pages (T17.J8).
-      - 'apps/local-backend/guide/**'
       - 'yarn.lock'
       - '.github/workflows/docs.yml'
   push:
@@ -17,7 +15,6 @@ on:
       - 'docs/**'
       - 'template/**'
       - 'packages/**'
-      - 'apps/local-backend/guide/**'
 
 concurrency:
   group: docs-${{ github.ref }}

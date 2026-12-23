@@ -6,13 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PACKAGES = ['commitlint-config', 'contracts', 'eslint-config', 'prettier-config', 'tsconfig'];
-// Packages that live outside packages/, as a path from the repository root. The template links the engine for
-// `yarn backend` and the test kit that `yarn test` uses; it has no published version yet, so a new project gets 0.0.0.
-const OTHER_PACKAGES = ['apps/local-backend/engine'];
 
-const dirs = [...PACKAGES.map((dir) => path.join(root, dir)), ...OTHER_PACKAGES.map((dir) => path.join(root, '..', dir))];
-const entries = dirs
-  .map((dir) => JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')))
+const entries = PACKAGES
+  .map((dir) => JSON.parse(readFileSync(path.join(root, dir, 'package.json'), 'utf8')))
   .sort((a, b) => a.name.localeCompare(b.name))
   .map((pkg) => `  '${pkg.name}': '${pkg.version}',`);
 
