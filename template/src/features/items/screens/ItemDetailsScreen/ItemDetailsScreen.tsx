@@ -3,17 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { HomeStackParamList } from '@navigation/types';
-import {
-  // @tempo-feature:webview:start
-  Button,
-  // @tempo-feature:webview:end
-  DetailsShimmer,
-  ErrorState,
-  Header,
-  Image,
-  Screen,
-  Text,
-} from '@shared/components';
+import { DetailsShimmer, ErrorState, Header, Image, Screen, Text } from '@shared/components';
+import { Button } from '@shared/components/Button'; // @tempo-feature:webview
 import { formatCurrency } from '@shared/utils';
 
 import { styles } from './styles';
