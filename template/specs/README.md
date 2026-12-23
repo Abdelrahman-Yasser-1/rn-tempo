@@ -43,7 +43,7 @@ Tasks:
 
 ## Linking tests
 
-- Jest: the test name starts with the AC ID, `it('AC-1: navigates to Home after valid login', ...)`, in a test under `src/features/<feature>/`.
+- Jest: the test name starts with the AC ID, `it('AC-1: navigates to Home after valid login', ...)`, in a test under `src/features/<feature>/`. When some of the code is elsewhere, list those folders in the spec's frontmatter: `sources: src/shared/components/DynamicForm`.
 - Maestro: the flow lists the AC IDs in `tags:`.
 - `yarn spec:check` fails when an AC of a spec with status `implemented` or `verified` has no linked test. Specs in other statuses are reported but do not fail; use `--strict` to enforce every status.
 

@@ -32,15 +32,19 @@ function walk(dir, accept) {
   });
 }
 
-/** Reads `status` from the spec frontmatter and the ACs (struck-through ones do not match). */
+/** Reads `status` and `sources` from the spec frontmatter, and the ACs (struck-through ones do not match). */
 export function parseSpec(text) {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
   const status = /^status:\s*(\S+)/m.exec(frontmatter)?.[1] ?? 'draft';
+  const sources = (/^sources:(.+)$/m.exec(frontmatter)?.[1] ?? '')
+    .split(',')
+    .map((source) => source.trim().replace(/\/$/, ''))
+    .filter(Boolean);
   const criteria = text
     .split('\n')
     .map((line) => AC_LINE.exec(line)?.[1])
     .filter(Boolean);
-  return { status, criteria };
+  return { status, criteria, sources };
 }
 
 /** AC IDs used as the first word of Jest test titles. */
@@ -65,15 +69,18 @@ export function maestroAcIds(text) {
   return ids;
 }
 
-/** Test files that can cover a feature's ACs: the feature's own folder, or any file when it has none. */
-function candidates(cwd, feature, files) {
-  if (!existsSync(path.join(cwd, 'src/features', feature))) {
-    return files;
-  }
-  const marker = `${path.sep}features${path.sep}${feature}${path.sep}`;
-  return files.filter(
-    (file) => file.includes(marker) || path.basename(file).startsWith(`${feature}-`),
-  );
+/**
+ * Test files that can cover a feature's ACs: its own folder, the folders its spec lists under
+ * `sources`, and Maestro flows named after it. Any file, when it has neither kind of folder.
+ */
+function candidates(cwd, feature, sources, files) {
+  const folders = [`src/features/${feature}`, ...sources]
+    .map((folder) => path.join(cwd, folder))
+    .filter((folder) => existsSync(folder));
+  const isOwn = (file) =>
+    folders.some((folder) => file.startsWith(folder + path.sep)) ||
+    path.basename(file).startsWith(`${feature}-`);
+  return folders.length === 0 ? files : files.filter(isOwn);
 }
 
 /** Computes coverage for every spec. */
@@ -100,8 +107,9 @@ export function checkSpecs({ cwd, strict = false }) {
     if (!existsSync(specFile)) {
       continue;
     }
-    const { status, criteria } = parseSpec(readFileSync(specFile, 'utf8'));
-    const ids = new Set(candidates(cwd, feature, allFiles).flatMap((file) => covered.get(file)));
+    const { status, criteria, sources } = parseSpec(readFileSync(specFile, 'utf8'));
+    const files = candidates(cwd, feature, sources, allFiles);
+    const ids = new Set(files.flatMap((file) => covered.get(file)));
     specs.push({
       feature,
       status,

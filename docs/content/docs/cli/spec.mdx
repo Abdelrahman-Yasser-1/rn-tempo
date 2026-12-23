@@ -29,7 +29,8 @@ tempo spec check [--strict] [--cwd <project>] [--json]
 ```
 
 The project's `scripts/spec-check.mjs` checks acceptance criteria against Jest
-test titles and Maestro tags. Uncovered criteria fail the check for implemented
+test titles and Maestro tags. Tests count when they are in `src/features/<spec name>`
+or in a folder that the spec lists in its frontmatter (`sources: src/services/files`). Uncovered criteria fail the check for implemented
 and verified specs. Use `--strict` to enforce coverage for every status. The CLI
 returns the checker's exit status. With `--json`, stdout contains one result and
 stderr carries diagnostics.
