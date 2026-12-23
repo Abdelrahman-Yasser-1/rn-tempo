@@ -17,7 +17,7 @@ The CLI asks for the app name, bundle ID and which modules to keep (see the tabl
 
 1. copies the template and renames it (`TempoApp` to your app name, `com.rntempo.app` to your bundle ID);
 2. removes the modules you did not select, using the `@tempo-feature` markers and `.tempo/features/*.json` manifests ([ADR-007](/docs/adr/007-own-cli-feature-markers));
-3. writes `.tempo.json`, runs `yarn install` and, on macOS, `pod install`;
+3. writes `.tempo.json`, runs `yarn install` (which also installs the git hooks) and, on macOS, `pod install`;
 4. initializes git with a first commit.
 
 ### Modules

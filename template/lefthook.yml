@@ -1,4 +1,4 @@
-# Git hooks shipped to generated projects. Installed by `lefthook install` (see the `prepare` flow).
+# Git hooks shipped to generated projects. `yarn install` installs them (scripts/install-hooks.mjs).
 output:
   - failure
   - execution_out

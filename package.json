@@ -13,7 +13,8 @@
   ],
   "scripts": {
     "preinstall": "node scripts/check-node.mjs",
-    "prepare": "lefthook install",
+    "postinstall": "node template/scripts/install-hooks.mjs",
+    "hooks:install": "lefthook install",
     "build:tools": "yarn workspace create-tempo-app build",
     "lint": "yarn workspaces foreach -A --exclude rn-tempo run lint",
     "test": "yarn workspaces foreach -A --exclude rn-tempo run test",
