@@ -55,7 +55,7 @@ Run everything from the project root.
 
 ```
 src/
-  app/          App.tsx, providers/, bootstrap/, screens/ (force update, maintenance, not found, debug)
+  app/          App.tsx, providers/, bootstrap/, screens/ (force update, maintenance, not found, errors)
   navigation/   navigators, linking, types.ts (route names and params), navigationRef.ts
   features/<kebab>/  api/ components/ hooks/ screens/ store/ types/ utils/ constants.ts index.ts
   shared/       components/ hooks/ utils/ constants/ types/   (feature-agnostic)
