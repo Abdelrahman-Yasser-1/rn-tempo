@@ -8,7 +8,7 @@
   "conflicts": [],
   "deleteGlobs": [
     "src/shared/components/WebView/**",
-    "src/app/screens/WebViewScreen/**"
+    "src/features/webview/**"
   ],
   "dependencies": [
     "react-native-webview"
