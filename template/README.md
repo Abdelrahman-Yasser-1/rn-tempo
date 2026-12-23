@@ -1,97 +1,65 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TempoApp
 
-# Getting Started
+A React Native app created from [RN-TEMPO](https://github.com/Abdelrahman-Yasser-1/rn-tempo). What the product does, its environments and its integrations are in [`PROJECT.md`](PROJECT.md).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Run it
 
-## Step 1: Start Metro
-
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
+You need Node 24, Corepack, and the native toolchains: Android Studio with JDK 17 or newer, and Xcode with Ruby and Bundler on macOS.
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+corepack enable
+yarn install          # packages and git hooks
+yarn pods             # iOS only
+yarn start            # Metro; keep it running
+yarn ios:dev          # in a second terminal, or: yarn android:dev
 ```
 
-## Step 2: Build and run your app
+The dev build talks to a public test API, so it works right away. To use a local backend instead, run `yarn backend` and see [`backend/README.md`](backend/README.md).
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+There are three environments: `dev`, `staging` and `prod`. Replace `dev` in the commands above to run another one. `.env.staging` and `.env.prod` hold secrets and are not in git: copy `.env.example` and fill it in.
 
-### Android
+## Find your way around
+
+The app is organised by feature. Everything a feature needs is in its folder; `shared/` holds only what several features use.
+
+```
+src/
+  features/    one folder per feature: its screens, components, hooks, API calls, store and utils
+  shared/      components, hooks and utils that any feature can use
+  services/    the device, the network and third-party SDKs
+  navigation/  navigators, routes and deep links
+  app/         start-up steps and providers
+  theme/       colors, spacing, typography
+  locales/     translations, one file per feature and language
+```
+
+Start with `src/features/home`: it is small and shows the usual shape. Each feature has a `README.md` with its purpose, routes and exports.
+
+**Where does new code go?** If one feature uses it, put it in that feature. Move it to `shared/` when a second feature needs it. The full rule is in [`ai/rules/architecture.md`](ai/rules/architecture.md).
+
+## Common tasks
+
+| I want to                         | Do this                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| Add a feature                     | `yarn tempo g feature <name>`                                                             |
+| Add a screen to a feature         | `yarn tempo g screen <Name> --feature <name>`                                             |
+| Add a component                   | `yarn tempo g component <Name> --feature <name>`, or without `--feature` for a shared one |
+| Add an API call                   | `yarn tempo g endpoint <feature>.<name>`                                                  |
+| Add or change a text              | Edit `src/locales/<language>/<name>.json`, in every language                              |
+| Add an icon                       | `yarn icons:search <word>`, then `yarn icons:add <name>`                                  |
+| Turn an optional module on or off | `yarn tempo feature list`, then `yarn tempo feature add <name>` or `remove <name>`        |
+
+## Before you push
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+yarn verify:changed   # checks only what you changed
+yarn verify           # everything: types, lint, formatting, translations, tests
 ```
 
-### iOS
+Git hooks run the fast checks on every commit. Commit messages follow `type(scope): subject`, for example `feat(auth): add password reset`.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## Read more
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- [`AGENTS.md`](AGENTS.md): every command and the rules of the codebase, for people and AI tools
+- [`ai/rules/`](ai/rules): one short file per topic, such as styling, forms, testing and security
+- [`specs/`](specs/README.md): what each feature must do
