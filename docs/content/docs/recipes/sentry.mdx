@@ -17,13 +17,15 @@ Decide how to map environments. The simplest setup is **one Sentry project** and
 
 The wizard edits Gradle, Xcode and Metro files for you:
 
-<CommandTabs yarn="npx @sentry/wizard@latest -i reactNative" npm="npx @sentry/wizard@latest -i reactNative" />
+```sh
+npx @sentry/wizard@latest -i reactNative
+```
 
 It also adds `Sentry.init` to your entry file and a `sentry.properties` with an auth token. In this template we **do not** want `Sentry.init` in `index.js` (the adapter does it, after the opt-out is known) and we want the token out of git. So either run the wizard and revert those two changes, or follow the manual steps below. The manual steps are the same changes the wizard makes.
 
 ## 2. Install
 
-<CommandTabs yarn="yarn add -E @sentry/react-native@8.34.0" npm="npm install --save-exact @sentry/react-native@8.34.0" />
+<CommandTabs yarn="add -E @sentry/react-native@8.34.0" npm="npm install --save-exact @sentry/react-native@8.34.0" />
 
 Then `yarn pods`. Add the ownership entry for the package in `eslint.config.mjs` so only the adapter imports it:
 
