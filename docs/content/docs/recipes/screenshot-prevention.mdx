@@ -1,0 +1,141 @@
+---
+title: Screenshot prevention
+description: Block screenshots and screen recording on sensitive screens with react-native-capture-protection.
+---
+
+This recipe blocks screenshots and screen recordings while a sensitive screen is open, for example one that shows a card number. It also hides that screen in the app switcher, the system view that lists open apps.
+
+## Why it is not in the template
+
+Most screens should allow screenshots: users send them to support and to friends. Only you know which screens are sensitive.
+
+<Callout title="Not run on a device" type="warn">
+  The code was written from the source of `react-native-capture-protection` 2.4.3. It was not built or run on React Native 0.88, and the library itself is developed against 0.77. Check it on real iOS and Android phones before you rely on it.
+</Callout>
+
+## What it can and cannot do
+
+| | Android | iOS |
+| --- | --- | --- |
+| How | Sets `FLAG_SECURE`, a system flag on the app's window. | Draws the app inside a view that iOS hides from captures. |
+| Screenshot | The system refuses it. | The content is hidden in the image. |
+| Recording and app switcher | Hidden. | Covered. |
+
+It cannot stop someone from taking a photo of the phone, and a rooted or jailbroken phone can get around it. Treat it as one more barrier, and never send data to the app that the user should not see.
+
+## 1. Install
+
+<CommandTabs yarn="yarn add -E react-native-capture-protection@2.4.3" npm="npm install --save-exact react-native-capture-protection@2.4.3" />
+
+Add the package to `dependencies` in `eslint.config.mjs`, so that only the service imports it:
+
+```js title="eslint.config.mjs"
+export const dependencies = {
+  'react-native-capture-protection': {
+    kind: 'owned',
+    owners: ['src/services/screen-capture/**'],
+    message: 'Use @services/screen-capture/screenCapture.',
+  },
+};
+```
+
+No env key and no translated text is needed.
+
+**iOS:** run `yarn pods`.
+
+**Android:** the library ships in several variants, and Gradle needs to know which one to use. Add this line inside `defaultConfig` in `android/app/build.gradle`:
+
+```groovy title="android/app/build.gradle"
+missingDimensionStrategy "react-native-capture-protection", "base"
+```
+
+Keep `base`. The `callbackTiramisu` variant reads the user's images to detect screenshots, and Google Play restricts that permission.
+
+## 2. The service
+
+The protection covers the whole app, not one screen. The service therefore counts the screens that need it, and turns it off when the last one is gone.
+
+```ts title="src/services/screen-capture/screenCapture.ts"
+import { CaptureProtection } from 'react-native-capture-protection';
+
+import { logger } from '@services/logger/logger';
+
+let holders = 0;
+let queue: Promise<void> = Promise.resolve();
+
+/** Applies the current state after the earlier calls, so the last change always wins. */
+function sync(): void {
+  queue = queue
+    .then(() => (holders > 0 ? CaptureProtection.prevent() : CaptureProtection.allow()))
+    .catch((error: unknown) => {
+      logger.warn('Screen capture protection failed', error);
+    });
+}
+
+/** Blocks screenshots and recordings until the returned function is called. */
+export function protectFromCapture(): () => void {
+  let isHeld = true;
+  holders += 1;
+  sync();
+
+  return () => {
+    if (isHeld) {
+      isHeld = false;
+      holders -= 1;
+      sync();
+    }
+  };
+}
+```
+
+A failure is logged and the screen stays open. If your rules say that the screen must not open without protection, handle the error there instead.
+
+## 3. The hook
+
+React Navigation keeps earlier screens mounted, so a plain effect would keep the protection on after the user moves on. `useFocusEffect` turns it on when the screen gains focus and off when it loses focus.
+
+```ts title="src/shared/hooks/useCaptureProtection.ts"
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
+
+import { protectFromCapture } from '@services/screen-capture/screenCapture';
+
+/** Blocks screenshots and recordings while this screen is focused. */
+export function useCaptureProtection(): void {
+  useFocusEffect(useCallback(() => protectFromCapture(), []));
+}
+```
+
+Export it from `src/shared/hooks/index.ts`:
+
+```ts
+export { useCaptureProtection } from './useCaptureProtection';
+```
+
+Call `useCaptureProtection();` once in the logic hook of each sensitive screen, for example in `useEditProfileScreen.ts`.
+
+## Test it
+
+Add the library's own mock to `jest.setup.ts`:
+
+```ts title="jest.setup.ts"
+jest.mock('react-native-capture-protection', () =>
+  jest.requireActual<object>(
+    'react-native-capture-protection/jest/capture-protection-mock',
+  ),
+);
+```
+
+On real phones, check each of these:
+
+1. Take a screenshot on the protected screen. Android refuses it, and on iOS the image does not show the content.
+2. Record the screen. The recording does not show the content.
+3. Open the app switcher. The preview is hidden.
+4. Go back to a normal screen. A screenshot works again.
+5. Move from one protected screen to another. The second one is still protected.
+
+## Remove it
+
+1. Delete `src/services/screen-capture`, `useCaptureProtection.ts` with its export, and the calls to it.
+2. Remove the mock, the `eslint.config.mjs` entry and the `missingDimensionStrategy` line.
+3. Run `yarn remove react-native-capture-protection`, then `yarn pods`.
