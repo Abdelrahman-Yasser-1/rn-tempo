@@ -24,7 +24,13 @@ describe('spec-check parsing', () => {
     assert.deepEqual(parseSpec(spec('approved')), {
       status: 'approved',
       criteria: ['AC-1', 'AC-2'],
+      sources: [],
     });
+  });
+
+  it('reads the extra source folders of a spec', () => {
+    const text = '---\nstatus: draft\nsources: src/shared/a, src/services/b/\n---\n';
+    assert.deepEqual(parseSpec(text).sources, ['src/shared/a', 'src/services/b']);
   });
 
   it('finds AC ids in Jest titles', () => {
@@ -62,6 +68,16 @@ describe('spec-check coverage', () => {
     write(cwd, 'src/features/auth/a.test.ts', "it('AC-1: x', () => {});\n");
     write(cwd, 'src/features/items/b.test.ts', "it('AC-2: y', () => {});\n");
     assert.deepEqual(checkSpecs({ cwd })[0].uncovered, ['AC-2']);
+  });
+
+  it('counts tests in the folders a spec lists under `sources`, and only those', () => {
+    const withSources = spec('implemented').replace('\n---', '\nsources: src/shared/Form\n---');
+    write(cwd, 'specs/forms/spec.md', withSources);
+    write(cwd, 'src/shared/Form/a.test.ts', "it('AC-1: x', () => {});\n");
+    write(cwd, 'src/shared/FormOther/b.test.ts', "it('AC-2: y', () => {});\n");
+    assert.deepEqual(checkSpecs({ cwd })[0].uncovered, ['AC-2']);
+    write(cwd, 'src/features/forms/c.test.ts', "it('AC-2: z', () => {});\n");
+    assert.deepEqual(checkSpecs({ cwd })[0].uncovered, []);
   });
 
   it('counts Maestro flows prefixed with the feature name', () => {
