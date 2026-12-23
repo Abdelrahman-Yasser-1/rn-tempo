@@ -44,6 +44,14 @@ describe('fetchAppConfig', () => {
     await expect(fetchAppConfig()).resolves.toEqual(DEFAULT_APP_CONFIG);
   });
 
+  // An older app must keep reading the version gate after the server learns a new flag.
+  test('ignores flags this version does not know', async () => {
+    const flags = { itemsCreateEnabled: false, addedLater: true, notABoolean: 'x' };
+    server.use(http.get(url, () => HttpResponse.json({ ...remote, flags })));
+
+    await expect(fetchAppConfig()).resolves.toEqual(remote);
+  });
+
   test('the defaults satisfy the schema', () => {
     expect(AppConfigSchema.safeParse(DEFAULT_APP_CONFIG).success).toBe(true);
   });
