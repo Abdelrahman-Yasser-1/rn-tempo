@@ -418,11 +418,11 @@ src/
 │   ├── App.tsx                    # root component
 │   ├── providers/AppProviders.tsx # composition order fixed in task 3.12
 │   ├── bootstrap/                 # useBootstrap.ts + steps: initSecurity.ts, initAuth.ts, initRemoteConfig.ts, initI18n.ts
-│   └── screens/                   # app-level screens: ForceUpdateScreen, MaintenanceScreen, NotFoundScreen, DebugMenuScreen
+│   └── screens/                   # shown instead of the app: ForceUpdateScreen, MaintenanceScreen, NotFoundScreen (amendment 65)
 ├── navigation/  RootNavigator.tsx  AuthNavigator.tsx  MainTabs.tsx  linking.ts  types.ts  navigationRef.ts  useIsSignedIn.ts
 ├── features/<kebab-name>/
 │   ├── api/        <name>.api.ts  queries.ts  mutations.ts  keys.ts  schemas.ts
-│   ├── components/<PascalName>/{PascalName.tsx, index.ts, styles.ts?, types.ts?, PascalName.test.tsx?}
+│   ├── components/<PascalName>/{PascalName.tsx, index.ts, styles.ts?, types.ts?, PascalName.test.tsx?, PascalName.stories.tsx?}
 │   ├── hooks/      use<Name>.ts  use<Name>.test.ts
 │   ├── screens/<Name>Screen/{<Name>Screen.tsx, <Name>Screen.test.tsx, styles.ts, index.ts}
 │   ├── store/      <name>.store.ts  <name>.store.test.ts
@@ -2424,3 +2424,7 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Dependency:** the template installs Mockrain from a package file in `template/backend/engine/` until it is published to npm. The engine names in earlier amendments (`@rn-tempo/local-backend`, `setupTempoBackend`, `TEMPO_BACKEND*`, `x-tempo-*`) are now `mockrain`, `setupMockrainBackend`, `MOCKRAIN_BACKEND*` and `x-mockrain-*`.
     - **Order:** structure (amendment 65) → WS11 → WS13 → WS14 → WS15 phases D–I. This replaces the order in amendment 62.
     - Publishing to npm and tagging a release stay owner decisions.
+65. **Everything a user navigates to is a feature (owner, 2026-12-23).**
+    - **Rule:** feature screens, components, hooks and utils live in their feature. `src/shared` holds only what several features use. `src/app` holds only what runs before or around the navigator. See ADR-024.
+    - **Moves:** `DebugMenuScreen`, `NetworkLogScreen`, the API source controls and the shake hook → `features/debug`; `WebViewScreen` → `features/webview`; `DynamicFormFlowScreen` and the flows → `features/dynamic-forms`; `AuthLayout` → `features/auth/components`.
+    - **C5 changes:** the comment of `app/screens`, and an optional story in feature components. A shared component module no longer has a `screens` folder.
