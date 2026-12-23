@@ -1,0 +1,43 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-3
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.theme
+- tapOn:
+    id: theme.option-dark
+- assertVisible:
+    id: theme.option-dark
+    checked: true
+- tapOn:
+    id: theme.palette-ocean
+- assertVisible:
+    id: theme.palette-ocean
+    checked: true
+# The choice survives a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.theme
+- assertVisible:
+    id: theme.option-dark
+    checked: true
+- assertVisible:
+    id: theme.palette-ocean
+    checked: true
