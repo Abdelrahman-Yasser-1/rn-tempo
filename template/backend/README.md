@@ -1,13 +1,13 @@
 # Local backend
 
-This folder is the app's backend as a folder for [a local backend app](https://github.com/Abdelrahman-Yasser-1/rn-tempo): a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
+This folder is the app's local backend, served by [Mockrain](https://github.com/Abdelrahman-Yasser-1/mockrain): a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
 
 Sign in as `emilys` / `emilyspass`.
 
 ## Open it
 
-- **Mac app:** open the local backend app and choose this folder (`backend/`).
-- **Any OS, in the browser:** `npx @rn-tempo/local-backend` prints a one-time login code and opens the dashboard on `127.0.0.1`. Add this folder as a backend there.
+- **Desktop app:** open Mockrain and choose this folder (`backend/`).
+- **Any OS, in the browser:** `yarn mockrain web` prints a one-time login code and opens the dashboard on `127.0.0.1`. Add this folder as a backend there.
 - **Just serve it:** `yarn backend --http --port 8555` serves it on that port (it uses HTTPS on 8443 when `.data/certs` exists).
 
 ## What to commit
@@ -17,6 +17,7 @@ Sign in as `emilys` / `emilyspass`.
 | `backend.json` | yes     | The definition: collections, endpoints, scenarios, users, content.   |
 | `seed/`        | yes     | Seed rows (`products.json`).                                         |
 | `handlers/`    | yes     | JavaScript handlers for endpoints of type `handler`.                 |
+| `engine/`      | yes     | The pinned Mockrain package file that `package.json` installs.       |
 | `.data/`       | **no**  | The database, certificates, logs and uploads. It is git-ignored.     |
 
 ## Removing the CMS module
@@ -27,4 +28,4 @@ Sign in as `emilys` / `emilyspass`.
 
 `yarn test` runs the whole Jest suite against this folder, in memory and in test mode (no delays, no random faults, a fixed clock). Each test file gets its own copy, so tests never share data. A test that needs a special answer overrides one route with MSW's `server.use(...)`.
 
-Point the tests at another backend with `TEMPO_BACKEND=<folder or https://host/b/name>` and, for a team server, `TEMPO_BACKEND_KEY=<read-definition key>`.
+Point the tests at another backend with `MOCKRAIN_BACKEND=<folder or https://host/b/name>` and, for a team server, `MOCKRAIN_BACKEND_KEY=<read-definition key>`.

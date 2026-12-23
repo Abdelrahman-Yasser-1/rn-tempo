@@ -80,7 +80,7 @@ async function readLocalized(path: string, params: CmsEntriesParams): Promise<un
   }
 }
 
-/** Reads published entries from the Tempo local backend (or any server with the same content API). */
+/** Reads published entries from Mockrain (or any server with the same content API). */
 export const tempoClient: CmsClient = {
   /** Lists entries of a type. */
   async getEntries(type, params) {

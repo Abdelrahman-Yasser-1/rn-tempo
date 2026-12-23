@@ -17,7 +17,7 @@ import { shouldSkipRefresh } from './skipRefresh';
 let resolvedBaseUrl: string | undefined;
 
 /**
- * Dev builds only: the Tempo backend's URL when the debug menu's API source is `backend`. The
+ * Dev builds only: Mockrain's URL when the debug menu's API source is `backend`. The
  * `require` sits directly inside this exact `if`, so release bundles do not contain `apiSource`.
  */
 function backendBaseUrl(): string | undefined {
@@ -33,7 +33,7 @@ function backendBaseUrl(): string | undefined {
 }
 
 /**
- * Debug-menu choice (non-prod only): the Tempo backend URL when that API source is picked, otherwise the
+ * Debug-menu choice (non-prod only): the Mockrain URL when that API source is picked, otherwise the
  * base URL override, falling back to `ENV.API_BASE_URL`; read once per launch.
  */
 export function resolveBaseUrl(): string {

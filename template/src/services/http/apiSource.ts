@@ -14,7 +14,7 @@ export const API_SOURCE_KEY = 'app.api-source';
 /** MMKV key of the URL used when the source is `backend`. */
 export const BACKEND_URL_KEY = 'app.backend-url';
 
-/** The Tempo local backend as seen from each simulator: `10.0.2.2` is the Android emulator's alias for the host. */
+/** The local backend (Mockrain) as seen from each simulator: `10.0.2.2` is the Android emulator's alias for the host. */
 const DEFAULT_BACKEND_URL = {
   ios: 'https://localhost:8443',
   android: 'https://10.0.2.2:8443',

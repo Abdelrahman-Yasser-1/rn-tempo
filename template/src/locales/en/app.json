@@ -1,14 +1,14 @@
 {
   "debug": {
     "apiSource": {
-      "backend": "Tempo backend",
+      "backend": "Mockrain",
       "env": "Build default (env file)",
-      "hint": "Applies after restarting the app. Tempo backend is a local backend: the local backend app, `yarn backend`, or a team server at https://<host>/b/<name>. On a phone use its LAN URL.",
+      "hint": "Applies after restarting the app. Mockrain is the local backend: its app, `yarn backend`, or a team server at https://<host>/b/<name>. On a phone use its LAN URL.",
       "reset": "Use default",
       "save": "Save URL",
       "saved": "Saved. Restart the app to apply.",
       "title": "API source",
-      "urlLabel": "Tempo backend URL"
+      "urlLabel": "Mockrain URL"
     },
     "apiUrl": {
       "clear": "Clear",
