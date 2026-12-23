@@ -1,9 +1,10 @@
 # @tempo-feature:maestro:start
 name: E2E
 
-# Maestro flows on an Android emulator against an isolated, temporary copy of your Mockrain backend (a CI session on
-# your team server). Needs the repository variable MOCKRAIN_BACKEND_URL (https://<host>/b/<name>) and the secret
-# MOCKRAIN_SESSIONS_KEY (a key with the `sessions` scope). Runs for PRs labelled `e2e`, nightly, and on demand.
+# Maestro flows on an Android emulator against the backend in this repository (`backend/`), started on the runner.
+# With a team server the run uses a temporary copy of that backend instead: set the repository variable
+# MOCKRAIN_BACKEND_URL (https://<host>/b/<name>) and the secret MOCKRAIN_SESSIONS_KEY (a key with the `sessions`
+# scope). Runs for PRs labelled `e2e`, nightly, and on demand.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -52,10 +53,11 @@ jobs:
           unzip -q maestro.zip -d "$HOME/maestro"
           rm maestro.zip
           echo "$HOME/maestro/maestro/bin" >> "$GITHUB_PATH"
-      # The dev flavor reads .env.dev. The flows run against a temporary copy of the team backend that only this run
-      # sees (see docs: Backend, "Test without mock data", CI sessions). It is deleted in the last step.
-      - name: Start a backend session
-        if: steps.flows.outputs.found == 'true'
+      # `yarn e2e:build` builds for E2E_API_URL, and for http://localhost:8555 without it.
+      # A session is a copy of the team backend that only this run sees; the last step deletes it
+      # (see docs: Backend, "Test without mock data", CI sessions).
+      - name: Start a backend session on the team server
+        if: steps.flows.outputs.found == 'true' && vars.MOCKRAIN_BACKEND_URL != ''
         env:
           MOCKRAIN_BACKEND_URL: ${{ vars.MOCKRAIN_BACKEND_URL }}
           MOCKRAIN_SESSIONS_KEY: ${{ secrets.MOCKRAIN_SESSIONS_KEY }}
@@ -65,15 +67,21 @@ jobs:
           echo "MOCKRAIN_SESSION_ID=$(echo "$session" | jq -r .id)" >> "$GITHUB_ENV"
           url=$(echo "$session" | jq -r .url | sed 's#/$##')
           echo "::add-mask::${url}"
-          if grep -q '^API_BASE_URL=' .env.dev; then sed -i "s#^API_BASE_URL=.*#API_BASE_URL=${url}#" .env.dev; else echo "API_BASE_URL=${url}" >> .env.dev; fi
+          echo "E2E_API_URL=${url}" >> "$GITHUB_ENV"
+      - name: Start the backend on this runner
+        if: steps.flows.outputs.found == 'true' && vars.MOCKRAIN_BACKEND_URL == ''
+        run: |
+          nohup yarn backend --http --port 8555 > backend.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf 'http://localhost:8555/products?limit=1' > /dev/null && exit 0; sleep 1; done
+          cat backend.log
+          exit 1
       # A release build bundles only the icons the code names; the runner is ephemeral.
       - name: Prune unused icons
         if: steps.flows.outputs.found == 'true'
         run: yarn icons:prune
       - name: Build devRelease APK
         if: steps.flows.outputs.found == 'true'
-        working-directory: android
-        run: ./gradlew assembleDevRelease
+        run: yarn e2e:build
       - name: Enable KVM
         if: steps.flows.outputs.found == 'true'
         run: |
@@ -89,12 +97,14 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: sh -c 'adb install -r android/app/build/outputs/apk/dev/release/app-dev-release.apk && maestro test e2e/flows --format junit --output e2e-report.xml'
+          script: sh -c 'adb reverse tcp:8555 tcp:8555 && adb install -r android/app/build/outputs/apk/dev/release/app-dev-release.apk && yarn e2e --format junit --output e2e-report.xml'
       - uses: actions/upload-artifact@v7
         if: always() && steps.flows.outputs.found == 'true'
         with:
           name: e2e-report
-          path: e2e-report.xml
+          path: |
+            e2e-report.xml
+            e2e/.output
           if-no-files-found: warn
       - name: Delete the backend session
         if: always() && env.MOCKRAIN_SESSION_ID != ''
