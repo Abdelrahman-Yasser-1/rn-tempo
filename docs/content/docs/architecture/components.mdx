@@ -1,0 +1,181 @@
+---
+title: Shared components
+description: Every component in src/shared/components, grouped by what you need it for.
+---
+
+Look here before you build a component. All of these are exported by `@shared/components`, except `DynamicForm`, which has its own entry point. Run `yarn storybook` to see them, when the `storybook` module is enabled.
+
+A component that only one feature uses does not belong in this list. Put it in that feature, see [Folder structure](/docs/architecture/folder-structure#where-does-new-code-go).
+
+## Layout
+
+Structure for screens and content.
+
+| Component | What it is |
+| --- | --- |
+| `Screen` | Screen container: safe-area insets, fixed or scrolling content, keyboard avoidance, status bar. |
+| `ScreenLayout` | Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for the primary actions. |
+| `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. |
+| `SectionHeader` | Heading of a screen section with an optional subtitle and an action link such as "See all". |
+| `Box` | Layout container whose spacing, background and radius props map to theme tokens. |
+| `Row` | Row: a Box with `flexDirection: row`; `align` and `justify` use friendly names. |
+| `Column` | Column: a Box with `flexDirection: column`; `align` and `justify` use friendly names. |
+| `Spacer` | Empty space sized by a spacing token. |
+| `Divider` | Hairline separator, horizontal by default. |
+| `Card` | Surface container with an optional image across the top (`media`). |
+| `CardSection` | A padded block inside a `Card` (use `padding="none"` on the card), optionally divided. |
+
+## Text and media
+
+| Component | What it is |
+| --- | --- |
+| `Text` | Themed text: typography and color tokens, i18n `tx` keys and a capped font scale. |
+| `Link` | Text link that runs `onPress` and/or opens `href`. |
+| `Icon` | Registry SVG icon tinted by a color token. |
+| `Image` | Cached image (fast-image). |
+| `Avatar` | Round avatar: the image when it loads, otherwise the initials of `name`. |
+| `Markdown` | Renders a safe Markdown subset with the theme: paragraphs, headings, bold, italic, inline code, http/https/mailto links and lists. |
+| `Badge` | Small status pill or counter. |
+| `StatusIndicator` | Coloured dot followed by a label, e.g. "Active". |
+
+## Actions
+
+| Component | What it is |
+| --- | --- |
+| `Button` | Pressable button with variants, sizes, an icon, a loading state and animated press feedback. |
+| `IconButton` | Round icon-only button. |
+| `Fab` | Floating action button at the bottom-end of its parent, above the bottom safe-area inset. |
+| `Chip` | Compact pill for filters and tags; pass `onPress` to make it selectable. |
+
+## Lists and data
+
+| Component | What it is |
+| --- | --- |
+| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. |
+| `Pagination` | Page picker with previous/next arrows (they mirror in Arabic) and ellipses over skipped pages. |
+| `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`. |
+| `ListItemContent` | The inside of a list row: leading slot (icon, avatar or image), title with subtitle and meta in one of three layouts, and a trailing slot (chevron, switch, text or badge). |
+| `ListLoadingMore` | Footer of a paged list while the next page loads: a small spinner announced as a busy progress bar named "Loading more". |
+| `FilterBar` | Row of selectable filter chips with an optional filter button (and active-count badge) at the start. |
+| `KeyValueRow` | One label/value pair, side by side or stacked. |
+| `DescriptionList` | Stack of `KeyValueRow`s, optionally separated by dividers (detail screens, review pages). |
+| `Timeline` | Vertical list of steps joined by a connector; each step is `done`, `current` or `upcoming`. |
+| `UserCard` | Avatar with a name, meta lines and a trailing slot; a button when `onPress` is given. |
+
+## Navigation inside a screen
+
+| Component | What it is |
+| --- | --- |
+| `Tabs` | Row of tabs (`underline` or `pill`) that scrolls when it overflows and reads right to left in Arabic. |
+| `SegmentedControl` | Two to four equal-width segments with an animated selection thumb (a content switcher). |
+| `Accordion` | Group of `AccordionItem`s that keeps one open at a time, or several with `allowMultiple`. |
+| `AccordionItem` | Collapsible section: a header button with a rotating chevron over an animated content panel. |
+| `Stepper` | Progress through a multi-step flow. |
+| `StepperLayout` | Multi-step form shell: a Header whose back button steps back, the Stepper, the current step's content and a sticky Back / Next (Submit on the last step) footer. |
+
+## Overlays
+
+| Component | What it is |
+| --- | --- |
+| `BottomSheet` | Themed bottom sheet (gorhom modal). |
+| `Dialog` | Confirm/cancel prompt, e.g. before a destructive action or the RTL restart. |
+| `Modal` | Centered panel over a dimmed backdrop. |
+| `Tooltip` | Wraps a trigger and shows a short text bubble above or below it, with an arrow. |
+| `ToastHost` | Mount once near the root (inside providers) to render `toast.show(...)` calls with theme tokens. |
+| `ConnectionModal` | Blocking "no connection" modal for flows that cannot work offline. |
+
+## Loading, empty and error states
+
+| Component | What it is |
+| --- | --- |
+| `Loader` | Activity indicator with an optional caption, announced as a busy progress bar. |
+| `Skeleton` | Loading placeholder container. |
+| `Bone` | Placeholder block with a moving highlight. |
+| `ListShimmer` | Placeholder for a loading list: a column of `CardShimmer` rows. |
+| `CardShimmer` | Placeholder shaped like a list-item card: a heading line and two text lines. |
+| `DetailsShimmer` | Placeholder for a details screen: an image block, a title, body lines and an action. |
+| `ScreenShimmer` | Whole-screen placeholder for screens that fit neither `ListShimmer` nor `DetailsShimmer`. |
+| `EmptyState` | Placeholder for lists and screens with nothing to show, with an optional action. |
+| `ErrorState` | Error placeholder: translated message from an `ApiError` plus an optional Retry button. |
+| `ErrorBoundary` | Catches a render error below it, reports it and shows a retry screen. See [Error boundary](/docs/architecture/error-boundary). |
+| `InlineMessage` | Tinted banner with a status icon, title, optional description, action link and dismiss. |
+| `OfflineBanner` | Slim banner shown while the device is offline (reads the network store); renders nothing online. |
+
+## Inputs
+
+Each one is controlled: it takes a value and a change handler.
+
+| Component | What it is |
+| --- | --- |
+| `TextField` | Labelled text input with helper and error text, start/end adornments, in-field prefix and suffix, a read-only style and, for `secureTextEntry`, a show/hide toggle. |
+| `TextArea` | Multiline `TextField` with a character limit and an `n/max` counter. |
+| `NumberInput` | Whole-number input: a centred text field between − and + buttons. |
+| `PhoneInput` | Phone number field: a country button (flag and dial code, which opens the country sheet) at the start edge and a phone keypad input for the national number. |
+| `CountryPicker` | Country field: a trigger showing the flag and dial code (and the name unless `compact`) that opens a searchable bottom sheet of every country. |
+| `OtpInput` | Fixed-length one-time-code input: auto-advance, backspace-to-previous and paste/autofill. |
+| `Select` | Field-like trigger that opens a bottom sheet list of options, optionally with a search field, an empty state when nothing matches, and a read-only mode that never opens. |
+| `MultiSelect` | Field that shows the selected options as removable chips (or "n selected" when there are many) and opens a bottom sheet of checkbox rows with optional search, select all / clear and a Done footer. |
+| `Checkbox` | Labelled checkbox; the whole row is the touch target. |
+| `Radio` | Single option of a `RadioGroup`. |
+| `RadioGroup` | Groups `Radio` options; only the option matching `value` is selected. |
+| `Switch` | On/off toggle; the whole row is pressable. |
+| `Slider` | Themed range slider with an optional value readout and min/max labels. |
+| `DatePicker` | Date field: a trigger showing the formatted day that opens a bottom sheet with a calendar. |
+| `TimePicker` | Time field. |
+| `TimeSlotPicker` | Time slot field: a trigger that opens a bottom sheet listing the slots as chips under morning, afternoon and evening. |
+| `MonthYearPicker` | Month and year field: a trigger showing "November 2026" that opens a bottom sheet with a month grid and a year list. |
+| `FilePicker` | File field: a trigger that opens a sheet with Camera, Photos and Files, then shows the chosen file's name, size and a remove button. |
+| `MultiFilePicker` | Multiple file field: a trigger that opens a sheet with Camera, Photos and Files, then a list of the chosen files with a remove button each. |
+| `MapPicker` | Location field: a trigger that opens a sheet with a map and a pin fixed at its centre. |
+
+## Form fields
+
+The same inputs bound to react-hook-form. They show the translated validation error.
+
+| Component | What it is |
+| --- | --- |
+| `FormTextField` | `TextField` bound to react-hook-form. |
+| `FormTextArea` | `TextArea` bound to react-hook-form; validation keys come from the `validation` namespace. |
+| `FormNumberInput` | `NumberInput` bound to react-hook-form; validation keys come from the `validation` namespace. |
+| `FormPhoneInput` | `PhoneInput` bound to react-hook-form: the form value is the E.164 string. |
+| `FormOtpInput` | `OtpInput` bound to react-hook-form; validation keys come from the `validation` namespace (use `otpSchema`). |
+| `FormSelect` | `Select` bound to react-hook-form; validation keys come from the `validation` namespace. |
+| `FormMultiSelect` | `MultiSelect` bound to react-hook-form; validation keys come from the `validation` namespace. |
+| `FormCheckbox` | `Checkbox` bound to react-hook-form (a boolean). |
+| `FormRadioGroup` | `RadioGroup` bound to react-hook-form (the selected value string), with a field label. |
+| `FormSwitch` | `Switch` bound to react-hook-form (a boolean). |
+| `FormSlider` | `Slider` bound to react-hook-form; validation keys come from the `validation` namespace. |
+| `FormDatePicker` | `DatePicker` bound to react-hook-form; the value is a `YYYY-MM-DD` string. |
+| `FormTimePicker` | `TimePicker` bound to react-hook-form; the value is a `HH:mm` string. |
+| `FormTimeSlot` | `TimeSlotPicker` bound to react-hook-form; the value is a `HH:mm` string. |
+| `FormMonthYearPicker` | `MonthYearPicker` bound to react-hook-form; the value is a `YYYY-MM` string. |
+| `FormFilePicker` | `FilePicker` bound to react-hook-form; the value is a `PickedFile`, or `null` when empty. |
+| `FormMultiFilePicker` | `MultiFilePicker` bound to react-hook-form; the value is an array of `PickedFile`. |
+| `FormMapPicker` | `MapPicker` bound to react-hook-form; the value is `{ latitude, longitude, address? }`, or `null`. |
+| `FormReview` | Read-only summary of a filled-in form: one card per section with its rows and, when `onEdit` is given, an edit link that names its section for screen readers. |
+
+## Building blocks
+
+Parts that the components above are made of. Use them when you build a new input.
+
+| Component | What it is |
+| --- | --- |
+| `FieldLabel` | Label of a form field: required marker, sub label and an optional tooltip hint. |
+| `FieldMessage` | Helper or error line under a form field, with an icon; errors are announced politely. |
+| `PickerField` | Field shell shared by the date, time, month and time slot pickers: label, a trigger that shows the formatted value (or a placeholder) with an icon, and the helper / error message. |
+| `PickerSheet` | Bottom sheet shell of the date, time and month pickers: a title with a close button, the picker as children and, when `onConfirm` is given, a Cancel / Confirm footer. |
+| `Calendar` | Month calendar for picking one day. |
+| `DatePickerSheet` | Bottom sheet with a `Calendar`. |
+| `TimePickerSheet` | Bottom sheet with the native iOS time wheel. |
+| `MonthYearGrid` | Twelve month buttons (3 columns by 4 rows) next to a scrollable list of years. |
+| `FileRow` | One picked file: an icon for its kind, the name, the size and an optional remove button. |
+| `FileSourceSheet` | Bottom sheet that asks where a file should come from: camera, photo library or file browser. |
+
+## Optional modules
+
+Present only when the module is enabled.
+
+| Component | What it is |
+| --- | --- |
+| `DynamicForm` | Builds a form or a multi-step flow from a config, in code or JSON. See [Dynamic forms](/docs/features/dynamic-forms). |
+| `WebView` | Themed web view: a thin progress bar while a page loads, an error state with Retry when it fails, and a navigation policy that keeps the user on the allowed hosts: links elsewhere open in the system browser, and only `https` pages load inside the view. |
