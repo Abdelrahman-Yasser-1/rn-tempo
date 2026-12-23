@@ -1,0 +1,45 @@
+---
+title: Onboarding
+description: The slides a new user sees once, before the sign-in screen.
+---
+
+<FeatureBadge name="onboarding" removable={false} />
+
+Onboarding is a short set of slides shown the first time the app opens. After the last slide, or after Skip, the user goes to sign-in and does not see the slides again. Its code is in `src/features/onboarding`.
+
+## How it works
+
+`useShouldShowOnboarding()` decides whether to show the slides. Both conditions must hold:
+
+- the `onboardingEnabled` [feature flag](/docs/features/feature-flags) is on (it is by default);
+- the user has not finished onboarding on this device.
+
+The auth navigator (`src/navigation/AuthNavigator.tsx`) uses that hook as the `if` of the `Onboarding` route. While it is true, onboarding is the first screen. When it becomes false, the route is gone and Login is first.
+
+Finishing calls `complete()` in `store/onboarding.store.ts`. It saves `app.onboarding-completed` in MMKV and updates the store, so the navigator reacts at once.
+
+## How to use it
+
+To see the slides again while you develop:
+
+1. Sign out.
+2. Open the [debug menu](/docs/architecture/debug-menu) and clear the storage. This also clears the other saved settings.
+3. Close the app completely and open it again.
+
+## How to change it
+
+The slides are the `SLIDES` list in `constants.ts`. Each has an `id`, an `icon` name, a title key and a body key.
+
+To change a text, edit `onboarding.slide1`, `slide2` or `slide3` in `src/locales/<lang>/app.json`.
+
+To add a slide:
+
+1. Add its keys to the `Slide` type and to the comment above `SLIDES`. The comments tell the translation tool that the keys are used.
+2. Add the slide to `SLIDES`.
+3. Add the texts in every language, then run `yarn i18n:check`.
+
+The dots and the last button follow the length of the list.
+
+To turn onboarding off for everyone, set `onboardingEnabled` to `false` in `src/services/flags/flags.ts`, or send that flag from your server.
+
+This is a core feature, so `tempo feature remove` does not cover it.

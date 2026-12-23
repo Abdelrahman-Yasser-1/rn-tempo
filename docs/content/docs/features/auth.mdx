@@ -1,0 +1,90 @@
+---
+title: Auth
+description: Sign in, register, reset a password, confirm a one-time code, and the session state the whole app reads.
+---
+
+<FeatureBadge name="auth" removable={false} />
+
+The `auth` feature has the screens a signed-out user sees, and it owns the session: who is signed in, and whether anyone is. Its code is in `src/features/auth`.
+
+## How it works
+
+The session has a status, kept in a Zustand store (`store/auth.store.ts`):
+
+| Status | Meaning | What the user sees |
+| --- | --- | --- |
+| `unknown` | The app is still starting | The splash screen |
+| `signedOut` | No valid session | The auth screens |
+| `signedIn` | There is a session | The main tabs |
+
+Screens never navigate to Home after sign-in. They change the status, and the root navigator switches groups by itself.
+
+<Mermaid
+  chart={`flowchart LR
+  Login --> Home[Home tab]
+  Login --> Register
+  Login --> ForgotPassword[Forgot password]
+  Register --> Otp[Code screen]
+  ForgotPassword --> Otp
+  Otp --> Login`}
+/>
+
+| Screen | Route | Request |
+| --- | --- | --- |
+| Sign in | `Login` | `POST /auth/login` |
+| Create account | `Register` | `POST /users/add` |
+| Forgot password | `ForgotPassword` | `POST /auth/forgot-password` |
+| One-time code | `Otp` | `POST /auth/otp/verify`, `POST /auth/otp/resend` |
+
+- **Tokens** are saved in the Keychain or Keystore by `tokenStore` (`src/services/secure-storage`). They are never in the store or in MMKV.
+- **At start-up** `initAuth` reads the saved tokens and calls `GET /auth/me`. A `401` or `403` signs the user out. If the device is offline or the server fails, the user stays signed in and the screens load the user later.
+- **An expired access token** is refreshed by the HTTP client. If the refresh is rejected, the user is signed out. See [HTTP client rules](/docs/architecture/http).
+- **Signing out** changes the status first, then clears the query cache and the tokens.
+- **A deep link to a protected screen**, opened while signed out, is kept in `pendingLink` and opened after sign-in.
+
+<Callout title="Use the local backend for codes and password reset" type="info">
+  `.env.dev` points at `https://dummyjson.com`. The code and forgot-password requests are defined in `backend/backend.json`, so run `yarn backend` and [connect the app](/docs/backend#connect-the-app) to try those screens. Sign in with `emilys` / `emilyspass`.
+</Callout>
+
+<Callout title="The reset flow stops at the code" type="warn">
+  After a correct code the user returns to Login. There is no screen to type a new password: add one that fits your API.
+</Callout>
+
+## How to use it
+
+Import from `@features/auth`, never from a file inside it:
+
+```tsx
+import { useCurrentUser, useLogout } from '@features/auth';
+
+const user = useCurrentUser(); // the user, or null
+const logout = useLogout(); // call it to sign out
+```
+
+| Export | Use it for |
+| --- | --- |
+| `useCurrentUser()` | The signed-in user, or `null`. |
+| `useAuthStatus()` | The session status. |
+| `useLogout()` | A function that signs the user out. |
+| `useMeQuery()` | The user from `GET /auth/me`, with loading and error state. |
+| `authKeys` | The query keys, for example to update the cached user. |
+| `useAuthStore` | The store, for code outside React such as start-up steps. |
+
+`src/features/auth/README.md` lists every export.
+
+## How to change it
+
+| To change | Edit |
+| --- | --- |
+| Request paths and bodies | `api/auth.api.ts` |
+| Response shapes and form validation | `api/schemas.ts` |
+| The user's fields | `UserSchema` in `types/index.ts` |
+| Code length and resend delay | `OTP_LENGTH` and `OTP_RESEND_SECONDS` in `constants.ts` |
+| The refresh request | `REFRESH_PATH` and `RefreshResponseSchema` in `src/services/http/client.ts` |
+| Texts | `src/locales/<lang>/auth.json` |
+
+If your sign-in answer has other field names, change `LoginResponseSchema` first, then `onSuccess` of `useLoginMutation` in `api/mutations.ts`, which splits the tokens from the user.
+
+When you rename an endpoint, also update `SKIP_REFRESH_PATHS` and `SENSITIVE_ENDPOINTS` in `src/services/http`. They match the path exactly.
+
+This is a core feature, so `tempo feature remove` does not cover it. The expected behaviour is written in `specs/auth/spec.md`.

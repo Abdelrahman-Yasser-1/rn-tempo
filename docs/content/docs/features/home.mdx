@@ -1,0 +1,48 @@
+---
+title: Home
+description: The first screen after sign-in, and the place to build your own dashboard.
+---
+
+<FeatureBadge name="home" removable={false} />
+
+Home is the first tab after sign-in. It greets the user and links to the rest of the app. It is small on purpose: replace its content with your own.
+
+## How it works
+
+The code is in `src/features/home/screens/HomeScreen`:
+
+| File | Role |
+| --- | --- |
+| `HomeScreen.tsx` | The layout: header, offline banner, greeting and cards. |
+| `useHomeScreen.ts` | The logic: picks the greeting and handles the taps. |
+| `styles.ts` | Styles made from theme tokens. |
+
+- The name comes from `useMeQuery()`. Until that request answers, the stored user from `useCurrentUser()` is used.
+- `useRefreshOnFocus` loads the user again when the user returns to the tab.
+- The greeting passes the user's gender to the translation, because Arabic addresses a man and a woman differently. See [Languages](/docs/features/i18n).
+- Two parts belong to modules and go away with them: the "browse items" card (`samples`) and the "What's new" card (`cms`).
+
+Home is the `Home` route of the Home stack, inside the `HomeTab` tab. Its deep link path is `home`.
+
+## How to use it
+
+Open another screen from Home by adding a handler to `useHomeScreen.ts` and calling it from the view:
+
+```ts
+const onBrowseItems = () => {
+  navigation.navigate('ItemsList');
+};
+```
+
+The route must be in `HomeStackParamList` (`src/navigation/types.ts`) and in `createHomeStack` (`src/navigation/stacks.ts`).
+
+## How to change it
+
+1. Put new cards in `src/features/home/components/<Name>/`.
+2. Load their data in `useHomeScreen.ts`, not in the view. Import other features through their `index.ts`.
+3. Add the texts to `src/locales/<lang>/home.json` in every language.
+4. Update `HomeScreen.test.tsx` and `useHomeScreen.test.ts`.
+
+To change the tab's label or icon, edit `HomeTab` in `src/navigation/MainTabs.tsx`.
+
+This is a core feature, so `tempo feature remove` does not cover it.
