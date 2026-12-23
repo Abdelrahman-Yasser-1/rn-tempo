@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-1 AC-4 AC-7
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home.browse-items
+    timeout: 15000
+- tapOn:
+    id: home.browse-items
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+    timeout: 15000
+# A page holds 20 items, so item 21 comes from the second request.
+- scrollUntilVisible:
+    element:
+      id: items-list.item-21
+    timeout: 60000
+- tapOn:
+    id: items-list.search-input
+- inputText: Product 42
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+      text: .*Product 42.*
+    timeout: 15000
+- tapOn:
+    id: items-list.item-0
+- extendedWaitUntil:
+    visible:
+      id: item-details.title
+      text: Product 42
+    timeout: 15000
+- assertVisible:
+    id: item-details.price
