@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { buildArgs, formatSize, parseArgs } from '../verify-bundle.mjs';
+import {
+  buildArgs,
+  DEV_ONLY_SOURCES,
+  findDevOnlySources,
+  formatSize,
+  parseArgs,
+} from '../verify-bundle.mjs';
 
 describe('parseArgs', () => {
   it('bundles both platforms by default', () => {
@@ -42,6 +49,34 @@ describe('buildArgs', () => {
 
   it('appends --reset-cache when asked', () => {
     assert.equal(buildArgs('android', 'out', true).at(-1), '--reset-cache');
+  });
+});
+
+describe('findDevOnlySources', () => {
+  it('lists the dev-only files of a source map', () => {
+    const leaked = '/app/src/features/debug/components/ApiSourceControls/index.ts';
+    const sources = ['/app/src/app/App.tsx', leaked];
+    assert.deepEqual(findDevOnlySources({ sources }), [leaked]);
+    assert.deepEqual(findDevOnlySources({ sources: ['/app/src/app/App.tsx'] }), []);
+  });
+
+  it('reads a source map that is split into sections', () => {
+    const leaked = '/app/src/features/debug/components/ApiSourceControls/index.ts';
+    const sections = [
+      { map: { sources: ['__prelude__', null] } },
+      { map: { sources: ['/app/src/app/App.tsx', leaked] } },
+    ];
+    assert.deepEqual(findDevOnlySources({ sections }), [leaked]);
+  });
+
+  it('refuses a source map without the app in it', () => {
+    assert.throws(() => findDevOnlySources({ sources: [] }), /App\.tsx is not in the source map/);
+  });
+
+  it('watches folders that exist, so a move cannot switch the check off', () => {
+    for (const path of DEV_ONLY_SOURCES) {
+      assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), path);
+    }
   });
 });
 

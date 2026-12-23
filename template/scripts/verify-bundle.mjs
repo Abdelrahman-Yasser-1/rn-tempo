@@ -1,12 +1,15 @@
 // Dry-run production bundles for iOS and Android: proves Metro can resolve and transform the whole app.
-// Slow, so it is not part of `yarn verify`; Renovate CI and dependency upgrades run it.
+// It also checks that dev-only code stays out of them. Slow, so it is not part of `yarn verify`; Renovate CI and dependency upgrades run it.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PLATFORMS = ['ios', 'android'];
+
+/** Source paths that exist only behind a `__DEV__` guard and must never ship. */
+export const DEV_ONLY_SOURCES = ['src/features/debug/components/ApiSourceControls/'];
 
 /** Parses `--platform ios|android` and `--reset-cache`. Throws on anything else. */
 export function parseArgs(argv) {
@@ -55,6 +58,24 @@ export function formatSize(bytes) {
     : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/** Every file in a source map, which Metro writes either flat or split into sections. */
+function listSources(sourceMap) {
+  const maps = sourceMap.sections?.map((section) => section.map) ?? [sourceMap];
+  return maps.flatMap((map) => map.sources ?? []).filter((source) => typeof source === 'string');
+}
+
+/**
+ * The dev-only files a source map lists: any result means a `__DEV__` guard no longer works.
+ * Throws when the app itself is not in the map, because then the answer would mean nothing.
+ */
+export function findDevOnlySources(sourceMap, devOnly = DEV_ONLY_SOURCES) {
+  const sources = listSources(sourceMap);
+  if (!sources.some((source) => source.endsWith('src/app/App.tsx'))) {
+    throw new Error('src/app/App.tsx is not in the source map, so its sources cannot be checked.');
+  }
+  return sources.filter((source) => devOnly.some((path) => source.includes(path)));
+}
+
 /** Single spawn point; yarn is resolved from PATH on purpose. */
 function exec(command, args, options) {
   return spawnSync(command, args, options);
@@ -78,6 +99,13 @@ function main() {
       });
       if (result.status !== 0) {
         console.error(`Bundle failed for ${platform}.`);
+        failed = true;
+        break;
+      }
+      const sourceMap = JSON.parse(readFileSync(join(outDir, `${platform}.map`), 'utf8'));
+      const leaked = findDevOnlySources(sourceMap);
+      if (leaked.length > 0) {
+        console.error(`Dev-only code is in the ${platform} release bundle:\n${leaked.join('\n')}`);
         failed = true;
         break;
       }
