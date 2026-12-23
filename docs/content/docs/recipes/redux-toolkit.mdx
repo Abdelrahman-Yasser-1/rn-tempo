@@ -1,0 +1,276 @@
+---
+title: Redux Toolkit
+description: Use Redux Toolkit for client state, and RTK Query for server data if you want it, one feature at a time.
+---
+
+Use this page if your team already works with Redux, or needs one place that records every state change.
+
+It is not in the template because Zustand does the same job with less code. [ADR-002](/docs/adr/002-zustand-tanstack-query) explains the choice.
+
+Versions: `@reduxjs/toolkit` 2.17.0 and `react-redux` 9.3.2. The TypeScript code on this page was type-checked with them. It was not run in the app.
+
+## What changes and what stays
+
+**Client state** is data the app itself owns, such as a filter or a list of favorites. **Server state** is data that comes from your API.
+
+| Kind | Library after this recipe |
+| --- | --- |
+| Client state of your features | Redux Toolkit |
+| Server state | TanStack Query, no change. RTK Query is possible: see [Server data](#server-data-with-rtk-query-optional) |
+| Tokens | Keychain, no change |
+| The template's own stores (session, network, onboarding) | Zustand, no change |
+
+Do not copy server data into Redux. Then the same item lives in two places, and one of them is old.
+
+You can move the template's own stores later, but nothing requires it.
+
+## 1. Install
+
+<CommandTabs yarn="add -E @reduxjs/toolkit@2.17.0 react-redux@9.3.2" npm="npm install --save-exact @reduxjs/toolkit@2.17.0 react-redux@9.3.2" />
+
+There is no native code. Every feature may use these packages, so add them as `free` to `dependencies` in `eslint.config.mjs`:
+
+```js
+'@reduxjs/toolkit': { kind: 'free', reason: 'Slices live in feature store folders.' },
+'react-redux': { kind: 'free', reason: 'Hooks read the store in features and screens.' },
+```
+
+## 2. Write a slice
+
+A **slice** is one part of the state together with the functions that change it. It lives in the feature that owns it. This example keeps favorite items in a new feature (`yarn tempo g feature favorites`).
+
+Create `src/features/favorites/store/favorites.store.ts`. The template's file rules ask for the `.store.ts` ending, so do not use `.slice.ts`.
+
+```ts
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+
+type FavoritesState = { ids: number[] };
+
+const initialState: FavoritesState = { ids: [] };
+
+export const favoritesSlice = createSlice({
+  name: 'favorites',
+  initialState,
+  reducers: {
+    toggled: (state, { payload: id }: PayloadAction<number>) => {
+      const index = state.ids.indexOf(id);
+      if (index === -1) {
+        state.ids.push(id);
+      } else {
+        state.ids.splice(index, 1);
+      }
+    },
+    cleared: () => initialState,
+  },
+  selectors: {
+    selectIsFavorite: (state, id: number) => state.ids.includes(id),
+  },
+});
+```
+
+`state.ids.push(id)` looks like it changes the state directly. Redux Toolkit gives you a draft and builds a new state from it, so this is safe inside `reducers` and nowhere else.
+
+## 3. Use it through a hook
+
+Create `src/features/favorites/hooks/useFavorite.ts`:
+
+```ts
+import { useDispatch, useSelector } from 'react-redux';
+
+import { favoritesSlice } from '@features/favorites/store/favorites.store';
+
+const { toggled } = favoritesSlice.actions;
+const { selectIsFavorite } = favoritesSlice.selectors;
+
+type SliceState = Parameters<typeof selectIsFavorite>[0];
+
+/** Whether an item is a favorite, and a function to change it. */
+export function useFavorite(id: number) {
+  const dispatch = useDispatch();
+  const isFavorite = useSelector((state: SliceState) => selectIsFavorite(state, id));
+  return {
+    isFavorite,
+    onToggle: () => {
+      dispatch(toggled(id));
+    },
+  };
+}
+```
+
+Export both from `src/features/favorites/index.ts`, and list them under **Public API** in the feature's `README.md`:
+
+```ts
+export { useFavorite } from './hooks/useFavorite';
+export { favoritesSlice } from './store/favorites.store';
+```
+
+<Callout title="No RootState in features" type="warn">
+  Redux guides import a `RootState` type from the store file. Here the store is in `src/app/`, and [features may not import from `app`](/docs/architecture/boundaries). The slice's own `selectors` know their part of the state, so you do not need it.
+</Callout>
+
+## 4. Create the store
+
+Create `src/app/providers/store.ts`. It is the only file that knows all slices:
+
+```ts
+import { combineSlices, configureStore } from '@reduxjs/toolkit';
+
+import { favoritesSlice } from '@features/favorites';
+
+const rootReducer = combineSlices(favoritesSlice);
+
+/** Creates a store. Tests call it to get a fresh one. */
+export const createStore = () => configureStore({ reducer: rootReducer, devTools: __DEV__ });
+
+export const store = createStore();
+```
+
+In `src/app/providers/AppProviders.tsx`, put the provider directly inside `QueryClientProvider`:
+
+```tsx
+<QueryClientProvider client={queryClient}>
+  <ReduxProvider store={store}>{/* I18nextProvider and the rest */}</ReduxProvider>
+</QueryClientProvider>
+```
+
+with these imports:
+
+```ts
+import { Provider as ReduxProvider } from 'react-redux';
+
+import { store } from './store';
+```
+
+## 5. Clear it on sign-out
+
+State of one user must not stay for the next one. Create `src/app/bootstrap/initReduxReset.ts`:
+
+```ts
+import { store } from '@app/providers/store';
+import { useAuthStore } from '@features/auth';
+import { favoritesSlice } from '@features/favorites';
+
+/** Clears user data in Redux on sign-out. Returns the unsubscribe function. */
+export function initReduxReset(): () => void {
+  return useAuthStore.subscribe((state, previous) => {
+    if (state.status === 'signedOut' && previous.status !== 'signedOut') {
+      store.dispatch(favoritesSlice.actions.cleared());
+    }
+  });
+}
+```
+
+Start it in `AppContent` in `src/app/App.tsx`, next to the other effects:
+
+```tsx
+useEffect(() => initReduxReset(), []);
+```
+
+## State after a restart
+
+This setup keeps state in memory only. If a slice must survive a restart, save it through [`@services/storage`](/docs/architecture/storage), and load it in a [bootstrap step](/docs/architecture/bootstrap#add-a-step) that depends on `storage`. The store file is loaded before the storage is open, so reading there throws `StorageNotReadyError`. Never save tokens this way.
+
+## Server data with RTK Query (optional)
+
+**RTK Query** is the data fetching part of Redux Toolkit. It does the same job as TanStack Query, so moving gives you nothing new unless your team already knows it. You also have to set up again what the template gives you: retries, reading data again when the network returns, and test helpers.
+
+If you do move, move one whole feature at a time. Never read the same endpoint with both. For the items feature, create `src/features/items/api/itemsQuery.api.ts`:
+
+```ts
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
+
+import type { CreateItem, Item } from '@features/items/types';
+import { getErrorMessageKey, type ErrorMessageKey } from '@services/http/errors';
+
+import { createItem, fetchItem } from './items.api';
+
+/** Redux keeps plain data only, so the text key is stored and not the `ApiError` object. */
+type RequestError = { messageKey: ErrorMessageKey };
+
+async function toResult<T>(work: Promise<T>): Promise<{ data: T } | { error: RequestError }> {
+  try {
+    return { data: await work };
+  } catch (error) {
+    return { error: { messageKey: getErrorMessageKey(error) } };
+  }
+}
+
+export const itemsQueryApi = createApi({
+  reducerPath: 'itemsQueryApi',
+  baseQuery: fakeBaseQuery<RequestError>(),
+  tagTypes: ['Item'],
+  endpoints: (build) => ({
+    getItem: build.query<Item, number>({
+      queryFn: (id) => toResult(fetchItem(id)),
+      providesTags: ['Item'],
+    }),
+    createItem: build.mutation<{ id: number }, CreateItem>({
+      queryFn: (body) => toResult(createItem(body)),
+      // Reads every query with this tag again.
+      invalidatesTags: ['Item'],
+    }),
+  }),
+});
+
+export const { useGetItemQuery, useCreateItemMutation } = itemsQueryApi;
+```
+
+It calls the functions you already have in `items.api.ts`, so tokens, refresh and response checks do not change. Then:
+
+1. Export `itemsQueryApi` from the feature's `index.ts`, and add it to the store:
+
+   ```ts
+   const rootReducer = combineSlices(favoritesSlice, itemsQueryApi);
+
+   export const createStore = () =>
+     configureStore({
+       reducer: rootReducer,
+       middleware: (getDefault) => getDefault().concat(itemsQueryApi.middleware),
+       devTools: __DEV__,
+     });
+   ```
+
+2. In `initReduxReset`, also call `store.dispatch(itemsQueryApi.util.resetApiState())`. Without it, the next user can see the data of the last one.
+3. Change the feature's screens to the new hooks, and show errors with `t(error.messageKey, { ns: 'errors' })`.
+4. Delete the feature's `queries.ts`, `mutations.ts` and `keys.ts`. Keep TanStack Query installed: the session and other features use it.
+
+## Test it
+
+Test the slice without React, in `src/features/favorites/store/favorites.store.test.ts`:
+
+```ts
+import { favoritesSlice } from './favorites.store';
+
+const { reducer, actions } = favoritesSlice;
+
+it('adds and removes an item', () => {
+  const added = reducer(undefined, actions.toggled(5));
+  expect(added.ids).toEqual([5]);
+  expect(reducer(added, actions.toggled(5)).ids).toEqual([]);
+});
+```
+
+`renderWithProviders` does not know about Redux. For a component that uses `useFavorite`, wrap it in a `Provider` with a new store for each test:
+
+```tsx
+const store = configureStore({ reducer: combineSlices(favoritesSlice) });
+await renderWithProviders(
+  <Provider store={store}>
+    <FavoriteButton id={5} />
+  </Provider>,
+);
+```
+
+On a device: mark an item, sign out, sign in as another user, and check that it is not marked.
+
+## Remove it
+
+1. Move each slice to a Zustand store in the same `.store.ts` file. `auth.store.ts` is the example to follow. Only the hooks in `hooks/` need to change, not the screens. If you used RTK Query, bring back `keys.ts`, `queries.ts` and `mutations.ts` from git first.
+2. Delete `src/app/providers/store.ts`, `initReduxReset.ts` and its line in `App.tsx`, and the provider in `AppProviders.tsx`.
+3. Remove the two entries in `eslint.config.mjs` and the packages:
+
+   <CommandTabs yarn="remove @reduxjs/toolkit react-redux" npm="npm uninstall @reduxjs/toolkit react-redux" />
+
+## Related
+
+- [Data flow](/docs/architecture/data-flow)
