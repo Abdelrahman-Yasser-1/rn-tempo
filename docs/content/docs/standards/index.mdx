@@ -1,8 +1,87 @@
 ---
 title: Standards
-description: Lint rules, naming, commits and the other conventions the template enforces.
+description: The rules the code follows, which tool checks each one, and when the checks run.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+You do not need to learn the rules by heart. Tools check them while you work, and the messages tell you what to do.
+
+Two commands are enough to start:
+
+<CommandTabs yarn="lint:fix" />
+
+<CommandTabs yarn="verify:changed" />
+
+The first corrects what a tool can correct. The second checks the files you changed. Run it before every commit.
+
+## Which tool checks what
+
+| Tool | Checks | Where to read more |
+| --- | --- | --- |
+| TypeScript | Types | |
+| ESLint | Code, imports, folders, accessibility, translations | [Rule examples](/docs/standards/rule-examples), [project rules](/docs/standards/lint-rules), [all rules](/docs/standards/eslint-rules) |
+| Prettier | Spaces, quotes and line length | |
+| ls-lint | File and folder names | [Names](#names) |
+| i18next-cli | Every text exists in every language | [Add translation keys](/docs/guides/add-translation-keys) |
+| knip | Files, exports and packages that nothing uses | |
+| commitlint | Commit messages | [Commits](#commits) |
+| gitleaks | Passwords and keys in a commit | |
+
+## When the checks run
+
+| Moment | What runs |
+| --- | --- |
+| `git commit` | gitleaks, ESLint and Prettier on the changed files, file names, types, then the commit message |
+| `git push` | The tests of the changed code, and [`tempo doctor`](/docs/cli/doctor) |
+| Pull request | `yarn verify`, which runs everything. See [Verification commands](/docs/standards/verification) |
+
+The first two are git hooks, listed in `lefthook.yml`. `yarn install` sets them up. Do not skip them with `--no-verify`: the pull request runs the same checks.
+
+## Names
+
+| Thing | Style | Example |
+| --- | --- | --- |
+| Folder | kebab-case | `src/features/user-settings` |
+| Folder of a component or screen | PascalCase | `LoginScreen` |
+| `.tsx` file | PascalCase | `LoginScreen.tsx` |
+| `.ts` file | camelCase | `formatDate.ts` |
+| Hook | starts with `use` | `useDebounce.ts` |
+| Store, API file | ends with `.store.ts`, `.api.ts` | `auth.store.ts`, `items.api.ts` |
+| Constant | UPPER_CASE | `STORAGE_KEYS` |
+| True or false value | starts with `is`, `has`, `should` and similar | `isLoading` |
+
+A test sits next to the file it tests: `Button.tsx` and `Button.test.tsx`.
+
+## Commits
+
+A commit message has a type, a scope and a short subject:
+
+```text
+feat(items): add item details screen
+fix(http): retry once after token refresh
+```
+
+- **Type:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`.
+- **Scope:** the part of the project, such as `auth`, `ui` or `i18n`. It is required. To allow the name of a new feature, see below.
+- **Subject:** starts with a lowercase letter, has no period at the end, and the whole line has at most 100 characters.
+
+Keep one change per commit.
+
+To add a scope, replace the content of `commitlint.config.mjs`:
+
+```js
+import { createConfig } from '@rn-tempo/commitlint-config';
+
+export default createConfig({ extraScopes: ['orders'] });
+```
+
+## When a rule is wrong for your case
+
+Fix the code first. If the rule does not fit, turn it off for one line and say why:
+
+```ts
+// eslint-disable-next-line no-console -- the logger is not ready at this point
+```
+
+A disable comment without a reason is an error, and so is one that no longer has an effect.
+
+For layout that must work in Arabic too, see [Logical properties](/docs/standards/logical-properties).
