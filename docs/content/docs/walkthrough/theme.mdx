@@ -1,0 +1,103 @@
+---
+title: Theme
+description: Where colors, spacing, fonts and sizes are defined, and how a component gets them.
+---
+
+A theme is one object with every visual value of the app: colors, spacing, corner radius, fonts and shadows. Components read from it, so a color changes in one place. The library that delivers it to your styles is Unistyles.
+
+| File in `src/theme/` | What it holds |
+| --- | --- |
+| `palette.ts` | Raw colors, for example every shade of green |
+| `tokens.ts` | Names with a meaning, such as `primary` and `textSecondary`, and the spacing, radius and font sizes |
+| `themes.ts` | Builds the eight themes: four palettes, each in light and dark |
+| `unistyles.ts` | Registers the themes with Unistyles |
+| `scaling.ts` | Adapts sizes to the screen width |
+| `useAppTheme.ts` | Reads and changes the user's choice |
+| `buttonVariants.ts` | Colors of the button variants |
+
+## From raw color to screen
+
+A token is a name for a value. It says what a color is for, not what it looks like:
+
+1. `palette.ts` has `sa[600]`, a green.
+2. `tokens.ts` says that `primary` is `sa[600]` in light mode and `sa[400]` in dark mode.
+3. Your component uses `theme.colors.primary` and is right in both.
+
+<DoDont>
+  <Dont reason="Stays the same in dark mode and in the other palettes.">
+
+```tsx
+const styles = StyleSheet.create({
+  card: { backgroundColor: '#F9FAFB', padding: 16 },
+});
+```
+
+  </Dont>
+  <Do reason="Follows the theme.">
+
+```tsx
+const styles = StyleSheet.create((theme) => ({
+  card: { backgroundColor: theme.colors.surface, padding: theme.spacing.lg },
+}));
+```
+
+  </Do>
+</DoDont>
+
+`StyleSheet` comes from `react-native-unistyles`, not from `react-native`.
+
+## Spacing and radius
+
+| Spacing | Value | Radius | Value |
+| --- | --- | --- | --- |
+| `xxs` | 2 | `sm` | 4 |
+| `xs` | 4 | `md` | 8 |
+| `sm` | 8 | `lg` | 12 |
+| `md` | 12 | `xl` | 16 |
+| `lg` | 16 | `full` | 9999 |
+| `xl` | 24 | | |
+| `xxl` | 32 | | |
+| `xxxl` | 48 | | |
+
+Both also have `none`, which is 0.
+
+## Register the themes
+
+<AnnotatedCode file="template/src/theme/unistyles.ts" highlight="21-25">
+  <Note line={12}>Gives you autocomplete for the theme inside `StyleSheet.create`.</Note>
+  <Note line={21}>Must run before any style is created, so `index.js` imports this file near the top.</Note>
+  <Note line={24}>Follows the device's light or dark setting. `useAppTheme` turns it off when the user picks a mode or another palette.</Note>
+</AnnotatedCode>
+
+## Sizes on different screens
+
+The design is drawn for a screen 390 points wide. These helpers adapt a size to the real screen:
+
+<AnnotatedCode file="template/src/theme/scaling.ts" highlight="5-8,15-28">
+  <Note line={7}>Sizes grow by 20% at most, so a tablet does not get huge buttons.</Note>
+  <Note line={8}>Text grows less, 15% at most.</Note>
+  <Note line={31}>Measured once, so the layout stays the same when the device turns.</Note>
+</AnnotatedCode>
+
+The font sizes in the theme are already scaled. For a fixed size, such as an image, call `px(120)`.
+
+## When you change these files
+
+| You want to | Edit |
+| --- | --- |
+| Change your brand color | `palette.ts`, or point `primary` in `tokens.ts` at another shade |
+| Add a color with a new meaning | The `ColorTokens` type and every color set in `tokens.ts` |
+| Add a palette the user can pick | See [Add or change a palette](/docs/features/theming#add-or-change-a-palette) |
+| Change the font | `FONT_FAMILY` in `themes.ts`, after you add the files and run `yarn fonts:link` |
+| Change the mode from code | `setMode` from `useAppTheme()`. See [Theming](/docs/features/theming) |
+
+## Check your change
+
+```sh
+yarn jest src/theme
+yarn storybook
+```
+
+`tokens.test.ts` fails when text is too hard to read on its background. In Storybook or in the app, look at your change in light and in dark.
+
+Written for Unistyles 3.6.

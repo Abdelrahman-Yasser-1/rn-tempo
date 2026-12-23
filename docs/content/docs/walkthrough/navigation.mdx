@@ -1,0 +1,97 @@
+---
+title: Navigation and deep links
+description: How screens are registered, how sign-in decides what a user can reach, and how a link opens a screen.
+---
+
+Navigation decides which screen is visible. A deep link is a link that opens one screen of the app directly, such as `tempo-dev://settings/theme`. Both are set up in `src/navigation/`. The library is React Navigation.
+
+| File | Its job |
+| --- | --- |
+| `RootNavigator.tsx` | The top level: signed out, signed in, blocking screens, debug screens |
+| `AuthNavigator.tsx` | Onboarding, sign in, register, password and code screens |
+| `MainTabs.tsx` | The three tabs |
+| `stacks.ts` | The screens inside each tab |
+| `types.ts` | The name and the parameters of every screen |
+| `linking.ts` | The link of every screen, and what happens to a link before it opens |
+| `navigationRef.ts` | Navigate from code that is not a component |
+| `useIsSignedIn.ts` | Tells the root navigator whether there is a session |
+
+Screens are listed in an object instead of JSX. React Navigation calls this the static API. [ADR-009](/docs/adr/009-static-navigation) gives the reasons.
+
+## Signed in or signed out
+
+A stack is a set of screens where each new one covers the last. The root stack has groups, and a group can be switched on and off:
+
+<AnnotatedCode file="template/src/navigation/RootNavigator.tsx" region="groups">
+  <Note line={2}>A hook. While it returns false, the screens in this group do not exist.</Note>
+  <Note line={6}>After sign-in this turns true, and the app moves to the tabs by itself.</Note>
+  <Note line={9}>The version gate and the maintenance screen.</Note>
+  <Note line={16}>Prod never registers the debug screens.</Note>
+</AnnotatedCode>
+
+Because of this, a sign-in screen never navigates to Home. It signs the user in, and the right group appears.
+
+## Add a screen
+
+Let the CLI do it. For a feature `orders` that already exists, this creates the screen and registers its route:
+
+```sh
+yarn tempo g screen order-details --feature orders --register --stack Home
+```
+
+By hand, there are three places:
+
+1. `types.ts`: add the name and its parameters to the list of the stack. Use `undefined` when it takes none.
+2. `linking.ts`: add its path to `LINK_PATHS`, if a link may open it.
+3. `stacks.ts` or another navigator: add the entry with `screen` and `linking`.
+
+A link can come from anyone, so treat its parameters as unsafe input and check them with Zod in the screen. Give a screen no link when opening it from outside would be harmful. `WebView` has none for that reason.
+
+## Links while signed out
+
+A link to a protected screen can arrive before the user has signed in. The app keeps it, shows the sign-in screen, and opens it afterwards.
+
+<AnnotatedCode file="template/src/navigation/linking.ts" region="intercept-link">
+  <Note line={10}>Signed in: open the link as it is.</Note>
+  <Note line={14}>Sign-in, register and similar screens are open to everyone.</Note>
+  <Note line={18}>Prod has no debug screens, so the link is dropped.</Note>
+  <Note line={21}>Keep the link for later.</Note>
+</AnnotatedCode>
+
+`startPendingLinkResume`, in the same file, opens the kept link after sign-in.
+
+## Where the link settings live
+
+The scheme is the part before `://`. Each environment has its own, so a link opens the right app. Android, iOS and the JavaScript each need the value, so it is in several places:
+
+| Setting | Files |
+| --- | --- |
+| Scheme | `DEEP_LINK_SCHEME` in the env file, `deepLinkScheme` in `android/app/build.gradle`, the table in `scripts/native/ios-envs.rb`, `.tempo.json` |
+| Web domain | `DEEP_LINK_HOST` in the env file, `deepLinkHost` in `android/app/build.gradle`, `ios/TempoApp/TempoApp.entitlements` |
+
+The values must match. If only the native ones are right, the app opens but stays on its first screen.
+
+A web domain needs more: your website must serve a file that names your app (`assetlinks.json` for Android, `apple-app-site-association` for iOS). On iOS, `yarn ios:envs` overwrites the entitlements file. Read the warning in [iOS project](/docs/walkthrough/ios#change-an-environment-setting) first.
+
+To open links that leave the app, such as a phone number, see [Open phone, mail and maps](/docs/guides/open-external-links).
+
+## Check your change
+
+```sh
+yarn typecheck
+yarn jest src/navigation
+```
+
+Then open a link in the running dev app:
+
+```sh
+# iOS simulator
+xcrun simctl openurl booted "tempo-dev://settings/theme"
+
+# Android emulator or device
+adb shell am start -W -a android.intent.action.VIEW -d "tempo-dev://settings/theme" com.rntempo.app.dev
+```
+
+Try it signed in and signed out. In your project, use your own scheme and app id. The commands follow the React Navigation docs; they were not run while this page was written.
+
+Written for React Navigation 7.

@@ -1,0 +1,67 @@
+---
+title: Translations
+description: The files behind the app's languages, how the language is chosen, and what happens for right-to-left text.
+---
+
+All text the user sees comes from JSON files, one set for each language. The code asks for a key, such as `login.submitButton`, and gets the text in the current language. The library is i18next.
+
+| File | Its job |
+| --- | --- |
+| `src/locales/<language>/<namespace>.json` | The texts. A namespace is one file, usually one feature |
+| `src/services/i18n/languages.ts` | The list of languages |
+| `src/services/i18n/resources.ts` | Imports every JSON file |
+| `src/services/i18n/i18n.ts` | Starts i18next |
+| `src/services/i18n/languageManager.ts` | Picks and changes the language |
+| `src/services/i18n/i18next.d.ts` | Makes TypeScript check your keys |
+| `i18next.config.ts` | Settings of `yarn i18n:check` |
+| `src/locales/TRANSLATIONS.md` | Which translations a native speaker has reviewed |
+
+## The languages
+
+<AnnotatedCode file="template/src/services/i18n/languages.ts" highlight="6-12">
+  <Note line={8}>`isRTL` marks a language written from right to left.</Note>
+  <Note line={18}>Used when a text or the device language is missing.</Note>
+  <Note line={32}>`fr-CA` counts as `fr`.</Note>
+</AnnotatedCode>
+
+## Start i18next
+
+<AnnotatedCode file="template/src/services/i18n/i18n.ts">
+  <Note line={19}>All texts are part of the app, so nothing is downloaded.</Note>
+  <Note line={21}>A missing translation shows the English text.</Note>
+  <Note line={24}>React Native draws text, not HTML, so escaping is off.</Note>
+  <Note line={30}>In development, missing keys are written to the log.</Note>
+</AnnotatedCode>
+
+## Change the language
+
+<AnnotatedCode file="template/src/services/i18n/languageManager.ts" highlight="25-54">
+  <Note line={26}>First the saved choice, then the device language, then English.</Note>
+  <Note line={36}>Native layout direction. It applies on the next start.</Note>
+  <Note line={48}>English to French does not change direction. English to Arabic does.</Note>
+  <Note line={51}>Restarts the app, so ask the user before you call this function.</Note>
+</AnnotatedCode>
+
+In a component, call `useLanguage()` instead of this file.
+
+Because the layout can flip, styles use `marginStart` and `marginEnd` instead of `marginLeft` and `marginRight`. See [Logical properties](/docs/standards/logical-properties).
+
+## When you change these files
+
+| You want to | Read |
+| --- | --- |
+| Add or change a text | [Add translation keys](/docs/guides/add-translation-keys) |
+| Add a language | [Adding a language](/docs/features/i18n#adding-a-language) |
+| Format a date or an amount | [Languages](/docs/features/i18n) |
+
+## Check your change
+
+```sh
+yarn i18n:check
+yarn typecheck
+yarn jest src/services/i18n
+```
+
+`i18n:check` finds text written directly in the code, keys missing in a language and keys nobody uses. Then switch the app to Arabic in **Settings > Language** and look at your screen once.
+
+Written for i18next 26.5, react-i18next 17.1 and i18next-cli 1.80.
