@@ -1,0 +1,65 @@
+---
+title: AI tool setup
+description: One set of project rules, turned into the files that Claude Code, Cursor and GitHub Copilot read.
+---
+
+<FeatureBadge name="ai-claude" /> <FeatureBadge name="ai-cursor" /> <FeatureBadge name="ai-copilot" />
+
+AI coding tools work better when they know your project's rules, but each tool reads its own files. The template keeps the rules once, in `ai/`, and creates the files for each tool from there.
+
+There is one module per tool, and all three are on by default. This page covers the files. To work with the tools day to day, see [AI](/docs/ai).
+
+## How it works
+
+`AGENTS.md` in the project root is the main guide, and `ai/` holds the details:
+
+| Folder | Content |
+| --- | --- |
+| `ai/rules` | Rules by topic, such as testing or naming |
+| `ai/skills` | Longer how-to guides, such as adding a screen |
+| `ai/commands` | Prompts you start by name, such as `/new-feature` |
+| `ai/agents` | Helpers with one job, such as a code reviewer |
+| `ai/checklists` | The review checklist |
+| `ai/scoped` | Short guides for features, services and shared components |
+
+`yarn ai:sync` reads them and writes the files of each tool:
+
+| Module | Files it creates |
+| --- | --- |
+| `ai-claude` | `.claude/skills`, `commands`, `agents` and `checklists`, and a `CLAUDE.md` in some `src` folders |
+| `ai-cursor` | `.cursor/rules` and `.cursor/mcp.json` |
+| `ai-copilot` | `.github/copilot-instructions.md`, `.github/instructions` and `.github/prompts` |
+
+`ai.tools` in `.tempo.json` lists the tools to write for. `tempo feature add` and `remove` update that list.
+
+`ai-claude` also has `.claude/settings.json`, which is not generated. It holds the hooks: small scripts Claude Code runs by itself, for example to lint a file after an edit.
+
+## How to use it
+
+Open the project in your tool. The files are already there, and the tool reads them by itself.
+
+`.mcp.json` lists outside services the tools can use, such as library docs. The GitHub one needs a token in the `GITHUB_MCP_PAT` environment variable.
+
+## How to change it
+
+1. Edit the source in `ai/`, for example `ai/rules/testing.md`.
+2. Run `yarn ai:sync`.
+3. Commit the source and the generated files together.
+
+Do not edit a generated file. It has a "generated" note near the top, and the next sync overwrites it. `yarn ai:sync --check` tells you if a file is out of date.
+
+## How to remove it
+
+Remove only the tools you do not use:
+
+<CommandTabs yarn="tempo feature remove ai-cursor" npm="npx tempo feature remove ai-cursor" />
+
+| Module | What is deleted |
+| --- | --- |
+| `ai-claude` | `.claude/` and every `CLAUDE.md` |
+| `ai-cursor` | `.cursor/` |
+| `ai-copilot` | `.github/copilot-instructions.md` and `.github/instructions/` |
+
+`ai/` and `AGENTS.md` stay, because other tools can read them. After you remove `ai-copilot`, delete `.github/prompts/` yourself: the command leaves it.
+
+Third-party skills are a separate module. See [Vendored AI skills](/docs/features/ai-vendored-skills).

@@ -1,0 +1,94 @@
+---
+title: GitHub Actions and Fastlane
+description: Checks every pull request, builds the app in the cloud, and sends releases to testers and the stores.
+---
+
+<FeatureBadge name="ci-github" />
+
+This module does the repeated work after you push. GitHub Actions runs the jobs. Fastlane, a tool that builds and uploads mobile apps, does the building. The module is on by default.
+
+## How it works
+
+| Workflow | Runs when | What it does |
+| --- | --- | --- |
+| `pr.yml` | A pull request opens or changes | The checks below |
+| `build.yml` | You start it, or a `v*` tag is pushed | Builds one environment and can upload it |
+| `release.yml` | A push to `main` | Keeps a release pull request open. Merging it makes the tag and starts a prod build |
+| `ai-report.yml` | A pull request opens or changes | A comment that lists commits made with AI help |
+| `e2e.yml` | The `e2e` label, every night, or you start it | [Maestro](/docs/features/maestro) tests (a separate module) |
+
+These checks run on a pull request:
+
+| Check | What it looks at |
+| --- | --- |
+| Verify | `yarn verify`: types, lint, format, translations and tests |
+| Commit messages, PR title | The `type(scope): subject` format |
+| Danger | A large change, code without tests, a feature without a spec. Most of these are warnings |
+| Tempo doctor | The project setup, with [`tempo doctor`](/docs/cli/doctor) |
+| Secret scan | Passwords and keys, with gitleaks |
+
+Pull requests from Renovate, the bot that updates packages, also get a [bundle dry run](/docs/upgrades).
+
+## How to use it
+
+The pull request checks need no setup. Push the project to GitHub and open a pull request.
+
+### Make a build
+
+1. In the repository, open **Settings > Secrets and variables > Actions** and add the secrets from the table below.
+2. Open **Actions > Build > Run workflow**.
+3. Choose the environment, the platform and the lane.
+
+A **lane** is a Fastlane task:
+
+| Lane | Android | iOS |
+| --- | --- | --- |
+| `build` | Builds the app file | Builds the app file |
+| `beta` | Sends it to Firebase App Distribution | The same, but prod goes to TestFlight |
+| `release` | Sends the prod build to the internal track in Google Play | Sends the prod build to TestFlight |
+
+| Secrets | Needed for |
+| --- | --- |
+| `ENV_FILE_STAGING`, `ENV_FILE_PROD` | Any staging or prod build. The whole text of that env file |
+| `TEMPO_UPLOAD_STORE_BASE64`, `TEMPO_UPLOAD_STORE_PASSWORD`, `TEMPO_UPLOAD_KEY_ALIAS`, `TEMPO_UPLOAD_KEY_PASSWORD` | Android prod builds |
+| `PLAY_JSON_KEY` | Google Play |
+| `MATCH_GIT_URL`, `MATCH_PASSWORD`, `APPLE_TEAM_ID` | iOS builds |
+| `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_KEY_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_KEY_CONTENT` | TestFlight |
+| `FIREBASE_APP_ID_<ENV>_<PLATFORM>`, `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase App Distribution |
+
+`fastlane/README.md` in your project explains each secret, including the Firebase config files.
+
+You can run the same lanes on your computer:
+
+```sh
+bundle install
+bundle exec fastlane android build env:dev type:apk
+```
+
+Do not upload a local build to a store. Its build number is higher than any number CI will use, so later CI builds would be refused.
+
+### Release a version
+
+1. Once, allow **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+2. Merge your work to `main`. The workflow opens a release pull request with the next version and the changelog.
+3. Merge that pull request. The tag is made, and a prod build goes to Google Play's internal track and TestFlight.
+
+The workflows and lanes were read, not run, for this page.
+
+## How to change it
+
+| To change | Edit |
+| --- | --- |
+| The checks on a pull request | `.github/workflows/pr.yml` |
+| The limits and rules of Danger | `Dangerfile.ts` |
+| How the app is built and where it goes | `fastlane/Fastfile` |
+| The testers who get a beta | `FIREBASE_TESTER_GROUPS`, a list of Firebase group names. `build.yml` does not pass it to Fastlane yet, so add it to the `env` of the lane step |
+| How versions and the changelog are made | `release-please-config.json` |
+
+## How to remove it
+
+<CommandTabs yarn="tempo feature remove ci-github" npm="npx tempo feature remove ci-github" />
+
+This deletes `fastlane/`, `Dangerfile.ts`, the `danger` package and **every** file in `.github/workflows/`. That includes the Maestro workflow `e2e.yml` and any workflow you added, so copy those first.
+
+`renovate.json`, `release-please-config.json`, `.release-please-manifest.json`, `CODEOWNERS` and the pull request template stay. Delete them if you do not use them.
