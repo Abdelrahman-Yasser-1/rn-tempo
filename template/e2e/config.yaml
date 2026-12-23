@@ -1,0 +1,4 @@
+# Maestro workspace settings, see https://docs.maestro.dev. Subflows are steps shared by the flows, not tests.
+flows:
+  - 'flows/*'
+testOutputDir: e2e/.output
