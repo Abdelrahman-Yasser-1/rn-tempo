@@ -19,7 +19,8 @@
     "android/app/src/main/java/**/AppIcon{Module,Package}.kt",
     "android/app/src/*/res/mipmap-*/ic_launcher_{forest,ocean,sunset}{,_round,_foreground}.{png,xml}",
     "android/app/src/*/res/values/ic_launcher_{forest,ocean,sunset}_background.xml",
-    "scripts/__tests__/icons-alternates.test.mjs"
+    "scripts/__tests__/icons-alternates.test.mjs",
+    "e2e/flows/settings-app-icon.yaml"
   ],
   "dependencies": [],
   "devDependencies": [],

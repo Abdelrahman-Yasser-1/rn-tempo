@@ -43,7 +43,7 @@ describe('loadManifests', () => {
   it('describes cms as a default-off module that owns its code, locales and env keys', async () => {
     const cms = (await loadManifests(TEMPLATE_DIR)).get('cms');
     expect(cms?.defaultEnabled).toBe(false);
-    expect(cms?.deleteGlobs).toEqual(['src/services/cms/**', 'src/features/whats-new/**', 'src/locales/{en,ar,es,de,fr}/whats-new.json']);
+    expect(cms?.deleteGlobs).toEqual(['src/services/cms/**', 'src/features/whats-new/**', 'src/locales/{en,ar,es,de,fr}/whats-new.json', 'e2e/flows/cms-whats-new.yaml']);
     expect(cms?.envKeys).toEqual(['CMS_PROVIDER', 'CMS_BASE_URL', 'CMS_PROJECT_ID', 'CMS_DATASET', 'CMS_API_VERSION']);
     expect(cms?.jsonPatches).toEqual([]); // backend/backend.json is shared infrastructure the CLI never rewrites
   });
