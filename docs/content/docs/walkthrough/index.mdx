@@ -1,8 +1,42 @@
 ---
 title: Walkthrough
-description: Every template file and what each line is for.
+description: A guided tour of the template's files, in the order to read them.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+This section walks through the files you get in a new project. Each page covers one group: what the files do, when you would change them, the real code with short notes, and how to check a change.
+
+Read the pages in order the first time. Later, use the table to find the file you need.
+
+| Page | Main files | Read it to learn |
+| --- | --- | --- |
+| [Project scripts](/docs/walkthrough/scripts) | `package.json` | Which command does what |
+| [Tooling](/docs/walkthrough/tooling) | `babel.config.js`, `metro.config.js`, `tsconfig.json`, `eslint.config.mjs`, `.ls-lint.yml`, `knip.json` | How code is built and checked |
+| [Git hooks and commits](/docs/walkthrough/git-hooks) | `lefthook.yml`, `commitlint.config.mjs` | What runs when you commit and push |
+| [Env files](/docs/walkthrough/env-files) | `.env.*`, `src/config/` | How settings reach the app |
+| [Android project](/docs/walkthrough/android) | `android/app/build.gradle`, `AndroidManifest.xml` | How one project builds three apps |
+| [iOS project](/docs/walkthrough/ios) | `ios/Config/`, `ios/Podfile`, `scripts/native/` | The same, for Xcode |
+| [App start](/docs/walkthrough/app-start) | `index.js`, `src/app/` | What happens before the first screen |
+| [HTTP client and tokens](/docs/walkthrough/http-and-tokens) | `src/services/http/`, `src/services/secure-storage/` | How a request is sent and a session kept |
+| [Security](/docs/walkthrough/security) | `src/services/security/`, `src/services/storage/encryptionKey.ts` | What is checked and encrypted |
+| [Translations](/docs/walkthrough/i18n) | `src/services/i18n/`, `src/locales/` | How text and layout direction work |
+| [Theme](/docs/walkthrough/theme) | `src/theme/` | Where colors, spacing and fonts come from |
+| [Navigation and deep links](/docs/walkthrough/navigation) | `src/navigation/` | How screens are registered and opened |
+| [Test setup](/docs/walkthrough/tests) | `jest.config.js`, `jest.setup.ts`, `src/test-utils/` | How a test runs and what it can use |
+| [Release](/docs/walkthrough/release) | `fastlane/`, `.github/workflows/` | How a build reaches testers and stores |
+| [AI session logs](/docs/walkthrough/ai-session-logs) | `scripts/ai-log/` | What is recorded when you use an AI tool |
+
+## Two things to know first
+
+**Paths.** The pages write paths from your project's root, for example `src/app/App.tsx`. The code blocks are read from the template's own repository, where the project lives in a `template/` folder, so their titles start with `template/`.
+
+**`@tempo-feature` comments.** Many files contain pairs like these:
+
+```ts
+// @tempo-feature:push-notifications:start
+registerPushBackgroundHandler();
+// @tempo-feature:push-notifications:end
+```
+
+They mark code that belongs to an optional module. `tempo feature remove push-notifications` deletes everything between them. A comment at the end of a line marks only that line. Leave these comments in place when you edit near them. See [tempo feature](/docs/cli/feature).
+
+If you want the ideas before the files, read the [architecture overview](/docs/architecture/overview) and the [folder structure](/docs/architecture/folder-structure).

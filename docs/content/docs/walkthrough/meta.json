@@ -1,9 +1,24 @@
 {
   "title": "Walkthrough",
-  "description": "Every template file and what each line is for.",
+  "description": "A guided tour of the template's files, in the order to read them.",
   "icon": "footprints",
   "pages": [
     "index",
+    "scripts",
+    "tooling",
+    "git-hooks",
+    "env-files",
+    "android",
+    "ios",
+    "app-start",
+    "http-and-tokens",
+    "security",
+    "i18n",
+    "theme",
+    "navigation",
+    "tests",
+    "release",
+    "ai-session-logs",
     "..."
   ]
 }
