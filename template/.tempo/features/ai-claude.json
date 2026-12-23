@@ -8,7 +8,8 @@
   "conflicts": [],
   "deleteGlobs": [
     ".claude/**",
-    "CLAUDE.md"
+    "CLAUDE.md",
+    "src/{features,services,shared/components}/CLAUDE.md"
   ],
   "dependencies": [],
   "devDependencies": [],

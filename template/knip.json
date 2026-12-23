@@ -8,8 +8,8 @@
     "src/assets/icons.keep.ts"
   ],
   "project": ["src/**/*.{ts,tsx}"],
-  "ignoreDependencies": ["babel-jest"],
-  "ignoreBinaries": ["tempo", "adb"],
+  "ignoreDependencies": ["babel-jest", "@babel/runtime"],
+  "ignoreBinaries": ["adb"],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     "src/navigation/types.ts": ["types"],
