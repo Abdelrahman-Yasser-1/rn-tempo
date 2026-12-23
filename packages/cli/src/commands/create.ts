@@ -16,8 +16,7 @@ import { CLI_VERSION } from '../lib/version.ts';
 const isAi = (name: FeatureName) => name.startsWith('ai-');
 
 /** Asks for the module selection from the template's manifests (AI tools are a separate prompt). */
-async function promptFeatures(manifests: ManifestMap): Promise<FeatureName[]> {
-  const defaults = new Set(defaultFeatures(manifests));
+async function promptFeatures(manifests: ManifestMap, defaults: readonly FeatureName[]): Promise<FeatureName[]> {
   const options = (filter: (name: FeatureName) => boolean) =>
     [...manifests.values()]
       .filter((manifest) => filter(manifest.name))
@@ -26,7 +25,7 @@ async function promptFeatures(manifests: ManifestMap): Promise<FeatureName[]> {
     await multiselect<FeatureName>({
       message: 'Modules to include',
       options: options((name) => !isAi(name)),
-      initialValues: [...defaults].filter((name) => !isAi(name)),
+      initialValues: defaults.filter((name) => !isAi(name)),
       required: false,
     }),
   );
@@ -34,7 +33,7 @@ async function promptFeatures(manifests: ManifestMap): Promise<FeatureName[]> {
     await multiselect<FeatureName>({
       message: 'AI tools to set up',
       options: options(isAi),
-      initialValues: [...defaults].filter(isAi),
+      initialValues: defaults.filter(isAi),
       required: false,
     }),
   );
@@ -127,9 +126,10 @@ export default defineCommand({
       const withoutList = splitList(args.without);
       const features: Parameters<typeof createProject>[0]['features'] = args.features
         ? (splitList(args.features) as FeatureName[])
-        : interactive
-          ? promptFeatures
-          : async (manifests) => defaultFeatures(manifests).filter((feature) => !withoutList.includes(feature));
+        : async (manifests) => {
+            const defaults = defaultFeatures(manifests).filter((feature) => !withoutList.includes(feature));
+            return interactive ? promptFeatures(manifests, defaults) : defaults;
+          };
 
       const dir = path.resolve(common.cwd, name);
       reporter.step(`Creating ${name} in ${dir}`);
