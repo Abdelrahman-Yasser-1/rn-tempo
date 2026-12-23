@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home.whats-new
+    timeout: 15000
+- tapOn:
+    id: home.whats-new
+- extendedWaitUntil:
+    visible:
+      id: whats-new.item-0
+    timeout: 15000

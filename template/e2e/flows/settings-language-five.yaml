@@ -1,0 +1,37 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-2
+---
+# Languages with the same direction change at once, without a restart. Arabic has its own flow.
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.language
+- tapOn:
+    id: language.option-es
+- assertVisible:
+    id: language.header.title
+    text: Idioma
+- tapOn:
+    id: language.option-de
+- assertVisible:
+    id: language.header.title
+    text: Sprache
+- tapOn:
+    id: language.option-fr
+- assertVisible:
+    id: language.header.title
+    text: Langue
+- tapOn:
+    id: language.option-en
+- assertVisible:
+    id: language.header.title
+    text: Language

@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.text-size
+- tapOn:
+    id: text-size.option-extraLarge
+- assertVisible:
+    id: text-size.option-extraLarge
+    checked: true
+# The choice survives a restart, and Settings still fits.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- tapOn:
+    id: tabs.settings
+- assertVisible: Extra large
+- scrollUntilVisible:
+    element:
+      id: settings.logout
