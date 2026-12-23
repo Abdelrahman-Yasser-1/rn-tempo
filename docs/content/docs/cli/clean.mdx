@@ -3,18 +3,33 @@ title: tempo clean
 description: Delete build and tool caches.
 ---
 
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
 ```sh
-tempo clean [--dry-run] [--skip-pods] [--yes] [--json] [--cwd <project>]
+tempo clean [options]
 ```
+
+| Argument or option | What it does |
+| --- | --- |
+| `--dry-run` | List what would be removed |
+| `--skip-pods` | Do not re-run pod install afterwards |
+
+It also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## What it removes
 
 Removes the caches that exist: `node_modules/.cache`, Metro and Haste caches in the
 temp folder, `ios/Pods`, `ios/build`, `android/.gradle`, the Android build folders
-and the Xcode DerivedData of the app, then resets Watchman. It asks about each
+and the Xcode DerivedData of the app, then resets Watchman (`watchman watch-del-all`). It asks about each
 target unless you pass `--yes` or `--json`.
 
 `ios/build` holds codegen output that `pod install` writes. When the command
-removes `ios/build` or `ios/Pods` on macOS, it re-runs `pod install`. Use
-`--skip-pods` to skip that. `--dry-run` lists the targets and removes nothing.
+removes `ios/build` or `ios/Pods` on macOS, it re-runs `pod install` unless you
+pass `--skip-pods`.
 
 ### JSON output
 

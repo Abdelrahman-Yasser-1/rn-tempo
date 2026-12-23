@@ -3,9 +3,21 @@ title: tempo assets
 description: Validate src/assets and regenerate the typed registries.
 ---
 
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
+### tempo assets sync
+
+Validate src/assets and regenerate the typed registries (yarn assets).
+
 ```sh
-tempo assets sync [--json] [--cwd <project>]
+tempo assets sync [options]
 ```
+
+Every command above also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
 
 Runs the project's `scripts/assets.mjs`, the same script as `yarn assets`. It
 validates `src/assets` and rewrites the generated registries. The generator's own

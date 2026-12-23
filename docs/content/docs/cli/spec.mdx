@@ -3,15 +3,47 @@ title: tempo spec
 description: Create a project spec and check its acceptance criteria against tests.
 ---
 
-## tempo spec new
+A spec describes a feature before it is built. [Write a spec](/docs/project-docs/spec) explains the format and [The spec flow](/docs/ai/spec-flow) shows the steps.
+
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
+### tempo spec new
+
+Create a spec folder from this project’s templates.
 
 ```sh
-tempo spec new <name> [--dry-run] [--cwd <project>] [--json]
+tempo spec new <name> [options]
 ```
+
+| Argument or option | What it does |
+| --- | --- |
+| `<name>` | Spec name in kebab-case |
+| `--dry-run` | List the files that would be created |
+
+### tempo spec check
+
+Check acceptance criteria against project tests.
+
+```sh
+tempo spec check [options]
+```
+
+| Argument or option | What it does |
+| --- | --- |
+| `--strict` | Enforce coverage for every spec status |
+
+Every command above also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## Create a spec
 
 Choose a kebab-case name such as `wallet-history`. The command copies files from
 the project's `specs/_templates/` into a new `specs/<name>/` directory. An
-existing destination is an error. Use `--dry-run` to preview the project-relative paths.
+existing destination is an error. `tempo g feature` creates the same folder, so use
+one or the other.
 
 ```json
 {
@@ -22,16 +54,12 @@ existing destination is an error. Use `--dry-run` to preview the project-relativ
 }
 ```
 
-## tempo spec check
-
-```sh
-tempo spec check [--strict] [--cwd <project>] [--json]
-```
+## Check acceptance criteria
 
 The project's `scripts/spec-check.mjs` checks acceptance criteria against Jest
 test titles and Maestro tags. Tests count when they are in `src/features/<spec name>`
 or in a folder that the spec lists in its frontmatter (`sources: src/services/files`). Uncovered criteria fail the check for implemented
-and verified specs. Use `--strict` to enforce coverage for every status. The CLI
+and verified specs, and with `--strict` for every status. The CLI
 returns the checker's exit status. With `--json`, stdout contains one result and
 stderr carries diagnostics.
 

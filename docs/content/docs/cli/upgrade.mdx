@@ -3,9 +3,31 @@ title: tempo upgrade
 description: Preview template changes and merge a release into an existing project.
 ---
 
+This page is the reference. [Upgrade a project](/docs/upgrades/upgrade-a-project) is the step-by-step guide.
+
+<Callout title="Not usable yet" type="warn">
+  The command downloads your project's current version by its release tag, even with `--template`. No version is released yet, so there is no tag to download. See [Versions and releases](/docs/upgrades/versions).
+</Callout>
+
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
 ```sh
-tempo upgrade [--to <version>] [--template <folder|source>] [--apply] [--json] [--cwd <project>]
+tempo upgrade [options]
 ```
+
+| Argument or option | What it does |
+| --- | --- |
+| `--to <value>` | Target release version (defaults to latest) |
+| `--template <value>` | Target template folder or giget source |
+| `--apply` | Apply the patch in a clean Git working tree |
+
+It also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## How it works
 
 Run `tempo upgrade` to write a Git patch at
 `.tempo/upgrade-<from>-<to>.patch`. The summary lists added, changed and removed
@@ -19,7 +41,7 @@ Use `--to 1.2.0` to choose a release. Use `--template ../my-template` or a
 giget source to select a fork. Its `.tempo.json` supplies the target version.
 When you supply both flags, the source must declare the requested version.
 A local target skips the registry lookup. The base still comes from its
-release tag. Matching versions report “Already up to date” and exit 0.
+release tag. Matching versions report "Already up to date" and exit 0.
 
 ### Patch contents
 
@@ -37,23 +59,16 @@ The diff skips the following paths.
 - `backend/.data/`, `.tempo/*.patch`, `.git`, local AI sessions and their current-session pointer.
 - Project metadata in `.tempo.json`. The CLI updates its version after a successful apply.
 - `yarn.lock`, `Podfile.lock` and `Gemfile.lock` at any depth. Changed lockfiles
-  appear under “Reinstall to refresh”.
+  appear under "Reinstall to refresh".
 
-### Apply and resolve conflicts
+### What apply does
 
-1. Commit or stash local changes, including untracked files. If a preview left
-   an untracked patch, move it outside the repository or ignore it before applying.
-2. Run `tempo upgrade --apply` with the same target. The CLI regenerates the patch
-   and runs `git apply --3way`. On success, Git stages the patch changes and the
-   CLI writes the new `templateVersion` to the working copy of `.tempo.json`.
-3. On conflicts, the command exits 1 and lists the affected files. Inspect
-   `git status` and `git diff`, resolve the conflict markers or choose the desired
-   binary version, and stage each resolution with `git add` or `git rm`.
-   After resolving the entire patch, set `templateVersion` to the target in
-   `.tempo.json` yourself.
-4. Run the project's dependency installation steps for the listed lockfiles.
-   Review and stage the metadata and refreshed lockfiles, verify the project,
-   and commit the upgrade.
+`--apply` needs a clean Git tree, and untracked files count as changes. It builds
+the patch again and runs `git apply --3way`. On success, Git stages the changes and
+the CLI writes the new `templateVersion` to `.tempo.json`, which it does not stage.
+
+On conflicts it exits 1, lists the files and leaves `templateVersion` alone.
+[Resolve conflicts](/docs/upgrades/upgrade-a-project#resolve-conflicts) has the steps.
 
 ### JSON output
 
