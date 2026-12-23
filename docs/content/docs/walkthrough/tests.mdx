@@ -1,0 +1,122 @@
+---
+title: Test setup
+description: What happens when you run a test, how to render a screen, and how to control what the API answers.
+---
+
+Tests run with Jest and React Native Testing Library. They run on your computer, without a phone. Native modules are replaced by fakes, but the API is real: each test file starts its own small backend.
+
+Run one file while you work:
+
+```sh
+yarn jest src/features/settings/screens/ThemeScreen
+```
+
+| File | Its job |
+| --- | --- |
+| `jest.config.js` | Which files are tests, how they are compiled, minimum coverage |
+| `jest.setup.ts` | Fakes for native modules, and cleanup after each test |
+| `jest.backend.setup.js` | Starts the backend for each test file |
+| `__mocks__/` | Larger fakes, one file per package |
+| `src/test-utils/renderWithProviders.tsx` | Renders a component as the app does |
+| `src/test-utils/factories/` | Build test data |
+| `src/test-utils/seed.ts` | Values the backend starts with, such as the demo user |
+| `src/test-utils/msw/server.ts` | Changes the answer of one request |
+
+A test sits next to the file it tests: `ThemeScreen.test.tsx` beside `ThemeScreen.tsx`.
+
+## renderWithProviders
+
+Most components need a theme, translations, a query client and navigation. This function adds them:
+
+<AnnotatedCode file="template/src/test-utils/renderWithProviders.tsx" region="render-with-providers">
+  <Note line={6}>A new query client for each test, so no data is left over.</Note>
+  <Note line={7}>Rendering is asynchronous in this version of the library. Always `await` it.</Note>
+  <Note line={8}>`user` presses and types like a person.</Note>
+</AnnotatedCode>
+
+| Option | Use |
+| --- | --- |
+| `authenticated` | `true` for a signed-in user, `false` for signed out |
+| `language` | `en` by default. Use `ar` to test right-to-left text |
+| `route` | The first route, when your component contains a navigator |
+| `theme` | Accepted, but the Unistyles fake always uses its first theme |
+
+For a hook, use `renderHookWithProviders`.
+
+The body of a typical test:
+
+```tsx
+import { screen } from '@testing-library/react-native';
+
+import { renderWithProviders } from '@test-utils/renderWithProviders';
+
+import { LoginScreen } from './LoginScreen';
+
+it('AC-2: shows an error for a wrong password', async () => {
+  const { user } = await renderWithProviders(<LoginScreen />);
+  await user.type(screen.getByLabelText('Username'), 'emilys');
+  await user.type(screen.getByLabelText('Password'), 'wrong-password');
+  await user.press(screen.getByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByText('Incorrect username or password.')).toBeOnTheScreen();
+});
+```
+
+This is a shortened version of `LoginScreen.test.tsx`. The real file also replaces `useNavigation` with a fake, because the screen is rendered without a navigator.
+
+Find buttons and fields by role or label, as a screen reader does. `AC-2` is the number of a requirement in the feature's spec.
+
+## The backend in tests
+
+<AnnotatedCode file="template/jest.backend.setup.js">
+  <Note line={11}>The same `backend/` folder that `yarn backend` serves.</Note>
+  <Note line={13}>No delays and no random errors, and the clock stands still.</Note>
+  <Note line={15}>Fixed tokens, so a test can compare them.</Note>
+</AnnotatedCode>
+
+Each file gets a fresh copy in memory, so tests in one file cannot break another. When a test needs different data, change `backend/`, not the test.
+
+To test an error, replace one answer:
+
+```ts
+import { http, HttpResponse } from 'msw';
+
+import { ENV } from '@config/env';
+import { server } from '@test-utils/msw/server';
+
+server.use(
+  http.get(`${ENV.API_BASE_URL}/products`, () => HttpResponse.json({}, { status: 503 })),
+);
+```
+
+It counts for that test only. A request to any other host fails the test. [Test without mock data](/docs/backend/test-without-mocks) covers the rest.
+
+## Test data
+
+A factory builds a valid object, and you pass only the fields your test is about:
+
+```ts
+const user = createUser({ firstName: 'Emily' });
+```
+
+The template has `createUser` and `createItem`. Add one for each type your features use.
+
+## When you change these files
+
+| You want to | Edit |
+| --- | --- |
+| Use a new native module in tests | Add a fake to `jest.setup.ts` |
+| Use a package that ships modern syntax only | `TRANSFORMED_PACKAGES` in `jest.config.js`. The sign is `SyntaxError: Cannot use import statement` |
+| Give every test a new provider | `renderWithProviders.tsx` |
+| Change what the API returns | `backend/`. See [Backend](/docs/backend) |
+
+Do not lower the coverage numbers in `jest.config.js` to make a run pass. They only go up.
+
+## Check your change
+
+```sh
+yarn test
+```
+
+A change to any of the Jest files can break every test, so run the whole suite. The tests of the files in `scripts/` do not use Jest: `yarn test:node` runs them.
+
+Written for Jest 30.5, React Native Testing Library 14.1 and MSW 3.0.
