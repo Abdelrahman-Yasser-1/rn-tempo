@@ -4,6 +4,9 @@
   "icon": "arrow-up-circle",
   "pages": [
     "index",
+    "upgrade-a-project",
+    "versions",
+    "unreleased",
     "..."
   ]
 }

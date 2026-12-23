@@ -1,0 +1,29 @@
+---
+title: Unreleased changes
+description: The current version, 0.0.0, and the changes waiting for the first release.
+---
+
+The current version is `0.0.0`. It means "not released": there is no earlier version to upgrade from, and nothing to install from npm.
+
+## Waiting changes
+
+These come from the changesets in the repository. They will be in the first release.
+
+| Package | Size | Change |
+| --- | --- | --- |
+| `@rn-tempo/eslint-config` | minor | A component in a feature may have a story. A shared component folder may no longer hold screens. |
+| `@rn-tempo/eslint-config` | minor | `react-native-network-logger` and `react-native-shake` may be imported only where the `debug` feature uses them. |
+| `@rn-tempo/eslint-config` | minor | New `stories` option for `createConfig`. Shared components need a story only when it is on. |
+| `@rn-tempo/commitlint-config` | minor | The `ai-session-trailer` rule is gone, because session logs are no longer committed. |
+| `create-tempo-app` | patch | A new project no longer gets the lint cache of a local template. |
+
+## If you already have a project
+
+You made it from a copy of the repository, so check these by hand:
+
+- **Screens in `src/shared/components`:** move them to a feature. See [Folder structure](/docs/architecture/folder-structure).
+- **Imports of `react-native-network-logger`:** allowed only in `src/app/bootstrap` and the debug feature's `NetworkLogScreen`.
+- **Imports of `react-native-shake`:** allowed only in `src/features/debug/hooks`.
+- **`AI-Session` lines in commit messages:** stop adding them. The current trailers are in [Session logging](/docs/ai/session-logging#commit-trailers).
+
+When a version is released, it gets its own page here with the same three parts: what changed, what to do, and what can break.
