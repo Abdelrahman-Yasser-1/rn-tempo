@@ -5,6 +5,10 @@ description: List, add and remove optional modules.
 
 A module is an optional part of the template, such as `maps` or `storybook`. `list` prints every module and whether this project has it.
 
+<Callout title="add needs a local template for now" type="warn">
+  `tempo feature add` downloads the template by its release tag, and [no version is released yet](/docs/upgrades/versions). Until then, pass `--template <folder>` with the path of a local copy of `template/`. `list` and `remove` work without it.
+</Callout>
+
 ## Usage
 
 {/* gen:start */}

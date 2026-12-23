@@ -33,9 +33,9 @@ These files are written by hand, and sync never touches them: `AGENTS.md`, the r
 
 Sync reads `ai.tools` in `.tempo.json`:
 
-<AnnotatedCode file="template/.tempo.json" highlight="55-62">
-  <Note line={56}>The tools to write files for: `claude`, `copilot`, `cursor`.</Note>
-  <Note line={61}>How much of each prompt the [session log](/docs/ai/session-logging) keeps.</Note>
+<AnnotatedCode file="template/.tempo.json" highlight="54-61">
+  <Note line={55}>The tools to write files for: `claude`, `copilot`, `cursor`.</Note>
+  <Note line={60}>How much of each prompt the [session log](/docs/ai/session-logging) keeps.</Note>
 </AnnotatedCode>
 
 When you delete a source file, the next sync deletes its generated copies.
@@ -59,6 +59,8 @@ Prices are integers in the smallest currency unit.
 
 ## Check for drift
 
-`yarn ai:sync --check` writes nothing and exits with status 1 when a generated file is out of date. Neither `yarn verify` nor the generated CI workflows run it, so add it to your CI if several people edit `ai/`.
+Forgot to run sync? `yarn verify` tells you. One of its script tests fails when a generated file is out of date, and pull requests run `yarn verify` too.
+
+For a quick check on its own, run `yarn ai:sync --check`. It writes nothing and exits with status 1 when a file is out of date.
 
 `yarn tempo ai sync` runs the same script. See [tempo ai](/docs/cli/ai) for its options and JSON output.

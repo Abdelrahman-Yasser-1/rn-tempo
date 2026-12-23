@@ -101,6 +101,6 @@ After QA or an E2E run confirms the behaviour, set `status: verified`.
 - It looks only for the ID in test names and in the `tags` of Maestro flows. It does not run the tests or judge them.
 - It fails only for `implemented` and `verified` specs. Others show as `todo`. `--strict` fails for all of them.
 - It looks for tests in `src/features/<spec name>/`. If the code is elsewhere, list the folders in the frontmatter: `sources: src/services/files`.
-- `yarn verify` does not run it, and neither do the generated CI workflows. Run it yourself, or add it to CI.
+- `yarn verify` does not run it, and neither do the generated CI workflows. Run it yourself, or add it to CI. On pull requests, CI only warns when the description of a `feat` change has no link to `specs/`.
 
 `yarn tempo spec check` does the same and can print JSON. See [tempo spec](/docs/cli/spec).
