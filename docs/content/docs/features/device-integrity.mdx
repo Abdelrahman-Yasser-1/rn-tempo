@@ -24,7 +24,7 @@ What happens next depends on the build:
 | Build | Result |
 | --- | --- |
 | Any debug build (`__DEV__`) | The checks do not run |
-| Release build, dev or staging | A warning in the log. The app continues |
+| Release build, dev or staging | The app continues. The finding goes to the logger as a warning |
 | Release build, prod | The security screen. The app does not continue |
 
 The security screen has a Close button on Android. iOS apps may not close themselves, so there the screen has no button.
@@ -35,9 +35,12 @@ The security screen has a Close button on Android. iOS apps may not close themse
 
 ## How to use it
 
-1. Set `DEVICE_INTEGRITY_ENABLED=true` in `.env.staging`.
-2. Make a release build and use it on your test phones. Look for the warning in the log.
-3. When you see no false reports, set the key in `.env.prod`.
+1. Set `DEVICE_INTEGRITY_ENABLED=true` in `.env.prod`.
+2. Make a prod release build and give it to your testers only, for example through TestFlight or Google Play's internal track.
+3. Open it on your test phones. A phone that is reported shows the security screen.
+4. If a normal phone is reported, fix that first (see below). Then release the build to your users.
+
+Use a prod build for this test. A staging release build does not print to the device log, so there the warning only reaches [crash reporting](/docs/features/crash-reporting), as a note on the next report.
 
 Emulators are often reported as rooted. This page was not checked on a rooted phone.
 

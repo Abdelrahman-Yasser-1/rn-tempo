@@ -628,7 +628,7 @@ Text written in the code stays in one language; a key is translated into all fiv
 import { Text } from '@shared/components';
 
 export function Banner() {
-  return <Text>Welcome back</Text>;
+  return <Text>Browse items</Text>;
 }
 ```
 
@@ -641,8 +641,8 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@shared/components';
 
 export function Banner() {
-  const { t } = useTranslation();
-  return <Text>{t('home.welcomeBack')}</Text>;
+  const { t } = useTranslation('home');
+  return <Text>{t('browseItems')}</Text>;
 }
 ```
 
