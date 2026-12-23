@@ -256,11 +256,14 @@ async function deepestExisting(dir: string): Promise<string> {
 
 /** Pending file changes: reads see earlier writes, nothing touches the disk until `commit`. */
 class Workspace {
+  private readonly root: string;
   private readonly pending = new Map<string, string | Buffer>();
   readonly created = new Set<string>();
   readonly changed = new Set<string>();
 
-  constructor(private readonly root: string) {}
+  constructor(root: string) {
+    this.root = root;
+  }
 
   async exists(rel: string): Promise<boolean> {
     return this.pending.has(rel) || (await pathExists(path.join(this.root, rel)));
