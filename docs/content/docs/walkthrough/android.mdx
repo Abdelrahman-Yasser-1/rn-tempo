@@ -1,0 +1,91 @@
+---
+title: Android project
+description: How one Android project builds the dev, staging and prod apps, and which files to open for ids, links, permissions and signing.
+---
+
+The `android/` folder is a normal Android project. It builds three separate apps from the same code, one for each environment, so you can have dev, staging and prod on one phone.
+
+Android calls such a version a flavor. A flavor combined with a build type (`debug` or `release`) is a variant, for example `devDebug`. `yarn android:dev` builds `devDebug`.
+
+| File | What it holds |
+| --- | --- |
+| `android/build.gradle` | SDK and Kotlin versions, native build plugins |
+| `android/app/build.gradle` | App id, flavors, signing, release settings |
+| `android/gradle.properties` | Switches: New Architecture, Hermes and edge-to-edge are on |
+| `android/app/src/main/AndroidManifest.xml` | Permissions, the activity, deep links |
+| `android/app/src/devDebug/` | Extra settings for `devDebug` only: it trusts certificates you install yourself, for [local HTTPS](/docs/backend/local-https) |
+| `android/app/proguard-rules.pro` | Classes the release shrinker must keep |
+
+## Which env file a build uses
+
+<AnnotatedCode file="template/android/app/build.gradle" region="env-files">
+  <Note line={2}>Keys are variant names in lowercase.</Note>
+  <Note line={7}>Loads the chosen file. It must come after the map.</Note>
+</AnnotatedCode>
+
+## The flavors
+
+<AnnotatedCode file="template/android/app/build.gradle" region="flavors">
+  <Note line={4}>Added to the app id, so dev is `com.rntempo.app.dev`. Prod has no suffix.</Note>
+  <Note line={5}>The name under the launcher icon.</Note>
+  <Note line={6}>Values the manifest uses for deep links. `example.invalid` means no web domain is set yet.</Note>
+</AnnotatedCode>
+
+To add or remove an environment, use [`tempo env`](/docs/cli/env). It edits this block, the env file map and `debuggableVariants` together. A few other files [need the new name by hand](/docs/walkthrough/env-files#add-another-environment).
+
+## Deep links in the manifest
+
+<AnnotatedCode file="template/android/app/src/main/AndroidManifest.xml" region="deep-links">
+  <Note line={6}>Opens links such as `tempo-dev://items/1`.</Note>
+  <Note line={13}>`autoVerify` asks Android to confirm that you own the web domain.</Note>
+  <Note line={17}>Opens `https` links of your domain.</Note>
+</AnnotatedCode>
+
+The scheme and the domain are also set in other files. [Where the link settings live](/docs/walkthrough/navigation#where-the-link-settings-live) lists them all.
+
+The manifest also has a `queries` block. Android hides other apps from yours unless you list the kind of link you want to open. See [Open phone, mail and maps](/docs/guides/open-external-links#android-package-visibility).
+
+## Signing a release
+
+Every release build must be signed with a key. Your own key is called the upload key. Gradle reads it from four properties, set in `~/.gradle/gradle.properties` or in the environment:
+
+- `TEMPO_UPLOAD_STORE_FILE`
+- `TEMPO_UPLOAD_STORE_PASSWORD`
+- `TEMPO_UPLOAD_KEY_ALIAS`
+- `TEMPO_UPLOAD_KEY_PASSWORD`
+
+Without them, dev and staging releases use the debug key and print a warning. A prod release stops with an error:
+
+<AnnotatedCode file="template/android/app/build.gradle" region="prod-signing-guard" highlight="9-18">
+  <Note line={2}>The way around the check, for a test on your own computer.</Note>
+  <Note line={9}>True when this build would sign a prod release.</Note>
+</AnnotatedCode>
+
+Release builds also remove unused code and resources. If a feature works in debug and crashes in release, a library may need a rule in `proguard-rules.pro`.
+
+## Version numbers
+
+`versionName` comes from `package.json`. `versionCode` is 1 on your computer, and the release lanes pass a real number. Do not edit either one here. See [Release](/docs/walkthrough/release#versions).
+
+## When you change these files
+
+| You want to | Do this |
+| --- | --- |
+| Rename the app or change its id | [`tempo rename`](/docs/cli/rename) |
+| Add an environment | [`tempo env add`](/docs/cli/env) |
+| Add a permission | Add a `uses-permission` line to the main manifest |
+| Use a web domain for links | Set `deepLinkHost` in each flavor |
+| Change the launcher icon | [App icons](/docs/features/app-icons#change-the-artwork) |
+
+## Check your change
+
+Build the variant you touched, then a release build, because shrinking happens only there:
+
+```sh
+yarn android:dev
+yarn android:staging:release
+```
+
+The staging build needs an `.env.staging` file. No Android build was run while this page was written.
+
+Written for React Native 0.88 and react-native-config 1.7.
