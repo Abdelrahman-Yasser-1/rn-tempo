@@ -1,0 +1,968 @@
+---
+title: Rule examples
+description: The 30 lint rules you will meet most, each with code that fails, code that passes, and the reason.
+---
+
+When `yarn lint` reports a rule, find it here to see what to write instead. Search the page for the rule name in the message.
+
+Both `error` and `warn` make `yarn lint` fail. `yarn lint:fix` corrects some of them for you. Every other rule is in the [ESLint rule list](/docs/standards/eslint-rules).
+
+## Project structure
+
+These rules keep each kind of code in one known place.
+
+<RuleCard name="boundaries/dependencies" severity="error" href="https://www.jsboundaries.dev/docs/rules/dependencies/">
+
+A feature that reaches into another feature breaks when that one changes, so features share code only through their `index.ts`.
+
+<DoDont>
+<Dont>
+
+```ts title="src/features/auth/utils/deepImport.ts"
+import { HomeScreen } from '@features/home/screens/HomeScreen/HomeScreen';
+
+export const screen: typeof HomeScreen = HomeScreen;
+```
+
+</Dont>
+<Do>
+
+```ts title="src/features/auth/utils/title.ts"
+import { homeTitle } from '@features/home';
+
+export const title: string = homeTitle;
+```
+
+See [Boundaries](/docs/architecture/boundaries) for who may import what.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="project-structure/folder-structure" severity="error" href="https://github.com/Igorkowalski94/eslint-plugin-project-structure/wiki/project%E2%80%91structure-%E2%80%8Bfolder%E2%80%91structure#root">
+
+When every folder has the same shape, you know where a file is before you search.
+
+<DoDont>
+<Dont>
+
+```ts title="src/misc/thing.ts"
+export const thing = 1;
+```
+
+`src/misc` is not a known folder.
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/thing.ts"
+export const thing = 1;
+```
+
+See [Folder structure](/docs/architecture/folder-structure).
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="rn-tempo/dependency-owner" severity="error">
+
+When one folder owns a package, you can replace the package by changing that folder only.
+
+<DoDont>
+<Dont>
+
+```ts title="src/services/storage/usesAxios.ts"
+import axios from 'axios';
+
+/** Calls the network. */
+export const get: typeof axios.get = axios.get;
+```
+
+Only `src/services/http` may import axios.
+
+</Dont>
+<Do>
+
+```ts title="src/services/storage/usesRequest.ts"
+import { request } from '@services/http/request';
+
+/** Calls the network. */
+export const load: typeof request = request;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="rn-tempo/restricted-syntax" severity="error">
+
+This one rule holds the project's bans, such as raw React Native components, `../` imports and color literals, because each has a better tool in the template.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Total/Total.tsx"
+import { Text } from 'react-native';
+
+export const Label: typeof Text = Text;
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Total/Total.tsx"
+import { Text } from '@shared/components';
+
+export const Label: typeof Text = Text;
+```
+
+The full list of bans is in [Lint rules](/docs/standards/lint-rules#cheap-bans).
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@typescript-eslint/no-restricted-imports" severity="warn" href="https://typescript-eslint.io/rules/no-restricted-imports">
+
+A screen file is easier to read and test when it only draws, so forms, requests and state live in its hook.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/screens/FormScreen/FormScreen.tsx"
+import { useForm } from 'react-hook-form';
+
+export function FormScreen() {
+  useForm();
+  return null;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/features/home/screens/FormScreen/useFormScreen.ts"
+import { useForm } from 'react-hook-form';
+
+export function useFormScreen() {
+  return useForm();
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="import-x/no-cycle" severity="error" href="https://github.com/un-ts/eslint-plugin-import-x/blob/v4.17.1/docs/rules/no-cycle.md">
+
+Two files that import each other can run before the other is ready, and then a value is `undefined`.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/cycleA.ts"
+// cycleB.ts imports this file too
+import { fromB } from './cycleB';
+
+export const fromA: () => number = () => fromB() + 1;
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/total.ts"
+// base.ts imports neither file
+import { base } from './base';
+
+/** One more than the base. */
+export const total: () => number = () => base + 1;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="import-x/no-default-export" severity="error" href="https://github.com/un-ts/eslint-plugin-import-x/blob/v4.17.1/docs/rules/no-default-export.md">
+
+A named export has the same name in every file, so search and rename find every use.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/one.ts"
+export default function one() {
+  return 1;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/one.ts"
+/** Always 1. */
+export function one() {
+  return 1;
+}
+```
+
+Stories, config files and `index.js` may have a default export.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="import-x/order" severity="error" href="https://github.com/un-ts/eslint-plugin-import-x/blob/v4.17.1/docs/rules/order.md">
+
+A fixed order (Node, packages, aliases, then local files) keeps import changes small in a review. `yarn lint:fix` sorts them.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/read.ts"
+import { type Shape } from './typeSource';
+import { readFileSync } from 'node:fs';
+
+export const read = (name: string, shape?: Shape) => [readFileSync(name), shape];
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/read.ts"
+import { readFileSync } from 'node:fs';
+
+import { type Shape } from './typeSource';
+
+/** Reads a file next to its shape. */
+export const read = (name: string, shape?: Shape) => [readFileSync(name), shape];
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+## TypeScript
+
+<RuleCard name="@typescript-eslint/naming-convention" severity="error" href="https://typescript-eslint.io/rules/naming-convention">
+
+A name that starts with `is`, `has` or `should` tells you the value is true or false.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/flag.ts"
+export const enabled = true;
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/flag.ts"
+export const isEnabled = true;
+```
+
+All allowed starts: `is`, `has`, `should`, `can`, `did`, `will`, `show`, `hide`, `was`, `could`, `needs`, `allows`, `wants`, `requires`.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@typescript-eslint/consistent-type-imports" severity="error" href="https://typescript-eslint.io/rules/consistent-type-imports">
+
+An import marked `type` is removed from the bundle, so it cannot load a module or cause a cycle.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/alias.ts"
+import { Shape } from './typeSource';
+
+export type Alias = Shape;
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/alias.ts"
+import type { Shape } from './typeSource';
+
+export type Alias = Shape;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@typescript-eslint/consistent-type-definitions" severity="error" href="https://typescript-eslint.io/rules/consistent-type-definitions">
+
+One way to write an object type means nobody has to choose, and a `type` cannot be extended by accident in another file.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/named.ts"
+export interface Named {
+  id: number;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/named.ts"
+export type Named = {
+  id: number;
+};
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+## Code that is easy to follow
+
+<RuleCard name="max-params" severity="error" href="https://eslint.org/docs/latest/rules/max-params">
+
+With five arguments in a row it is easy to swap two; an object names each one.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/sum.ts"
+export function sum(a: number, b: number, c: number, d: number, e: number) {
+  return a + b + c + d + e;
+}
+```
+
+The limit is 4.
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/sum.ts"
+type Parts = { a: number; b: number; c: number; d: number; e: number };
+
+/** Adds the parts. */
+export function sum({ a, b, c, d, e }: Parts) {
+  return a + b + c + d + e;
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="max-depth" severity="error" href="https://eslint.org/docs/latest/rules/max-depth">
+
+Deep nesting makes you remember every condition above the line you are reading.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/points.ts"
+type Member = { isActive: boolean; hasCard: boolean; hasOrder: boolean; isNew: boolean };
+
+/** Points for a member. */
+export function points(member: Member, isSale: boolean) {
+  let total = 0;
+  if (member.isActive) {
+    if (member.hasCard) {
+      if (member.hasOrder) {
+        if (member.isNew) {
+          if (isSale) {
+            total += 1;
+          }
+        }
+      }
+    }
+  }
+  return total;
+}
+```
+
+The limit is 4 levels.
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/points.ts"
+type Member = { isActive: boolean; hasCard: boolean; hasOrder: boolean; isNew: boolean };
+
+/** Points for a member. */
+export function points(member: Member, isSale: boolean) {
+  const canEarn = member.isActive && member.hasCard && member.hasOrder;
+  return canEarn && member.isNew && isSale ? 1 : 0;
+}
+```
+
+Join the conditions and give them a name, or return early.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="sonarjs/cognitive-complexity" severity="error" href="https://sonarsource.github.io/rspec/#/rspec/S3776/javascript">
+
+Each branch and loop adds to a score, and above 15 a function is hard to test and change.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/tangled.ts"
+export function tangled(items: number[], isEnabled: boolean): number {
+  let total = 0;
+  for (const item of items) {
+    if (item > 0) {
+      if (isEnabled) {
+        for (let index = 0; index < item; index++) {
+          if (index % 2 === 0) {
+            total += index;
+          } else if (index % 3 === 0) {
+            total -= index;
+          }
+        }
+      }
+    }
+  }
+  return total;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/tangled.ts"
+function scoreOf(index: number): number {
+  if (index % 2 === 0) {
+    return index;
+  }
+  return index % 3 === 0 ? -index : 0;
+}
+
+function scoreUpTo(item: number): number {
+  let total = 0;
+  for (let index = 0; index < item; index++) {
+    total += scoreOf(index);
+  }
+  return total;
+}
+
+/** Adds the score of every item. */
+export function tangled(items: number[], isEnabled: boolean): number {
+  const counted = isEnabled ? items : [];
+  return counted.reduce((total, item) => total + scoreUpTo(item), 0);
+}
+```
+
+Split it into small functions with names.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="arrow-body-style" severity="error" href="https://eslint.org/docs/latest/rules/arrow-body-style">
+
+Braces and `return` around a single value are extra lines with no meaning.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/two.ts"
+export const two = () => {
+  return 2;
+};
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/two.ts"
+/** Always 2. */
+export const two = () => 2;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="curly" severity="error" href="https://eslint.org/docs/latest/rules/curly">
+
+Without braces, a second line added later looks like part of the `if` but is not.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/half.ts"
+/** Half of a positive number. */
+export function half(total: number) {
+  if (total < 0) throw new RangeError('total is negative');
+  return total / 2;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/half.ts"
+/** Half of a positive number. */
+export function half(total: number) {
+  if (total < 0) {
+    throw new RangeError('total is negative');
+  }
+  return total / 2;
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="eqeqeq" severity="error" href="https://eslint.org/docs/latest/rules/eqeqeq">
+
+`==` converts the two values first, so `0 == ''` is true.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/equal.ts"
+export const isEqual = (a: number, b: number) => a == b;
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/equal.ts"
+/** Compares without conversion. */
+export const isEqual = (a: number, b: number) => a === b;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="unicorn/no-for-each" severity="error" href="https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v78.0.0/docs/rules/no-for-each.md">
+
+A `for...of` loop can stop early and can use `await`; `forEach` can do neither.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/each.ts"
+export const names = ['a', 'b'];
+names.forEach((name) => {
+  globalThis.dispatchEvent(new Event(name));
+});
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/each.ts"
+export const names = ['a', 'b'];
+for (const name of names) {
+  globalThis.dispatchEvent(new Event(name));
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="jsdoc/require-jsdoc" severity="error" href="https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules/require-jsdoc.md#repos-sticky-header">
+
+Services and shared code are used from everywhere, and one line in the editor saves opening the file.
+
+<DoDont>
+<Dont>
+
+```ts title="src/services/http/noDocs.ts"
+export function retryCount() {
+  return 2;
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/services/http/noDocs.ts"
+/** How often a failed request is sent again. */
+export function retryCount() {
+  return 2;
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+## Components and texts
+
+<RuleCard name="i18next/no-literal-string" severity="error">
+
+Text written in the code stays in one language; a key is translated into all five.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Banner/Banner.tsx"
+import { Text } from '@shared/components';
+
+export function Banner() {
+  return <Text>Welcome back</Text>;
+}
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Banner/Banner.tsx"
+import { useTranslation } from 'react-i18next';
+
+import { Text } from '@shared/components';
+
+export function Banner() {
+  const { t } = useTranslation();
+  return <Text>{t('home.welcomeBack')}</Text>;
+}
+```
+
+See [Add translation keys](/docs/guides/add-translation-keys).
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="react-native/no-inline-styles" severity="error">
+
+Styles in a `styles.ts` file can use the theme, so colors and spacing follow it.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Inline/Inline.tsx"
+import { View } from 'react-native';
+
+export function Inline() {
+  return <View style={{ flex: 1 }} />;
+}
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Inline/Inline.tsx"
+import { View } from 'react-native';
+
+import { styles } from './styles';
+
+export function Inline() {
+  return <View style={styles.fill} />;
+}
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@eslint-react/no-array-index-key" severity="error" href="https://eslint-react.xyz/docs/rules/no-array-index-key">
+
+When a list changes, its indexes move to other rows, and React keeps the state of the wrong row.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Rows/Rows.tsx"
+import { View } from 'react-native';
+
+type Props = Readonly<{ labels: string[] }>;
+
+export function Rows({ labels }: Props) {
+  return labels.map((label, index) => <View key={index} accessibilityLabel={label} />);
+}
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Rows/Rows.tsx"
+import { View } from 'react-native';
+
+type Props = Readonly<{ labels: string[] }>;
+
+export function Rows({ labels }: Props) {
+  return labels.map((label) => <View key={label} accessibilityLabel={label} />);
+}
+```
+
+Use an id from the data.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@stylistic/jsx-self-closing-comp" severity="error" href="https://eslint.style/rules/jsx-self-closing-comp">
+
+An empty pair of tags looks as if something is missing.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Empty/Empty.tsx"
+import { View } from 'react-native';
+
+export const Empty = () => <View></View>;
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Empty/Empty.tsx"
+import { View } from 'react-native';
+
+export const Empty = () => <View />;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="react-native-a11y/has-valid-accessibility-role" severity="error">
+
+A screen reader ignores a role it does not know, so the user does not hear what the element is.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Save/Save.tsx"
+import { View } from 'react-native';
+
+export const Save = () => <View accessibilityRole="btn" />;
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Save/Save.tsx"
+import { View } from 'react-native';
+
+export const Save = () => <View accessibilityRole="button" />;
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+## Safety
+
+<RuleCard name="no-console" severity="error" href="https://eslint.org/docs/latest/rules/no-console">
+
+`console` writes to the device log as it is; the logger removes private data first.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/logs.ts"
+export function logIt(message: string) {
+  console.log(message);
+}
+```
+
+</Dont>
+<Do>
+
+```ts title="src/services/http/logs.ts"
+import { logger } from '@services/logger/logger';
+
+/** Logs a message. */
+export function logIt(message: string) {
+  logger.info(message);
+}
+```
+
+See [Logger](/docs/architecture/logger).
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="no-secrets/no-secrets" severity="error">
+
+Anyone can unpack an app and read its strings, so a real key must stay on your server.
+
+<DoDont>
+<Dont>
+
+```ts
+const apiKey = '<a real key>';
+```
+
+A long random string.
+
+</Dont>
+<Do>
+
+```ts title="src/services/http/apiUrl.ts"
+import { ENV } from '@config/env';
+
+/** The server address, which is not secret. */
+export const apiUrl: string = ENV.API_BASE_URL;
+```
+
+Env values are in the app too. Put only public values there.
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="@eslint-community/eslint-comments/require-description" severity="error" href="https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html">
+
+The next reader needs to know if a disabled rule is still needed.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/quiet.ts"
+// eslint-disable-next-line no-console
+console.log('hidden');
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/quiet.ts"
+// eslint-disable-next-line no-console -- the logger is not ready at this point
+console.log('hidden');
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+## Tests
+
+<RuleCard name="testing-library/await-async-events" severity="error" href="https://github.com/testing-library/eslint-plugin-testing-library/tree/main/docs/rules/await-async-events.md">
+
+In React Native Testing Library 14 events are async, so without `await` the check runs before the screen changes.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Save/Save.test.tsx"
+import { fireEvent, screen } from '@testing-library/react-native';
+
+it('AC-1: saves', async () => {
+  fireEvent.press(screen.getByRole('button'));
+  expect(await screen.findByText('Saved')).toBeOnTheScreen();
+});
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Save/Save.test.tsx"
+import { fireEvent, screen } from '@testing-library/react-native';
+
+it('AC-1: saves', async () => {
+  await fireEvent.press(screen.getByRole('button'));
+  expect(await screen.findByText('Saved')).toBeOnTheScreen();
+});
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="testing-library/prefer-screen-queries" severity="error" href="https://github.com/testing-library/eslint-plugin-testing-library/tree/main/docs/rules/prefer-screen-queries.md">
+
+`screen` always reads what is shown now, and every test looks the same.
+
+<DoDont>
+<Dont>
+
+```tsx title="src/features/home/components/Save/Save.test.tsx"
+import { render } from '@testing-library/react-native';
+import { View } from 'react-native';
+
+it('AC-1: shows a button', async () => {
+  const { getByRole } = await render(<View accessibilityRole="button" />);
+  expect(getByRole('button')).toBeOnTheScreen();
+});
+```
+
+</Dont>
+<Do>
+
+```tsx title="src/features/home/components/Save/Save.test.tsx"
+import { render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
+
+it('AC-1: shows a button', async () => {
+  await render(<View accessibilityRole="button" />);
+  expect(screen.getByRole('button')).toBeOnTheScreen();
+});
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
+
+<RuleCard name="rn-tempo/discouraged-syntax" severity="warn">
+
+A query by role or label finds what the user finds, so it also proves that the element is accessible.
+
+<DoDont>
+<Dont>
+
+```ts title="src/shared/utils/byTestId.test.ts"
+import { screen } from '@testing-library/react-native';
+
+it('AC-1: shows the button', () => {
+  expect(screen.getByTestId('save')).toBeTruthy();
+});
+```
+
+</Dont>
+<Do>
+
+```ts title="src/shared/utils/byRole.test.ts"
+import { screen } from '@testing-library/react-native';
+
+it('AC-1: shows the button', () => {
+  expect(screen.getByRole('button')).toBeTruthy();
+});
+```
+
+</Do>
+</DoDont>
+
+</RuleCard>
