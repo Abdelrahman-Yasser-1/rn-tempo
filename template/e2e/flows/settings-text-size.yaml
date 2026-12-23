@@ -14,9 +14,10 @@ env:
     id: settings.text-size
 - tapOn:
     id: text-size.option-extraLarge
-- assertVisible:
-    id: text-size.option-extraLarge
-    checked: true
+- runFlow:
+    file: ../subflows/assert-chosen.yaml
+    env:
+      ID: text-size.option-extraLarge
 # The choice survives a restart, and Settings still fits.
 - stopApp
 - launchApp
@@ -26,7 +27,8 @@ env:
     timeout: 60000
 - tapOn:
     id: tabs.settings
-- assertVisible: Extra large
+# iOS reads the row as one text: "Text size, Extra large".
+- assertVisible: .*Extra large.*
 - scrollUntilVisible:
     element:
       id: settings.logout
