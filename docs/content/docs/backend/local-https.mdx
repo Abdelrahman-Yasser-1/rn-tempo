@@ -65,7 +65,7 @@ Copy `rootCA.pem` to the device (`adb push`, a cable or a cloud drive) and insta
 
 ### Android builds that trust it
 
-Only the **devDebug** variant (the dev flavor, debug build type) trusts user-installed CAs. `android/app/src/devDebug` holds a `network_security_config.xml` that adds `<certificates src="user"/>` next to the system CAs and keeps cleartext allowed, so Metro and a plain-HTTP backend still work. devRelease, staging and prod have no such file and trust system CAs only. This is stricter than "the dev flavor" so a release-signed dev build cannot be tricked by a user-installed CA.
+Only the **devDebug** variant (the dev flavor, debug build type) trusts user-installed CAs. `android/app/src/devDebug` holds a `network_security_config.xml` that adds `<certificates src="user"/>` next to the system CAs and keeps cleartext allowed, so Metro and a plain-HTTP backend still work. Staging and prod have no such file and trust system CAs only. devRelease also trusts system CAs only; its own config allows plain HTTP to `localhost`, for the [end-to-end tests](/docs/features/maestro). This is stricter than "the dev flavor" so a release-signed dev build cannot be tricked by a user-installed CA.
 
 ## 4. Point the app at it
 
