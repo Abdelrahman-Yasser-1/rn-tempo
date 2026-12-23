@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ATTACHMENT_MAX_MB } from '@features/items/constants';
+import { ATTACHMENT_MAX_MB } from '@features/items/constants'; // @tempo-feature:file-picker
 import {
   Button,
   EmptyState,
@@ -20,9 +20,6 @@ import {
   Screen,
 } from '@shared/components';
 
-// @tempo-feature:file-picker:start
-
-// @tempo-feature:file-picker:end
 import { styles } from './styles';
 import { useItemCreateScreen } from './useItemCreateScreen';
 

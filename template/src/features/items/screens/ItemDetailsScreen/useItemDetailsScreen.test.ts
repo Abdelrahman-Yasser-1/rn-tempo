@@ -13,8 +13,8 @@ jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual<Record<string, unknown>>('@react-navigation/native'),
   useNavigation: () => mockNavigation,
 }));
-
 // @tempo-feature:webview:start
+
 const mockRootNavigate = jest.fn<undefined, [string, object]>();
 jest.mock('@navigation/navigationRef', () => ({
   navigationRef: {
@@ -81,8 +81,8 @@ describe('useItemDetailsScreen', () => {
 
     expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
   });
-
   // @tempo-feature:webview:start
+
   test('opens the product page of the item in the web view', async () => {
     const { result } = await renderHookWithProviders(() => useItemDetailsScreen(routeFor(4)));
     await waitFor(() => {

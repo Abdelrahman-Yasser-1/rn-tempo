@@ -1,17 +1,12 @@
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-// @tempo-feature:webview:start
 import { useItemQuery } from '@features/items/api/queries';
-import { PRODUCT_PAGE_URL } from '@features/items/constants';
-import { navigationRef } from '@navigation/navigationRef';
-// @tempo-feature:webview:end
+import { PRODUCT_PAGE_URL } from '@features/items/constants'; // @tempo-feature:webview
+import { navigationRef } from '@navigation/navigationRef'; // @tempo-feature:webview
 import type { HomeStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
 import { useFocusNotifyOnChangeProps } from '@shared/hooks';
-
-// @tempo-feature:webview:start
-// @tempo-feature:webview:end
 
 /** Logic of the item details screen: route param, item query, retry and back navigation. */
 export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemDetails'>) {
@@ -25,8 +20,8 @@ export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemD
   const onRetry = () => {
     void refetch();
   };
-
   // @tempo-feature:webview:start
+
   const onOpenProductPage = () => {
     if (navigationRef.isReady()) {
       navigationRef.navigate('WebView', {
