@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -31,6 +31,16 @@ describe('feature manifests', () => {
     const manifest = readJson(path.join(dir, file));
     expect(validateManifest(manifest), JSON.stringify(validateManifest.errors)).toBe(true);
     expect(manifest.name).toBe(file.replace('.json', ''));
+  });
+
+  it.each(files)('%s deletes and patches only things that exist', (file) => {
+    const { deleteGlobs, jsonPatches } = readJson(path.join(dir, file));
+    const missing = deleteGlobs.filter((glob) => globSync(glob, { cwd: template }).length === 0);
+    const dangling = jsonPatches.filter(({ file: target, path: pointer }) => {
+      const keys = pointer.slice(1).split('/').map((key) => key.replaceAll('~1', '/').replaceAll('~0', '~'));
+      return keys.reduce((value, key) => value?.[key], readJson(path.join(template, target))) === undefined;
+    });
+    expect({ missing, dangling }).toEqual({ missing: [], dangling: [] });
   });
 
   it('registers cms as an opt-in module and recognizes its env markers', () => {
