@@ -71,7 +71,7 @@ The scheme is the part before `://`. Each environment has its own, so a link ope
 
 The values must match. If only the native ones are right, the app opens but stays on its first screen.
 
-A web domain needs more: your website must serve a file that names your app (`assetlinks.json` for Android, `apple-app-site-association` for iOS). On iOS, `yarn ios:envs` overwrites the entitlements file. Read the warning in [iOS project](/docs/walkthrough/ios#change-an-environment-setting) first.
+A web domain needs more: your website must serve a file that names your app (`assetlinks.json` for Android, `apple-app-site-association` for iOS). [Universal links](/docs/recipes/universal-links) has all the steps.
 
 To open links that leave the app, such as a phone number, see [Open phone, mail and maps](/docs/guides/open-external-links).
 
