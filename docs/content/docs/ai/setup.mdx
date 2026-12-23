@@ -41,7 +41,7 @@ The `architecture`, `naming` and `verification` rules are always on. The others 
 1. Open the project folder in VS Code.
 2. In chat, type `/` and pick a prompt, such as `/new-screen`.
 
-VS Code supports prompt files only when the chat runs as a **Local** agent. The instruction files apply by path: each has an `applyTo` pattern.
+VS Code supports prompt files only when the chat runs as a **Local** agent (documentation of VS Code 1.129). The instruction files apply by path: each has an `applyTo` pattern.
 
 The template writes no MCP configuration for Copilot. Add the servers yourself if you want them.
 
@@ -77,4 +77,4 @@ Keep the token in your shell profile, never in `.mcp.json`: that file is committ
 
 Remove one with the CLI, for example `yarn tempo feature remove ai-cursor`.
 
-To add Cursor or Copilot by hand, edit `.tempo.json`: put `ai-cursor` (or `ai-copilot`) in `features` and `cursor` (or `copilot`) in `ai.tools`. Then run `yarn ai:sync`, which writes the files. This does not work for Claude Code, because `CLAUDE.md` and `.claude/settings.json` are not generated. Use [`tempo feature add ai-claude`](/docs/cli/feature) for it.
+To add Cursor or Copilot by hand, edit `.tempo.json`: put `ai-cursor` (or `ai-copilot`) in `features` and `cursor` (or `copilot`) in `ai.tools`. Then run `yarn ai:sync`, which writes the files. This does not work for Claude Code, because `CLAUDE.md` and `.claude/settings.json` are not generated. Use [`tempo feature add ai-claude`](/docs/cli/feature) for it. Until the first release, that command also needs `--template` with the path of a local copy of the template.

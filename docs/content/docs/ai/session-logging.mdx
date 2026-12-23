@@ -9,7 +9,7 @@ Your AI tool still sends your prompts to its own provider. Nothing on this page 
 
 ## What is recorded
 
-Each session is one Markdown file in `.ai/sessions/`, at the root of the Git repository. This is a real one, made with test data:
+Each session is one Markdown file in `.ai/sessions/`, at the root of the Git repository. This one was made by the real scripts with test data, and is shortened:
 
 ```md
 ---
@@ -90,7 +90,7 @@ AI-Assisted: codex/gpt-5
 Spec: specs/wallet-history
 ```
 
-These lines are committed and pushed, so your team can see them. `yarn ai:report` counts them. With the `ci-github` module, a workflow also posts the count on each pull request. Neither reads the logs.
+These lines are committed and pushed, so your team can see them. `yarn ai:report` counts them. With the `ci-github` module, a workflow also posts the count on each pull request. Neither reads the logs. The same module fails a pull request that has `AI-Assisted` commits until you tick "AI-assisted" in its description.
 
 A session counts as active for 12 hours after it starts. `yarn ai:stop` does not end that period, so a commit you write by hand on the same day gets the trailer too. Delete `.ai/.current.json` when you want it to stop, or run the commit with `AI_TRACKING=off`.
 
