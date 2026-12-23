@@ -1,0 +1,211 @@
+---
+title: Permissions
+description: Ask for iOS and Android permissions such as the microphone with react-native-permissions, behind a typed service and a hook.
+---
+
+A runtime permission is one the user must accept in a system dialog, such as the microphone or the camera. This recipe adds `react-native-permissions`, so one hook asks for a permission on both platforms. The example is the microphone.
+
+## Why it is not in the template
+
+The template needs no general permission library. [Push notifications](/docs/features/push-notifications), [file pickers](/docs/features/file-picker) and [maps](/docs/features/maps) ask for their own permissions, and `usePermissions` in `src/shared/hooks` covers Android. On iOS that hook always answers `unavailable`, because React Native has no permission API for iOS.
+
+<Callout title="Not run on a device" type="info">
+  The code was written from the source and README of `react-native-permissions` 5.7.1. It was not built or run on React Native 0.88. Check each step with [Test it](#test-it).
+</Callout>
+
+## 1. Install
+
+<CommandTabs yarn="yarn add -E react-native-permissions@5.7.1" npm="npm install --save-exact react-native-permissions@5.7.1" />
+
+Add the package to `dependencies` in `eslint.config.mjs`. This says which files may import it, and `yarn lint:deps` fails without it.
+
+```js title="eslint.config.mjs"
+export const dependencies = {
+  'react-native-permissions': {
+    kind: 'owned',
+    owners: ['src/services/permissions/**'],
+    message: 'Use @services/permissions/permissions.',
+  },
+};
+```
+
+No env key is needed.
+
+## 2. iOS setup
+
+By default the library compiles **no** iOS permission. You list the ones you need in the Podfile.
+
+1. In `ios/Podfile`, replace the first `require Pod::Executable...` statement with a helper that loads both scripts:
+
+   ```ruby title="ios/Podfile"
+   # Resolve pod scripts with node to allow for hoisting
+   def node_require(script)
+     require Pod::Executable.execute_command('node', ['-p',
+       "require.resolve('#{script}', {paths: [process.argv[1]]})", __dir__]).strip
+   end
+
+   node_require('react-native/scripts/react_native_pods.rb')
+   node_require('react-native-permissions/scripts/setup.rb')
+   ```
+
+2. After `prepare_react_native_project!`, list the permissions:
+
+   ```ruby title="ios/Podfile"
+   setup_permissions(['Microphone'])
+   ```
+
+3. In `ios/TempoApp/Info.plist`, add the reason that iOS shows in the dialog. iOS stops the app if this text is missing.
+
+   ```xml title="ios/TempoApp/Info.plist"
+   <key>NSMicrophoneUsageDescription</key>
+   <string>Record voice notes.</string>
+   ```
+
+4. Run `yarn pods`. Run it again each time you change the list or reinstall `node_modules`, because the script writes the list into the installed package.
+
+## 3. Android setup
+
+Declare the permission in `android/app/src/main/AndroidManifest.xml`, next to the others:
+
+```xml title="android/app/src/main/AndroidManifest.xml"
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+```
+
+## 4. The service
+
+The service gives each permission one name for both platforms. It is the only file that imports the library.
+
+```ts title="src/services/permissions/permissions.ts"
+import { Platform } from 'react-native';
+import {
+  check,
+  PERMISSIONS,
+  request,
+  type Permission as NativePermission,
+} from 'react-native-permissions';
+
+/** The native name of each permission the app asks for. */
+const NATIVE_NAMES = {
+  microphone: {
+    ios: PERMISSIONS.IOS.MICROPHONE,
+    android: PERMISSIONS.ANDROID.RECORD_AUDIO,
+  },
+} as const satisfies Record<string, { ios: NativePermission; android: NativePermission }>;
+
+export type AppPermission = keyof typeof NATIVE_NAMES;
+export type AppPermissionStatus = 'granted' | 'limited' | 'denied' | 'blocked' | 'unavailable';
+
+function nativeName(permission: AppPermission): NativePermission {
+  const names = NATIVE_NAMES[permission];
+  return Platform.OS === 'ios' ? names.ios : names.android;
+}
+
+/** Reads the status without showing a dialog. */
+export function checkPermission(permission: AppPermission): Promise<AppPermissionStatus> {
+  return check(nativeName(permission));
+}
+
+/** Shows the system dialog when the system still allows it, and returns the answer. */
+export function requestPermission(permission: AppPermission): Promise<AppPermissionStatus> {
+  return request(nativeName(permission));
+}
+```
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `granted` | The user said yes. | Continue. |
+| `limited` | The user gave partial access, for example some photos. | Continue. |
+| `denied` | Not asked yet, or refused but you may ask again. | Request it. |
+| `blocked` | Refused, and the system will not show the dialog again. | Send the user to Settings. |
+| `unavailable` | The device does not have the feature, or the permission is not in the Podfile list. | Hide the feature. |
+
+On Android, `checkPermission` never returns `blocked`. Only `requestPermission` can tell you that.
+
+## 5. The hook
+
+Add a new hook and leave `usePermissions` as it is: the map picker uses it on Android.
+
+```ts title="src/shared/hooks/useAppPermission.ts"
+import { useTranslation } from 'react-i18next';
+
+import { openSettings } from '@services/linking/linking';
+import { requestPermission, type AppPermission } from '@services/permissions/permissions';
+import { toast } from '@services/toast/toast';
+
+/** Returns a function that asks for the permission and tells whether the app may continue. */
+export function useAppPermission(permission: AppPermission) {
+  const { t } = useTranslation();
+
+  return async (): Promise<boolean> => {
+    const status = await requestPermission(permission);
+    if (status === 'blocked') {
+      toast.show({
+        type: 'error',
+        title: t('permissions.blocked'),
+        actions: [
+          {
+            label: t('permissions.openSettings'),
+            onPress: () => {
+              void openSettings();
+            },
+          },
+        ],
+      });
+    }
+    return status === 'granted' || status === 'limited';
+  };
+}
+```
+
+Export it from `src/shared/hooks/index.ts`:
+
+```ts
+export { useAppPermission } from './useAppPermission';
+```
+
+Add the two strings to `src/locales/<language>/common.json` in all five languages, then run `yarn i18n:check`:
+
+| Language | `permissions.blocked` | `permissions.openSettings` |
+| --- | --- | --- |
+| `en` | Allow access in Settings to use this feature. | Open settings |
+| `ar` | اسمح بالوصول من الإعدادات لاستخدام هذه الميزة. | فتح الإعدادات |
+| `es` | Permite el acceso en Ajustes para usar esta función. | Abrir ajustes |
+| `de` | Erlaube den Zugriff in den Einstellungen, um diese Funktion zu verwenden. | Einstellungen öffnen |
+| `fr` | Autorisez l'accès dans les Réglages pour utiliser cette fonction. | Ouvrir les réglages |
+
+Ask at the moment the user needs the feature, in a screen's logic hook:
+
+```ts
+const askForMicrophone = useAppPermission('microphone');
+
+const onRecord = async () => {
+  if (await askForMicrophone()) {
+    startRecording();
+  }
+};
+```
+
+## Test it
+
+Add the library's own mock to `jest.setup.ts`, so tests do not load the native module:
+
+```ts title="jest.setup.ts"
+jest.mock('react-native-permissions', () =>
+  jest.requireActual<object>('react-native-permissions/mock'),
+);
+```
+
+In a test, use `jest.mocked(request).mockResolvedValue('blocked')` to check the toast.
+
+Then try it on both platforms:
+
+1. Accept the dialog. The feature starts.
+2. Delete the app, install it again and refuse. On Android, refuse twice.
+3. Try the feature again. The toast appears, and its button opens the app's settings.
+
+## Remove it
+
+1. Delete `src/services/permissions`, `useAppPermission.ts` with its export, and the two strings in each language.
+2. Remove the mock, the `eslint.config.mjs` entry, the `Info.plist` text and the manifest line.
+3. In the Podfile, remove `setup_permissions` and the second `node_require` line.
+4. Run `yarn remove react-native-permissions`, then `yarn pods`.
