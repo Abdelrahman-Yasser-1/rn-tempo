@@ -80,6 +80,9 @@ describe('renameProject on the real template', () => {
     expect(await read('ios/Config/Dev.shared.xcconfig')).toContain('PRODUCT_BUNDLE_IDENTIFIER = io.acme.shop.dev');
     expect(await read('ios/Config/Prod.shared.xcconfig')).toContain('APP_URL_SCHEME = acme-shop');
     expect(await read('.env.dev')).toContain('DEEP_LINK_SCHEME=acme-shop-dev');
+    const flow = await read('e2e/flows/deeplink-settings.yaml');
+    expect(flow).toContain('${LINK_SCHEME || "acme-shop-dev"}');
+    expect(flow).toContain('${APP_ID || "io.acme.shop.dev"}');
     expect(JSON.parse(await read('app.json'))).toEqual({ name: 'AcmeShop', displayName: 'Acme Shop' });
     expect(JSON.parse(await read('package.json')).name).toBe('acme-shop');
     expect(await read('package.json')).toContain('--project ios/AcmeShop.xcodeproj --target AcmeShop');
