@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const DEFAULT_API_URL = 'http://localhost:8555';
@@ -29,7 +29,7 @@ function main() {
     const url = process.env.E2E_API_URL ?? DEFAULT_API_URL;
     writeFileSync(envFile, withApiUrl(readFileSync('.env.dev', 'utf8'), url));
     console.log(`Building for ${url}`);
-    const { status } = spawnSync('./gradlew', gradleArgs(), {
+    const { status } = spawnSync(resolve('android/gradlew'), gradleArgs(), {
       cwd: 'android',
       stdio: 'inherit',
       env: { ...process.env, ENVFILE: envFile },
