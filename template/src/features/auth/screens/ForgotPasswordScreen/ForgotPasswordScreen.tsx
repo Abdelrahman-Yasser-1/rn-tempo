@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { AuthLayout } from '@features/auth/components/AuthLayout';
 import { FormError } from '@features/auth/components/FormError';
-import { AuthLayout, Button, FormTextField } from '@shared/components';
+import { Button, FormTextField } from '@shared/components';
 
 import { useForgotPasswordScreen } from './useForgotPasswordScreen';
 

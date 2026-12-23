@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
+import { Text } from '@shared/components';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { AuthLayout } from './AuthLayout';

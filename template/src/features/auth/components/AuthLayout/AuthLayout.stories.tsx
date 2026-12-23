@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { action } from 'storybook/actions';
 
-import { Button } from '@shared/components/Button';
-import { TextField } from '@shared/components/TextField';
+import { Button, TextField } from '@shared/components';
 
 import { AuthLayout } from './AuthLayout';
 
 const meta = {
-  title: 'Layout/AuthLayout',
+  title: 'Auth/AuthLayout',
   component: AuthLayout,
   args: {
     title: 'Sign in',
