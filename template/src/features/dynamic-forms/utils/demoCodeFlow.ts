@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import type {
-  FormField,
-  StepConfig,
-} from '@shared/components/DynamicForm/components/FieldRegistry';
-import { defineFlow } from '@shared/components/DynamicForm/utils/fromJson';
-import { VALIDATION_MESSAGES as M } from '@shared/components/DynamicForm/utils/messages';
+import {
+  defineFlow,
+  VALIDATION_MESSAGES as M,
+  type FormField,
+  type StepConfig,
+} from '@shared/components/DynamicForm';
 
 /**
  * Demo flow written as a typed code config. It uses most behaviors: conditions, a calculated

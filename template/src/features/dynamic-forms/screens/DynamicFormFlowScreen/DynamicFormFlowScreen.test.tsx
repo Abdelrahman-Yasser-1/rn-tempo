@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react-native';
 
-import { FormFlow } from '@shared/components/DynamicForm/components/FormFlow';
-import { getFlow } from '@shared/components/DynamicForm/flows/flows';
+import { getFlow } from '@features/dynamic-forms/utils/flows';
+import { FormFlow } from '@shared/components/DynamicForm';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { DynamicFormFlowScreen } from './DynamicFormFlowScreen';

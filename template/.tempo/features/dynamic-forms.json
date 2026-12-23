@@ -8,6 +8,7 @@
   "conflicts": [],
   "deleteGlobs": [
     "src/shared/components/DynamicForm/**",
+    "src/features/dynamic-forms/**",
     "src/app/bootstrap/initFormDrafts.ts",
     "src/app/bootstrap/initFormDrafts.test.ts",
     "specs/dynamic-forms/**"

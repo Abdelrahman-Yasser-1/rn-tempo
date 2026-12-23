@@ -1,17 +1,17 @@
 import { useTranslation } from 'react-i18next';
 
+import type { RootStackParamList } from '@navigation/types';
 import { ErrorState, Header, Screen } from '@shared/components';
-import { FormFlow } from '@shared/components/DynamicForm/components/FormFlow';
-import type { DynamicFormFlowParams } from '@shared/components/DynamicForm/types';
+import { FormFlow } from '@shared/components/DynamicForm';
 
 import { styles } from './styles';
 import { useDynamicFormFlowScreen } from './useDynamicFormFlowScreen';
 
 type DynamicFormFlowScreenProps = Readonly<{
-  route: { params: DynamicFormFlowParams };
+  route: { params: RootStackParamList['DynamicFormFlow'] };
 }>;
 
-/** Opens a flow by id: `navigate('DynamicFormFlow', { flowId })`. See `bootstrap/formFlows.ts`. */
+/** Opens a flow by id: `navigate('DynamicFormFlow', { flowId })`. The flows are listed in `utils/flows.ts`. */
 export function DynamicFormFlowScreen({ route }: DynamicFormFlowScreenProps) {
   const { t } = useTranslation();
   const vm = useDynamicFormFlowScreen(route);

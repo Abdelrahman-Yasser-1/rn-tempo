@@ -6,7 +6,7 @@ applyTo: 'src/features/**,src/app/**,src/shared/components/DynamicForm/**'
 
 # Forms
 
-- **Module on (`src/shared/components/DynamicForm` exists):** build a form with `FormBuilder` or `MultiStepFormBuilder` from `@shared/components/DynamicForm`: a typed `fields` or `steps` config and a Zod schema, not a hand-written `useForm` screen. Open a flow from a screen with `navigate('DynamicFormFlow', { flowId })` after listing it in `shared/components/DynamicForm/flows/flows.ts`.
+- **Module on (`src/shared/components/DynamicForm` exists):** build a form with `FormBuilder` or `MultiStepFormBuilder` from `@shared/components/DynamicForm`: a typed `fields` or `steps` config and a Zod schema, not a hand-written `useForm` screen. Open a flow from a screen with `navigate('DynamicFormFlow', { flowId })` after listing it in `src/features/dynamic-forms/utils/flows.ts`.
 - **Module off:** write the form by hand with react-hook-form, a Zod schema, and the `Form*` components from `@shared/components`.
 - Do not add input components for the builder. A new field type is its name in `FieldTypeShape` (`DynamicForm/types.ts`), one entry in `FieldTypeMap` (`DynamicForm/components/FieldRegistry/types.ts`) and one renderer in `DynamicForm/components/FieldRegistry/FieldRegistry.tsx`, mapping an existing `Form*` component.
 - Labels are `ns:key` strings (declare them with `// t('key', { ns })` hints) or `{ en, ar }` objects. Validation messages are `validation:formBuilder.*` keys from `VALIDATION_MESSAGES` (`@shared/components/DynamicForm`).

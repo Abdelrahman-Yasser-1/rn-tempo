@@ -1,5 +1,4 @@
-import type { BuiltForm } from '@shared/components/DynamicForm/types';
-import { fromJson } from '@shared/components/DynamicForm/utils/fromJson';
+import { fromJson, type BuiltForm } from '@shared/components/DynamicForm';
 
 import { demoCodeFlow } from './demoCodeFlow';
 import { demoJsonFlow } from './demoJsonFlow';

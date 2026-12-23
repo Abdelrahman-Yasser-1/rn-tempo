@@ -232,6 +232,3 @@ export type BuiltForm =
 export type FromJsonResult =
   | Readonly<{ success: true; form: BuiltForm }>
   | Readonly<{ success: false; issues: readonly string[] }>;
-
-/** The params of the `DynamicFormFlow` route: the id of a flow listed in `flows/flows.ts`. */
-export type DynamicFormFlowParams = Readonly<{ flowId: string }>;

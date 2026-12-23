@@ -122,6 +122,11 @@ describe("eslint-config fixtures", () => {
       "project-structure/folder-structure",
     ],
     [
+      "a screen inside a shared component",
+      "src/shared/components/BadModule/screens/WizardScreen/WizardScreen.tsx",
+      "project-structure/folder-structure",
+    ],
+    [
       "an unknown folder",
       "src/misc/thing.ts",
       "project-structure/folder-structure",

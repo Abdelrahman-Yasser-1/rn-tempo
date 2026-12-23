@@ -160,11 +160,14 @@ A document from the network is untrusted input. `fromJson` validates it with a s
 ## Add a pattern, flow or message
 
 - A new `pattern` name: add it to `PATTERNS` in `DynamicForm/utils/patterns.ts` (linear, anchored, single character classes) with a message key.
-- A new flow: `defineFlow({ id, steps, schema, review, draft })` or `fromJson(document)`, then list it in `DynamicForm/flows/flows.ts` and open it with `navigate('DynamicFormFlow', { flowId })`. The Debug menu (non-prod builds) opens the two demos.
+- A new flow: `defineFlow({ id, steps, schema, review, draft })` or `fromJson(document)`, then list it in `src/features/dynamic-forms/utils/flows.ts` and open it with `navigate('DynamicFormFlow', { flowId })`. The Debug menu (non-prod builds) opens the two demos.
 
 ## Where the code lives
 
-The module is one folder, `src/shared/components/DynamicForm`, a component module (see the architecture rule). Code outside it imports `@shared/components/DynamicForm` only; inside it uses the full alias path. It is `shared-ui`, so it imports services, shared core and the theme, never features, app or navigation.
+The module has two folders:
+
+- `src/shared/components/DynamicForm` is the form engine, a component module (see the architecture rule). Code outside it imports `@shared/components/DynamicForm` only; inside it uses the full alias path. It is `shared-ui`, so it imports services, shared core and the theme, never features, app or navigation.
+- `src/features/dynamic-forms` is the screen that opens a flow, and the list of your flows.
 
 ```
 src/shared/components/DynamicForm/
@@ -177,9 +180,13 @@ src/shared/components/DynamicForm/
 ├── hooks/            useBuilderForm, useDraft, useFormBuilderContext, useFormText
 ├── utils/            fieldTree, conditions, patterns, messages, buildZodSchema, formResolver, defaults,
 │                     values, steps, review, resolveText, jsonSchema, jsonDocument, fromJson (+ defineFlow)
-├── drafts/           drafts.ts (storage, owner binding, 7-day expiry, sign-out fence), testAuthSource.ts
-├── flows/            flows.ts (the flow registry), demoCodeFlow.ts, demoJsonFlow.ts
-└── screens/DynamicFormFlowScreen/
+└── drafts/           drafts.ts (storage, owner binding, 7-day expiry, sign-out fence), testAuthSource.ts
+
+src/features/dynamic-forms/
+├── index.ts          exports DynamicFormFlowScreen
+├── README.md
+├── screens/DynamicFormFlowScreen/
+└── utils/            flows.ts (the list of flows), demoCodeFlow.ts, demoJsonFlow.ts
 ```
 
 Only wiring stays outside, each line inside `dynamic-forms` markers: the `DynamicFormFlow` route (`App.tsx`, `RootNavigator`, `navigation/types.ts`), the draft wiring `app/bootstrap/initFormDrafts.ts`, the Debug menu entries, the storage keys, and the locale groups.
@@ -188,7 +195,7 @@ The shared types module cannot import UI, so the config types take the field typ
 
 Strings: `common:formBuilder.*`, `validation:formBuilder.*`, `app:formsDemo.*` and `app:debug.forms.*`.
 
-Public API (everything the barrel exports): the components `FormBuilder`, `MultiStepFormBuilder`, `FormFlow` and `DynamicFormFlowScreen`; `fieldRenderers` and `renderField`; the hooks `useBuilderForm` and `useFormText`; the utils `defineFlow`, `fromJson`, `parseFormJson`, `buildZodSchema`, `evaluateCondition`, `createFormResolver` and `VALIDATION_MESSAGES`; the drafts `discardDraft`, `hasDraft`, `clearAllDrafts` and `initDraftCleanup` (it takes an auth source: `getOwner` and `subscribe`, which the app builds from its auth store in `initFormDrafts`); and the config types (`FormField`, `BoundFormField`, `StepConfig`, `DraftConfig`, `BuiltForm`, `FieldBehaviors`, `FormOption`, `FormText` and more).
+Public API (everything the barrel exports): the components `FormBuilder`, `MultiStepFormBuilder` and `FormFlow`; `fieldRenderers` and `renderField`; the hooks `useBuilderForm` and `useFormText`; the utils `defineFlow`, `fromJson`, `parseFormJson`, `buildZodSchema`, `evaluateCondition`, `createFormResolver` and `VALIDATION_MESSAGES`; the drafts `discardDraft`, `hasDraft`, `clearAllDrafts` and `initDraftCleanup` (it takes an auth source: `getOwner` and `subscribe`, which the app builds from its auth store in `initFormDrafts`); and the config types (`FormField`, `BoundFormField`, `StepConfig`, `DraftConfig`, `BuiltForm`, `FieldBehaviors`, `FormOption`, `FormText` and more).
 
 The `DynamicFormFlow` route takes the param `flowId`, in the root stack (no deep link). The non-prod Debug menu opens both demo flows.
 
