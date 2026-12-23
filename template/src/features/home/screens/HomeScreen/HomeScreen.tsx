@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-// @tempo-feature:cms:start
-import { WhatsNewEntry } from '@features/whats-new';
-// @tempo-feature:cms:end
-import { Card, Header, OfflineBanner, Screen, Text } from '@shared/components';
+import { WhatsNewEntry } from '@features/whats-new'; // @tempo-feature:cms
+import { Header, OfflineBanner, Screen, Text } from '@shared/components';
+import { Card } from '@shared/components/Card'; // @tempo-feature:samples
 
 import { styles } from './styles';
 import { useHomeScreen } from './useHomeScreen';

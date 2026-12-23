@@ -203,8 +203,8 @@ describe('runBootstrap', () => {
     await expect(runBootstrap(steps)).resolves.toEqual({ status: 'ready' });
   });
 });
-
 // @tempo-feature:push-notifications:start
+
 describe('push step', () => {
   test('a push failure never stops startup', async () => {
     const { steps } = createSteps({ initPush: jest.fn(() => Promise.reject(new Error('fcm'))) });

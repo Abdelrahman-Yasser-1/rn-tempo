@@ -57,8 +57,8 @@ export function toPath(url: string): string | null {
     .filter((segment) => segment !== '')
     .join('/');
 }
-
 // @tempo-feature:push-notifications:start
+
 /** Whether a bare path (`items/5`) matches one of the deep link paths above. */
 export function isKnownLinkPath(path: string): boolean {
   const segments = path.split('/');

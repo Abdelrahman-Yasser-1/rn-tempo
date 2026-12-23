@@ -1,14 +1,7 @@
-// @tempo-feature:device-integrity:start
-import { runIntegrityPolicy } from '@services/security/integrity/integrity';
-// @tempo-feature:device-integrity:end
-// @tempo-feature:ssl-pinning:start
-import { initPinning } from '@services/security/pinning/pinning';
-// @tempo-feature:ssl-pinning:end
-
-// @tempo-feature:ssl-pinning:start
-import { useSecurityStore } from './securityStore';
-// @tempo-feature:ssl-pinning:end
-import type { SecurityReason } from './securityStore';
+import { useSecurityStore } from '@app/bootstrap/securityStore'; // @tempo-feature:ssl-pinning
+import type { SecurityReason } from '@app/bootstrap/securityStore';
+import { runIntegrityPolicy } from '@services/security/integrity/integrity'; // @tempo-feature:device-integrity
+import { initPinning } from '@services/security/pinning/pinning'; // @tempo-feature:ssl-pinning
 
 export type SecurityResult = {
   /** `false` when startup must stop on the blocking security screen. */
@@ -17,8 +10,8 @@ export type SecurityResult = {
 };
 
 type SecurityStep = () => Promise<SecurityResult>;
-
 // @tempo-feature:ssl-pinning:start
+
 async function checkPinning(): Promise<SecurityResult> {
   const isPinned = await initPinning({
     onSecurityCompromised: (reason) => {
@@ -28,8 +21,8 @@ async function checkPinning(): Promise<SecurityResult> {
   return isPinned ? { isSafe: true, reasons: [] } : { isSafe: false, reasons: ['ssl'] };
 }
 // @tempo-feature:ssl-pinning:end
-
 // @tempo-feature:device-integrity:start
+
 async function checkIntegrity(): Promise<SecurityResult> {
   const { shouldBlock, reasons } = await runIntegrityPolicy();
   return { isSafe: !shouldBlock, reasons: shouldBlock ? reasons : [] };
@@ -37,9 +30,11 @@ async function checkIntegrity(): Promise<SecurityResult> {
 // @tempo-feature:device-integrity:end
 
 // Each module adds one step, so removing a module removes one line here and nothing else.
-// Pinning runs first: it gates every request, and a failure stops the remaining steps.
 // `Array.of` rather than a literal: with both modules removed the list is legitimately empty.
-const STEPS: readonly SecurityStep[] = Array.of<SecurityStep>(
+// Prettier would lay the empty list out differently, so it leaves this statement alone.
+// prettier-ignore
+const STEPS = Array.of<SecurityStep>(
+  // Pinning runs first: it gates every request, and a failure stops the remaining steps.
   checkPinning, // @tempo-feature:ssl-pinning
   checkIntegrity, // @tempo-feature:device-integrity
 );

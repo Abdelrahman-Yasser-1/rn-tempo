@@ -140,8 +140,8 @@ describe('DebugMenuScreen', () => {
 
     expect(navigate).toHaveBeenCalledWith('NetworkLog');
   });
-
   // @tempo-feature:dynamic-forms:start
+
   test('opens the two dynamic form demos', async () => {
     const navigate = jest.fn();
     jest.mocked(useNavigation).mockReturnValue({ navigate });

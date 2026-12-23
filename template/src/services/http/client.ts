@@ -4,9 +4,7 @@ import { z } from 'zod';
 import { ENV, isProd } from '@config/env';
 import { i18n } from '@services/i18n/i18n';
 import { tokenStore } from '@services/secure-storage/tokenStore';
-// @tempo-feature:ssl-pinning:start
-import { isPinningReady } from '@services/security/pinning/pinning';
-// @tempo-feature:ssl-pinning:end
+import { isPinningReady } from '@services/security/pinning/pinning'; // @tempo-feature:ssl-pinning
 import { STORAGE_KEYS } from '@services/storage/keys';
 import { storage } from '@services/storage/storage';
 
@@ -71,8 +69,8 @@ export const httpClient = axios.create({
   baseURL: ENV.API_BASE_URL,
   timeout: ENV.API_TIMEOUT_MS,
 });
-
 // @tempo-feature:ssl-pinning:start
+
 /** Throws while pinning is enforced but not yet initialized; shared by every outgoing client. */
 function assertPinningReady(): void {
   if (ENV.SSL_PINNING_ENABLED && !isPinningReady()) {
@@ -117,8 +115,8 @@ const RefreshResponseSchema = z.object({ accessToken: z.string(), refreshToken: 
 
 // A bare instance: sharing httpClient would re-enter these interceptors and could loop.
 const refreshClient = axios.create({ timeout: ENV.API_TIMEOUT_MS });
-
 // @tempo-feature:ssl-pinning:start
+
 // Refresh must not leave the device before pinning is enforced, but it gets no Authorization header.
 refreshClient.interceptors.request.use((config) => {
   assertPinningReady();

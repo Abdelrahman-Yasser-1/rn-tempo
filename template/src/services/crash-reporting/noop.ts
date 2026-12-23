@@ -23,10 +23,10 @@ export const noopReporter: CrashReporter = {
   setAttributes: doNothing,
 };
 
-/** Registry entry of `none`: always available. */
+/** Registry entry of `none`: never available, so nothing is configured or started. */
 export const noopProvider: CrashReporterProvider = {
   /** Returns the shared no-op reporter. */
   create: () => noopReporter,
-  /** The no-op reporter can always run. */
-  isAvailable: () => true,
+  /** There is nothing to report to. */
+  isAvailable: () => false,
 };
