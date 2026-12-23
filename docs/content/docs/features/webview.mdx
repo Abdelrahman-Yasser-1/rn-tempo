@@ -10,7 +10,7 @@ description: An in-app browser with a progress bar, an error state and a safe li
 The `webview` module adds a themed `WebView` component and a `WebViewScreen` built on [`react-native-webview`](https://github.com/react-native-webview/react-native-webview). It is off by default in the CLI prompt.
 
 - **`WebView`** (`src/shared/components/WebView`): a thin progress bar while a page loads, an error state with Retry when it fails, and a navigation policy that keeps the user on the hosts you allow.
-- **`WebViewScreen`** (`src/app/screens/WebViewScreen`): a header with a back button, reload and "open in browser", over a `WebView`. It is registered as the `WebView` route of the root stack.
+- **`WebViewScreen`** (`src/features/webview`): a header with a back button, reload and "open in browser", over a `WebView`. It is registered as the `WebView` route of the root stack.
 
 ## Enable and remove
 

@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { useEffect, useMemo, type ComponentType } from 'react';
 import { StatusBar } from 'react-native';
 
+import { WebViewScreen } from '@features/webview'; // @tempo-feature:webview
 import { linking, startPendingLinkResume } from '@navigation/linking';
 import { navigationRef } from '@navigation/navigationRef';
 import { createRootNavigator } from '@navigation/RootNavigator';
@@ -22,7 +23,6 @@ import { NetworkLogScreen } from './screens/NetworkLogScreen';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { SecurityErrorScreen } from './screens/SecurityErrorScreen';
 import { StartupErrorScreen } from './screens/StartupErrorScreen';
-import { WebViewScreen } from './screens/WebViewScreen'; // @tempo-feature:webview
 
 const Navigation = createRootNavigator({
   ForceUpdate: ForceUpdateScreen,
