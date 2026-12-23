@@ -1,0 +1,77 @@
+---
+title: SSL pinning
+description: Lets the app talk only to servers that hold a key you know, so nobody can read its traffic with a fake certificate.
+---
+
+<FeatureBadge name="ssl-pinning" />
+
+HTTPS trusts any certificate that the phone trusts. SSL pinning is stricter: the app also checks that the server's public key is one of the keys you listed. An attacker with a fake but trusted certificate cannot read or change the traffic.
+
+The module is on by default and uses `react-native-ssl-public-key-pinning` (this page is written for 1.2.6).
+
+<Callout title="A prod build without pins does not start" type="warn">
+  In the prod environment the app shows the security screen and stops if `SSL_PINNING_ENABLED` is not `true`. Before your first prod build, set your pins or [remove the module](#how-to-remove-it).
+</Callout>
+
+## How it works
+
+A **pin** is a hash (SHA-256, in base64) of a server's public key. The app gets its pins from two env keys:
+
+| Key | Value |
+| --- | --- |
+| `SSL_PINNING_ENABLED` | `true` or `false` |
+| `SSL_PINS` | The pins, separated by commas. At least two when pinning is on. |
+
+1. Start-up calls `initPinning`, before any request. It pins the host of `API_BASE_URL` and its subdomains.
+2. Until pinning is ready, the HTTP client rejects every request with `CERT_PINNING_NOT_READY`.
+3. If the server later shows a key that is not in the list, the request fails and the app shows the security screen.
+
+| `SSL_PINNING_ENABLED` | dev and staging | prod |
+| --- | --- | --- |
+| `false` | Works, without pinning | Blocked at start-up |
+| `true` | Pinned | Pinned |
+
+With pinning on, an error while setting it up blocks start-up in every environment. The code is in `src/services/security/pinning/pinning.ts`.
+
+Requests made by a native library with its own networking code are not covered.
+
+## How to use it
+
+1. Get the pin of the key your server uses now. Replace `<hostname>` with the host of `API_BASE_URL`:
+
+   ```sh
+   echo | openssl s_client -servername <hostname> -connect <hostname>:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl enc -base64
+   ```
+
+2. Get a backup pin. Ask whoever runs the server for the certificate of the next key, then run:
+
+   ```sh
+   openssl x509 -in certificate.crt -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+   ```
+
+3. Put both in the env file. A `sha256/` prefix is allowed.
+
+   ```sh
+   SSL_PINNING_ENABLED=true
+   SSL_PINS=<current pin>,<backup pin>
+   ```
+
+4. Build the app again. Env values are fixed at build time.
+
+To check that it works, put two wrong pins in `.env.staging`, build, and open the app. You should see the security screen. On iOS, close the app completely between tries, because a connection that worked before can be reused.
+
+These commands come from the library's README. They were not run against a real server for this page.
+
+## How to change it
+
+**When the server's key changes**, ship a version with the new pin before the change, and wait until most users have it. A version that has neither key cannot connect. This is why the backup pin matters.
+
+**To pin a second host**, add an entry to the object passed to `initializeSslPinning` in `pinning.ts`.
+
+**To change what the user sees**, edit `src/app/screens/SecurityErrorScreen`.
+
+## How to remove it
+
+<CommandTabs yarn="tempo feature remove ssl-pinning" npm="npx tempo feature remove ssl-pinning" />
+
+This deletes the pinning folder, the start-up step, the check in the HTTP client, the dependency and both env keys, then runs `pod install`. Prod builds then start without pins.

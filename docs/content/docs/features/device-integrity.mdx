@@ -1,0 +1,60 @@
+---
+title: Device integrity
+description: Detects a jailbroken or rooted phone, a debugger or a hooking tool, and stops a prod build from running there.
+---
+
+<FeatureBadge name="device-integrity" />
+
+On a jailbroken (iOS) or rooted (Android) phone, the system's protections are off, and other software can read your app's data. This module looks for signs of that when the app starts.
+
+The module is on by default, but the check itself is **off** until you set `DEVICE_INTEGRITY_ENABLED=true`. It uses `jail-monkey` (this page is written for 3.0.0).
+
+## How it works
+
+`runIntegrityPolicy` in `src/services/security/integrity/integrity.ts` runs once, at start-up:
+
+| Check | Platform | Reason it reports |
+| --- | --- | --- |
+| The phone is jailbroken or rooted | both | `jailbroken` |
+| The app runs in debug mode | both | `debugMode` |
+| A hooking tool is found (software that changes a running app) | Android | `hookDetected` |
+
+What happens next depends on the build:
+
+| Build | Result |
+| --- | --- |
+| Any debug build (`__DEV__`) | The checks do not run |
+| Release build, dev or staging | A warning in the log. The app continues |
+| Release build, prod | The security screen. The app does not continue |
+
+The security screen has a Close button on Android. iOS apps may not close themselves, so there the screen has no button.
+
+<Callout title="A signal, not a guarantee" type="info">
+  A skilled attacker can hide these signs, and a normal phone is sometimes reported by mistake. Keep the important checks on your server.
+</Callout>
+
+## How to use it
+
+1. Set `DEVICE_INTEGRITY_ENABLED=true` in `.env.staging`.
+2. Make a release build and use it on your test phones. Look for the warning in the log.
+3. When you see no false reports, set the key in `.env.prod`.
+
+Emulators are often reported as rooted. This page was not checked on a rooted phone.
+
+## How to change it
+
+| To change | Edit |
+| --- | --- |
+| Which checks run | `integrity.ts` |
+| Whether to block or only warn | `shouldBlock` in `integrity.ts` |
+| What the user sees | `src/app/screens/SecurityErrorScreen` |
+
+A new reason must also be added to `SecurityReason` in `src/app/bootstrap/securityStore.ts`.
+
+If one Android model is reported by mistake, `androidRootedDetectionMethods` from `jail-monkey` shows which test found it.
+
+## How to remove it
+
+<CommandTabs yarn="tempo feature remove device-integrity" npm="npx tempo feature remove device-integrity" />
+
+This deletes the integrity folder, the start-up step, the dependency and the env key, then runs `pod install`.
