@@ -2,12 +2,15 @@
   "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
   "name": "ci-github",
   "title": "GitHub Actions and Fastlane",
-  "description": "PR, build, e2e and release workflows, Fastlane lanes and Danger rules.",
+  "description": "PR, build and release workflows, Fastlane lanes and Danger rules.",
   "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
-    ".github/workflows/**",
+    ".github/workflows/ai-report.yml",
+    ".github/workflows/build.yml",
+    ".github/workflows/pr.yml",
+    ".github/workflows/release.yml",
     "fastlane/**",
     "Dangerfile.ts"
   ],

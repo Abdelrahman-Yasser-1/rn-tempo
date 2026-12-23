@@ -83,13 +83,13 @@ The workflows and lanes were read, not run, for this page.
 | The checks on a pull request | `.github/workflows/pr.yml` |
 | The limits and rules of Danger | `Dangerfile.ts` |
 | How the app is built and where it goes | `fastlane/Fastfile` |
-| The testers who get a beta | `FIREBASE_TESTER_GROUPS`, a list of Firebase group names. `build.yml` does not pass it to Fastlane yet, so add it to the `env` of the lane step |
+| The testers who get a beta | The repository variable `FIREBASE_TESTER_GROUPS`, a comma-separated list of Firebase group names |
 | How versions and the changelog are made | `release-please-config.json` |
 
 ## How to remove it
 
 <CommandTabs yarn="tempo feature remove ci-github" npm="npx tempo feature remove ci-github" />
 
-This deletes `fastlane/`, `Dangerfile.ts`, the `danger` package and **every** file in `.github/workflows/`. That includes the Maestro workflow `e2e.yml` and any workflow you added, so copy those first.
+This deletes `fastlane/`, `Dangerfile.ts`, the `danger` package and the four workflows `pr.yml`, `build.yml`, `release.yml` and `ai-report.yml`. The Maestro workflow `e2e.yml` and any workflow you added stay.
 
 `renovate.json`, `release-please-config.json`, `.release-please-manifest.json`, `CODEOWNERS` and the pull request template stay. Delete them if you do not use them.
