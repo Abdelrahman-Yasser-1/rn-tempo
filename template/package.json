@@ -17,6 +17,8 @@
   },
   "scripts": {
     "preinstall": "node scripts/check-node.mjs",
+    "postinstall": "node scripts/install-hooks.mjs",
+    "hooks:install": "lefthook install",
     "android": "react-native run-android --main-activity .MainActivity",
     "android:reverse": "adb reverse tcp:8081 tcp:8081",
     "android:dev": "react-native run-android --main-activity .MainActivity --mode devDebug --appIdSuffix dev",
