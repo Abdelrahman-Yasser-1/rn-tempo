@@ -1,0 +1,303 @@
+---
+title: WebSockets
+description: Receive live messages from your server, reconnect safely, and refresh the data on screen.
+---
+
+Use this page when the server must push changes to an open app: chat, live prices, order status.
+
+It is not in the template because the messages and the way to sign in to the socket belong to your backend.
+
+A **WebSocket** is a connection that stays open, so the server can send at any time. React Native has one built in, so there is nothing to install. This recipe was written for React Native 0.88. It was not run against a server here.
+
+## Is this what you need?
+
+| Need | Use |
+| --- | --- |
+| Reach the user when the app is closed | [Push notifications](/docs/features/push-notifications) |
+| Data that may be 30 seconds old | A TanStack Query with `refetchInterval` |
+| Live changes while the app is open | This recipe |
+
+If your backend uses Socket.IO or SignalR, you need their client library instead. They add their own protocol on top, and a plain WebSocket cannot talk to them.
+
+In this recipe the socket only says **what changed**. A message such as "item 5 changed" makes TanStack Query read item 5 again, and the screen updates.
+
+## 1. Agree on the sign-in
+
+Do not put the access token in the socket URL: URLs end up in server logs. Ask your backend for two things:
+
+1. `POST /realtime/ticket`, which returns `{ "ticket": "..." }`. A **ticket** is a random value that works once and expires after a few seconds.
+2. A socket that accepts `?ticket=...`, and closes connections that stop answering its ping.
+
+The app asks for the ticket with `request()`, so an expired session is refreshed as usual.
+
+## 2. Add the env key
+
+In `src/config/parseEnv.ts`:
+
+```ts
+WS_URL: z.string().default(''),
+```
+
+Add `WS_URL=` to `.env.example` and to every `.env.<env>` file, for example `wss://api.example.com/realtime` (`wss` is the encrypted form). An empty value turns the feature off. See [Add an env var](/docs/guides/add-env-var).
+
+## 3. Write the service
+
+Create `src/services/realtime/messages.ts` with the messages you agreed on:
+
+```ts
+import { z } from 'zod';
+
+import { logger } from '@services/logger/logger';
+
+const MessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('item.changed'), itemId: z.number() }),
+  z.object({ type: z.literal('items.changed') }),
+]);
+
+export type RealtimeMessage = z.infer<typeof MessageSchema>;
+
+/** Checks a raw message. An unknown one is ignored, so the server may add types later. */
+export function parseMessage(raw: unknown): RealtimeMessage | null {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  try {
+    const parsed = MessageSchema.safeParse(JSON.parse(raw));
+    if (parsed.success) {
+      return parsed.data;
+    }
+  } catch {
+    // Not JSON; handled below.
+  }
+  // Never log the content: it can be personal.
+  logger.warn('Realtime: ignored a message with an unknown shape');
+  return null;
+}
+```
+
+Create `src/services/realtime/realtime.ts`:
+
+```ts
+import { AppState } from 'react-native';
+import { z } from 'zod';
+
+import { ENV } from '@config/env';
+import { request } from '@services/http/request';
+import { logger } from '@services/logger/logger';
+import { selectIsOnline, useNetworkStore } from '@services/network/network';
+
+import { parseMessage, type RealtimeMessage } from './messages';
+
+const TicketSchema = z.object({ ticket: z.string().min(1) });
+const FIRST_DELAY = 1000;
+const MAX_DELAY = 30_000;
+
+export type RealtimeHandlers = {
+  onMessage: (message: RealtimeMessage) => void;
+  /** The connection is back after a break: messages may have been missed. */
+  onReconnect: () => void;
+};
+
+/** Waits longer after each failure, with some randomness so not all phones return at once. */
+export function getReconnectDelay(attempt: number): number {
+  const delay = Math.min(FIRST_DELAY * 2 ** attempt, MAX_DELAY);
+  // eslint-disable-next-line sonarjs/pseudo-random -- only spreads out retries, not a security value
+  return delay / 2 + (Math.random() * delay) / 2;
+}
+
+const canConnect = () =>
+  AppState.currentState === 'active' && selectIsOnline(useNetworkStore.getState());
+
+async function openSocket(): Promise<WebSocket> {
+  const { ticket } = await request({ method: 'POST', url: '/realtime/ticket' }, TicketSchema);
+  return new WebSocket(`${ENV.WS_URL}?ticket=${encodeURIComponent(ticket)}`);
+}
+
+/** Keeps one socket open while the app is active and online. Returns a stop function. */
+export function startRealtime({ onMessage, onReconnect }: Readonly<RealtimeHandlers>): () => void {
+  let socket: WebSocket | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  let isStopped = ENV.WS_URL === '';
+  let isOpening = false;
+  let wasOpen = false;
+
+  const shouldRun = () => !isStopped && canConnect();
+
+  const close = () => {
+    clearTimeout(timer);
+    const current = socket;
+    // Cleared first, so `onclose` below knows that we closed it on purpose.
+    socket = undefined;
+    current?.close();
+  };
+
+  const retryLater = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      void connect();
+    }, getReconnectDelay(attempt));
+    attempt += 1;
+  };
+
+  const connect = async () => {
+    if (isOpening || socket !== undefined || !shouldRun()) {
+      return;
+    }
+    isOpening = true;
+    try {
+      const next = await openSocket();
+      socket = next;
+      next.onopen = () => {
+        attempt = 0;
+        if (wasOpen) {
+          onReconnect();
+        }
+        wasOpen = true;
+      };
+      next.onmessage = ({ data }: { data?: unknown }) => {
+        const message = parseMessage(data);
+        if (message !== null) {
+          onMessage(message);
+        }
+      };
+      next.onclose = () => {
+        if (socket === next) {
+          socket = undefined;
+          retryLater();
+        }
+      };
+      // The app may have stopped or gone to the background while the ticket was on its way.
+      if (!shouldRun()) {
+        close();
+      }
+    } catch (error) {
+      logger.warn('Realtime: could not connect', error);
+      retryLater();
+    } finally {
+      isOpening = false;
+    }
+  };
+
+  const update = () => {
+    if (canConnect()) {
+      void connect();
+    } else if (AppState.currentState !== 'inactive') {
+      close();
+    }
+  };
+
+  const appState = AppState.addEventListener('change', update);
+  const stopNetwork = useNetworkStore.subscribe(update);
+  update();
+
+  return () => {
+    isStopped = true;
+    appState.remove();
+    stopNetwork();
+    close();
+  };
+}
+```
+
+The system stops the sockets of an app in the background, so the service closes the socket itself and opens a new one when the app returns.
+
+## 4. Connect it to the session and the data
+
+Export the query keys of the feature from `src/features/items/index.ts`, and list them under **Public API** in its `README.md`:
+
+```ts
+export { itemKeys } from './api/keys';
+```
+
+Create `src/app/bootstrap/initRealtime.ts`. The socket belongs to the signed-in user:
+
+```ts
+import { useAuthStore } from '@features/auth';
+import { itemKeys } from '@features/items';
+import { queryClient } from '@services/http/queryClient';
+import type { RealtimeMessage } from '@services/realtime/messages';
+import { startRealtime } from '@services/realtime/realtime';
+
+function onMessage(message: RealtimeMessage): void {
+  switch (message.type) {
+    case 'item.changed':
+      void queryClient.invalidateQueries({ queryKey: itemKeys.detail(message.itemId) });
+      break;
+    case 'items.changed':
+      void queryClient.invalidateQueries({ queryKey: itemKeys.lists() });
+      break;
+  }
+}
+
+/** Call once at app start; returns the unsubscribe function. */
+export function initRealtime(): () => void {
+  let stop: (() => void) | undefined;
+
+  const sync = (isSignedIn: boolean) => {
+    stop?.();
+    stop = isSignedIn
+      ? startRealtime({
+          onMessage,
+          // Messages were missed, so read again what is on screen.
+          onReconnect: () => void queryClient.invalidateQueries(),
+        })
+      : undefined;
+  };
+
+  sync(useAuthStore.getState().status === 'signedIn');
+  const unsubscribe = useAuthStore.subscribe((state, previous) => {
+    if (state.status !== previous.status) {
+      sync(state.status === 'signedIn');
+    }
+  });
+  return () => {
+    unsubscribe();
+    stop?.();
+  };
+}
+```
+
+Start it in `AppContent` in `src/app/App.tsx`, next to the other effects:
+
+```tsx
+useEffect(() => initRealtime(), []);
+```
+
+## 5. Native setup
+
+None for `wss://`. In release builds, Android blocks unencrypted `ws://` addresses and iOS allows them only on the local network. Use a server with a certificate during development too: [Local HTTPS](/docs/backend/local-https).
+
+We have not checked whether certificate pinning (`SSL_PINNING_ENABLED` in [the env keys](/docs/getting-started/run-envs)) also covers WebSockets. Treat the socket as not pinned, and send only small "something changed" messages through it.
+
+## Test it
+
+Test the message check in `src/services/realtime/messages.test.ts`:
+
+```ts
+import { parseMessage } from './messages';
+
+it('reads a known message', () => {
+  const raw = '{"type":"item.changed","itemId":5}';
+  expect(parseMessage(raw)).toEqual({ type: 'item.changed', itemId: 5 });
+});
+
+it.each(['not json', '{"type":"new.type"}', undefined])('ignores %p', (raw) => {
+  expect(parseMessage(raw)).toBeNull();
+});
+```
+
+On a device:
+
+| Do this | Expect |
+| --- | --- |
+| Change an item on the server | The open screen updates by itself |
+| Go to the home screen, change it, come back | The screen shows the new value |
+| Turn airplane mode on and off, or restart the server | The socket reconnects |
+| Sign out | The server sees the socket close |
+
+## Remove it
+
+1. Delete `src/services/realtime/`, `initRealtime.ts` and its line in `App.tsx`.
+2. Remove `WS_URL` from `parseEnv.ts` and every env file.
+3. Remove the `itemKeys` export and its README line if nothing else uses them.
