@@ -3,7 +3,7 @@ title: Recipes
 description: Things the template leaves out on purpose, with the steps to add them.
 ---
 
-A recipe is a page that shows how to add something the template does not include. It gives you the package, the code, the native steps, a way to test it and a way to remove it. You copy the code into your project and own it from then on.
+A recipe is a page that shows how to add something the template does not include. It gives you the steps, the code and a way to check the result. You copy the code into your project and own it from then on.
 
 ## Recipe or module?
 
@@ -68,6 +68,6 @@ These are modules, so they have no recipe:
 
 ## Before you add a package
 
-Each new runtime package needs an entry in `dependencies` in `eslint.config.mjs`. The entry says which files may import it, and `yarn lint:deps` fails without it. Every recipe shows the entry to add. If your file already has entries, add the new one next to them.
+Each new runtime package needs an entry in `dependencies` in `eslint.config.mjs`. The entry says which files may import it, and `yarn lint:deps` fails without it. If your file already has entries, add the new one next to them.
 
 When you finish a recipe, run `yarn verify`. It runs the type check, lint, translation check and tests.

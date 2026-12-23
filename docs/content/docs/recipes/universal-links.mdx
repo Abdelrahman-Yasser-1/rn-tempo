@@ -64,13 +64,13 @@ Then run `yarn ios:envs`. All environments share this file, so list every host. 
 ## 3. Allow it in your Apple account
 
 1. In the Apple Developer portal, turn on **Associated Domains** for the app id of each environment.
-2. Create the signing profiles again, because the old ones do not include it. The fastlane lanes only read existing profiles. With match, run this for each app id, with type `adhoc` for staging and `appstore` for prod:
+2. Create the signing profiles again, because the old ones do not include it. The fastlane lanes only read existing profiles. With match, run this for each app id, with type `adhoc` for dev and staging and `appstore` for prod:
 
    ```bash
    bundle exec fastlane match adhoc --app_identifier com.rntempo.app.staging --force
    ```
 
-From now on, a build for a real iPhone needs a team with this capability. Builds without signing can fail.
+Dev needs this too, even if it has no host, because all environments share the entitlements file. From now on, a build for a real iPhone needs a team with this capability. The template's own notes say that real domains also break unsigned and simulator builds, so test a simulator build after this step.
 
 ## 4. Put the files on the website
 
@@ -116,7 +116,8 @@ The fingerprint identifies the key that signed the app:
 | Build | Where to find the fingerprint |
 | --- | --- |
 | Installed from Google Play | Play Console, on the app signing page. Google signs the app with its own key, so your upload key does not match. |
-| Built on your machine | `keytool -list -v -keystore android/app/debug.keystore -storepass android` |
+| Built with your upload key, for example for Firebase App Distribution | `keytool -list -v -keystore <your upload keystore>` |
+| Built without the upload key | `keytool -list -v -keystore android/app/debug.keystore -storepass android` |
 
 List the debug fingerprint only on the staging host. The debug key is public, so on the prod host anyone could sign an app that takes your links.
 
