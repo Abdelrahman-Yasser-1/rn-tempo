@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - android
+---
+# Android only: iOS shows a system alert that needs its own steps.
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.app-icon
+- tapOn:
+    id: app-icon.option-forest
+- assertVisible:
+    id: app-icon.option-forest
+    checked: true
+# The app still starts from its new icon, and remembers it.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- tapOn:
+    id: tabs.settings
+- tapOn:
+    id: settings.app-icon
+- assertVisible:
+    id: app-icon.option-forest
+    checked: true
+- tapOn:
+    id: app-icon.option-default
+- assertVisible:
+    id: app-icon.option-default
+    checked: true
