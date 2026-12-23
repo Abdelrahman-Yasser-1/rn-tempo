@@ -9,7 +9,7 @@ One folder per product feature (`<kebab-name>/`). A feature owns its screens, co
 ```
 features/<kebab-name>/
   api/          <name>.api.ts (+ tests): request() calls, Zod schemas, query key factory
-  components/   <PascalName>/ (<PascalName>.tsx, index.ts, optional test, styles.ts, types.ts, use<PascalName>.ts)
+  components/   <PascalName>/ (<PascalName>.tsx, index.ts, optional test, story, styles.ts, types.ts, use<PascalName>.ts)
   hooks/        use<PascalName>.ts (+ tests): queries, mutations, view logic
   screens/      <Name>Screen/ (screen, test, styles.ts, index.ts, use<Name>Screen.ts)
   store/        <name>.store.ts (+ tests): Zustand, client state only
