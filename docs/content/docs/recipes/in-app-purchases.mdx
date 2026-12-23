@@ -1,0 +1,286 @@
+---
+title: In-app purchases
+description: Sell a product through the App Store and Google Play, and let your server confirm every purchase.
+---
+
+Use this page to sell digital goods inside the app: a premium unlock, coins, a subscription. The stores require their own payment system for these.
+
+It is not in the template because it needs your store accounts, your products and an endpoint on your server.
+
+Versions: `react-native-iap` 17.7.0. It needs `react-native-nitro-modules` 0.36.5 or newer, which the template already has. This recipe was written from the types, source and docs of that version. It was not run against a store here.
+
+## How a purchase works
+
+<Mermaid
+  chart={`sequenceDiagram
+  participant App
+  participant Store
+  participant Server as Your server
+  App->>Store: Buy "premium"
+  Store-->>App: Purchase with a token
+  App->>Server: Token and product id
+  Server->>Store: Is this token real?
+  Server-->>App: entitled
+  App->>Store: Finish the purchase`}
+/>
+
+**Finishing** tells the store that the user got what they paid for. Finish only after your server says yes. Google refunds an Android purchase that is not finished within three days, and iOS delivers an unfinished one again at every start.
+
+The library's **purchase flow** does this order for you. It also picks up purchases that were interrupted, for example when the app closed during payment.
+
+## Before you start
+
+1. Create the products in App Store Connect and the Play Console. Use the same product id in both.
+2. Create them for the right app. The `dev` and `staging` builds have their own bundle ids (`.dev`, `.staging`), so the stores see them as different apps with their own products.
+3. Build an endpoint that takes `{ store, purchaseToken, productId }`, checks the token with Apple or Google, unlocks the product for the signed-in user, and answers with a status. This page calls it `/purchases/confirm`.
+
+<Callout title="Never unlock on the device alone" type="warn">
+  A purchase that only the app has checked can be faked. The server decides, and the server stores who owns what.
+</Callout>
+
+## 1. Install
+
+<CommandTabs yarn="add -E react-native-iap@17.7.0" npm="npm install --save-exact react-native-iap@17.7.0" />
+
+Add the owner to `dependencies` in `eslint.config.mjs`:
+
+```js
+'react-native-iap': {
+  kind: 'owned',
+  owners: ['src/services/purchases/**'],
+  message: 'Buy through @services/purchases.',
+},
+```
+
+## 2. Write the service
+
+Create `src/services/purchases/purchases.ts`:
+
+```ts
+import {
+  createPurchaseFlow,
+  endConnection,
+  fetchProducts,
+  initConnection,
+  isUserCancelledError,
+  requestPurchase,
+  toPurchaseConfirmationRequest,
+  type PurchaseFlow,
+  type Purchase,
+  type PurchaseFlowStatus,
+} from 'react-native-iap';
+import { z } from 'zod';
+
+import { request } from '@services/http/request';
+import { logger } from '@services/logger/logger';
+
+export const PREMIUM_PRODUCT_ID = 'premium';
+
+/** The answers your server may give. */
+const ConfirmationSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('entitled'), alreadyGranted: z.boolean() }),
+  z.object({ status: z.literal('store_pending') }),
+  z.object({ status: z.literal('verification_delayed'), retryAfterMs: z.number() }),
+  z.object({ status: z.literal('ownership_conflict'), alreadyGranted: z.boolean() }),
+  z.object({ status: z.literal('invalid') }),
+]);
+
+export type StoreProduct = { id: string; title: string; price: string };
+export type PurchaseListener = (productId: string, status: PurchaseFlowStatus['status']) => void;
+
+let flow: PurchaseFlow<Purchase> | undefined;
+
+/** Starts listening for one signed-in user and finishes what was interrupted. Never throws. */
+export async function startPurchases(onOutcome: PurchaseListener): Promise<void> {
+  flow?.dispose();
+  const current = createPurchaseFlow({
+    // True only for things a user can buy again, such as coins.
+    isConsumable: () => false,
+    confirmWithBackend: (purchase) =>
+      request(
+        {
+          method: 'POST',
+          url: '/purchases/confirm',
+          data: toPurchaseConfirmationRequest(purchase),
+        },
+        ConfirmationSchema,
+      ),
+  });
+  flow = current;
+  current.subscribe(({ purchase, status }) => {
+    onOutcome(purchase.productId, status.status);
+  });
+  try {
+    await initConnection();
+    await current.recoverPurchases();
+  } catch (error) {
+    logger.warn('Purchases: the store is not available', error);
+  }
+}
+
+/** Stops listening. Call it when the user signs out or changes. */
+export function stopPurchases(): void {
+  if (flow === undefined) {
+    return;
+  }
+  flow.dispose();
+  flow = undefined;
+  endConnection().catch((error: unknown) => {
+    logger.warn('Purchases: could not close the store connection', error);
+  });
+}
+
+/** Names and prices from the store, already in the user's currency. */
+export async function getStoreProducts(ids: string[]): Promise<StoreProduct[]> {
+  const products = (await fetchProducts({ skus: ids, type: 'in-app' })) ?? [];
+  return products.map(({ id, title, displayPrice }) => ({ id, title, price: displayPrice }));
+}
+
+/** Opens the store sheet. The result arrives in the listener given to `startPurchases`. */
+export async function buy(productId: string): Promise<'requested' | 'cancelled' | 'failed'> {
+  try {
+    await requestPurchase({
+      request: { apple: { sku: productId }, google: { skus: [productId] } },
+      type: 'in-app',
+    });
+    return 'requested';
+  } catch (error) {
+    if (isUserCancelledError(error)) {
+      return 'cancelled';
+    }
+    logger.warn('Purchases: the request failed', error);
+    return 'failed';
+  }
+}
+
+/** Asks the server again about everything this store account owns. */
+export async function restorePurchases(): Promise<void> {
+  await flow?.recoverPurchases({ includeFinished: true });
+}
+```
+
+Prices always come from the store. Never write a price in the app or in a translation file.
+
+## 3. Connect it to the session
+
+A purchase belongs to one user, so the service starts at sign-in and stops at sign-out. Create `src/app/bootstrap/initPurchases.ts`:
+
+```ts
+import { useAuthStore } from '@features/auth';
+import { queryClient } from '@services/http/queryClient';
+import { startPurchases, stopPurchases } from '@services/purchases/purchases';
+
+type AuthState = ReturnType<typeof useAuthStore.getState>;
+
+const userIdOf = ({ status, user }: AuthState) => (status === 'signedIn' ? user?.id : undefined);
+
+/** Call once at app start; returns the unsubscribe function. */
+export function initPurchases(): () => void {
+  const sync = (userId: number | undefined) => {
+    if (userId === undefined) {
+      stopPurchases();
+      return;
+    }
+    void startPurchases((_productId, status) => {
+      if (status === 'entitled') {
+        // Read again what the user owns, from your server.
+        void queryClient.invalidateQueries({ queryKey: ['entitlements'] });
+      }
+    });
+  };
+
+  sync(userIdOf(useAuthStore.getState()));
+  const unsubscribe = useAuthStore.subscribe((state, previous) => {
+    if (userIdOf(state) !== userIdOf(previous)) {
+      sync(userIdOf(state));
+    }
+  });
+  return () => {
+    unsubscribe();
+    stopPurchases();
+  };
+}
+```
+
+Start it in `AppContent` in `src/app/App.tsx`, next to the other effects:
+
+```tsx
+useEffect(() => initPurchases(), []);
+```
+
+## 4. Build the screen
+
+Create the feature with `yarn tempo g feature premium`, then add a query for the product and a button:
+
+```ts
+import { useQuery } from '@tanstack/react-query';
+
+import { buy, getStoreProducts, PREMIUM_PRODUCT_ID } from '@services/purchases/purchases';
+
+export function usePremiumProduct() {
+  const { data, isPending } = useQuery({
+    queryKey: ['premium', 'product'],
+    queryFn: () => getStoreProducts([PREMIUM_PRODUCT_ID]),
+  });
+  return { product: data?.[0], isPending, onBuy: () => buy(PREMIUM_PRODUCT_ID) };
+}
+```
+
+- Show the premium content from an `entitlements` query to your server, not from the answer of `buy`.
+- Add a **Restore purchases** button that calls `restorePurchases()`. Apple asks for one.
+- Show an error for `failed`. Show nothing for `cancelled`.
+- Put every text in all five languages: [Add translation keys](/docs/guides/add-translation-keys).
+
+### Subscriptions
+
+Use `type: 'subs'` in both calls. On Android, a subscription request also needs `subscriptionOffers` with the offer token of the product you fetched. See the [library docs](https://openiap.dev/docs/setup/react-native).
+
+## 5. Native setup
+
+**iOS.** In Xcode, open the `TempoApp` target, then **Signing & Capabilities**, and add **In-App Purchase**. Run `yarn pods`. The library's native code comes through Swift Package Manager, so the first install needs network access.
+
+**Android.** Nothing to edit. The template's Kotlin 2.2 and `minSdk` 24 meet the library's needs.
+
+Rebuild both apps.
+
+## Test it
+
+In Jest, mock the library in `jest.setup.ts`, because it loads native code:
+
+```ts
+jest.mock('react-native-iap', () => ({
+  createPurchaseFlow: jest.fn(() => ({
+    subscribe: jest.fn(() => jest.fn()),
+    recoverPurchases: jest.fn(() => Promise.resolve([])),
+    dispose: jest.fn(),
+  })),
+  initConnection: jest.fn(() => Promise.resolve(true)),
+  endConnection: jest.fn(() => Promise.resolve(true)),
+  fetchProducts: jest.fn(() => Promise.resolve([])),
+  requestPurchase: jest.fn(() => Promise.resolve(null)),
+  isUserCancelledError: jest.fn(() => false),
+  toPurchaseConfirmationRequest: jest.fn(),
+}));
+```
+
+Then test with real store sheets and test accounts. No money moves:
+
+- **iOS:** a sandbox account from App Store Connect.
+- **Android:** a build uploaded to the internal testing track, and a license tester account.
+
+| Do this | Expect |
+| --- | --- |
+| Buy | The server answers `entitled` and the content opens |
+| Cancel the sheet | No error is shown |
+| Buy with the server stopped, then restart both | The purchase is confirmed at the next start |
+| Reinstall, sign in, restore | The content opens again |
+| Sign in as another user on the same phone | The second user does not get the content |
+
+## Remove it
+
+1. Keep the server endpoint and the entitlements: people have paid.
+2. Delete `src/services/purchases/`, `initPurchases.ts`, its line in `App.tsx`, the feature, its translations and the Jest mock.
+3. Remove the **In-App Purchase** capability in Xcode and the entry in `eslint.config.mjs`.
+4. Remove the package, then run `yarn pods`:
+
+<CommandTabs yarn="remove react-native-iap" npm="npm uninstall react-native-iap" />
