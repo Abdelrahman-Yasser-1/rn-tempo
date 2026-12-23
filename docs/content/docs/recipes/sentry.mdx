@@ -27,14 +27,17 @@ It also adds `Sentry.init` to your entry file and a `sentry.properties` with an 
 
 Then `yarn pods`. Add the ownership entry for the package in `eslint.config.mjs` so only the adapter imports it:
 
-```js
-'@sentry/react-native': owned(
-  ['src/services/crash-reporting/adapters/sentry.ts'],
-  'Crash reporting goes through @services/crash-reporting; only its Sentry adapter imports the SDK.',
-),
+```js title="eslint.config.mjs"
+export const dependencies = {
+  '@sentry/react-native': {
+    kind: 'owned',
+    owners: ['src/services/crash-reporting/adapters/sentry.ts'],
+    message: 'Crash reporting goes through @services/crash-reporting; only its Sentry adapter imports the SDK.',
+  },
+};
 ```
 
-(In a generated project this goes in the `DEPENDENCY_POLICY` override of your ESLint config; `yarn lint:deps` tells you where it is missing.)
+`yarn lint:deps` fails until the entry exists.
 
 ## 3. The DSN env key
 

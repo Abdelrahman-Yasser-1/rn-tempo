@@ -20,11 +20,13 @@ type BootstrapStep<TBlock> = {
 | Step            | Depends on | If it throws                                          |
 | --------------- | ---------- | ----------------------------------------------------- |
 | `storage`       | none       | `fatal`: startup error screen                         |
+| `crash-reporting` | `storage` | `continue`: no crash reports                       |
 | `theme`         | `storage`  | `continue`: the system theme stays                    |
 | `i18n`          | `storage`  | `fatal`: startup error screen                         |
 | `security`      | `i18n`     | `block-security`: security screen (fails closed)      |
 | `auth`          | `security` | `fatal`: startup error screen                         |
 | `remote-config` | `auth`     | `continue`: local defaults, no gate                   |
+| `push`          | `auth`     | `continue`: no push messages (`push-notifications` module) |
 
 A step can also stop startup without throwing by returning a block: `security` returns a security block when the device is unsafe, and `remote-config` returns `forceUpdate` or `maintenance` from the version gate.
 

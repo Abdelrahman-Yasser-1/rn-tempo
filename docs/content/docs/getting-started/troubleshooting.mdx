@@ -23,7 +23,7 @@ adb reverse tcp:8081 tcp:8081
 
 ## The splash screen never goes away
 
-The splash stays until the app calls `BootSplash.hide({ fade: true })` at the end of bootstrap. The temporary `App.tsx` does not do that yet; the app shell workstream (WS3) adds it.
+The splash stays until the startup steps finish. If it never goes away, a step never answers, for example a request without a timeout in a step you added. See [App bootstrap](/docs/architecture/bootstrap).
 
 ## `yarn install` says a version is quarantined
 
