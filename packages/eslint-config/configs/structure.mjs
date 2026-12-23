@@ -80,8 +80,8 @@ const moduleServiceFolder = folder('{camelCase}', [
 
 /**
  * A component module: a shared component folder that groups one capability (components, hooks,
- * utils, screens and service-like folders) behind its `index.ts`. Every inner folder keeps its
- * naming rules, and a hook or a component still needs its test (and story).
+ * utils and service-like folders) behind its `index.ts`. Screens belong to a feature, never here.
+ * Every inner folder keeps its naming rules, and a hook or a component still needs its test (and story).
  */
 const moduleFolders = (stories) => [
   folder('components', [folder('{PascalCase}', componentFiles(stories))]),
@@ -90,7 +90,6 @@ const moduleFolders = (stories) => [
     file('use{PascalCase}.test.ts'),
   ]),
   folder('utils', camelFiles),
-  folder('screens', [screenFolders]),
   moduleServiceFolder,
   file('types.ts'),
   file('constants.ts'),

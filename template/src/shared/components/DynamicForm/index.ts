@@ -1,5 +1,4 @@
 // The public API of the dynamic forms module: the only import path outside this folder.
-export { DynamicFormFlowScreen } from '@shared/components/DynamicForm/screens/DynamicFormFlowScreen';
 export { FormBuilder } from '@shared/components/DynamicForm/components/FormBuilder';
 export type {
   FormBuilderProps,
@@ -57,7 +56,6 @@ export type { DraftAuthSource } from '@shared/components/DynamicForm/drafts/draf
 export type {
   BuiltForm,
   DraftConfig,
-  DynamicFormFlowParams,
   FieldBehaviors,
   FieldTexts,
   FieldVisibility,

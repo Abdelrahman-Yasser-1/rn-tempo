@@ -3,13 +3,13 @@ import { useEffect, useMemo, type ComponentType } from 'react';
 import { StatusBar } from 'react-native';
 
 import { DebugMenuScreen, NetworkLogScreen, useShakeToOpenDebugMenu } from '@features/debug';
+import { DynamicFormFlowScreen } from '@features/dynamic-forms'; // @tempo-feature:dynamic-forms
 import { WebViewScreen } from '@features/webview'; // @tempo-feature:webview
 import { linking, startPendingLinkResume } from '@navigation/linking';
 import { navigationRef } from '@navigation/navigationRef';
 import { createRootNavigator } from '@navigation/RootNavigator';
 import { startNetworkMonitoring } from '@services/network/network';
 import { flushPushLinks } from '@services/push/routing'; // @tempo-feature:push-notifications
-import { DynamicFormFlowScreen } from '@shared/components/DynamicForm'; // @tempo-feature:dynamic-forms
 import { useAppTheme } from '@theme/index';
 
 import { initFormDrafts } from './bootstrap/initFormDrafts'; // @tempo-feature:dynamic-forms

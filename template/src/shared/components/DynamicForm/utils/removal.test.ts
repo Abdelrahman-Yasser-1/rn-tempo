@@ -76,8 +76,8 @@ describe('removing the dynamic-forms module', () => {
       'src/shared/components/DynamicForm/hooks/useBuilderForm.ts',
       'src/shared/components/DynamicForm/utils/fromJson.ts',
       'src/shared/components/DynamicForm/drafts/drafts.ts',
-      'src/shared/components/DynamicForm/screens/DynamicFormFlowScreen/DynamicFormFlowScreen.tsx',
-      'src/shared/components/DynamicForm/flows/demoJsonFlow.ts',
+      'src/features/dynamic-forms/screens/DynamicFormFlowScreen/DynamicFormFlowScreen.tsx',
+      'src/features/dynamic-forms/utils/demoJsonFlow.ts',
       'src/app/bootstrap/initFormDrafts.ts',
       'specs/dynamic-forms/spec.md',
     ]) {
