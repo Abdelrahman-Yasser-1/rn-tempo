@@ -8,7 +8,8 @@
   "conflicts": [],
   "deleteGlobs": [
     ".github/copilot-instructions.md",
-    ".github/instructions/**"
+    ".github/instructions/**",
+    ".github/prompts/**"
   ],
   "dependencies": [],
   "devDependencies": [],
