@@ -13,7 +13,7 @@ Run `yarn verify:changed` before you finish any task, and `yarn verify` before e
 | Command                        | What it runs                                                                                                                                                              |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `yarn verify:changed`          | eslint and prettier on changed files, ls-lint, `tsc --noEmit`, jest on related tests; the full `yarn verify` when a config file changed (`--pr` prints a Markdown report) |
-| `yarn verify`                  | typecheck, eslint (`--max-warnings=0`), dependency ownership, env files, node tests, prettier check, ls-lint, i18n check, knip, `jest --ci`                               |
+| `yarn verify`                  | typecheck, eslint (`--max-warnings=0`), dependency ownership, env files, feature READMEs, node tests, prettier check, ls-lint, i18n check, knip, `jest --ci`              |
 | `yarn verify:bundle`           | production bundle dry run for iOS and Android (slow; after dependency upgrades)                                                                                           |
 | `yarn lint:fix`, `yarn format` | auto-fix lint and formatting                                                                                                                                              |
 | `yarn spec:check`              | every AC of `implemented`/`verified` specs has a linked test                                                                                                              |
