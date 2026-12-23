@@ -1,0 +1,229 @@
+---
+title: Biometric unlock
+description: Protect one secret with Face ID, Touch ID or a fingerprint, using the keychain library the template already has.
+---
+
+Use this page when a value on the device should open only after the user shows their face or finger: a wallet key, a PIN, a recovery code.
+
+It is not in the template because each app protects a different secret and chooses its own fallback. There is nothing to install: `react-native-keychain` 10.0.0 is already a dependency.
+
+This recipe was written from the types and native source of that version. It was not run on a device here.
+
+## How it works
+
+The **keychain** (Keychain on iOS, Keystore on Android) is the system's encrypted store. An entry can carry an **access control**: a rule the system checks before it gives the value back. With a biometric rule, reading the entry shows the system prompt.
+
+This is safer than asking "did the face match?" and then opening a screen. Here the app has no secret at all until the system accepts the user.
+
+<Callout title="Leave the session tokens alone" type="warn">
+  Do not add a biometric rule to the `authTokens` entry. The app reads it at every start, so every start would show a prompt. Give the protected secret its own entry, as below.
+</Callout>
+
+## 1. Name the entry
+
+In `src/services/storage/keys.ts`, add one line to `KEYCHAIN_SERVICES`:
+
+```ts
+export const KEYCHAIN_SERVICES = {
+  mmkvKey: `${APP_BUNDLE_ID}.mmkv-key`,
+  authTokens: `${APP_BUNDLE_ID}.auth-tokens`,
+  biometricSecret: `${APP_BUNDLE_ID}.biometric-secret`,
+} as const;
+```
+
+## 2. Write the store
+
+Create `src/services/secure-storage/biometricSecret.ts`. The lint rules already allow this folder to import the keychain library, so `eslint.config.mjs` does not change.
+
+```ts
+import * as Keychain from 'react-native-keychain';
+
+import { logger } from '@services/logger/logger';
+import { KEYCHAIN_SERVICES } from '@services/storage/keys';
+
+/** Texts of the system prompt, already translated. */
+export type BiometricPrompt = { title: string; cancel: string };
+
+export type BiometricResult =
+  | { status: 'unlocked'; secret: string }
+  | { status: 'missing' }
+  | { status: 'failed' };
+
+/** Android builds its prompt from the options of each call, so save and read share these. */
+const optionsFor = (prompt: BiometricPrompt) => ({
+  service: KEYCHAIN_SERVICES.biometricSecret,
+  accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_CURRENT_SET,
+  authenticationPrompt: prompt,
+});
+
+/** Whether the device has a face or finger enrolled that this app may use. */
+async function isAvailable(): Promise<boolean> {
+  return (await Keychain.getSupportedBiometryType()) !== null;
+}
+
+/** Saves the secret. Answers `false` when biometrics are off or the user cancelled. */
+async function save(secret: string, prompt: BiometricPrompt): Promise<boolean> {
+  try {
+    if (!(await isAvailable())) {
+      return false;
+    }
+    const saved = await Keychain.setGenericPassword('biometric-secret', secret, {
+      ...optionsFor(prompt),
+      accessible: Keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
+    });
+    return saved !== false;
+  } catch (error) {
+    logger.warn('Biometrics: could not save the secret', error);
+    return false;
+  }
+}
+
+/** Shows the system prompt and returns the secret. Never throws. */
+async function read(prompt: BiometricPrompt): Promise<BiometricResult> {
+  try {
+    const entry = await Keychain.getGenericPassword(optionsFor(prompt));
+    return entry === false ? { status: 'missing' } : { status: 'unlocked', secret: entry.password };
+  } catch (error) {
+    // A cancelled prompt lands here too, so this is not a warning.
+    logger.debug('Biometrics: not unlocked', error);
+    return { status: 'failed' };
+  }
+}
+
+/** Deletes the secret. Shows no prompt. */
+async function clear(): Promise<void> {
+  await Keychain.resetGenericPassword({ service: KEYCHAIN_SERVICES.biometricSecret });
+}
+
+export const biometricSecret = { isAvailable, save, read, clear };
+```
+
+Two details matter here:
+
+- **Keep the `isAvailable()` check in `save`.** On Android, when no biometric is enrolled, version 10.0.0 stores the value without any prompt and reports success.
+- **iOS and Android reject with different error codes.** `failed` covers both. Offer your fallback (password, PIN) instead of reading the code.
+
+### Pick the rule
+
+| `ACCESS_CONTROL` | Who can read the entry |
+| --- | --- |
+| `BIOMETRY_CURRENT_SET` | The faces or fingers enrolled when it was saved. On iOS, a new enrolment makes the entry unreadable. The Android code sets no such rule. |
+| `BIOMETRY_ANY` | Any enrolled face or finger, including ones added later. |
+| `BIOMETRY_ANY_OR_DEVICE_PASSCODE` | The same, or the device passcode. |
+
+## 3. Delete it on sign-out
+
+The secret belongs to the signed-in user. In `src/features/auth/store/auth.store.ts`, clear it next to the tokens in `signOut`:
+
+```ts
+await Promise.all([tokenStore.clear(), biometricSecret.clear()]);
+```
+
+This also covers a reinstall. iOS keeps keychain entries when the app is deleted, but `src/app/bootstrap/initAuth.ts` drops the old tokens on the first start after an install and then calls `signOut()`.
+
+## 4. Use it
+
+Add one key to `src/locales/<language>/auth.json`:
+
+| Language | `biometrics.promptTitle` |
+| --- | --- |
+| `en` | Confirm it is you |
+| `ar` | أكّد هويتك |
+| `es` | Confirma que eres tú |
+| `de` | Bestätige deine Identität |
+| `fr` | Confirmez votre identité |
+
+Then read the secret from a hook in your feature:
+
+```ts
+import { useTranslation } from 'react-i18next';
+
+import { biometricSecret } from '@services/secure-storage/biometricSecret';
+
+export function useUnlock(onUnlocked: (secret: string) => void) {
+  const { t } = useTranslation(['auth', 'common']);
+
+  const unlock = async () => {
+    const result = await biometricSecret.read({
+      title: t('biometrics.promptTitle'),
+      cancel: t('dialog.cancel', { ns: 'common' }),
+    });
+    if (result.status === 'unlocked') {
+      onUnlocked(result.secret);
+    }
+    return result.status;
+  };
+
+  return { unlock };
+}
+```
+
+Show your fallback when `unlock()` answers `missing` or `failed`. Never write the secret to storage, a store or the log.
+
+## 5. Native setup
+
+**iOS.** Face ID needs a reason text, or the app is closed when it asks. Add it to `ios/TempoApp/Info.plist`:
+
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>Face ID is used to unlock your protected data.</string>
+```
+
+**Android.** Nothing to do. The library's manifest already adds the `USE_BIOMETRIC` permission.
+
+Rebuild the app after the `Info.plist` change.
+
+## Test it
+
+The Jest mock in `__mocks__/react-native-keychain.ts` has no biometric functions yet. Add them:
+
+```ts
+export const ACCESS_CONTROL = {
+  BIOMETRY_CURRENT_SET: 'MOCK_BiometryCurrentSet',
+} as const;
+
+export const getSupportedBiometryType = jest.fn((): Promise<string | null> =>
+  Promise.resolve('FaceID'),
+);
+```
+
+Then cover the branch that is easy to break, in `src/services/secure-storage/biometricSecret.test.ts`:
+
+```ts
+import * as Keychain from 'react-native-keychain';
+
+import { biometricSecret } from './biometricSecret';
+
+const prompt = { title: 'Confirm', cancel: 'Cancel' };
+
+it('returns the saved secret', async () => {
+  await biometricSecret.save('s3cret', prompt);
+  await expect(biometricSecret.read(prompt)).resolves.toEqual({
+    status: 'unlocked',
+    secret: 's3cret',
+  });
+});
+
+it('saves nothing when no biometric is enrolled', async () => {
+  jest.mocked(Keychain.getSupportedBiometryType).mockResolvedValueOnce(null);
+  await expect(biometricSecret.save('s3cret', prompt)).resolves.toBe(false);
+  await expect(biometricSecret.read(prompt)).resolves.toEqual({ status: 'missing' });
+});
+```
+
+On devices:
+
+1. iOS Simulator: turn on **Features > Face ID > Enrolled**, then answer the prompt with **Matching Face** or **Non-matching Face**.
+2. Android emulator: add a fingerprint in the system settings, then answer the prompt with `adb -e emu finger touch 1`.
+3. Remove the enrolled biometric and check that your fallback appears.
+
+## Remove it
+
+1. Ship one version that calls `biometricSecret.clear()` at start, so no secret stays on users' devices.
+2. Delete `biometricSecret.ts` and its test, the hook, and the call in `auth.store.ts`.
+3. Delete the `KEYCHAIN_SERVICES` line, the `biometrics.promptTitle` key in all five languages, the two mock exports and the `Info.plist` entry.
+
+## Related
+
+- [Storage](/docs/architecture/storage) for what goes in the keychain and what does not.
+- [Add translation keys](/docs/guides/add-translation-keys)
