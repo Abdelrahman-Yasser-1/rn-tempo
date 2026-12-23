@@ -41,9 +41,7 @@ At start-up the app sends `GET` to `APP_CONFIG_PATH` (an env key, `/app-config` 
 
 If the request fails or the answer has the wrong shape, the app logs a warning and uses the defaults. Nothing is blocked.
 
-<Callout title="Send only flags that every live version knows" type="warn">
-  A flag name the app does not know makes the whole answer invalid. That version then ignores your minimum version and maintenance switch too. Before you send a new flag, make sure old versions no longer read the same endpoint.
-</Callout>
+A flag name the app does not know is ignored, so you can send a new flag while older versions are still in use.
 
 ### Force update and maintenance
 
@@ -55,10 +53,6 @@ These are two full-screen blocks, decided once at start-up in `src/app/bootstrap
 | Maintenance | `maintenance.enabled` is true | Tries the start-up again |
 
 If both apply, force update wins. A user who already has the app open sees the block at the next start.
-
-<Callout title="Retry can show the old answer" type="info">
-  The config is kept for 10 minutes. For a signed-in user, Retry reuses it, so the maintenance screen can stay for up to 10 minutes after you end maintenance. Closing the app completely and opening it again loads a new answer.
-</Callout>
 
 ## How to use it
 
