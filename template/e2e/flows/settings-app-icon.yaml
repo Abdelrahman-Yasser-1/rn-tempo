@@ -17,9 +17,10 @@ tags:
     id: settings.app-icon
 - tapOn:
     id: app-icon.option-forest
-- assertVisible:
-    id: app-icon.option-forest
-    checked: true
+- runFlow:
+    file: ../subflows/assert-chosen.yaml
+    env:
+      ID: app-icon.option-forest
 # The app still starts from its new icon, and remembers it.
 - stopApp
 - launchApp
@@ -31,11 +32,13 @@ tags:
     id: tabs.settings
 - tapOn:
     id: settings.app-icon
-- assertVisible:
-    id: app-icon.option-forest
-    checked: true
+- runFlow:
+    file: ../subflows/assert-chosen.yaml
+    env:
+      ID: app-icon.option-forest
 - tapOn:
     id: app-icon.option-default
-- assertVisible:
-    id: app-icon.option-default
-    checked: true
+- runFlow:
+    file: ../subflows/assert-chosen.yaml
+    env:
+      ID: app-icon.option-default
