@@ -1,0 +1,78 @@
+---
+title: Custom fonts
+description: Replace IBM Plex Sans Arabic with your own font on iOS and Android.
+---
+
+The template uses IBM Plex Sans Arabic for all text. This recipe replaces it with your own font.
+
+## Why it is not in the template
+
+The font is part of your brand. The template already has the tools to change it: a script that links font files, and one place in the theme that names them. No package or env key is needed.
+
+<Callout title="What was checked" type="info">
+  The link script was run on a copy of the project. No iOS or Android build was made with a new font.
+</Callout>
+
+## 1. Prepare the files
+
+You need four `.ttf` files, one for each weight the theme uses: 400 (regular), 500 (medium), 600 (semibold) and 700 (bold).
+
+- **The font must contain Arabic and Latin letters**, because the app ships in Arabic too. If it has no Arabic letters, the phone shows Arabic text in its own font.
+- **Use `.ttf`.** The link script also accepts `.otf`, but the theme test only looks for `.ttf`.
+- **Use one file per weight**, not a variable font (one file that holds all weights).
+- **Check the license.** It must allow you to ship the font inside an app.
+
+Name each file exactly like its PostScript name, the internal name that is stored in the font. iOS finds a font by that name and Android finds it by its file name, so the two must be equal. To read it, open the file in Font Book on a Mac, or run this command from the `fontconfig` package:
+
+```bash
+fc-scan --format '%{postscriptname}\n' Inter-Bold.ttf
+```
+
+## 2. Replace and link the files
+
+1. Copy the new files to `src/assets/fonts/` and delete the four `IBMPlexSansArabic*.ttf` files.
+2. Replace `LICENSE-IBM-Plex.txt` with the license of your font.
+3. Run the link script:
+
+   <CommandTabs yarn="yarn fonts:link" npm="npm run fonts:link" />
+
+4. Open `ios/TempoApp.xcworkspace` in Xcode. In the **Fonts** group, delete the four IBM Plex entries (**Remove Reference**).
+
+Step 4 is needed because the script does not remove old fonts from the Xcode project. An iOS build would then look for files that no longer exist.
+
+| Platform | What the script does |
+| --- | --- |
+| Android | Copies the files to `android/app/src/main/assets/fonts/` and deletes the old ones there. |
+| iOS | Adds the files to the Xcode project and writes their names to `UIAppFonts` in `Info.plist`. |
+
+## 3. Name the font in the theme
+
+Change `FONT_FAMILY` in `src/theme/themes.ts`. The values are the file names without `.ttf`:
+
+```ts title="src/theme/themes.ts"
+const FONT_FAMILY: Record<FontWeight, string> = {
+  '400': 'MyFont-Regular',
+  '500': 'MyFont-Medium',
+  '600': 'MyFont-SemiBold',
+  '700': 'MyFont-Bold',
+};
+```
+
+Every text style reads its font from here, so no screen changes. Never set `fontFamily` in a component. Use the `variant` prop of `Text`, as described in [Theming](/docs/features/theming).
+
+Your font may look larger or smaller than IBM Plex at the same size. If text is cut off, change the line heights in `typeScale` in `src/theme/tokens.ts`.
+
+## Test it
+
+1. In `src/theme/tokens.test.ts`, replace the three `IBMPlexSansArabic` names with yours. The same file checks that every font named in the theme exists.
+2. Run `yarn test src/theme`.
+3. Build the app again on both platforms, for example with `yarn ios:dev` and `yarn android:dev`. Reloading JavaScript is not enough, because fonts are part of the native app.
+4. Look at a screen with a title and body text. The weights must look different from each other.
+5. Switch the app to Arabic in Settings and check that the letters are not cut off.
+6. Set the largest text size in Settings and check again.
+
+If iOS shows its system font, the file name and the PostScript name are different.
+
+## Undo it
+
+Restore the IBM Plex files, `themes.ts` and `tokens.test.ts` from git. Delete your font files, run `yarn fonts:link`, and remove your fonts from the **Fonts** group in Xcode.
