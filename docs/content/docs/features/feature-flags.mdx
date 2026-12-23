@@ -1,0 +1,91 @@
+---
+title: Feature flags and remote config
+description: Turn features on or off without a release, block old versions, and show a maintenance screen.
+---
+
+<FeatureBadge name="feature flags" removable={false} />
+
+A feature flag is a named on/off switch in the code. Remote config is a small JSON file your server sends when the app starts. It can change flags, ask users to update, or show a maintenance screen.
+
+## How it works
+
+### Flags
+
+The flags and their default values are in `src/services/flags/flags.ts`. The app takes the first value it finds, in this order:
+
+1. The switch in the [debug menu](/docs/architecture/debug-menu) (dev and staging builds only).
+2. The value from remote config.
+3. The default in the code.
+
+| Flag | Default | Controls |
+| --- | --- | --- |
+| `onboardingEnabled` | on | The [onboarding](/docs/features/onboarding) slides |
+| `itemsCreateEnabled` | on | The create form of [Items](/docs/features/items) |
+| `biometricLoginEnabled` | off | Nothing yet. It is a name reserved for a biometric sign-in you may add. |
+
+### Remote config
+
+At start-up the app sends `GET` to `APP_CONFIG_PATH` (an env key, `/app-config` by default). The answer looks like this:
+
+```json
+{
+  "minSupportedVersion": { "ios": "1.2.0", "android": "1.2.0" },
+  "latestVersion": { "ios": "1.4.0", "android": "1.4.0" },
+  "maintenance": { "enabled": false, "message": "Back at 14:00." },
+  "flags": { "onboardingEnabled": false },
+  "storeUrls": { "ios": "https://apps.apple.com/app/id...", "android": "https://play.google.com/store/apps/details?id=..." }
+}
+```
+
+`message` is optional, and `flags` needs only the flags you want to change. The other keys are required. `latestVersion` is read but not used yet.
+
+If the request fails or the answer has the wrong shape, the app logs a warning and uses the defaults. Nothing is blocked.
+
+<Callout title="Send only flags that every live version knows" type="warn">
+  A flag name the app does not know makes the whole answer invalid. That version then ignores your minimum version and maintenance switch too. Before you send a new flag, make sure old versions no longer read the same endpoint.
+</Callout>
+
+### Force update and maintenance
+
+These are two full-screen blocks, decided once at start-up in `src/app/bootstrap/versionGate.ts`:
+
+| Screen | Shown when | The button |
+| --- | --- | --- |
+| Force update | The app version is lower than `minSupportedVersion` | Opens the store page from `storeUrls` |
+| Maintenance | `maintenance.enabled` is true | Tries the start-up again |
+
+If both apply, force update wins. A user who already has the app open sees the block at the next start.
+
+<Callout title="Retry can show the old answer" type="info">
+  The config is kept for 10 minutes. For a signed-in user, Retry reuses it, so the maintenance screen can stay for up to 10 minutes after you end maintenance. Closing the app completely and opening it again loads a new answer.
+</Callout>
+
+## How to use it
+
+Read a flag in a component or hook:
+
+```tsx
+import { useFeatureFlag } from '@services/flags/useFeatureFlag';
+
+const isCreateEnabled = useFeatureFlag('itemsCreateEnabled');
+```
+
+The component renders again when the value changes.
+
+To try the block screens, [run the local backend](/docs/backend). Its `/app-config` endpoint has two saved responses, `maintenance` and `forceUpdate`. Select one in Mockrain, then restart the app. `https://dummyjson.com`, the default server of `.env.dev`, has no such endpoint, so the app uses the defaults there.
+
+## How to change it
+
+To add a flag:
+
+1. Add it to `FLAG_DEFAULTS` in `src/services/flags/flags.ts`. TypeScript and the remote config check pick it up from there.
+2. Read it with `useFeatureFlag`.
+3. Start the app and switch it in the debug menu, which lists every flag.
+
+| To change | Edit |
+| --- | --- |
+| The path of the config | `APP_CONFIG_PATH` in each `.env.<env>` file |
+| The shape of the answer | `AppConfigSchema` and `DEFAULT_APP_CONFIG` in `src/services/remote-config/appConfig.ts` |
+| When the app is blocked | `evaluateGate` in `src/app/bootstrap/versionGate.ts` |
+
+This is a core part of the template, so `tempo feature remove` does not cover it.
