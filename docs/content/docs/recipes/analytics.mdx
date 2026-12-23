@@ -1,0 +1,272 @@
+---
+title: Analytics
+description: Count what people do in the app with Firebase Analytics, only after they agree, behind one typed function.
+---
+
+Use this page to learn which features people use. It adds one function, `track()`, and a switch in Settings.
+
+It is not in the template because each team has its own provider, its own events and its own legal rules for consent.
+
+Versions: `@react-native-firebase/analytics` 27.1.0. It must match the installed `@react-native-firebase/app`, which is 27.1.0. This recipe was written from the types and native files of that version. It was not run against a Firebase project here.
+
+## Before you start
+
+- Install the [`firebase-core`](/docs/features/firebase-core) module and add your Firebase files. If you use another provider, keep steps 2 to 6 and write your own version of `firebaseAnalytics.ts`.
+- Decide what you may collect. This recipe starts with **everything off** and turns collection on after the user agrees.
+
+## 1. Install
+
+<CommandTabs yarn="add -E @react-native-firebase/analytics@27.1.0" npm="npm install --save-exact @react-native-firebase/analytics@27.1.0" />
+
+Add the owner to `dependencies` in `eslint.config.mjs`, so changing the provider later means changing one file:
+
+```js
+'@react-native-firebase/analytics': {
+  kind: 'owned',
+  owners: ['src/services/analytics/firebaseAnalytics.ts'],
+  message: 'Track events through @services/analytics.',
+},
+```
+
+## 2. Add the switches
+
+One per environment, in `src/config/parseEnv.ts`. Add the key to `.env.example` and every `.env.<env>` file too ([Add an env var](/docs/guides/add-env-var)):
+
+```ts
+ANALYTICS_ENABLED: bool.default(false),
+```
+
+One per user, in `STORAGE_KEYS` in `src/services/storage/keys.ts`:
+
+```ts
+/** User agreed to analytics (Settings); absent means no. */
+analyticsConsent: 'app.analytics-consent',
+```
+
+## 3. List your events
+
+Create `src/services/analytics/events.ts`. The list is the contract: an event that is not here does not compile.
+
+```ts
+/** Every event with its values. Use snake_case names. Never add names, emails or free text. */
+export type AnalyticsEvents = {
+  item_created: { category: string };
+  search_used: { result_count: number };
+};
+
+export type AnalyticsEventName = keyof AnalyticsEvents;
+```
+
+## 4. Write the service
+
+Create `src/services/analytics/firebaseAnalytics.ts`, the only file that knows the provider:
+
+```ts
+import {
+  getAnalytics,
+  logEvent,
+  resetAnalyticsData,
+  setAnalyticsCollectionEnabled,
+} from '@react-native-firebase/analytics';
+
+export const firebaseAnalytics = {
+  /** Turns collection on or off. */
+  setEnabled: (isEnabled: boolean) => setAnalyticsCollectionEnabled(getAnalytics(), isEnabled),
+  /** Deletes the analytics data and id stored on the device. */
+  reset: () => resetAnalyticsData(getAnalytics()),
+  /** Sends one event. */
+  logEvent: (name: string, params: Readonly<Record<string, string | number>>) => {
+    logEvent(getAnalytics(), name, params);
+  },
+};
+```
+
+Create `src/services/analytics/analytics.ts`, which the app uses:
+
+```ts
+import { ENV } from '@config/env';
+import { isFirebaseEnabled } from '@services/firebase/firebase';
+import { logger } from '@services/logger/logger';
+import { STORAGE_KEYS } from '@services/storage/keys';
+import { storage } from '@services/storage/storage';
+
+import type { AnalyticsEventName, AnalyticsEvents } from './events';
+import { firebaseAnalytics } from './firebaseAnalytics';
+
+let hasConsent = false;
+
+/** Whether this build can send events at all. Decides if the Settings switch is shown. */
+export function isAnalyticsConfigured(): boolean {
+  return ENV.ANALYTICS_ENABLED && isFirebaseEnabled();
+}
+
+/** The user's saved choice; `false` until they agree. */
+export function getAnalyticsConsent(): boolean {
+  return hasConsent;
+}
+
+const isActive = () => hasConsent && isAnalyticsConfigured();
+
+/** Bootstrap work: reads the user's choice. Needs the storage. */
+export async function initAnalytics(): Promise<void> {
+  hasConsent = storage.getBoolean(STORAGE_KEYS.analyticsConsent) === true;
+  if (isAnalyticsConfigured()) {
+    await firebaseAnalytics.setEnabled(hasConsent);
+  }
+}
+
+/** Saves the user's choice and applies it now. */
+export async function setAnalyticsConsent(isAllowed: boolean): Promise<void> {
+  hasConsent = isAllowed;
+  storage.setBoolean(STORAGE_KEYS.analyticsConsent, isAllowed);
+  if (!isAnalyticsConfigured()) {
+    return;
+  }
+  await firebaseAnalytics.setEnabled(isAllowed);
+  if (!isAllowed) {
+    await firebaseAnalytics.reset();
+  }
+}
+
+/** Analytics must never break the app, so a failure is only logged. */
+function send(name: string, params: Readonly<Record<string, string | number>>): void {
+  if (!isActive()) {
+    return;
+  }
+  try {
+    firebaseAnalytics.logEvent(name, params);
+  } catch (error) {
+    logger.warn('Analytics: could not send', error);
+  }
+}
+
+/** Records one event. Does nothing without consent. */
+export function track<N extends AnalyticsEventName>(name: N, params: AnalyticsEvents[N]): void {
+  send(name, params);
+}
+
+/** Records a screen by its route name. Never pass route params: they can hold ids. */
+export function trackScreen(name: string): void {
+  send('screen_view', { screen_name: name, screen_class: name });
+}
+```
+
+Events are not linked to a user account. Do not add that without asking your legal team.
+
+Add `initAnalytics` as a bootstrap step that depends on `storage` and has `onError: 'continue'`: [Add a step](/docs/architecture/bootstrap#add-a-step).
+
+## 5. Send events
+
+**From a feature**, when the thing has really happened:
+
+```ts
+onSuccess: (item) => {
+  track('item_created', { category: item.category });
+},
+```
+
+**Screens**, in `src/app/App.tsx`:
+
+```tsx
+const trackCurrentScreen = () => {
+  const name = navigationRef.getCurrentRoute()?.name;
+  if (name !== undefined) {
+    trackScreen(name);
+  }
+};
+```
+
+```tsx
+<Navigation
+  linking={linking}
+  ref={navigationRef}
+  theme={navigationTheme}
+  onReady={trackCurrentScreen}
+  onStateChange={trackCurrentScreen}
+/>
+```
+
+This also runs when only the params of a screen change. If that counts a screen twice, keep the last name and compare.
+
+## 6. Ask the user
+
+Add a row to Settings. Copy `src/features/settings/components/NotificationsRow/` as `AnalyticsRow/`:
+
+- Return `null` when `isAnalyticsConfigured()` is `false`.
+- Read the start value from `getAnalyticsConsent()` and keep it in `useState`.
+- On change, call `setAnalyticsConsent(isOn)`.
+
+Add the texts to `src/locales/<language>/settings.json`:
+
+| Language | `analytics.title` | `analytics.description` |
+| --- | --- | --- |
+| `en` | Share usage data | Helps us see which features are used. |
+| `ar` | مشاركة بيانات الاستخدام | يساعدنا على معرفة الميزات المستخدمة. |
+| `es` | Compartir datos de uso | Nos ayuda a ver qué funciones se usan. |
+| `de` | Nutzungsdaten teilen | Hilft uns zu sehen, welche Funktionen genutzt werden. |
+| `fr` | Partager les données d’utilisation | Nous aide à voir quelles fonctions sont utilisées. |
+
+Some countries need a question before any collection, not only a switch. Ask your legal team, and show the question on a screen of your own that calls the same function.
+
+## 7. Native setup
+
+**Both.** Merge these keys into the `react-native` object of `firebase.json`. They keep Firebase from collecting before the app says so, and turn off the advertising id and the automatic screen names:
+
+```json
+"analytics_auto_collection_enabled": false,
+"google_analytics_adid_collection_enabled": false,
+"google_analytics_automatic_screen_reporting_enabled": false
+```
+
+**iOS.** At the top of `ios/Podfile`, leave out the advertising id code, then run `yarn pods`:
+
+```ruby
+$RNFirebaseAnalyticsWithoutAdIdSupport = true
+```
+
+Add what you collect to `ios/TempoApp/PrivacyInfo.xcprivacy` and to the privacy answers in App Store Connect.
+
+**Android.** The Firebase SDK can add the advertising id permission. Remove it in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+```
+
+Fill in the Data safety form in the Play Console.
+
+Rebuild both apps. We have not built this package with the template's Kotlin 2.2. If Gradle reports a Kotlin version problem, see [Native requirements](/docs/features/push-notifications#native-requirements).
+
+## Test it
+
+Add a Jest mock to `jest.setup.ts`:
+
+```ts
+jest.mock('@react-native-firebase/analytics', () => ({
+  getAnalytics: jest.fn(() => ({})),
+  logEvent: jest.fn(),
+  resetAnalyticsData: jest.fn(() => Promise.resolve()),
+  setAnalyticsCollectionEnabled: jest.fn(() => Promise.resolve()),
+}));
+```
+
+The test that matters most: without consent, `track()` must not call `logEvent`.
+
+To see events within seconds, open **DebugView** in the Firebase console and turn on debug mode on the device:
+
+- **Android:** `adb shell setprop debug.firebase.analytics.app com.rntempo.app.dev` (use your own application id).
+- **iOS:** in Xcode, add `-FIRDebugEnabled` to the launch arguments of the scheme.
+
+Then check: no events before you turn the switch on, events after, none again after you turn it off.
+
+## Remove it
+
+1. Delete `src/services/analytics/`, `AnalyticsRow/`, the bootstrap step, the two props in `App.tsx` and every `track()` call.
+2. Delete the translations, `ANALYTICS_ENABLED` in every env file, the `STORAGE_KEYS` entry and the Jest mock.
+3. Undo `firebase.json`, the `Podfile` line, the manifest line and the privacy answers.
+4. Remove the entry in `eslint.config.mjs`, then the package, then run `yarn pods`:
+
+   <CommandTabs yarn="remove @react-native-firebase/analytics" npm="npm uninstall @react-native-firebase/analytics" />
+
+## Related
+
+- [Crash reporting](/docs/features/crash-reporting), which uses the same pattern: one service, one provider file, one switch for the user.
