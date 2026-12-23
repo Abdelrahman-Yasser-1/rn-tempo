@@ -1,8 +1,61 @@
 ---
 title: Features
-description: One page per feature, covering how it works, how to use, customize and remove it.
+description: What the app can do on the first day, which parts you can remove, and where each one is explained.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+A new project starts as a working app. Some parts are **core**: they are always there. Others are **modules**: you choose them when you create the project, and you can add or remove them later.
+
+## Core features
+
+| Feature | What it gives you |
+| --- | --- |
+| [Auth](/docs/features/auth) | Sign in, register, reset a password, one-time codes |
+| [Onboarding](/docs/features/onboarding) | Slides for a first-time user |
+| [Home](/docs/features/home) | The first screen after sign-in |
+| [Profile](/docs/features/profile) | Show and edit the user |
+| [Settings](/docs/features/settings) | Language, theme, text size, sign out |
+| [Languages](/docs/features/i18n) | Five languages, with right-to-left layout for Arabic |
+| [Theming](/docs/features/theming) | Light and dark modes and four color palettes |
+| [Feature flags and remote config](/docs/features/feature-flags) | Switches, force update, maintenance screen |
+| [Crash reporting](/docs/features/crash-reporting) | One interface for any crash reporting service |
+| [Debug menu](/docs/architecture/debug-menu) | Developer tools inside dev and staging builds |
+
+## Modules
+
+"Default" is the choice already made for you when you create a project.
+
+| Module | Default | What it adds |
+| --- | --- | --- |
+| [`samples`](/docs/features/items) | on | Items, a complete example feature to copy |
+| [`storybook`](/docs/features/storybook) | on | Every shared component on its own screen |
+| [`ssl-pinning`](/docs/features/ssl-pinning) | on | Only servers with a known key are trusted |
+| [`device-integrity`](/docs/features/device-integrity) | on | Detects jailbroken and rooted phones |
+| [`app-icons`](/docs/features/app-icons) | on | The user can choose the launcher icon |
+| [`maestro`](/docs/features/maestro) | on | Tests that tap through the real app |
+| [`ci-github`](/docs/features/ci-github) | on | Pull request checks, cloud builds, releases |
+| [`ai-claude`](/docs/features/ai-tools) | on | Setup files for Claude Code |
+| [`ai-cursor`](/docs/features/ai-tools) | on | Setup files for Cursor |
+| [`ai-copilot`](/docs/features/ai-tools) | on | Setup files for GitHub Copilot |
+| [`ai-vendored-skills`](/docs/features/ai-vendored-skills) | on | Two third-party guides for AI tools |
+| [`dynamic-forms`](/docs/features/dynamic-forms) | off | Forms built from a config, with steps and drafts |
+| [`file-picker`](/docs/features/file-picker) | off | Pick a photo or a file |
+| [`maps`](/docs/features/maps) | off | Pick a place on a map |
+| [`webview`](/docs/features/webview) | off | Show a web page inside the app |
+| [`cms`](/docs/features/cms) | off | Read content that editors manage |
+| [`firebase-core`](/docs/features/firebase-core) | off | Firebase, with one project per environment |
+| [`push-notifications`](/docs/features/push-notifications) | off | Push messages. Needs `firebase-core` |
+| [`crashlytics`](/docs/features/crashlytics) | off | Crash reports in Firebase. Needs `firebase-core` |
+
+## Add or remove a module
+
+See which modules your project has:
+
+<CommandTabs yarn="tempo feature list" npm="npx tempo feature list" />
+
+Add or remove one by name:
+
+<CommandTabs yarn="tempo feature add webview" npm="npx tempo feature add webview" />
+
+<CommandTabs yarn="tempo feature remove webview" npm="npx tempo feature remove webview" />
+
+Commit your work first, so you can review what changed. After either command run `yarn install`, and after adding a module with native code run `yarn pods` too. All options are in [tempo feature](/docs/cli/feature).

@@ -4,6 +4,16 @@
   "icon": "puzzle",
   "pages": [
     "index",
+    "auth",
+    "onboarding",
+    "home",
+    "profile",
+    "settings",
+    "items",
+    "i18n",
+    "theming",
+    "feature-flags",
+    "crash-reporting",
     "..."
   ]
 }
