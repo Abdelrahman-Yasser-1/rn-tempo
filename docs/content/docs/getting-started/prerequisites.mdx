@@ -12,6 +12,7 @@ RN Tempo is a plain React Native CLI app (no Expo modules, see [ADR-012](/docs/a
 | Node.js | 24 (LTS), `>=24.3.0` | The template ships an `.nvmrc` with `24` |
 | Yarn | 4.18.1 through Corepack | `packageManager` is pinned in `package.json` |
 | Git | any recent version | Commit hooks (lefthook) and the AI session log need it |
+| [gitleaks](https://github.com/gitleaks/gitleaks#installing) | any recent version | The pre-commit hook uses it to keep secrets out of commits (`brew install gitleaks`) |
 
 ```bash
 nvm use          # reads .nvmrc

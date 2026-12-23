@@ -3,10 +3,6 @@ title: Data flow
 description: How data moves from a screen to the network and back.
 ---
 
-<Callout title="Target design" type="info">
-  The HTTP client, stores and query layer are built in workstream WS3, and the first features in WS9. This page describes the contract they follow; the detailed walkthrough pages arrive with them in WS13.
-</Callout>
-
 ## Server state and client state
 
 - **Server state** (anything fetched) lives in TanStack Query. A feature's `api/` folder holds the request functions, `queries.ts` and `mutations.ts` wrap them in hooks, and `keys.ts` owns the query keys.
@@ -51,11 +47,11 @@ const { data } = useItemQuery(itemId, { notifyOnChangeProps });
 
 ## App start
 
-On launch `useBootstrap` runs the steps in `app/bootstrap` in order: security checks, auth restore, remote config, i18n. The remote config comes from `GET /app-config` and falls back to safe local defaults, so a failing endpoint never blocks startup ([ADR-010](/docs/adr/010-app-config-endpoint)). The splash hides when bootstrap ends.
+On launch `useBootstrap` runs the steps in `app/bootstrap` in order. The main ones are storage, theme, languages, security checks, the saved session and the remote config; [App bootstrap](/docs/architecture/bootstrap) lists them all. The remote config comes from `GET /app-config` and falls back to safe local defaults, so a failing endpoint never blocks startup ([ADR-010](/docs/adr/010-app-config-endpoint)). The splash hides when bootstrap ends.
 
 ## Where the data comes from
 
-In development the app calls Mockrain, which serves `backend/` (see [Backend](/docs/backend)). In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
+A new project's `.env.dev` points at the public demo API `https://dummyjson.com`, so the app works at once. To work on your own data and offline, change `API_BASE_URL` to Mockrain, which serves `backend/` (see [Backend](/docs/backend)). In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
 
 ## Environment
 
