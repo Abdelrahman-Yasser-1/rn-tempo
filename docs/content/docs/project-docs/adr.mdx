@@ -1,0 +1,66 @@
+---
+title: Write an ADR
+description: Record one decision, the reasons and the options you rejected, in half a page.
+---
+
+An ADR (architecture decision record) is a short note about one decision: what you chose, why, and what you gave up. It saves the next person from asking "why is it like this?" or undoing it by accident.
+
+## When to write one
+
+Write an ADR when you:
+
+- change something the template does, such as replacing a library;
+- choose between options that are hard to switch later;
+- accept a known drawback on purpose.
+
+You don't need one for a bug fix, or for a choice that is easy to reverse.
+
+## Steps
+
+1. Create the folder the first time: `mkdir -p docs/adr`. The template doesn't include it.
+2. Copy the format below to `docs/adr/001-short-title.md`. Use the next free number.
+3. Open a pull request with status `proposed`. The discussion happens there.
+4. When it is agreed, set the status to `accepted` and merge.
+5. If it departs from the template, add a row to "Deviations from template" in `PROJECT.md`.
+
+## A filled-in example
+
+```md
+# ADR-001: Update payments over a WebSocket
+
+- **Status:** accepted · 2026-12-24
+
+## Context
+
+A payment takes 2 to 30 seconds to confirm. With the template's request-only client,
+the customer has to pull to refresh, and staff in shops wait for it.
+
+## Decision
+
+Open a WebSocket while the payment screen is visible. When a message arrives, refresh
+the payments query. The message carries only an id, never payment data.
+
+## Consequences
+
+- The confirmation shows without a refresh.
+- The server must keep connections open, which costs more.
+- We need a fallback: the screen also refreshes every 15 seconds.
+
+## Alternatives
+
+- **Polling every 2 seconds:** simple, but too much load at busy hours.
+- **Push notifications:** customers can turn them off.
+```
+
+## What makes it useful
+
+- Describe the problem in "Context" without naming the solution.
+- List at least one bad consequence. Every decision has one.
+- Say in one line why you rejected each alternative.
+- Keep it under a page.
+
+## Change your mind
+
+Don't rewrite an accepted ADR. Write a new one, and set the old one's status to `superseded by ADR-007`. The old text then still explains the old code.
+
+The template's own [decisions](/docs/adr) are more examples. A good one to read first is [ADR-002](/docs/adr/002-zustand-tanstack-query).

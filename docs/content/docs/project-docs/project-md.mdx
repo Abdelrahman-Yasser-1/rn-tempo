@@ -1,0 +1,80 @@
+---
+title: Write PROJECT.md
+description: Fill in the one page that tells a new teammate what this app is and how it ships.
+---
+
+`PROJECT.md` is in the root of a new project, with empty sections. It answers the questions a new developer asks in the first week. `AGENTS.md` sends AI tools to it for context too.
+
+Spend 20 minutes on it at the start. Leave out what you don't know yet: an empty row is better than a guess.
+
+## The sections
+
+| Section | Write |
+| --- | --- |
+| Product | What the app does, for whom, and the three most important things people do in it |
+| Domain glossary | Words with a special meaning in your business |
+| Environments and URLs | The API address and deep link of each environment |
+| Integrations | Outside services, and what you use them for |
+| Deviations from template | What you changed from the template, each with a link to its [ADR](/docs/project-docs/adr) |
+| Team contacts | Who to ask about what |
+| Release process | Branches, versions, who approves, how a hotfix ships |
+
+Never put passwords, keys or tokens in this file. It is committed.
+
+## A filled-in example
+
+The company and the addresses are made up.
+
+```md
+# Project
+
+## Product
+
+Acme Wallet lets customers of Acme shops pay with their phone and collect points.
+Main journeys: pay in a shop, check past payments, spend points.
+
+## Domain glossary
+
+| Term     | Meaning                                                        |
+| -------- | -------------------------------------------------------------- |
+| Payment  | Money that left the customer's card. A refund is not a payment. |
+| Points   | Loyalty credit. 100 points are worth 1 euro.                   |
+
+## Environments and URLs
+
+| Env     | API base URL                   | Deep link scheme / host | Notes                    |
+| ------- | ------------------------------ | ----------------------- | ------------------------ |
+| dev     | https://api.dev.acme.example   | acme-wallet-dev         | Reset every night        |
+| staging | https://api.stg.acme.example   | acme-wallet-staging     | Used by QA               |
+| prod    | https://api.acme.example       | acme-wallet             |                          |
+
+## Integrations
+
+- Firebase Crashlytics: crash reports, in staging and prod.
+- Payments: our own backend. The app never sees card numbers.
+
+## Deviations from template
+
+| Deviation                     | ADR                                          |
+| ----------------------------- | -------------------------------------------- |
+| Payments refresh on a socket  | [ADR-001](docs/adr/001-payment-updates.md)   |
+
+## Release process
+
+Every second Tuesday from `main`. QA signs off on staging, the tech lead approves prod.
+```
+
+A good glossary entry settles an argument. "Payment: a payment" helps nobody. "A refund is not a payment" tells a developer which rows to show.
+
+## Shared context for specs
+
+Two more files give background to every spec, so that a spec doesn't have to repeat it:
+
+- `specs/product.md`: vision, personas, and targets for speed, accessibility, security and offline use.
+- `specs/tech.md`: integrations, where the API contract lives, and limits such as the oldest OS version.
+
+Some sections are in both `PROJECT.md` and `specs/`, such as the glossary and the environments. Fill in one and link to it from the other, so that they can't disagree.
+
+## Keep it current
+
+Change `PROJECT.md` in the same pull request as the thing it describes. No check reads this file, so reviewers have to ask for it.
