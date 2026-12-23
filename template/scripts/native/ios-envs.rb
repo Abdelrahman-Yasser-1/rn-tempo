@@ -20,11 +20,13 @@ require 'xcodeproj'
 BASE_BUNDLE_ID = 'com.rntempo.app'
 
 # Per-environment values (docs: specs/PLAN.md section B2). Unknown env keys fall back to derived values.
+# #region env-meta
 ENV_META = {
   'dev' => { display_name: 'Tempo Dev', url_scheme: 'tempo-dev', bundle_suffix: '.dev', icon: 'AppIcon-Dev' },
   'staging' => { display_name: 'Tempo Stg', url_scheme: 'tempo-staging', bundle_suffix: '.staging', icon: 'AppIcon-Staging' },
   'prod' => { display_name: 'Tempo', url_scheme: 'tempo', bundle_suffix: '', icon: 'AppIcon' }
 }.freeze
+# #endregion env-meta
 
 # Build settings that the xcconfig files own. They must be removed from the target configurations,
 # because explicit target settings take precedence over xcconfig values.

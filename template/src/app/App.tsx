@@ -96,6 +96,7 @@ function AppContent() {
   // @tempo-feature:push-notifications:end
   useShakeToOpenDebugMenu();
 
+  // #region startup-gate
   if (bootstrap.status === 'loading') {
     // The native splash is still visible; nothing to draw yet.
     return null;
@@ -113,6 +114,7 @@ function AppContent() {
       {DevTools ? <DevTools /> : null}
     </>
   );
+  // #endregion startup-gate
 }
 
 /** Application root: providers, then startup gate, then navigation. */

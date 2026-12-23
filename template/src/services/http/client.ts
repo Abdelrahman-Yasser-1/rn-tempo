@@ -183,6 +183,7 @@ function refreshAccessToken(): Promise<RefreshOutcome> {
 
 const BEARER_PREFIX = 'Bearer ';
 
+// #region handle-unauthorized
 async function handleUnauthorized(error: unknown): Promise<never> {
   if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) {
     throw error;
@@ -220,6 +221,7 @@ async function handleUnauthorized(error: unknown): Promise<never> {
   config.isRetry = true;
   return httpClient.request(config);
 }
+// #endregion handle-unauthorized
 
 httpClient.interceptors.response.use((response) => response, handleUnauthorized);
 

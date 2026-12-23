@@ -63,6 +63,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="${primaryLauncherCategory}" />
         </intent-filter>
+        <!-- #region deep-links -->
         <!-- Custom scheme deep link, e.g. tempo-dev://items/1 (per-flavor via manifestPlaceholders). -->
         <intent-filter>
             <action android:name="android.intent.action.VIEW" />
@@ -81,6 +82,7 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" android:host="${deepLinkHost}" />
         </intent-filter>
+        <!-- #endregion deep-links -->
       </activity>
 
       <!-- @tempo-feature:app-icons:start -->

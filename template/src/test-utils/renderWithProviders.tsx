@@ -61,6 +61,7 @@ async function createProviders(options: Readonly<RenderWithProvidersOptions>) {
   return { queryClient, Wrapper };
 }
 
+// #region render-with-providers
 /** Renders `ui` inside the app providers and returns RNTL's result plus a `userEvent` instance. */
 export async function renderWithProviders(
   ui: ReactElement,
@@ -70,6 +71,7 @@ export async function renderWithProviders(
   const result = await render(ui, { wrapper: Wrapper });
   return { ...result, queryClient, user: userEvent.setup() };
 }
+// #endregion render-with-providers
 
 /** Renders `callback` as a hook inside the app providers and returns RNTL's result plus the query client. */
 export async function renderHookWithProviders<Result>(
