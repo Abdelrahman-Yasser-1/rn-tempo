@@ -30,6 +30,31 @@
       "file": "package.json",
       "op": "remove",
       "path": "/scripts/storybook:generate"
+    },
+    {
+      "file": "src/locales/en/app.json",
+      "op": "remove",
+      "path": "/debug/storybook"
+    },
+    {
+      "file": "src/locales/ar/app.json",
+      "op": "remove",
+      "path": "/debug/storybook"
+    },
+    {
+      "file": "src/locales/es/app.json",
+      "op": "remove",
+      "path": "/debug/storybook"
+    },
+    {
+      "file": "src/locales/de/app.json",
+      "op": "remove",
+      "path": "/debug/storybook"
+    },
+    {
+      "file": "src/locales/fr/app.json",
+      "op": "remove",
+      "path": "/debug/storybook"
     }
   ],
   "postRemove": [
