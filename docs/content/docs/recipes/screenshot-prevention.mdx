@@ -120,9 +120,7 @@ Add the library's own mock to `jest.setup.ts`:
 
 ```ts title="jest.setup.ts"
 jest.mock('react-native-capture-protection', () =>
-  jest.requireActual<object>(
-    'react-native-capture-protection/jest/capture-protection-mock',
-  ),
+  jest.requireActual<object>('react-native-capture-protection/jest/capture-protection-mock'),
 );
 ```
 

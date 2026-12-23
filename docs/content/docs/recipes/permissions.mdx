@@ -78,7 +78,6 @@ The service gives each permission one name for both platforms. It is the only fi
 ```ts title="src/services/permissions/permissions.ts"
 import { Platform } from 'react-native';
 import {
-  check,
   PERMISSIONS,
   request,
   type Permission as NativePermission,
@@ -100,11 +99,6 @@ function nativeName(permission: AppPermission): NativePermission {
   return Platform.OS === 'ios' ? names.ios : names.android;
 }
 
-/** Reads the status without showing a dialog. */
-export function checkPermission(permission: AppPermission): Promise<AppPermissionStatus> {
-  return check(nativeName(permission));
-}
-
 /** Shows the system dialog when the system still allows it, and returns the answer. */
 export function requestPermission(permission: AppPermission): Promise<AppPermissionStatus> {
   return request(nativeName(permission));
@@ -115,11 +109,11 @@ export function requestPermission(permission: AppPermission): Promise<AppPermiss
 | --- | --- | --- |
 | `granted` | The user said yes. | Continue. |
 | `limited` | The user gave partial access, for example some photos. | Continue. |
-| `denied` | Not asked yet, or refused but you may ask again. | Request it. |
+| `denied` | Refused, but you may ask again. | Ask again the next time the user needs the feature. |
 | `blocked` | Refused, and the system will not show the dialog again. | Send the user to Settings. |
 | `unavailable` | The device does not have the feature, or the permission is not in the Podfile list. | Hide the feature. |
 
-On Android, `checkPermission` never returns `blocked`. Only `requestPermission` can tell you that.
+The library also has a `check` function that reads the status without a dialog. On Android it never returns `blocked`, so this recipe uses `request`.
 
 ## 5. The hook
 

@@ -83,7 +83,7 @@ import {
   type RemoteConfig,
 } from '@react-native-firebase/remote-config';
 
-import { ENV } from '@config/env';
+import { isProd } from '@config/env';
 import { isFirebaseEnabled } from '@services/firebase/firebase';
 import { FLAG_DEFAULTS, type FlagKey } from '@services/flags/flags';
 import { logger } from '@services/logger/logger';
@@ -118,7 +118,7 @@ export async function fetchFirebaseFlags(): Promise<AppConfig['flags']> {
     const remoteConfig = getRemoteConfig();
     remoteConfig.settings = {
       fetchTimeoutMillis: FETCH_TIMEOUT_MS,
-      minimumFetchIntervalMillis: ENV.APP_ENV === 'prod' ? PROD_FETCH_INTERVAL_MS : 0,
+      minimumFetchIntervalMillis: isProd ? PROD_FETCH_INTERVAL_MS : 0,
     };
     await refresh(remoteConfig);
 
