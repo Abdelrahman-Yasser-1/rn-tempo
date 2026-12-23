@@ -1,0 +1,86 @@
+---
+title: Tooling
+description: The config files that build and check your code, what each one does, and when to change it.
+---
+
+These files configure the tools that turn your code into an app and the tools that check it. You will rarely change them. Read this page to know which file to open when one of them complains.
+
+| File | Tool | Its job |
+| --- | --- | --- |
+| `tsconfig.json` | TypeScript | Type rules and import aliases |
+| `babel.config.js` | Babel | Turns TypeScript and new syntax into code the app can run |
+| `metro.config.js` | Metro | Packs all files into one bundle |
+| `eslint.config.mjs` | ESLint | Code rules |
+| `prettier.config.mjs` | Prettier | Code layout |
+| `.ls-lint.yml` | ls-lint | File and folder names |
+| `knip.json` | Knip | Finds code nobody uses |
+
+The shared rules live in four packages: `@rn-tempo/tsconfig`, `@rn-tempo/eslint-config`, `@rn-tempo/prettier-config` and `@rn-tempo/commitlint-config`. The files in your project load them and add what is specific to you.
+
+## TypeScript and the aliases
+
+An alias is a short import path: `@services/http/client` instead of `../../../services/http/client`.
+
+<AnnotatedCode file="template/tsconfig.json" highlight="7-18">
+  <Note line={2}>React Native's settings first, then the stricter ones of the template.</Note>
+  <Note line={7}>The only place where aliases are written. Babel, Jest and ESLint read them from here.</Note>
+</AnnotatedCode>
+
+To add an alias, add one line to `paths`, then restart Metro with an empty cache (`yarn start --reset-cache`).
+
+## Babel
+
+<AnnotatedCode file="template/babel.config.js">
+  <Note line={9}>Zod 4 uses `export * as name`, which React Native's own preset does not handle.</Note>
+  <Note line={20}>Replaces `__APP_VERSION__` with the version from `package.json`.</Note>
+  <Note line={22}>Unistyles, the styling library, needs to see every file in `src/`.</Note>
+  <Note line={25}>`babelAliases()` turns the `tsconfig.json` paths into Babel aliases.</Note>
+  <Note line={28}>Runs animation code on the UI thread. It must be the last plugin, so add yours above it.</Note>
+</AnnotatedCode>
+
+## Metro
+
+<AnnotatedCode file="template/metro.config.js" highlight="20-30">
+  <Note line={23}>Read from your shell, not from the `.env` files. `yarn storybook` sets it.</Note>
+  <Note line={28}>Rozenite adds panels to React Native DevTools for queries, storage and network.</Note>
+  <Note line={29}>Off in production bundles.</Note>
+</AnnotatedCode>
+
+## ESLint
+
+<AnnotatedCode file="template/eslint.config.mjs">
+  <Note line={10}>Give each new runtime dependency an entry here.</Note>
+  <Note line={14}>Folders ESLint skips: native projects, generated files and test flows.</Note>
+  <Note line={31}>Turns on the folder and import rules.</Note>
+  <Note line={32}>Asks for a Storybook story for every shared component.</Note>
+</AnnotatedCode>
+
+[Lint rules](/docs/standards/lint-rules) explains the rules, and [Boundaries](/docs/architecture/boundaries) shows which folder may import which.
+
+## File names
+
+<AnnotatedCode file="template/.ls-lint.yml">
+  <Note line={4}>Plain TypeScript files are camelCase. Names such as `auth.store.ts` and `auth.api.ts` are allowed too.</Note>
+  <Note line={5}>Files with JSX hold a component, so they are PascalCase.</Note>
+</AnnotatedCode>
+
+## Unused code
+
+<AnnotatedCode file="template/knip.json">
+  <Note line={3}>Knip starts from these files and follows every import. What it never reaches is reported as unused.</Note>
+  <Note line={11}>Packages used in a way Knip cannot see.</Note>
+</AnnotatedCode>
+
+If Knip reports something you do need, first check that it is really imported. Add it to an ignore list only when the use is invisible to Knip, such as a native-only package.
+
+## Check your change
+
+| You changed | Run |
+| --- | --- |
+| `tsconfig.json` | `yarn typecheck` |
+| `babel.config.js`, `metro.config.js` | `yarn start --reset-cache`, then open the app. `yarn verify:bundle` checks the production bundle |
+| `eslint.config.mjs` | `yarn lint` and `yarn lint:deps` |
+| `.ls-lint.yml` | `yarn lint:files` |
+| `knip.json` | `yarn lint:deadcode` |
+
+Written for Babel 7, TypeScript 6.0, ESLint 10.13, Unistyles 3.6 and Knip 6.42.

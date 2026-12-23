@@ -1,0 +1,94 @@
+---
+title: Env files
+description: How a value travels from an .env file to your code, what each key does, and what a prod file needs.
+---
+
+An env file is a list of `KEY=value` lines with the settings of one environment: the API address, the log level, which services are on. Each environment has its own file.
+
+| File | In git? | Use |
+| --- | --- | --- |
+| `.env.example` | yes | The full list of keys. Copy it to start a new file |
+| `.env.dev` | yes | Dev settings. Never put a secret here |
+| `.env.staging`, `.env.prod` | no | Create them on your computer. CI writes them from secrets |
+| `.env` | no | A copy that the iOS build makes. Do not edit it |
+
+## From file to code
+
+1. The native build reads the file of the environment you build. Android picks it by flavor ([Android project](/docs/walkthrough/android)), iOS by scheme ([iOS project](/docs/walkthrough/ios)).
+2. `react-native-config` compiles the values into the app.
+3. `src/config/parseEnv.ts` checks and converts them.
+4. Your code reads the result from `ENV`.
+
+<Callout title="Rebuild after a change" type="warn">
+  The values are part of the native app. After you edit an env file, build the app again. Reloading the JavaScript is not enough.
+</Callout>
+
+<AnnotatedCode file="template/src/config/env.ts">
+  <Note line={9}>Runs when the app starts. A wrong value stops the app here, with a message that names the key.</Note>
+  <Note line={12}>Use these flags instead of comparing `APP_ENV` yourself.</Note>
+</AnnotatedCode>
+
+The checks are a Zod schema. Zod is a library that describes the shape of data and validates it.
+
+<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="13-16,52-60,77-83">
+  <Note line={5}>Env values are always text, so `true` and `false` are converted here.</Note>
+  <Note line={15}>Only these three names are accepted.</Note>
+  <Note line={24}>Text becomes a number. A key with a default may be missing.</Note>
+  <Note line={53}>A rule across two keys: pinning needs at least two pins.</Note>
+  <Note line={77}>A plain function, so a test can call it with any object.</Note>
+</AnnotatedCode>
+
+`src/config/constants.ts` holds two values that are the same in every environment: `APP_VERSION` and `APP_BUNDLE_ID`.
+
+## The keys
+
+| Key | What it does |
+| --- | --- |
+| `APP_ENV` | `dev`, `staging` or `prod` |
+| `API_BASE_URL` | Address of your API |
+| `API_TIMEOUT_MS` | How long a request may take |
+| `APP_CONFIG_PATH` | Path of the remote config, added to the API address |
+| `SSL_PINNING_ENABLED`, `SSL_PINS`, `DEVICE_INTEGRITY_ENABLED` | See [Security](/docs/walkthrough/security) |
+| `DEEP_LINK_SCHEME`, `DEEP_LINK_HOST` | See [Navigation and deep links](/docs/walkthrough/navigation#where-the-link-settings-live) |
+| `LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent`. See [Logger](/docs/architecture/logger) |
+| `STORYBOOK_ENABLED` | Validated, but Metro does not read it from here. Use `yarn storybook` |
+| `CRASH_REPORTING_ENABLED`, `CRASH_REPORTER` | See [Crashlytics](/docs/features/crashlytics#per-environment-control) |
+| `FIREBASE_ENABLED` | See [Firebase](/docs/features/firebase-core) |
+| `PUSH_ENABLED` | See [Push notifications](/docs/features/push-notifications#push-per-environment) |
+| `GOOGLE_MAPS_API_KEY` | Read by the Android build only. See [Maps](/docs/features/maps) |
+| `CMS_*` | See [CMS](/docs/features/cms) |
+
+## Create a staging or prod file
+
+1. Copy `.env.example` to `.env.prod`.
+2. Set `APP_ENV=prod`, your `API_BASE_URL` and `DEEP_LINK_SCHEME=tempo`. The scheme of each environment is in `.tempo.json`.
+3. Set `SSL_PINNING_ENABLED=true` and put at least two pins in `SSL_PINS`. While the `ssl-pinning` module is installed, a prod app with pinning off shows the security screen and goes no further.
+4. Set `LOG_LEVEL` to `warn` or higher, and turn on the services prod uses.
+5. Run `yarn lint:env`.
+
+## Add another environment
+
+[`tempo env add qa`](/docs/cli/env) creates the env file, the native setup and the scripts. A few lists of names are left for you:
+
+| File | Add |
+| --- | --- |
+| `src/config/parseEnv.ts` | The name in the `APP_ENV` list. Without it the app stops at startup |
+| `src/features/debug/screens/DebugMenuScreen/DebugMenuScreen.tsx` | The end of the app id, in `BUNDLE_SUFFIX`. `yarn typecheck` reminds you |
+| `ios/Podfile` | The debug and release configurations, then run `yarn pods` |
+| `fastlane/Fastfile` | An entry in `ENVS`, if you release this environment |
+| `.github/workflows/build.yml` | The name in the options of the `env` input, if GitHub builds it |
+
+## Comments
+
+Put each comment on its own line. `react-native-config` reads everything after `=` as the value, so a comment at the end of the line becomes part of it.
+
+## Check your change
+
+```sh
+yarn lint:env
+yarn jest src/config
+```
+
+`lint:env` compares the keys of every env file with `.env.example`. To add a key of your own, follow [Add an env var](/docs/guides/add-env-var).
+
+Written for react-native-config 1.7 and Zod 4.6.

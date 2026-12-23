@@ -1,0 +1,95 @@
+---
+title: Git hooks and commit messages
+description: What runs when you commit and push, how to write a commit message that passes, and how to add your own scope.
+---
+
+A git hook is a command that git runs for you at a fixed moment, such as just before a commit. The project uses hooks to stop secrets, broken code and unclear commit messages before they leave your computer. [Lefthook](https://lefthook.dev) runs them, and `lefthook.yml` lists them.
+
+`yarn install` installs the hooks. It skips this step in CI and when the folder is not a git repository yet. If you run `git init` later, run `yarn hooks:install` once.
+
+The secret scan needs `gitleaks` on your computer (`brew install gitleaks` on macOS).
+
+## What runs when
+
+<AnnotatedCode file="template/lefthook.yml">
+  <Note line={7}>`piped` runs the jobs one after another and stops at the first failure.</Note>
+  <Note line={9}>Refuses staging and prod env files, Firebase files and signing keys.</Note>
+  <Note line={12}>Looks for passwords and keys in the files you staged.</Note>
+  <Note line={17}>`stage_fixed` adds the repaired file to your commit.</Note>
+  <Note line={29}>Checks the types of the whole project, because a change can break a file you did not touch.</Note>
+  <Note line={33}>Adds a line to the message when an AI tool helped. See AI session logs.</Note>
+  <Note line={41}>Runs only the tests related to what changed since `origin/main`.</Note>
+</AnnotatedCode>
+
+## Write a commit message
+
+```text
+type(scope): subject
+```
+
+For example `feat(auth): add the resend code button`. The rules come from `@rn-tempo/commitlint-config`:
+
+| Part | Rule |
+| --- | --- |
+| `type` | One of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert` |
+| `scope` | Required, and from the list of scopes: `auth`, `navigation`, `theme`, `android`, `deps` and so on |
+| `subject` | Short, in lowercase, with no period at the end |
+| Whole first line | 100 characters at most |
+
+The type matters after the merge too: the release workflow reads it to choose the next version. See [Release](/docs/walkthrough/release#versions).
+
+<DoDont>
+  <Dont reason="No scope, starts with a capital, ends with a period.">
+
+```text
+feat: Added the resend button.
+```
+
+  </Dont>
+  <Do reason="A known type and scope, and a lowercase subject.">
+
+```text
+feat(auth): add the resend code button
+```
+
+  </Do>
+</DoDont>
+
+## Add a scope for your feature
+
+`commitlint.config.mjs` re-exports the shared rules. When you add a feature, replace its content so your feature's name is allowed:
+
+```js
+import { createConfig } from '@rn-tempo/commitlint-config';
+
+export default createConfig({ extraScopes: ['orders'] });
+```
+
+## Check your change
+
+Run a hook without committing. It works on the files you have staged:
+
+```sh
+yarn lefthook run pre-commit
+```
+
+Test a message without committing:
+
+```sh
+echo "feat(orders): add the order list" | yarn commitlint
+```
+
+CI checks every commit message and the pull request title again, so skipping the hooks only delays the error.
+
+## When a hook fails
+
+| Message | What to do |
+| --- | --- |
+| `Refusing to commit secrets` | Unstage the file. It should be ignored by git, not committed |
+| gitleaks reports a finding | Remove the secret from the file. If it was ever pushed, replace the secret as well |
+| `scope must be one of` | Use a scope from the list, or add yours as shown above |
+| `assets:check` fails | Run `yarn assets` and stage the result |
+
+`.gitleaks.toml` lists what the scan ignores: lockfile checksums and one fake key used in a test.
+
+Written for Lefthook 2.2 and commitlint 21.
