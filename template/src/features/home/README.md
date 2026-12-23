@@ -16,7 +16,7 @@ Route `Home` of the Home stack (`HomeStackParamList`), under the `HomeTab` tab.
 
 ## Data
 
-None. The screen reads no server data and owns no store.
+The greeting uses the signed-in user from `useMeQuery` of the auth feature. Home has no requests and no store of its own.
 
 ## Spec
 

@@ -25,7 +25,7 @@ export function loadExtraPatterns(redactFile) {
   }
 }
 
-/** Masks secrets and personal data before a prompt is written to a committed log. */
+/** Masks secrets and personal data before a prompt is written to the local session log. */
 export function redact(text, extraPatterns = []) {
   let out = String(text ?? '');
   for (const pattern of [...BUILT_IN_PATTERNS, ...extraPatterns]) {

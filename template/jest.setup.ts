@@ -46,7 +46,6 @@ jest.mock('@gorhom/bottom-sheet', () => {
   const BottomSheetFooter = ({ children }: { children?: ReactNode }) => children;
   return { ...mock, BottomSheetModal, BottomSheetFooter };
 });
-// Rozenite talks to the React Native DevTools frontend, which does not exist under Jest.
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual<object>('react-native-keyboard-controller/jest'),
 );
@@ -71,6 +70,7 @@ jest.mock('react-native-network-logger', () => {
     getBackHandler: jest.fn((back: () => void) => back),
   };
 });
+// Rozenite talks to the React Native DevTools frontend, which does not exist under Jest.
 jest.mock('@rozenite/mmkv-plugin', () => ({ useMMKVDevTools: jest.fn() }));
 jest.mock('@rozenite/network-activity-plugin', () => ({ useNetworkActivityDevTools: jest.fn() }));
 jest.mock('@rozenite/tanstack-query-plugin', () => ({ useTanStackQueryDevTools: jest.fn() }));

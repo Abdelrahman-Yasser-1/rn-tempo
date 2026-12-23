@@ -9,7 +9,7 @@ Sign in, register, reset a password and verify a one-time code, and own the sess
 Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the barrel differ, so update both together.
 
 - `ForgotPasswordScreen`: Request a reset code.
-- `LoginScreen`: Email and password sign in.
+- `LoginScreen`: Username and password sign in.
 - `OtpScreen`: Enter the code sent for registration or a password reset.
 - `RegisterScreen`: Create an account.
 - `authKeys`: Query key factory (`authKeys.me()`).
