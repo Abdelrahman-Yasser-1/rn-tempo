@@ -83,6 +83,7 @@ androidComponents {
 }
 // @tempo-feature:crashlytics:end
 
+// #region env-files
 // Maps each build variant (lowercase) to its env file. Must be set before the dotenv.gradle `apply from`.
 project.ext.envConfigFiles = [
     devdebug: ".env.dev", devrelease: ".env.dev",
@@ -90,6 +91,7 @@ project.ext.envConfigFiles = [
     proddebug: ".env.prod", prodrelease: ".env.prod",
 ]
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+// #endregion env-files
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -197,6 +199,7 @@ android {
         buildConfig true
     }
     flavorDimensions "environment"
+    // #region flavors
     productFlavors {
         dev {
             dimension "environment"
@@ -219,6 +222,7 @@ android {
             buildConfigField "String", "APP_ENV", "\"prod\""
         }
     }
+    // #endregion flavors
     signingConfigs {
         // Upload key: TEMPO_UPLOAD_* come from ~/.gradle/gradle.properties or the environment (CI).
         if (hasUploadKey) {
@@ -267,6 +271,7 @@ dependencies {
     }
 }
 
+// #region prod-signing-guard
 // prodRelease must never be silently signed with the debug keystore. Opt in for local testing with
 // `-PtempoAllowDebugSigning=true` (or env TEMPO_ALLOW_DEBUG_SIGNING=true).
 // The check looks at the tasks that actually sign/package prod release output, so it also covers
@@ -286,3 +291,4 @@ gradle.taskGraph.whenReady { graph ->
         }
     }
 }
+// #endregion prod-signing-guard

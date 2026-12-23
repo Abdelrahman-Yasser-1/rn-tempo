@@ -155,6 +155,7 @@ end
 # @tempo-feature:crashlytics:end
 
 platform :android do
+  # #region android-lanes
   desc 'Build a release artifact. env:<dev|staging|prod> type:<apk|aab> (default apk, aab for prod)'
   lane :build do |options|
     path = android_artifact(env: tempo_env(options), type: options[:type])
@@ -187,6 +188,7 @@ platform :android do
       skip_upload_screenshots: true
     )
   end
+  # #endregion android-lanes
 
   # Runs assemble<Env>Release / bundle<Env>Release and returns the artifact path.
   private_lane :android_artifact do |options|

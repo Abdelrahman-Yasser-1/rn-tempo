@@ -77,6 +77,7 @@ export function isPublicPath(path: string): boolean {
   return path === '' || AUTH_PATHS.has(path);
 }
 
+// #region intercept-link
 /**
  * Applies the protected-link policy to an incoming URL: when signed out, a protected link is parked
  * in `pendingLink` and `null` is returned so the user lands on Login instead.
@@ -100,6 +101,7 @@ export function interceptLink(url: string | null | undefined): string | null {
   setPendingLink(url);
   return null;
 }
+// #endregion intercept-link
 
 // React Navigation's own "open this URL" callback, captured in `subscribe` so a parked link can be
 // replayed through the normal deep link pipeline once the user signs in.

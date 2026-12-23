@@ -47,6 +47,7 @@ export function createRootNavigator(screens: Readonly<AppScreens>) {
     screenOptions: { headerShown: false },
     screenLayout: ScreenErrorLayout,
     groups: {
+      // #region groups
       SignedOut: {
         if: useIsSignedOut,
         screens: { Auth: createAuthNavigator() },
@@ -73,6 +74,7 @@ export function createRootNavigator(screens: Readonly<AppScreens>) {
               },
             },
           }),
+      // #endregion groups
     },
     screens: {
       NotFound: { screen: screens.NotFound, linking: '*' },
