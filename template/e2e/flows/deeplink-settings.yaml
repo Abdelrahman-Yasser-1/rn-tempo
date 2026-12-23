@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+  LINK_SCHEME: ${LINK_SCHEME || "tempo-dev"}
+---
+# A link that needs a session waits until the user signs in, then opens its screen.
+- runFlow: ../subflows/launch-clean.yaml
+- openLink: ${LINK_SCHEME}://settings/language
+- assertVisible:
+    id: login-screen
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: language-screen
+    timeout: 15000
+# With a session it opens at once.
+- openLink: ${LINK_SCHEME}://settings/theme
+- extendedWaitUntil:
+    visible:
+      id: theme-screen
+    timeout: 15000
