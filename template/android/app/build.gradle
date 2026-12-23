@@ -71,12 +71,13 @@ afterEvaluate {
 // "crashlytics_ndk_enabled": true in firebase.json (see the Crashlytics docs page).
 apply plugin: "com.google.firebase.crashlytics"
 androidComponents {
-    onVariants(selector().all()) { variant ->
-        def isFirebaseOn = readFlavorEnv(variant.flavorName, "FIREBASE_ENABLED") == "true"
-        def crashlytics = variant.getExtension(com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsVariantExtension)
-        if (crashlytics != null && !isFirebaseOn) {
-            crashlytics.mappingFileUploadEnabled.set(false)
-            crashlytics.nativeSymbolUploadEnabled.set(false)
+    // finalizeDsl, not onVariants: the plugin decides in its own onVariants callback, which runs before ours.
+    finalizeDsl { extension ->
+        extension.productFlavors.each { flavor ->
+            if (readFlavorEnv(flavor.name, "FIREBASE_ENABLED") != "true") {
+                flavor.firebaseCrashlytics.mappingFileUploadEnabled = false
+                flavor.firebaseCrashlytics.nativeSymbolUploadEnabled = false
+            }
         }
     }
 }
