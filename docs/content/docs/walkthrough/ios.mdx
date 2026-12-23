@@ -1,0 +1,89 @@
+---
+title: iOS project
+description: How the iOS project builds three apps, why a script writes the Xcode settings, and how to change them safely.
+---
+
+The `ios/` folder builds the same three apps as Android: dev, staging and prod. In Xcode, each environment has a scheme (what you pick next to the Run button) and two build configurations, one for debug and one for release.
+
+A script creates all of this, so nobody has to click through Xcode or merge its project file by hand.
+
+| File | What it holds | Edit by hand? |
+| --- | --- | --- |
+| `scripts/native/ios-envs.rb` | The script that writes the environments | Yes, this is the source |
+| `ios/Config/<Env>.*.xcconfig` | Settings of each environment | No, the script writes them |
+| `ios/Config/Version.xcconfig` | The app version | No, the release workflow writes it |
+| `ios/TempoApp.xcodeproj` | The Xcode project | Avoid it |
+| `ios/Podfile` | Native libraries, installed by CocoaPods | Yes |
+| `ios/TempoApp/Info.plist` | App information and permission texts | Yes |
+| `ios/TempoApp/AppDelegate.swift`, `SceneDelegate.swift` | Native start of the app | Rarely |
+
+## The environment table
+
+<AnnotatedCode file="template/scripts/native/ios-envs.rb" region="env-meta">
+  <Note line={2}>Name under the icon, link scheme, end of the bundle id, and icon set for dev.</Note>
+</AnnotatedCode>
+
+The script turns each row into config files. An xcconfig file is a text file with Xcode build settings. This is the one for dev:
+
+<AnnotatedCode file="template/ios/Config/Dev.shared.xcconfig">
+  <Note line={2}>Brings in the version, which is the same for every environment.</Note>
+  <Note line={3}>The bundle id: how iOS tells one app from another.</Note>
+  <Note line={9}>`Info.plist` reads this value to register the deep link scheme.</Note>
+</AnnotatedCode>
+
+The script also gives each scheme a step that runs before the build and copies `.env.<env>` to `.env`. That is how `react-native-config` finds the right values. See [Env files](/docs/walkthrough/env-files).
+
+## Change an environment setting
+
+1. Edit the table in `scripts/native/ios-envs.rb`.
+2. Run `yarn ios:envs`. Running it again changes nothing, so it is safe to repeat.
+3. Run `yarn pods`.
+4. Look at the diff before you commit.
+
+To add or remove an environment, use [`tempo env`](/docs/cli/env). It calls the script for you, but it does not edit the `Podfile`. Add or remove the two configurations there yourself, then run `yarn pods`.
+
+<Callout title="Web links are overwritten" type="warn">
+  `yarn ios:envs` also writes `ios/TempoApp/TempoApp.entitlements`, with an empty list of web domains. If you add an `applinks:` entry there, the next run removes it. Put your domain in the text the script writes, not only in the file.
+</Callout>
+
+## Podfile
+
+A pod is a native iOS library. React Native libraries bring their own pods, so you rarely add one yourself.
+
+<AnnotatedCode file="template/ios/Podfile" highlight="10-15,18-27,59-69">
+  <Note line={12}>Tells CocoaPods which configurations are debug and which are release. Add yours here if you add an environment.</Note>
+  <Note line={22}>Firebase needs dynamic frameworks.</Note>
+  <Note line={30}>Finds the native code of your npm packages.</Note>
+  <Note line={59}>Raises old pods to the app's minimum iOS version, so they still build.</Note>
+</AnnotatedCode>
+
+Run `yarn pods` after you install or remove a package with native code. Do not delete `ios/build` afterwards: `pod install` writes generated React Native code there.
+
+## Launcher icons
+
+| Script | What it does |
+| --- | --- |
+| `yarn icons:render` | Turns the SVG artwork in `src/assets/icons-source/svg/` into PNG files |
+| `yarn icons` | Makes every icon size for both platforms, and adds a DEV or STG ribbon |
+
+The environments and ribbon texts come from `.tempo.json`. See [App icons](/docs/features/app-icons).
+
+## When you change these files
+
+| You want to | Do this |
+| --- | --- |
+| Rename the app or change its id | [`tempo rename`](/docs/cli/rename) |
+| Ask for a permission | Add its usage text to `Info.plist` |
+| Add a font | Put it with the other fonts and run `yarn fonts:link` |
+
+## Check your change
+
+```sh
+yarn ios:envs
+git diff ios
+yarn ios:dev
+```
+
+After `yarn ios:envs`, the diff should show only what you meant to change. `yarn test:node` also checks that the native version still matches `package.json`. No iOS build was run while this page was written.
+
+Written for React Native 0.88 and react-native-config 1.7.
