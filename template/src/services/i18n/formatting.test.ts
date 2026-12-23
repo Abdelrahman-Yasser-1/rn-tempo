@@ -57,6 +57,7 @@ describe('formatting inside messages', () => {
     expect(translate('day', { date: DAY }, 'en')).toBe('On November 18, 2026');
     expect(translate('day', { date: DAY }, 'ar')).toContain('نوفمبر');
   });
+  // @tempo-feature:samples:start
 
   test('AC-N-4: the item details sentences format numbers inside the message', async () => {
     await initI18nInstance('en');
@@ -64,6 +65,7 @@ describe('formatting inside messages', () => {
     expect(i18n.t('details.stock', { ns: 'items', stock: 12345 })).toBe('In stock: 12,345');
     expect(i18n.t('details.rating', { ns: 'items', rating: 4.5 })).toBe('Rating: 4.5 / 5');
   });
+  // @tempo-feature:samples:end
 
   test('AC-N-4: the slot sheet title keeps Latin digits in Arabic', async () => {
     await initI18nInstance('ar');
@@ -98,6 +100,7 @@ describe('formatting inside messages', () => {
     expect(translate('day', { date: DAY }, 'de')).toBe('On 18. November 2026');
     expect(translate('day', { date: DAY }, 'fr')).toBe('On 18 novembre 2026');
   });
+  // @tempo-feature:samples:start
 
   test.each(['es', 'de', 'fr'] as const)(
     'AC-L-4: the item details sentences format numbers in %s',
@@ -109,4 +112,5 @@ describe('formatting inside messages', () => {
       expect(stock).toContain(new Intl.NumberFormat(lng).format(12345));
     },
   );
+  // @tempo-feature:samples:end
 });

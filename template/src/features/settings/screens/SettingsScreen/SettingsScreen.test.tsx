@@ -2,9 +2,7 @@ import { screen, waitFor } from '@testing-library/react-native';
 
 import { ENV } from '@config/env'; // @tempo-feature:push-notifications
 import { useAuthStore } from '@features/auth';
-// @tempo-feature:app-icons:start
-import { appIconService } from '@services/app-icon';
-// @tempo-feature:app-icons:end
+import { appIconService } from '@services/app-icon'; // @tempo-feature:app-icons
 import { createUser } from '@test-utils/factories/user';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -64,8 +62,8 @@ describe('SettingsScreen', () => {
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('AppIcon');
   });
   // @tempo-feature:app-icons:end
-
   // @tempo-feature:push-notifications:start
+
   test('shows the Notifications row between Theme and About when push is on', async () => {
     jest.replaceProperty(ENV, 'FIREBASE_ENABLED', true);
     jest.replaceProperty(ENV, 'PUSH_ENABLED', true);

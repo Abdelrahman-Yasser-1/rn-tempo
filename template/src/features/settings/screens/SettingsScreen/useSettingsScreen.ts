@@ -4,9 +4,7 @@ import { useState } from 'react';
 
 import { useLogout } from '@features/auth';
 import { TEXT_SIZE_OPTIONS } from '@features/settings/constants';
-// @tempo-feature:app-icons:start
-import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon';
-// @tempo-feature:app-icons:end
+import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon'; // @tempo-feature:app-icons
 import type { SettingsStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
 import { useAppTheme } from '@theme/index';

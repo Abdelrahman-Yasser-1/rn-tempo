@@ -1,13 +1,9 @@
-// @tempo-feature:samples:start
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-// @tempo-feature:samples:end
+import { useNavigation } from '@react-navigation/native'; // @tempo-feature:samples
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'; // @tempo-feature:samples
 import { useTranslation } from 'react-i18next';
 
 import { useCurrentUser, useMeQuery } from '@features/auth';
-// @tempo-feature:samples:start
-import type { HomeStackParamList } from '@navigation/types';
-// @tempo-feature:samples:end
+import type { HomeStackParamList } from '@navigation/types'; // @tempo-feature:samples
 import { useRefreshOnFocus } from '@shared/hooks';
 
 /** Logic of the home screen: greeting from the freshest user, refresh on focus and navigation. */
@@ -26,8 +22,8 @@ export function useHomeScreen() {
   const context = gender === 'male' || gender === 'female' ? gender : undefined;
   const greeting =
     firstName === undefined ? t('greetingFallback') : t('greeting', { name: firstName, context });
-
   // @tempo-feature:samples:start
+
   const onBrowseItems = () => {
     navigation.navigate('ItemsList');
   };

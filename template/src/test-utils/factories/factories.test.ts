@@ -1,8 +1,6 @@
 import { UserSchema } from '@features/auth';
 
-// @tempo-feature:samples:start
-import { createItem } from './item';
-// @tempo-feature:samples:end
+import { createItem } from './item'; // @tempo-feature:samples
 import { createUser } from './user';
 
 describe('factories', () => {
@@ -14,8 +12,8 @@ describe('factories', () => {
     expect(second.firstName).toBe('Emily');
     expect(second.id).not.toBe(first.id);
   });
-
   // @tempo-feature:samples:start
+
   test('createItem builds unique items with overrides', () => {
     const first = createItem();
     const second = createItem({ price: 1 });

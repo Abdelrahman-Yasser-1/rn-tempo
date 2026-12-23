@@ -1,3 +1,4 @@
+import type { CrashReporterName } from '@config/crashReporters';
 import { ENV } from '@config/env';
 import { logger } from '@services/logger/logger';
 import { STORAGE_KEYS } from '@services/storage/keys';
@@ -27,10 +28,12 @@ const mockReporter: jest.Mocked<CrashReporter> = {
   setAttributes: jest.fn(),
 };
 const mockProvider = { isAvailable: true };
+/** Any name but `none`: the registry is mocked, so these tests hold with every set of providers. */
+const REPORTER = 'some-provider' as string as CrashReporterName;
 
 jest.mock('./registry', () => ({
   createCrashReporter: () => mockReporter,
-  isCrashReporterAvailable: () => mockProvider.isAvailable,
+  isCrashReporterAvailable: (name: string) => name !== 'none' && mockProvider.isAvailable,
 }));
 
 const store = new Map<string, boolean>();
@@ -39,7 +42,7 @@ function setDev(isDev: boolean): void {
   Object.defineProperty(globalThis, '__DEV__', { value: isDev, configurable: true });
 }
 
-function configure(env: { enabled: boolean; reporter: 'none' | 'crashlytics' }): void {
+function configure(env: { enabled: boolean; reporter: CrashReporterName }): void {
   jest.replaceProperty(ENV, 'CRASH_REPORTING_ENABLED', env.enabled);
   jest.replaceProperty(ENV, 'CRASH_REPORTER', env.reporter);
 }
@@ -58,7 +61,7 @@ beforeEach(() => {
     store.set(key, isOn);
   });
   jest.replaceProperty(ENV, 'APP_ENV', 'staging');
-  configure({ enabled: true, reporter: 'crashlytics' });
+  configure({ enabled: true, reporter: REPORTER });
 });
 
 afterAll(() => {
@@ -67,10 +70,10 @@ afterAll(() => {
 
 describe('which environments report', () => {
   test.each([
-    [true, 'crashlytics', true, true],
-    [false, 'crashlytics', true, false],
+    [true, REPORTER, true, true],
+    [false, REPORTER, true, false],
     [true, 'none', true, false],
-    [true, 'crashlytics', false, false],
+    [true, REPORTER, false, false],
   ] as const)(
     'enabled=%s reporter=%s available=%s gives configured=%s',
     (isEnabled, reporter, isAvailable, isConfigured) => {
@@ -82,7 +85,7 @@ describe('which environments report', () => {
   );
 
   test('a build that is not configured never starts a provider and forces collection off', async () => {
-    configure({ enabled: false, reporter: 'crashlytics' });
+    configure({ enabled: false, reporter: REPORTER });
 
     await initCrashReporting();
     recordError(new Error('x'));
@@ -96,7 +99,7 @@ describe('which environments report', () => {
   test('CRASH_REPORTER=none or an unavailable provider touches no SDK', async () => {
     configure({ enabled: true, reporter: 'none' });
     await initCrashReporting();
-    configure({ enabled: true, reporter: 'crashlytics' });
+    configure({ enabled: true, reporter: REPORTER });
     mockProvider.isAvailable = false;
     await initCrashReporting();
 

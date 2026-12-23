@@ -94,8 +94,8 @@ describe('useHomeScreen', () => {
 
     expect(mockRefreshOnFocus).toHaveBeenCalledWith(expect.any(Function));
   });
-
   // @tempo-feature:samples:start
+
   test('onBrowseItems opens the items list', async () => {
     const { result } = await renderHookWithProviders(() => useHomeScreen());
 

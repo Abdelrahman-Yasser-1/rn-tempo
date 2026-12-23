@@ -3,9 +3,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { ENV } from '@config/env';
 import { initI18nInstance } from '@services/i18n/i18n';
 import { tokenStore } from '@services/secure-storage/tokenStore';
-// @tempo-feature:ssl-pinning:start
-import * as pinning from '@services/security/pinning/pinning';
-// @tempo-feature:ssl-pinning:end
+import * as pinning from '@services/security/pinning/pinning'; // @tempo-feature:ssl-pinning
 import { STORAGE_KEYS } from '@services/storage/keys';
 import { initStorage, storage } from '@services/storage/storage';
 import { server } from '@test-utils/msw/server';
@@ -82,8 +80,8 @@ describe('httpClient request interceptor', () => {
     expect(response.data.from).toBe('override');
   });
 });
-
 // @tempo-feature:ssl-pinning:start
+
 describe('httpClient pinning gate', () => {
   test('AC-6: blocks requests until pinning is ready when pinning is enabled', async () => {
     jest.replaceProperty(ENV, 'SSL_PINNING_ENABLED', true);
@@ -249,8 +247,8 @@ describe('httpClient token refresh', () => {
     expect(unauthorized).toHaveBeenCalledTimes(1);
     jest.restoreAllMocks();
   });
-
   // @tempo-feature:ssl-pinning:start
+
   test('a refresh blocked by pinning rejects without reaching the network or signing out', async () => {
     jest.replaceProperty(ENV, 'SSL_PINNING_ENABLED', true);
     // The original request passes the gate; the refresh that follows does not.

@@ -1,9 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen } from '@features/home';
-// @tempo-feature:samples:start
-import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items';
-// @tempo-feature:samples:end
+import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
 import { EditProfileScreen, ProfileScreen } from '@features/profile';
 import {
   AboutScreen,
@@ -15,9 +13,7 @@ import {
   TextSizeScreen,
   ThemeScreen,
 } from '@features/settings';
-// @tempo-feature:cms:start
-import { WhatsNewScreen } from '@features/whats-new';
-// @tempo-feature:cms:end
+import { WhatsNewScreen } from '@features/whats-new'; // @tempo-feature:cms
 
 import { LINK_PATHS } from './linking';
 import { ScreenErrorLayout } from './ScreenErrorLayout';

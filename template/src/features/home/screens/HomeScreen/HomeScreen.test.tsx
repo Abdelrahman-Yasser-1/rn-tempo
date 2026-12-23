@@ -1,12 +1,14 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native'; // @tempo-feature:samples
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { screen, waitFor } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
+import { waitFor } from '@testing-library/react-native'; // @tempo-feature:samples
 import { http, HttpResponse } from 'msw';
 
 import { useAuthStore } from '@features/auth';
 import type { HomeStackParamList } from '@navigation/types';
 import { useNetworkStore } from '@services/network/network';
-import { Button, Text } from '@shared/components';
+import { Header } from '@shared/components/Header'; // @tempo-feature:samples
+import { Text } from '@shared/components/Text'; // @tempo-feature:cms
 import { createUser } from '@test-utils/factories/user';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -15,22 +17,14 @@ import { HomeScreen } from './HomeScreen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
+// @tempo-feature:samples:start
 /** Stands in for the samples list so Home's navigation can be observed and returned from. */
 function ItemsListStub() {
   const navigation = useNavigation();
-  return (
-    <>
-      <Text>Items list stub</Text>
-      <Button
-        title="Return to home"
-        onPress={() => {
-          navigation.goBack();
-        }}
-      />
-    </>
-  );
+  return <Header title="Items list stub" onBack={navigation.goBack} />;
 }
 
+// @tempo-feature:samples:end
 // @tempo-feature:cms:start
 /** Stands in for What's new so the Home entry's navigation can be observed. */
 function WhatsNewStub() {
@@ -43,7 +37,9 @@ function HomeStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Home" component={HomeScreen} />
+      {/* @tempo-feature:samples:start */}
       <Stack.Screen name="ItemsList" component={ItemsListStub} />
+      {/* @tempo-feature:samples:end */}
       {/* @tempo-feature:cms:start */}
       <Stack.Screen name="WhatsNew" component={WhatsNewStub} />
       {/* @tempo-feature:cms:end */}
@@ -106,6 +102,7 @@ describe('HomeScreen', () => {
 
     expect(screen.queryByText('You are offline')).not.toBeOnTheScreen();
   });
+  // @tempo-feature:samples:start
 
   test('AC-3: regaining focus refetches the current user, but the first focus does not', async () => {
     const currentUser = mockCurrentUser('Ada');
@@ -117,7 +114,7 @@ describe('HomeScreen', () => {
     expect(await screen.findByText('Items list stub')).toBeOnTheScreen();
     expect(currentUser).toHaveBeenCalledTimes(1);
 
-    await user.press(screen.getByRole('button', { name: 'Return to home' }));
+    await user.press(screen.getByRole('button', { name: 'Back' }));
 
     await waitFor(() => {
       expect(currentUser).toHaveBeenCalledTimes(2);
@@ -132,6 +129,7 @@ describe('HomeScreen', () => {
 
     expect(await screen.findByText('Items list stub')).toBeOnTheScreen();
   });
+  // @tempo-feature:samples:end
   // @tempo-feature:cms:start
 
   test("AC-C-3: the What's new entry opens the announcements", async () => {
