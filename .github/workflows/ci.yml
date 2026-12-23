@@ -53,9 +53,7 @@ jobs:
       - name: Install workspace packages
         working-directory: .
         run: yarn install --immutable
-      # The template's tests (`yarn test`, part of verify) run against the built engine of the linked local-backend
-      # package: its test kit starts the committed backend in memory.
-      - name: Build the tempo and local backend tools
+      - name: Build the tempo CLI
         working-directory: .
         run: yarn build:tools
       - run: yarn install --immutable
@@ -87,7 +85,7 @@ jobs:
       - name: Install workspace packages
         working-directory: .
         run: yarn install --immutable
-      - name: Build the tempo and local backend tools
+      - name: Build the tempo CLI
         working-directory: .
         run: yarn build:tools
       - run: yarn install --immutable

@@ -7,8 +7,8 @@ description: Serve your local backend over HTTPS with mkcert and make the iOS si
   The certificate authority (CA) you create here can sign a certificate for any site. Its private key stays on your machine, is never committed and is never copied to a device. Only the public `rootCA.pem` is installed on devices.
 </Callout>
 
-<Callout title="Using the Mockyard app?">
-  The [Mockyard guide](/docs/backend/local-backend) has a button for each step on this page (create the certificate, trust it on a simulator, send it to an emulator) and a QR code for a phone. This page shows the same steps in a terminal.
+<Callout title="Using the Mockrain app?">
+  Its **Settings** screen has a button for each step on this page and a QR code for a phone. This page shows the same steps in a terminal.
 </Callout>
 
 ## Why HTTPS locally
@@ -20,7 +20,7 @@ iOS App Transport Security, Android's network security config and SSL pinning al
 Install mkcert once (`brew install mkcert` on macOS; see the [mkcert installation notes](https://github.com/FiloSottile/mkcert#installation) for Linux and Windows). The CLI never downloads anything for you.
 
 ```sh
-npx @rn-tempo/local-backend certs backend
+yarn mockrain certs backend
 ```
 
 This writes `cert.pem`, `key.pem` and a copy of the public `rootCA.pem` to `backend/.data/certs` (the backend's `.data/` folder is already gitignored). The certificate covers `localhost`, `127.0.0.1`, `::1`, `10.0.2.2` (the Android emulator's name for your computer) and your current LAN IP. It does **not** change any trust store.
@@ -38,8 +38,8 @@ The server uses HTTPS when `cert.pem` and `key.pem` exist, and says so in the UR
 ### iOS simulator
 
 ```sh
-npx @rn-tempo/local-backend trust ios                   # the booted simulator
-npx @rn-tempo/local-backend trust ios --device <udid>   # a specific one
+yarn mockrain trust ios                   # the booted simulator
+yarn mockrain trust ios --device <udid>   # a specific one
 ```
 
 This runs `xcrun simctl keychain <device> add-root-cert`, which changes the simulator only. No `Info.plist` change is needed: `NSAllowsArbitraryLoads` stays `false`, and HTTPS to any host passes App Transport Security once the simulator trusts the CA. Restart the app afterwards.
@@ -47,7 +47,7 @@ This runs `xcrun simctl keychain <device> add-root-cert`, which changes the simu
 ### Android emulator
 
 ```sh
-npx @rn-tempo/local-backend trust android --serial <id>   # a specific emulator
+yarn mockrain trust android --serial <id>   # a specific emulator
 ```
 
 1. The command pushes `rootCA.pem` to `/sdcard/Download/` with `adb`.
@@ -82,7 +82,7 @@ Set the base URL in `.env.dev` (the lines are in `.env.example`, commented out):
 You can also switch a dev build to the local server from the app, without editing `.env.dev` or rebuilding. Open the debug menu (shake, or the `debug` deep link) and pick **API source**:
 
 - **Build default**: the `API_BASE_URL` of the env file.
-- **Tempo backend**: requests go to the URL in the field. For a backend on a team server, enter `https://<host>/b/<name>`. It starts as `https://localhost:8443` on iOS and `https://10.0.2.2:8443` on Android. On a physical phone, enter the LAN URL (`https://<your LAN IP>:8443`).
+- **Mockrain**: requests go to the URL in the field. For a backend on a team server, enter `https://<host>/b/<name>`. It starts as `https://localhost:8443` on iOS and `https://10.0.2.2:8443` on Android. On a physical phone, enter the LAN URL (`https://<your LAN IP>:8443`).
 
 The choice is saved in the app (`app.api-source`, `app.backend-url`) and applies after you close and reopen the app. It only exists in dev builds (`__DEV__` and not prod); release bundles do not contain it. The simulator or emulator must still trust the CA (steps 3 above), and on Android only the **devDebug** variant does.
 

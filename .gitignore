@@ -10,8 +10,6 @@ node_modules/
 
 # build output
 dist/
-dist-web/
-apps/local-backend/engine/dashboard/
 coverage/
 .next/
 out/
@@ -44,10 +42,5 @@ template/.ai/.current.json
 # eslint-plugin-project-structure cache (written on every lint run)
 projectStructure.cache.json
 
-# desktop app (Tauri): Rust build output, generated schemas, the copied standalone dev API
-apps/*/src-tauri/target/
-apps/*/src-tauri/gen/
-apps/*/src-tauri/resources/
-apps/local-backend/engine/.kit-stage/
 # code-review-graph: local code graph for AI tools (see AGENTS.md)
 .code-review-graph/

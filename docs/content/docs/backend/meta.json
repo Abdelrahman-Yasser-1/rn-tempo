@@ -1,12 +1,10 @@
 {
   "title": "Backend",
-  "description": "Mockyard for development and tests, and the team server.",
+  "description": "Mockrain for development and tests.",
   "icon": "server",
   "pages": [
     "index",
     "local-https",
-    "local-backend",
-    "team-server",
     "test-without-mocks"
   ]
 }

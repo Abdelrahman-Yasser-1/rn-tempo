@@ -9,15 +9,13 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*",
-    "apps/local-backend/*",
     "docs"
   ],
   "scripts": {
     "preinstall": "node scripts/check-node.mjs",
     "prepare": "lefthook install",
-    "build:tools": "yarn workspace create-tempo-app build && yarn workspace @rn-tempo/local-backend build",
-    "lint": "node apps/local-backend/scripts/brand.mjs --check && node apps/local-backend/scripts/check-boundary.mjs && yarn workspaces foreach -A --exclude rn-tempo run lint",
+    "build:tools": "yarn workspace create-tempo-app build",
+    "lint": "yarn workspaces foreach -A --exclude rn-tempo run lint",
     "test": "yarn workspaces foreach -A --exclude rn-tempo run test",
     "typecheck": "yarn workspaces foreach -A --exclude rn-tempo run typecheck",
     "lint:links": "node scripts/check-links.mjs",
