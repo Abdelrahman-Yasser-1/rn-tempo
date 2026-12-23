@@ -1,12 +1,37 @@
 ---
 title: AI
-description: Set up AI tools, the skills catalog and session logging.
+description: What the template gives AI coding tools, and how to use it or leave it out.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+A project made from this template comes with instructions for AI coding tools, so an assistant follows the same rules as the team. You can build the whole app without any AI tool: nothing in the app imports these files.
 
-## Skills
+## What you get
 
-Project skills live in `ai/skills/` and `yarn ai:sync` copies them to `.claude/skills/`. Besides the project's own skills, the template vendors two third-party ones (React Native performance and advanced TypeScript types), pinned in `ai/skills-lock.json` and refreshed with `yarn ai:skills:update`. See [Vendored AI skills](/docs/features/ai-vendored-skills).
+| Part | Where | What it is for |
+| --- | --- | --- |
+| Project guide | `AGENTS.md` | The commands, rules and gotchas of the codebase, for people and AI tools. |
+| Rules | `ai/rules/` | One short file per topic, such as styling, forms or testing. |
+| Skills, commands and agents | `ai/skills/`, `ai/commands/`, `ai/agents/` | Written procedures an assistant can follow, such as "add a screen". See the [catalog](/docs/ai/catalog). |
+| MCP servers | `.mcp.json` | Connections an assistant can use, such as library docs. MCP (Model Context Protocol) is a standard way to give an AI tool extra tools. |
+| Specs | `specs/` | What each feature must do, written before the code. |
+| Session log | `.ai/sessions/` | A local record of AI work. Git ignores it. |
+
+`AGENTS.md`, `ai/rules/` and `specs/` are useful to people too. If you read one thing, read `AGENTS.md`.
+
+## Pages in this section
+
+- [Set up your tool](/docs/ai/setup): Claude Code, Cursor, GitHub Copilot and Codex.
+- [How ai/ works](/docs/ai/ai-folder): change a rule once and update every tool with `yarn ai:sync`.
+- [Catalog](/docs/ai/catalog): every skill, command, agent and rule.
+- [The spec flow](/docs/ai/spec-flow): take a feature from idea to verified, with an example.
+- [Session logging and privacy](/docs/ai/session-logging): what is recorded, where, and how to turn it off.
+
+## Leave it out
+
+Each tool is a module, so you can pick none when you create the project, or remove one later:
+
+```sh
+yarn tempo feature remove ai-claude,ai-cursor,ai-copilot,ai-vendored-skills
+```
+
+This deletes the tool files and the [vendored skills](/docs/features/ai-vendored-skills). It leaves `AGENTS.md`, the rest of `ai/`, `.mcp.json`, the logging scripts and the prompt files in `.github/prompts/`. They do nothing on their own. Delete `.github/prompts/` by hand if you don't use Copilot.

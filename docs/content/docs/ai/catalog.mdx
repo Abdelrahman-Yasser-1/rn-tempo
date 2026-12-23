@@ -1,0 +1,95 @@
+---
+title: Catalog
+description: Every command, skill, agent and rule in the template's ai/ folder.
+---
+
+- A **command** is a shortcut you type, such as `/spec`. Most commands start a skill.
+- A **skill** is a written procedure. The assistant picks it when your request matches, or you name it.
+- An **agent** is a helper with one job and a limited set of tools, which the assistant can hand work to.
+- A **rule** is a set of conventions for one topic.
+
+[Set up your tool](/docs/ai/setup) shows which tools support which kind.
+
+## Commands
+
+| Command | Example | What it does |
+| --- | --- | --- |
+| `/spec` | `/spec wallet history` | Asks questions, then drafts `specs/<feature>/spec.md`. Writes no code. |
+| `/plan` | `/plan wallet-history` | Writes `design.md` and `tasks.md`. Refuses a spec that is not approved. |
+| `/implement` | `/implement wallet-history` | Does the next tasks of a spec, one commit per task. |
+| `/new-feature` | `/new-feature wallet-history` | Scaffolds a feature folder. |
+| `/new-screen` | `/new-screen Receipt --feature wallet-history` | Adds a screen and its route. |
+| `/test` | `/test src/features/items` | Writes or improves tests. |
+| `/review` | `/review 42` | Reviews a pull request, or the current branch when you give no number. |
+| `/verify` | `/verify` | Runs `yarn verify:changed` and fixes what fails. |
+| `/log` | `/log start cursor gpt-5` | Starts or stops the [session log](/docs/ai/session-logging) in tools without hooks. |
+
+## Skills
+
+| Skill | Use it to |
+| --- | --- |
+| `spec-new` | Draft a spec from a feature request |
+| `spec-plan` | Turn an approved spec into a design and a task list |
+| `spec-implement` | Work through the task list |
+| `create-feature` | Create a feature folder |
+| `add-screen` | Add a screen to a feature and register its route |
+| `add-component` | Add a shared or feature component with styles, tests and a story |
+| `add-env` | Add an environment variable, or a whole environment |
+| `write-tests` | Test a component, hook, store or service |
+| `a11y-audit` | Find and fix accessibility problems |
+| `review-pr` | Review changes against the project checklist |
+| `upgrade-rn` | Upgrade React Native or the template |
+| `react-native-best-practices` | Improve performance: lists, re-renders, startup, memory, bundle size |
+| `typescript-advanced-types` | Write generics, conditional types and mapped types |
+
+The last two come from other repositories. See [Vendored AI skills](/docs/features/ai-vendored-skills).
+
+## Agents
+
+| Agent | Job | Can edit files |
+| --- | --- | --- |
+| `code-reviewer` | Reviews a diff and reports findings by severity | no |
+| `a11y-auditor` | Reports accessibility problems with fixes | no |
+| `test-writer` | Writes tests, not production code | yes |
+| `spec-writer` | Drafts specs. Never approves one | yes |
+
+`review-pr` and `code-reviewer` also walk through `ai/checklists/review.md`, a list of things lint cannot see. It works for human reviewers too.
+
+## Rules
+
+| Rule | Covers |
+| --- | --- |
+| `architecture` | Folders, path aliases and which folder may import which |
+| `naming` | Names of files, folders and identifiers |
+| `styling` | Theme tokens, scaled sizes, right-to-left layout |
+| `state` | Zustand for client state, TanStack Query for server state |
+| `api` | Requests, Zod schemas, query keys, mutations |
+| `forms` | Which form approach to use |
+| `i18n` | Translation keys and languages |
+| `a11y` | Roles, labels, states and touch targets |
+| `assets` | Icons and images |
+| `security` | Secrets, tokens, pinning |
+| `testing` | Test helpers, network overrides, test names |
+| `generators` | When to use `yarn tempo g` |
+| `specs` | The spec format |
+| `commits` | Commit messages and AI trailers |
+| `verification` | Which checks to run, and when |
+
+## Add your own skill
+
+Create `ai/skills/<name>/SKILL.md`. The `description` decides when the assistant picks it, so say what it does and when to use it:
+
+```md
+---
+name: add-analytics-event
+description: Add an analytics event with a typed name and payload. Use when the user asks to track something.
+---
+
+# add-analytics-event
+
+1. Add the event name to the event list.
+2. Call it from the screen's hook, not from the view.
+3. Run `yarn verify:changed`.
+```
+
+Then run `yarn ai:sync`. Commands go in `ai/commands/<name>.md` and agents in `ai/agents/<name>.md`.

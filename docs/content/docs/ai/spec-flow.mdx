@@ -1,0 +1,106 @@
+---
+title: The spec flow
+description: How a feature goes from an idea to verified, with one small example.
+---
+
+A spec is a short document that says what a feature must do. You agree on it before anyone writes code. Each requirement gets an ID, and a script checks that a test exists for each ID.
+
+The flow works with or without AI. With AI, the commands below do the writing and you review.
+
+## The five states
+
+The state is the `status` line at the top of `spec.md`.
+
+| Status | Meaning | Who sets it |
+| --- | --- | --- |
+| `draft` | Being written. Open questions are fine. | The author, or `/spec` |
+| `approved` | The team agrees on the scope. | **A person, always** |
+| `in-progress` | The plan exists and coding has started. | `/implement`, or you |
+| `implemented` | Every task is done. | `/implement`, or you |
+| `verified` | QA or an E2E test confirmed it. | A person or CI |
+
+## Example: a payment history screen
+
+Customers can't see what they paid. We want a screen that lists their payments.
+
+### 1. Create the files
+
+```sh
+yarn tempo g feature wallet-history
+```
+
+This creates `src/features/wallet-history/` and `specs/wallet-history/`, with the spec in `draft`. Add `wallet-history` to `extraScopes` in `commitlint.config.mjs`, so that commits can use it as a scope.
+
+<Callout title="Generate a new feature before you write its spec" type="warn">
+  If `specs/wallet-history/` exists first, for example from `tempo spec new` or `/spec`, `tempo g feature` stops with `FILE_EXISTS`. Don't add `--force`: it replaces your spec with an empty one. Use `tempo spec new` only for work that needs no new feature folder.
+</Callout>
+
+### 2. Write the spec
+
+With AI: `/spec wallet history`. Tell it the folder already exists. It asks questions first and lists what you didn't answer under "Open questions".
+
+The core of the spec is its acceptance criteria:
+
+```md
+- **AC-1** Given a customer with payments, when WalletHistory opens, then the 20 newest payments show, newest first.
+- **AC-2** Given a customer with no payments, when WalletHistory opens, then an empty state shows.
+- **AC-3** Given the request fails, when WalletHistory opens, then an error state with Retry shows.
+```
+
+[Write a spec](/docs/project-docs/spec) has the whole file and tips for each section.
+
+### 3. Approve it
+
+Read the spec and answer the open questions. Then change `status: draft` to `status: approved`. The skills tell the assistant never to do this step.
+
+### 4. Plan
+
+With AI: `/plan wallet-history`. It writes `design.md` (how) and `tasks.md` (in which order):
+
+```md
+- [ ] T1 (AC-1) Add the payments request and query — commit: feat(wallet-history): add payments query
+- [ ] T2 (AC-1, AC-2, AC-3) Build the screen and its states — commit: feat(wallet-history): add history screen
+```
+
+Check that every AC is in at least one task.
+
+### 5. Build
+
+With AI: `/implement wallet-history`. Each task is one commit, which also ticks the task's box. Test names start with the ID:
+
+```tsx
+it('AC-2: shows an empty state when there are no payments', async () => {
+```
+
+### 6. Check and finish
+
+Set `status: implemented` and run the check:
+
+```sh
+yarn spec:check
+```
+
+If AC-2 and AC-3 have no test yet, it fails:
+
+```
+FAIL wallet-history [implemented] 1/3 ACs covered
+       uncovered: AC-2
+       uncovered: AC-3
+```
+
+When every AC has a test:
+
+```
+ok   wallet-history [implemented] 3/3 ACs covered
+```
+
+After QA or an E2E run confirms the behaviour, set `status: verified`.
+
+## What the check does and does not do
+
+- It looks only for the ID in test names and in the `tags` of Maestro flows. It does not run the tests or judge them.
+- It fails only for `implemented` and `verified` specs. Others show as `todo`. `--strict` fails for all of them.
+- It looks for tests in `src/features/<spec name>/`. If the code is elsewhere, list the folders in the frontmatter: `sources: src/services/files`.
+- `yarn verify` does not run it, and neither do the generated CI workflows. Run it yourself, or add it to CI.
+
+`yarn tempo spec check` does the same and can print JSON. See [tempo spec](/docs/cli/spec).

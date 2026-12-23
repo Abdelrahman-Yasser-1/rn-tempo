@@ -1,0 +1,80 @@
+---
+title: Set up your tool
+description: What to do once for Claude Code, Cursor, GitHub Copilot and Codex, and what each of them reads.
+---
+
+Open the project in your tool and it finds its files by itself. This page lists the few things you do by hand, and what each tool does not get.
+
+| | Claude Code | Cursor | GitHub Copilot | Codex |
+| --- | --- | --- | --- | --- |
+| Module | `ai-claude` | `ai-cursor` | `ai-copilot` | none |
+| Instructions | `CLAUDE.md`, which imports `AGENTS.md` | `.cursor/rules/` | `.github/copilot-instructions.md`, `.github/instructions/` | `AGENTS.md` |
+| Commands such as `/spec` | yes | no | yes, as prompt files | no |
+| Skills | yes | no | no | no |
+| Agents | yes | no | no | no |
+| MCP servers | `.mcp.json` | `.cursor/mcp.json` | not configured | not configured |
+| Session logging | automatic | by hand | by hand | by hand |
+
+"No" means the template writes no file for it. You can still tell the tool to read the source, for example: "Follow `ai/skills/add-screen/SKILL.md`".
+
+<Callout title="How this was checked" type="info">
+  The template files were read from the source. What each tool does with them comes from its public documentation in December 2026, not from a test in the tool. The Cursor documentation we could reach was an older copy, so check Cursor's own docs if something differs.
+</Callout>
+
+## Claude Code
+
+1. Run `claude` in the project folder.
+2. Accept the project. Claude Code asks before it starts the servers in `.mcp.json`; approve only the [ones you need](#mcp-servers).
+3. Type `/` to see the commands. Try `/verify`.
+
+Hooks in `.claude/settings.json` run at fixed moments. Three of them write the [session log](/docs/ai/session-logging). The fourth runs ESLint and Prettier on each file Claude edits.
+
+## Cursor
+
+1. Open the project folder in Cursor.
+2. Enable the servers you need in Cursor's MCP settings. The file is `.cursor/mcp.json`.
+
+The `architecture`, `naming` and `verification` rules are always on. The others attach when you work on files that match their `globs`.
+
+## GitHub Copilot
+
+1. Open the project folder in VS Code.
+2. In chat, type `/` and pick a prompt, such as `/new-screen`.
+
+VS Code supports prompt files only when the chat runs as a **Local** agent. The instruction files apply by path: each has an `applyTo` pattern.
+
+The template writes no MCP configuration for Copilot. Add the servers yourself if you want them.
+
+## Codex
+
+Run `codex` in the project folder. It reads `AGENTS.md` from the Git root down to the folder you start in. There are more `AGENTS.md` files in `src/features`, `src/services` and `src/shared/components`, so starting in one of those folders adds its rules.
+
+To add a server, use Codex's own configuration. For the library docs server:
+
+```sh
+codex mcp add context7 -- npx -y @upstash/context7-mcp@4.4.4
+```
+
+Codex looks for skills in `.agents/skills/`, which the template does not create. A symbolic link should be enough. We have not tested it:
+
+```sh
+mkdir -p .agents
+ln -s ../ai/skills .agents/skills
+```
+
+## MCP servers
+
+| Server | What it gives the assistant | What it needs |
+| --- | --- | --- |
+| `context7` | Current library documentation | Nothing. It runs through `npx`. |
+| `github` | Issues and pull requests | A GitHub token in the `GITHUB_MCP_PAT` environment variable |
+| `figma` | Designs from Figma | A Figma MCP server running on your machine, at `127.0.0.1:3845` |
+| `maestro` | Control of E2E tests | The `maestro` command on your `PATH` |
+
+Keep the token in your shell profile, never in `.mcp.json`: that file is committed.
+
+## Add or remove a tool later
+
+Remove one with the CLI, for example `yarn tempo feature remove ai-cursor`.
+
+To add Cursor or Copilot by hand, edit `.tempo.json`: put `ai-cursor` (or `ai-copilot`) in `features` and `cursor` (or `copilot`) in `ai.tools`. Then run `yarn ai:sync`, which writes the files. This does not work for Claude Code, because `CLAUDE.md` and `.claude/settings.json` are not generated. Use [`tempo feature add ai-claude`](/docs/cli/feature) for it.
