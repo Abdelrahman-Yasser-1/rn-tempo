@@ -1,8 +1,6 @@
 import { View } from 'react-native';
 
-import { Header } from '@shared/components/Header';
-import { Screen } from '@shared/components/Screen';
-import { Text } from '@shared/components/Text';
+import { Header, Screen, Text } from '@shared/components';
 
 import { styles } from './styles';
 import type { AuthLayoutProps } from './types';

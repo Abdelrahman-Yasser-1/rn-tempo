@@ -1,9 +1,10 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
+import { AuthLayout } from '@features/auth/components/AuthLayout';
 import { OTP_LENGTH } from '@features/auth/constants';
 import type { AuthStackParamList } from '@navigation/types';
-import { AuthLayout, Button, OtpInput } from '@shared/components';
+import { Button, OtpInput } from '@shared/components';
 
 import { useOtpScreen } from './useOtpScreen';
 

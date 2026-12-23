@@ -32,6 +32,7 @@ const featureChildren = [
     folder('{PascalCase}', [
       file('{FolderName}.tsx', ['index.ts']),
       file('{FolderName}.test.tsx'),
+      file('{FolderName}.stories.tsx'),
       file('use{FolderName}.ts'),
       file('use{FolderName}.test.ts'),
       file('index.ts'),
