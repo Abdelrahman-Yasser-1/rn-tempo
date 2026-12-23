@@ -4,6 +4,9 @@
   "icon": "file-text",
   "pages": [
     "index",
+    "project-md",
+    "adr",
+    "spec",
     "..."
   ]
 }

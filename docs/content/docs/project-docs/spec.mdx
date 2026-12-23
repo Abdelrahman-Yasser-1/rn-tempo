@@ -1,0 +1,98 @@
+---
+title: Write a spec
+description: The three files of a feature spec, with a complete example of the first one.
+---
+
+A spec says what a feature must do, before you build it. It lives in `specs/<feature>/` and has three files:
+
+| File | Answers | When you write it |
+| --- | --- | --- |
+| `spec.md` | What and why? | First. A person approves it. |
+| `design.md` | How? | After approval |
+| `tasks.md` | In which order? | After approval |
+
+This page is about the content. [The spec flow](/docs/ai/spec-flow) shows the steps from idea to verified, with and without AI.
+
+## Create the files
+
+For a new feature, `yarn tempo g feature <name>` creates the code folder and the spec together. For other work, use `yarn tempo spec new <name>`, which copies `specs/_templates/`.
+
+## A complete spec.md
+
+```md
+---
+status: draft
+owner: Sam Lee
+created: 2026-12-24
+---
+
+# Wallet history
+
+## Problem
+
+Customers cannot see what they paid. Support gets about 40 "what is this charge?" questions a week.
+
+## User stories
+
+- As a customer, I want to see my last payments, so that I can recognise a charge.
+
+## Acceptance criteria
+
+- **AC-1** Given a customer with payments, when WalletHistory opens, then the 20 newest payments show, newest first.
+- **AC-2** Given a customer with no payments, when WalletHistory opens, then an empty state shows.
+- **AC-3** Given the request fails, when WalletHistory opens, then an error state with Retry shows.
+
+## Out of scope
+
+- Refunds and disputes.
+- Exporting the list.
+
+## Open questions
+
+- Do pending payments show in the list?
+```
+
+## Acceptance criteria
+
+An acceptance criterion (AC) is one behaviour you can test. Keep this exact form, because `yarn spec:check` reads it: `- **AC-1** Given ..., when ..., then ...`.
+
+- **One behaviour each.** Two results that can fail separately are two ACs.
+- **Say what the user sees**, and leave the code out.
+- **Use numbers.** "20 newest" can be tested. "Recent" can't.
+- **Cover the unhappy paths**: empty, loading, error, offline, no permission.
+- **Never renumber.** Test names use the IDs. To drop one, strike it through: `- ~~**AC-2** ...~~`.
+
+<DoDont>
+<Dont reason="No situation, no result, nothing to test.">
+
+```md
+- **AC-1** The list should be fast and use FlashList.
+```
+
+</Dont>
+<Do reason="Anyone can check this, and the code can change freely.">
+
+```md
+- **AC-1** Given 500 payments, when the user scrolls to the end, then the next 20 load.
+```
+
+</Do>
+</DoDont>
+
+## The other sections
+
+- **Problem:** who has it and what it costs today. Without a problem, you can't judge the solution.
+- **Out of scope:** what people may expect but won't get. It ends many review discussions early.
+- **Open questions:** what you don't know. Answer them all before approval.
+
+## design.md and tasks.md
+
+`design.md` has headings for screens, API data, state, flags, translations, accessibility, analytics and risks. Write "None" under a heading that doesn't apply, so that readers know you thought about it.
+
+`tasks.md` is a checklist with one commit per task:
+
+```md
+- [ ] T1 (AC-1) Add the payments request and query — commit: feat(wallet-history): add payments query
+```
+
+For a real set of three, read `specs/items/` in your project (it comes with the `samples` module). `specs/README.md` has the full format.

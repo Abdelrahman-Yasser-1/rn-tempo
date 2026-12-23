@@ -1,8 +1,17 @@
 ---
 title: Project docs
-description: How to write PROJECT.md, ADRs and specs in your own project.
+description: The documents you write in your own project, and which one to use for what.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+The template documents itself on this site. It can't know your product, so a new project comes with a few files for you to fill in. New teammates read them first, and so do AI tools.
+
+| You want to write down | File | Guide |
+| --- | --- | --- |
+| What the app is, its words, environments and contacts | `PROJECT.md` | [Write PROJECT.md](/docs/project-docs/project-md) |
+| Why you chose something | `docs/adr/` (you create it) | [Write an ADR](/docs/project-docs/adr) |
+| What one feature must do | `specs/<feature>/spec.md` | [Write a spec](/docs/project-docs/spec) |
+| Personas and quality targets for all features | `specs/product.md` | [Shared context](/docs/project-docs/project-md#shared-context-for-specs) |
+| Integrations, API source and limits | `specs/tech.md` | [Shared context](/docs/project-docs/project-md#shared-context-for-specs) |
+| What a feature folder exports | `src/features/<name>/README.md` | [Verification commands](/docs/standards/verification) |
+
+Start with `PROJECT.md`. The rest can wait until you need it.
