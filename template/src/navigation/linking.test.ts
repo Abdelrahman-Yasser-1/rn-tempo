@@ -71,8 +71,8 @@ describe('interceptLink', () => {
     expect(useAuthStore.getState().pendingLink).toBeNull();
   });
 });
-
 // @tempo-feature:push-notifications:start
+
 describe('isKnownLinkPath', () => {
   test.each(['home', 'items', 'items/new', 'items/5', 'settings/theme', 'profile/edit'])(
     '%s is a known path',

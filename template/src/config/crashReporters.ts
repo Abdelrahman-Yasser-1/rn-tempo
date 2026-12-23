@@ -3,6 +3,7 @@
  * `src/services/crash-reporting/registry.ts`. The Sentry recipe adds `'sentry'` here and there.
  */
 export const CRASH_REPORTER_NAMES = [
+  // The no-op: nothing is reported.
   'none',
   'crashlytics', // @tempo-feature:crashlytics
 ] as const;

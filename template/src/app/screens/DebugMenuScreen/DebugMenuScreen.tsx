@@ -220,8 +220,8 @@ export function DebugMenuScreen() {
           </Text>
         )}
       </Section>
-
       {/* @tempo-feature:dynamic-forms:start */}
+
       <Section title={t('debug.forms.title')}>
         <Text color="textSecondary" variant="caption">
           {t('debug.forms.hint')}
@@ -240,8 +240,8 @@ export function DebugMenuScreen() {
         </View>
       </Section>
       {/* @tempo-feature:dynamic-forms:end */}
-
       {/* @tempo-feature:storybook:start */}
+
       <Section title={t('debug.storybook.title')}>
         <Text color="textSecondary" variant="caption">
           {t('debug.storybook.hint')}

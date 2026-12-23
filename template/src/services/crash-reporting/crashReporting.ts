@@ -26,11 +26,7 @@ let restoreErrorHandler: (() => void) | undefined;
  * and that provider can run here. This decides whether the Settings switch is shown.
  */
 export function isCrashReportingConfigured(): boolean {
-  return (
-    ENV.CRASH_REPORTING_ENABLED &&
-    ENV.CRASH_REPORTER !== 'none' &&
-    isCrashReporterAvailable(ENV.CRASH_REPORTER)
-  );
+  return ENV.CRASH_REPORTING_ENABLED && isCrashReporterAvailable(ENV.CRASH_REPORTER);
 }
 
 /** Whether reports are collected right now: configured, a release build and the user has not opted out. */
@@ -86,7 +82,7 @@ export function setCrashAttributes(attributes: CrashAttributes): void {
 export async function initCrashReporting(): Promise<void> {
   isOptedOut = storage.getBoolean(STORAGE_KEYS.crashReportsOptOut) ?? false;
   const name = ENV.CRASH_REPORTER;
-  if (name === 'none' || !isCrashReporterAvailable(name)) {
+  if (!isCrashReporterAvailable(name)) {
     return;
   }
   const candidate = createCrashReporter(name);
