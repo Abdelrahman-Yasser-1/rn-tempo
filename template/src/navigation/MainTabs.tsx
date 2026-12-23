@@ -17,6 +17,7 @@ export function createMainTabs() {
         screen: createHomeStack(),
         options: () => ({
           tabBarLabel: i18n.t('tabs.home', { ns: 'app' }),
+          tabBarButtonTestID: 'tabs.home',
           tabBarIcon: ({ focused: isFocused }) => (
             <Icon name="home" color={isFocused ? 'primary' : 'textSecondary'} />
           ),
@@ -26,6 +27,7 @@ export function createMainTabs() {
         screen: createProfileStack(),
         options: () => ({
           tabBarLabel: i18n.t('tabs.profile', { ns: 'app' }),
+          tabBarButtonTestID: 'tabs.profile',
           tabBarIcon: ({ focused: isFocused }) => (
             <Icon name="user" color={isFocused ? 'primary' : 'textSecondary'} />
           ),
@@ -35,6 +37,7 @@ export function createMainTabs() {
         screen: createSettingsStack(),
         options: () => ({
           tabBarLabel: i18n.t('tabs.settings', { ns: 'app' }),
+          tabBarButtonTestID: 'tabs.settings',
           tabBarIcon: ({ focused: isFocused }) => (
             <Icon name="settings" color={isFocused ? 'primary' : 'textSecondary'} />
           ),
