@@ -11,7 +11,7 @@ const OPTIONS = [
 
 /**
  * Dev builds only: where the app's requests go (the build's env setting or the
- * Tempo backend). Loaded through a guarded `require` in `DebugMenuScreen`, so release bundles never
+ * Mockrain). Loaded through a guarded `require` in `DebugMenuScreen`, so release bundles never
  * contain it.
  */
 export function ApiSourceControls() {

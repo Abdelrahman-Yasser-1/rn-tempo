@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { UserSchema } from '@features/auth/types';
 
 /**
- * What the committed Tempo backend (`backend/backend.json`) is seeded with, for tests that assert on it.
+ * What the committed Mockrain backend (`backend/backend.json`) is seeded with, for tests that assert on it.
  * Keep these equal to the seed: a test run answers the app's requests from that backend in test mode.
  */
 

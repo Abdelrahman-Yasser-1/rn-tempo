@@ -1,14 +1,14 @@
 {
   "debug": {
     "apiSource": {
-      "backend": "Backend de Tempo",
+      "backend": "Mockrain",
       "env": "Valor de compilación (archivo env)",
-      "hint": "Se aplica al reiniciar la app. El backend de Tempo es un backend local: la app de backend local, `yarn backend` o un servidor de equipo en https://<host>/b/<name>. En un teléfono usa su URL de red local.",
+      "hint": "Se aplica al reiniciar la app. Mockrain es el backend local: su app, `yarn backend` o un servidor de equipo en https://<host>/b/<name>. En un teléfono usa su URL de red local.",
       "reset": "Usar el valor predeterminado",
       "save": "Guardar URL",
       "saved": "Guardado. Reinicia la app para aplicarlo.",
       "title": "Origen de la API",
-      "urlLabel": "URL del backend de Tempo"
+      "urlLabel": "URL de Mockrain"
     },
     "apiUrl": {
       "clear": "Borrar",

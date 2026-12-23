@@ -1,9 +1,9 @@
 # @tempo-feature:maestro:start
 name: E2E
 
-# Maestro flows on an Android emulator against an isolated, temporary copy of your Tempo backend (a CI session on
-# your team server). Needs the repository variable TEMPO_BACKEND_URL (https://<host>/b/<name>) and the secret
-# TEMPO_SESSIONS_KEY (a key with the `sessions` scope). Runs for PRs labelled `e2e`, nightly, and on demand.
+# Maestro flows on an Android emulator against an isolated, temporary copy of your Mockrain backend (a CI session on
+# your team server). Needs the repository variable MOCKRAIN_BACKEND_URL (https://<host>/b/<name>) and the secret
+# MOCKRAIN_SESSIONS_KEY (a key with the `sessions` scope). Runs for PRs labelled `e2e`, nightly, and on demand.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -57,12 +57,12 @@ jobs:
       - name: Start a backend session
         if: steps.flows.outputs.found == 'true'
         env:
-          TEMPO_BACKEND_URL: ${{ vars.TEMPO_BACKEND_URL }}
-          TEMPO_SESSIONS_KEY: ${{ secrets.TEMPO_SESSIONS_KEY }}
+          MOCKRAIN_BACKEND_URL: ${{ vars.MOCKRAIN_BACKEND_URL }}
+          MOCKRAIN_SESSIONS_KEY: ${{ secrets.MOCKRAIN_SESSIONS_KEY }}
         run: |
-          session=$(curl -sS --fail -X POST -H "Authorization: Bearer ${TEMPO_SESSIONS_KEY}" \
-            -H 'content-type: application/json' -d '{"ttlSeconds": 3600}' "${TEMPO_BACKEND_URL}/__sessions")
-          echo "TEMPO_SESSION_ID=$(echo "$session" | jq -r .id)" >> "$GITHUB_ENV"
+          session=$(curl -sS --fail -X POST -H "Authorization: Bearer ${MOCKRAIN_SESSIONS_KEY}" \
+            -H 'content-type: application/json' -d '{"ttlSeconds": 3600}' "${MOCKRAIN_BACKEND_URL}/__sessions")
+          echo "MOCKRAIN_SESSION_ID=$(echo "$session" | jq -r .id)" >> "$GITHUB_ENV"
           url=$(echo "$session" | jq -r .url | sed 's#/$##')
           echo "::add-mask::${url}"
           if grep -q '^API_BASE_URL=' .env.dev; then sed -i "s#^API_BASE_URL=.*#API_BASE_URL=${url}#" .env.dev; else echo "API_BASE_URL=${url}" >> .env.dev; fi
@@ -97,11 +97,11 @@ jobs:
           path: e2e-report.xml
           if-no-files-found: warn
       - name: Delete the backend session
-        if: always() && env.TEMPO_SESSION_ID != ''
+        if: always() && env.MOCKRAIN_SESSION_ID != ''
         env:
-          TEMPO_BACKEND_URL: ${{ vars.TEMPO_BACKEND_URL }}
-          TEMPO_SESSIONS_KEY: ${{ secrets.TEMPO_SESSIONS_KEY }}
+          MOCKRAIN_BACKEND_URL: ${{ vars.MOCKRAIN_BACKEND_URL }}
+          MOCKRAIN_SESSIONS_KEY: ${{ secrets.MOCKRAIN_SESSIONS_KEY }}
         run: |
-          curl -sS -X DELETE -H "Authorization: Bearer ${TEMPO_SESSIONS_KEY}" "${TEMPO_BACKEND_URL}/__sessions/${TEMPO_SESSION_ID}"
+          curl -sS -X DELETE -H "Authorization: Bearer ${MOCKRAIN_SESSIONS_KEY}" "${MOCKRAIN_BACKEND_URL}/__sessions/${MOCKRAIN_SESSION_ID}"
 
 # @tempo-feature:maestro:end

@@ -20,7 +20,7 @@ function parseEnvFile(path) {
 }
 
 const values = parseEnvFile(join(__dirname, '..', '.env.dev'));
-// The suite runs against a Tempo local backend that jest.backend.setup.js starts on this port.
+// The suite runs against the local backend (Mockrain) that jest.backend.setup.js starts on this port.
 values.API_BASE_URL = `http://127.0.0.1:${backendPort()}`;
 
 module.exports = { __esModule: true, default: values };

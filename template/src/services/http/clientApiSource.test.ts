@@ -73,7 +73,7 @@ describe('API source in the http client', () => {
     );
   });
 
-  test('a network failure on the Tempo backend is marked, so the UI explains what to check', async () => {
+  test('a network failure on Mockrain is marked, so the UI explains what to check', async () => {
     server.use(http.get('https://localhost:8443/ping', () => HttpResponse.error()));
 
     await launch(

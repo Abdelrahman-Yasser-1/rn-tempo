@@ -19,7 +19,7 @@ Every call goes through `request(config, ZodSchema)`.
 - `POST /auth/forgot-password` `{email}`, `POST /auth/otp/verify` `{target, code, purpose}`,
   `POST /auth/otp/resend` → `{success, retryAfterSec}`.
 
-dummyjson has no forgot-password or OTP endpoints. These flows need the Tempo local backend
+dummyjson has no forgot-password or OTP endpoints. These flows need the local backend (Mockrain)
 (`backend/`), which accepts the code `123456`.
 
 ## State
