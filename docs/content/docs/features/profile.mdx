@@ -1,0 +1,47 @@
+---
+title: Profile
+description: Shows the signed-in user and lets them edit their name and email.
+---
+
+<FeatureBadge name="profile" removable={false} />
+
+The Profile tab shows the user's picture, name and email, with a button to edit them. Its code is in `src/features/profile`.
+
+## How it works
+
+| Screen | Route | Deep link path |
+| --- | --- | --- |
+| `ProfileScreen` | `Profile` | `profile` |
+| `EditProfileScreen` | `EditProfile` | `profile/edit` |
+
+The user belongs to the [auth](/docs/features/auth) feature. Profile reads it with `useMeQuery()` and `useCurrentUser()`, and has no store of its own.
+
+Saving is an **optimistic update**: the screen shows the new values before the server answers.
+
+1. The user taps Save. The form is checked with `UpdateProfileSchema`.
+2. The cached user and the auth store get the new values, and the screen goes back.
+3. `PUT /users/:id` is sent.
+4. If it fails, the old values return and an error toast shows.
+
+`useUpdateProfileMutation` in `api/mutations.ts` does steps 2 to 4. It is a good example to copy for your own optimistic updates.
+
+## How to use it
+
+The feature exports its two screens. To read the user anywhere else, use `useCurrentUser()` from `@features/auth`.
+
+## How to change it
+
+To add a field, for example a phone number:
+
+1. Add it to `UserSchema` in `src/features/auth/types/index.ts`, so the app keeps it from the response.
+2. Add it to `UpdateProfileSchema` in `api/schemas.ts`.
+3. Add its default value in `useEditProfileScreen.ts` and a `FormTextField` in `EditProfileScreen.tsx`.
+4. Add the label to `src/locales/<lang>/profile.json` in every language.
+
+If your API uses another path or method, change `api/profile.api.ts`.
+
+<Callout title="No reload after saving" type="info">
+  The mutation does not load the user again, because dummyjson does not keep edits and a reload would undo them. With your own API, you can add `onSettled` that invalidates `authKeys.me()`.
+</Callout>
+
+This is a core feature, so `tempo feature remove` does not cover it.
