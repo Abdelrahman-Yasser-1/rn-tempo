@@ -32,8 +32,10 @@ export function getInitialLanguage(): Language {
 
 /** Aligns the native layout direction with the language; takes effect on the next launch. */
 export function applyLayoutDirection(language: Language): void {
-  I18nManager.allowRTL(true);
-  I18nManager.forceRTL(isRtlLanguage(language));
+  const isRtl = isRtlLanguage(language);
+  // Not `allowRTL(true)`: on a phone set to an RTL language that alone mirrors the app in English too.
+  I18nManager.allowRTL(isRtl);
+  I18nManager.forceRTL(isRtl);
 }
 
 /**

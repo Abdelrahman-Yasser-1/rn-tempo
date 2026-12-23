@@ -25,7 +25,7 @@ No hard-coded user-facing strings. Every string is a key in every language: `en`
 - **Formatting inside a sentence** uses the built-in Intl formatters of i18next: `{{amount, currency(USD)}}`, `{{n, number}}`, `{{date, datetime(dateStyle: medium)}}`, so numbers, money and dates follow the active language. Pass the raw number or `Date` as the option. Register an app formatter with `i18n.services.formatter.add` in `services/i18n` only when a built-in cannot do it. `@shared/utils/format` stays for values that are not part of a sentence (a price on its own line, a list cell).
 - **Missing keys are loud in development:** in `__DEV__`, a missing key logs a warning (language, namespace, key; never values) through the logger. Release builds are unchanged. `debug` follows `LOG_LEVEL=debug` and stays off under Jest.
 - The language is stored in MMKV `app.language`. First launch: device locale if supported, else `en`.
-- Switching between two LTR languages applies live. Only an LTR/RTL switch restarts: `I18nManager.allowRTL(true)` + `forceRTL(isRTL)`, then `RNRestart.restart()`, after a confirmation dialog. Use `changeLanguage` from the language manager, never call these directly.
+- Switching between two LTR languages applies live. Only an LTR/RTL switch restarts: `I18nManager.allowRTL(isRTL)` + `forceRTL(isRTL)`, then `RNRestart.restart()`, after a confirmation dialog. Use `changeLanguage` from the language manager, never call these directly.
 - Format dates, numbers and currency with the `Intl`-based helpers in `@shared/utils` outside sentences, and with the message formatters inside sentences, never by manual string building.
 
 ```tsx

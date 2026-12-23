@@ -104,12 +104,15 @@ describe('changeLanguage', () => {
 
   test('AC-3: RTL to LTR forces LTR and restarts', async () => {
     jest.replaceProperty(I18nManager, 'isRTL', true);
+    const allowRTL = jest.spyOn(I18nManager, 'allowRTL');
     const forceRTL = jest.spyOn(I18nManager, 'forceRTL');
 
     const didRestart = await changeLanguage('en');
 
     expect(didRestart).toBe(true);
     expect(forceRTL).toHaveBeenCalledWith(false);
+    // On a phone set to Arabic, allowing RTL is enough to mirror the app, whatever forceRTL says.
+    expect(allowRTL).toHaveBeenCalledWith(false);
     expect(RNRestart.restart).toHaveBeenCalledTimes(1);
   });
 
