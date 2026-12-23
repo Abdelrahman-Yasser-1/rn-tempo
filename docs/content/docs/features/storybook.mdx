@@ -1,0 +1,74 @@
+---
+title: Storybook
+description: Opens every shared component on its own, on a phone or simulator, without starting the app.
+---
+
+<FeatureBadge name="storybook" />
+
+Storybook shows your components one at a time, outside the app. Use it to build a component or to check it in every theme, text size and direction. Each example is called a **story**.
+
+It is on by default and uses `@storybook/react-native` 10.7.
+
+## How to use it
+
+1. Stop Metro if it is running, then start it in Storybook mode:
+
+   <CommandTabs yarn="storybook" />
+
+2. In a second terminal, run the app as usual:
+
+   <CommandTabs yarn="ios:dev" />
+
+The phone shows the list of stories instead of the app. The bar above each story switches light and dark, the palette, the text size, and English or Arabic. Arabic also mirrors the layout.
+
+To go back to the app, stop Metro and run `yarn start`.
+
+### Write a story
+
+Put it next to the component, for example `src/shared/components/Badge/Badge.stories.tsx`:
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/react-native';
+
+import { Badge } from './Badge';
+
+const meta = {
+  title: 'Display/Badge',
+  component: Badge,
+  args: { label: 'New', variant: 'primary', size: 'md' },
+} satisfies Meta<typeof Badge>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+```
+
+`title` is the place in the list, and `args` are the props you can change on the phone. Every shared component needs a story: ESLint reports a missing one.
+
+## How it works
+
+`metro.config.js` wraps the Metro config with `withStorybook`. When the environment variable `STORYBOOK_ENABLED` is `true`, Metro replaces the app's first file with Storybook's. When it is not, no Storybook code is in the bundle.
+
+<Callout title="Use the command, not the env file" type="info">
+  `yarn storybook` sets the variable for Metro. `STORYBOOK_ENABLED` in `.env.dev` does not start Storybook.
+</Callout>
+
+| File in `.rnstorybook/` | Role |
+| --- | --- |
+| `main.ts` | Where stories are found, and the add-ons |
+| `preview.tsx` | The bar and the providers around every story |
+| `index.tsx` | The first screen of Storybook |
+| `storybook.requires.ts` | The generated list of stories. Do not edit it |
+
+## How to change it
+
+- **Add a control to the bar:** edit `StoryFrame` in `preview.tsx`.
+- **Look for stories in another folder:** edit `stories` in `main.ts`, then run `yarn storybook:generate`.
+- **Add an on-device add-on:** install it and add it to `deviceAddons` in `main.ts`.
+
+## How to remove it
+
+<CommandTabs yarn="tempo feature remove storybook" npm="npx tempo feature remove storybook" />
+
+This deletes `.rnstorybook/`, every `*.stories.tsx` file, the packages, the two scripts and the env key, then runs `pod install`. ESLint stops asking for stories.

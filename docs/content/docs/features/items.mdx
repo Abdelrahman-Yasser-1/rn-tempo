@@ -1,0 +1,57 @@
+---
+title: Items (sample feature)
+description: The samples module, a complete list, details and create feature to copy from.
+---
+
+<FeatureBadge name="samples" />
+
+Items is a working example of a feature that talks to a server: a searchable list, a details screen and a create form. Read it before you write your first feature, copy what you need, and remove it when you no longer want it.
+
+The module is called `samples`. Its code is in `src/features/items`. It is on by default.
+
+## How it works
+
+| Screen | Route | Deep link path | Shows how to |
+| --- | --- | --- | --- |
+| `ItemsListScreen` | `ItemsList` | `items` | Load pages, search, pull to refresh, handle empty and error states |
+| `ItemDetailsScreen` | `ItemDetails` | `items/:itemId` | Read a route param, show a loading placeholder, retry |
+| `ItemCreateScreen` | `ItemCreate` | `items/new` | Validate a form, send it, refresh the list |
+
+The data goes through these files:
+
+| File | Role |
+| --- | --- |
+| `types/index.ts` | Zod schemas: the shape of an item, a page and the form |
+| `api/items.api.ts` | One function per request |
+| `api/keys.ts` | The query keys |
+| `api/queries.ts`, `api/mutations.ts` | The hooks that screens call |
+
+- The list loads 20 items at a time (`ITEMS_PAGE_SIZE`). The search waits 300 ms after the last key (`SEARCH_DEBOUNCE_MS`), then asks the server.
+- Creating an item needs the `itemsCreateEnabled` [feature flag](/docs/features/feature-flags). When it is off, the button is hidden and the create screen says it is unavailable.
+
+[Data flow](/docs/architecture/data-flow) follows one request from the screen to the server and back.
+
+## How to use it
+
+Open it from the card on Home, or use it as a model for your own feature:
+
+1. Run `yarn tempo g feature orders`.
+2. Run `yarn tempo g endpoint orders.getOrder --path /orders/:id`. See [Add an endpoint](/docs/guides/add-an-endpoint).
+3. Compare your files with the ones in `src/features/items`.
+
+## How to change it
+
+| To change | Edit |
+| --- | --- |
+| Page size, search delay, pickup slots | `constants.ts` |
+| Item fields | `ItemSchema` in `types/index.ts` |
+| Form fields and their rules | `CreateItemSchema`, then `ItemCreateScreen` and its hook |
+| Texts | `src/locales/<lang>/items.json` |
+
+Some parts belong to other modules: the attachment field (`file-picker`), the pickup location (`maps`) and the product page button (`webview`). They exist only when that module is on.
+
+## How to remove it
+
+<CommandTabs yarn="tempo feature remove samples" npm="npx tempo feature remove samples" />
+
+This deletes the feature, its translations, its spec, its tests and its Maestro flows. It also removes the card on Home and the three routes. The command does not touch `backend/backend.json`: delete the `/products` endpoints there if nothing else uses them.
