@@ -26,5 +26,10 @@ export default [
       'src/assets/generated',
     ],
   },
-  ...createConfig({ root: import.meta.dirname, structure: true, dependencies }),
+  ...createConfig({
+    root: import.meta.dirname,
+    structure: true,
+    stories: true, // @tempo-feature:storybook
+    dependencies,
+  }),
 ];
