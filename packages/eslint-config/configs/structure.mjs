@@ -48,9 +48,16 @@ const featureChildren = [
   file('index.ts'),
 ];
 
-/** The files of one component folder (also used by the components of a component module). */
-const componentFiles = [
-  file('{FolderName}.tsx', ['{NodeName}.test.tsx', '{NodeName}.stories.tsx', 'index.ts']),
+/**
+ * The files of one component folder (also used by the components of a component module). A project
+ * without Storybook has no stories, so they are mandatory only when `stories` is set.
+ */
+const componentFiles = (stories) => [
+  file('{FolderName}.tsx', [
+    '{NodeName}.test.tsx',
+    ...(stories ? ['{NodeName}.stories.tsx'] : []),
+    'index.ts',
+  ]),
   file('{FolderName}.test.tsx'),
   file('{FolderName}.stories.tsx'),
   // Extra stories for one component, e.g. IconGallery.stories.tsx (title `Icon/Gallery`).
@@ -75,8 +82,8 @@ const moduleServiceFolder = folder('{camelCase}', [
  * utils, screens and service-like folders) behind its `index.ts`. Every inner folder keeps its
  * naming rules, and a hook or a component still needs its test (and story).
  */
-const moduleFolders = [
-  folder('components', [folder('{PascalCase}', componentFiles)]),
+const moduleFolders = (stories) => [
+  folder('components', [folder('{PascalCase}', componentFiles(stories))]),
   folder('hooks', [
     file('use{PascalCase}.ts', ['{nodeName}.test.ts']),
     file('use{PascalCase}.test.ts'),
@@ -89,13 +96,14 @@ const moduleFolders = [
   file('README.md'),
 ];
 
-const sharedComponent = folder('{PascalCase}', [...componentFiles, ...moduleFolders]);
+const sharedComponent = (stories) =>
+  folder('{PascalCase}', [...componentFiles(stories), ...moduleFolders(stories)]);
 
 /** Free-form tree for generated or asset content: any file, any nested folder. */
 const FREE_TREE = { children: [{ name: '*' }, { name: '*', ruleId: 'free_tree' }] };
 
 /** The folder skeleton of contract C5, rooted at `src/`. */
-export const FOLDER_STRUCTURE = {
+const folderStructure = (stories) => ({
   structureRoot: 'src',
   structure: [
     file('{camelCase}.d.ts'),
@@ -109,7 +117,7 @@ export const FOLDER_STRUCTURE = {
     folder('navigation', [file('{PascalCase}.tsx'), file('{PascalCase}.test.tsx'), ...camelFiles]),
     folder('features', [folder(KEBAB, featureChildren)]),
     folder('shared', [
-      folder('components', [file('index.ts'), sharedComponent]),
+      folder('components', [file('index.ts'), sharedComponent(stories)]),
       folder('hooks', [
         file('index.ts'),
         file('use{PascalCase}.ts'),
@@ -150,21 +158,22 @@ export const FOLDER_STRUCTURE = {
       ],
     },
   },
-};
+});
 
 /**
  * Folder structure rules (contract C5): unknown folders or files under `src/` are errors, and
- * components and screens must ship their tests, stories and barrel.
+ * components and screens must ship their tests and barrel (and stories, when asked).
  * @param {string} root Absolute path of the project (the folder holding tsconfig.json).
+ * @param {{ stories?: boolean }} options `stories`: every shared component must ship a story.
  */
-export function structureConfig(root) {
+export function structureConfig(root, { stories = false } = {}) {
   return [
     {
       name: 'rn-tempo/structure',
       files: ['src/**'],
       plugins: { 'project-structure': projectStructurePlugin },
       rules: {
-        'project-structure/folder-structure': ['error', { ...FOLDER_STRUCTURE, projectRoot: root }],
+        'project-structure/folder-structure': ['error', { ...folderStructure(stories), projectRoot: root }],
       },
     },
     {

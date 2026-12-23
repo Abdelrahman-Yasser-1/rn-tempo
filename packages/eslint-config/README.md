@@ -21,7 +21,7 @@ import { createConfig } from "@rn-tempo/eslint-config";
 
 export default [
   { ignores: ["android", "ios", "vendor", "coverage"] },
-  ...createConfig({ root: import.meta.dirname, structure: true }),
+  ...createConfig({ root: import.meta.dirname, structure: true, stories: true }),
 ];
 ```
 
@@ -29,9 +29,10 @@ export default [
 
 ## Options and exports
 
-`createConfig({ root, structure, dependencies })`
+`createConfig({ root, structure, stories, dependencies })`
 
 - `structure`: also enable the import boundaries and the folder skeleton.
+- `stories`: with `structure`, every shared component must ship a `*.stories.tsx`. Leave it out in a project without Storybook.
 - `dependencies`: entries merged over `DEPENDENCY_POLICY`, for the project's own packages:
 
   ```js
