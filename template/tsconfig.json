@@ -1,6 +1,8 @@
 {
   "extends": ["@react-native/typescript-config", "@rn-tempo/tsconfig/base.json"],
   "compilerOptions": {
+    // `process.env.NODE_ENV` in src/config/env.ts, and tests that read files, need the Node types.
+    "types": ["jest", "node"],
     // Path aliases (contract C4). The single source: babel.config.js, jest.config.js and ESLint read these.
     "paths": {
       "@app/*": ["./src/app/*"],
