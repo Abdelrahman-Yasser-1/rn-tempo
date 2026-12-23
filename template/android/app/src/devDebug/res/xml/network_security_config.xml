@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Network security config for the devDebug variant ONLY (dev flavor, debug build type).
-  devRelease, staging and prod have no such file, so they trust system CAs only.
+  staging and prod have no such file. devRelease has its own, which allows plain HTTP to localhost only
+  and trusts system CAs only.
 
   Why it exists: the local dev API and the Docker backend serve HTTPS with a certificate made by
   mkcert. Its CA is installed on the emulator or device as a USER certificate, and Android apps
