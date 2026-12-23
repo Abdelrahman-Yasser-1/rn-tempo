@@ -24,7 +24,12 @@ tags:
 - tapOn:
     id: items-list.search-input
 - inputText: Product 42
-- hideKeyboard
+# iOS keeps the keyboard open; the form scrolls its button above it.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       id: items-list.item-0
