@@ -59,7 +59,7 @@
       "hint": "Schüttle das Gerät, um dieses Menü von überall in der App zu öffnen."
     },
     "storybook": {
-      "hint": "Setze STORYBOOK_ENABLED=true in der Env-Datei und starte neu, um Storybook statt der App zu starten.",
+      "hint": "Um Storybook statt der App zu öffnen, beende Metro, führe `yarn storybook` aus und lade neu.",
       "title": "Storybook"
     }
   },

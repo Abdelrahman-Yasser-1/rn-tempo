@@ -59,7 +59,7 @@
       "hint": "Shake the device to open this menu from anywhere in the app."
     },
     "storybook": {
-      "hint": "Set STORYBOOK_ENABLED=true in the env file and restart to launch Storybook instead of the app.",
+      "hint": "To open Storybook instead of the app, stop Metro, run `yarn storybook` and reload.",
       "title": "Storybook"
     }
   },
