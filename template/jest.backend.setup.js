@@ -1,15 +1,15 @@
 const { join } = require('node:path');
 
-const { setupTempoBackend } = require('@rn-tempo/local-backend/test');
+const { setupMockrainBackend } = require('mockrain/test');
 
 const { backendPort } = require('./jest.backend.port');
 
 // One backend per test file, in memory and in test mode (no delays, no random faults, a fixed clock). The kit starts it
-// in a beforeAll and stops it in an afterAll. TEMPO_BACKEND may name a team server (`https://host/b/name`, with
-// TEMPO_BACKEND_KEY) instead of the committed folder.
-setupTempoBackend({
-  source: process.env.TEMPO_BACKEND ?? join(__dirname, 'backend'),
-  apiKey: process.env.TEMPO_BACKEND_KEY,
+// in a beforeAll and stops it in an afterAll. MOCKRAIN_BACKEND may name a team server (`https://host/b/name`, with
+// MOCKRAIN_BACKEND_KEY) instead of the committed folder.
+setupMockrainBackend({
+  source: process.env.MOCKRAIN_BACKEND ?? join(__dirname, 'backend'),
+  apiKey: process.env.MOCKRAIN_BACKEND_KEY,
   testMode: true,
   // The old mock handed out these exact strings and tests assert them. They exist only in this test process.
   testTokens: {
