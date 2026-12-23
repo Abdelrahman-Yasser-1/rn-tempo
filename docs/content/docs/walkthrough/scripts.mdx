@@ -1,0 +1,92 @@
+---
+title: Project scripts
+description: What each script in package.json does, grouped by task, and which ones to run every day.
+---
+
+`package.json` holds every command of the project. You run them with `yarn <name>` from the project root. Most days you need only these:
+
+| When | Command |
+| --- | --- |
+| Start Metro, the JavaScript bundler | `yarn start` |
+| Run the dev app | `yarn android:dev` or `yarn ios:dev` |
+| Check your work before a commit | `yarn verify:changed` |
+| Check everything | `yarn verify` |
+
+The project needs Node 24.3 or newer and Yarn 4.18.1. Both are pinned in the same file (`engines` and `packageManager`), and `preinstall` stops an install on the wrong Node version. See [Prerequisites](/docs/getting-started/prerequisites).
+
+## Run the app
+
+`dev`, `staging` and `prod` are the three environments. Replace `<env>` with one of them.
+
+| Script | What it does |
+| --- | --- |
+| `start`, `start:<env>` | Rebuilds the asset registry, then starts Metro. All four are the same command, because Metro does not depend on the environment |
+| `android:<env>` | Builds the debug app and opens it on an emulator or device |
+| `android:<env>:release` | Builds a release APK |
+| `android:<env>:bundle` | Builds a release AAB, the format Google Play takes |
+| `android:reverse` | Lets an Android device reach Metro on your computer |
+| `ios:<env>` | Builds the debug app and opens it on a simulator |
+| `ios:<env>:release` | The same with the release configuration |
+| `storybook` | Starts Metro with Storybook in place of the app |
+| `backend` | Serves the local API from `backend/`. See [Backend](/docs/backend) |
+
+The release scripts go through `scripts/icons-prune.mjs`. It leaves out icons the code never uses, runs the build, then puts every icon back.
+
+<Callout title="Plain android and ios" type="info">
+  `yarn android` and `yarn ios` exist too, but they pass no environment. Use the `:<env>` scripts.
+</Callout>
+
+## Check the code
+
+| Script | What it checks |
+| --- | --- |
+| `typecheck` | TypeScript |
+| `lint`, `lint:fix` | ESLint; `lint:fix` also repairs what it can |
+| `format`, `format:check` | Prettier; `format` writes, `format:check` only reports |
+| `lint:files` | File and folder names |
+| `lint:deps` | Every runtime dependency has an owner. See [dependency ownership](/docs/standards/lint-rules#dependency-ownership) |
+| `lint:env` | Every `.env.*` file has the same keys |
+| `lint:readmes` | Each feature's README lists what the feature exports |
+| `lint:deadcode` | Unused files, exports and dependencies |
+| `lint:align-deps` | Native library versions fit the React Native version. Not part of `verify` |
+| `i18n:check` | Missing, unused and hard-coded text |
+| `spec:check` | Finished specs have a test for each requirement. Not part of `verify` |
+| `test` | Jest |
+| `test:integration` | Only the tests of how the libraries work together |
+| `test:node` | The tests of the files in `scripts/` |
+| `verify`, `verify:changed` | All of the main checks, on the whole project or on your changes |
+| `verify:bundle` | A production bundle can be built. Slow, so run it after a dependency upgrade |
+
+[Verification commands](/docs/standards/verification) explains the last three rows.
+
+## Generate files
+
+Run these after you change the source they read. Do not edit their output by hand.
+
+| Script | Run it after you change |
+| --- | --- |
+| `assets` | Files in `src/assets/`. `start` runs it for you |
+| `icons:search`, `icons:add` | Nothing: they find and add an interface icon. See [Add an icon](/docs/guides/add-icon) |
+| `icons:render`, `icons` | The launcher icon artwork. See [App icons](/docs/features/app-icons#change-the-artwork) |
+| `fonts:link` | Font files |
+| `ios:envs`, `pods` | The iOS environments. See [iOS project](/docs/walkthrough/ios) |
+| `storybook:generate` | The list of story files |
+| `ai:sync` | Files in `ai/`. See [tempo ai](/docs/cli/ai) |
+
+## Everything else
+
+| Script | What it does |
+| --- | --- |
+| `tempo` | Runs the project's CLI, for example `yarn tempo doctor`. See [CLI](/docs/cli) |
+| `fresh-install` | Clears caches and `node_modules`, installs again, and installs pods on macOS |
+| `hooks:install` | Installs the git hooks by hand. See [Git hooks](/docs/walkthrough/git-hooks) |
+| `ai:start`, `ai:prompt`, `ai:stop`, `ai:report` | The AI session log. See [AI session logs](/docs/walkthrough/ai-session-logs) |
+| `ai:skills:update` | Updates the bundled AI skills. See [Vendored AI skills](/docs/features/ai-vendored-skills) |
+
+## When you change this file
+
+- **A new dependency.** Install it with Yarn, then give it an owner in `eslint.config.mjs`, or `yarn lint:deps` fails.
+- **A new environment.** Do not add its scripts by hand. [`tempo env add`](/docs/cli/env) writes them together with the native setup.
+- **The version.** Do not edit `version`. The release workflow raises it. See [Release](/docs/walkthrough/release#versions).
+
+A change to `package.json` makes `yarn verify:changed` run the full `yarn verify`.
