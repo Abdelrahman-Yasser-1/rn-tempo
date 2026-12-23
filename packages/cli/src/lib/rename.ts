@@ -76,6 +76,7 @@ function isSchemeFile(rel: string): boolean {
     base.endsWith('.gradle') ||
     base === 'ios-envs.rb' ||
     base === 'icons.mjs' ||
+    rel.startsWith('e2e/') ||
     base.startsWith('.env')
   );
 }
