@@ -33,3 +33,9 @@
 
 # react-native-mmkv 4 / nitro-modules, react-native-keychain, ssl pinning, jail-monkey: no keep rules needed
 # (Nitro classes carry @DoNotStrip; the others document no ProGuard setup).
+
+# WorkManager (react-native-maps brings it in; other libraries may too) creates these classes by reflection
+# when the app starts. Its own rules name the classes only, and since Android Gradle Plugin 9 that no longer
+# keeps the constructor: without these lines a release build crashes at launch.
+-keep class * extends androidx.room.RoomDatabase { void <init>(); }
+-keep class * extends androidx.work.InputMerger { void <init>(); }
