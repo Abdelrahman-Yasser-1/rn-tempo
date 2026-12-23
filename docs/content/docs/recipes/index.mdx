@@ -1,8 +1,73 @@
 ---
 title: Recipes
-description: Things deliberately left out of the template, with the code to add them.
+description: Things the template leaves out on purpose, with the steps to add them.
 ---
 
-<Callout title="Coming in WS13" type="info">
-  This section is a stub. The content is written in workstream WS13.
-</Callout>
+A recipe is a page that shows how to add something the template does not include. It gives you the package, the code, the native steps, a way to test it and a way to remove it. You copy the code into your project and own it from then on.
+
+## Recipe or module?
+
+Check this first, because the feature you want may already be there.
+
+- A **module** is code that ships with the template. The CLI adds or removes it with one command, such as `tempo feature add maps`. See [the feature command](/docs/cli/feature).
+- A **recipe** is a guide. You do the steps by hand.
+
+These are modules, so they have no recipe:
+
+| Need | Module page |
+| --- | --- |
+| Show a map or pick a location | [Maps](/docs/features/maps) |
+| Receive push notifications | [Push notifications](/docs/features/push-notifications) |
+| Pick files or photos | [File picker](/docs/features/file-picker) |
+| Show a web page inside the app | [Web view](/docs/features/webview) |
+| Edit content without a release | [CMS](/docs/features/cms) |
+| Connect to Firebase | [Firebase](/docs/features/firebase-core) |
+| Report crashes to Firebase | [Crashlytics](/docs/features/crashlytics) |
+
+## Find a recipe
+
+### Notifications, tracking and releases
+
+| Need | Recipe |
+| --- | --- |
+| Control how notifications look and behave | [Push with Notifee](/docs/recipes/push-with-notifee) |
+| Measure what users do | [Analytics](/docs/recipes/analytics) |
+| Report crashes to Sentry | [Sentry](/docs/recipes/sentry) |
+| Switch features on and off from Firebase | [Firebase Remote Config](/docs/recipes/firebase-remote-config) |
+| Update JavaScript without a store release | [OTA updates](/docs/recipes/ota-updates) |
+| Build on another service than GitHub Actions | [Codemagic and Bitrise](/docs/recipes/codemagic-bitrise) |
+
+### Device features and security
+
+| Need | Recipe |
+| --- | --- |
+| Ask for the microphone or another permission | [Permissions](/docs/recipes/permissions) |
+| Unlock with a fingerprint or face | [Biometrics](/docs/recipes/biometrics) |
+| Block screenshots on sensitive screens | [Screenshot prevention](/docs/recipes/screenshot-prevention) |
+| Vibrate to confirm an action | [Haptics](/docs/recipes/haptics) |
+| Open the app from a link to your website | [Universal links](/docs/recipes/universal-links) |
+| Sell subscriptions or digital goods | [In-app purchases](/docs/recipes/in-app-purchases) |
+
+### Data and state
+
+| Need | Recipe |
+| --- | --- |
+| Receive live updates from a server | [WebSockets](/docs/recipes/websockets) |
+| Save changes while offline and send them later | [Offline sync](/docs/recipes/offline-sync) |
+| Generate API types from an OpenAPI file | [OpenAPI codegen](/docs/recipes/openapi-codegen) |
+| Use Redux Toolkit | [Redux Toolkit](/docs/recipes/redux-toolkit) |
+| Use another CMS | [CMS providers](/docs/recipes/cms-providers) |
+
+### Look and language
+
+| Need | Recipe |
+| --- | --- |
+| Use your own font | [Custom fonts](/docs/recipes/custom-fonts) |
+| Show Hijri dates | [Hijri calendar](/docs/recipes/hijri-calendar) |
+| Use function-style translation keys | [i18n selector keys](/docs/recipes/i18n-selector-keys) |
+
+## Before you add a package
+
+Each new runtime package needs an entry in `dependencies` in `eslint.config.mjs`. The entry says which files may import it, and `yarn lint:deps` fails without it. Every recipe shows the entry to add. If your file already has entries, add the new one next to them.
+
+When you finish a recipe, run `yarn verify`. It runs the type check, lint, translation check and tests.
