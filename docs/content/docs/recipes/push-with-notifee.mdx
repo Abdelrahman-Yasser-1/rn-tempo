@@ -1,0 +1,293 @@
+---
+title: Local notifications with Notifee
+description: Show real system notifications from the app, with action buttons, on top of the push-notifications module.
+---
+
+Use this page when the app itself must show a notification: a reminder, a finished upload, or a push message that arrives while the app is open. It also adds action buttons such as **Mark as read**.
+
+It is not in the template because the [push module](/docs/features/push-notifications) covers what most apps need, and this library adds Android permissions that you must justify in the Play Console.
+
+**Notifee** is the usual library for this, but it is archived. This recipe uses its maintained fork, `react-native-notify-kit` 10.11.0, which keeps the same API. It was written from the types and docs of that version and was not run on a device here.
+
+## Before you start
+
+- Install the `push-notifications` module. This recipe reuses its Android channel and its link handling.
+- Know who shows what:
+
+| Notification | Shown by |
+| --- | --- |
+| Push message with a `notification` part, app in the background or closed | The operating system, as before |
+| Push message, app open | This recipe (today it is a toast) |
+| A notification the app creates | This recipe |
+
+## 1. Install
+
+<CommandTabs yarn="add -E react-native-notify-kit@10.11.0" npm="npm install --save-exact react-native-notify-kit@10.11.0" />
+
+Add the owner to `dependencies` in `eslint.config.mjs`, so only one folder imports the library:
+
+```js
+export const dependencies = {
+  'react-native-notify-kit': {
+    kind: 'owned',
+    owners: ['src/services/local-notifications/**'],
+    message: 'Show notifications through @services/local-notifications.',
+  },
+};
+```
+
+## 2. Write the service
+
+Create `src/services/local-notifications/localNotifications.ts`:
+
+```ts
+import notifee, { EventType, type Event } from 'react-native-notify-kit';
+
+import { i18n } from '@services/i18n/i18n';
+import { logger } from '@services/logger/logger';
+import { openPushLink, parsePushLink } from '@services/push/routing';
+
+/** Created in MainApplication.kt by the push module. */
+const CHANNEL_ID = 'default';
+const MESSAGE_CATEGORY = 'message';
+const MARK_READ_ACTION = 'mark-read';
+
+export type LocalNotification = {
+  title: string;
+  body?: string;
+  /** `link` is a path of this app, such as `items/5`. Values must be strings. */
+  data?: Record<string, string>;
+};
+
+/** Runs when the user presses "Mark as read". The app may be in the background. */
+export type MarkReadHandler = (data: Readonly<Record<string, unknown>>) => Promise<void>;
+
+let onMarkRead: MarkReadHandler | undefined;
+
+async function handleEvent({ type, detail }: Event): Promise<void> {
+  const { notification, pressAction } = detail;
+  if (type === EventType.PRESS) {
+    const path = parsePushLink(notification?.data);
+    if (path !== null) {
+      openPushLink(path);
+    }
+    return;
+  }
+  if (type === EventType.ACTION_PRESS && pressAction?.id === MARK_READ_ACTION) {
+    try {
+      await onMarkRead?.(notification?.data ?? {});
+    } catch (error) {
+      logger.warn('Notifications: the mark-as-read handler failed', error);
+    }
+    if (notification?.id !== undefined) {
+      await notifee.cancelNotification(notification.id);
+    }
+  }
+}
+
+/** Listens for presses. Call once from `index.js`, outside any component. */
+export function registerNotificationEvents(handler: MarkReadHandler): void {
+  onMarkRead = handler;
+  notifee.onBackgroundEvent(handleEvent);
+  notifee.onForegroundEvent((event) => {
+    void handleEvent(event);
+  });
+}
+
+/** iOS keeps button texts in a "category", so they are set again when the language changes. */
+async function setCategories(): Promise<void> {
+  await notifee.setNotificationCategories([
+    {
+      id: MESSAGE_CATEGORY,
+      actions: [{ id: MARK_READ_ACTION, title: i18n.t('notifications.markRead', { ns: 'app' }) }],
+    },
+  ]);
+}
+
+/** Bootstrap work: needs translations. */
+export async function initLocalNotifications(): Promise<void> {
+  // Presses on push messages stay with React Native Firebase.
+  await notifee.setNotificationConfig({ ios: { handleRemoteNotifications: false } });
+  await setCategories();
+  i18n.on('languageChanged', () => {
+    setCategories().catch((error: unknown) => {
+      logger.warn('Notifications: could not translate the actions', error);
+    });
+  });
+  // Android: the notification that started a closed app.
+  const initial = await notifee.getInitialNotification();
+  if (initial !== null) {
+    await handleEvent({ type: EventType.PRESS, detail: initial });
+  }
+}
+
+/** Shows a system notification now. Never asks for the permission and never throws. */
+export async function showLocalNotification(input: Readonly<LocalNotification>): Promise<void> {
+  try {
+    await notifee.displayNotification({
+      title: input.title,
+      body: input.body,
+      data: input.data,
+      android: {
+        channelId: CHANNEL_ID,
+        smallIcon: 'ic_notification',
+        pressAction: { id: 'default' },
+        actions: [
+          {
+            title: i18n.t('notifications.markRead', { ns: 'app' }),
+            pressAction: { id: MARK_READ_ACTION },
+          },
+        ],
+      },
+      ios: { categoryId: MESSAGE_CATEGORY },
+    });
+  } catch (error) {
+    logger.warn('Notifications: could not show a notification', error);
+  }
+}
+```
+
+`parsePushLink` accepts only known paths of this app, so a notification can never open a foreign URL. `openPushLink` waits for the navigator when the app was closed.
+
+## 3. Register the events
+
+Create `src/app/bootstrap/registerNotifications.ts`. A press can arrive before the bootstrap steps run, so the link check is set here too:
+
+```ts
+import { isKnownLinkPath } from '@navigation/linking';
+import { registerNotificationEvents } from '@services/local-notifications/localNotifications';
+import { setPushPathValidator } from '@services/push/routing';
+
+export function registerNotifications(): void {
+  setPushPathValidator(isKnownLinkPath);
+  registerNotificationEvents(async (data) => {
+    // Call your endpoint here, for example markMessageRead(data.messageId).
+    await Promise.resolve(data);
+  });
+}
+```
+
+Call it in `index.js`, next to `registerPushBackgroundHandler()`:
+
+```js
+import { registerNotifications } from './src/app/bootstrap/registerNotifications';
+
+registerNotifications();
+```
+
+Then start the service from `src/app/bootstrap/initPush.ts`, which already runs after the translations are ready:
+
+```ts
+export async function initPush(): Promise<void> {
+  setPushPathValidator(isKnownLinkPath);
+  await initLocalNotifications();
+  await startPush();
+}
+```
+
+## 4. Replace the foreground toast
+
+In `src/services/push/push.ts`, change `showForeground` so the user sees one notification and not two:
+
+```ts
+function showForeground(message: Readonly<RemoteMessage>): void {
+  logger.debug('Push: message received in the foreground', message.messageId);
+  const title = message.notification?.title;
+  if (title === undefined || title === '') {
+    return;
+  }
+  const link = message.data?.link;
+  void showLocalNotification({
+    title,
+    body: message.notification?.body,
+    data: typeof link === 'string' ? { link } : undefined,
+  });
+}
+```
+
+Remove what is now unused: the `toast` import and the `'toast'` source of `routeMessage`. Update the toast tests in `push.test.ts`.
+
+## 5. Show one from a feature
+
+```ts
+await requestPushPermission();
+await showLocalNotification({
+  title: t('reminder.title'),
+  body: item.title,
+  data: { link: `items/${String(item.id)}` },
+});
+```
+
+Ask for the permission at a moment that makes sense to the user, never at startup. `requestPushPermission()` answers `denied` when push is off for the environment. If you want local notifications without push, call `notifee.requestPermission()` from the service instead.
+
+## 6. Translate the button
+
+Add `notifications.markRead` to `src/locales/<language>/app.json`:
+
+| Language | Text |
+| --- | --- |
+| `en` | Mark as read |
+| `ar` | وضع علامة مقروء |
+| `es` | Marcar como leído |
+| `de` | Als gelesen markieren |
+| `fr` | Marquer comme lu |
+
+## 7. Native setup
+
+**iOS.** Run `yarn pods` and rebuild. `Info.plist` does not change.
+
+**Android.**
+
+1. Add a white icon on a transparent background as `android/app/src/main/res/drawable/ic_notification.xml`. If the name cannot be found, the library uses the launcher icon and logs a warning.
+2. Release builds remove resources that no native code names. Keep the icon with `android/app/src/main/res/raw/keep.xml`:
+
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <resources xmlns:tools="http://schemas.android.com/tools"
+       tools:keep="@drawable/ic_notification" />
+   ```
+
+3. The library's manifest adds permissions, including exact alarms and "do not disturb" access. This recipe uses neither, so remove them in `android/app/src/main/AndroidManifest.xml`:
+
+   ```xml
+   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+   <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" tools:node="remove" />
+   ```
+
+   Keep `SCHEDULE_EXACT_ALARM` if you schedule notifications for an exact time.
+
+## Test it
+
+The library ships a Jest mock. Add it to `jest.setup.ts`:
+
+```ts
+jest.mock('react-native-notify-kit', () => require('react-native-notify-kit/jest-mock'));
+```
+
+Its `getInitialNotification` returns a sample notification, so return `null` from it in tests that start the service. Test `registerNotificationEvents` by calling the function passed to `onForegroundEvent` with a press event.
+
+On a device, check each row:
+
+| Do this | Expect |
+| --- | --- |
+| Show a notification, press it | The linked screen opens |
+| Show one, close the app, press it | The app starts on the linked screen |
+| Press **Mark as read** | Your handler runs and the notification goes away |
+| Send a push while the app is open | One system notification, no toast |
+| Send a push while the app is closed, press it | The linked screen opens, as before |
+| Change the language, show another | The button is in the new language |
+| Repeat on a release build | The small icon is still yours |
+
+## Remove it
+
+1. Restore `showForeground` in `push.ts`, its tests, and `initPush.ts`.
+2. Delete `src/services/local-notifications/`, `registerNotifications.ts` and its call in `index.js`.
+3. Delete the translation key, the Jest mock, the icon, the `keep.xml` entry and the two manifest lines.
+4. Remove the entry in `eslint.config.mjs`, then the package, then run `yarn pods`:
+
+<CommandTabs yarn="remove react-native-notify-kit" npm="npm uninstall react-native-notify-kit" />
+
+## Related
+
+- [Push notifications](/docs/features/push-notifications)
+- [Add an icon](/docs/guides/add-icon)
