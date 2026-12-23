@@ -22,6 +22,7 @@
     "016-removable-app-icons",
     "017-optional-cms",
     "018-mockyard",
-    "023-mockrain-as-a-dependency"
+    "023-mockrain-as-a-dependency",
+    "024-feature-based-structure"
   ]
 }

@@ -1,0 +1,31 @@
+---
+title: "ADR-024: Everything a user navigates to is a feature"
+description: "Feature screens, components and hooks live in their feature; shared code is only what several features use"
+---
+
+- **Status:** accepted · 2026-12-23
+- **Supersedes in part:** [ADR-015](/docs/adr/015-dynamic-forms) (the "one component module" point)
+
+## Context
+
+The template was already feature based, with exceptions. The debug menu, the network log and the web view screen were in `src/app/screens`. The layout that only the auth screens use was a shared component. The dynamic forms screen and its demo flows were inside a shared component. Someone looking for "the screens of the app" had to look in three places.
+
+## Decision
+
+- `src/app` holds only what runs before or around the navigator: start-up steps, providers, and the screens shown instead of the app (update, maintenance, not found, errors).
+- Anything a user navigates to is a feature. `debug`, `webview` and `dynamic-forms` are now features.
+- A component that one feature uses lives in that feature. `AuthLayout` moved to `features/auth/components`.
+- A shared component never holds a screen. The structure rule rejects one.
+- The form engine stays in `src/shared/components/DynamicForm`, because any feature can build a form with it.
+
+## Consequences
+
+- One question decides where code goes, see [Where does new code go?](/docs/architecture/folder-structure#where-does-new-code-go).
+- The `webview` and `dynamic-forms` modules each own a feature folder, so removing the module deletes it.
+- `DynamicFormFlowScreen` is exported by `@features/dynamic-forms`, no longer by `@shared/components/DynamicForm`. A project that imports it changes that import.
+- Feature components may have a story.
+
+## Alternatives
+
+- **Move every component with one user into its feature:** the UI kit is meant to be complete, so a kit component with one user today stays shared. `AuthLayout` was not generic; `UserCard` is.
+- **Move the start-up screens to a feature too:** they replace the navigator, so no feature owns them.
