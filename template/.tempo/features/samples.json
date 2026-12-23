@@ -11,12 +11,11 @@
     "src/locales/*/items.json",
     "src/test-utils/factories/item.ts",
     "src/navigation/ItemsNavigation.test.tsx",
+    "src/services/i18n/plurals.test.ts",
     "specs/items/**",
     "e2e/flows/items-*.yaml"
   ],
-  "dependencies": [
-    "@shopify/flash-list"
-  ],
+  "dependencies": [],
   "devDependencies": [],
   "envKeys": [],
   "jsonPatches": [
@@ -44,6 +43,56 @@
       "file": "src/locales/fr/validation.json",
       "op": "remove",
       "path": "/item"
+    },
+    {
+      "file": "src/locales/en/home.json",
+      "op": "remove",
+      "path": "/browseItems"
+    },
+    {
+      "file": "src/locales/ar/home.json",
+      "op": "remove",
+      "path": "/browseItems"
+    },
+    {
+      "file": "src/locales/es/home.json",
+      "op": "remove",
+      "path": "/browseItems"
+    },
+    {
+      "file": "src/locales/de/home.json",
+      "op": "remove",
+      "path": "/browseItems"
+    },
+    {
+      "file": "src/locales/fr/home.json",
+      "op": "remove",
+      "path": "/browseItems"
+    },
+    {
+      "file": "src/locales/en/home.json",
+      "op": "remove",
+      "path": "/browseItemsHint"
+    },
+    {
+      "file": "src/locales/ar/home.json",
+      "op": "remove",
+      "path": "/browseItemsHint"
+    },
+    {
+      "file": "src/locales/es/home.json",
+      "op": "remove",
+      "path": "/browseItemsHint"
+    },
+    {
+      "file": "src/locales/de/home.json",
+      "op": "remove",
+      "path": "/browseItemsHint"
+    },
+    {
+      "file": "src/locales/fr/home.json",
+      "op": "remove",
+      "path": "/browseItemsHint"
     }
   ],
   "postRemove": [],
