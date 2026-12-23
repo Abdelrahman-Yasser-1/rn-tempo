@@ -1,0 +1,78 @@
+---
+title: End-to-end tests (Maestro)
+description: What the Maestro flows cover, how to run them on a device, and how to add one.
+---
+
+The `maestro` module adds [Maestro](https://docs.maestro.dev) flows for the main journeys. A flow drives the release build of the dev app against the [local backend](/docs/backend), so nothing is mocked and no internet is needed. The module is on by default.
+
+## What the flows cover
+
+| Flow | What it proves |
+| --- | --- |
+| `auth-login` | A wrong password shows an error, the right one opens Home, and the session survives a restart |
+| `auth-logout` | Signing out returns to Login, and a restart does not bring the session back |
+| `items-browse` | The list loads its next page, search finds an item, and its details open (`samples` module) |
+| `profile-edit` | An empty name is rejected, a valid one is saved and shown |
+| `settings-language-rtl` | Arabic restarts the app and mirrors the layout |
+| `settings-language-five` | Spanish, German, French and English apply at once |
+| `settings-theme-palette` | Dark mode and a palette survive a restart |
+| `settings-text-size` | Extra large text survives a restart, and Settings still scrolls to the end |
+| `settings-app-icon` | The app starts from its new icon and remembers it (Android, `app-icons` module) |
+| `cms-whats-new` | Published content shows up in What's new (`cms` module) |
+| `deeplink-settings` | A link opened while signed out waits for sign-in, then opens its screen |
+
+## Run them on Android
+
+Start an emulator, then:
+
+```sh
+yarn e2e:build
+yarn backend --http --port 8555   # in a second terminal
+adb reverse tcp:8555 tcp:8555
+adb install -r android/app/build/outputs/apk/dev/release/app-dev-release.apk
+yarn e2e
+```
+
+`yarn e2e:build` builds the `devRelease` variant with `API_BASE_URL=http://localhost:8555` and leaves `.env.dev` as it is. Set `E2E_API_URL` to use another backend. `adb reverse` makes your computer's port 8555 available inside the emulator.
+
+<Callout title="Plain HTTP is allowed to localhost only" type="info">
+  Android blocks plain HTTP in release builds. `android/app/src/devRelease` holds a network security config that allows it to `localhost` and `10.0.2.2`, in this variant only. Staging and prod builds are not affected.
+</Callout>
+
+For the iOS simulator, see `e2e/README.md` in your project.
+
+## In CI
+
+`.github/workflows/e2e.yml` runs the flows every night, on demand, and on pull requests labelled `e2e`. It needs no setup: it starts the backend from `backend/` on the runner.
+
+If your team has a Mockrain server, set the repository variable `MOCKRAIN_BACKEND_URL` and the secret `MOCKRAIN_SESSIONS_KEY`. Each run then gets its own temporary copy of that backend. See [Test without mock data](/docs/backend/test-without-mocks).
+
+## Add a flow
+
+1. Create `e2e/flows/<feature>-<what>.yaml`. The feature name links it to `specs/<feature>`.
+2. Start with the `launch-clean` subflow, and `login` if the screen needs a session.
+3. Find elements by their `testID`.
+4. List the acceptance criteria under `tags:`. `yarn spec:check` counts them as covered.
+
+```yaml
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-5
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+```
+
+## Enable and remove
+
+<CommandTabs yarn="tempo feature add maestro" npm="npx tempo feature add maestro" />
+
+<CommandTabs yarn="tempo feature remove maestro" npm="npx tempo feature remove maestro" />
+
+Removing the module deletes `e2e/`, the workflow, the build script and the `devRelease` network config. The `testID`s stay, because the Jest tests use them too.

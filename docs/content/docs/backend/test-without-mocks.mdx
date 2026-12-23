@@ -105,7 +105,7 @@ A team server gives the kit one JSON document: `backend.json`, `seed/`, `handler
 
 ## CI sessions
 
-For end-to-end runs that need a real URL (a simulator, a browser), a CI job creates a temporary isolated copy of the backend. The template's `e2e.yml` workflow does this for its Maestro flows:
+For end-to-end runs that need a real URL (a simulator, a browser), a CI job creates a temporary isolated copy of the backend. The template's `e2e.yml` workflow does this for its Maestro flows when `MOCKRAIN_BACKEND_URL` is set (without it, the workflow starts the backend on the runner):
 
 ```sh
 SESSION=$(curl -sS -X POST -H "Authorization: Bearer $MOCKRAIN_SESSIONS_KEY" \
