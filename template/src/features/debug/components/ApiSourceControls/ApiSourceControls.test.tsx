@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import { DebugMenuScreen } from '@app/screens/DebugMenuScreen/DebugMenuScreen';
+import { DebugMenuScreen } from '@features/debug/screens/DebugMenuScreen';
 import { API_SOURCE_KEY, BACKEND_URL_KEY } from '@services/http/apiSource';
 import { initStorage, storage } from '@services/storage/storage';
 import { renderWithProviders } from '@test-utils/renderWithProviders';

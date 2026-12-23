@@ -25,7 +25,7 @@ const BUNDLE_SUFFIX: Record<typeof ENV.APP_ENV, string> = {
 function loadApiSourceControls(): ComponentType | null {
   if (__DEV__ && !isProd) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- guarded require keeps the api source controls out of release bundles
-    const { ApiSourceControls } = require('@app/providers/ApiSourceControls') as {
+    const { ApiSourceControls } = require('@features/debug/components/ApiSourceControls') as {
       ApiSourceControls: ComponentType;
     };
     return ApiSourceControls;

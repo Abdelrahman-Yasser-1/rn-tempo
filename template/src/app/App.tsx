@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { useEffect, useMemo, type ComponentType } from 'react';
 import { StatusBar } from 'react-native';
 
+import { DebugMenuScreen, NetworkLogScreen, useShakeToOpenDebugMenu } from '@features/debug';
 import { WebViewScreen } from '@features/webview'; // @tempo-feature:webview
 import { linking, startPendingLinkResume } from '@navigation/linking';
 import { navigationRef } from '@navigation/navigationRef';
@@ -15,11 +16,8 @@ import { initFormDrafts } from './bootstrap/initFormDrafts'; // @tempo-feature:d
 import { useSecurityStore } from './bootstrap/securityStore';
 import { useBootstrap, type BootstrapState } from './bootstrap/useBootstrap';
 import { AppProviders } from './providers/AppProviders';
-import { useShakeToOpenDebugMenu } from './providers/useShakeToOpenDebugMenu';
-import { DebugMenuScreen } from './screens/DebugMenuScreen';
 import { ForceUpdateScreen } from './screens/ForceUpdateScreen';
 import { MaintenanceScreen } from './screens/MaintenanceScreen';
-import { NetworkLogScreen } from './screens/NetworkLogScreen';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { SecurityErrorScreen } from './screens/SecurityErrorScreen';
 import { StartupErrorScreen } from './screens/StartupErrorScreen';
