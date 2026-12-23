@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+  USERNAME: ${USERNAME || "emilys"}
+  PASSWORD: ${PASSWORD || "emilyspass"}
+---
+# From the login screen to Home. The default user is seeded in backend/backend.json.
+- tapOn:
+    id: login.username-input
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: login.password-input
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login.submit-button
