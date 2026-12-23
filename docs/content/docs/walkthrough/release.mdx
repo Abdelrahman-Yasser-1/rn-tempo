@@ -1,0 +1,104 @@
+---
+title: Release
+description: How a merged change becomes a version, a signed build and a store upload.
+---
+
+You do not build releases on your own computer. GitHub Actions does it: a workflow picks the version, builds the apps, signs them and uploads them. This page shows the files behind that.
+
+## From commit to store
+
+1. You merge a pull request into `main`.
+2. `release.yml` opens a release pull request with the next version and the changelog, or updates the open one.
+3. Someone merges the release pull request. This creates a tag, such as `v1.4.0`.
+4. `release.yml` starts `build.yml` for prod, on both platforms.
+5. `build.yml` runs fastlane, which builds, signs and uploads.
+
+The Android app goes to the internal track of Google Play. The iOS app goes to TestFlight. Moving it to all users is a manual step in each store.
+
+## The workflows
+
+A workflow is a file in `.github/workflows/` that tells GitHub what to run and when.
+
+| File | Runs when | Does |
+| --- | --- | --- |
+| `pr.yml` | A pull request changes | `yarn verify`, commit and title rules, Danger, `tempo doctor`, a secret scan |
+| `release.yml` | Something is pushed to `main` | The release pull request, then the prod build |
+| `build.yml` | You start it, or a `v*` tag is pushed | Builds one environment |
+| `e2e.yml` | Nightly, by hand, or on a pull request with the `e2e` label | Runs the app on an Android emulator |
+| `ai-report.yml` | A pull request changes | Comments which commits an AI tool helped with |
+
+Danger leaves comments on a pull request, for example when it is very large or has no tests. Its rules are in `Dangerfile.ts`.
+
+<AnnotatedCode file="template/.github/workflows/release.yml" highlight="17-42">
+  <Note line={6}>A repository setting you must switch on once.</Note>
+  <Note line={25}>release-please reads your commit messages and writes the release pull request.</Note>
+  <Note line={34}>Only after the release pull request is merged.</Note>
+  <Note line={42}>Starts the prod build at the new tag.</Note>
+</AnnotatedCode>
+
+## Send a build to testers
+
+1. Open **Actions** in the GitHub repository and choose **Build**.
+2. Press **Run workflow**.
+3. Pick the environment (`dev` or `staging`), the platform, and the lane `beta`.
+
+| Lane | Android | iOS |
+| --- | --- | --- |
+| `build` | Builds only. Download the file from the workflow run | The same |
+| `beta` | Firebase App Distribution | Firebase App Distribution. Prod goes to TestFlight |
+| `release` | Google Play, internal track | TestFlight |
+
+The `release` lane always builds prod. Pick `prod` with it: the workflow prepares only the env file of the environment you picked, so the lane stops with any other choice.
+
+## fastlane
+
+fastlane is a tool that runs the build and upload steps. A lane is one named list of steps. The Android lanes:
+
+<AnnotatedCode file="template/fastlane/Fastfile" region="android-lanes">
+  <Note line={3}>Makes sure the environment is `dev`, `staging` or `prod`.</Note>
+  <Note line={10}>Testers get an APK, which installs directly.</Note>
+  <Note line={20}>The store takes an AAB.</Note>
+  <Note line={24}>Set this to `draft` for an app that was never published.</Note>
+</AnnotatedCode>
+
+The iOS lanes do the same with Xcode. They get the signing files with match, which keeps them encrypted in a private git repository.
+
+Dev and staging builds show the version and build number on the icon, so a tester can say which one they have.
+
+## Versions
+
+| Number | Where it comes from |
+| --- | --- |
+| Version, such as `1.4.0` | `version` in `package.json` |
+| Build number | The number of the workflow run |
+
+release-please raises the version in `package.json` and in `ios/Config/Version.xcconfig`. It looks at the commit types since the last release: `fix` raises the last number, `feat` the middle one, and a breaking change the first one. Never edit the version by hand.
+
+Do not upload a build from your own computer to a store. A local build number is based on the time and is higher than any workflow number, so later builds would be refused.
+
+## Secrets
+
+The workflows read passwords and keys from the repository's secrets (**Settings > Secrets and variables > Actions**). `fastlane/README.md` lists every one. To begin:
+
+| For | You need |
+| --- | --- |
+| Staging and prod builds | `ENV_FILE_STAGING`, `ENV_FILE_PROD`: the whole env file as text |
+| Prod Android builds | The four `TEMPO_UPLOAD_*` secrets for CI: `STORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` |
+| Google Play | `PLAY_JSON_KEY` |
+| All iOS builds | `MATCH_GIT_URL`, `MATCH_PASSWORD`, and usually `APPLE_TEAM_ID` |
+| TestFlight | The three `APP_STORE_CONNECT_API_KEY_*` secrets |
+| Firebase App Distribution | `FIREBASE_SERVICE_ACCOUNT_JSON` and the `FIREBASE_APP_ID_*` of each app |
+
+After you add a key to an env file, update the two `ENV_FILE_*` secrets too.
+
+## Check your change
+
+| You changed | Run |
+| --- | --- |
+| `fastlane/Fastfile` | `bundle exec ruby -c fastlane/Fastfile` checks the syntax. Then `bundle exec fastlane android build env:dev` builds an APK without uploading it |
+| A workflow | Push a branch and open a pull request. For `build.yml`, run it from your branch with the lane `build` |
+| Icons or labels | `yarn icons`, then look at the diff |
+
+The lanes and workflows were read, not run, for this page.
+
+Written for fastlane 2.241 and release-please-action 5.0.

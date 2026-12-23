@@ -1,0 +1,96 @@
+---
+title: AI session logs
+description: What is recorded when you use an AI coding tool, what is shared, and how to turn it off.
+---
+
+When an AI tool helps you write code, the project records two things: a log on your computer and a short note in the commit. The log helps you remember what you asked. The note tells your team which commits had help.
+
+| What | Where | Who sees it |
+| --- | --- | --- |
+| Session log: your prompts, the files changed, a summary | `.ai/sessions/` | Only you. Git ignores the folder |
+| Commit note: the tool and the model | The commit message | Everyone with access to the repository |
+
+A commit note looks like this:
+
+```text
+AI-Assisted: claude-code/claude-sonnet-5-6
+Spec: specs/orders
+```
+
+Such lines at the end of a commit message are called trailers. `Spec` appears only when the session was started for a spec.
+
+## The scripts
+
+They are in `scripts/ai-log/`.
+
+| Script | When it runs |
+| --- | --- |
+| `session-start.mjs` | An AI session begins |
+| `prompt.mjs` | You send a prompt |
+| `session-stop.mjs` | The tool finishes its answer. It updates the summary, the commits and the files |
+| `lint-edited.mjs` | The tool edits a file. It runs ESLint and Prettier on that file |
+| `add-trailers.mjs` | You commit |
+| `report.mjs` | You run `yarn ai:report` |
+| `redact.mjs` | Used by the others to remove secrets |
+
+## With Claude Code
+
+There is nothing to do. `.claude/settings.json` runs the first four scripts for you.
+
+## With another tool
+
+Run the commands yourself:
+
+```sh
+yarn ai:start --tool cursor --model <model> --spec specs/orders
+yarn ai:prompt "Add the order list"
+yarn ai:stop --summary "Added the list and its tests"
+```
+
+`--spec` is optional. A session counts as active for 12 hours after its start, and every commit you make in that time gets the note.
+
+## How the commit note is added
+
+A [git hook](/docs/walkthrough/git-hooks) runs this script on every commit:
+
+<AnnotatedCode file="template/scripts/ai-log/add-trailers.mjs">
+  <Note line={9}>Merge and squash commits are left alone.</Note>
+  <Note line={10}>Empty when no session is active, so a normal commit stays as you wrote it.</Note>
+  <Note line={12}>Never adds the note twice.</Note>
+</AnnotatedCode>
+
+## Privacy
+
+Before a prompt is saved, `redact.mjs` replaces anything that looks like a secret with `[REDACTED]`:
+
+<AnnotatedCode file="template/scripts/ai-log/redact.mjs" highlight="4-13">
+  <Note line={11}>Catches text such as `password=...` and `token: ...`.</Note>
+  <Note line={17}>Your own patterns go in `.ai/redact.json`.</Note>
+</AnnotatedCode>
+
+It finds known patterns only. Do not paste secrets into a prompt.
+
+| You want to | Do this |
+| --- | --- |
+| Save only the first 140 characters of each prompt | Set `ai.logPrompts` to `summary` in `.tempo.json` |
+| Save no prompt text | Set `ai.logPrompts` to `off` |
+| Hide words of your project | Add `{ "patterns": ["internal\\.example\\.com"] }` to `.ai/redact.json` |
+| Commit without the note | `AI_TRACKING=off git commit` |
+
+The `ai.logPrompts` setting applies to the whole team, because `.tempo.json` is committed.
+
+## See the numbers
+
+```sh
+yarn ai:report --since 30d
+```
+
+It counts the commits with a note, by tool and by author. It reads only commit messages, never the logs. [tempo ai report](/docs/cli/ai#tempo-ai-report) gives the same as JSON.
+
+## Check your change
+
+```sh
+yarn test:ai-log
+```
+
+If you add a pattern to `redact.mjs`, add a case to its test in `scripts/ai-log/__tests__/`.
