@@ -11,6 +11,9 @@ type CommandTabsProps = Readonly<{
 
 /** yarn and npm variants of one command, in tabs. */
 export function CommandTabs({ yarn, npm }: CommandTabsProps) {
+  if (/^(yarn|npx) /.test(yarn)) {
+    throw new Error(`CommandTabs adds "yarn" itself, remove the first word of "${yarn}"`);
+  }
   const commands = [
     { label: 'yarn', code: `yarn ${yarn}` },
     { label: 'npm', code: npm ?? toNpm(yarn) },
