@@ -146,8 +146,8 @@ describe('useItemCreateScreen', () => {
       'Eco-friendly',
     ]);
   });
-
   // @tempo-feature:file-picker:start
+
   test('sends the attachment only when one was chosen', async () => {
     const bodies: Record<string, unknown>[] = [];
     server.use(
@@ -181,8 +181,8 @@ describe('useItemCreateScreen', () => {
     expect(bodies[1]).not.toHaveProperty('attachment');
   });
   // @tempo-feature:file-picker:end
-
   // @tempo-feature:maps:start
+
   test('sends the pickup location only when one was chosen', async () => {
     const bodies: Record<string, unknown>[] = [];
     server.use(

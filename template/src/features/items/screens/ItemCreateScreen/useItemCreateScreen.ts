@@ -41,35 +41,26 @@ export function useItemCreateScreen() {
   // Read once on mount so the render stays pure; the earliest availability day is today.
   const [today] = useState(() => toISODate(new Date()));
 
-  // The optional fields only go in the request when they were set.
-  const submit = handleSubmit(
-    ({
+  const submit = handleSubmit((form) => {
+    const {
+      // The optional fields only go in the request when they were set.
       availableFrom,
       pickupSlot,
-      // @tempo-feature:file-picker:start
-      attachment,
-      // @tempo-feature:file-picker:end
-      // @tempo-feature:maps:start
-      pickupLocation,
-      // @tempo-feature:maps:end
+      attachment, // @tempo-feature:file-picker
+      pickupLocation, // @tempo-feature:maps
       ...values
-    }) => {
-      createItem.mutate(
-        {
-          ...values,
-          ...(availableFrom ? { availableFrom } : {}),
-          ...(pickupSlot ? { pickupSlot } : {}),
-          // @tempo-feature:file-picker:start
-          ...(attachment ? { attachment } : {}),
-          // @tempo-feature:file-picker:end
-          // @tempo-feature:maps:start
-          ...(pickupLocation ? { pickupLocation } : {}),
-          // @tempo-feature:maps:end
-        },
-        { onSuccess: navigation.goBack },
-      );
-    },
-  );
+    } = form;
+    createItem.mutate(
+      {
+        ...values,
+        ...(availableFrom ? { availableFrom } : {}),
+        ...(pickupSlot ? { pickupSlot } : {}),
+        ...(attachment ? { attachment } : {}), // @tempo-feature:file-picker
+        ...(pickupLocation ? { pickupLocation } : {}), // @tempo-feature:maps
+      },
+      { onSuccess: navigation.goBack },
+    );
+  });
 
   const onSubmit = () => {
     void submit();

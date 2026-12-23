@@ -1,16 +1,10 @@
-// @tempo-feature:file-picker:start
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-// @tempo-feature:file-picker:end
+import { BottomSheetModal } from '@gorhom/bottom-sheet'; // @tempo-feature:file-picker
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-// @tempo-feature:maps:start
-import { act } from '@testing-library/react-native';
-// @tempo-feature:maps:end
+import { act } from '@testing-library/react-native'; // @tempo-feature:maps
 import { http, HttpResponse } from 'msw';
 
-// @tempo-feature:file-picker:start
 import { itemKeys } from '@features/items/api/keys';
-import { pickDocument } from '@services/files/files';
-// @tempo-feature:file-picker:end
+import { pickDocument } from '@services/files/files'; // @tempo-feature:file-picker
 import { setFlagOverride } from '@services/flags/flagOverrides';
 import { toast } from '@services/toast/toast';
 import { addDays, formatFullDate, toISODate } from '@shared/utils/calendar';
@@ -18,8 +12,8 @@ import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { ItemCreateScreen } from './ItemCreateScreen';
-
 // @tempo-feature:file-picker:start
+
 jest.mock('@services/files/files');
 // @tempo-feature:file-picker:end
 
@@ -262,8 +256,8 @@ describe('ItemCreateScreen', () => {
     expect(screen.queryByLabelText('Title')).not.toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Create item' })).not.toBeOnTheScreen();
   });
-
   // @tempo-feature:file-picker:start
+
   test('the chosen attachment is sent in the request body', async () => {
     jest.spyOn(BottomSheetModal.prototype, 'dismiss').mockImplementation(function dismiss(this: {
       props: { onDismiss?: () => void };
@@ -320,8 +314,8 @@ describe('ItemCreateScreen', () => {
     jest.restoreAllMocks();
   });
   // @tempo-feature:file-picker:end
-
   // @tempo-feature:maps:start
+
   test('the chosen pickup location is sent in the request body', async () => {
     const bodies = recordCreates();
     const { user } = await renderCreate();
