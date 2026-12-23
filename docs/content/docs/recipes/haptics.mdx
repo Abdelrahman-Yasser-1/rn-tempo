@@ -1,0 +1,110 @@
+---
+title: Haptics
+description: Add short vibrations for success, errors and selections with react-native-haptic-feedback, behind a small service.
+---
+
+Haptics are short vibrations that confirm an action, for example a light tick when the user picks an option. This recipe adds them with `react-native-haptic-feedback`.
+
+## Why it is not in the template
+
+When to vibrate is a design choice that differs per app, and it adds a native dependency that many apps never use.
+
+<Callout title="Not run on a device" type="info">
+  The code was written from the source of `react-native-haptic-feedback` 3.0.0. It was not built or run on React Native 0.88. Version 3.0.0 is the `latest` release on npm, although its README still calls version 3 a pre-release.
+</Callout>
+
+## 1. Install
+
+<CommandTabs yarn="yarn add -E react-native-haptic-feedback@3.0.0" npm="npm install --save-exact react-native-haptic-feedback@3.0.0" />
+
+Add the package to `dependencies` in `eslint.config.mjs`, so that only the service imports it:
+
+```js title="eslint.config.mjs"
+export const dependencies = {
+  'react-native-haptic-feedback': {
+    kind: 'owned',
+    owners: ['src/services/haptics/**'],
+    message: 'Use @services/haptics/haptics.',
+  },
+};
+```
+
+Native steps:
+
+- **iOS:** run `yarn pods`.
+- **Android:** nothing. The library declares the `VIBRATE` permission itself, and Android does not ask the user for it.
+
+No env key and no translated text is needed.
+
+## 2. The service
+
+Name each function after its meaning, not after a vibration type. You can then change how "success" feels in one place.
+
+```ts title="src/services/haptics/haptics.ts"
+import { trigger } from 'react-native-haptic-feedback';
+
+/** Short vibrations that confirm what the user did. Devices without support do nothing. */
+export const haptics = {
+  /** The user moved to another option, for example in a picker. */
+  selection: () => {
+    trigger('selection');
+  },
+  /** An action finished well. */
+  success: () => {
+    trigger('notificationSuccess');
+  },
+  /** An action failed. */
+  error: () => {
+    trigger('notificationError');
+  },
+} as const;
+```
+
+The library follows the phone's own touch feedback setting on Android. Do not set its `ignoreAndroidSystemSettings` option, because that vibrates for users who turned the feature off.
+
+## 3. Use it
+
+Call the service from a logic hook, next to the action it confirms. For example, in `src/features/items/screens/ItemCreateScreen/useItemCreateScreen.ts`, replace `{ onSuccess: navigation.goBack }` with:
+
+```ts
+{
+  onSuccess: () => {
+    haptics.success();
+    navigation.goBack();
+  },
+}
+```
+
+Import it with `import { haptics } from '@services/haptics/haptics';`.
+
+Never use a vibration as the only signal. Many devices cannot vibrate, so show a message or a visual change too.
+
+## Test it
+
+The library has no mock file that you can import, so add one to `jest.setup.ts`:
+
+```ts title="jest.setup.ts"
+jest.mock('react-native-haptic-feedback', () => ({ trigger: jest.fn() }));
+```
+
+Then test the service:
+
+```ts title="src/services/haptics/haptics.test.ts"
+import { trigger } from 'react-native-haptic-feedback';
+
+import { haptics } from './haptics';
+
+test('success triggers the success vibration', () => {
+  haptics.success();
+
+  expect(trigger).toHaveBeenCalledWith('notificationSuccess');
+});
+```
+
+Check the feel on a real phone, because simulators do not vibrate. On Android, turn on touch feedback in the system settings first.
+
+## Remove it
+
+1. Delete `src/services/haptics` and the calls to it. `yarn typecheck` lists any you missed.
+2. Remove the mock and the `eslint.config.mjs` entry.
+3. Run `yarn remove react-native-haptic-feedback`, then `yarn pods`.
