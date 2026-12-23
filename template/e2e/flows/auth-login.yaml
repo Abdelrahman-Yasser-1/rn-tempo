@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-1 AC-2
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      PASSWORD: wrong-password
+- extendedWaitUntil:
+    visible:
+      id: login.error
+    timeout: 15000
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- assertVisible:
+    id: home.greeting
+    text: Hello, Emily
+# The session survives a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
