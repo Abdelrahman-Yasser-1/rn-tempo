@@ -3,26 +3,61 @@ title: tempo feature
 description: List, add and remove optional modules.
 ---
 
+A module is an optional part of the template, such as `maps` or `storybook`. `list` prints every module and whether this project has it.
+
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
+### tempo feature list
+
+List modules and whether they are enabled.
+
 ```sh
-tempo feature list [--json]
-tempo feature add <name> [--dry-run] [--force] [--template <folder|source>] [--json]
-tempo feature remove <a,b> [--skip-post] [--yes] [--json]
+tempo feature list [options]
 ```
 
-## list
+### tempo feature remove
 
-Prints every module in the template and whether this project has it enabled.
+Remove one or more modules from this project.
 
-## add
+```sh
+tempo feature remove <names> [options]
+```
+
+| Argument or option | What it does |
+| --- | --- |
+| `<names>` | Module name (repeat via comma: a,b) |
+| `--skip-post` | Do not run pod install / assets sync afterwards |
+
+### tempo feature add
+
+Add a module back: restores its files, marked code, dependencies and env keys.
+
+```sh
+tempo feature add <name> [options]
+```
+
+| Argument or option | What it does |
+| --- | --- |
+| `<name>` | Module name |
+| `--template <value>` | Local template folder or giget source (default: the tag of .tempo.json templateVersion) |
+| `--force` | Overwrite module files that already exist |
+| `--dry-run` | Print what would change without writing |
+
+Every command above also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## How add works
 
 Fetches the template for the project's `templateVersion`, renames it like your
 project and restores the module: its files, the marked regions in shared files,
 dependencies, env keys and `package.json` scripts. It never overwrites existing
 files unless you pass `--force`. A region it cannot place with confidence is
-listed as a conflict, together with the code to merge by hand. `--dry-run`
-reports the changes without writing. Run `yarn install` and `yarn pods` afterwards.
+listed as a conflict, together with the code to merge by hand. Run `yarn install` and `yarn pods` afterwards.
 
-## remove
+## How remove works
 
 Deletes the module's files, strips its marked regions, removes its dependencies and
 env keys, and updates `.tempo.json`. If another enabled module requires it, the command stops and names that
@@ -49,8 +84,8 @@ It does not edit `backend/backend.json`.
   "dryRun": false,
   "added": ["src/features/items/index.ts"],
   "updated": ["src/navigation/types.ts"],
-  "conflicts": [{ "file": "src/App.tsx", "reason": "Region not found", "region": "..." }],
-  "followUps": ["yarn install"]
+  "conflicts": [{ "file": "src/app/App.tsx", "reason": "Region not found", "region": "..." }],
+  "followUps": ["Run yarn install to update the lockfile"]
 }
 ```
 

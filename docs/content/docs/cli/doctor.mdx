@@ -3,18 +3,36 @@ title: tempo doctor
 description: Check the toolchain and the project for problems.
 ---
 
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
 ```sh
-tempo doctor [--ci] [--offline] [--skip-lint] [--json] [--cwd <project>]
+tempo doctor [options]
 ```
 
-Checks Node, Yarn, Java, Xcode, Bundler and CocoaPods, then the project:
-`.env` tracking, package versions against the registry, the template version,
-file names and the project structure lint. The command exits 1 when any check
-has the status `error`; warnings do not fail it.
+| Argument or option | What it does |
+| --- | --- |
+| `--ci` | Print a markdown report and exit non-zero only on errors |
+| `--offline` | Skip checks that need the npm registry |
+| `--skip-lint` | Skip the ls-lint and eslint structure run |
 
-- `--ci` prints a Markdown report on stdout, for a CI summary. It is ignored with `--json`.
-- `--offline` skips checks that need the npm registry.
-- `--skip-lint` skips the `ls-lint` and ESLint structure run.
+It also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+The command exits 1 when any check has the status `error`. Warnings do not fail it.
+`--ci` is ignored with `--json`.
+
+## What it checks
+
+| Area | Checks |
+| --- | --- |
+| Toolchain | Node against `.nvmrc`, Yarn against `packageManager`, JDK 17 or newer, `ANDROID_HOME`. On macOS also Xcode, Bundler and CocoaPods. |
+| Project files | `.tempo.json` is valid, `@tempo-feature` markers are balanced, and every enabled module has a manifest. |
+| Environments | Every environment has its `.env.<name>` file, all env files have the keys of `.env.example`, and `.env` is not tracked by Git. |
+| Versions | The `@rn-tempo/*` packages and the template version against npm, and React Native dependency alignment when `@rnx-kit/align-deps` is installed. |
+| Structure | File names (`ls-lint`), and the ESLint folder structure and boundary rules. |
 
 ### JSON output
 
@@ -25,10 +43,10 @@ has the status `error`; warnings do not fail it.
 {
   "ok": true,
   "checks": [
-    { "id": "node", "title": "Node.js", "status": "ok", "message": "v24.3.0 (project wants 24)" },
+    { "id": "node", "title": "Node.js", "status": "ok", "message": "24.3.0 (project wants 24)" },
     { "id": "template-version", "title": "Template version", "status": "info", "message": "project 1.0.0, latest 1.2.0" }
   ]
 }
 ```
 
-Error code: `NOT_A_TEMPO_PROJECT`.
+Outside a project the command does not stop: the `tempo-json` check has the status `error`.

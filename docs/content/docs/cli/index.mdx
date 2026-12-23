@@ -3,7 +3,7 @@ title: CLI
 description: Create RN-TEMPO apps with create-tempo-app and manage them with the tempo command.
 ---
 
-The `create-tempo-app` package ships two commands.
+The `create-tempo-app` package has two commands.
 
 - `create-tempo-app` creates a new app from the template. It renames the app,
   keeps the modules and environments you pick, installs dependencies and makes the
@@ -18,23 +18,40 @@ cd MyApp
 yarn tempo --help
 ```
 
+<Callout title="Not published yet" type="warn">
+  The package is not on npm yet, so the `npx` commands do not work today. Inside this repository, run `yarn build:tools` at the root and then `yarn tempo <command>` in `template/`.
+</Callout>
+
 ## Commands
 
-- [create-tempo-app](/docs/cli/create-tempo-app) creates an app.
-- [tempo generate](/docs/cli/generate) adds features, screens, components, hooks, stores, queries and endpoints.
-- [tempo feature](/docs/cli/feature) lists, adds and removes modules.
-- [tempo env](/docs/cli/env) lists, adds and removes environments.
-- [tempo rename](/docs/cli/rename) changes the app name, display name or bundle id.
-- [tempo assets](/docs/cli/assets) validates assets and regenerates the typed registries.
-- [tempo icons](/docs/cli/icons) regenerates the launcher icons.
-- [tempo clean](/docs/cli/clean) deletes build and tool caches.
-- [tempo doctor](/docs/cli/doctor) checks the toolchain and the project.
-- [tempo ai](/docs/cli/ai) syncs AI tool files and reports AI-assisted commits.
-- [tempo spec](/docs/cli/spec) creates specs and checks acceptance criteria against tests.
-- [tempo upgrade](/docs/cli/upgrade) previews and applies template release patches.
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
 
-Every command accepts `--yes` (take the defaults and skip prompts), `--json`
-(machine output) and `--cwd <dir>` (run as if started in that folder).
+| Command | What it does |
+| --- | --- |
+| [`create-tempo-app`](/docs/cli/create-tempo-app) | Create an RN-TEMPO app from the template |
+| [`tempo ai`](/docs/cli/ai) | Manage project AI tool files and report AI-assisted commits |
+| [`tempo assets`](/docs/cli/assets) | Asset registry tools |
+| [`tempo clean`](/docs/cli/clean) | Delete build and tool caches (re-runs pod install when ios/build or ios/Pods is removed) |
+| [`tempo doctor`](/docs/cli/doctor) | Check the toolchain and the project for problems |
+| [`tempo env`](/docs/cli/env) | Manage environments |
+| [`tempo feature`](/docs/cli/feature) | Manage optional modules |
+| [`tempo generate`](/docs/cli/generate) | Generate features, screens, components, hooks, stores, queries and endpoints |
+| [`tempo icons`](/docs/cli/icons) | Regenerate launcher icons for every env |
+| [`tempo rename`](/docs/cli/rename) | Rename the app identifier, display name and/or bundle id |
+| [`tempo spec`](/docs/cli/spec) | Create project specs and check acceptance criteria coverage |
+| [`tempo upgrade`](/docs/cli/upgrade) | Preview or apply a template release patch |
+
+## Shared options
+
+Every command accepts these.
+
+| Argument or option | What it does |
+| --- | --- |
+| `-y, --yes` | Accept defaults and skip every prompt |
+| `--json` | Machine output on stdout (logs go to stderr) |
+| `--cwd <value>` | Run as if started in this directory |
+{/* gen:end */}
 
 ## Machine output
 

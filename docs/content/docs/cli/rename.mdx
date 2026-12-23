@@ -3,9 +3,25 @@ title: tempo rename
 description: Change the app name, display name or bundle id of a project.
 ---
 
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
 ```sh
-tempo rename [--name <PascalCase>] [--display-name <text>] [--bundle-id <id>] [--json] [--cwd <project>]
+tempo rename [options]
 ```
+
+| Argument or option | What it does |
+| --- | --- |
+| `--name <value>` | New app identifier (PascalCase) |
+| `--display-name <value>` | New display name |
+| `--bundle-id <value>` | New base bundle id |
+
+It also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## What it changes
 
 Pass at least one flag. The command rewrites the identifier in the native
 projects, Gradle files, source, scripts and docs, moves the folders and files

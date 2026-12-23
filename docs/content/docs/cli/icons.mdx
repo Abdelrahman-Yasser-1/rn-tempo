@@ -3,9 +3,17 @@ title: tempo icons
 description: Regenerate the launcher icons of every environment.
 ---
 
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
 ```sh
-tempo icons [--json] [--cwd <project>]
+tempo icons [options]
 ```
+
+It also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
 
 Runs the project's `scripts/native/icons.mjs`. It reads the environments and
 badges from `.tempo.json` and writes the Android and iOS icon sets. The script's

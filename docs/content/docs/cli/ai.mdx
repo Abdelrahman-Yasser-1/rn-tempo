@@ -3,16 +3,47 @@ title: tempo ai
 description: Sync AI tool files and report AI-assisted commits.
 ---
 
-## tempo ai sync
+These commands run two scripts that live in your project. [How ai/ works](/docs/ai/ai-folder) and [Session logging](/docs/ai/session-logging) explain what the scripts do.
+
+## Usage
+
+{/* gen:start */}
+{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+
+### tempo ai sync
+
+Generate AI tool files from the project’s ai/ folder.
 
 ```sh
-tempo ai sync [--tools claude,cursor,copilot] [--check] [--cwd <project>] [--json]
+tempo ai sync [options]
 ```
 
+| Argument or option | What it does |
+| --- | --- |
+| `--check` | Report drift without writing files |
+| `--tools <value>` | Override the configured tools with a comma-separated list |
+
+### tempo ai report
+
+Report AI-assisted commits by tool and author.
+
+```sh
+tempo ai report [options]
+```
+
+| Argument or option | What it does |
+| --- | --- |
+| `--since <value>` | Commit history window (project default: 30d) |
+
+Every command above also accepts the [shared options](/docs/cli#shared-options).
+{/* gen:end */}
+
+## What sync does
+
 Sync generates tool files from the project's `ai/` folder using its own
-`scripts/ai-sync/sync.mjs`. It reads the tool selection from `.tempo.json`.
-Use `--tools` to override that selection for one run. Use `--check` in CI to
-preview changes. It exits with status 1 when a generated file needs updating or removal.
+`scripts/ai-sync/sync.mjs`. It reads the tool selection from `ai.tools` in `.tempo.json`.
+The tools are `claude`, `cursor` and `copilot`. `--tools` replaces that selection for one run.
+Use `--check` in CI: it exits with status 1 when a generated file needs updating or removal.
 
 With `--json`, stdout contains one result and stderr carries the human log.
 Paths are relative to the project. In check mode the arrays describe pending changes.
@@ -21,14 +52,10 @@ Paths are relative to the project. In check mode the arrays describe pending cha
 { "ok": false, "check": true, "written": [".cursor/rules/naming.mdc"], "removed": [] }
 ```
 
-## tempo ai report
-
-```sh
-tempo ai report [--since 7d] [--cwd <project>] [--json]
-```
+## What the report counts
 
 The project's `scripts/ai-log/report.mjs` reads Git commit trailers and reports
-AI-assisted commits by tool and author. The template defaults to the last 30 days.
+AI-assisted commits by tool and author. The default window is the last 30 days; `--since 7d` changes it.
 The JSON `summary` string contains the complete report, including any per-author rows.
 
 ```json
