@@ -41,8 +41,8 @@ name, display name, bundle id, environments, modules and AI tools.
 - The bundle id defaults to `com.example.<name in lowercase>`.
 - An environment other than `dev`, `staging` and `prod` gets a flavor, iOS
   configurations, an `.env.<name>` file and launcher icons.
-- `--without` works only without prompts (`--yes`, `--json` or no terminal) and without `--features`.
-  Otherwise it is ignored.
+- `--without` takes modules out of the defaults. With prompts, they start unticked and
+  you can still pick them. It is ignored together with `--features`, which replaces the defaults.
 - Modules that others require are added back and reported as `autoAdded`.
 - A giget source is a repository address such as `gh:owner/repo/folder#tag`
   ([giget](https://github.com/unjs/giget) downloads it).
