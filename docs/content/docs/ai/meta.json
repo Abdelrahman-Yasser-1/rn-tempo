@@ -4,6 +4,11 @@
   "icon": "bot",
   "pages": [
     "index",
+    "setup",
+    "ai-folder",
+    "catalog",
+    "spec-flow",
+    "session-logging",
     "..."
   ]
 }

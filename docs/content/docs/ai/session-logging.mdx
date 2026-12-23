@@ -1,0 +1,109 @@
+---
+title: Session logging and privacy
+description: What the AI session log records, what it hides, where it is stored and how to turn it off.
+---
+
+A session is one stretch of work with an AI tool. The template keeps a log of each session on your machine, and marks the commits you make during it. The log is for you: Git ignores it, and the scripts send nothing over the network.
+
+Your AI tool still sends your prompts to its own provider. Nothing on this page changes that.
+
+## What is recorded
+
+Each session is one Markdown file in `.ai/sessions/`, at the root of the Git repository. This is a real one, made with test data:
+
+```md
+---
+id: "2026-12-23-2242-codex-c2e889"
+tool: "codex"
+model: "gpt-5"
+author: "Sam Lee <sam@example.com>"
+branch: "main"
+spec: "specs/wallet-history"
+started: "2026-12-23T22:42:25Z"
+ended: "2026-12-23T22:42:26Z"
+commits: []
+files: [".tempo.json", "scripts/", "specs/"]
+---
+
+## Prompts
+### 1 · 2026-12-23T22:42:25Z
+Add the empty state, password=[REDACTED] mail [REDACTED]
+
+## Summary
+Added the empty state
+```
+
+| Recorded | Not recorded |
+| --- | --- |
+| Your prompts, after redaction | The assistant's replies, except the last one |
+| The last reply, after redaction, up to 2,000 characters | The content of files the assistant read or changed |
+| Tool, model, branch, spec, start and end time | Commands the assistant ran, and their output |
+| Your Git name and email | |
+| Commit hashes and the paths of changed files | |
+
+## What redaction hides
+
+Before a prompt or a summary is written, these become `[REDACTED]`: JSON web tokens, `Bearer` tokens, AWS access key ids, GitHub tokens, keys that start with `sk-`, private keys, values after `password`, `secret`, `token` or `api_key`, and email addresses.
+
+Redaction matches patterns, so it can miss a secret in another format. Don't paste secrets into prompts.
+
+Add your own patterns to `.ai/redact.json`. They are JavaScript regular expressions:
+
+```json
+{ "patterns": ["internal\\.example\\.com", "CUST-\\d+"] }
+```
+
+<Callout title="Check your patterns" type="warn">
+  If one pattern is not a valid regular expression, all of your own patterns are skipped, without a message. The built-in ones keep working. Send a test prompt and read the log after you edit this file.
+</Callout>
+
+## Log less
+
+Set `ai.logPrompts` in `.tempo.json`:
+
+| Value | What is kept of each prompt |
+| --- | --- |
+| `full` | All of it, redacted. This is the default. |
+| `summary` | The first 140 characters, redacted |
+| `off` | Only the time and `(prompt not logged)` |
+
+This setting covers prompts only. With `off`, the log still has the last reply and all the details in the header, including your name, your email and the file paths.
+
+## Turn it off
+
+| To stop | Do this |
+| --- | --- |
+| The log, for everyone | Delete the `SessionStart`, `UserPromptSubmit` and `Stop` entries from `.claude/settings.json`, and don't run `yarn ai:start` or `yarn ai:prompt`. Keep `PostToolUse`: it formats edited files. |
+| The log, only for you | Set `"disableAllHooks": true` in `.claude/settings.local.json`. This also stops the formatting hook. Add the file to `.gitignore` if your global one doesn't cover it. |
+| The commit trailers | Set `AI_TRACKING=off` in your shell. The log continues. |
+
+Old logs stay until you delete the files in `.ai/sessions/`. No script reads them later, so deleting them is safe. Also delete `.ai/.current.json`, which points to the current session.
+
+## Commit trailers
+
+A trailer is a line at the end of a commit message. While a session is active, a Git hook adds one or two:
+
+```
+feat(wallet-history): show an empty state
+
+AI-Assisted: codex/gpt-5
+Spec: specs/wallet-history
+```
+
+These lines are committed and pushed, so your team can see them. `yarn ai:report` counts them. With the `ci-github` module, a workflow also posts the count on each pull request. Neither reads the logs.
+
+A session counts as active for 12 hours after it starts. `yarn ai:stop` does not end that period, so a commit you write by hand on the same day gets the trailer too. Delete `.ai/.current.json` when you want it to stop, or run the commit with `AI_TRACKING=off`.
+
+## Use it with each tool
+
+**Claude Code** logs on its own. To add the `Spec` line, start it with the spec's path: `AI_SPEC=specs/wallet-history claude`.
+
+**Other tools** need three commands:
+
+```sh
+yarn ai:start --tool cursor --model gpt-5 --spec specs/wallet-history
+yarn ai:prompt "Show an empty state when there are no payments"
+yarn ai:stop --summary "Added the empty state and its test"
+```
+
+The scripts are in `scripts/ai-log/`. The reasons behind the design are in [ADR-008](/docs/adr/008-ai-session-tracking).
