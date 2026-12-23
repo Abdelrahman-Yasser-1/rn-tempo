@@ -42,9 +42,7 @@ The script also gives each scheme a step that runs before the build and copies `
 
 To add or remove an environment, use [`tempo env`](/docs/cli/env). It calls the script for you, but it does not edit the `Podfile`. Add or remove the two configurations there yourself, then run `yarn pods`.
 
-<Callout title="Web links are overwritten" type="warn">
-  `yarn ios:envs` also writes `ios/TempoApp/TempoApp.entitlements`, with an empty list of web domains. If you add an `applinks:` entry there, the next run removes it. Put your domain in the text the script writes, not only in the file.
-</Callout>
+`ios/TempoApp/TempoApp.entitlements` lists what the app may use, such as push messages and web links. The script creates it only when it is missing, so your edits stay.
 
 ## Podfile
 

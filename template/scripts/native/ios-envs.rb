@@ -139,10 +139,10 @@ def ensure_file_ref(group, file_name)
   group.files.find { |f| f.path == file_name } || group.new_file(file_name)
 end
 
-# Entitlements file: universal links are documented only, so `associated-domains` stays empty
-# (adding real domains would break unsigned/simulator builds).
+# Entitlements file: created once and then yours to edit (push, universal links). It starts with no
+# `associated-domains`, because real domains need a signing team and break unsigned builds.
 entitlements_path = "#{target_name}/#{target_name}.entitlements"
-write_if_changed(File.join(ios_dir, entitlements_path), <<~PLIST)
+entitlements = <<~PLIST
   <?xml version="1.0" encoding="UTF-8"?>
   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
   <plist version="1.0">
@@ -153,6 +153,8 @@ write_if_changed(File.join(ios_dir, entitlements_path), <<~PLIST)
   </dict>
   </plist>
 PLIST
+entitlements_file = File.join(ios_dir, entitlements_path)
+write_if_changed(entitlements_file, entitlements) unless File.exist?(entitlements_file)
 app_group = project.main_group.find_subpath(target_name, false) || project.main_group
 unless app_group.files.any? { |f| f.path == entitlements_path }
   app_group.new_file(entitlements_path)

@@ -50,16 +50,16 @@ DEEP_LINK_HOST=links.example.com
 manifestPlaceholders = [deepLinkScheme: "tempo", deepLinkHost: "links.example.com"]
 ```
 
-**iOS.** The list of hosts is in `ios/TempoApp/TempoApp.entitlements`, but do not edit that file: `yarn ios:envs` writes it again with an empty list. Change the text in `scripts/native/ios-envs.rb` instead. Find `<array/>` below `com.apple.developer.associated-domains` and replace that line with:
+**iOS.** The list of hosts is in `ios/TempoApp/TempoApp.entitlements`. Find `<array/>` below `com.apple.developer.associated-domains` and replace that line with:
 
-```text title="scripts/native/ios-envs.rb"
-  \t<array>
-  \t\t<string>applinks:links.example.com</string>
-  \t\t<string>applinks:links-staging.example.com</string>
-  \t</array>
+```xml title="ios/TempoApp/TempoApp.entitlements"
+	<array>
+		<string>applinks:links.example.com</string>
+		<string>applinks:links-staging.example.com</string>
+	</array>
 ```
 
-Then run `yarn ios:envs`. All environments share this file, so list every host. Each website still names only its own app.
+All environments share this file, so list every host. Each website still names only its own app.
 
 ## 3. Allow it in your Apple account
 
@@ -153,5 +153,5 @@ More detail: [Apple: supporting associated domains](https://developer.apple.com/
 ## Remove it
 
 1. Empty `DEEP_LINK_HOST` in every env file and put `example.invalid` back in `build.gradle`.
-2. Put `<array/>` back in `scripts/native/ios-envs.rb` and run `yarn ios:envs`.
+2. Put `<array/>` back in `ios/TempoApp/TempoApp.entitlements`.
 3. Delete the two website files. Links then open the website again.
