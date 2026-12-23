@@ -18,8 +18,8 @@ LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 // Non-prod only; patches XHR, so it runs before the first request.
 startNetworkLogger();
-
 // @tempo-feature:push-notifications:start
+
 // Messages that arrive while the app is in the background or closed. Must be registered here, outside any component.
 registerPushBackgroundHandler();
 // @tempo-feature:push-notifications:end
