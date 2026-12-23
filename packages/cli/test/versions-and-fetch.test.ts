@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +9,7 @@ import { WORKSPACE_VERSIONS } from '../src/generated/versions.ts';
 import { defaultTemplateSource, fetchTemplate, isRemoteSource } from '../src/lib/fetch-template.ts';
 import { pathExists } from '../src/lib/fs-utils.ts';
 import { addCliDevDependency, rewriteWorkspaceLinks } from '../src/lib/workspace-links.ts';
-import { makeTempDir, TEMPLATE_DIR } from './helpers.ts';
+import { makeTempDir } from './helpers.ts';
 
 const packagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -70,13 +70,19 @@ describe('fetchTemplate', () => {
     expect(defaultTemplateSource('1.2.3')).toBe('gh:Abdelrahman-Yasser-1/rn-tempo/template#v1.2.3');
   });
 
-  it('copies a local template without node_modules or the AI session pointer', async () => {
+  it('copies a local template without node_modules, the AI session pointer or lint caches', async () => {
     const dest = path.join(dir, 'app');
-    const result = await fetchTemplate({ template: TEMPLATE_DIR, cliVersion: '0.0.0', dest, cwd: dir });
+    const template = path.join(dir, 'template');
+    for (const file of ['package.json', 'node_modules/a/index.js', '.ai/.current.json', 'projectStructure.cache.json']) {
+      await mkdir(path.dirname(path.join(template, file)), { recursive: true });
+      await writeFile(path.join(template, file), '{}');
+    }
+    const result = await fetchTemplate({ template, cliVersion: '0.0.0', dest, cwd: dir });
     expect(result.local).toBe(true);
     expect(await pathExists(path.join(dest, 'package.json'))).toBe(true);
     expect(await pathExists(path.join(dest, 'node_modules'))).toBe(false);
     expect(await pathExists(path.join(dest, '.ai/.current.json'))).toBe(false);
+    expect(await pathExists(path.join(dest, 'projectStructure.cache.json'))).toBe(false);
   });
 
   it('rejects a local folder that is not a template', async () => {
