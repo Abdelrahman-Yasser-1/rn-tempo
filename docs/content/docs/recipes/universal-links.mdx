@@ -1,0 +1,156 @@
+---
+title: Universal links and App Links
+description: Open the app from https links by connecting it to your website on iOS and Android.
+---
+
+A universal link is a normal `https://` link that opens your app when it is installed, and your website when it is not. Android calls the same thing an App Link. This recipe turns them on.
+
+## Why it is not in the template
+
+Both systems check that you own the website, so you need a real domain, a file on that domain and a paid Apple developer team. The template cannot ship those. It has everything else: the link paths, the Android link filter and the iOS code that receives the link.
+
+<Callout title="Not run on a device" type="info">
+  The app side was checked in the template's source. The website files follow the Apple and Android docs. The complete flow was not run, because it needs a real domain and signing team.
+</Callout>
+
+## How it works
+
+1. You put a small file on your website that names your app.
+2. The app names the website.
+3. When both match, the phone opens links to that website in the app.
+
+The paths that the app understands are in `LINK_PATHS` in `src/navigation/linking.ts`. For example, `https://links.example.com/items/5` opens item 5. If the user is signed out, the app keeps the link and opens it after sign-in.
+
+## 1. Choose the hosts
+
+Use a separate host for links, such as `links.example.com`. The Android filter in the template accepts **every** path of the host, so using your main website would send all its pages to the app.
+
+Use one host per environment, so that a staging link never opens the prod app:
+
+| Environment | Host | App id |
+| --- | --- | --- |
+| staging | `links-staging.example.com` | `com.rntempo.app.staging` |
+| prod | `links.example.com` | `com.rntempo.app` |
+
+Your own app ids are in `.tempo.json`.
+
+## 2. Set the host in the app
+
+The host is written in three places. Nothing checks that they match, so change them together.
+
+**JavaScript.** Set `DEEP_LINK_HOST` in each env file, without `https://` and without a slash. The key already exists. Update the CI secrets too, as described in [Add an env var](/docs/guides/add-env-var).
+
+```bash title=".env.prod"
+DEEP_LINK_HOST=links.example.com
+```
+
+**Android.** In `android/app/build.gradle`, replace `example.invalid` in the `productFlavors` entry of each environment:
+
+```groovy title="android/app/build.gradle"
+manifestPlaceholders = [deepLinkScheme: "tempo", deepLinkHost: "links.example.com"]
+```
+
+**iOS.** The list of hosts is in `ios/TempoApp/TempoApp.entitlements`, but do not edit that file: `yarn ios:envs` writes it again with an empty list. Change the text in `scripts/native/ios-envs.rb` instead. Find `<array/>` below `com.apple.developer.associated-domains` and replace that line with:
+
+```text title="scripts/native/ios-envs.rb"
+  \t<array>
+  \t\t<string>applinks:links.example.com</string>
+  \t\t<string>applinks:links-staging.example.com</string>
+  \t</array>
+```
+
+Then run `yarn ios:envs`. All environments share this file, so list every host. Each website still names only its own app.
+
+## 3. Allow it in your Apple account
+
+1. In the Apple Developer portal, turn on **Associated Domains** for the app id of each environment.
+2. Create the signing profiles again, because the old ones do not include it. The fastlane lanes only read existing profiles. With match, run this for each app id, with type `adhoc` for staging and `appstore` for prod:
+
+   ```bash
+   bundle exec fastlane match adhoc --app_identifier com.rntempo.app.staging --force
+   ```
+
+From now on, a build for a real iPhone needs a team with this capability. Builds without signing can fail.
+
+## 4. Put the files on the website
+
+Both files must be served over `https`, with a valid certificate and without redirects.
+
+**iOS.** Serve this at `https://links.example.com/.well-known/apple-app-site-association`. The file name has no extension. `ABCDE12345` stands for your Apple team id.
+
+```json title="apple-app-site-association"
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["ABCDE12345.com.rntempo.app"],
+        "components": [
+          { "/": "/items/*" },
+          { "/": "/profile" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+List only paths that exist in `LINK_PATHS`. Other paths stay in the browser.
+
+**Android.** Serve this at `https://links.example.com/.well-known/assetlinks.json`, with content type `application/json`:
+
+```json title="assetlinks.json"
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rntempo.app",
+      "sha256_cert_fingerprints": ["AA:BB:CC:..."]
+    }
+  }
+]
+```
+
+The fingerprint identifies the key that signed the app:
+
+| Build | Where to find the fingerprint |
+| --- | --- |
+| Installed from Google Play | Play Console, on the app signing page. Google signs the app with its own key, so your upload key does not match. |
+| Built on your machine | `keytool -list -v -keystore android/app/debug.keystore -storepass android` |
+
+List the debug fingerprint only on the staging host. The debug key is public, so on the prod host anyone could sign an app that takes your links.
+
+## Test it
+
+Delete the app and install it again, because both systems read the website file at install time. Use a signed build on a real iPhone.
+
+**Android:**
+
+```bash
+adb shell pm verify-app-links --re-verify com.rntempo.app.staging
+# wait a few minutes
+adb shell pm get-app-links com.rntempo.app.staging
+adb shell am start -a android.intent.action.VIEW -d "https://links-staging.example.com/items/5"
+```
+
+The second command must show `verified` next to your host. The last one must open item 5 in the app.
+
+**iOS:** send yourself the link in Messages or Notes and tap it. Typing it in Safari's address bar opens the website instead.
+
+Also test each link in three states: app closed, app in the background, and signed out.
+
+| Problem | Cause |
+| --- | --- |
+| Android shows another state than `verified` | Wrong fingerprint or package name, a redirect, or a host that is not public. |
+| iOS opens the website | The file is wrong, or the phone has an old copy. Apple keeps its own copy, updates it within 24 hours, and phones check it about once a week. |
+| The app opens, but on its first screen | `DEEP_LINK_HOST` is empty or different, or the path is not in `LINK_PATHS`. |
+
+For a server that is not public yet, iOS has a [developer mode](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.associated-domains) that skips Apple's copy. Add `?mode=developer` after the host, and remove it before release.
+
+More detail: [Apple: supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) and [Android: verify App Links](https://developer.android.com/training/app-links/verify-applinks).
+
+## Remove it
+
+1. Empty `DEEP_LINK_HOST` in every env file and put `example.invalid` back in `build.gradle`.
+2. Put `<array/>` back in `scripts/native/ios-envs.rb` and run `yarn ios:envs`.
+3. Delete the two website files. Links then open the website again.
