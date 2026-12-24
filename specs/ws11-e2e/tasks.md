@@ -9,4 +9,4 @@ Format: `- [ ] T<task id> <summary>`. Tick a box in the same commit that complet
 - [x] T11.5 Commits: one per 2 flows.
 - [x] T11.6 (from WS16 phase F, AC-T-*, AC-F-*, AC-L-*, AC-I-*, AC-C-*) Flows `settings-theme-palette`, `settings-text-size`, `settings-language-five`, `settings-app-icon` (Android) and `cms-whats-new` (cms module on), against the local backend. Commit: `test(e2e): cover settings customization and cms`.
 - [x] T11.7 (from WS16 phase F) Device tour on the iOS simulator and the Android emulator: 5 languages × light/dark × one brand palette × Extra large text, plus What's new on both and app icon switching on Android. Screenshots go in the PR.
-- [ ] T11.8 Switch the app icon on a real iPhone. The iOS 26.3 simulator refuses the request (`NSPOSIXErrorDomain` 35), so only the Android flow covers it.
+- [ ] T11.8 Switch the app icon on a real iPhone. The iOS 26.3 simulator refuses the request (`NSPOSIXErrorDomain` 35), so only the Android flow covers it. Check too that no error shows when iOS changes the icon but reports a failure: that path is only covered by a unit test.
