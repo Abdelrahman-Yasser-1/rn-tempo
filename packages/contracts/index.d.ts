@@ -76,6 +76,8 @@ export interface TempoJson {
   ai: { tools: ('claude' | 'cursor' | 'copilot')[]; logPrompts: 'full' | 'summary' | 'off' };
   /** The project has a server in `server/`. Absent means no. */
   backend?: boolean;
+  /** Where the team writes content, in a project with a server. Missing means `builtin`. */
+  cms?: 'builtin' | 'strapi';
 }
 
 /** Frontmatter of `.ai/sessions/<file>.md` (contract C9). */
