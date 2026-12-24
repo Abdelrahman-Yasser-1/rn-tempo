@@ -45,6 +45,7 @@ Give them to the host as secrets. Do not put them in Git.
 | `MAIL_URL` | `smtps://user:password@host:465` |
 | `MAIL_FROM` | An address that your mail provider lets you send from |
 | `PORTAL_ORIGIN`, `PORTAL_SECRET` | Only if you use the [portal](/docs/server/portal-access). Keep a copy of the secret: without it no admin can sign in |
+| `MEDIA_URL`, `MEDIA_KEY_ID`, `MEDIA_SECRET` | Only if you use the portal: a [bucket for the pictures](/docs/server/content#pictures). A folder works only if your host keeps it between two versions |
 | `TRUST_PROXY` | How many proxies stand in front of the API. Usually `1` |
 
 `TRUST_PROXY` matters for the limit on wrong passwords. If it is too low, all users seem to come from one address and lock each other out. If it is too high, an attacker can invent addresses and guess without a limit.

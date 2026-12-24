@@ -26,6 +26,7 @@
     "024-feature-based-structure",
     "025-server-api-versioning",
     "026-server-in-projects",
-    "027-portal-access"
+    "027-portal-access",
+    "028-content-publishing"
   ]
 }

@@ -12,7 +12,7 @@ server/api/
 ├── test/            # the test API, and the contract test
 └── src/
     ├── contract/    # what clients see: one file per feature
-    ├── features/    # auth, users, products, app-config, content, health, and admins and audit for the portal
+    ├── features/    # auth, users, products, app-config, content, media, health, and admins and audit for the portal
     ├── shared/      # environment, database, errors, logs, mail
     ├── app.ts       # puts it together
     └── server.ts    # starts and stops the process
@@ -97,6 +97,8 @@ Every error has the same shape, `application/problem+json`:
 | 400 | The request is wrong. `errors` names the fields |
 | 401 | Not signed in, or the session has ended |
 | 403 | Signed in, but not allowed |
+| 409 | Somebody else changed it first, or its state does not allow this |
+| 413 | The request is larger than 100 kB. An endpoint can allow more with `bodyLimit` |
 | 422 | A username or email is taken |
 | 429 | Too many requests. `Retry-After` says how long to wait |
 | 503 | The database cannot be reached |
@@ -130,6 +132,7 @@ Logs are JSON, one line per request, with the route pattern in place of the addr
 | | dev | staging | prod |
 | --- | --- | --- | --- |
 | Mail | Files | `MAIL_URL` | `MAIL_URL` |
+| Pictures | `.media/` | `MEDIA_URL` | `MEDIA_URL` |
 | `/docs` and `/openapi.json` | yes | yes | no |
 | `yarn seed` | yes | yes | refuses |
 

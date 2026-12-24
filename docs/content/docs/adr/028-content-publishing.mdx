@@ -1,0 +1,33 @@
+---
+title: "ADR-028: Publishing copies a version, and pictures go through the API"
+description: "Why saving never changes the app, and why the bucket stays private"
+---
+
+- **Status:** accepted · 2026-12-24
+
+## Context
+
+Editors work on texts that people are reading at the same moment. The app reads them without signing in, and often. The first version of the server served one row per entry, with no drafts.
+
+## Decision
+
+- **An entry has two copies of its values:** the published one, which the app reads, and the newest one, which only the portal shows. Publish copies the second to the first. Every save is also kept as a version.
+- **Publish and save name the version that the editor saw.** If there is a newer one, the answer is 409.
+- **Going back makes a new version.** The history only grows, so going back can be undone too.
+- **Types are rows in the database,** because admins define them. The fields that the app reads are locked.
+- **Values are checked when they are written and when they are read.** A field that was removed and added again with another kind cannot send an old value to a phone.
+- **Pictures come from the API,** also when they are in a bucket. An entry stores the name of a picture. The address is built from the one that the app used to ask.
+
+## Consequences
+
+- The read API did not change, and needs no join.
+- An edit to a published entry can be prepared, but not planned for a time. A start time works only for an entry that nobody sees yet.
+- The API sends every picture itself. A year in the cache keeps that rare for one phone. With many users, put a CDN in front of `/api/v1/media`.
+- An upload is a third larger, because it is base64 in JSON. In return every endpoint takes the same kind of request.
+- Unused pictures stay in the bucket.
+
+## Alternatives
+
+- **The app reads the newest version with a `published` flag:** one copy, but then a typo is live the moment it is saved.
+- **Addresses signed by the bucket:** the API sends fewer bytes. The addresses expire, so the app could not cache a picture, and the portal's content policy would have to allow the bucket.
+- **A separate CMS for everybody:** more features, and one more service to run. It stays an option for the teams that want it.
