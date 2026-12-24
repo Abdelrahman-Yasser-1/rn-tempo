@@ -95,30 +95,30 @@ These phases build the deployable Express + Postgres backend. They run **after W
 - **G (portal UI):** reuses the WS17 design system instead of a separate look.
 - **I1:** `@rn-tempo/dev-api` was removed in T15.Z9, so I1 keeps only `--with-backend` and `--cms`.
 
-Read [`design.md`](design.md) first (amendment 66). `--with-backend` from T15.I1 and its test from T15.I2 are built right after phase E.
+Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amendment 66). The folder is `server/`. `--with-backend` from T15.I1 and its test from T15.I2 are built right after phase E.
 
 ## Phase D: backend API foundation (`ws15/d-api`)
-- [ ] **T15.D1** (AC-B-8) `backend/api` skeleton.
+- [ ] **T15.D1** (AC-B-8) `server/api` skeleton.
   - env for dev, staging and prod; `pino` with redaction; helmet, CORS and limits; problem+json; `/api/v1/health`.
   - Commit: `feat(api): add express skeleton`.
 - [ ] **T15.D2** (AC-B-4) Version routers and deprecation headers.
   - Commit: `feat(api): add versioned routing`.
-  - Docs: ADR `016-api-versioning`.
+  - Docs: ADR `025-server-api-versioning`.
 - [ ] **T15.D3** Prisma and Postgres, migrations, and a seed (emilys, products, app-config, content).
   - Commit: `feat(api): add prisma schema and seed`.
-- [ ] **T15.D4** (AC-B-2, AC-B-8) Auth and the C13 endpoints, built from the shared definitions.
+- [ ] **T15.D4** (AC-B-2, AC-B-8) Auth and the C13 endpoints, from the API's own contract.
   - argon2id, refresh-token rotation with reuse detection, and rate limits.
   - Commits: `feat(api): add auth endpoints`, `feat(api): add users products and app config`.
 - [ ] **T15.D5** (AC-B-2, AC-B-3) Contract test against the template schemas, OpenAPI and collections, Swagger hidden in prod, and the CI job.
   - Commits: `test(api): check responses against the app contract`, `ci(backend): add api pipeline`.
-  - Docs: `backend/api`.
+  - Docs: `server/api`.
 
 ## Phase E: Docker (`ws15/e-docker`)
 - [ ] **T15.E1** (AC-B-1, AC-B-9) Dockerfiles, the `compose.yaml` profiles `dev` and `prod-like`, and the Caddyfile.
   - Commit: `feat(docker): add images and compose`.
 - [ ] **T15.E2** Trivy scan in CI and a GHCR build-and-push workflow.
   - Commit: `ci(backend): scan and publish images`.
-  - Docs: `backend/docker` and `recipes/deploy-backend`.
+  - Docs: `server/docker` and `recipes/deploy-server`.
 
 ## Phase F: portal access (`ws15/f-portal-auth`)
 - [ ] **T15.F1** (AC-B-5, AC-B-7) Admins, roles and permissions, the enforcement middleware, and `yarn api:bootstrap-owner`.
@@ -166,8 +166,8 @@ Read [`design.md`](design.md) first (amendment 66). `--with-backend` from T15.I1
 
 ## Phase I: CLI (`ws15/i-cli`)
 - [ ] **T15.I1** `create-tempo-app` gets the option `--cms builtin|strapi`, which applies with `--with-backend` and records `cms` in `.tempo.json`. (It no longer adds `@rn-tempo/dev-api` or `api/`: both were removed in T15.Z9.)
-  - `--with-backend` copies `backend/` and wires its scripts, and `.tempo.json` gets `backend`.
+  - `--with-backend` copies `server/` and wires its scripts, and `.tempo.json` gets `backend`.
   - Commit: `feat(cli): add dev api and backend options`.
 - [ ] **T15.I2** (AC-B-12, AC-B-13) CLI e2e cases for `--with-backend` and `--with-backend --cms strapi`.
   - Commit: `test(cli): create a project with the backend`.
-  - Docs: `cli/create` and `getting-started/backend`.
+  - Docs: `cli/create` and `getting-started/server`.
