@@ -34,15 +34,14 @@ describe('loadManifests', () => {
   it('loads and validates every template manifest', async () => {
     const loaded = await loadManifests(TEMPLATE_DIR);
     expect([...loaded.keys()].sort()).toEqual([...FEATURE_NAMES].sort());
-    expect(defaultFeatures(loaded)).toContain('app-icons');
-    expect(defaultFeatures(loaded)).not.toContain('dynamic-forms');
-    for (const optional of ['webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms']) expect(defaultFeatures(loaded)).not.toContain(optional);
-    expect(defaultFeatures(loaded)).toContain('samples');
+    const defaults = defaultFeatures(loaded);
+    expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'samples', 'cms', 'file-picker']));
+    // Only for some apps, or useless without an account at another company.
+    for (const optional of ['dynamic-forms', 'webview', 'maps', 'firebase-core', 'push-notifications', 'crashlytics']) expect(defaults).not.toContain(optional);
   });
 
-  it('describes cms as a default-off module that owns its code, locales and env keys', async () => {
+  it('describes cms as a module that owns its code, locales and env keys', async () => {
     const cms = (await loadManifests(TEMPLATE_DIR)).get('cms');
-    expect(cms?.defaultEnabled).toBe(false);
     expect(cms?.deleteGlobs).toEqual(['src/services/cms/**', 'src/features/whats-new/**', 'src/locales/{en,ar,es,de,fr}/whats-new.json', 'e2e/flows/cms-whats-new.yaml']);
     expect(cms?.envKeys).toEqual(['CMS_PROVIDER', 'CMS_BASE_URL', 'CMS_PROJECT_ID', 'CMS_DATASET', 'CMS_API_VERSION']);
     expect(cms?.jsonPatches).toEqual([]); // backend/backend.json is shared infrastructure the CLI never rewrites

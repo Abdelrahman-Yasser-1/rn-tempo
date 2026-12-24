@@ -43,8 +43,7 @@ describe('feature manifests', () => {
     expect({ missing, dangling }).toEqual({ missing: [], dangling: [] });
   });
 
-  it('registers cms as an opt-in module and recognizes its env markers', () => {
-    expect(readJson(path.join(dir, 'cms.json')).defaultEnabled).toBe(false);
+  it('recognizes the env markers of cms', () => {
     const block = '# @tempo-feature:cms:start\nCMS_PROVIDER=tempo\n# @tempo-feature:cms:end';
     expect(validateMarkers(block, '.env.example')).toEqual([]);
     expect(stripFeature(block, 'cms', '.env.example')).toBe('');

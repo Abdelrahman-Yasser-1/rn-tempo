@@ -3,7 +3,7 @@
   "name": "cms",
   "title": "CMS",
   "description": "Read published, localized content from Mockrain or Sanity.",
-  "defaultEnabled": false,
+  "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
