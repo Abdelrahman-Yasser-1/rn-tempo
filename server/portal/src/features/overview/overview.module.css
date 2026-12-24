@@ -1,0 +1,22 @@
+.state {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.state h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.state a {
+  color: inherit;
+}
+
+.state[data-closed='true'] {
+  background: var(--warning);
+  color: var(--on-warning);
+}
