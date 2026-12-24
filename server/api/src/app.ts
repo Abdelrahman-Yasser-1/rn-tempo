@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { serve, setup } from 'swagger-ui-express';
 
+import { portalRouter } from './features/admins/portal.ts';
 import { appConfigRoutes } from './features/app-config/routes.ts';
 import { createCodes } from './features/auth/codes.ts';
 import { authRoutes } from './features/auth/routes.ts';
@@ -56,6 +57,9 @@ export function createApp(deps: AppDeps): Express {
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
   contentRoutes(mount, deps);
+  if (env.PORTAL_ORIGIN !== undefined && env.PORTAL_SECRET !== undefined) {
+    v1.use(portalRouter(deps, { origin: env.PORTAL_ORIGIN, secret: env.PORTAL_SECRET }));
+  }
 
   if (env.APP_ENV !== 'prod') {
     const document = createOpenApi();
