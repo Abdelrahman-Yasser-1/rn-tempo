@@ -53,7 +53,7 @@ export function createApp(deps: AppDeps): Express {
   const sessions = createSessions(deps);
   const users = createUsers(deps);
   const codes = createCodes(deps);
-  const passwords = createPasswords({ ...deps, codes });
+  const passwords = createPasswords({ ...deps, codes, sessions });
 
   const v1 = Router();
   const mount = createMount(v1, sessions.authenticate);
