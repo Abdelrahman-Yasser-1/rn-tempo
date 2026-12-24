@@ -29,7 +29,7 @@ The app also has no notification list, no help, no app lock and no profile photo
 | Which existing modules turn on by default? | `cms` and `file-picker` | Help articles and the profile photo need them, and they work without an account at another company |
 | What if a project removes `file-picker`? | The profile photo goes with it; the rest of the profile stays | Markers, not a second module |
 | Where does a new project send its requests? | To its own local backend, `http://localhost:8555` | The public test API answers 401 to "Forgot password" and has none of the new endpoints |
-| And HTTPS on the local backend? | Only with `yarn backend --https` | Today a certificate switches it on by itself, which would break the default address |
+| And HTTPS on the local backend? | Only with `yarn backend:https` | Today a certificate switches it on by itself, which would break the default address |
 | Tab bar on iOS | The system's own tab bar | Real Liquid Glass on iOS 26, the usual bar before that |
 | How is it mounted? | Decided by a trial in T18.D1. React Navigation's native tabs pass neither the direction nor test ids today, and the app needs both | Arabic, and seven Maestro flows |
 | Tab bar on Android | The current one | It follows the theme and works in both directions |

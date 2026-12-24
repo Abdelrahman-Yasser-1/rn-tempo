@@ -30,6 +30,7 @@
     "028-content-publishing",
     "029-strapi-behind-the-api",
     "030-cms-choice-in-tempo-json",
-    "031-passwords-and-accounts"
+    "031-passwords-and-accounts",
+    "032-local-backend-first"
   ]
 }

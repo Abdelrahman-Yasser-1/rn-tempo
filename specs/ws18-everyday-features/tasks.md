@@ -19,11 +19,11 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.A10 Specs and docs: `template/specs/account`, `auth`, `settings`; `features/account`, `server/api`, and a guide "Before you publish" with the answers both stores ask for.
 
 ## Phase B: local backend first (`ws18/b-local-backend`)
-- [ ] T18.B1 (AC-D-1) `yarn backend` serves `http://localhost:8555`, HTTPS only with `--https`. `backend.json`, `apiSource.ts`, `.env.dev` and `.env.example` agree. Signing up stores the account.
-- [ ] T18.B2 (AC-D-1, AC-D-3) `yarn android:dev` forwards the port of `API_BASE_URL` when it is `localhost`.
-- [ ] T18.B3 (AC-D-2) A dev build that cannot reach a local backend says how to start it.
-- [ ] T18.B4 (AC-D-3) The CLI's next steps name `yarn backend`, or the server's commands with `--with-backend`.
-- [ ] T18.B5 `cms` and `file-picker` on by default. Docs: getting started, backend, troubleshooting. ADR-032.
+- [x] T18.B1 (AC-D-1) `yarn backend` serves `http://localhost:8555`, HTTPS only with `yarn backend:https`. `backend.json`, `apiSource.ts`, `.env.dev` and `.env.example` agree. Signing up stores the account.
+- [x] T18.B2 (AC-D-1, AC-D-3) `yarn android:dev` forwards the port of `API_BASE_URL` when it is `localhost`.
+- [x] T18.B3 (AC-D-2) A dev build that cannot reach a local backend says how to start it.
+- [x] T18.B4 (AC-D-3) The CLI's next steps name `yarn backend`, or the server's commands with `--with-backend`.
+- [x] T18.B5 `cms` and `file-picker` on by default. Docs: getting started, backend, troubleshooting. ADR-032.
 
 ## Phase C: frame rate monitor (`ws18/c-frame-rate`)
 - [ ] T18.C1 (AC-M-4) Monitor in the debug menu: both threads, average and worst.
