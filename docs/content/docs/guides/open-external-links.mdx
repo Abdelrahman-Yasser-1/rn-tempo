@@ -27,6 +27,6 @@ Each returns `true` when the link was handed to the OS and `false` after showing
 
 ## Android package visibility
 
-Since Android 11, `canOpenURL` only sees apps the manifest declares. `android/app/src/main/AndroidManifest.xml` has a `<queries>` block for the `tel`, `mailto` and `geo` schemes. If you open another scheme with `openUrlSafe`, add its intent to that block, or `canOpenURL` returns `false` on Android 11 and later. iOS needs `LSApplicationQueriesSchemes` only for custom app schemes (for example `whatsapp://`), not for these three.
+Since Android 11, `canOpenURL` only sees apps the manifest declares. `android/app/src/main/AndroidManifest.xml` has a `<queries>` block for the `https`, `tel`, `mailto` and `geo` schemes. If you open another scheme with `openUrlSafe`, add its intent to that block, or `canOpenURL` returns `false` on Android 11 and later. iOS needs `LSApplicationQueriesSchemes` only for custom app schemes (for example `whatsapp://`), not for these three.
 
 The simulator and emulator often have no phone or mail app. Test these on a device, and expect the "could not open" toast on an emulator without a handler.

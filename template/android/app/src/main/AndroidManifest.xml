@@ -13,8 +13,13 @@
     <!-- @tempo-feature:maps:end -->
 
     <!-- Android 11+ hides other apps from canOpenURL unless the intent is declared. openUrlSafe asks
-         canOpenURL first, so openPhone, openEmail and openMaps need these three schemes. -->
+         canOpenURL first, so web links, openPhone, openEmail and openMaps need these four schemes. -->
     <queries>
+      <intent>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" />
+      </intent>
       <intent>
         <action android:name="android.intent.action.VIEW" />
         <data android:scheme="tel" />

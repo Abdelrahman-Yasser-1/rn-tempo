@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { Linking, Platform } from 'react-native';
 import Toast from 'react-native-toast-message';
 
@@ -247,5 +250,19 @@ describe('openUrlSafe logging', () => {
     expect(warn.mock.calls.every((call) => call[1] === scheme)).toBe(true);
     expect(warn.mock.calls[1]).toEqual(['Failed to open url scheme', scheme, 'Error']);
     warn.mockRestore();
+  });
+});
+
+describe('android/app/src/main/AndroidManifest.xml', () => {
+  const manifest = readFileSync(
+    join(__dirname, '../../../android/app/src/main/AndroidManifest.xml'),
+    'utf8',
+  );
+
+  // Without the entry, `canOpenURL` answers false on Android 11 and later, and nothing opens.
+  test.each(['https', 'tel', 'mailto', 'geo'])('lets the app ask who can open %s', (scheme) => {
+    const queries = /<queries>[\s\S]*<\/queries>/.exec(manifest)?.[0];
+
+    expect(queries).toContain(`<data android:scheme="${scheme}" />`);
   });
 });
