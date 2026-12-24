@@ -1,0 +1,217 @@
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-lg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: default;
+  background: var(--surface-variant);
+  color: var(--on-surface-variant);
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.plain {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.plain:hover:enabled {
+  background: var(--surface-variant);
+}
+
+.danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+
+/* Fields */
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+}
+
+.label {
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+
+/* The element is `ltr`, so its text starts where the label starts only with this. */
+:root[dir='rtl'] .input[dir='ltr'] {
+  text-align: end;
+}
+
+.hint {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.fieldError {
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* A switch. The words next to it say its state, so colour is never the only sign. */
+.switch {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-variant);
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch::before {
+  position: absolute;
+  inset-block-start: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  background: var(--on-surface-variant);
+  content: '';
+  transition: inset-inline-start 0.15s;
+}
+
+.switch:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.switch:checked::before {
+  inset-inline-start: 1.4375rem;
+  background: var(--on-primary);
+}
+
+/* Messages */
+.notice {
+  padding: var(--space-md) var(--space-lg);
+  border-inline-start: 4px solid var(--border-strong);
+  background: var(--surface-variant);
+}
+
+.notice[data-tone='error'] {
+  border-color: var(--error);
+}
+
+.notice[data-tone='success'] {
+  border-color: var(--success);
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+}
+
+/* Tables scroll sideways on a narrow screen; the page never does. */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-md) var(--space-lg) var(--space-md) 0;
+  border-block-end: 1px solid var(--divider);
+  text-align: start;
+  vertical-align: top;
+}
+
+:root[dir='rtl'] .table th,
+:root[dir='rtl'] .table td {
+  padding: var(--space-md) 0 var(--space-md) var(--space-lg);
+}
+
+.table th {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* Dialogs */
+.dialog {
+  width: min(28rem, calc(100vw - 2 * var(--space-lg)));
+  padding: var(--space-xl);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* A page */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-xl);
+}
+
+.pageHeader {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.lead {
+  color: var(--text-secondary);
+}
