@@ -68,21 +68,20 @@ export function createSessions(deps: Readonly<{ env: Env; db: Database; clock: C
         return undefined;
       }
       const { sessionId } = found;
-      const session = await tables.Session.where({ id: sessionId }).include('user').first();
-      if (!session || session.revokedAt || session.user.disabledAt) {
+      // Requests of one session wait here for each other. Without the lock, two that arrive together
+      // do not see the token that the other one adds, and both tokens stay alive.
+      const session = await tables.Session.where({ id: sessionId }).forNoKeyUpdate().first();
+      const user = session && (await tables.User.first({ id: session.userId }));
+      if (!session || session.revokedAt || !user || user.disabledAt) {
         return undefined;
       }
-      // One statement decides who was first, also when two requests arrive together.
-      await tables.RefreshToken.where({ id: found.id })
-        .where((row) => row.usedAt.isNull())
-        .updateAll({ usedAt: now });
-      const used = await tables.RefreshToken.first({ id: found.id });
-      if (!used?.usedAt || now > secondsAfter(used.usedAt, REUSE_GRACE_SECONDS)) {
+      const usedAt = (await tables.RefreshToken.first({ id: found.id }))?.usedAt;
+      if (usedAt && now > secondsAfter(usedAt, REUSE_GRACE_SECONDS)) {
         await tables.Session.where({ id: sessionId }).updateAll({ revokedAt: now });
         return undefined;
       }
-      // A repeated token also retires the token that its first use returned. Only one line of tokens
-      // stays alive, so two holders of a session cannot both keep going.
+      // Retires this token, or the one that its first use returned. Only one line of tokens stays
+      // alive, so two holders of a session cannot both keep going.
       await tables.RefreshToken.where({ sessionId })
         .where((row) => row.usedAt.isNull())
         .updateAll({ usedAt: now });

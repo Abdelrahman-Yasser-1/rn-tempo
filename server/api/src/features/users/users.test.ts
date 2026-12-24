@@ -84,3 +84,20 @@ it('asks to confirm a changed address again', async () => {
   await put({ email: 'moved@example.com' });
   expect((await row.first())?.emailVerifiedAt).toBeNull();
 });
+
+it('gives a username to one of eight people who ask at once', async () => {
+  const person = {
+    firstName: 'Nour',
+    lastName: 'Adel',
+    username: 'wanted',
+    email: 'wanted@example.com',
+    password: 'correct-horse-1',
+  };
+  const own = await startApi();
+  const replies = await Promise.all(
+    Array.from({ length: 8 }, () => own.request.post('/api/v1/users/add').send(person)),
+  );
+  await own.stop();
+  const statuses = replies.map(({ status }) => status).sort((a, b) => a - b);
+  expect(statuses).toEqual([201, 422, 422, 422, 422, 422, 422, 422]);
+});
