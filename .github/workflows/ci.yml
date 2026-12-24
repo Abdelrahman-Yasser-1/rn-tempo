@@ -124,7 +124,7 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable
       - name: Build
         working-directory: server
-        run: yarn workspace api build
+        run: yarn workspace api build && yarn workspace portal build
 
   server-images:
     name: Server (images)
@@ -153,6 +153,13 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: tempo-server/tools
+          version: v0.77.0
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Scan the portal image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: tempo-server/portal
           version: v0.77.0
           severity: CRITICAL
           exit-code: '1'

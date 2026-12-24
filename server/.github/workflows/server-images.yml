@@ -1,7 +1,7 @@
 name: Publish server images
 
-# By hand only: Actions, "Publish server images", "Run workflow". It puts two images in this repository's
-# GitHub packages, `<repository>-server-api` and `<repository>-server-tools`.
+# By hand only: Actions, "Publish server images", "Run workflow". It puts three images in this
+# repository's GitHub packages: `<repository>-server-api`, `-server-tools` and `-server-portal`.
 on:
   workflow_dispatch:
     inputs:
@@ -22,10 +22,14 @@ jobs:
       packages: write
     strategy:
       matrix:
-        target: [api, tools]
+        include:
+          - { target: api, file: api.Dockerfile }
+          - { target: tools, file: api.Dockerfile }
+          - { target: portal, file: portal.Dockerfile }
     env:
       VERSION: ${{ inputs.version }}
       TARGET: ${{ matrix.target }}
+      FILE: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v7
       - name: Name the image
@@ -37,7 +41,7 @@ jobs:
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-server-$TARGET:$VERSION" >> "$GITHUB_ENV"
       - name: Build
         run: >
-          docker build server --file server/docker/api.Dockerfile --target "$TARGET" --tag "$IMAGE"
+          docker build server --file "server/docker/$FILE" --target "$TARGET" --tag "$IMAGE"
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           --label "org.opencontainers.image.revision=$GITHUB_SHA"
       - name: Scan
