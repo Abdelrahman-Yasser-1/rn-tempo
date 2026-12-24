@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 
 import { openUrlSafe } from '@services/linking/linking';
 import { Text } from '@shared/components/Text';
-import { HIT_SLOP } from '@shared/constants/touch';
+import { TEXT_HIT_SLOP } from '@shared/constants/touch';
 
 import { styles } from './styles';
 import type { LinkProps } from './types';
@@ -52,7 +52,7 @@ export function Link({
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={state}
-      hitSlop={HIT_SLOP}
+      hitSlop={TEXT_HIT_SLOP}
       disabled={isDisabled}
       testID={testID}
       style={styles.root}
