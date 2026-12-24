@@ -1,0 +1,111 @@
+{
+  "data": [
+    {
+      "id": 4,
+      "documentId": "t4kvoqjxz2adlb0c0vxnp2p9",
+      "slug": "new-shop",
+      "title": "New shop",
+      "body": "Come and **see**",
+      "ctaLabel": "Look",
+      "ctaUrl": "https://example.com",
+      "createdAt": "2026-12-24T13:24:16.021Z",
+      "updatedAt": "2026-12-24T13:24:16.119Z",
+      "publishedAt": "2026-12-24T13:24:16.126Z",
+      "locale": "en",
+      "image": {
+        "id": 1,
+        "documentId": "dsz5tvholc6qgwl822lzi6qq",
+        "name": "photo shop.jpg",
+        "alternativeText": "A shop",
+        "caption": "",
+        "focalPoint": null,
+        "width": 1200,
+        "height": 814,
+        "formats": {
+          "large": {
+            "ext": ".jpg",
+            "url": "/uploads/large_photo_shop_4b5523e421.jpg",
+            "hash": "large_photo_shop_4b5523e421",
+            "mime": "image/jpeg",
+            "name": "large_photo shop.jpg",
+            "path": null,
+            "size": 56.91,
+            "width": 1000,
+            "height": 678,
+            "sizeInBytes": 56913
+          },
+          "small": {
+            "ext": ".jpg",
+            "url": "/uploads/small_photo_shop_4b5523e421.jpg",
+            "hash": "small_photo_shop_4b5523e421",
+            "mime": "image/jpeg",
+            "name": "small_photo shop.jpg",
+            "path": null,
+            "size": 20.89,
+            "width": 500,
+            "height": 339,
+            "sizeInBytes": 20885
+          },
+          "medium": {
+            "ext": ".jpg",
+            "url": "/uploads/medium_photo_shop_4b5523e421.jpg",
+            "hash": "medium_photo_shop_4b5523e421",
+            "mime": "image/jpeg",
+            "name": "medium_photo shop.jpg",
+            "path": null,
+            "size": 36.89,
+            "width": 750,
+            "height": 509,
+            "sizeInBytes": 36886
+          },
+          "thumbnail": {
+            "ext": ".jpg",
+            "url": "/uploads/thumbnail_photo_shop_4b5523e421.jpg",
+            "hash": "thumbnail_photo_shop_4b5523e421",
+            "mime": "image/jpeg",
+            "name": "thumbnail_photo shop.jpg",
+            "path": null,
+            "size": 6.33,
+            "width": 231,
+            "height": 156,
+            "sizeInBytes": 6332
+          }
+        },
+        "hash": "photo_shop_4b5523e421",
+        "ext": ".jpg",
+        "mime": "image/jpeg",
+        "size": 67.91,
+        "url": "/uploads/photo_shop_4b5523e421.jpg",
+        "previewUrl": null,
+        "provider": "local",
+        "provider_metadata": null,
+        "createdAt": "2026-12-24T13:24:15.995Z",
+        "updatedAt": "2026-12-24T13:24:15.995Z",
+        "publishedAt": "2026-12-24T13:24:15.995Z"
+      },
+      "localizations": [
+        {
+          "id": 5,
+          "documentId": "t4kvoqjxz2adlb0c0vxnp2p9",
+          "slug": "new-shop",
+          "title": "متجر جديد",
+          "body": null,
+          "ctaLabel": null,
+          "ctaUrl": null,
+          "createdAt": "2026-12-24T13:24:16.046Z",
+          "updatedAt": "2026-12-24T13:24:16.142Z",
+          "publishedAt": "2026-12-24T13:24:16.147Z",
+          "locale": "ar",
+          "image": null
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "start": 0,
+      "limit": 20,
+      "total": 1
+    }
+  }
+}
