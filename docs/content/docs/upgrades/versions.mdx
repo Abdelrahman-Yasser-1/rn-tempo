@@ -51,9 +51,7 @@ A change in `template/` needs a changeset too. Pick `create-tempo-app` for it: a
 
 Releases are made by hand, by a maintainer who is signed in to npm (`yarn npm login`).
 
-<Steps>
-<Step>
-### Raise the versions
+### 1. Raise the versions
 
 On a new branch from `main`, run:
 
@@ -64,9 +62,7 @@ yarn version:packages
 It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a release candidate, run `yarn changeset pre enter rc` first. The version then ends in `-rc.0`, and npm gets it under the tag `rc`, so nobody installs it by accident.
 
 Open a pull request with the result and merge it.
-</Step>
-<Step>
-### Publish
+### 2. Publish
 
 On an up-to-date `main`, run:
 
@@ -76,17 +72,13 @@ git push --follow-tags
 ```
 
 `yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx create-tempo-app` cannot download the template.
-</Step>
-<Step>
-### Check it
+### 3. Check it
 
 ```bash
 npx create-tempo-app@latest Demo   # or @rc for a release candidate
 ```
 
 To leave the release candidates, run `yarn changeset pre exit`, then start again at step 1.
-</Step>
-</Steps>
 
 ## Where things stand
 
