@@ -26,6 +26,11 @@ tags:
     file: ../subflows/assert-chosen.yaml
     env:
       ID: theme.palette-ocean
+# Nothing, such as an error message, covers the header.
+- tapOn:
+    id: theme.header.back
+- assertVisible:
+    id: settings.text-size
 # The choice survives a restart.
 - stopApp
 - launchApp

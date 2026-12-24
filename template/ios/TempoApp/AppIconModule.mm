@@ -40,7 +40,8 @@
   RCTExecuteOnMainQueue(^{
     NSString *asset = UIApplication.sharedApplication.alternateIconName;
     if (!asset) {
-      resolve(nil);
+      // `nil` would reach JavaScript as undefined; the spec promises null.
+      resolve([NSNull null]);
       return;
     }
     NSString *prefix = [self iconPrefix];
