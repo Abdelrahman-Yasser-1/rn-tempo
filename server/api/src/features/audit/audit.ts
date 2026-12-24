@@ -1,3 +1,4 @@
+import type { AuditAction } from '../../contract/admin/reports.ts';
 import type { Tables } from '../../shared/database.ts';
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -5,8 +6,7 @@ export type Changes = Record<string, { from: Json; to: Json }>;
 
 /** What a write did. `mount.write` saves it together with the change. */
 export type Audit = Readonly<{
-  /** `user.disable`, `flags.update`, … */
-  action: string;
+  action: AuditAction;
   /** `user:12`. Users of the app only by number: whoever reads the log may not know them. */
   target: string;
   changes?: Changes;

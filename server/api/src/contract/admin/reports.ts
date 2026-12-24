@@ -23,6 +23,24 @@ export const getOverview = defineEndpoint({
     .meta({ id: 'Overview' }),
 });
 
+/** Everything that is written down. The portal has a text for each one. */
+export const AUDIT_ACTIONS = [
+  'user.disable',
+  'user.enable',
+  'user.sign-out',
+  'config.update',
+  'flags.update',
+  'admin.sign-in',
+  'admin.lock',
+  'admin.update',
+  'admin.create-owner',
+  'invite.add',
+  'invite.remove',
+  'invite.accept',
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
 export const listAudit = defineEndpoint({
   id: 'audit.list',
   method: 'get',
