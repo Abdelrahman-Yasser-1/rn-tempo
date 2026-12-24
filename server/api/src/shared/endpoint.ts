@@ -1,4 +1,4 @@
-import type { Request, Router } from 'express';
+import type { Request, RequestHandler, Router } from 'express';
 import type { z } from 'zod';
 
 import { Problem } from './problem.ts';
@@ -54,6 +54,7 @@ export type HandlerInput<A, P, Q, B> = {
   query: Input<Q>;
   body: Input<B>;
   user: A extends 'user' ? SessionUser : undefined;
+  request: Request;
 };
 
 export type Authenticate = (request: Request) => Promise<SessionUser>;
@@ -85,11 +86,13 @@ export function createMount(router: Router, authenticate: Authenticate) {
   >(
     endpoint: Endpoint<A, P, Q, B, R>,
     handle: (input: HandlerInput<A, P, Q, B>) => Promise<z.input<R>>,
+    ...before: readonly RequestHandler[]
   ): void {
-    router[endpoint.method](endpoint.path, async (request, response) => {
+    router[endpoint.method](endpoint.path, ...before, async (request, response) => {
       const user = endpoint.access === 'user' ? await authenticate(request) : undefined;
       const input = {
         user,
+        request,
         params: read(endpoint.params, request.params),
         query: read(endpoint.query, request.query),
         body: read(endpoint.body, request.body),
