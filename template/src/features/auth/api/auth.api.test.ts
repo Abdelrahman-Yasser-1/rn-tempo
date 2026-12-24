@@ -7,7 +7,7 @@ import { tokenStore } from '@services/secure-storage/tokenStore';
 import { server } from '@test-utils/msw/server';
 import { MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN, mockUser } from '@test-utils/seed';
 
-import { fetchMe } from './auth.api';
+import { fetchMe, login, register } from './auth.api';
 
 const unauthorized = (message: string) => HttpResponse.json({ message }, { status: 401 });
 
@@ -68,5 +68,21 @@ describe('auth api session recovery', () => {
 
     expect(useAuthStore.getState().status).toBe('signedIn');
     expect(tokenStore.hasTokens()).toBe(true);
+  });
+});
+
+describe('signing up on the local backend', () => {
+  test('stores the account, so the person can sign in with it', async () => {
+    const password = 'Passw0rd123';
+    const account = {
+      firstName: 'Sam',
+      lastName: 'Green',
+      username: 'sam',
+      email: 'sam@site.test',
+    };
+
+    await register({ ...account, password, confirmPassword: password });
+
+    await expect(login({ username: account.username, password })).resolves.toMatchObject(account);
   });
 });

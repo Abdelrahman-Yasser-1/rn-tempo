@@ -317,20 +317,11 @@
     },
     {
       "id": "users.add",
-      "type": "static",
+      "type": "users",
+      "action": "add",
       "method": "POST",
       "path": "/users/add",
-      "status": 201,
-      "body": {
-        "id": 209,
-        "username": "{{body.username}}",
-        "email": "{{body.email}}",
-        "firstName": "{{body.firstName}}",
-        "lastName": "{{body.lastName}}",
-        "gender": "female",
-        "image": "https://dummyjson.com/icon/emilys/128"
-      },
-      "summary": "Register a user (echoes it, stores nothing)",
+      "summary": "Create an account",
       "tags": [
         "users"
       ],
