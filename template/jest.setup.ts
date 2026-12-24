@@ -5,6 +5,7 @@ import type { Component, ComponentType, Fragment, ReactNode, createElement } fro
 
 import { queryClient } from '@services/http/queryClient';
 import { server } from '@test-utils/msw/server';
+import { settleRequests, trackRequests } from '@test-utils/requests';
 
 type ModalProps = {
   children?: ReactNode;
@@ -214,6 +215,8 @@ jest.mock('@react-native-firebase/crashlytics', () => ({
 }));
 // @tempo-feature:crashlytics:end
 
+trackRequests();
+
 beforeAll(() => {
   // MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`.
   server.listen({ onUnhandledFrame: 'error' });
@@ -231,9 +234,12 @@ afterEach(async () => {
     .resetKeychainMock?.();
 });
 
-afterAll(() => {
+afterAll(async () => {
   // After RNTL's unmount cleanup, so gc timers started by unmounting observers are cancelled too.
   queryClient.clear();
+  // Before `jest.backend.setup.js` stops the backend. A test file can still have fake timers here.
+  jest.useRealTimers();
+  await settleRequests();
   server.close();
 });
 // @tempo-feature:app-icons:start
