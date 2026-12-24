@@ -46,7 +46,8 @@ The server answers `401` when the access token is too old. The client then uses 
   <Note line={24}>Skipped when another request has refreshed the token in the meantime.</Note>
   <Note line={25}>Requests that fail together share one refresh.</Note>
   <Note line={30}>The network failed, which says nothing about the session. The user stays signed in.</Note>
-  <Note line={36}>Sends the original request again with the new token.</Note>
+  <Note line={34}>The person signed out while the refresh was running. The new tokens are not kept.</Note>
+  <Note line={39}>Sends the original request again with the new token.</Note>
 </AnnotatedCode>
 
 [HTTP client rules](/docs/architecture/http) covers the endpoints that skip this.

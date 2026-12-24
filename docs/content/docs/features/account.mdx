@@ -1,0 +1,46 @@
+---
+title: Account
+description: Lets the signed-in person change their password and delete their account.
+---
+
+<FeatureBadge name="account" removable={false} />
+
+The Settings tab has a row for each of the two. The code is in `src/features/account`.
+
+## How it works
+
+| Screen | Route | Deep link path | Request |
+| --- | --- | --- | --- |
+| `ChangePasswordScreen` | `ChangePassword` | `settings/change-password` | `POST /auth/change-password` |
+| `DeleteAccountScreen` | `DeleteAccount` | `settings/delete-account` | `POST /auth/delete-account` |
+
+**Changing the password** asks for the current one and for a new one, typed twice. The server ends the person's sessions on every device and answers with new tokens. The app saves them, so this phone stays signed in.
+
+**Deleting the account** asks for the password, and then asks once more in a dialog. The server removes the person and everything it stores about them, and the app signs out. There is no way back.
+
+A wrong password shows under its field and changes nothing.
+
+<Callout title="On the local backend" type="info">
+  The local backend really changes the password. It only answers the delete request, and the account is still there afterwards. To see an account go, use the [server](/docs/server).
+</Callout>
+
+Apple and Google both refuse an app that creates accounts and cannot delete them. Google also asks for a web page where people can do it. See [Before you publish](/docs/guides/before-you-publish).
+
+## How to change it
+
+| To change | Edit |
+| --- | --- |
+| Request paths and bodies | `api/account.api.ts` |
+| Rules for a new password | `passwordSchema` in `src/shared/utils/schemas.ts`. The sign-up form uses it too |
+| Texts | `src/locales/<lang>/account.json` |
+
+### If you use your own API
+
+- Answer a wrong password with `422`, and name the field: `{ "errors": [{ "path": "password" }] }`. `isFieldRefused` in `src/services/http/errors.ts` reads it. A `401` means that the session has ended, so the app would refresh the token instead.
+- Answer a password change with a new pair of tokens. If the old session stays valid instead, remove `tokenStore.setTokens` from `api/mutations.ts`.
+
+### When you store more about a person
+
+Delete it with the account. On the server, give the new table a relation to `User` with `onDelete: Cascade`, as `Session` has, and its rows go with the person. For anything else, such as a file or a table that only knows the email address, add a line to `remove` in `server/api/src/features/users/users.ts`. Then add the table to `delete-account.test.ts` in `features/auth`.
+
+This is a core feature, so `tempo feature remove` does not cover it. The expected behaviour is written in `specs/account/spec.md`.
