@@ -1,0 +1,10 @@
+dist
+coverage
+.data
+.mail
+# Written by tools.
+yarn.lock
+api/openapi.json
+api/prisma/contract.json
+api/prisma/contract.d.ts
+api/prisma/migrations
