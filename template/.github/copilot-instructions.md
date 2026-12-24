@@ -35,7 +35,7 @@ Run everything from the project root.
 | `yarn test:node`                                           | Every `node --test` suite under `scripts/`                                                                       |
 | `yarn lint:env`                                            | Every `.env.*` has the keys of `.env.example`; root `.env` is untracked                                          |
 | `yarn lint:readmes`                                        | Every feature has a README whose Public API lists exactly the exports of its `index.ts`                          |
-| `yarn fresh-install` / `yarn android:reverse`              | Clean caches, `node_modules`, reinstall; forward Metro to an Android device                                      |
+| `yarn fresh-install` / `yarn android:reverse`              | Clean caches, `node_modules`, reinstall; forward Metro and the local backend to an Android device                |
 | `yarn lint:fix` / `yarn format`                            | Auto-fix lint and formatting                                                                                     |
 | `yarn test` / `yarn jest <path>`                           | Jest                                                                                                             |
 | `yarn typecheck`                                           | `tsc --noEmit`                                                                                                   |
