@@ -1,12 +1,8 @@
-import { Text } from '@shared/components';
+import { Text } from '@shared/components/Text';
 
-type FormErrorProps = Readonly<{
-  /** Already translated message; renders nothing when empty. */
-  message?: string;
-  testID: string;
-}>;
+import type { FormErrorProps } from './types';
 
-/** Inline form-level error announced politely to screen readers. */
+/** What went wrong with a whole form, above its button. Announced politely to screen readers. */
 export function FormError({ message, testID }: FormErrorProps) {
   if (message === undefined) {
     return null;

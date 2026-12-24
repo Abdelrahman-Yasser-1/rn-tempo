@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { AuthLayout } from '@features/auth/components/AuthLayout';
-import { FormError } from '@features/auth/components/FormError';
-import { Button, FormTextField } from '@shared/components';
+import { Button, FormError, FormTextField } from '@shared/components';
 
 import { styles } from './styles';
 import { useLoginScreen } from './useLoginScreen';

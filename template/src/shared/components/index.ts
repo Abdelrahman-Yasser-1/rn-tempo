@@ -68,6 +68,8 @@ export { FormCheckbox } from './FormCheckbox';
 export type { FormCheckboxProps } from './FormCheckbox';
 export { FormDatePicker } from './FormDatePicker';
 export type { FormDatePickerProps } from './FormDatePicker';
+export { FormError } from './FormError';
+export type { FormErrorProps } from './FormError';
 export { FormFilePicker } from './FormFilePicker'; // @tempo-feature:file-picker
 export type { FormFilePickerProps } from './FormFilePicker'; // @tempo-feature:file-picker
 export { FormMapPicker } from './FormMapPicker'; // @tempo-feature:maps

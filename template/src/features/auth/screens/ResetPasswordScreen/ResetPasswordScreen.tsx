@@ -2,9 +2,8 @@ import type { RouteProp } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import { AuthLayout } from '@features/auth/components/AuthLayout';
-import { FormError } from '@features/auth/components/FormError';
 import type { AuthStackParamList } from '@navigation/types';
-import { Button, FormTextField } from '@shared/components';
+import { Button, FormError, FormTextField } from '@shared/components';
 
 import { useResetPasswordScreen } from './useResetPasswordScreen';
 
