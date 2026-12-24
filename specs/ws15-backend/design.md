@@ -54,7 +54,8 @@ server/
 │   └── src/
 │       ├── features/    # sign-in, users, app-config, flags, content, admins, audit
 │       └── shared/
-└── docker/              # Dockerfiles, compose.yaml, Caddyfile
+├── compose.yaml         # here, so that `docker compose --profile dev up` needs no path
+└── docker/              # Dockerfile, Caddyfile, smoke test
 ```
 
 It follows the app's rule: what belongs to one feature lives in that feature, and `shared` holds only what several use.
