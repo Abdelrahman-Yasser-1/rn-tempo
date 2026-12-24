@@ -10,6 +10,7 @@ import { ROLE_PERMISSIONS } from '../../contract/admin/roles.ts';
 import { getPortalSession, signInToPortal, signOutOfPortal } from '../../contract/admin/session.ts';
 import type { AppDeps } from '../../app.ts';
 import type { AdminMount } from '../../shared/admin-mount.ts';
+import type { Env } from '../../shared/env.ts';
 import { Problem } from '../../shared/problem.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import { changesOf } from '../audit/audit.ts';
@@ -25,9 +26,18 @@ type AdminRow = Readonly<{
   createdAt: Date;
 }>;
 
-const session = ({ id, name, email, role }: Pick<AdminRow, 'id' | 'name' | 'email' | 'role'>) => {
+type Person = Pick<AdminRow, 'id' | 'name' | 'email' | 'role'>;
+
+const sessionOf = ({ id, name, email, role }: Person, { CMS_SOURCE, STRAPI_ADMIN_URL }: Env) => {
   const known = toRole(role);
-  return { id, name, email, role: known, permissions: [...ROLE_PERMISSIONS[known]] };
+  return {
+    id,
+    name,
+    email,
+    role: known,
+    permissions: [...ROLE_PERMISSIONS[known]],
+    ...(CMS_SOURCE === 'strapi' ? { strapiUrl: STRAPI_ADMIN_URL } : {}),
+  };
 };
 
 const account = ({ id, name, email, role, disabledAt, createdAt }: AdminRow) => ({
@@ -39,19 +49,20 @@ const account = ({ id, name, email, role, disabledAt, createdAt }: AdminRow) => 
   createdAt: createdAt.toISOString(),
 });
 
-type Deps = Pick<AppDeps, 'db' | 'clock'> & Readonly<{ sessions: AdminSessions; invites: Invites }>;
+type Deps = Pick<AppDeps, 'env' | 'db' | 'clock'> &
+  Readonly<{ sessions: AdminSessions; invites: Invites }>;
 
-export function adminRoutes(mount: AdminMount, { db, clock, sessions, invites }: Deps): void {
+export function adminRoutes(mount: AdminMount, { env, db, clock, sessions, invites }: Deps): void {
   // On top of the lock per account: one address may not try many accounts.
   const signInLimit = limitRequests(30, { failuresOnly: true });
   const inviteLimit = limitRequests(30, { failuresOnly: true });
 
   mount.open(
     signInToPortal,
-    async ({ body }, response) => session(await sessions.signIn(body, response)),
+    async ({ body }, response) => sessionOf(await sessions.signIn(body, response), env),
     signInLimit,
   );
-  mount.own(getPortalSession, (admin) => Promise.resolve(session(admin)));
+  mount.own(getPortalSession, (admin) => Promise.resolve(sessionOf(admin, env)));
   mount.own(signOutOfPortal, async (admin, response) => {
     await sessions.signOut(admin, response);
     return {};

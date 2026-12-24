@@ -9,7 +9,10 @@ import type { Changes } from './audit.ts';
 
 const WEEK_SECONDS = 7 * 24 * 3600;
 
-export function reportRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 'db' | 'clock'>) {
+export function reportRoutes(
+  mount: AdminMount,
+  { env, db, clock }: Pick<AppDeps, 'env' | 'db' | 'clock'>,
+) {
   const { User, AuditEntry } = db.orm.public;
 
   mount.read(getOverview, async () => {
@@ -29,7 +32,7 @@ export function reportRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 'db
       users,
       newUsers,
       disabledUsers,
-      publishedEntries,
+      ...(env.CMS_SOURCE === 'builtin' ? { publishedEntries } : {}),
       maintenance: config.maintenance.enabled,
       changedFlags: Object.keys(config.flags).length,
     };

@@ -31,6 +31,14 @@ const schema = z
       .optional(),
     MEDIA_KEY_ID: z.string().optional(),
     MEDIA_SECRET: z.string().optional(),
+    /** `strapi`: the team writes content in Strapi, and the portal has no pages for it. */
+    CMS_SOURCE: z.enum(['builtin', 'strapi']).default('builtin'),
+    /** Where the API finds Strapi. Phones and browsers do not need to reach it. */
+    STRAPI_URL: z.url({ protocol: /^https?$/ }).optional(),
+    /** Strapi's own `STRAPI_TOKEN`. It can only read. */
+    STRAPI_TOKEN: z.string().min(32).optional(),
+    /** Where the team opens Strapi. The portal links to it. */
+    STRAPI_ADMIN_URL: z.url({ protocol: /^https?$/ }).optional(),
     /** How many proxies stand in front of the API. Wrong values let callers fake their address. */
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
@@ -50,13 +58,31 @@ const schema = z
     path: ['PORTAL_ORIGIN'],
     message: 'needs https outside dev',
   })
-  .refine((env) => env.APP_ENV === 'dev' || !env.PORTAL_ORIGIN || env.MEDIA_URL !== undefined, {
-    path: ['MEDIA_URL'],
-    message: 'is required with the portal outside dev, or its pictures go with the container',
-  })
+  .refine(
+    (env) =>
+      env.APP_ENV === 'dev' ||
+      !env.PORTAL_ORIGIN ||
+      env.CMS_SOURCE === 'strapi' ||
+      env.MEDIA_URL !== undefined,
+    {
+      path: ['MEDIA_URL'],
+      message: 'is required with the portal outside dev, or its pictures go with the container',
+    },
+  )
   .refine((env) => !env.MEDIA_URL?.startsWith('s3:') || (env.MEDIA_KEY_ID && env.MEDIA_SECRET), {
     path: ['MEDIA_KEY_ID'],
     message: 'and MEDIA_SECRET are required for a bucket',
+  })
+  .superRefine((env, context) => {
+    for (const name of ['STRAPI_URL', 'STRAPI_TOKEN', 'STRAPI_ADMIN_URL'] as const) {
+      if (env.CMS_SOURCE === 'strapi' && env[name] === undefined) {
+        context.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'is required with CMS_SOURCE=strapi',
+        });
+      }
+    }
   })
   .transform((env) => ({ ...env, MEDIA_URL: env.MEDIA_URL ?? 'file:.media' }));
 

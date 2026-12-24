@@ -4802,6 +4802,11 @@
             "items": {
               "$ref": "#/components/schemas/Permission"
             }
+          },
+          "strapiUrl": {
+            "description": "Where the team writes content, if that is not the portal",
+            "type": "string",
+            "format": "uri"
           }
         },
         "required": [
@@ -4860,6 +4865,7 @@
             "maximum": 9007199254740991
           },
           "publishedEntries": {
+            "description": "Not known when the team writes content in Strapi",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -4877,7 +4883,6 @@
           "users",
           "newUsers",
           "disabledUsers",
-          "publishedEntries",
           "maintenance",
           "changedFlags"
         ],
