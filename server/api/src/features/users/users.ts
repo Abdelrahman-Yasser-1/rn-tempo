@@ -54,9 +54,21 @@ export function createUsers({ db }: Pick<AppDeps, 'db'>) {
     return get(id);
   }
 
+  /** Removes a person. Their rows in other tables go too: a code only knows the address. */
+  async function remove(id: number): Promise<void> {
+    await db.transaction(async (tx) => {
+      const tables = tx.orm.public;
+      const [user] = await tables.User.where({ id }).deleteAll();
+      if (user) {
+        await tables.OneTimeCode.where({ target: user.email }).deleteAll();
+      }
+    });
+  }
+
   return {
     get,
     update,
+    remove,
     add: (user: NewUser) => refuseTaken(users.create(user).then((row) => row)),
   };
 }

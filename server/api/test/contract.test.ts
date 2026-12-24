@@ -47,10 +47,14 @@ function parser(module: AppModule | undefined, name: string, list?: string): Par
   };
 }
 
+type Account = Awaited<ReturnType<typeof signIn>>;
+
 type Case = {
   path?: string;
-  body?: (user: Awaited<ReturnType<typeof signIn>>) => object;
+  body?: (user: Account) => object;
   parse: Parser | undefined;
+  /** The account is of no use after it. The other cases share one: the API limits registrations. */
+  endsSession?: true;
 };
 
 const auth = await appModule('features/auth/api/schemas.ts');
@@ -82,6 +86,7 @@ const cases: Record<string, Case> = {
     parse: (body) => tokens.parse(body),
   },
   'auth.logout': {
+    endsSession: true,
     body: ({ refreshToken }) => ({ refreshToken }),
     parse: parser(auth, 'SuccessResponseSchema'),
   },
@@ -103,8 +108,14 @@ const cases: Record<string, Case> = {
     parse: parser(auth, 'SuccessResponseSchema'),
   },
   'auth.changePassword': {
+    endsSession: true,
     body: ({ password }) => ({ currentPassword: password, password: 'new-horse-22' }),
     parse: (body) => tokens.parse(body),
+  },
+  'auth.deleteAccount': {
+    endsSession: true,
+    body: ({ password }) => ({ password }),
+    parse: parser(auth, 'SuccessResponseSchema'),
   },
   'users.add': {
     body: () => ({
@@ -147,6 +158,7 @@ const cases: Record<string, Case> = {
 };
 
 let api: TestApi;
+let shared: Account | undefined;
 beforeAll(async () => {
   api = await startApi();
   await seedDemo(api.db, 'dev');
@@ -158,11 +170,11 @@ it('AC-B-2: has a case for every endpoint', () => {
 });
 
 it.for(endpoints)('AC-B-2: the app understands the answer of $id', async (endpoint, { skip }) => {
-  const { path: given, body, parse } = cases[endpoint.id] ?? { parse: undefined };
+  const { path: given, body, parse, endsSession } = cases[endpoint.id] ?? { parse: undefined };
   if (!parse) {
     return skip('this project was created without the module that reads it');
   }
-  const account = await signIn(api);
+  const account = endsSession ? await signIn(api) : (shared ??= await signIn(api));
   const url = `/api/v1${given ?? endpoint.path.replace(':id', String(account.id))}`;
   const request = api.request[endpoint.method](url);
   if (endpoint.access === 'user') {
