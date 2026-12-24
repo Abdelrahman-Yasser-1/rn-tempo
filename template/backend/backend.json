@@ -220,6 +220,17 @@
       "wrap": "none"
     },
     {
+      "id": "auth.logout",
+      "type": "auth",
+      "action": "logout",
+      "method": "POST",
+      "path": "/auth/logout",
+      "auth": "bearer",
+      "summary": "Sign out",
+      "tags": ["auth"],
+      "wrap": "none"
+    },
+    {
       "id": "auth.me",
       "type": "auth",
       "action": "me",

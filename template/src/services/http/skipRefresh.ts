@@ -7,6 +7,7 @@ import type { InternalAxiosRequestConfig } from 'axios';
  */
 export const SKIP_REFRESH_PATHS: readonly string[] = [
   '/auth/login',
+  '/auth/logout',
   '/auth/refresh',
   '/auth/otp/verify',
   '/auth/otp/resend',

@@ -17,7 +17,7 @@ Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the 
 - `useMeQuery`: Loads the signed-in user.
 - `useAuthStatus`: Selector hook for the session status.
 - `useCurrentUser`: Selector hook for the current user.
-- `useLogout`: Signs out and clears the session.
+- `useLogout`: Signs out, clears the session and tells the server.
 - `useAuthStore`: Zustand store `{ status, user, pendingLink }`. Not persisted; tokens live in `@services/secure-storage`.
 - `AuthStatus`: Type of the session status.
 - `UserSchema`: Zod schema of a user.
@@ -29,7 +29,7 @@ Routes of the Auth stack (`AuthStackParamList`): `Login`, `Register`, `ForgotPas
 
 ## Data
 
-Requests in `api/auth.api.ts`, validated by `api/schemas.ts`: `POST /auth/login`, `GET /auth/me`, `POST /users/add`, `POST /auth/forgot-password`, `POST /auth/otp/verify`, `POST /auth/otp/resend`, `POST /auth/reset-password`. Mutations (`useLoginMutation`, `useRegisterMutation`, `useForgotPasswordMutation`, `useVerifyOtpMutation`, `useResendOtpMutation`, `useResetPasswordMutation`) are in `api/mutations.ts`; the only query is `me`, keyed by `authKeys.me()`.
+Requests in `api/auth.api.ts`, validated by `api/schemas.ts`: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /users/add`, `POST /auth/forgot-password`, `POST /auth/otp/verify`, `POST /auth/otp/resend`, `POST /auth/reset-password`. Mutations (`useLoginMutation`, `useRegisterMutation`, `useForgotPasswordMutation`, `useVerifyOtpMutation`, `useResendOtpMutation`, `useResetPasswordMutation`) are in `api/mutations.ts`; the only query is `me`, keyed by `authKeys.me()`.
 
 ## Spec
 
