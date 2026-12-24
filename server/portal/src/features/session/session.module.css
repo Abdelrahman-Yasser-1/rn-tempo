@@ -1,0 +1,47 @@
+/* A white sheet on the green of the menu, on the side where reading starts. */
+.stage {
+  min-height: 100dvh;
+  background: var(--rail);
+}
+
+.sheet {
+  display: grid;
+  align-content: center;
+  gap: var(--space-xl);
+  width: min(32rem, 100%);
+  min-height: 100dvh;
+  padding: var(--space-xxl) clamp(var(--space-lg), 6vw, var(--space-xxxl));
+  background: var(--background);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.code {
+  max-width: 14rem;
+}
+
+.help {
+  color: var(--text-secondary);
+}
+
+.step {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* Dark on light in both themes: many cameras cannot read it the other way round. */
+.qr {
+  width: 12rem;
+  height: 12rem;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.key {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  user-select: all;
+}
