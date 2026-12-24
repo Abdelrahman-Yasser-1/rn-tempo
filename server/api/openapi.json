@@ -2903,6 +2903,94 @@
         }
       }
     },
+    "/admin/content/{id}/versions/{number}": {
+      "get": {
+        "operationId": "portalContent.version",
+        "summary": "The texts of an old version, without what no longer fits the type",
+        "tags": [
+          "portal content"
+        ],
+        "security": [
+          {
+            "portalSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentVersionTexts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role has no `content:read`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/content/{id}/publish": {
       "post": {
         "operationId": "portalContent.publish",
@@ -3593,10 +3681,18 @@
                         "label"
                       ]
                     }
+                  },
+                  "seen": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ContentField"
+                    },
+                    "description": "The fields that you started from"
                   }
                 },
                 "required": [
-                  "fields"
+                  "fields",
+                  "seen"
                 ]
               }
             }
@@ -3645,6 +3741,16 @@
           },
           "404": {
             "description": "There is no such type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Somebody else changed the type",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4207,6 +4313,49 @@
   },
   "components": {
     "schemas": {
+      "ContentField": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "markdown",
+              "image",
+              "link",
+              "date",
+              "boolean",
+              "select"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locked": {
+            "default": false,
+            "description": "The app reads this field, so nobody can remove it",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "label"
+        ]
+      },
       "__schema0": {
         "anyOf": [
           {
@@ -5007,8 +5156,38 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "savedBy": {
+            "type": "string"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "The app shows this one"
+          },
           "title": {
             "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "savedBy",
+          "savedAt",
+          "published",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ContentVersionTexts": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "savedBy": {
             "type": "string"
@@ -5019,15 +5198,39 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "published": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "The app shows this one"
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ar",
+                "es",
+                "de",
+                "fr"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "$ref": "#/components/schemas/__schema2"
+              }
+            },
+            "description": "The fields for each language. Leave out what is not translated"
           }
         },
         "required": [
           "number",
-          "title",
           "savedBy",
           "savedAt",
-          "published"
+          "published",
+          "values"
         ],
         "additionalProperties": false
       },
@@ -5075,7 +5278,7 @@
           "fields": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ContentField"
+              "$ref": "#/components/schemas/ContentFieldOutput"
             }
           },
           "entries": {
@@ -5088,52 +5291,6 @@
           "name",
           "fields",
           "entries"
-        ],
-        "additionalProperties": false
-      },
-      "ContentField": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "text",
-              "markdown",
-              "image",
-              "link",
-              "date",
-              "boolean",
-              "select"
-            ]
-          },
-          "label": {
-            "type": "string"
-          },
-          "required": {
-            "default": false,
-            "type": "boolean"
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "locked": {
-            "default": false,
-            "description": "The app reads this field, so nobody can remove it",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "name",
-          "kind",
-          "label",
-          "required",
-          "locked"
         ],
         "additionalProperties": false
       },
@@ -5313,6 +5470,52 @@
             }
           }
         ]
+      },
+      "ContentFieldOutput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "markdown",
+              "image",
+              "link",
+              "date",
+              "boolean",
+              "select"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "required": {
+            "default": false,
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locked": {
+            "default": false,
+            "description": "The app reads this field, so nobody can remove it",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "label",
+          "required",
+          "locked"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

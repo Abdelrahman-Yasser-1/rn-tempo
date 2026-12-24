@@ -99,10 +99,13 @@ export const updateContentType = defineEndpoint({
   tag: 'portal content',
   access: { permission: 'content-types:write' },
   params,
-  body: z.object({ fields: fieldsInput }),
+  body: z.object({
+    fields: fieldsInput,
+    seen: z.array(FieldSchema).meta({ description: 'The fields that you started from' }),
+  }),
   status: 200,
   response: ContentTypeSchema,
-  problems: { 404: 'There is no such type' },
+  problems: { 404: 'There is no such type', 409: 'Somebody else changed the type' },
 });
 
 export const removeContentType = defineEndpoint({

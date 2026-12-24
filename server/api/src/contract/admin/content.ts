@@ -76,6 +76,13 @@ export const readEntry = defineEndpoint({
   problems: { 404: 'Not found' },
 });
 
+const saved = {
+  number: z.int(),
+  savedBy: z.string(),
+  savedAt: isoDate,
+  published: z.boolean().meta({ description: 'The app shows this one' }),
+};
+
 export const listVersions = defineEndpoint({
   id: 'portalContent.versions',
   method: 'get',
@@ -86,17 +93,20 @@ export const listVersions = defineEndpoint({
   params: idParams,
   query: z.object({ page: pageInput }),
   status: 200,
-  response: pageOf(
-    z
-      .object({
-        number: z.int(),
-        title: z.string(),
-        savedBy: z.string(),
-        savedAt: isoDate,
-        published: z.boolean(),
-      })
-      .meta({ id: 'ContentVersion' }),
-  ),
+  response: pageOf(z.object({ ...saved, title: z.string() }).meta({ id: 'ContentVersion' })),
+  problems: { 404: 'Not found' },
+});
+
+export const readVersion = defineEndpoint({
+  id: 'portalContent.version',
+  method: 'get',
+  path: '/admin/content/:id/versions/:number',
+  summary: 'The texts of an old version, without what no longer fits the type',
+  tag,
+  access: read,
+  params: idParams.extend({ number: z.coerce.number().int().min(1) }),
+  status: 200,
+  response: z.object({ ...saved, values }).meta({ id: 'ContentVersionTexts' }),
   problems: { 404: 'Not found' },
 });
 
