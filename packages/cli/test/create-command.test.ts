@@ -1,4 +1,4 @@
-import { multiselect, select } from '@clack/prompts';
+import { multiselect, note, select } from '@clack/prompts';
 import { runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -79,6 +79,30 @@ describe('create-tempo-app module options', () => {
     expect(select).not.toHaveBeenCalled();
     vi.mocked(createProject).mockClear();
     expect(await chosen(true, '--with-backend')).toEqual({ backend: true, cms: 'builtin' });
+  });
+
+  /** The commands under "Next steps", without the remarks. */
+  async function nextSteps(...rawArgs: string[]): Promise<string[]> {
+    await selected(false, ...rawArgs);
+    const [text] = vi.mocked(note).mock.lastCall!;
+    return text!.split('\n').map((line) => line.replace(/\s+#.*/, ''));
+  }
+
+  it('the next steps start the backend, then the app', async () => {
+    expect(await nextSteps()).toEqual(['cd MyApp', 'yarn backend', 'yarn ios:dev']);
+    expect(await nextSteps('--envs', 'qa,prod')).toContain('yarn ios:qa');
+  });
+
+  it('the next steps start the server when there is one', async () => {
+    const server = ['yarn server setup', 'yarn server db:local', 'yarn server seed', 'yarn server dev'];
+    expect(await nextSteps('--with-backend')).toEqual(['cd MyApp', ...server, 'yarn ios:dev']);
+    const install = ['yarn install', 'yarn server install', 'yarn format', 'yarn pods'];
+    expect(await nextSteps('--with-backend', '--skip-install')).toEqual(['cd MyApp', ...install, ...server, 'yarn ios:dev']);
+  });
+
+  it('the next steps start Strapi in Docker', async () => {
+    const docker = '(cd server && docker compose --profile dev up --build)';
+    expect(await nextSteps('--with-backend', '--cms', 'strapi')).toEqual(['cd MyApp', 'yarn server setup', docker, 'yarn ios:dev']);
   });
 
   it.each([

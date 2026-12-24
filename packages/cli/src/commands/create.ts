@@ -9,6 +9,7 @@ import type { EnvInput } from '../lib/env.ts';
 import { BUILT_IN_ENVS } from '../lib/env-lists.ts';
 import { CliError } from '../lib/errors.ts';
 import { defaultFeatures, type ManifestMap } from '../lib/manifest.ts';
+import { nextSteps } from '../lib/next-steps.ts';
 import { commonArgs, resolveCommon, runGuarded } from '../lib/output.ts';
 import { answer, isInteractive, splitList } from '../lib/prompt.ts';
 import { isValidAppName, isValidBundleId } from '../lib/rename.ts';
@@ -183,7 +184,7 @@ export default defineCommand({
         onWarn: (message) => reporter.warn(message),
       });
 
-      const next = [`cd ${name}`, ...(install ? [] : ['yarn install', ...(backend ? ['yarn server install'] : []), 'yarn format', 'yarn pods']), 'yarn ios:dev   # or yarn android:dev', ...(backend ? ['yarn server setup   # then see server/README.md'] : [])];
+      const next = nextSteps({ name, env: envs[0]?.name ?? 'dev', installed: install, server: backend ? (cms ?? 'builtin') : 'none' });
       for (const note of result.notes) reporter.info(note);
       if (result.autoAdded.length > 0) reporter.warn(`Also enabled (required by other modules): ${result.autoAdded.join(', ')}`);
       reporter.result({ ok: true, ...result, nextSteps: next });

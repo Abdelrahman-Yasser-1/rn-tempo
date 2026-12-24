@@ -1,4 +1,4 @@
-import { appendFile, cp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { appendFile, cp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { TempoJson } from '@rn-tempo/contracts';
@@ -73,6 +73,17 @@ async function addScript(dir: string): Promise<void> {
   await writeFile(file, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
+/** Without a server the app talks to the local backend. With one it talks to that, from the first run. */
+async function pointAppAtServer(dir: string): Promise<void> {
+  const envFiles = (await readdir(dir)).filter((name) => /^\.env\.[\w-]+$/.test(name));
+  for (const name of envFiles) {
+    const file = path.join(dir, name);
+    await replaceOnce(file, '# The local backend: `yarn backend` in', '# The API in server/: `yarn server dev` in');
+    await replaceOnce(file, 'http://192.168.1.20:8555', 'http://192.168.1.20:4000/api/v1');
+    await replaceOnce(file, '\nAPI_BASE_URL=http://localhost:8555\n', '\nAPI_BASE_URL=http://localhost:4000/api/v1\n');
+  }
+}
+
 /** Strapi in place of the portal's content pages: Compose starts it, and the API reads from it. */
 async function chooseStrapi(server: string): Promise<void> {
   // Docker Compose reads a file with this name by itself.
@@ -123,4 +134,5 @@ export async function addServer({ dir, templateSource, workflows, cms }: AddServ
   await rm(github, { recursive: true, force: true });
   await excludeFromApp(dir);
   await addScript(dir);
+  await pointAppAtServer(dir);
 }

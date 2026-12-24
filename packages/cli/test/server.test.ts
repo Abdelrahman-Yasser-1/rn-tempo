@@ -93,6 +93,17 @@ describe('createProject --with-backend', () => {
     expect(JSON.parse(await read('knip.json')).ignore).toEqual(['server/**']);
   });
 
+  it('lets the app talk to the server from the first run, in every environment', async () => {
+    await createProject(options({ backend: true, envs: [{ name: 'dev' }, { name: 'qa' }, { name: 'prod' }] }));
+    for (const file of ['.env.dev', '.env.qa', '.env.example']) {
+      const env = await read(file);
+      expect(env, file).toMatch(/^API_BASE_URL=http:\/\/localhost:4000\/api\/v1$/m);
+      expect(env, file).toContain('`yarn server dev`');
+      expect(env, file).toContain('for example http://192.168.1.20:4000/api/v1.');
+      expect(env, file).not.toMatch(/yarn backend|8555/);
+    }
+  });
+
   it('AC-B-13: --cms strapi adds Strapi, ready for Compose and for the API', async () => {
     const result = await createProject(options({ backend: true, cms: 'strapi' }));
     expect(await readTempoJson(result.dir)).toMatchObject({ backend: true, cms: 'strapi' });
@@ -141,6 +152,7 @@ describe('createProject --with-backend', () => {
     expect(await pathExists(path.join(result.dir, 'server'))).toBe(false);
     expect(await pathExists(path.join(result.dir, '.github/workflows/server.yml'))).toBe(false);
     expect(JSON.parse(await read('package.json')).scripts.server).toBeUndefined();
+    expect(await read('.env.dev')).toMatch(/^API_BASE_URL=http:\/\/localhost:8555$/m);
     for (const file of ['tsconfig.json', '.prettierignore', 'eslint.config.mjs', 'jest.config.js', 'knip.json']) {
       expect(await read(file), file).not.toMatch(/['"/]server['"/]|^server$/m);
     }
