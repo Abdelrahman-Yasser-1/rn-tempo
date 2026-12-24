@@ -3,7 +3,7 @@
   "name": "file-picker",
   "title": "File pickers",
   "description": "FilePicker and MultiFilePicker (camera, photos, files) with form wrappers, backed by services/files.",
-  "defaultEnabled": false,
+  "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
