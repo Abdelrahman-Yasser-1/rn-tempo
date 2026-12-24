@@ -1315,6 +1315,7 @@ import FileSignalFilled from './icons/FileSignalFilled';
 import FileSmileFilled from './icons/FileSmileFilled';
 import FileStarFilled from './icons/FileStarFilled';
 import FileTextFilled from './icons/FileTextFilled';
+import FileText from './icons/FileText';
 import FileTimeFilled from './icons/FileTimeFilled';
 import FileTypographyFilled from './icons/FileTypographyFilled';
 import FileUnknownFilled from './icons/FileUnknownFilled';
@@ -1498,12 +1499,14 @@ import LiveViewFilled from './icons/LiveViewFilled';
 import LocationFilled from './icons/LocationFilled';
 import LockFilled from './icons/LockFilled';
 import LockSquareRoundedFilled from './icons/LockSquareRoundedFilled';
+import Lock from './icons/Lock';
 import Logout from './icons/Logout';
 import LungsFilled from './icons/LungsFilled';
 import MacroFilled from './icons/MacroFilled';
 import MagnetFilled from './icons/MagnetFilled';
 import MailFilled from './icons/MailFilled';
 import MailOpenedFilled from './icons/MailOpenedFilled';
+import Mail from './icons/Mail';
 import ManFilled from './icons/ManFilled';
 import ManualGearboxFilled from './icons/ManualGearboxFilled';
 import MapPinFilled from './icons/MapPinFilled';
@@ -1658,6 +1661,7 @@ import ShieldCheckeredFilled from './icons/ShieldCheckeredFilled';
 import ShieldFilled from './icons/ShieldFilled';
 import ShieldHalfFilled from './icons/ShieldHalfFilled';
 import ShieldLockFilled from './icons/ShieldLockFilled';
+import ShieldLock from './icons/ShieldLock';
 import ShirtFilled from './icons/ShirtFilled';
 import ShoppingCartFilled from './icons/ShoppingCartFilled';
 import SignLeftFilled from './icons/SignLeftFilled';
@@ -1844,6 +1848,7 @@ import TruckFilled from './icons/TruckFilled';
 import UfoFilled from './icons/UfoFilled';
 import UmbrellaFilled from './icons/UmbrellaFilled';
 import UserFilled from './icons/UserFilled';
+import UserX from './icons/UserX';
 import User from './icons/User';
 import VersionsFilled from './icons/VersionsFilled';
 import VideoFilled from './icons/VideoFilled';
@@ -3193,6 +3198,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'file-smile-filled': FileSmileFilled,
   'file-star-filled': FileStarFilled,
   'file-text-filled': FileTextFilled,
+  'file-text': FileText,
   'file-time-filled': FileTimeFilled,
   'file-typography-filled': FileTypographyFilled,
   'file-unknown-filled': FileUnknownFilled,
@@ -3376,12 +3382,14 @@ export const ICONS: Record<IconName, IconComponent> = {
   'location-filled': LocationFilled,
   'lock-filled': LockFilled,
   'lock-square-rounded-filled': LockSquareRoundedFilled,
+  lock: Lock,
   logout: Logout,
   'lungs-filled': LungsFilled,
   'macro-filled': MacroFilled,
   'magnet-filled': MagnetFilled,
   'mail-filled': MailFilled,
   'mail-opened-filled': MailOpenedFilled,
+  mail: Mail,
   'man-filled': ManFilled,
   'manual-gearbox-filled': ManualGearboxFilled,
   'map-pin-filled': MapPinFilled,
@@ -3536,6 +3544,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'shield-filled': ShieldFilled,
   'shield-half-filled': ShieldHalfFilled,
   'shield-lock-filled': ShieldLockFilled,
+  'shield-lock': ShieldLock,
   'shirt-filled': ShirtFilled,
   'shopping-cart-filled': ShoppingCartFilled,
   'sign-left-filled': SignLeftFilled,
@@ -3722,6 +3731,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'ufo-filled': UfoFilled,
   'umbrella-filled': UmbrellaFilled,
   'user-filled': UserFilled,
+  'user-x': UserX,
   user: User,
   'versions-filled': VersionsFilled,
   'video-filled': VideoFilled,
