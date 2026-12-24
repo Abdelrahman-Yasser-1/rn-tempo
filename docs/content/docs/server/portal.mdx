@@ -1,6 +1,6 @@
 ---
 title: Portal
-description: The website where your team looks after users, app settings and feature flags.
+description: The website where your team looks after users, content, app settings and feature flags.
 ---
 
 `server/portal/` is a small website for your team. It works on a phone, follows the computer's light or dark setting, and speaks English and Arabic.
@@ -25,6 +25,8 @@ Use `localhost`, not `127.0.0.1`: the API accepts changes from one address only.
 | --- | --- |
 | Overview | See if the app is open, and count people and content |
 | Users | Find somebody, disable the account, or sign them out everywhere |
+| Content | Write, translate, preview, publish and restore [content](/docs/server/content) |
+| Content types | Decide which fields an entry has |
 | App settings | Set the oldest version that still works, close the app for maintenance, and set the store addresses |
 | Feature flags | Turn a feature on or off without a new version of the app |
 | Admins | Invite people, change a role, or disable an account |
@@ -47,6 +49,7 @@ If two people change the settings at the same time, both changes stay. If both c
 - **Types come from the API.** `request(listAdmins, …)` takes an endpoint from `server/api/src/contract/`. If the endpoint changes, the portal does not compile until it follows.
 - **The portal never decides who may do what.** It hides what a role cannot use, and the API checks every request again.
 - **The tests use the real API.** They run it with a database in memory, so nothing about the answers is made up.
+- **The preview reads Markdown with the app's code.** `src/shared/markdown/` is a copy. If you change how the app shows Markdown, change it there too.
 - **The colours are the app's colours.** They are in `src/shared/styles/tokens.css`.
 
 ## Add a page
