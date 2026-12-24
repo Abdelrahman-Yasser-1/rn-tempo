@@ -4,6 +4,8 @@
 !.yarnrc.yml
 !tsconfig.base.json
 !api
+!portal
+!docker/portal.Caddyfile
 **/node_modules
 **/dist
 **/coverage
@@ -11,4 +13,6 @@
 **/.data
 **/.mail
 **/*.test.ts
+**/*.test.tsx
 api/test
+portal/test

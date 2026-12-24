@@ -5,9 +5,11 @@ WORKDIR /server
 RUN corepack enable
 COPY package.json yarn.lock .yarnrc.yml tsconfig.base.json ./
 COPY api/package.json api/
+# Yarn needs to know every workspace, but only the packages of the API are installed.
+COPY portal/package.json portal/
 
 FROM base AS packages
-RUN yarn install --immutable
+RUN yarn workspaces focus api
 
 FROM base AS production-packages
 RUN yarn workspaces focus api --production

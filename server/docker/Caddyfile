@@ -3,8 +3,18 @@
 	skip_install_trust
 }
 
-https://{$API_HOST:api.tempo.test}:8443, https://localhost:8443 {
+# The API, for the app.
+https://{$API_HOST:api.tempo.test}:8443 {
 	tls internal
 	encode
 	reverse_proxy api:4000
+}
+
+# The portal. It and its API share one address, so the browser sends its cookie nowhere else.
+https://localhost:8443 {
+	tls internal
+	encode
+	@api path /api/* /docs /docs/*
+	reverse_proxy @api api:4000
+	reverse_proxy portal:8080
 }

@@ -41,15 +41,33 @@ check() { # name, expected, actual
 
 "${compose[@]}" cp caddy:/data/caddy/pki/authorities/local/root.crt "$work/root.crt"
 base=https://api.tempo.test:8443
+portal=https://localhost:8443
 # The certificate is checked against Caddy's own authority, so this also proves that it is right.
 call() { curl --silent --show-error --max-time 10 --cacert "$work/root.crt" --resolve api.tempo.test:8443:127.0.0.1 "$@"; }
 status() { call --output /dev/null --write-out '%{http_code}' "$@"; }
 post() { call --header 'Content-Type: application/json' --data "$2" "$base/api/v1/$1"; }
 
 check 'health over HTTPS' 200 "$(status "$base/api/v1/health")"
-check 'the portal asks to sign in' 401 "$(status "$base/api/v1/admin/session")"
-check 'the portal refuses another site' 403 \
-  "$(status --request POST --header 'Origin: https://evil.example.com' "$base/api/v1/admin/session")"
+
+# The portal, at the address that a browser uses.
+check 'the portal opens' 200 "$(status "$portal/")"
+check 'a link to one of its pages opens' 200 "$(status "$portal/users/12")"
+script=$(call "$portal/" | grep -oE '/assets/[^"]+\.js' | head -1)
+check 'its script loads' 'text/javascript; charset=utf-8' \
+  "$(call --output /dev/null --write-out '%{content_type}' "$portal$script")"
+check 'a missing file is not the page' 404 "$(status "$portal/assets/old.js")"
+check 'other pages cannot frame it' 1 \
+  "$(call --head "$portal/" | grep -ci "^content-security-policy:.*frame-ancestors 'none'")"
+check 'it asks to sign in' 401 "$(status "$portal/api/v1/admin/session")"
+# 401 and not 403: the API knows this address as the portal's. Any other one gets 403.
+try_to_sign_in() {
+  status --request POST --header "Origin: $1" --header 'Content-Type: application/json' \
+    --data '{"email":"nobody@example.com","password":"wrong","code":"000000"}' "$portal/api/v1/admin/session"
+}
+check 'it may sign people in' 401 "$(try_to_sign_in "$portal")"
+check 'another site may not' 403 "$(try_to_sign_in https://evil.example.com)"
+check 'the web server is not root' 65534 "$("${compose[@]}" exec -T portal id -u)"
+
 check 'runs as the user node' 1000 "$("${compose[@]}" exec -T "$api" id -u)"
 
 if [ "$profile" = prod-like ]; then
