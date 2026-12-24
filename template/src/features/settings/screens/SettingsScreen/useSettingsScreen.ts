@@ -1,16 +1,21 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { APP_VERSION } from '@config/constants';
+import { ENV } from '@config/env';
 import { useLogout } from '@features/auth';
 import { TEXT_SIZE_OPTIONS } from '@features/settings/constants';
 import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon'; // @tempo-feature:app-icons
 import type { SettingsStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
+import { openEmail, openUrlSafe } from '@services/linking/linking';
 import { useAppTheme } from '@theme/index';
 
 /** Logic of the settings screen: current language/theme, section navigation and logout dialog. */
 export function useSettingsScreen() {
+  const { t } = useTranslation('settings');
   const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList, 'Settings'>>();
   const { language } = useLanguage();
   const { mode, fontScale } = useAppTheme();
@@ -40,6 +45,21 @@ export function useSettingsScreen() {
 
   const onDeleteAccount = () => {
     navigation.navigate('DeleteAccount');
+  };
+
+  const onSupport = () => {
+    void openEmail({
+      to: ENV.SUPPORT_EMAIL,
+      subject: t('support.subject', { version: APP_VERSION }),
+    });
+  };
+
+  const onPrivacyPolicy = () => {
+    void openUrlSafe(ENV.PRIVACY_POLICY_URL);
+  };
+
+  const onTerms = () => {
+    void openUrlSafe(ENV.TERMS_URL);
   };
 
   const onAbout = () => {
@@ -75,6 +95,9 @@ export function useSettingsScreen() {
     onTextSize,
     onChangePassword,
     onDeleteAccount,
+    onSupport,
+    onPrivacyPolicy,
+    onTerms,
     onAbout,
     onLogoutPress,
     onLogoutCancel,

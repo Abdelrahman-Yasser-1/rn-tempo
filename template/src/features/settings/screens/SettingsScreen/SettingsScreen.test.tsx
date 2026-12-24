@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
-import { ENV } from '@config/env'; // @tempo-feature:push-notifications
+import { APP_VERSION } from '@config/constants';
+import { ENV } from '@config/env';
 import { useAuthStore } from '@features/auth';
 import { appIconService } from '@services/app-icon'; // @tempo-feature:app-icons
 import { createUser } from '@test-utils/factories/user';
@@ -19,6 +21,11 @@ beforeEach(() => {
   mockNavigation.goBack.mockClear();
   mockNavigation.reset.mockClear();
 });
+
+function mockLinking() {
+  jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+  return jest.spyOn(Linking, 'openURL').mockReset().mockResolvedValue(undefined);
+}
 
 async function renderSettings() {
   return renderWithProviders(<SettingsScreen />);
@@ -98,6 +105,36 @@ describe('SettingsScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(useAuthStore.getState().status).toBe('signedIn');
+  });
+
+  describe('AC-6: the legal pages', () => {
+    test.each([
+      ['Privacy policy', ENV.PRIVACY_POLICY_URL],
+      ['Terms of service', ENV.TERMS_URL],
+    ])('%s opens in the browser', async (name, url) => {
+      const openURL = mockLinking();
+      const { user } = await renderSettings();
+
+      await user.press(screen.getByRole('link', { name }));
+
+      await waitFor(() => {
+        expect(openURL).toHaveBeenCalledWith(url);
+      });
+    });
+  });
+
+  test('AC-7: Contact support shows the address and writes a mail that names the version', async () => {
+    const openURL = mockLinking();
+    const { user } = await renderSettings();
+
+    await user.press(screen.getByRole('link', { name: `Contact support, ${ENV.SUPPORT_EMAIL}` }));
+
+    await waitFor(() => {
+      expect(openURL).toHaveBeenCalledTimes(1);
+    });
+    const url = openURL.mock.calls[0]?.[0] ?? '';
+    expect(url).toContain(`mailto:${ENV.SUPPORT_EMAIL}?subject=`);
+    expect(decodeURIComponent(url)).toContain(`version ${APP_VERSION}`);
   });
 
   test('AC-5: confirming the log-out dialog signs the user out', async () => {

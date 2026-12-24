@@ -38,6 +38,10 @@
     "on": "Ein",
     "title": "Benachrichtigungen"
   },
+  "support": {
+    "subject": "Frage zur App (Version {{version}})",
+    "title": "Support kontaktieren"
+  },
   "textSize": {
     "default": "Standard",
     "extraLarge": "Sehr groß",
