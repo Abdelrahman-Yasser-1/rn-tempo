@@ -61,6 +61,17 @@ Fields that `response` does not name are dropped, so a new database column canno
 1. Edit `prisma/contract.prisma`.
 2. Run `yarn workspace api db:plan add_colour`. It writes a new folder in `prisma/migrations`.
 3. Read the plan, then run `yarn workspace api db:migrate`.
+4. Commit everything that changed in `prisma/`. `prisma/migrations/app/refs/db.json` says where the next plan starts, so a teammate needs it too.
+
+### Two requests at once
+
+`yarn test` uses a database inside the test process, which handles one query at a time. It cannot show what happens when two requests change the same row together. CI therefore runs the tests again on a real PostgreSQL. You can do the same:
+
+```sh
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres yarn test
+```
+
+Each test file makes its own database there and removes it afterwards. When you read a row and then change it, lock it first with `forNoKeyUpdate()`; `rotate` in `features/auth/sessions.ts` shows how.
 
 The API uses [Prisma 8](https://www.prisma.io/docs). Examples for Prisma 7 or older do not work with it.
 
