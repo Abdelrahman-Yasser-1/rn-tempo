@@ -90,19 +90,30 @@ function schemeRules(from: AppIdentity, to: AppIdentity): Rule[] {
   return rules;
 }
 
+/** What stands before a display name in Android resources, app.json, xcconfig files and ios-envs.rb. */
+const DISPLAY_NAME_KEYS = [`"app_name", "`, `"displayName": "`, 'APP_DISPLAY_NAME = ', `display_name: '`, `display_name: "`];
+
 /** Content rules: bundle id, bundle path, app identifier, then display names (longest wins). */
 function contentRules(from: AppIdentity, to: AppIdentity): Rule[] {
+  const displayNames: Rule[] = [{ source: from.displayName, replacement: to.displayName }];
+  for (const [env, source] of Object.entries(from.envs)) {
+    const target = to.envs[env];
+    if (target) displayNames.push({ source: source.displayName, replacement: target.displayName });
+  }
   const rules: Rule[] = [
     { source: from.bundleId, replacement: to.bundleId },
     { source: from.bundleId.replaceAll('.', '/'), replacement: to.bundleId.replaceAll('.', '/') },
     { source: from.name, replacement: to.name },
-    { source: from.displayName, replacement: to.displayName },
   ];
-  for (const [env, source] of Object.entries(from.envs)) {
-    const target = to.envs[env];
-    if (target) rules.push({ source: source.displayName, replacement: target.displayName });
-  }
-  return rules;
+  if (from.displayName !== from.name) return [...rules, ...displayNames];
+  // `Demo` is both names: alone it means the identifier, and only after these keys the display name.
+  return [
+    ...rules,
+    ...displayNames.filter((rule) => rule.source !== from.name),
+    ...DISPLAY_NAME_KEYS.flatMap((key) =>
+      displayNames.map(({ source, replacement }) => ({ source: key + source, replacement: key + replacement })),
+    ),
+  ];
 }
 
 /** Updates the `name` field of package.json text from `tempo-app` style to the new kebab name. */
