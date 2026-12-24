@@ -1,6 +1,16 @@
 import { i18n, initI18nInstance } from './i18n';
 import { resources } from './resources';
 
+/** Keys (`password.wrong`) whose text is empty. */
+function emptyTexts(value: object): string[] {
+  return (Object.entries(value) as [string, unknown][]).flatMap(([key, child]) => {
+    if (typeof child === 'object' && child !== null) {
+      return emptyTexts(child).map((sub) => `${key}.${sub}`);
+    }
+    return child === '' ? [key] : [];
+  });
+}
+
 describe('i18n resources', () => {
   test('en and ar expose the same namespaces and key sets', () => {
     // Plural forms differ per language (`en` has two, `ar` six), so compare the base keys.
@@ -18,6 +28,11 @@ describe('i18n resources', () => {
     for (const namespace of Object.keys(resources.en) as (keyof typeof resources.en)[]) {
       expect(keys(resources.ar[namespace])).toEqual(keys(resources.en[namespace]));
     }
+  });
+
+  // `yarn i18n:check` adds a new key to the other languages with an empty text, and then passes.
+  test.each(Object.entries(resources))('has a text for every key in %s', (_, texts) => {
+    expect(emptyTexts(texts)).toEqual([]);
   });
 
   test('includes every contract C11 namespace', () => {

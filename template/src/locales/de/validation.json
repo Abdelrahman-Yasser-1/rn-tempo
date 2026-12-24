@@ -45,7 +45,7 @@
     "needsNumber": "Verwende mindestens eine Zahl.",
     "required": "Gib dein Passwort ein.",
     "tooShort": "Verwende mindestens 8 Zeichen.",
-    "wrong": ""
+    "wrong": "Falsches Passwort."
   },
   "phone": {
     "invalid": "Gib eine gültige Telefonnummer mit Ländervorwahl ein."
