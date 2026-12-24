@@ -53,6 +53,10 @@
     "backend": {
       "type": "boolean",
       "description": "The project has a server in `server/` (create-tempo-app --with-backend). `tempo upgrade` then updates it too."
+    },
+    "cms": {
+      "enum": ["builtin", "strapi"],
+      "description": "Where the team writes content, in a project with a server (create-tempo-app --cms): in the portal, or in Strapi in `server/strapi/`. Missing means builtin."
     }
   },
   "$defs": {
