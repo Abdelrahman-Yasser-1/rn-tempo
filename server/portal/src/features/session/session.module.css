@@ -1,15 +1,23 @@
 /* A white sheet on the green of the menu, on the side where reading starts. */
 .stage {
+  display: grid;
+  grid-template-columns: min(32rem, 60%) minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--rail);
+}
+
+.brand {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  padding: var(--space-xxl);
+  color: var(--on-rail);
 }
 
 .sheet {
   display: grid;
   align-content: center;
   gap: var(--space-xl);
-  width: min(32rem, 100%);
-  min-height: 100dvh;
   padding: var(--space-xxl) clamp(var(--space-lg), 6vw, var(--space-xxxl));
   background: var(--background);
 }
@@ -44,4 +52,20 @@
   overflow-wrap: anywhere;
   font-weight: 500;
   user-select: all;
+}
+
+@media (max-width: 50rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .brand {
+    grid-area: auto;
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .sheet {
+    align-content: start;
+  }
 }
