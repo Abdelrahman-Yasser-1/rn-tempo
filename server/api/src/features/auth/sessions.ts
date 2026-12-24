@@ -18,6 +18,14 @@ type Rotation = SessionUser & { refreshToken: string };
 
 export type Sessions = ReturnType<typeof createSessions>;
 
+/** Ends every session of a person. Access tokens stop too, because each request looks at the session. */
+export async function endSessions(tables: Tables, userId: number, now: Date): Promise<number> {
+  const ended = await tables.Session.where({ userId })
+    .where((row) => row.revokedAt.isNull())
+    .updateAll({ revokedAt: now });
+  return ended.length;
+}
+
 export function createSessions(deps: Readonly<{ env: Env; db: Database; clock: Clock }>) {
   const { env, db, clock } = deps;
   const accessKey = deriveKey(env.AUTH_SECRET, 'access-token');
