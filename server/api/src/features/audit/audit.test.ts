@@ -44,6 +44,23 @@ it('AC-B-6: records who changed what, with the old and the new value', async () 
   expect(JSON.stringify(items)).not.toMatch(/private/);
 });
 
+it('stays readable when a flag has the name of something every object has', async () => {
+  for (const flags of [{ constructor: true, toString: false }, {}]) {
+    await call(api, 'put', '/flags', owner.cookie).send({ flags });
+  }
+  const { items } = await audit();
+  expect(items.slice(0, 2).map(({ changes }) => Object.entries(changes))).toEqual([
+    expect.arrayContaining([
+      ['constructor', { from: true, to: null }],
+      ['toString', { from: false, to: null }],
+    ]),
+    expect.arrayContaining([
+      ['constructor', { from: null, to: true }],
+      ['toString', { from: null, to: false }],
+    ]),
+  ]);
+});
+
 it('records no attempt that failed', async () => {
   const { total } = await audit();
   await call(api, 'patch', '/users/999999', owner.cookie).send({ disabled: true });

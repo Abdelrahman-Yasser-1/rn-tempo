@@ -23,12 +23,14 @@ export function changesOf<T extends object>(
   after: T,
   fields: readonly (keyof T & string)[],
 ): Changes {
+  // Own fields only: a flag may be called `constructor`, which every object seems to have.
   // Only JSON can be stored. The cast is safe for what the contracts allow: texts, numbers, booleans.
-  const json = (value: unknown) => (value ?? null) as Json;
+  const read = (from: T, field: keyof T) =>
+    (Object.hasOwn(from, field) ? (from[field] ?? null) : null) as Json;
   return Object.fromEntries(
     fields
-      .filter((field) => JSON.stringify(before[field]) !== JSON.stringify(after[field]))
-      .map((field) => [field, { from: json(before[field]), to: json(after[field]) }]),
+      .map((field) => [field, { from: read(before, field), to: read(after, field) }] as const)
+      .filter(([, { from, to }]) => JSON.stringify(from) !== JSON.stringify(to)),
   );
 }
 
