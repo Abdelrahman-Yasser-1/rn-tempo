@@ -1,0 +1,63 @@
+# Strapi instead of the portal's content pages. Docker Compose reads it when it is called
+# `compose.override.yaml`:
+#
+#   mv compose.strapi.yaml compose.override.yaml
+#   yarn setup                                 writes strapi/.env, with the token that both sides need
+#   docker compose --profile dev up            also starts Strapi: https://localhost:8444/admin
+
+x-cms: &cms
+  CMS_SOURCE: strapi
+  STRAPI_URL: http://strapi:1337
+  STRAPI_ADMIN_URL: https://localhost:8444/admin
+
+services:
+  api:
+    environment: *cms
+
+  api-prod-like:
+    environment: *cms
+
+  # PostgreSQL runs its own start scripts only for a new volume. This one also helps an existing one.
+  strapi-database:
+    profiles: [dev, prod-like]
+    image: postgres:18.7-alpine
+    environment:
+      PGPASSWORD: postgres
+    command:
+      - sh
+      - -c
+      - >-
+        psql -h postgres -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'strapi'" | grep -q 1
+        || createdb -h postgres -U postgres strapi
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  strapi:
+    profiles: [dev, prod-like]
+    build:
+      context: strapi
+      dockerfile: ../docker/strapi.Dockerfile
+    image: tempo-server/strapi
+    env_file: strapi/.env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/strapi?sslmode=disable
+      PORT: 1337
+      PUBLIC_URL: https://localhost:8444
+      BEHIND_PROXY: true
+    depends_on:
+      strapi-database:
+        condition: service_completed_successfully
+    volumes: ['uploads:/strapi/public/uploads']
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  caddy:
+    ports: ['127.0.0.1:8444:8444']
+    volumes: ['./docker/strapi.caddy:/etc/caddy/extra/strapi.caddy:ro']
+
+volumes:
+  uploads:
