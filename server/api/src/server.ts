@@ -2,6 +2,7 @@ import { createApp } from './app.ts';
 import { createDatabase } from './shared/database.ts';
 import { loadEnv } from './shared/env.ts';
 import { createLogger } from './shared/logger.ts';
+import { createMailer } from './shared/mailer.ts';
 
 /** Longer than any request should take, shorter than the 10 s that Docker waits before it kills. */
 const SHUTDOWN_MS = 8000;
@@ -10,7 +11,8 @@ const env = loadEnv(process.env);
 const logger = createLogger(env);
 const db = createDatabase(env.DATABASE_URL);
 
-const server = createApp({ env, logger, db }).listen(env.PORT, (error) => {
+const deps = { env, logger, db, mailer: createMailer(env), clock: () => new Date() };
+const server = createApp(deps).listen(env.PORT, (error) => {
   if (error) {
     logger.error({ err: error }, 'cannot start');
     process.exit(1);
