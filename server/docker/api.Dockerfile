@@ -39,6 +39,8 @@ COPY --from=production-packages /server/node_modules node_modules
 COPY api/package.json api/
 COPY --from=build /server/api/dist api/dist
 WORKDIR /server/api
+# A volume that is mounted here belongs to the same user as the folder.
+RUN mkdir /pictures && chown node:node /pictures
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=6s --start-period=20s --start-interval=1s \

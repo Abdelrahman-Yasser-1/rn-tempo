@@ -3,7 +3,8 @@ dist/
 coverage/
 *.tsbuildinfo
 .env
-# Mail written during development, and the local database.
+# Mail and pictures written during development, and the local database.
 .mail/
+.media/
 .data/
 .yarn/

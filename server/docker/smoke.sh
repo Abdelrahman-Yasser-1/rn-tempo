@@ -68,6 +68,8 @@ check 'it may sign people in' 401 "$(try_to_sign_in "$portal")"
 check 'another site may not' 403 "$(try_to_sign_in https://evil.example.com)"
 check 'the web server is not root' 65534 "$("${compose[@]}" exec -T portal id -u)"
 
+check 'it can keep pictures' picture \
+  "$("${compose[@]}" exec -T "$api" sh -c 'echo picture > /pictures/check && cat /pictures/check')"
 check 'runs as the user node' 1000 "$("${compose[@]}" exec -T "$api" id -u)"
 
 if [ "$profile" = prod-like ]; then

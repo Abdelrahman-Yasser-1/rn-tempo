@@ -12,6 +12,7 @@
 **/.env
 **/.data
 **/.mail
+**/.media
 **/*.test.ts
 **/*.test.tsx
 api/test
