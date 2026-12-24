@@ -24,7 +24,6 @@ finalConfig = withStorybook(finalConfig, {
   configPath: './.rnstorybook',
 });
 // @tempo-feature:storybook:end
-
 module.exports = withRozenite(finalConfig, {
   enabled: process.env.NODE_ENV !== 'production',
 });
