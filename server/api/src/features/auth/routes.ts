@@ -4,6 +4,7 @@ import {
   login,
   refresh,
   resendCode,
+  resetPassword,
   verifyCode,
 } from '../../contract/auth.ts';
 import type { Mount } from '../../shared/mount.ts';
@@ -12,12 +13,18 @@ import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Users } from '../users/users.ts';
 import type { Codes } from './codes.ts';
 import { mailLanguage } from './mails.ts';
+import type { Passwords } from './passwords.ts';
 import { passwordMatches } from '../../shared/secrets.ts';
 import type { Sessions } from './sessions.ts';
 
-type AuthDeps = Readonly<{ users: Users; codes: Codes; sessions: Sessions }>;
+type AuthDeps = Readonly<{
+  users: Users;
+  codes: Codes;
+  sessions: Sessions;
+  passwords: Passwords;
+}>;
 
-export function authRoutes(mount: Mount, { users, codes, sessions }: AuthDeps): void {
+export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: AuthDeps): void {
   const limitCodes = limitRequests(30);
 
   mount(
@@ -68,6 +75,14 @@ export function authRoutes(mount: Mount, { users, codes, sessions }: AuthDeps): 
     async ({ body, request }) => ({
       success: true as const,
       retryAfterSec: await codes.send(body.target, body.purpose, mailLanguage(request)),
+    }),
+    limitCodes,
+  );
+
+  mount(
+    resetPassword,
+    async ({ body: { email, code, password } }) => ({
+      success: await passwords.reset(email, code, password),
     }),
     limitCodes,
   );

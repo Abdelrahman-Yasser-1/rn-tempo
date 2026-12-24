@@ -105,6 +105,12 @@ export async function register(api: TestApi, change: Readonly<Record<string, str
   return { ...account, id: (reply.body as { id: number }).id };
 }
 
+/** The code in the last mail to an address. */
+export function lastCode(api: TestApi, email: string): string {
+  const mail = api.mails.findLast(({ to }) => to === email);
+  return /\d{6}/.exec(mail?.text ?? '')?.[0] ?? 'no code';
+}
+
 /** Registers and signs in. */
 export async function signIn(api: TestApi) {
   const account = await register(api);

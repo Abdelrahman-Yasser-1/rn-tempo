@@ -94,6 +94,10 @@ const cases: Record<string, Case> = {
     body: ({ email }) => ({ target: email, purpose: 'register' }),
     parse: parser(auth, 'OtpResendResponseSchema'),
   },
+  'auth.resetPassword': {
+    body: ({ email, password }) => ({ email, password, code: '123456' }),
+    parse: parser(auth, 'SuccessResponseSchema'),
+  },
   'users.add': {
     body: () => ({
       firstName: 'New',

@@ -1,10 +1,11 @@
 import { z } from 'zod';
 
 import { defineEndpoint } from './endpoint.ts';
-import { emailInput, usernameInput, UserSchema } from './users.ts';
+import { emailInput, passwordInput, usernameInput, UserSchema } from './users.ts';
 
 const tokens = { accessToken: z.string(), refreshToken: z.string() };
 const purpose = z.enum(['register', 'reset-password']);
+const codeInput = z.string().regex(/^\d{6}$/);
 export type CodePurpose = z.infer<typeof purpose>;
 
 const TOO_MANY = { 429: 'Too many requests' };
@@ -72,10 +73,10 @@ export const verifyCode = defineEndpoint({
   id: 'auth.otpVerify',
   method: 'post',
   path: '/auth/otp/verify',
-  summary: 'Check a one-time code',
+  summary: 'Check a one-time code. A code for a new password stays valid until the reset uses it',
   tag: 'auth',
   access: 'public',
-  body: z.object({ target: emailInput, code: z.string().regex(/^\d{6}$/), purpose }),
+  body: z.object({ target: emailInput, code: codeInput, purpose }),
   status: 200,
   response: z.object({ success: z.boolean() }),
   problems: TOO_MANY,
@@ -91,5 +92,20 @@ export const resendCode = defineEndpoint({
   body: z.object({ target: emailInput, purpose }),
   status: 200,
   response: z.object({ success: z.literal(true), retryAfterSec: z.int().nonnegative() }),
+  problems: TOO_MANY,
+});
+
+export const resetPassword = defineEndpoint({
+  id: 'auth.resetPassword',
+  method: 'post',
+  path: '/auth/reset-password',
+  summary: 'Set a new password with the code from the mail. It ends every session of the person',
+  tag: 'auth',
+  access: 'public',
+  body: z.object({ email: emailInput, code: codeInput, password: passwordInput }),
+  status: 200,
+  response: z.object({
+    success: z.boolean().meta({ description: '`false` when the code is wrong, used or too old' }),
+  }),
   problems: TOO_MANY,
 });
