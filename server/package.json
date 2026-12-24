@@ -13,6 +13,7 @@
   "scripts": {
     "setup": "yarn workspace api setup",
     "db:local": "yarn workspace api db:local",
+    "seed": "yarn workspace api seed",
     "dev": "yarn workspace api dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

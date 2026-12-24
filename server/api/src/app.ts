@@ -3,10 +3,13 @@ import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 
+import { appConfigRoutes } from './features/app-config/routes.ts';
 import { createCodes } from './features/auth/codes.ts';
 import { authRoutes } from './features/auth/routes.ts';
 import { createSessions } from './features/auth/sessions.ts';
+import { contentRoutes } from './features/content/routes.ts';
 import { healthRoutes } from './features/health/routes.ts';
+import { productRoutes } from './features/products/routes.ts';
 import { userRoutes } from './features/users/routes.ts';
 import { createUsers } from './features/users/users.ts';
 import type { Clock } from './shared/clock.ts';
@@ -50,6 +53,9 @@ export function createApp(deps: AppDeps): Express {
   healthRoutes(mount, deps);
   authRoutes(mount, { users, codes, sessions });
   userRoutes(mount, { users, codes });
+  productRoutes(mount, deps);
+  appConfigRoutes(mount, deps);
+  contentRoutes(mount, deps);
 
   app.use('/api', versionedRouter({ v1: { router: v1 } }));
   app.use(notFound);

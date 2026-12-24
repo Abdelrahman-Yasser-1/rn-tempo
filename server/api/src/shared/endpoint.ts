@@ -98,6 +98,9 @@ export function createMount(router: Router, authenticate: Authenticate) {
         body: read(endpoint.body, request.body),
       } as HandlerInput<A, P, Q, B>;
       const reply = endpoint.response.parse(await handle(input));
+      // Public data may be kept, if the client asks first whether it is still current (ETag).
+      const isPublicRead = endpoint.method === 'get' && endpoint.access === 'public';
+      response.set('Cache-Control', isPublicRead ? 'no-cache' : 'no-store');
       response.status(endpoint.status).json(reply);
     });
   };
