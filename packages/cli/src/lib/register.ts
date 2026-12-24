@@ -87,31 +87,58 @@ function addRouteToTypes(text: string, stack: string, routeName: string): { text
   return { text: insertInBlock(text, block, `${routeName}: undefined;`), changed: true };
 }
 
-const ALIAS_IMPORT = /^import .* from '@(?:features|shared|services|theme|locales|test-utils|app|navigation)\//;
+const ALIAS_SOURCE = /^@(?:features|shared|services|theme|locales|test-utils|app|navigation)\//;
 
-/** Adds `{ name }` from `source`, merging into an existing import and keeping the alias group together. */
+type ImportStatement = { start: number; end: number; source: string };
+
+/** The import statements at the top of a file, also those over several lines or with a comment after them. */
+function importStatements(lines: readonly string[]): ImportStatement[] {
+  const statements: ImportStatement[] = [];
+  let start = -1;
+  for (const [index, line] of lines.entries()) {
+    if (start === -1 && line.startsWith('import ')) start = index;
+    const source = /(?:from|^import) '([^']+)';/.exec(line)?.[1];
+    if (start === -1 || source === undefined) continue;
+    statements.push({ start, end: index, source });
+    start = -1;
+  }
+  return statements;
+}
+
+/** Adds `{ name }` from `source`: merged into an existing import, or in alphabetical order among the alias imports. */
 function addImport(text: string, name: string, source: string): string {
   const lines = text.split('\n');
-  const existing = lines.findIndex((value) => value.startsWith('import {') && value.endsWith(`} from '${source}';`));
-  if (existing !== -1) {
-    const names = /^import \{(.*)\} from/.exec(lines.at(existing) ?? '')?.[1]?.split(',').map((item) => item.trim()) ?? [];
-    if (names.includes(name)) return text;
-    lines[existing] = `import { ${[...names, name].sort().join(', ')} } from '${source}';`;
+  const statements = importStatements(lines);
+  const existing = statements.find((statement) => statement.source === source && lines[statement.start]!.startsWith('import {'));
+  if (existing) {
+    const { start, end } = existing;
+    if (new RegExp(`\\b${name}\\b`).test(lines.slice(start, end + 1).join('\n'))) return text;
+    if (start === end) {
+      lines[start] = lines[start]!.replace(/\{(.*)\}/, (_match, names: string) => {
+        const all = [...names.split(',').map((item) => item.trim()), name].filter(Boolean);
+        return `{ ${all.sort().join(', ')} }`;
+      });
+    } else lines.splice(end, 0, `  ${name},`);
     return lines.join('\n');
   }
   const line = `import { ${name} } from '${source}';`;
-  const alias = lines.findLastIndex((value) => ALIAS_IMPORT.test(value));
-  if (alias !== -1) {
-    lines.splice(alias + 1, 0, line);
+  const aliases = statements.filter((statement) => ALIAS_SOURCE.test(statement.source));
+  if (aliases.length > 0) {
+    const next = aliases.find((statement) => statement.source.toLowerCase() > source.toLowerCase());
+    let at = next ? next.start : aliases.at(-1)!.end + 1;
+    // Outside a module's marked block, or removing that module would remove this import too.
+    if (next && /@tempo-feature:[\w-]+:start/.test(lines[at - 1] ?? '')) at -= 1;
+    if (!next && /@tempo-feature:[\w-]+:end/.test(lines[at] ?? '')) at += 1;
+    lines.splice(at, 0, line);
     return lines.join('\n');
   }
-  const relative = lines.findIndex((value) => value.startsWith('import ') && /from '\.\.?\//.test(value));
-  if (relative !== -1) {
-    lines.splice(relative, 0, line, '');
+  const relative = statements.find((statement) => statement.source.startsWith('.'));
+  if (relative) {
+    lines.splice(relative.start, 0, line, '');
     return lines.join('\n');
   }
-  const last = lines.findLastIndex((value) => value.startsWith('import '));
-  lines.splice(last + 1, 0, ...(last === -1 ? [line, ''] : ['', line]));
+  const last = statements.at(-1);
+  lines.splice(last ? last.end + 1 : 0, 0, ...(last ? ['', line] : [line, '']));
   return lines.join('\n');
 }
 

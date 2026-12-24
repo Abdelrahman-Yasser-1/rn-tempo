@@ -130,6 +130,49 @@ describe('registerRoute', () => {
     expect(stacks.match(/from '@features\/wallet'/g)).toHaveLength(1);
   });
 
+  // The shapes in the template's own stacks.ts: imports over several lines, and lines that belong to a module.
+  const TEMPLATE_IMPORTS = [
+    "import { createNativeStackNavigator } from '@react-navigation/native-stack';",
+    '',
+    "import { HomeScreen } from '@features/home';",
+    "import { ItemsListScreen } from '@features/items'; // @tempo-feature:samples",
+    '// @tempo-feature:push:start',
+    "import { PushScreen } from '@features/push';",
+    '// @tempo-feature:push:end',
+    'import {',
+    '  AboutScreen,',
+    '  SettingsScreen,',
+    "} from '@features/settings';",
+    '',
+    "import { LINK_PATHS } from './linking';",
+  ];
+  const NAVIGATOR = ['', 'export function createHomeStack() {', '  return createNativeStackNavigator({', '    screens: {', '      Home: { screen: HomeScreen },', '    },', '  });', '}', ''];
+
+  it.each([
+    ['@features/auth', 2],
+    ['@features/orders', 4],
+    ['@features/search', 7],
+    ['@features/wallet', 11],
+  ])('puts the import of %s where the lint rule wants it', async (importFrom, line) => {
+    await writeFile(path.join(dir, STACKS), [...TEMPLATE_IMPORTS, ...NAVIGATOR].join('\n'));
+    await registerRoute(options({ importFrom }));
+    const expected = TEMPLATE_IMPORTS.toSpliced(line, 0, `import { BalanceScreen } from '${importFrom}';`);
+    expect((await read(STACKS)).split('\n').slice(0, expected.length)).toEqual(expected);
+  });
+
+  it.each([
+    ['over several lines', '@features/settings', "  SettingsScreen,\n  BalanceScreen,\n} from '@features/settings';"],
+    ['with a module marker', '@features/items', "import { BalanceScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples"],
+  ])('merges into an import %s', async (_shape, importFrom, expected) => {
+    await writeFile(path.join(dir, STACKS), [...TEMPLATE_IMPORTS, ...NAVIGATOR].join('\n'));
+    await registerRoute(options({ importFrom }));
+    const once = await read(STACKS);
+    expect(once).toContain(expected);
+    expect(once.split(`from '${importFrom}'`)).toHaveLength(2);
+    await registerRoute(options({ importFrom }));
+    expect(await read(STACKS)).toBe(once);
+  });
+
   it('is idempotent: a second run leaves both files byte-identical', async () => {
     await registerRoute(options());
     const typesOnce = await read(TYPES);
