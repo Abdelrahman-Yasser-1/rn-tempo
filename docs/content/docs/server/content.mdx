@@ -1,0 +1,75 @@
+---
+title: Content
+description: How announcements and other texts are saved, translated, published and shown in the app.
+---
+
+The server can hold the texts that change more often than the app: announcements, help articles, and types that you define. Each text can exist in every language of the app.
+
+<Callout title="The portal's pages come next">
+  The API below is complete. The pages in the portal that use it are not built yet.
+</Callout>
+
+## From a draft to the app
+
+1. **Save** makes a new version. Only the team sees it.
+2. **Publish** copies the newest version to the app. It can start later, and it can end by itself.
+3. **Unpublish** takes it out of the app. After that it can be deleted.
+
+A correction works the same way: people keep seeing the published text until somebody publishes the new one. A corrected entry keeps its date, so it does not jump to the top of the list.
+
+**Going back** to an old version makes a new version with the old text. It also needs Publish.
+
+If two people edit the same entry, the second save gets the answer 409 and changes nothing. Publish works the same way, so nobody publishes a text that they have not seen.
+
+## Languages
+
+English is the base. A field that is empty in another language shows the English text, and the answer lists it in `fallbackFields`. Required fields are needed in English only, and only to publish.
+
+## Content types
+
+A type is a list of fields. The template comes with `announcement` and `help-article`. An admin can add more with these kinds of field:
+
+| Kind | Value |
+| --- | --- |
+| `text` | One line |
+| `markdown` | A longer text. The app shows headings, lists, links, bold and italic |
+| `image` | An uploaded picture, with a description for people who cannot see it |
+| `link` | An address with `http`, `https` or `mailto` |
+| `date` | A day |
+| `boolean` | Yes or no |
+| `select` | One of the options that the type lists |
+
+- A field keeps its name and kind. Its label, its options, and whether it is required can change.
+- The fields of `announcement` are locked, because the app reads them. You can add fields next to them.
+- A type can be removed when it has no entries.
+
+## Pictures
+
+An upload can be a PNG, JPEG, WebP or GIF of up to 5 MB. The API reads the kind and the size from the picture itself. SVG is refused, because it can contain scripts.
+
+`MEDIA_URL` says where the pictures are:
+
+| Value | Use it for |
+| --- | --- |
+| `file:.media` | Your own computer |
+| `s3://my-bucket?region=eu-central-1` | A bucket at Amazon S3, with its keys in `MEDIA_KEY_ID` and `MEDIA_SECRET` |
+| `s3://my-bucket?region=auto&endpoint=https://s3.example.com` | A bucket at another service that speaks the S3 protocol |
+
+The bucket can stay private, because the API sends the pictures to the app. A picture never changes under the same name, so phones and proxies may keep it for a year.
+
+<Callout title="Not tried with a real bucket" type="warn">
+  The signatures match those of Amazon's own library, and the code was tried with a small S3 server. Upload one picture in staging before you rely on it.
+</Callout>
+
+Pictures are never deleted, because an old version of an entry may still use them.
+
+## Read it from an app
+
+```sh
+curl 'http://localhost:4000/api/v1/content/announcement?locale=ar'
+curl 'http://localhost:4000/api/v1/content/announcement/welcome?locale=ar'
+```
+
+Only published entries are in the answer. To show them in the app, use the `tempo` provider of the [CMS module](/docs/features/cms).
+
+Why it works this way: [ADR-028](/docs/adr/028-content-publishing).

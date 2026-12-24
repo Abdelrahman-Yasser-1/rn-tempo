@@ -44,12 +44,12 @@ There are two profiles. Run one at a time.
 | --- | --- |
 | `postgres` | The database. The data stays in a volume when you stop the containers |
 | `migrate` | Applies the migrations, then ends. The API waits for it |
-| `api` | The API. It runs as a normal user, with a read-only file system |
+| `api` | The API. It runs as a normal user, with a read-only file system. Uploaded pictures are in a volume |
 | `portal` | The files of the website |
 | `mail` | Catches every mail. Read the codes and invites on `http://localhost:8025` |
 | `caddy` | Adds HTTPS. It sends `/api` to the API and everything else to the portal |
 
-To start again with an empty database, run `docker compose --profile dev down --volumes`. This deletes the data.
+To start again without the data and the pictures, run `docker compose --profile dev down --volumes`.
 
 ## Trust the certificate
 
