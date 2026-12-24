@@ -1,0 +1,28 @@
+---
+title: "ADR-025: The version of the server's API is in the address"
+description: "Why every address starts with /api/v1, and how an old version ends"
+---
+
+- **Status:** accepted · 2026-12-24
+
+## Context
+
+An installed app keeps calling the API that it was built for. Some people never update. The API must be able to change without breaking them.
+
+## Decision
+
+- Every address starts with `/api/v1`. One router serves one version.
+- Adding an endpoint, an optional field or a response field is not a new version. Removing or renaming something, or a new required field, is.
+- When `v2` is out, `v1` is marked as deprecated. Each reply then has `Deprecation` ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)) and `Sunset` ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)) headers with the dates.
+- Before the sunset date, raise `minSupportedVersion` in the app config. Apps that still use `v1` then ask for an update.
+- A version that does not exist answers 404.
+
+## Consequences
+
+- The version is part of `API_BASE_URL`, so the app's code does not know about it.
+- Two versions can share the features and differ only in their contract files.
+
+## Alternatives
+
+- **A version in a header:** harder to see in logs and to try in a browser, and caches must know about it.
+- **No versions, only additions:** works until the first mistake that must be removed.

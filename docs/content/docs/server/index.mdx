@@ -1,0 +1,67 @@
+---
+title: Server
+description: A real API for your app, in the server folder. What it gives you, how to start it and how to point the app at it.
+---
+
+`server/` is a real API with a database. It answers every request the app already makes, so you can deploy it and grow it with your product.
+
+It is optional. If your team has its own API, you do not need this folder.
+
+## Mockrain or the server?
+
+| | [Mockrain](/docs/backend) (`backend/`) | Server (`server/`) |
+| --- | --- | --- |
+| For | Development and tests | Real users |
+| Answers come from | `backend.json` | Your code and a PostgreSQL database |
+| Passwords and sessions | Pretend | Real |
+| Change an answer | Edit a file or click in its app | Write code and a test |
+
+Keep using Mockrain for the app's tests. Both give the same answers, so the app needs no change to move from one to the other.
+
+## Start it
+
+You need Node 24.11 or newer. You do not need Docker.
+
+```sh
+cd server
+yarn install
+yarn setup       # writes api/.env with a random secret
+yarn db:local    # a PostgreSQL database. Leave it running
+```
+
+In a second terminal:
+
+```sh
+cd server
+yarn seed        # a demo user, 100 products and three announcements
+yarn dev         # http://localhost:4000, restarts when you change a file
+```
+
+Open `http://localhost:4000/docs` to see and try every endpoint. Sign in with `emilys` / `emilyspass`.
+
+## Point the app at it
+
+Set the address in `.env.dev`, then build the app again:
+
+```sh
+API_BASE_URL=http://localhost:4000/api/v1
+```
+
+| Target | Address |
+| --- | --- |
+| iOS simulator | `http://localhost:4000/api/v1` |
+| Android emulator | `http://10.0.2.2:4000/api/v1`, or run `adb reverse tcp:4000 tcp:4000` and use `localhost` |
+
+## Commands
+
+Run them in `server/`.
+
+| Command | What it does |
+| --- | --- |
+| `yarn dev` | Runs the API and restarts it on a change |
+| `yarn db:local` | Runs a PostgreSQL database without Docker. The data stays in `api/.data` |
+| `yarn seed` | Adds demo data. It refuses to run in production |
+| `yarn test` | Runs the tests. No database to start first |
+| `yarn verify` | Types, lint, format, OpenAPI file and tests |
+
+Next: [how the API is built](/docs/server/api).

@@ -23,6 +23,7 @@
     "017-optional-cms",
     "018-mockyard",
     "023-mockrain-as-a-dependency",
-    "024-feature-based-structure"
+    "024-feature-based-structure",
+    "025-server-api-versioning"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "title": "Server",
+  "description": "A real API that you can deploy.",
+  "icon": "cloud",
+  "pages": [
+    "index",
+    "api"
+  ]
+}

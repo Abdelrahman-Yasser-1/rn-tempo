@@ -1,0 +1,127 @@
+---
+title: API
+description: How the API is organized, how to add an endpoint, and what it does about passwords, sessions, codes and logs.
+---
+
+The API is an [Express](https://expressjs.com) app in TypeScript. It follows the same rule as the app: what belongs to one feature lives in that feature.
+
+```
+server/api/
+├── prisma/          # the database schema and its migrations
+├── scripts/         # setup, local database, demo data, OpenAPI file
+├── test/            # the test API, and the contract test
+└── src/
+    ├── contract/    # what clients see: one file per feature
+    ├── features/    # auth, users, products, app-config, content, health
+    ├── shared/      # environment, database, errors, logs, mail
+    ├── app.ts       # puts it together
+    └── server.ts    # starts and stops the process
+```
+
+## Add an endpoint
+
+**1. Describe it** in `src/contract/`. This object is the only place that says what the endpoint accepts and returns.
+
+```ts
+export const getProduct = defineEndpoint({
+  id: 'products.get',
+  method: 'get',
+  path: '/products/:id',
+  summary: 'Get one product',
+  tag: 'products',
+  access: 'public', // or 'user': the caller must be signed in
+  params: z.object({ id: z.coerce.number().int().min(1) }),
+  status: 200,
+  response: ProductSchema,
+});
+```
+
+Add it to the list in `src/contract/index.ts`.
+
+**2. Answer it** in the feature's `routes.ts`. The input is already checked.
+
+```ts
+mount(getProduct, async ({ params }) => {
+  const product = await products.first({ id: params.id });
+  if (!product) {
+    throw new Problem(404, 'There is no such product');
+  }
+  return product;
+});
+```
+
+Fields that `response` does not name are dropped, so a new database column cannot leak by accident.
+
+**3. Test it.** `startApi()` gives a test its own API and database. Then add a case to `test/contract.test.ts`; the test fails until you do.
+
+**4. Run `yarn openapi`** and commit `openapi.json`. Postman, Bruno and Mockrain can import that file.
+
+## Change the database
+
+1. Edit `prisma/contract.prisma`.
+2. Run `yarn workspace api db:plan add_colour`. It writes a new folder in `prisma/migrations`.
+3. Read the plan, then run `yarn workspace api db:migrate`.
+
+The API uses [Prisma 8](https://www.prisma.io/docs). Examples for Prisma 7 or older do not work with it.
+
+## The answers match the app
+
+The app and the API each have their own schemas. `test/contract.test.ts` calls every endpoint and reads the answer with the app's schemas. If one side changes and the other does not, the test fails.
+
+## Errors
+
+Every error has the same shape, `application/problem+json`:
+
+```json
+{
+  "type": "about:blank",
+  "title": "The request is not valid",
+  "status": 400,
+  "errors": [{ "path": "email", "message": "Invalid email address" }]
+}
+```
+
+| Status | When |
+| --- | --- |
+| 400 | The request is wrong. `errors` names the fields |
+| 401 | Not signed in, or the session has ended |
+| 403 | Signed in, but not allowed |
+| 422 | A username or email is taken |
+| 429 | Too many requests. `Retry-After` says how long to wait |
+| 503 | The database cannot be reached |
+
+## Sign-in and sessions
+
+- **Passwords** are stored as argon2id hashes.
+- **Access tokens** last 15 minutes. The API checks the session on every request, so a revoked session or a disabled user stops at once.
+- **Refresh tokens** last 30 days from the last use, and each one works once. If a used token comes back, somebody has copied it, and the session ends.
+- **A lost reply is forgiven.** A phone can lose the answer to a refresh, for example in a lift. For 30 seconds the old token still works.
+- **Guessing is limited** to 10 wrong passwords per address in 15 minutes. The count is per process, so two instances allow twice as many.
+
+## Codes by email
+
+Registration and "forgot password" send a 6-digit code. It works for 10 minutes and five tries, and a new one can be sent after a minute. The answer never says whether an address has an account.
+
+During development, mail is not sent. Each one is a file in `server/api/.mail/`. In staging and production you must set `MAIL_URL`.
+
+<Callout type="warn">
+The app has no screen to enter a new password yet. A correct "forgot password" code is accepted, but the password does not change. Add the screen and an endpoint before you release.
+</Callout>
+
+## Logs
+
+Logs are JSON, one line per request, with the route pattern in place of the address. Passwords, tokens, codes, phone numbers and emails are never written. Do not log a request body or a header.
+
+## Environments
+
+`APP_ENV` is `dev`, `staging` or `prod`. The API checks its settings when it starts and names the one that is wrong. `api/.env.example` explains each of them.
+
+| | dev | staging | prod |
+| --- | --- | --- | --- |
+| Mail | Files | `MAIL_URL` | `MAIL_URL` |
+| `/docs` and `/openapi.json` | yes | yes | no |
+| `yarn seed` | yes | yes | refuses |
+
+## Versions
+
+Every address starts with `/api/v1`. When you need a change that would break older apps, add `v2` in `src/app.ts` and keep `v1`. Mark `v1` as `deprecated` with two dates, and every reply carries them in the `Deprecation` and `Sunset` headers. See [ADR-025](/docs/adr/025-server-api-versioning).
