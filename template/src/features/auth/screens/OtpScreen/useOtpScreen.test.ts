@@ -32,6 +32,7 @@ function silenceToast(): void {
 let toastSpy: jest.SpyInstance;
 
 beforeEach(() => {
+  mockNavigation.navigate.mockClear();
   mockNavigation.reset.mockClear();
   mockNavigation.goBack.mockClear();
   // The real toast schedules visibility timers that would outlive the test.
@@ -73,11 +74,8 @@ describe('useOtpScreen', () => {
     expect(result.current.code).toBe('123');
   });
 
-  test.each([
-    ['reset-password', 'Code verified. Sign in to continue.'],
-    ['register', 'Account created. Sign in to continue.'],
-  ] as const)('a correct %s code shows a toast and resets to Login', async (purpose, title) => {
-    const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute(purpose)));
+  test('a correct register code shows a toast and resets to Login', async () => {
+    const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute('register')));
 
     await act(() => {
       result.current.onComplete('123456');
@@ -85,9 +83,34 @@ describe('useOtpScreen', () => {
     });
 
     await waitFor(() => {
-      expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'success', title }));
+      expect(toastSpy).toHaveBeenCalledWith({
+        type: 'success',
+        title: 'Account created. Sign in to continue.',
+      });
     });
     expect(mockNavigation.reset).toHaveBeenCalledWith(LOGIN_RESET);
+  });
+
+  test('AC-10: a correct reset code leads to the new password, and leaves the input empty', async () => {
+    const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
+    await actAsync(() => {
+      result.current.onChangeCode('123456');
+    });
+
+    await act(() => {
+      result.current.onComplete('123456');
+      return Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(mockNavigation.navigate).toHaveBeenCalledWith('ResetPassword', {
+        email: TARGET,
+        code: '123456',
+      });
+    });
+    expect(result.current.code).toBe('');
+    expect(toastSpy).not.toHaveBeenCalled();
+    expect(mockNavigation.reset).not.toHaveBeenCalled();
   });
 
   test('a wrong code sets the invalid-code message and clears the code', async () => {

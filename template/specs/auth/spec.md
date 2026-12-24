@@ -15,7 +15,7 @@ restarts and expire safely. Today the signed-out stack shows placeholder screens
 
 - As a returning user, I want to sign in with my username and password, so that I reach my data.
 - As a new user, I want to register and verify a one-time code, so that I can create an account.
-- As a user who forgot a password, I want a reset code by email, so that I can regain access.
+- As a user who forgot a password, I want a code by email and to choose a new password with it, so that I can regain access.
 - As a signed-in user, I want to log out, so that nobody else can use my session.
 
 ## Acceptance criteria
@@ -28,13 +28,15 @@ restarts and expire safely. Today the signed-out stack shows placeholder screens
 - **AC-6** Given an expired session, when token refresh fails with 401, then the user is signed out.
 - **AC-7** Given the Register form is valid, when submitted, then the user goes to Otp with purpose `register`.
 - **AC-8** Given a valid email on ForgotPassword, when submitted, then the user goes to Otp with purpose `reset-password`.
-- **AC-9** Given the code 123456, when verified on Otp, then a success toast shows and the user returns to Login.
+- **AC-9** Given a right code with purpose `register`, when verified on Otp, then a success toast shows and the user returns to Login.
+- **AC-10** Given a right code with purpose `reset-password`, when verified on Otp, then the user goes to ResetPassword.
+- **AC-11** Given a new password typed twice, when saved, then a success toast shows and the user returns to Login.
+- **AC-12** Given a code that no longer works, when the new password is saved, then the screen says so and leads back to asking for a new code.
 
 ## Out of scope
 
 - Social login, biometrics and passkeys.
-- Setting a new password after the reset code (the backend has no such endpoint).
-- Real OTP delivery: the demo backend has no OTP endpoints, the local backend accepts only 123456.
+- Real mail from the local backend: it accepts only the code 123456, and it keeps the old password after a reset. The server in `server/` does both for real.
 
 ## Open questions
 

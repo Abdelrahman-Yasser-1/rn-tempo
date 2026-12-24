@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from '@features/auth/store/auth.store';
 
-import { forgotPassword, login, register, resendOtp, verifyOtp } from './auth.api';
+import { forgotPassword, login, register, resendOtp, resetPassword, verifyOtp } from './auth.api';
 import { authKeys } from './keys';
 
 export function useLoginMutation() {
@@ -31,4 +31,8 @@ export function useVerifyOtpMutation() {
 
 export function useResendOtpMutation() {
   return useMutation({ mutationFn: resendOtp });
+}
+
+export function useResetPasswordMutation() {
+  return useMutation({ mutationFn: resetPassword });
 }

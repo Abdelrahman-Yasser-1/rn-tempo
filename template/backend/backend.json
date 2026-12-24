@@ -269,6 +269,18 @@
       "wrap": "none"
     },
     {
+      "id": "auth.resetPassword",
+      "type": "static",
+      "method": "POST",
+      "path": "/auth/reset-password",
+      "body": {
+        "success": true
+      },
+      "summary": "Set a new password with the code of the mail (stores nothing)",
+      "tags": ["auth"],
+      "wrap": "none"
+    },
+    {
       "id": "users.add",
       "type": "static",
       "method": "POST",

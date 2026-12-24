@@ -34,6 +34,14 @@ export const RegisterRequestSchema = z
     message: 'password.mismatch',
   });
 
+/** A new password, typed twice. */
+export const NewPasswordSchema = z
+  .object({ password: passwordSchema, confirmPassword: z.string() })
+  .refine((value) => value.password === value.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'password.mismatch',
+  });
+
 /** dummyjson echoes the created user with a new id; only the id is relied upon. */
 export const RegisterResponseSchema = z.object({ id: z.number() });
 
@@ -54,6 +62,8 @@ export const SuccessResponseSchema = z.object({ success: z.boolean() });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+export type NewPassword = z.infer<typeof NewPasswordSchema>;
 export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
 export type OtpPurpose = z.infer<typeof OtpPurposeSchema>;
 export type OtpVerifyRequest = { target: string; code: string; purpose: OtpPurpose };
+export type ResetPasswordRequest = { email: string; code: string; password: string };
