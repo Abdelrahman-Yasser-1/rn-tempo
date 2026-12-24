@@ -31,13 +31,11 @@ yarn tempo g feature wallet-history
 
 This creates `src/features/wallet-history/` and `specs/wallet-history/`, with the spec in `draft`. Add `wallet-history` to `extraScopes` in `commitlint.config.mjs`, so that commits can use it as a scope.
 
-<Callout title="Generate a new feature before you write its spec" type="warn">
-  If `specs/wallet-history/` exists first, for example from `tempo spec new` or `/spec`, `tempo g feature` stops with `FILE_EXISTS`. Don't add `--force`: it replaces your spec with an empty one. Use `tempo spec new` only for work that needs no new feature folder.
-</Callout>
+You can also write the spec first, with `/spec` or `yarn tempo spec new wallet-history`, and generate the feature later. `tempo g feature` keeps the spec files that exist, even with `--force`, and adds the missing ones.
 
 ### 2. Write the spec
 
-With AI: `/spec wallet history`. Tell it the folder already exists. It asks questions first and lists what you didn't answer under "Open questions".
+With AI: `/spec wallet history`. If you generated the feature first, tell it the folder already exists. It asks questions first and lists what you didn't answer under "Open questions".
 
 The core of the spec is its acceptance criteria:
 
