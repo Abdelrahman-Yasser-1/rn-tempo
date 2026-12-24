@@ -92,3 +92,69 @@ describe('renameProject on the real template', () => {
     expect(await read('package.json')).toContain('@rn-tempo/');
   });
 });
+
+describe('an app whose name and display name are the same word', () => {
+  const DEMO: AppIdentity = {
+    name: 'Demo',
+    displayName: 'Demo',
+    bundleId: 'io.acme.demo',
+    envs: {
+      dev: { displayName: 'Demo Dev', scheme: 'demo-dev' },
+      staging: { displayName: 'Demo Stg', scheme: 'demo-staging' },
+      prod: { displayName: 'Demo', scheme: 'demo' },
+    },
+  };
+  let dir = '';
+  let cleanup = async () => {};
+  beforeEach(async () => {
+    ({ dir, cleanup } = await makeTempDir('tempo-rename-same'));
+    await copyTemplate(dir);
+    await renameProject(dir, FROM, DEMO);
+  });
+  afterEach(async () => cleanup());
+  const read = (rel: string) => readFile(path.join(dir, rel), 'utf8');
+
+  it('gets the new name in code and the new display name where people see it', async () => {
+    await renameProject(dir, DEMO, TO);
+    expect(JSON.parse(await read('app.json'))).toEqual({ name: 'AcmeShop', displayName: 'Acme Shop' });
+    expect(await read('package.json')).toContain('--project ios/AcmeShop.xcodeproj --target AcmeShop');
+    const gradle = await read('android/app/build.gradle');
+    for (const label of ['Acme Shop Dev', 'Acme Shop Stg', 'Acme Shop']) {
+      expect(gradle).toContain(`resValue "string", "app_name", "${label}"`);
+    }
+    expect(await read('ios/Config/Dev.shared.xcconfig')).toContain('APP_DISPLAY_NAME = Acme Shop Dev\n');
+    expect(await read('ios/Config/Prod.shared.xcconfig')).toContain('APP_DISPLAY_NAME = Acme Shop\n');
+    expect(await read('scripts/native/ios-envs.rb')).toContain("'prod' => { display_name: 'Acme Shop',");
+    // A space here means that a display name landed in an identifier.
+    expect(await read('ios/AcmeShop.xcodeproj/project.pbxproj')).not.toContain('Acme Shop');
+  });
+
+  it('changes only what people see when only the display name changes', async () => {
+    const pbxproj = await read('ios/Demo.xcodeproj/project.pbxproj');
+    const { rewrittenFiles, movedPaths } = await renameProject(dir, DEMO, {
+      ...DEMO,
+      displayName: 'Demo Shop',
+      envs: {
+        dev: { displayName: 'Demo Shop Dev', scheme: 'demo-dev' },
+        staging: { displayName: 'Demo Shop Stg', scheme: 'demo-staging' },
+        prod: { displayName: 'Demo Shop', scheme: 'demo' },
+      },
+    });
+    expect(movedPaths).toEqual([]);
+    expect([...rewrittenFiles].sort()).toEqual([
+      'android/app/build.gradle',
+      'app.json',
+      'ios/Config/Dev.shared.xcconfig',
+      'ios/Config/Prod.shared.xcconfig',
+      'ios/Config/Staging.shared.xcconfig',
+      'scripts/native/ios-envs.rb',
+    ]);
+    expect(JSON.parse(await read('app.json'))).toEqual({ name: 'Demo', displayName: 'Demo Shop' });
+    const gradle = await read('android/app/build.gradle');
+    for (const label of ['Demo Shop Dev', 'Demo Shop Stg', 'Demo Shop']) {
+      expect(gradle).toContain(`resValue "string", "app_name", "${label}"`);
+    }
+    expect(await read('ios/Config/Dev.shared.xcconfig')).toContain('APP_DISPLAY_NAME = Demo Shop Dev\n');
+    expect(await read('ios/Demo.xcodeproj/project.pbxproj')).toBe(pbxproj);
+  });
+});
