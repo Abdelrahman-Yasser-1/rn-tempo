@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { confirm, intro, multiselect, note, outro, text } from '@clack/prompts';
+import { confirm, intro, multiselect, note, outro, select, text } from '@clack/prompts';
 import type { FeatureName } from '@rn-tempo/contracts';
 import { defineCommand } from 'citty';
 
@@ -12,7 +12,13 @@ import { defaultFeatures, type ManifestMap } from '../lib/manifest.ts';
 import { commonArgs, resolveCommon, runGuarded } from '../lib/output.ts';
 import { answer, isInteractive, splitList } from '../lib/prompt.ts';
 import { isValidAppName, isValidBundleId } from '../lib/rename.ts';
+import type { Cms } from '../lib/server.ts';
 import { CLI_VERSION } from '../lib/version.ts';
+
+function parseCms(value: string | undefined): Cms | undefined {
+  if (value === undefined || value === 'builtin' || value === 'strapi') return value;
+  throw new CliError(`Unknown --cms "${value}": use builtin or strapi`, { code: 'INVALID_CMS' });
+}
 
 const isAi = (name: FeatureName) => name.startsWith('ai-');
 
@@ -52,6 +58,7 @@ export default defineCommand({
     features: { type: 'string', description: 'Comma separated module names, or none (replaces the defaults)' },
     without: { type: 'string', description: 'Comma separated module names to drop from the defaults' },
     'with-backend': { type: 'boolean', description: 'Add a server (API and PostgreSQL database) in server/' },
+    cms: { type: 'string', description: 'Where the team writes content, with --with-backend: builtin (the portal, default) or strapi' },
     template: { type: 'string', description: 'Local template folder or giget source (default: the tag of this CLI version)' },
     'skip-install': { type: 'boolean', description: 'Do not run yarn install / pod install' },
     'skip-git': { type: 'boolean', description: 'Do not run git init and the initial commit' },
@@ -60,6 +67,12 @@ export default defineCommand({
     const common = resolveCommon(args);
     await runGuarded(common.json, async (reporter) => {
       const interactive = isInteractive(common.yes) && !common.json;
+      let cms = parseCms(args.cms);
+      // With prompts, naming Strapi is enough to get the server that it is a part of.
+      const noServer = interactive ? args['with-backend'] === false : !args['with-backend'];
+      if (cms === 'strapi' && noServer) {
+        throw new CliError('--cms strapi needs --with-backend: Strapi is a part of the server.', { code: 'CMS_NEEDS_BACKEND' });
+      }
       if (interactive) intro(`create-tempo-app v${CLI_VERSION}`);
 
       let name = args.name;
@@ -118,9 +131,20 @@ export default defineCommand({
       }
       validateCreateInput({ name, bundleId, envs });
 
-      let backend = args['with-backend'] === true;
-      if (interactive && args['with-backend'] === undefined) {
+      let backend = args['with-backend'] === true || cms === 'strapi';
+      if (interactive && !backend && args['with-backend'] === undefined) {
         backend = answer(await confirm({ message: 'Add a server (API and PostgreSQL database)?', initialValue: false }));
+      }
+      if (interactive && backend && cms === undefined) {
+        cms = answer(
+          await select<Cms>({
+            message: 'Where will your team write content?',
+            options: [
+              { value: 'builtin', label: "In the server's portal", hint: 'simpler' },
+              { value: 'strapi', label: 'In Strapi', hint: 'one more service, needs Docker' },
+            ],
+          }),
+        );
       }
 
       let git = !args['skip-git'];
@@ -150,6 +174,7 @@ export default defineCommand({
         features,
         template: args.template,
         backend,
+        cms,
         cliVersion: CLI_VERSION,
         git,
         install,
