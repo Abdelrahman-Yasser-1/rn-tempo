@@ -1,6 +1,6 @@
 ---
 title: Versions and releases
-description: Which version number means what, how changesets record a change, and what a release still needs.
+description: Which version number means what, how changesets record a change, and how a release is made.
 ---
 
 Four numbers look alike in this project. This page says what each one means, then how a change to the template repository becomes a release.
@@ -11,10 +11,10 @@ Four numbers look alike in this project. This page says what each one means, the
 | --- | --- | --- |
 | Template version | `templateVersion` in `.tempo.json` | The template release your project was made from, or last upgraded to. |
 | CLI version | `create-tempo-app` in `package.json` | The tool. Each CLI version downloads the template tag with the same number. |
-| Config package versions | `@rn-tempo/*` in `package.json` | Shared ESLint, Prettier, TypeScript and commitlint settings. Each has its own number. |
+| Config package versions | `@rn-tempo/*` in `package.json` | Shared ESLint, Prettier, TypeScript and commitlint settings. |
 | App version | `version` in `package.json` | Your app. It has nothing to do with the template. |
 
-So `create-tempo-app` 1.2.0 downloads the tag `v1.2.0`, and that template must say `"templateVersion": "1.2.0"`.
+The first three always have the same number, because they are released together. So `create-tempo-app` 1.2.0 downloads the template from the Git tag `v1.2.0`.
 
 ## Semver in one line each
 
@@ -45,21 +45,49 @@ It looks like this:
 Add the `stories` option to `createConfig`: shared components must ship a story only when it is on.
 ```
 
-At release time, two commands use these files. The repository uses Changesets 3.0.3; the descriptions come from its current documentation:
+A change in `template/` needs a changeset too. Pick `create-tempo-app` for it: a new CLI version is what brings a new template to people.
 
-| Command | What it does |
-| --- | --- |
-| `yarn changeset version` | Raises the version of each package, writes its `CHANGELOG.md` and deletes the changesets |
-| `yarn release` | Runs `changeset publish`: publishes the packages that npm doesn't have yet, and creates a Git tag for each |
+## Make a release
 
-Changesets cover the packages in `packages/`. The `template/` folder is not one of them, so a change to the template alone has no changeset, and no command raises `templateVersion`.
+Releases are made by hand, by a maintainer who is signed in to npm (`yarn npm login`).
+
+<Steps>
+<Step>
+### Raise the versions
+
+On a new branch from `main`, run:
+
+```bash
+yarn version:packages
+```
+
+It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a release candidate, run `yarn changeset pre enter rc` first. The version then ends in `-rc.0`, and npm gets it under the tag `rc`, so nobody installs it by accident.
+
+Open a pull request with the result and merge it.
+</Step>
+<Step>
+### Publish
+
+On an up-to-date `main`, run:
+
+```bash
+yarn release
+git push --follow-tags
+```
+
+`yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx create-tempo-app` cannot download the template.
+</Step>
+<Step>
+### Check it
+
+```bash
+npx create-tempo-app@latest Demo   # or @rc for a release candidate
+```
+
+To leave the release candidates, run `yarn changeset pre exit`, then start again at step 1.
+</Step>
+</Steps>
 
 ## Where things stand
 
-Nothing is released. On 24 December 2026:
-
-- every package and the template are at `0.0.0`;
-- the repository has no Git tags;
-- no workflow publishes packages.
-
-A first release also has to solve one mismatch. Changesets creates tags such as `create-tempo-app@1.0.0`, but the CLI downloads `v1.0.0`. Someone has to create that tag, and set `templateVersion` to match, before `create-tempo-app` and `tempo upgrade` can work without a local template.
+Nothing is released yet. All packages and the template are at `0.0.0`, and there are no Git tags. The first release will be `1.0.0`.
