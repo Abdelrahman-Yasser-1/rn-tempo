@@ -49,3 +49,9 @@ it('AC-I-1: propagates native switch errors', async () => {
   native.setIcon.mockRejectedValueOnce(failure);
   await expect(appIconService.setIcon('sunset')).rejects.toBe(failure);
 });
+
+it('AC-I-1: accepts a switch that iOS made and then reported as failed', async () => {
+  native.setIcon.mockRejectedValueOnce(new Error('Resource temporarily unavailable'));
+  native.getIcon.mockResolvedValueOnce('Forest');
+  await expect(appIconService.setIcon('forest')).resolves.toBeUndefined();
+});

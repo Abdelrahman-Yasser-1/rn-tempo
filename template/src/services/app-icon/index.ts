@@ -34,6 +34,13 @@ export const appIconService = {
     if (!NativeAppIcon?.isSupported()) {
       throw new Error('Alternate app icons are unsupported');
     }
-    await NativeAppIcon.setIcon(nativeNames[name]);
+    try {
+      await NativeAppIcon.setIcon(nativeNames[name]);
+    } catch (error) {
+      // iOS 26 can change the icon and still fail, because its own alert could not be shown.
+      if ((await NativeAppIcon.getIcon()) !== nativeNames[name]) {
+        throw error;
+      }
+    }
   },
 };
