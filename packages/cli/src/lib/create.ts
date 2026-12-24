@@ -12,7 +12,7 @@ import { loadManifests, planRemoval, resolveSelection, type ManifestMap } from '
 import { gitInit, gitInitialCommit, installPods, run, yarnInstall, yarnRun, type Runner } from './pm.ts';
 import { removeFeatures, type PostRemoveStep } from './remove-feature.ts';
 import { isValidAppName, isValidBundleId, kebabCase, renameProject, type AppIdentity } from './rename.ts';
-import { addServer, SERVER_DIR } from './server.ts';
+import { addServer, SERVER_DIR, type Cms } from './server.ts';
 import { readTempoJson, writeTempoJson } from './tempo-json.ts';
 import { addCliDevDependency, rewriteWorkspaceLinks } from './workspace-links.ts';
 
@@ -37,6 +37,8 @@ export type CreateOptions = {
   template?: string;
   /** Add the server in `server/` (`--with-backend`). */
   backend?: boolean;
+  /** Where the team writes content (`--cms`). Only with `backend`; `builtin` when missing. */
+  cms?: Cms;
   cliVersion: string;
   git: boolean;
   install: boolean;
@@ -172,12 +174,13 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
 
   // 5. .tempo.json and workspace links
   const current = await readTempoJson(options.dir);
+  const cms = options.cms ?? 'builtin';
   const finalJson: TempoJson = {
     ...current,
     createdWith: `create-tempo-app@${options.cliVersion}`,
     features,
     ai: { tools: aiToolsFor(features), logPrompts: options.logPrompts ?? 'full' },
-    ...(options.backend ? { backend: true } : {}),
+    ...(options.backend ? { backend: true, cms } : {}),
   };
   await writeTempoJson(options.dir, finalJson);
   await rewriteWorkspaceLinks(options.dir);
@@ -185,7 +188,7 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
   step('metadata');
 
   if (options.backend) {
-    await addServer({ dir: options.dir, templateSource, workflows: features.includes('ci-github') });
+    await addServer({ dir: options.dir, templateSource, workflows: features.includes('ci-github'), cms });
     step('server');
   }
 
