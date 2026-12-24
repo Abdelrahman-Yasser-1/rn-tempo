@@ -1,0 +1,38 @@
+import { z } from 'zod';
+
+const schema = z
+  .object({
+    APP_ENV: z.enum(['dev', 'staging', 'prod']).default('dev'),
+    PORT: z.coerce.number().int().min(0).max(65_535).default(4000),
+    LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Signs access tokens and keys the hashes of refresh tokens and one-time codes. */
+    AUTH_SECRET: z.string().min(32),
+    ACCESS_TOKEN_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
+    /** Counted from the last refresh. */
+    REFRESH_TOKEN_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    /** `smtp://user:password@host:587`. In dev, mail is written to `.mail/` when this is not set. */
+    MAIL_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    MAIL_FROM: z.string().min(1).default('no-reply@localhost'),
+    /** The only origin that browsers may call the API from. */
+    PORTAL_ORIGIN: z.url({ protocol: /^https?$/ }).optional(),
+    /** How many proxies stand in front of the API. Wrong values let callers fake their address. */
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  })
+  .refine((env) => env.APP_ENV === 'dev' || env.MAIL_URL !== undefined, {
+    path: ['MAIL_URL'],
+    message: 'is required outside dev, or nobody receives a code',
+  });
+
+export type Env = z.infer<typeof schema>;
+
+/** Reads and checks the environment. The error names each wrong variable, never its value. */
+export function loadEnv(source: Readonly<Record<string, string | undefined>>): Env {
+  const given = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+  const result = schema.safeParse(given);
+  if (result.success) {
+    return result.data;
+  }
+  const lines = result.error.issues.map((issue) => `  ${issue.path.join('.')}: ${issue.message}`);
+  throw new Error(`Wrong environment. See .env.example.\n${lines.join('\n')}`);
+}

@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest';
+
+import { loadEnv } from './env.ts';
+
+const valid = {
+  DATABASE_URL: 'postgres://postgres:postgres@localhost:5432/tempo',
+  AUTH_SECRET: 'a'.repeat(32),
+};
+
+it('fills in the defaults', () => {
+  expect(loadEnv(valid)).toMatchObject({
+    APP_ENV: 'dev',
+    PORT: 4000,
+    ACCESS_TOKEN_MINUTES: 15,
+    REFRESH_TOKEN_DAYS: 30,
+    TRUST_PROXY: 0,
+  });
+});
+
+it('treats an empty value as not set', () => {
+  expect(loadEnv({ ...valid, PORT: '', PORTAL_ORIGIN: '' })).toMatchObject({ PORT: 4000 });
+});
+
+it.each([
+  ['a missing secret', { AUTH_SECRET: undefined }, 'AUTH_SECRET'],
+  ['a short secret', { AUTH_SECRET: 'too-short' }, 'AUTH_SECRET'],
+  ['a wrong port', { PORT: 'http' }, 'PORT'],
+  ['an unknown environment', { APP_ENV: 'production' }, 'APP_ENV'],
+  ['prod without mail', { APP_ENV: 'prod' }, 'MAIL_URL'],
+  ['staging without mail', { APP_ENV: 'staging' }, 'MAIL_URL'],
+])('refuses %s and names the variable', (_case, change, name) => {
+  expect(() => loadEnv({ ...valid, ...change })).toThrow(name);
+});
+
+it('never prints a value', () => {
+  expect(() => loadEnv({ ...valid, AUTH_SECRET: 'hunter2' })).toThrow(
+    expect.not.objectContaining({ message: expect.stringContaining('hunter2') as string }) as Error,
+  );
+});
