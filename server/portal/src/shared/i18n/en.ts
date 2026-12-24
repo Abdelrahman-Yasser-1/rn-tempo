@@ -135,6 +135,10 @@ export const en = {
     content: 'Content',
     publishedEntries: 'Published entries',
   },
+  strapi: {
+    text: 'Your team writes the content of the app in Strapi. Your account for this portal does not work there, so ask for a second one.',
+    open: 'Open Strapi (new tab)',
+  },
   content: {
     title: 'Content',
     lead: 'The texts that the app loads from here: announcements, help articles and your own types.',

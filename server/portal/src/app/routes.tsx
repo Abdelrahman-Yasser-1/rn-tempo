@@ -1,5 +1,3 @@
-import type { Permission } from 'api/contract/admin/roles.ts';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, type RouteObject } from 'react-router';
 
@@ -7,15 +5,16 @@ import { InvitePage } from '../features/session/InvitePage.tsx';
 import { useMay, useSignedIn } from '../features/session/session.ts';
 import { Button } from '../shared/ui/Button.tsx';
 import { Page } from '../shared/ui/Page.tsx';
-import { pages } from './pages.tsx';
+import { StrapiPage } from '../features/content/StrapiPage.tsx';
+import { pages, type PortalPage } from './pages.tsx';
 import { Shell } from './Shell.tsx';
 
-function Guard({ permission, children }: { permission: Permission; children: ReactNode }) {
+function Guard({ page: { permission, element, builtInContent } }: { page: PortalPage }) {
   const { t } = useTranslation();
-  const { role } = useSignedIn();
+  const { role, strapiUrl } = useSignedIn();
   const may = useMay();
   if (may(permission)) {
-    return children;
+    return builtInContent && strapiUrl ? <StrapiPage url={strapiUrl} /> : element;
   }
   const lead = t('noAccess.text', { role: t(`roles.${role}`) });
   return <Page title={t('noAccess.title')} lead={lead} />;
@@ -64,9 +63,9 @@ export const routes: RouteObject[] = [
     errorElement: <Crash />,
     children: [
       { index: true, element: <FirstPage /> },
-      ...pages.map(({ path, permission, element }) => ({
-        path,
-        element: <Guard permission={permission}>{element}</Guard>,
+      ...pages.map((page) => ({
+        path: page.path,
+        element: <Guard page={page} />,
         errorElement: <Crash />,
       })),
       { path: '*', element: <UnknownPage /> },

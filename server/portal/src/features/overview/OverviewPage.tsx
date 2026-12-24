@@ -45,9 +45,11 @@ export function OverviewPage() {
                 ]}
               />
             </Section>
-            <Section title={t('overview.content')}>
-              <Facts items={[[t('overview.publishedEntries'), number(data.publishedEntries)]]} />
-            </Section>
+            {data.publishedEntries === undefined ? null : (
+              <Section title={t('overview.content')}>
+                <Facts items={[[t('overview.publishedEntries'), number(data.publishedEntries)]]} />
+              </Section>
+            )}
           </>
         )}
       </QueryView>
