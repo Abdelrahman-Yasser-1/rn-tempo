@@ -29,8 +29,8 @@ The spec built routes from a shared package that no longer exists.
 | Spec | Now | Why |
 | --- | --- | --- |
 | Routes from `defineEndpoint` | Approach 1 | The package is gone |
-| Prisma | Prisma 8 with PostgreSQL | It is the current version and stable on PostgreSQL. Its client and commands differ from 7, which gets fixes for 18 months after 8.0 |
-| Tests need a database | PGlite in the test process, plus one CI job on real PostgreSQL | Tests run without Docker. Tried on 2026-12-24 with Prisma 8.0.1 and PGlite 0.6.4: plan, migrate, write and read all work |
+| Prisma | Prisma 8 with PostgreSQL | It is the current version and stable on PostgreSQL. It is set up for PostgreSQL 18, so Compose uses that version. Its client and commands differ from 7, which gets fixes for 18 months after 8.0 |
+| Tests need a database | PGlite, started by the test run, plus one CI job on real PostgreSQL 18 | Tests run without Docker. Tried on 2026-12-24 with Prisma 8.0.1 and PGlite 0.6.4: plan, migrate, write and read work on one table, with PGlite behind its socket server. Still to prove in D3: transactions and parallel connections, which refresh token rotation needs. If they fail, the tests need Docker or a local PostgreSQL |
 | Portal reuses the WS17 design system | Colours, type and spacing from the app's theme tokens | WS17 left the repository. A project's rebrand then reaches its portal too |
 | Portal page "Dev API" (T15.G3) | Dropped | Mockrain has its own dashboard |
 | Local names `*.tempo.test` with mkcert | Kept, optional. Plain `http://localhost` works for the API and the simulators | Nobody should need certificates to try it |
