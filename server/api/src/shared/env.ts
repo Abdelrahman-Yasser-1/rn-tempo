@@ -14,14 +14,31 @@ const schema = z
     /** `smtp://user:password@host:587`. In dev, mail is written to `.mail/` when this is not set. */
     MAIL_URL: z.url({ protocol: /^smtps?$/ }).optional(),
     MAIL_FROM: z.string().min(1).default('no-reply@localhost'),
-    /** The only origin that browsers may call the API from. */
-    PORTAL_ORIGIN: z.url({ protocol: /^https?$/ }).optional(),
+    /** The address of the portal. Without it, and `PORTAL_SECRET`, the API has no admin endpoints. */
+    PORTAL_ORIGIN: z
+      .url({ protocol: /^https?$/ })
+      .refine((value) => URL.parse(value)?.origin === value, 'has no path and no slash at the end')
+      .optional(),
+    /** Encrypts the second factor of every admin. Changing it means that each one starts again. */
+    PORTAL_SECRET: z.string().min(32).optional(),
     /** How many proxies stand in front of the API. Wrong values let callers fake their address. */
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
   .refine((env) => env.APP_ENV === 'dev' || env.MAIL_URL !== undefined, {
     path: ['MAIL_URL'],
     message: 'is required outside dev, or nobody receives a code',
+  })
+  .refine((env) => env.PORTAL_ORIGIN === undefined || env.PORTAL_SECRET !== undefined, {
+    path: ['PORTAL_SECRET'],
+    message: 'is required with PORTAL_ORIGIN',
+  })
+  .refine((env) => env.PORTAL_SECRET === undefined || env.PORTAL_ORIGIN !== undefined, {
+    path: ['PORTAL_ORIGIN'],
+    message: 'is required with PORTAL_SECRET',
+  })
+  .refine((env) => env.APP_ENV === 'dev' || !env.PORTAL_ORIGIN?.startsWith('http:'), {
+    path: ['PORTAL_ORIGIN'],
+    message: 'needs https outside dev',
   });
 
 export type Env = z.infer<typeof schema>;

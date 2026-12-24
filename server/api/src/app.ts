@@ -1,4 +1,3 @@
-import cors from 'cors';
 import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
@@ -42,8 +41,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(requestLog(logger));
   app.use(helmet());
-  // Without a portal no browser may call the API. The mobile app is not a browser and needs no CORS.
-  app.use(cors({ origin: env.PORTAL_ORIGIN ?? false, credentials: true }));
+  // No CORS: no other site may call the API. The portal calls it on its own address, through a proxy.
   app.use(express.json({ limit: BODY_LIMIT }));
 
   const sessions = createSessions(deps);
