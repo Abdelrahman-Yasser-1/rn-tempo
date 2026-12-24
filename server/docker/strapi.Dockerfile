@@ -9,7 +9,11 @@ RUN yarn install --immutable
 FROM packages AS build
 ENV NODE_ENV=production STRAPI_TELEMETRY_DISABLED=true
 COPY . .
-RUN yarn build && yarn workspaces focus --production
+# The build reads the settings but keeps none of them. These values exist only while it runs: the
+# real ones come from the environment, and Strapi does not start without them.
+RUN ADMIN_JWT_SECRET=build API_TOKEN_SALT=build TRANSFER_TOKEN_SALT=build ENCRYPTION_KEY=build \
+  APP_KEYS=build DATABASE_URL=postgres://build yarn build
+RUN yarn workspaces focus --production
 
 FROM node:24.24.0-alpine AS strapi
 WORKDIR /strapi
