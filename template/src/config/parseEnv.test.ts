@@ -68,14 +68,14 @@ describe('parseEnv', () => {
     ]);
   });
 
-  describe('legal and support addresses', () => {
+  describe('addresses', () => {
     const OWN = {
       PRIVACY_POLICY_URL: 'https://tempo.app/privacy',
       TERMS_URL: 'https://tempo.app/terms',
       SUPPORT_EMAIL: 'help@tempo.app',
     };
 
-    test('fall back to example addresses, so an older env file still works', () => {
+    test('of the legal pages and support fall back to examples, so an older env file still works', () => {
       expect(parseEnv(VALID)).toMatchObject({
         PRIVACY_POLICY_URL: 'https://example.com/privacy',
         TERMS_URL: 'https://example.com/terms',
@@ -93,6 +93,14 @@ describe('parseEnv', () => {
       expect(() => parseEnv({ ...VALID, ...others, APP_ENV: 'prod' })).toThrow(
         new RegExp(`Set your own address[^]*${key}`),
       );
+    });
+
+    test('a prod build does not start with the local backend, and dev and staging do', () => {
+      const local = { ...VALID, ...OWN, API_BASE_URL: 'http://localhost:8555' };
+
+      expect(() => parseEnv({ ...local, APP_ENV: 'prod' })).toThrow(/https[\s\S]*API_BASE_URL/);
+      expect(parseEnv({ ...local, APP_ENV: 'staging' }).API_BASE_URL).toBe(local.API_BASE_URL);
+      expect(parseEnv(local).API_BASE_URL).toBe(local.API_BASE_URL);
     });
 
     test.each(Object.entries({ PRIVACY_POLICY_URL: 'tempo.app', SUPPORT_EMAIL: 'nobody' }))(
