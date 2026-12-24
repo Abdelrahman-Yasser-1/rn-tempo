@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEndpoint } from '../../shared/endpoint.ts';
+import { defineEndpoint } from '../endpoint.ts';
 import { AppConfigSchema } from '../app-config.ts';
 
 const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;

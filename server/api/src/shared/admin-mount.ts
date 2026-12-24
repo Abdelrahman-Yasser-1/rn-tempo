@@ -2,10 +2,11 @@ import type { Request, RequestHandler, Response, Router } from 'express';
 import type { z } from 'zod';
 
 import { ROLE_PERMISSIONS, type Permission, type Role } from '../contract/admin/roles.ts';
+import type { Endpoint, Input, Schema } from '../contract/endpoint.ts';
 import { writeAudit, type Audit } from '../features/audit/audit.ts';
 import type { Clock } from './clock.ts';
 import type { Database, Tables } from './database.ts';
-import { read as readInput, type Endpoint, type Input, type Schema } from './endpoint.ts';
+import { read as readInput } from './mount.ts';
 import { Problem } from './problem.ts';
 
 export type SignedInAdmin = Readonly<{

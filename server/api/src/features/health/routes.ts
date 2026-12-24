@@ -1,6 +1,6 @@
 import type { AppDeps } from '../../app.ts';
 import { getHealth } from '../../contract/health.ts';
-import type { Mount } from '../../shared/endpoint.ts';
+import type { Mount } from '../../shared/mount.ts';
 
 export function healthRoutes(mount: Mount, { db }: Pick<AppDeps, 'db'>): void {
   mount(getHealth, async () => {

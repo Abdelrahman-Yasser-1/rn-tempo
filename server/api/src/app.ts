@@ -15,7 +15,7 @@ import { userRoutes } from './features/users/routes.ts';
 import { createUsers } from './features/users/users.ts';
 import type { Clock } from './shared/clock.ts';
 import type { Database } from './shared/database.ts';
-import { createMount } from './shared/endpoint.ts';
+import { createMount } from './shared/mount.ts';
 import type { Env } from './shared/env.ts';
 import { requestLog } from './shared/logger.ts';
 import type { Mailer } from './shared/mailer.ts';

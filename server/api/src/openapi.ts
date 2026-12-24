@@ -7,7 +7,7 @@ import {
 
 import { adminEndpoints } from './contract/admin/index.ts';
 import { endpoints } from './contract/index.ts';
-import type { Access, Endpoint } from './shared/endpoint.ts';
+import type { Access, Endpoint } from './contract/endpoint.ts';
 
 const ProblemSchema = z
   .object({

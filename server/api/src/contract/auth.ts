@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEndpoint } from '../shared/endpoint.ts';
+import { defineEndpoint } from './endpoint.ts';
 import { emailInput, usernameInput, UserSchema } from './users.ts';
 
 const tokens = { accessToken: z.string(), refreshToken: z.string() };

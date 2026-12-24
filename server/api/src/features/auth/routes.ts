@@ -6,7 +6,7 @@ import {
   resendCode,
   verifyCode,
 } from '../../contract/auth.ts';
-import type { Mount } from '../../shared/endpoint.ts';
+import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Users } from '../users/users.ts';

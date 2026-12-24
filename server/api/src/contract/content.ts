@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEndpoint } from '../shared/endpoint.ts';
+import { defineEndpoint } from './endpoint.ts';
 
 export const LOCALES = ['en', 'ar', 'es', 'de', 'fr'] as const;
 export type Locale = (typeof LOCALES)[number];

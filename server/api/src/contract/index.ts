@@ -1,4 +1,4 @@
-import type { Endpoint } from '../shared/endpoint.ts';
+import type { Endpoint } from './endpoint.ts';
 import { getAppConfig } from './app-config.ts';
 import { forgotPassword, getMe, login, refresh, resendCode, verifyCode } from './auth.ts';
 import { getContent, listContent } from './content.ts';

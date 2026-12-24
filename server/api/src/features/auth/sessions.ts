@@ -4,7 +4,7 @@ import { errors, jwtVerify, SignJWT } from 'jose';
 import type { Clock } from '../../shared/clock.ts';
 import { secondsAfter } from '../../shared/clock.ts';
 import type { Database, Tables } from '../../shared/database.ts';
-import type { SessionUser } from '../../shared/endpoint.ts';
+import type { SessionUser } from '../../shared/mount.ts';
 import type { Env } from '../../shared/env.ts';
 import { Problem } from '../../shared/problem.ts';
 import { deriveKey, keyedHash, randomToken } from '../../shared/secrets.ts';

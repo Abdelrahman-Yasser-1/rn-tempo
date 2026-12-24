@@ -1,5 +1,5 @@
 import { addUser, updateUser } from '../../contract/users.ts';
-import type { Mount } from '../../shared/endpoint.ts';
+import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Codes } from '../auth/codes.ts';
