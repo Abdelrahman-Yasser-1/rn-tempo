@@ -30,13 +30,14 @@ An env file is a list of `KEY=value` lines with the settings of one environment:
 
 The checks are a Zod schema. Zod is a library that describes the shape of data and validates it.
 
-<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="17-20,59-73,90-96">
+<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="17-20,59-80,97-103">
   <Note line={5}>Env values are always text, so `true` and `false` are converted here.</Note>
   <Note line={19}>Only these names are accepted. `tempo env add` and `tempo env remove` update the list.</Note>
   <Note line={28}>Text becomes a number. A key with a default may be missing.</Note>
   <Note line={60}>A rule across two keys: pinning needs at least two pins.</Note>
-  <Note line={69}>A prod build needs your own legal pages and support address.</Note>
-  <Note line={90}>A plain function, so a test can call it with any object.</Note>
+  <Note line={68}>A prod build needs a real API. The local backend has plain HTTP only.</Note>
+  <Note line={76}>It also needs your own legal pages and support address.</Note>
+  <Note line={97}>A plain function, so a test can call it with any object.</Note>
 </AnnotatedCode>
 
 `src/config/constants.ts` holds two values that are the same in every environment: `APP_VERSION` and `APP_BUNDLE_ID`.
@@ -46,7 +47,7 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 | Key | What it does |
 | --- | --- |
 | `APP_ENV` | The name of the environment: `dev`, `staging`, `prod` or one you added |
-| `API_BASE_URL` | Address of your API |
+| `API_BASE_URL` | Address of your API. In `.env.dev` it is the [local backend](/docs/backend). Prod accepts only `https` |
 | `API_TIMEOUT_MS` | How long a request may take |
 | `APP_CONFIG_PATH` | Path of the remote config, added to the API address |
 | `SSL_PINNING_ENABLED`, `SSL_PINS`, `DEVICE_INTEGRITY_ENABLED` | See [Security](/docs/walkthrough/security) |

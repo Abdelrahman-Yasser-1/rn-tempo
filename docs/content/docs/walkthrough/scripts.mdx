@@ -8,6 +8,7 @@ description: What each script in package.json does, grouped by task, and which o
 | When | Command |
 | --- | --- |
 | Start Metro, the JavaScript bundler | `yarn start` |
+| Start the local backend | `yarn backend` |
 | Run the dev app | `yarn android:dev` or `yarn ios:dev` |
 | Check your work before a commit | `yarn verify:changed` |
 | Check everything | `yarn verify` |
@@ -21,14 +22,15 @@ The project needs Node 24.3 or newer and Yarn 4.18.1. Both are pinned in the sam
 | Script | What it does |
 | --- | --- |
 | `start`, `start:<env>` | Rebuilds the asset registry, then starts Metro. All four are the same command, because Metro does not depend on the environment |
-| `android:<env>` | Builds the debug app and opens it on an emulator or device |
+| `android:<env>` | Builds the debug app, opens it on an emulator or device, then does what `android:reverse` does |
 | `android:<env>:release` | Builds a release APK |
 | `android:<env>:bundle` | Builds a release AAB, the format Google Play takes |
-| `android:reverse` | Lets an Android device reach Metro on your computer |
+| `android:reverse` | Lets an Android device reach Metro and the local backend on your computer. Run it after the device restarts |
 | `ios:<env>` | Builds the debug app and opens it on a simulator |
 | `ios:<env>:release` | The same with the release configuration |
 | `storybook` | Starts Metro with Storybook in place of the app |
-| `backend` | Serves the local API from `backend/`. See [Backend](/docs/backend) |
+| `backend` | Serves the local API from `backend/` on `http://localhost:8555`. See [Backend](/docs/backend) |
+| `backend:https` | The same over HTTPS. See [Local HTTPS](/docs/backend/local-https) |
 
 The release scripts go through `scripts/icons-prune.mjs`. It leaves out icons the code never uses, runs the build, then puts every icon back.
 

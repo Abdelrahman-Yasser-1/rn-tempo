@@ -17,6 +17,14 @@ A `401` on a request that sent a token triggers one refresh (shared by concurren
 
 A refresh can finish late, after the person has signed out or changed their password. The client then compares the stored refresh token with the one it sent. If they differ, it leaves the stored tokens alone.
 
+## A field that the server refuses
+
+`isFieldRefused(error, field)` in `errors.ts` says whether the answer names that field of the request, so a form can show the message there. It reads `errors[].path`, and understands the server (`422`) and the local backend (`400`, or `409` for a value that is taken). The sign-up form uses it for a taken username or email.
+
+## When nothing answers
+
+A request without an answer is a `NETWORK` error, "No internet connection". In a dev build that talks to an address on your computer or your Wi-Fi, the message says how to start the backend instead.
+
 ## Sensitive endpoints
 
 `SENSITIVE_ENDPOINTS` (`src/services/http/sensitiveEndpoints.ts`) lists endpoints whose requests or responses carry credentials or personal data: the skip list plus `/auth/me`, `/users/add` and `/users/:id`. A `:name` segment matches one segment. Matching ignores the base URL, query string, repeated or trailing slashes and case, and everything under `/auth/` always counts, listed or not. Tools that record traffic read this list; today that is the debug network log.

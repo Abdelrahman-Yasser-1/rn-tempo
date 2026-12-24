@@ -51,7 +51,7 @@ On launch `useBootstrap` runs the steps in `app/bootstrap` in order. The main on
 
 ## Where the data comes from
 
-A new project's `.env.dev` points at the public demo API `https://dummyjson.com`, so the app works at once. To work on your own data and offline, change `API_BASE_URL` to Mockrain, which serves `backend/` (see [Backend](/docs/backend)). In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
+A new project talks to its own backend: Mockrain, which serves the folder `backend/` on your computer (see [Backend](/docs/backend)). A project with a [server](/docs/server) talks to that instead. In tests, each Jest file starts the same backend in memory, in test mode, and the app talks to it with its normal HTTP client. A test that needs a special answer, such as an error, overrides one route with MSW's `server.use(...)`. There are no mock files and no in-app mock mode. See [Test without mock data](/docs/backend/test-without-mocks).
 
 ## Environment
 
