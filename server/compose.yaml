@@ -79,6 +79,8 @@ services:
       <<: *database
       APP_ENV: prod
       PORT: 4000
+      # `api/.env` has the address for development, and production accepts only https.
+      PORTAL_ORIGIN: https://localhost:8443
       MAIL_URL: smtp://mail:1025
       TRUST_PROXY: 1
 
