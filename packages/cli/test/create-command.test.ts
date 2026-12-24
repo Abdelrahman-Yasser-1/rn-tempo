@@ -19,7 +19,7 @@ vi.mock('@clack/prompts', async (original) => ({
 }));
 vi.mock('../src/lib/create.ts', async (original) => ({ ...(await original<object>()), createProject: vi.fn() }));
 
-describe('create-tempo-app --without', () => {
+describe('create-tempo-app module options', () => {
   const stdin = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
 
   beforeEach(() => {
@@ -34,9 +34,9 @@ describe('create-tempo-app --without', () => {
   });
 
   /** The modules the command hands to `createProject`. */
-  async function selected(isTTY: boolean): Promise<readonly string[]> {
+  async function selected(isTTY: boolean, ...rawArgs: string[]): Promise<readonly string[]> {
     Object.defineProperty(process.stdin, 'isTTY', { value: isTTY, configurable: true });
-    await runCommand(create, { rawArgs: ['MyApp', '--without', 'samples, ai-cursor'] });
+    await runCommand(create, { rawArgs: ['MyApp', ...rawArgs] });
     const { features } = vi.mocked(createProject).mock.calls[0]![0] as CreateOptions;
     const manifests = await loadManifests(TEMPLATE_DIR);
     return typeof features === 'function' ? features(manifests) : features;
@@ -45,10 +45,18 @@ describe('create-tempo-app --without', () => {
   it.each([
     ['with prompts', true],
     ['without prompts', false],
-  ])('drops the named modules from the defaults %s', async (_label, isTTY) => {
+  ])('--without drops the named modules from the defaults %s', async (_label, isTTY) => {
     const expected = defaultFeatures(await loadManifests(TEMPLATE_DIR)).filter((name) => name !== 'samples' && name !== 'ai-cursor');
-    expect([...(await selected(isTTY))].sort()).toEqual([...expected].sort());
+    expect([...(await selected(isTTY, '--without', 'samples, ai-cursor'))].sort()).toEqual([...expected].sort());
     // Environments, modules and AI tools.
     expect(vi.mocked(multiselect).mock.calls.length > 0).toBe(isTTY);
+  });
+
+  it('--features replaces the defaults', async () => {
+    expect(await selected(false, '--features', 'samples, maps')).toEqual(['samples', 'maps']);
+  });
+
+  it.each([[['--features', 'none']], [['--features=']]])('%j creates a project without optional modules', async (rawArgs) => {
+    expect(await selected(false, ...rawArgs)).toEqual([]);
   });
 });
