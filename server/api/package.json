@@ -12,6 +12,7 @@
     "db:plan": "prisma contract emit && prisma migration plan --name",
     "db:migrate": "node --env-file=.env ../node_modules/prisma/dist/prisma.js db migrate",
     "seed": "node --env-file=.env scripts/seed.ts",
+    "create-owner": "node --env-file-if-exists=.env scripts/create-owner.ts",
     "dev": "node --env-file=.env --watch src/server.ts",
     "build": "tsdown",
     "start": "node dist/server.mjs",
