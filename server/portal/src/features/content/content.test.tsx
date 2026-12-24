@@ -171,7 +171,7 @@ it('says what is missing in English, and does not publish it', async () => {
 it('uploads a picture, and refuses what is not one', async () => {
   const entry = await add();
   const { user } = open(`/content/${entry.id}`);
-  const input = await screen.findByLabelText(/choose a picture/);
+  const input = await screen.findByLabelText(/Choose a picture/);
   await user.upload(input, new File(['hello'], 'fake.png', { type: 'image/png' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('This is not a picture');
 

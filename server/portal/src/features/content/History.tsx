@@ -75,21 +75,14 @@ export function History(props: Props) {
                 t('content.savedAt'),
                 t('content.savedBy'),
                 t('content.entryTitle'),
+                t('admins.actions'),
               ]}
             >
               {items.map((version) => (
                 <tr key={version.number}>
                   <td>
-                    <Button
-                      aria-label={t('content.look', { number: number(version.number) })}
-                      onClick={() => {
-                        change.reset();
-                        setOpen(version.number);
-                      }}
-                    >
-                      {number(version.number)}
-                    </Button>{' '}
-                    {version.published ? t('content.inApp') : null}
+                    {number(version.number)}
+                    {version.published ? ` (${t('content.inApp')})` : null}
                   </td>
                   <td>{moment(version.savedAt)}</td>
                   <td>
@@ -97,6 +90,17 @@ export function History(props: Props) {
                   </td>
                   <td>
                     <bdi>{version.title}</bdi>
+                  </td>
+                  <td>
+                    <Button
+                      aria-label={t('content.lookAt', { number: number(version.number) })}
+                      onClick={() => {
+                        change.reset();
+                        setOpen(version.number);
+                      }}
+                    >
+                      {t('content.look')}
+                    </Button>
                   </td>
                 </tr>
               ))}
