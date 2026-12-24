@@ -62,7 +62,7 @@ export const CreateItemSchema = z.object({
   // @tempo-feature:maps:end
 });
 
-/** dummyjson echoes only the sent fields plus the new id, so that is all the app relies on. */
+/** The answer is the new item. The app only needs to know that there is one. */
 export const CreatedItemSchema = z.object({ id: z.number() });
 
 /** The form values: `price` is typed text until the schema coerces it. `tags` hold the ids of `ITEM_TAGS`. */

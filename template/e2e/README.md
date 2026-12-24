@@ -14,7 +14,7 @@ Install Maestro once: `curl -fsSL "https://get.maestro.mobile.dev" | bash`. Star
 
 ```sh
 yarn e2e:build                                     # builds the app; needed again after a code change
-yarn backend --http --port 8555                    # in a second terminal, keep it running
+yarn backend                                       # in a second terminal, keep it running
 adb reverse tcp:8555 tcp:8555                      # lets the emulator reach it as localhost
 adb install -r android/app/build/outputs/apk/dev/release/app-dev-release.apk
 yarn e2e
@@ -26,8 +26,8 @@ One flow only: `maestro test e2e/flows/auth-login.yaml`. With more than one devi
 
 The simulator shares your computer's network, so there is no port to forward.
 
-1. In `.env.dev`, set `API_BASE_URL=http://localhost:8555`. Change it back afterwards.
-2. Run `yarn backend --http --port 8555` in a second terminal.
+1. `API_BASE_URL` in `.env.dev` must be `http://localhost:8555`, as in a new project. If you changed it, put it back afterwards.
+2. Run `yarn backend` in a second terminal.
 3. Run `yarn ios:dev:release`, which builds, installs and starts the app.
 4. Run `maestro test e2e --exclude-tags android`.
 

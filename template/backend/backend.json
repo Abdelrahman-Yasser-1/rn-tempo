@@ -1,6 +1,6 @@
 {
   "name": "tempo-template",
-  "port": 8443,
+  "port": 8555,
   "https": true,
   "auth": {
     "seedUsers": [

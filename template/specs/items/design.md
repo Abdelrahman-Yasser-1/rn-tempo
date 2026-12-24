@@ -9,7 +9,7 @@ Routes in `HomeStackParamList`: `ItemsList`, `ItemDetails { itemId: number }`, `
 ## Data/API
 
 - `GET /products?limit=20&skip=N` for the plain list and `GET /products/search?q=&limit=20&skip=N` when the search text is not empty. Both return `{ products, total, skip, limit }` (`ItemsPageSchema`).
-- `GET /products/:id` returns an `Item`; `POST /products/add` creates one (dummyjson echoes it back and does not persist).
+- `GET /products/:id` returns an `Item`; `POST /products/add` creates one.
 - Query keys (`itemKeys`): `all`, `lists()`, `list({ q })`, `details()`, `detail(id)`.
 - `useItemsInfiniteQuery(q)` uses `useInfiniteQuery` with `initialPageParam: 0`; the next param is `skip + limit` while it is below `total`.
 - `useCreateItemMutation` invalidates `itemKeys.lists()` on success and shows a success toast.
@@ -36,5 +36,4 @@ None.
 
 ## Risks
 
-- dummyjson does not persist created items, so a refetch after create will not show them; the invalidation still demonstrates the pattern.
-- The local backend (Mockrain on `backend/`) serves 100 deterministic items for offline development and tests.
+- The local backend (Mockrain on `backend/`) starts with 100 items and stores new ones. Tests get a fresh copy each time.

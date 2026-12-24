@@ -71,7 +71,7 @@ jobs:
       - name: Start the backend on this runner
         if: steps.flows.outputs.found == 'true' && vars.MOCKRAIN_BACKEND_URL == ''
         run: |
-          nohup yarn backend --http --port 8555 > backend.log 2>&1 &
+          nohup yarn backend > backend.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf 'http://localhost:8555/products?limit=1' > /dev/null && exit 0; sleep 1; done
           cat backend.log
           exit 1

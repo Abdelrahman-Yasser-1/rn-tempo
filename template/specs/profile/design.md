@@ -12,7 +12,7 @@ Spec: [`spec.md`](spec.md)
 
 ## State
 
-Optimistic update via `onMutate` snapshot and `setQueryData`; `onError` restores the snapshot. No invalidation on settle because dummyjson does not persist edits and a refetch would undo them.
+Optimistic update via `onMutate` snapshot and `setQueryData`; `onError` restores the snapshot. Nothing is loaded again afterwards, because the answer is the saved user.
 
 ## Flags
 

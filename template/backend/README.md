@@ -8,7 +8,9 @@ Sign in as `emilys` / `emilyspass`.
 
 - **Desktop app:** open Mockrain and choose this folder (`backend/`).
 - **Any OS, in the browser:** `yarn mockrain web` prints a one-time login code and opens the dashboard on `127.0.0.1`. Add this folder as a backend there.
-- **Just serve it:** `yarn backend --http --port 8555` serves it on that port (it uses HTTPS on 8443 when `.data/certs` exists).
+- **Just serve it:** `yarn backend` serves it on `http://localhost:8555`, the address in `.env.dev`. `yarn backend:https` does the same over HTTPS, once there is a certificate in `.data/certs`.
+
+It keeps what you do in `.data/`. Delete that folder to start again from the seed.
 
 ## What to commit
 

@@ -44,6 +44,6 @@ export function useUpdateProfileMutation() {
       queryClient.setQueryData(authKeys.me(), user);
       useAuthStore.getState().setUser(user);
     },
-    // No invalidation on settle: dummyjson does not persist edits, so a refetch would undo them.
+    // Nothing to load again: the answer is the saved user.
   });
 }
