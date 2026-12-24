@@ -48,6 +48,8 @@ services:
     depends_on:
       strapi-database:
         condition: service_completed_successfully
+    # For `yarn dev`, which reads from here.
+    ports: ['127.0.0.1:1337:1337']
     volumes: ['uploads:/strapi/public/uploads']
     restart: unless-stopped
     read_only: true
