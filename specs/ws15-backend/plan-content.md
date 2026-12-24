@@ -65,12 +65,12 @@ The portal shows the entry the way the app does. It reads Markdown with a copy o
 
 ## Order
 
-- [ ] 1. Migration with the types and the first versions; seed through the same code
-- [ ] 2. Read API from the types
-- [ ] 3. Entries: save, publish, schedule, unpublish, go back, delete
-- [ ] 4. Types
-- [ ] 5. Images: folder, then bucket
-- [ ] 6. Compose volume, smoke test, docs, ADR
+- [x] 1. Migration with the types and the first versions; seed through the same code
+- [x] 2. Read API from the types
+- [x] 3. Entries: save, publish, schedule, unpublish, go back, delete
+- [x] 4. Types
+- [x] 5. Images: folder, then bucket
+- [x] 6. Compose volume, smoke test, docs, ADR
 - [ ] 7. Portal: list, editor with preview, publish, history
 - [ ] 8. Portal: types
 - [ ] 9. Browser pass, docs
