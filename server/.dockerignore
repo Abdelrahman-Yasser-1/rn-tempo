@@ -1,0 +1,14 @@
+**
+!package.json
+!yarn.lock
+!.yarnrc.yml
+!tsconfig.base.json
+!api
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.data
+**/.mail
+**/*.test.ts
+api/test

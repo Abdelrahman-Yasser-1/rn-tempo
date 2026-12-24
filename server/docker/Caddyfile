@@ -1,0 +1,10 @@
+{
+	# The container cannot reach your computer's certificate store. See the docs for `root.crt`.
+	skip_install_trust
+}
+
+https://{$API_HOST:api.tempo.test}:8443, https://localhost:8443 {
+	tls internal
+	encode
+	reverse_proxy api:4000
+}
