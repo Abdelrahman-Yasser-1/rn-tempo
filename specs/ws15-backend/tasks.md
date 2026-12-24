@@ -121,13 +121,13 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `server/docker` and `recipes/deploy-server`.
 
 ## Phase F: portal access (`ws15/f-portal-auth`)
-- [ ] **T15.F1** (AC-B-5, AC-B-7) Admins, roles and permissions, the enforcement middleware, and `yarn api:bootstrap-owner`.
+- [x] **T15.F1** (AC-B-5, AC-B-7) Admins, roles and permissions, the enforcement middleware, and `yarn api:bootstrap-owner`.
   - Commit: `feat(api): add admin roles and permissions`.
-- [ ] **T15.F2** (AC-B-6) Admin auth: cookies, CSRF, mandatory TOTP, lockout and invites.
+- [x] **T15.F2** (AC-B-6) Admin auth: cookies, CSRF, mandatory TOTP, lockout and invites.
   - Commit: `feat(api): add admin authentication with totp`.
-- [ ] **T15.F3** (AC-B-6) Audit log with redacted diffs.
+- [x] **T15.F3** (AC-B-6) Audit log with redacted diffs.
   - Commit: `feat(api): add audit log`.
-- [ ] **T15.F4** (AC-B-5, AC-B-11) Role × permission test matrix.
+- [x] **T15.F4** (AC-B-5, AC-B-11) Role × permission test matrix.
   - Commit: `test(api): cover every role and permission`.
   - Docs: `backend/portal-access`.
 
