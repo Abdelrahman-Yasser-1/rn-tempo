@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { TempoEnv, TempoJson } from '@rn-tempo/contracts';
 
+import { BUILT_IN_ENVS, capitalize, syncEnvLists } from './env-lists.ts';
 import { CliError } from './errors.ts';
 import { pathExists, removePath } from './fs-utils.ts';
 import { runIcons } from './icons.ts';
@@ -20,11 +21,6 @@ export type EnvInput = {
   scheme?: string;
   badge?: string | null;
 };
-
-/** `qa` becomes `Qa` (Gradle variant names, iOS configuration and scheme suffixes). */
-export function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 /** Fills in suffix, display name, scheme and badge for an env (B2 rules for custom envs). */
 export function completeEnv(input: EnvInput, app: TempoJson['app']): TempoEnv {
@@ -115,20 +111,35 @@ export function removeGradleFlavor(text: string, name: string): string {
 // package.json scripts and .env files
 // ---------------------------------------------------------------------------------------------
 
-/** The run scripts of one env (B2 "Run scripts" row plus release/bundle builds). */
-export function envScripts(env: TempoEnv, appName: string): Record<string, string> {
-  const cap = capitalize(env.name);
-  const idSuffix = env.suffix.replace(/^\./, '');
-  return {
-    [`android:${env.name}`]: `react-native run-android --mode ${env.name}Debug${idSuffix ? ` --appIdSuffix ${idSuffix}` : ''}`,
-    [`android:${env.name}:release`]: `cd android && ./gradlew assemble${cap}Release`,
-    [`android:${env.name}:bundle`]: `cd android && ./gradlew bundle${cap}Release`,
-    [`ios:${env.name}`]: `react-native run-ios --scheme ${appName}-${cap} --mode Debug-${cap}`,
-    [`start:${env.name}`]: 'react-native start',
-  };
+/** True for `android:<env>`, `ios:<env>:release`, `start:<env>` and the like. */
+function isScriptOf(key: string, env: string): boolean {
+  const [kind = '', name] = key.split(':');
+  return ['android', 'ios', 'start'].includes(kind) && name === env;
 }
 
-const BUILT_IN = new Set(['dev', 'staging', 'prod']);
+/**
+ * The run and build scripts for `env`: a copy of those of the first env in `envs` that has some, so they
+ * always match what the project uses. Empty when no env has scripts.
+ */
+export function envScripts(scripts: Readonly<Record<string, string>>, envs: readonly TempoEnv[], env: TempoEnv, appName: string): Record<string, string> {
+  const source = envs.find(({ name }) => Object.keys(scripts).some((key) => isScriptOf(key, name)));
+  if (!source) return {};
+  const cap = capitalize(source.name);
+  // `dev`, `devDebug`, `Debug-Dev` and `assembleDevRelease`, but not `/dev/null`. The app name comes first
+  // because it can contain the env name too (`MyDev-Dev`).
+  const names = new RegExp(`(\\b${appName}(?=[-.]))|(?:(?<![/\\w])${source.name}|(?<![A-Z0-9])${cap})(?=\\b|Debug|Release)`, 'g');
+  const idSuffix = env.suffix.replace(/^\./, '');
+  const copies = Object.entries(scripts).filter(([key]) => isScriptOf(key, source.name));
+  return Object.fromEntries(
+    copies.map(([key, command]) => {
+      let copy = command
+        .replace(/ --appIdSuffix \S+/, '')
+        .replace(names, (match, app?: string) => app ?? (match === cap ? capitalize(env.name) : env.name));
+      if (idSuffix && copy.includes('run-android')) copy = copy.replace(/--mode \S+/, `$& --appIdSuffix ${idSuffix}`);
+      return [key.replace(`:${source.name}`, `:${env.name}`), copy];
+    }),
+  );
+}
 
 /** Arguments for `scripts/native/ios-envs.rb`; `--meta` only covers envs the script does not know itself. */
 export function iosEnvsArgs(tempo: TempoJson): string[] {
@@ -136,7 +147,7 @@ export function iosEnvsArgs(tempo: TempoJson): string[] {
   const pairs = tempo.envs.map((env) => `${env.name}:${capitalize(env.name)}`).join(',');
   const meta: Record<string, { display_name: string; url_scheme: string; bundle_suffix: string }> = {};
   for (const env of tempo.envs) {
-    if (!BUILT_IN.has(env.name)) {
+    if (!BUILT_IN_ENVS.includes(env.name)) {
       meta[env.name] = { display_name: env.displayName, url_scheme: env.scheme, bundle_suffix: env.suffix };
     }
   }
@@ -210,7 +221,7 @@ async function syncNative(dir: string, tempo: TempoJson, options: EnvOptions): P
   if (!options.skipIcons) await runIcons(dir, { runner, json: options.json });
 }
 
-/** Adds an env to `.tempo.json`, Gradle, package scripts, `.env.<name>`, iOS configs and icons. */
+/** Adds an env to `.tempo.json`, Gradle, package scripts, the lists in `ENV_LISTS`, `.env.<name>`, iOS configs and icons. */
 export async function addEnv(dir: string, input: EnvInput, options: EnvOptions = {}): Promise<TempoEnv> {
   const tempo = await readTempoJson(dir);
   if (tempo.envs.some((env) => env.name === input.name)) {
@@ -221,9 +232,12 @@ export async function addEnv(dir: string, input: EnvInput, options: EnvOptions =
   await writeTempoJson(dir, next);
   await editGradle(dir, (text) => addGradleFlavor(text, env));
   await updatePackageScripts(dir, (scripts) => {
-    Object.assign(scripts, envScripts(env, tempo.app.name));
+    const added = envScripts(scripts, tempo.envs, env, tempo.app.name);
+    if (Object.keys(added).length === 0) options.warn?.(`Added no scripts for "${env.name}": package.json has none of another env to copy.`);
+    Object.assign(scripts, added);
     if ('ios:envs' in scripts) scripts['ios:envs'] = iosEnvsScript(next);
   });
+  await syncEnvLists(dir, next, options.warn);
   await createEnvFile(dir, env);
   await syncNative(dir, next, options);
   return env;
@@ -239,9 +253,10 @@ export async function removeEnv(dir: string, name: string, options: EnvOptions =
   await writeTempoJson(dir, next);
   await editGradle(dir, (text) => removeGradleFlavor(text, name));
   await updatePackageScripts(dir, (scripts) => {
-    for (const key of Object.keys(envScripts(env, tempo.app.name))) Reflect.deleteProperty(scripts, key);
+    for (const key of Object.keys(scripts)) if (isScriptOf(key, name)) Reflect.deleteProperty(scripts, key);
     if ('ios:envs' in scripts) scripts['ios:envs'] = iosEnvsScript(next);
   });
+  await syncEnvLists(dir, next, options.warn);
   const cap = capitalize(name);
   await removePath(path.join(dir, `.env.${name}`));
   await removePath(path.join(dir, `android/app/src/${name}`));

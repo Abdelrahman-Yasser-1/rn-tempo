@@ -59,7 +59,7 @@ const EnvSchema = z
     }
   });
 
-export type Env = z.infer<typeof EnvSchema>;
+export type Env = Omit<z.infer<typeof EnvSchema>, 'APP_ENV'> & { APP_ENV: AppEnv };
 
 /** Thrown by `parseEnv` for a misconfigured build; `issues` are the Zod issues behind the message. */
 export class EnvError extends Error {
@@ -81,3 +81,9 @@ export function parseEnv(raw: Record<string, unknown>): Env {
   }
   return parsed.data;
 }
+
+/**
+ * The environments of this project, plus the three of the template. Its code compares with those names, and that
+ * must compile in a project that removed one. `EnvSchema` still rejects a removed environment at startup.
+ */
+type AppEnv = z.infer<typeof EnvSchema>['APP_ENV'] | 'dev' | 'staging' | 'prod';

@@ -32,7 +32,7 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 
 <AnnotatedCode file="template/src/config/parseEnv.ts" highlight="13-16,52-60,77-83">
   <Note line={5}>Env values are always text, so `true` and `false` are converted here.</Note>
-  <Note line={15}>Only these three names are accepted.</Note>
+  <Note line={15}>Only these names are accepted. `tempo env add` and `tempo env remove` update the list.</Note>
   <Note line={24}>Text becomes a number. A key with a default may be missing.</Note>
   <Note line={53}>A rule across two keys: pinning needs at least two pins.</Note>
   <Note line={77}>A plain function, so a test can call it with any object.</Note>
@@ -44,7 +44,7 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 
 | Key | What it does |
 | --- | --- |
-| `APP_ENV` | `dev`, `staging` or `prod` |
+| `APP_ENV` | The name of the environment: `dev`, `staging`, `prod` or one you added |
 | `API_BASE_URL` | Address of your API |
 | `API_TIMEOUT_MS` | How long a request may take |
 | `APP_CONFIG_PATH` | Path of the remote config, added to the API address |
@@ -68,15 +68,21 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 
 ## Add another environment
 
-[`tempo env add qa`](/docs/cli/env) creates the env file, the native setup and the scripts. A few lists of names are left for you:
+[`tempo env add qa`](/docs/cli/env) creates the env file, the native setup and the scripts, and adds the name to every list that needs it. If it warns that it could not find a list, because you rewrote that code, add the name there yourself.
 
-| File | Add |
+Then do these steps:
+
+1. Fill in `.env.qa`.
+2. Run `yarn pods` on a Mac.
+3. If the environment has its own Firebase files, add `firebase/qa/` to `.gitignore`.
+
+If GitHub builds the environment, it also needs these:
+
+| What | Why |
 | --- | --- |
-| `src/config/parseEnv.ts` | The name in the `APP_ENV` list. Without it the app stops at startup |
-| `src/features/debug/screens/DebugMenuScreen/DebugMenuScreen.tsx` | The end of the app id, in `BUNDLE_SUFFIX`. `yarn typecheck` reminds you |
-| `ios/Podfile` | The debug and release configurations, then run `yarn pods` |
-| `fastlane/Fastfile` | An entry in `ENVS`, if you release this environment |
-| `.github/workflows/build.yml` | The name in the options of the `env` input, if GitHub builds it |
+| The secret `ENV_FILE_QA`, with the content of `.env.qa` | Without it, the build uses the file of staging |
+| The secrets `FIREBASE_ANDROID_QA` and `FIREBASE_IOS_QA` | Only with Firebase. Without them, the build uses the files of staging |
+| `FIREBASE_APP_ID_QA_ANDROID` and `FIREBASE_APP_ID_QA_IOS`, as secrets and as lines in the two Fastlane steps of `.github/workflows/build.yml` | Only for the `beta` lane. Without them, the lane stops and names the missing one |
 
 ## Comments
 
