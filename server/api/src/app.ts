@@ -6,6 +6,7 @@ import { serve, setup } from 'swagger-ui-express';
 import { portalRouter } from './features/admins/portal.ts';
 import { appConfigRoutes } from './features/app-config/routes.ts';
 import { createCodes } from './features/auth/codes.ts';
+import { createPasswords } from './features/auth/passwords.ts';
 import { authRoutes } from './features/auth/routes.ts';
 import { createSessions } from './features/auth/sessions.ts';
 import { contentRoutes } from './features/content/routes.ts';
@@ -52,11 +53,12 @@ export function createApp(deps: AppDeps): Express {
   const sessions = createSessions(deps);
   const users = createUsers(deps);
   const codes = createCodes(deps);
+  const passwords = createPasswords({ ...deps, codes });
 
   const v1 = Router();
   const mount = createMount(v1, sessions.authenticate);
   healthRoutes(mount, deps);
-  authRoutes(mount, { users, codes, sessions });
+  authRoutes(mount, { users, codes, sessions, passwords });
   userRoutes(mount, { users, codes });
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);

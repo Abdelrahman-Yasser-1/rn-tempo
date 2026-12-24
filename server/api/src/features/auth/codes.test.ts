@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
-import { register, startApi, type TestApi } from '../../../test/api.ts';
+import { lastCode as codeFor, register, startApi, type TestApi } from '../../../test/api.ts';
 
 let api: TestApi;
 beforeAll(async () => {
@@ -11,10 +11,7 @@ afterAll(() => api.stop());
 const post = (path: string, body: object, language = 'en') =>
   api.request.post(`/api/v1/auth/${path}`).set('Accept-Language', language).send(body);
 
-function lastCode(email: string): string {
-  const mail = api.mails.findLast(({ to }) => to === email);
-  return /\d{6}/.exec(mail?.text ?? '')?.[0] ?? 'no code';
-}
+const lastCode = (email: string) => codeFor(api, email);
 
 const verify = async (target: string, code: string, purpose = 'register') =>
   (await post('otp/verify', { target, code, purpose })).body as unknown;

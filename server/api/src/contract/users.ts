@@ -9,7 +9,7 @@ export const emailInput = z.string().trim().toLowerCase().max(TEXT_MAX).pipe(z.e
 export const usernameInput = z.string().trim().toLowerCase().min(1).max(50);
 const nameInput = z.string().trim().min(2).max(50);
 /** The same rules as the app's `passwordSchema`. */
-const passwordInput = z
+export const passwordInput = z
   .string()
   .min(8)
   .max(TEXT_MAX)

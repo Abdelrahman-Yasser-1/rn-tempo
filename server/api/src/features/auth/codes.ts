@@ -1,6 +1,7 @@
 import type { CodePurpose } from '../../contract/auth.ts';
 import type { AppDeps } from '../../app.ts';
 import { secondsAfter } from '../../shared/clock.ts';
+import type { Tables } from '../../shared/database.ts';
 import { codeMail } from './mails.ts';
 import { deriveKey, keyedHash, randomCode, sameHash } from '../../shared/secrets.ts';
 
@@ -49,33 +50,57 @@ export function createCodes({ env, db, clock, mailer, logger }: AppDeps) {
     return RESEND_SECONDS;
   }
 
-  async function verify(target: string, purpose: CodePurpose, code: string): Promise<boolean> {
-    const now = clock();
-    const row = await codes.first({ target, purpose });
-    if (!row || row.consumedAt || row.expiresAt <= now || row.attempts >= MAX_ATTEMPTS) {
-      return false;
+  /**
+   * The row of a code, if the code is right. It counts the try before it looks at the code: of two
+   * tries at once only one counts and goes on.
+   */
+  async function find(tables: Tables, target: string, purpose: CodePurpose, code: string) {
+    const row = await tables.OneTimeCode.first({ target, purpose });
+    if (!row || row.consumedAt || row.expiresAt <= clock() || row.attempts >= MAX_ATTEMPTS) {
+      return undefined;
     }
-    // Counts the try before looking at the code. Of two tries at once only one counts and goes on.
     const { id, attempts, codeHash } = row;
-    const counted = await codes
-      .where({ id, attempts, codeHash })
-      .updateAll({ attempts: attempts + 1 });
-    if (counted.length === 0 || !sameHash(codeHash, keyedHash(key, code))) {
+    const counted = await tables.OneTimeCode.where({ id, attempts, codeHash }).updateAll({
+      attempts: attempts + 1,
+    });
+    return counted.length > 0 && sameHash(codeHash, keyedHash(key, code)) ? row : undefined;
+  }
+
+  /** Uses a code up, and says whether it was right. */
+  async function spend(
+    tables: Tables,
+    target: string,
+    purpose: CodePurpose,
+    code: string,
+  ): Promise<boolean> {
+    const row = await find(tables, target, purpose, code);
+    if (!row) {
       return false;
     }
     // Another try can have come between the two steps, so only the one that marks the code gets in.
-    const marked = await codes
-      .where({ id, codeHash })
+    const marked = await tables.OneTimeCode.where({ id: row.id, codeHash: row.codeHash })
       .where((code) => code.consumedAt.isNull())
-      .updateAll({ consumedAt: now });
-    if (marked.length === 0) {
-      return false;
-    }
-    if (purpose === 'register') {
-      await db.orm.public.User.where({ email: target }).updateAll({ emailVerifiedAt: now });
-    }
-    return true;
+      .updateAll({ consumedAt: clock() });
+    return marked.length > 0;
   }
 
-  return { send, verify };
+  /** Whether a code is right. One for a new password stays valid, because the reset sends it again. */
+  async function verify(target: string, purpose: CodePurpose, code: string): Promise<boolean> {
+    if (purpose === 'reset-password') {
+      const row = await find(db.orm.public, target, purpose, code);
+      if (row) {
+        // Gives the try back: only wrong codes count.
+        const { id, attempts, codeHash } = row;
+        await codes.where({ id, codeHash, attempts: attempts + 1 }).updateAll({ attempts });
+      }
+      return row !== undefined;
+    }
+    const isRight = await spend(db.orm.public, target, purpose, code);
+    if (isRight) {
+      await db.orm.public.User.where({ email: target }).updateAll({ emailVerifiedAt: clock() });
+    }
+    return isRight;
+  }
+
+  return { send, spend, verify };
 }
