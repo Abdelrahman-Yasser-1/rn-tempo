@@ -64,8 +64,9 @@
   outline-color: var(--error);
 }
 
-/* The element is `ltr`, so its text starts where the label starts only with this. */
-:root[dir='rtl'] .input[dir='ltr'] {
+/* The element is `ltr`, so its text starts where the label starts only with this. Prose has a `lang`, and
+   starts where its own language starts. */
+:root[dir='rtl'] .input[dir='ltr']:not([lang]) {
   text-align: end;
 }
 
@@ -242,6 +243,12 @@
   display: grid;
   grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr);
   gap: var(--space-sm) var(--space-xl);
+}
+
+@media (max-width: 40rem) {
+  .facts {
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  }
 }
 
 .facts dt {
