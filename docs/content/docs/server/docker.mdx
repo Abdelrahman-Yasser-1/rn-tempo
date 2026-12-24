@@ -1,6 +1,6 @@
 ---
 title: Docker
-description: Run the API, its database and a mail catcher in containers, with development or production settings.
+description: Run the API, the portal, their database and a mail catcher in containers, with development or production settings.
 ---
 
 You do not need Docker to work on the server; [yarn db:local](/docs/server#start-it) is enough. Use it when you want the same PostgreSQL as production, or want to check the images before you deploy them.
@@ -21,13 +21,19 @@ Add the demo data from a second terminal:
 docker compose --profile dev run --rm migrate node scripts/seed.ts
 ```
 
+The [portal](/docs/server/portal) is at `https://localhost:8443`. Make its first account from a second terminal too:
+
+```sh
+docker compose --profile dev run --rm migrate node scripts/create-owner.ts
+```
+
 There are two profiles. Run one at a time.
 
 | | `dev` | `prod-like` |
 | --- | --- | --- |
 | Settings | `APP_ENV=dev` | `APP_ENV=prod` |
 | `http://localhost:4000` | yes | no |
-| `https://localhost:8443` | yes | yes |
+| `https://localhost:8443`, the portal | yes | yes |
 | `/docs` | yes | no |
 
 `prod-like` shows how the API behaves in production, on your own computer. Do not use this file on a public server: its database password is `postgres`.
@@ -39,8 +45,9 @@ There are two profiles. Run one at a time.
 | `postgres` | The database. The data stays in a volume when you stop the containers |
 | `migrate` | Applies the migrations, then ends. The API waits for it |
 | `api` | The API. It runs as a normal user, with a read-only file system |
-| `mail` | Catches every mail. Read the codes on `http://localhost:8025` |
-| `caddy` | Adds HTTPS |
+| `portal` | The files of the website |
+| `mail` | Catches every mail. Read the codes and invites on `http://localhost:8025` |
+| `caddy` | Adds HTTPS. It sends `/api` to the API and everything else to the portal |
 
 To start again with an empty database, run `docker compose --profile dev down --volumes`. This deletes the data.
 
@@ -54,7 +61,7 @@ docker compose --profile dev cp caddy:/data/caddy/pki/authorities/local/root.crt
 
 On a Mac, open `root.crt` in Keychain Access and set it to **Always Trust**. Delete the file afterwards.
 
-The API also answers on `https://api.tempo.test:8443` when you add `127.0.0.1 api.tempo.test` to `/etc/hosts`.
+The API also has an address of its own, `https://api.tempo.test:8443`, when you add `127.0.0.1 api.tempo.test` to `/etc/hosts`.
 
 ## Check the images
 

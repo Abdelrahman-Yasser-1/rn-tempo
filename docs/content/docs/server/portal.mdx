@@ -1,0 +1,60 @@
+---
+title: Portal
+description: The website where your team looks after users, app settings and feature flags.
+---
+
+`server/portal/` is a small website for your team. It works on a phone, follows the computer's light or dark setting, and speaks English and Arabic.
+
+![The app settings page. A line for iOS and one for Android show which versions open and which must update first](/images/portal-app-settings.webp)
+
+## Open it
+
+Start the database and the API as on the [server page](/docs/server#start-it). Then make the first account, and start the portal in one more terminal:
+
+```sh
+cd server
+yarn create-owner
+yarn portal      # http://localhost:5173
+```
+
+Use `localhost`, not `127.0.0.1`: the API accepts changes from one address only. Invites arrive as files in `api/.mail`.
+
+## What is in it
+
+| Page | What you do there |
+| --- | --- |
+| Overview | See if the app is open, and count people and content |
+| Users | Find somebody, disable the account, or sign them out everywhere |
+| App settings | Set the oldest version that still works, close the app for maintenance, and set the store addresses |
+| Feature flags | Turn a feature on or off without a new version of the app |
+| Admins | Invite people, change a role, or disable an account |
+| Audit log | See who changed what, and when |
+
+The menu shows only what a role may use. [Portal access](/docs/server/portal-access) has the table of roles.
+
+Phones read the settings and flags when the app starts, so a change reaches people at their next start. The portal asks before it saves something that shuts people out: a higher oldest version, or maintenance.
+
+If two people change the settings at the same time, both changes stay. If both change the same value, the last one wins.
+
+## How it is built
+
+| Folder in `server/portal/src` | What is in it |
+| --- | --- |
+| `app/` | The menu, the list of pages and the routes |
+| `features/<name>/` | One folder per page, with its parts, requests, styles and tests |
+| `shared/` | The API client, texts, colours and shared parts such as `Table` and `Button` |
+
+- **Types come from the API.** `request(listAdmins, …)` takes an endpoint from `server/api/src/contract/`. If the endpoint changes, the portal does not compile until it follows.
+- **The portal never decides who may do what.** It hides what a role cannot use, and the API checks every request again.
+- **The tests use the real API.** They run it with a database in memory, so nothing about the answers is made up.
+- **The colours are the app's colours.** They are in `src/shared/styles/tokens.css`.
+
+## Add a page
+
+1. Describe and connect the [endpoint](/docs/server/portal-access#add-an-endpoint-for-the-portal).
+2. Make a folder in `src/features/` with the page.
+3. Add its texts to `en.ts` and `ar.ts` in `src/shared/i18n/`. A missing text does not compile.
+4. Add it to `src/app/pages.tsx` with the permission it needs. That adds the route and the menu entry.
+5. Add it to the lists in `src/app/app.test.tsx`. They check the menu of every role, and the page with an accessibility checker in both languages.
+
+Next: [who may use it](/docs/server/portal-access).

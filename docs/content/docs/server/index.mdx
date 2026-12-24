@@ -3,7 +3,7 @@ title: Server
 description: A real API for your app, in the server folder. What it gives you, how to start it and how to point the app at it.
 ---
 
-`server/` is a real API with a database. It answers every request the app already makes, so you can deploy it and grow it with your product.
+`server/` is a real API with a database. It answers every request the app already makes, so you can deploy it and grow it with your product. It comes with a [portal](/docs/server/portal): a website where your team looks after users, app settings and feature flags.
 
 It is optional. A project has it when you create it with `--with-backend`:
 
@@ -67,7 +67,8 @@ Run them in `server/`.
 | `yarn dev` | Runs the API and restarts it on a change |
 | `yarn db:local` | Runs a PostgreSQL database without Docker. The data stays in `api/.data` |
 | `yarn seed` | Adds demo data. It refuses to run in production |
-| `yarn create-owner` | Makes the first account of the [portal](/docs/server/portal-access) |
+| `yarn create-owner` | Makes the first account of the portal |
+| `yarn portal` | Runs the [portal](/docs/server/portal) on `http://localhost:5173` |
 | `yarn test` | Runs the tests. No database to start first |
 | `yarn verify` | Types, lint, format, OpenAPI file and tests |
 
