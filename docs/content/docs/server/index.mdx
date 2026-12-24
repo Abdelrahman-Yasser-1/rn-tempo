@@ -31,7 +31,7 @@ You need Node 24.11 or newer. You do not need Docker.
 ```sh
 cd server
 yarn install
-yarn setup       # writes api/.env with a random secret
+yarn setup       # writes api/.env with random secrets
 yarn db:local    # a PostgreSQL database. Leave it running
 ```
 
@@ -67,6 +67,7 @@ Run them in `server/`.
 | `yarn dev` | Runs the API and restarts it on a change |
 | `yarn db:local` | Runs a PostgreSQL database without Docker. The data stays in `api/.data` |
 | `yarn seed` | Adds demo data. It refuses to run in production |
+| `yarn create-owner` | Makes the first account of the [portal](/docs/server/portal-access) |
 | `yarn test` | Runs the tests. No database to start first |
 | `yarn verify` | Types, lint, format, OpenAPI file and tests |
 

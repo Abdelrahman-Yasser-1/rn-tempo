@@ -1,0 +1,32 @@
+---
+title: "ADR-027: The portal has its own accounts, its own cookie and one address"
+description: "Why admins are not users with a flag, and why the API allows no other site"
+---
+
+- **Status:** accepted · 2026-12-24
+
+## Context
+
+A few people on a team can disable users and change what every phone reads at its next start. A mistake or a stolen password there costs more than anywhere else in the project.
+
+## Decision
+
+- **Admins have their own tables.** A user of the app cannot become an admin through a bug in a profile form. The app's tokens open no portal endpoint, and the portal's cookie opens no app endpoint.
+- **A second factor for everyone, from the first day.** The account does not exist before the second factor works, so there is no state in between to protect.
+- **Sessions are rows in the database,** not signed tokens. A disabled admin is out with the next request.
+- **The portal and the API share one address.** Caddy passes `/api` on. The cookie can then be `SameSite=Strict`, and the API allows no other site to read an answer.
+- **An endpoint cannot forget its permission or its log entry.** The type of the endpoint asks for the permission, and the type of a write asks for the entry.
+- **The second factor has its own secret.** `AUTH_SECRET` can be changed to sign all users out, without locking the team out.
+- **No owner by request.** Only a command with access to the database makes or changes an owner.
+
+## Consequences
+
+- Losing `PORTAL_SECRET` means that every admin starts again.
+- Somebody who knows an admin's address can lock that account for 15 minutes at a time. The owner sees each lock in the audit log.
+- An admin who is also a user of the app has two accounts.
+
+## Alternatives
+
+- **A `role` on the user:** fewer tables, but one missing check in the app's code would open the portal.
+- **JWT for the portal:** saves one query per request, and keeps a disabled admin signed in until it expires.
+- **SSO:** better for larger teams. It is left to a later recipe, because it needs a provider.
