@@ -114,9 +114,9 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `server/api`.
 
 ## Phase E: Docker (`ws15/e-docker`)
-- [ ] **T15.E1** (AC-B-1, AC-B-9) Dockerfiles, the `compose.yaml` profiles `dev` and `prod-like`, and the Caddyfile.
+- [x] **T15.E1** (AC-B-1, AC-B-9) Dockerfiles, the `compose.yaml` profiles `dev` and `prod-like`, and the Caddyfile.
   - Commit: `feat(docker): add images and compose`.
-- [ ] **T15.E2** Trivy scan in CI and a GHCR build-and-push workflow.
+- [x] **T15.E2** Trivy scan in CI and a GHCR build-and-push workflow. The workflow is in `server/.github/workflows`, for created projects. It has not been run.
   - Commit: `ci(backend): scan and publish images`.
   - Docs: `server/docker` and `recipes/deploy-server`.
 
