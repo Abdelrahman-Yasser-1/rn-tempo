@@ -2428,3 +2428,9 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Rule:** feature screens, components, hooks and utils live in their feature. `src/shared` holds only what several features use. `src/app` holds only what runs before or around the navigator. See ADR-024.
     - **Moves:** `DebugMenuScreen`, `NetworkLogScreen`, the API source controls and the shake hook → `features/debug`; `WebViewScreen` → `features/webview`; `DynamicFormFlowScreen` and the flows → `features/dynamic-forms`; `AuthLayout` → `features/auth/components`.
     - **C5 changes:** the comment of `app/screens`, and an optional story in feature components. A shared component module no longer has a `screens` folder.
+66. **Backend phases D to I, updated design (owner, 2026-12-24).**
+    - `specs/ws15-backend/design.md` updates Tier 2 of the spec and wins where the two differ.
+    - **Contract:** the API owns its Zod schemas. A test checks its responses against the app's own schemas. No shared package comes back.
+    - **Order:** server with Docker and `--with-backend` (D, E, part of I) → portal (F, G) → content (H) → Strapi (H2, `--cms`). `--with-backend` moves forward so that the first part can be used on its own.
+    - **Dropped:** the portal's Dev API page (T15.G3), because Mockrain has its own dashboard, and hand-written collection generators: OpenAPI is the one generated file.
+    - **Database:** Prisma 8 on PostgreSQL 18.

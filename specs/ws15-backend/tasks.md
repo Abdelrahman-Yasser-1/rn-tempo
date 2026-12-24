@@ -95,6 +95,8 @@ These phases build the deployable Express + Postgres backend. They run **after W
 - **G (portal UI):** reuses the WS17 design system instead of a separate look.
 - **I1:** `@rn-tempo/dev-api` was removed in T15.Z9, so I1 keeps only `--with-backend` and `--cms`.
 
+Read [`design.md`](design.md) first (amendment 66). `--with-backend` from T15.I1 and its test from T15.I2 are built right after phase E.
+
 ## Phase D: backend API foundation (`ws15/d-api`)
 - [ ] **T15.D1** (AC-B-8) `backend/api` skeleton.
   - env for dev, staging and prod; `pino` with redaction; helmet, CORS and limits; problem+json; `/api/v1/health`.
@@ -135,8 +137,7 @@ These phases build the deployable Express + Postgres backend. They run **after W
   - Commits: `feat(portal): add portal shell and sign-in`, `ci(backend): add portal pipeline`.
 - [ ] **T15.G2** Pages: overview, users, app config, flags, admins and roles, and audit log.
   - Commits: one per 1–2 pages, `feat(portal): add <page> page`.
-- [ ] **T15.G3** Optional Dev API page.
-  - Commit: `feat(portal): add dev api page`.
+- [x] **T15.G3** Dropped (amendment 66): Mockrain has its own dashboard. Only the docs page stays.
   - Docs: `backend/portal`.
 
 ## Phase H: CMS in the portal (`ws15/h-cms`)
