@@ -96,3 +96,61 @@ model ContentEntry {
 
   @@unique([type, slug])
 }
+
+/// A person who may use the portal. Not a user of the app.
+model Admin {
+  id              Int            @id @default(autoincrement())
+  /// Always lower case.
+  email           String         @unique
+  name            String
+  /// `owner`, `admin`, `editor`, `support` or `viewer`. See `features/admins/roles.ts`.
+  role            String
+  passwordHash    String
+  /// The key of the authenticator app, encrypted with `PORTAL_SECRET`.
+  secondFactor    String
+  /// The time step of the last accepted code. Older ones are refused.
+  lastStep        Int?
+  /// Wrong passwords and codes since the last sign-in.
+  failedAttempts  Int            @default(0)
+  lockedUntil     DateTime?
+  disabledAt      DateTime?
+  createdAt       DateTime       @default(now()) @onCreate(now())
+  sessions        AdminSession[]
+}
+
+model AdminSession {
+  id        Int      @id @default(autoincrement())
+  adminId   Int
+  tokenHash String   @unique
+  expiresAt DateTime
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+/// The last invite sent to an address. A new one replaces it.
+model AdminInvite {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  role         String
+  tokenHash    String   @unique
+  /// Becomes the second factor of the admin who accepts.
+  secondFactor String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now()) @onCreate(now())
+}
+
+/// Who changed what. Rows are only ever added.
+model AuditEntry {
+  id        Int      @id @default(autoincrement())
+  at        DateTime
+  /// The name stays readable when the admin changes or goes.
+  adminId   Int?
+  adminName String
+  /// `user.disable`, `flags.update`, …
+  action    String
+  /// `user:12`. Never an email address or a name of an app user.
+  target    String
+  /// `{ "field": { "from": …, "to": … } }`
+  changes   Json
+}
