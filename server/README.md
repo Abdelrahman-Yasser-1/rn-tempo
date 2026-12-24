@@ -24,4 +24,6 @@ yarn create-owner   # once: your account
 yarn portal         # http://localhost:5173
 ```
 
+Is there a `compose.override.yaml` here? Then the team writes content in Strapi. After `yarn setup`, start everything with `docker compose --profile dev up --build`, and open `https://localhost:8444/admin`.
+
 Before you push: `yarn verify`.
