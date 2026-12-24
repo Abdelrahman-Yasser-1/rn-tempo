@@ -1,0 +1,73 @@
+name: Server
+
+# `src/` is here because the contract test reads the app's schemas.
+on:
+  pull_request:
+    paths: [server/**, src/**, .github/workflows/server*.yml]
+  push:
+    branches: [main]
+    paths: [server/**]
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (typecheck, lint, format, tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          cache-dependency-path: |
+            yarn.lock
+            server/yarn.lock
+      # The app's packages, for the schemas that the contract test reads.
+      - run: yarn install --immutable
+      - run: yarn install --immutable
+        working-directory: server
+      - run: yarn verify
+        working-directory: server
+      # The same tests on a real PostgreSQL, where several requests really run at once.
+      - run: yarn test
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable
+
+  images:
+    name: Images
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Write api/.env
+        run: node api/scripts/setup.ts
+      - name: Use the API with production settings
+        run: docker/smoke.sh prod-like
+      # Pinned to a commit: the tags of this action were once moved to harmful code.
+      - name: Scan the API image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: tempo-server/api
+          version: v0.77.0
+          severity: CRITICAL
+          exit-code: '1'
