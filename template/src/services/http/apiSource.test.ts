@@ -1,12 +1,11 @@
-import { Platform } from 'react-native';
-
 import { initStorage, storage } from '@services/storage/storage';
 
 import {
   API_SOURCE_KEY,
   BACKEND_URL_KEY,
-  defaultBackendUrl,
+  DEFAULT_BACKEND_URL,
   isApiSource,
+  isLocalAddress,
   readApiSource,
   readBackendUrl,
   writeApiSource,
@@ -46,21 +45,34 @@ describe('apiSource storage', () => {
     expect(isApiSource(undefined)).toBe(false);
   });
 
-  test('the backend URL defaults per platform', () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    expect(defaultBackendUrl()).toBe('https://localhost:8443');
-    expect(readBackendUrl()).toBe('https://localhost:8443');
-    jest.replaceProperty(Platform, 'OS', 'android');
-    expect(defaultBackendUrl()).toBe('https://10.0.2.2:8443');
-    expect(readBackendUrl()).toBe('https://10.0.2.2:8443');
-  });
-
   test('a stored backend URL wins, trimmed; an empty one restores the default', () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    writeBackendUrl('  https://192.168.1.20:8443  ');
-    expect(readBackendUrl()).toBe('https://192.168.1.20:8443');
+    expect(readBackendUrl()).toBe(DEFAULT_BACKEND_URL);
+    writeBackendUrl('  https://192.168.1.20:8555  ');
+    expect(readBackendUrl()).toBe('https://192.168.1.20:8555');
     writeBackendUrl('   ');
     expect(storage.getString(BACKEND_URL_KEY)).toBeUndefined();
-    expect(readBackendUrl()).toBe('https://localhost:8443');
+    expect(readBackendUrl()).toBe(DEFAULT_BACKEND_URL);
+  });
+});
+
+describe('isLocalAddress', () => {
+  test.each([
+    'http://localhost:8555',
+    'http://127.0.0.1:4000/api/v1',
+    'https://10.0.2.2:8555',
+    'https://192.168.1.20:8555',
+    'https://172.20.10.2:8555',
+    'https://my-mac.local:8555',
+  ])('%s is on the network of the developer', (url) => {
+    expect(isLocalAddress(url)).toBe(true);
+  });
+
+  test.each([
+    'https://api.example.com',
+    'https://localhost.example.com',
+    'https://172.32.0.1',
+    'https://mockrain.example.com/b/localhost',
+  ])('%s is not', (url) => {
+    expect(isLocalAddress(url)).toBe(false);
   });
 });

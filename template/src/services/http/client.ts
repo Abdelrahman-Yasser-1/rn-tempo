@@ -30,6 +30,18 @@ function backendBaseUrl(): string | undefined {
   return undefined;
 }
 
+/** Dev builds only: whether the requests go to a server that the developer has to start. */
+function isLocalBackend(): boolean {
+  if (__DEV__ && !isProd) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- guarded require keeps the api source out of release bundles
+    const { isLocalAddress } = require('./apiSource') as {
+      isLocalAddress: (url: string) => boolean;
+    };
+    return isLocalAddress(resolveBaseUrl());
+  }
+  return false;
+}
+
 /**
  * Debug-menu choice (non-prod only): the Mockrain URL when that API source is picked, otherwise the
  * base URL override, falling back to `ENV.API_BASE_URL`; read once per launch.
@@ -250,7 +262,7 @@ httpClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     const apiError = normalizeError(error);
-    if (apiError.code === 'NETWORK' && backendBaseUrl() !== undefined) {
+    if (apiError.code === 'NETWORK' && isLocalBackend()) {
       throw new ApiError({ code: 'NETWORK', message: apiError.message, isDevBackend: true });
     }
     throw apiError;
