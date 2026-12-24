@@ -1,7 +1,8 @@
 # The server on your own computer, in containers.
 #
 #   yarn setup                                once: writes api/.env
-#   docker compose --profile dev up           the API on http://localhost:4000
+#   docker compose --profile dev up           the API on http://localhost:4000,
+#                                             the portal on https://localhost:8443
 #   docker compose --profile prod-like up     the same images with production settings, only over HTTPS
 #
 # Run one profile at a time. This file is not for a public server: its database password is not a secret.
@@ -9,6 +10,10 @@ name: tempo-server
 
 x-database: &database
   DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable
+
+# Where the browser finds the portal here. `api/.env` has the address of `yarn portal`.
+x-portal: &portal
+  PORTAL_ORIGIN: https://localhost:8443
 
 x-api: &api
   build:
@@ -64,7 +69,7 @@ services:
     <<: *api
     profiles: [dev]
     environment:
-      <<: *database
+      <<: [*database, *portal]
       APP_ENV: dev
       PORT: 4000
       MAIL_URL: smtp://mail:1025
@@ -76,13 +81,22 @@ services:
     <<: *api
     profiles: [prod-like]
     environment:
-      <<: *database
+      <<: [*database, *portal]
       APP_ENV: prod
       PORT: 4000
-      # `api/.env` has the address for development, and production accepts only https.
-      PORTAL_ORIGIN: https://localhost:8443
       MAIL_URL: smtp://mail:1025
       TRUST_PROXY: 1
+
+  portal:
+    profiles: [dev, prod-like]
+    build:
+      context: .
+      dockerfile: docker/portal.Dockerfile
+    image: tempo-server/portal
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
 
   # Catches every mail. Read them on http://localhost:8025.
   mail:
