@@ -32,6 +32,10 @@ Rules for an adapter, the same as the built-in ones:
 
 ## Strapi
 
+<Callout title="Do you use the template's server?">
+  Then you need no adapter. The [server reads from Strapi](/docs/server/strapi) and the app does not change.
+</Callout>
+
 Strapi v5 has a REST API. Content types are private by default. In the admin panel, open **Settings, Users & Permissions plugin, Roles, Public** and tick `find` and `findOne` for your content type. The app then reads without a token. Do not put a Strapi API token in the app: an API token can be made read-only, but it still identifies a user of your CMS, and the Public role is the right fit for content any visitor may see.
 
 What the adapter relies on (from the Strapi docs):

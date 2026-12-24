@@ -8,6 +8,7 @@
     "portal",
     "portal-access",
     "content",
+    "strapi",
     "docker"
   ]
 }
