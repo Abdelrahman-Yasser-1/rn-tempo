@@ -25,6 +25,9 @@ export class Problem extends Error {
 }
 
 function send(response: Response, problem: Problem): void {
+  if (problem.status === 401) {
+    response.set('WWW-Authenticate', 'Bearer');
+  }
   response
     .status(problem.status)
     .type('application/problem+json')

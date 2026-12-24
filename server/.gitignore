@@ -6,3 +6,4 @@ coverage/
 # Mail written during development, and the local database.
 .mail/
 .data/
+.yarn/

@@ -1,0 +1,26 @@
+import type { RequestHandler } from 'express';
+import { rateLimit } from 'express-rate-limit';
+
+import { Problem } from './problem.ts';
+
+const WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Allows `limit` requests per address in 15 minutes, counted in this process: two API instances
+ * allow twice as many. `failuresOnly` keeps an office behind one address from locking itself out.
+ */
+export function limitRequests(
+  limit: number,
+  { failuresOnly = false }: Readonly<{ failuresOnly?: boolean }> = {},
+): RequestHandler {
+  return rateLimit({
+    windowMs: WINDOW_MS,
+    limit,
+    skipSuccessfulRequests: failuresOnly,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_request, _response, next) => {
+      next(new Problem(429, 'Too many requests. Try again later'));
+    },
+  });
+}
