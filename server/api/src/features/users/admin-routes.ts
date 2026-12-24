@@ -6,6 +6,7 @@ import { disableUser, getUser, listUsers, revokeUserSessions } from '../../contr
 import type { AdminMount } from '../../shared/admin-mount.ts';
 import type { Tables } from '../../shared/database.ts';
 import { Problem } from '../../shared/problem.ts';
+import { endSessions } from '../auth/sessions.ts';
 
 type UserRow = Readonly<{
   id: number;
@@ -35,14 +36,6 @@ export function userAdminRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 
       throw new Problem(404, 'Not found');
     }
     return user;
-  }
-
-  /** Ends every session. Access tokens stop too, because each request looks at the session. */
-  async function signOutEverywhere(tables: Tables, userId: number): Promise<number> {
-    const ended = await tables.Session.where({ userId })
-      .where((row) => row.revokedAt.isNull())
-      .updateAll({ revokedAt: clock() });
-    return ended.length;
   }
 
   mount.read(listUsers, async ({ query: { search, page } }) => {
@@ -78,7 +71,7 @@ export function userAdminRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 
     const disabledAt = disabled ? (user.disabledAt ?? clock()) : null;
     await tables.User.where({ id }).updateAll({ disabledAt });
     if (disabled) {
-      await signOutEverywhere(tables, id);
+      await endSessions(tables, id, clock());
     }
     const changes = { disabled: { from: user.disabledAt !== null, to: disabled } };
     return {
@@ -89,7 +82,7 @@ export function userAdminRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 
 
   mount.write(revokeUserSessions, async ({ params: { id } }, tables) => {
     await find(tables, id);
-    const revoked = await signOutEverywhere(tables, id);
+    const revoked = await endSessions(tables, id, clock());
     return { reply: { revoked }, audit: { action: 'user.sign-out', target: `user:${id}` } };
   });
 }
