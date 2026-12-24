@@ -1,22 +1,13 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
+import type { Field } from '../../contract/admin/content-types.ts';
 import {
   DEFAULT_LOCALE,
   LOCALES,
   type ContentEntrySchema,
   type Locale,
 } from '../../contract/content.ts';
-
-/** The fields of each type. The app validates them with its own schema. */
-const FIELDS = {
-  announcement: ['title', 'body', 'image', 'ctaLabel', 'ctaUrl'],
-} as const;
-
-export function isContentType(type: string): type is keyof typeof FIELDS {
-  return Object.hasOwn(FIELDS, type);
-}
-
-const valuesSchema = z.partialRecord(z.enum(LOCALES), z.record(z.string(), z.json()));
+import { imageValue, readValue, valuesSchema } from './fields.ts';
 
 type Row = Readonly<{
   id: number;
@@ -27,19 +18,38 @@ type Row = Readonly<{
   updatedAt: Date;
 }>;
 
+type Options = Readonly<{
+  fields: readonly Field[];
+  locale: Locale;
+  /** The address of an image, for the one who asks. */
+  mediaUrl: (name: string) => string;
+}>;
+
 /** One entry in one language. What is not translated comes from English and is listed. */
-export function localize(row: Row, locale: Locale): z.input<typeof ContentEntrySchema> {
+export function localize(
+  row: Row,
+  { fields, locale, mediaUrl }: Options,
+): z.input<typeof ContentEntrySchema> {
   const values = valuesSchema.parse(row.values);
-  const fieldNames = isContentType(row.type) ? FIELDS[row.type] : [];
   const fallbackFields: string[] = [];
-  const fields: z.input<typeof ContentEntrySchema>['fields'] = {};
-  for (const name of fieldNames) {
-    const own = values[locale]?.[name] ?? null;
-    const fallback = values[DEFAULT_LOCALE]?.[name] ?? null;
+  const texts: z.input<typeof ContentEntrySchema>['fields'] = {};
+  for (const field of fields) {
+    const own = readValue(field, values[locale]);
+    const fallback = readValue(field, values[DEFAULT_LOCALE]);
     if (own === null && fallback !== null) {
-      fallbackFields.push(name);
+      fallbackFields.push(field.name);
     }
-    fields[name] = own ?? fallback;
+    const value = own ?? fallback;
+    if (field.kind === 'image' && value !== null) {
+      const { media, alt, width, height } = imageValue.parse(value);
+      texts[field.name] = {
+        url: mediaUrl(media),
+        ...(alt ? { alt } : {}),
+        ...(width && height ? { width, height } : {}),
+      };
+    } else {
+      texts[field.name] = value;
+    }
   }
   return {
     id: row.id,
@@ -48,7 +58,7 @@ export function localize(row: Row, locale: Locale): z.input<typeof ContentEntryS
     locale,
     availableLocales: LOCALES.filter((name) => values[name] !== undefined),
     fallbackFields,
-    fields,
+    fields: texts,
     updatedAt: row.updatedAt.toISOString(),
     publishedAt: (row.publishedAt ?? row.updatedAt).toISOString(),
   };
