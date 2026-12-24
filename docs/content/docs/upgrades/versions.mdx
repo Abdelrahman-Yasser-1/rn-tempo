@@ -59,9 +59,10 @@ On a new branch from `main`, run:
 yarn version:packages
 ```
 
-It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a release candidate, run `yarn changeset pre enter rc` first. The version then ends in `-rc.0`, and npm gets it under the tag `rc`, so nobody installs it by accident.
+It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a release candidate, run `yarn changeset pre enter rc` first. The version then ends in `-rc.0` and npm gets it under the tag `rc`.
 
 Open a pull request with the result and merge it.
+
 ### 2. Publish
 
 On an up-to-date `main`, run:
@@ -72,6 +73,7 @@ git push --follow-tags
 ```
 
 `yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx create-tempo-app` cannot download the template.
+
 ### 3. Check it
 
 ```bash
