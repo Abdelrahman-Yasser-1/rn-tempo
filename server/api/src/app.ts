@@ -23,8 +23,6 @@ import { notFound, problemHandler } from './shared/problem.ts';
 import { createOpenApi } from './openapi.ts';
 import { versionedRouter } from './versions.ts';
 
-const BODY_LIMIT = '100kb';
-
 export type AppDeps = Readonly<{
   env: Env;
   logger: Logger;
@@ -43,7 +41,6 @@ export function createApp(deps: AppDeps): Express {
   app.use(requestLog(logger));
   app.use(helmet());
   // No CORS: no other site may call the API. The portal calls it on its own address, through a proxy.
-  app.use(express.json({ limit: BODY_LIMIT }));
 
   const sessions = createSessions(deps);
   const users = createUsers(deps);

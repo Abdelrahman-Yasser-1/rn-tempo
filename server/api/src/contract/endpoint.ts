@@ -36,6 +36,8 @@ export type Endpoint<
   params?: P;
   query?: Q;
   body?: B;
+  /** `7mb`. Without it, a body may have 100 kB. */
+  bodyLimit?: string;
   /** The status of a successful reply. */
   status: 200 | 201;
   response: R;

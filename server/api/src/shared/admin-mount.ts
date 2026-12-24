@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { ROLE_PERMISSIONS, type Permission, type Role } from '../contract/admin/roles.ts';
 import type { Endpoint, Input, Schema } from '../contract/endpoint.ts';
 import { writeAudit, type Audit } from '../features/audit/audit.ts';
+import { readBody } from './body.ts';
 import type { Clock } from './clock.ts';
 import type { Database, Tables } from './database.ts';
 import { read as readInput } from './mount.ts';
@@ -54,12 +55,15 @@ export function createAdminMount(router: Router, { db, clock, authenticate }: De
     });
   }
 
-  const inputs = <P, Q, B>(endpoint: Endpoint, request: Request) =>
-    ({
+  /** Call it after the permission is known: it reads the body. */
+  async function inputs<P, Q, B>(endpoint: Endpoint, request: Request, response: Response) {
+    await readBody(request, response, endpoint.bodyLimit);
+    return {
       params: readInput(endpoint.params, request.params),
       query: readInput(endpoint.query, request.query),
       body: readInput(endpoint.body, request.body),
-    }) as Inputs<P, Q, B>;
+    } as Inputs<P, Q, B>;
+  }
 
   async function allowed(request: Request, permission: Permission): Promise<SignedInAdmin> {
     const admin = await authenticate(request);
@@ -80,8 +84,8 @@ export function createAdminMount(router: Router, { db, clock, authenticate }: De
     handle: (input: Inputs<P, Q, B>, response: Response) => Promise<z.input<R>>,
     ...before: readonly RequestHandler[]
   ): void {
-    connect(endpoint, before, (request, response) =>
-      handle(inputs<P, Q, B>(endpoint, request), response),
+    connect(endpoint, before, async (request, response) =>
+      handle(await inputs<P, Q, B>(endpoint, request, response), response),
     );
   }
 
@@ -108,9 +112,9 @@ export function createAdminMount(router: Router, { db, clock, authenticate }: De
     if (endpoint.method !== 'get') {
       throw new Error(`${endpoint.id} changes something, so it needs \`write\` and an audit entry`);
     }
-    connect(endpoint, [], async (request) => {
+    connect(endpoint, [], async (request, response) => {
       const admin = await allowed(request, endpoint.access.permission);
-      return handle({ admin, ...inputs<P, Q, B>(endpoint, request) });
+      return handle({ admin, ...(await inputs<P, Q, B>(endpoint, request, response)) });
     });
   }
 
@@ -127,9 +131,9 @@ export function createAdminMount(router: Router, { db, clock, authenticate }: De
     endpoint: Endpoint<NeedsPermission, P, Q, B, R>,
     handle: (input: AdminInputs<P, Q, B>, tables: Tables) => Promise<Written<R>>,
   ): void {
-    connect(endpoint, [], async (request) => {
+    connect(endpoint, [], async (request, response) => {
       const admin = await allowed(request, endpoint.access.permission);
-      const input = { admin, ...inputs<P, Q, B>(endpoint, request) };
+      const input = { admin, ...(await inputs<P, Q, B>(endpoint, request, response)) };
       const written = await db.transaction(async (tx) => {
         const result = await handle(input, tx.orm.public);
         await writeAudit(tx.orm.public, clock(), admin, result.audit);
