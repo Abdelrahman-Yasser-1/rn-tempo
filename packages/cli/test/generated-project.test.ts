@@ -60,7 +60,7 @@ describe.skipIf(process.env.TEMPO_E2E !== '1').concurrent.each([
     ['has no lint error', 'eslint/bin/eslint.js', ['src', 'index.js', '--max-warnings=0']],
     ['has no unused or missing package', 'knip/bin/knip.js', []],
     ['has no unused translation', 'i18next-cli/dist/esm/cli.js', ['extract', '--ci']],
-    ['is formatted', 'prettier/bin/prettier.cjs', ['--check', 'src', 'index.js']],
+    ['is formatted', 'prettier/bin/prettier.cjs', ['--check', '.']],
   ])('%s', async (_name, bin, args) => {
     expect(await failureOf(dir, bin, args)).toBe('');
   });
