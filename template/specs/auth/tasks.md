@@ -10,3 +10,4 @@ One task per commit. Tick the box in the same commit that completes the task.
 - [x] T4 (AC-4, AC-9) Add otp screen — commit: feat(auth): add otp screen
 - [x] T5 (AC-6) Cover session expiry and tests — commit: test(auth): add auth tests
 - [x] T6 (AC-10, AC-11, AC-12) Add reset password screen — commit: feat(auth): choose a new password after the code
+- [x] T7 (AC-13) Tell the server about sign-out — commit: feat(auth): end the session on the server when signing out

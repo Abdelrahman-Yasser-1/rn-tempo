@@ -16,6 +16,8 @@ flips the session gate and the navigator switches to Main (Home).
 Every call goes through `request(config, ZodSchema)`.
 
 - `POST /auth/login` `{username, password, expiresInMins: 60}` → user + `accessToken`, `refreshToken`.
+- `POST /auth/logout` `{refreshToken}` → `{success}`. Sent with the old tokens after the app has let
+  go of them. Nothing waits for the answer.
 - `GET /auth/me` → `User`. Query key `authKeys.me()`; `useMeQuery` syncs the result into the auth store.
 - `POST /users/add` (register) → created user.
 - `POST /auth/forgot-password` `{email}`, `POST /auth/otp/verify` `{target, code, purpose}`,
@@ -29,8 +31,9 @@ dummyjson has no forgot-password, OTP or reset endpoints. These flows need the l
 ## State
 
 Session state lives in `useAuthStore` (not persisted; tokens only in the secure token store).
-Server state is TanStack Query. Logout calls `signOut()`, which clears tokens and the query cache.
-A failed refresh (401) signs the user out via the HTTP layer.
+Server state is TanStack Query. Logout calls `signOut()`, which clears tokens and the query cache,
+and then tells the server. A failed refresh (401) signs the user out via the HTTP layer; the server
+already knows, so it is not told again.
 
 ## Flags
 

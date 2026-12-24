@@ -32,6 +32,7 @@ restarts and expire safely. Today the signed-out stack shows placeholder screens
 - **AC-10** Given a right code with purpose `reset-password`, when verified on Otp, then the user goes to ResetPassword.
 - **AC-11** Given a new password typed twice, when saved, then a success toast shows and the user returns to Login.
 - **AC-12** Given a code that no longer works, when the new password is saved, then the screen says so and leads back to asking for a new code.
+- **AC-13** Given a signed-in user, when they log out, then the server is told to end the session, without making the user wait for its answer.
 
 ## Out of scope
 
