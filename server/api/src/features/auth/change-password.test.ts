@@ -73,6 +73,23 @@ it('stops guessing after ten wrong passwords', async () => {
   expect((await change(accessToken, password)).status).toBe(429);
 });
 
+it('tells the person by mail, in the language of the app', async () => {
+  const { email, password, accessToken } = await signIn(api);
+  api.mails.length = 0;
+  await change(accessToken, password).set('Accept-Language', 'ar');
+  expect(api.mails).toHaveLength(1);
+  expect(api.mails[0]).toMatchObject({ to: email });
+  expect(api.mails[0]?.subject).toMatch(/[\u0600-\u06FF]/);
+  expect(api.mails[0]?.text).not.toContain(NEW_PASSWORD);
+});
+
+it('sends no mail when the current password is wrong', async () => {
+  const { accessToken } = await signIn(api);
+  api.mails.length = 0;
+  await change(accessToken, 'wrong-horse-9');
+  expect(api.mails).toEqual([]);
+});
+
 it('ends a sign-in with the old password that was under way', async () => {
   const { username, password, accessToken } = await signIn(api);
   const [changed, ...logins] = await Promise.all([
