@@ -6,7 +6,7 @@ import { startApi, type TestApi } from '../test/api.ts';
 let api: TestApi;
 
 beforeAll(async () => {
-  api = await startApi({ PORTAL_ORIGIN: 'https://portal.example.com' });
+  api = await startApi();
   const broken = Router();
   broken.get('/broken', () => {
     throw new Error('secret detail about someone@example.com');
@@ -56,13 +56,11 @@ it('hides an unexpected error from the client', async () => {
   expect(reply.body).toEqual({ type: 'about:blank', title: 'Something went wrong', status: 500 });
 });
 
-it('lets only the portal call it from a browser', async () => {
-  const portal = await api.request
-    .get('/api/v1/health')
-    .set('Origin', 'https://portal.example.com');
-  expect(portal.get('access-control-allow-origin')).toBe('https://portal.example.com');
-  const other = await api.request.get('/api/v1/health').set('Origin', 'https://evil.example.com');
-  expect(other.get('access-control-allow-origin')).not.toBe('https://evil.example.com');
+it('allows no other site to read an answer in a browser', async () => {
+  for (const origin of ['https://portal.example.com', 'https://evil.example.com']) {
+    const reply = await api.request.get('/api/v1/health').set('Origin', origin);
+    expect(reply.get('access-control-allow-origin')).toBeUndefined();
+  }
 });
 
 it('returns the request id of the app, or its own', async () => {

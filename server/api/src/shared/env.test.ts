@@ -7,6 +7,9 @@ const valid = {
   AUTH_SECRET: 'a'.repeat(32),
 };
 
+const PORTAL = 'https://portal.example.com';
+const SECRET = 'p'.repeat(32);
+
 it('fills in the defaults', () => {
   expect(loadEnv(valid)).toMatchObject({
     APP_ENV: 'dev',
@@ -28,6 +31,24 @@ it.each([
   ['an unknown environment', { APP_ENV: 'production' }, 'APP_ENV'],
   ['prod without mail', { APP_ENV: 'prod' }, 'MAIL_URL'],
   ['staging without mail', { APP_ENV: 'staging' }, 'MAIL_URL'],
+  ['a portal without its secret', { PORTAL_ORIGIN: PORTAL }, 'PORTAL_SECRET'],
+  ['a portal without its address', { PORTAL_SECRET: SECRET }, 'PORTAL_ORIGIN'],
+  ['a short portal secret', { PORTAL_ORIGIN: PORTAL, PORTAL_SECRET: 'short' }, 'PORTAL_SECRET'],
+  [
+    'an address that is more than an origin',
+    { PORTAL_ORIGIN: `${PORTAL}/`, PORTAL_SECRET: SECRET },
+    'PORTAL_ORIGIN',
+  ],
+  [
+    'a portal in prod without https',
+    {
+      APP_ENV: 'prod',
+      MAIL_URL: 'smtp://mail:25',
+      PORTAL_ORIGIN: 'http://portal.example.com',
+      PORTAL_SECRET: SECRET,
+    },
+    'PORTAL_ORIGIN',
+  ],
 ])('refuses %s and names the variable', (_case, change, name) => {
   expect(() => loadEnv({ ...valid, ...change })).toThrow(name);
 });
