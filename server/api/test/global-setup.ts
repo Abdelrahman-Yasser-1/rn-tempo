@@ -15,6 +15,8 @@ declare module 'vitest' {
   export interface ProvidedContext {
     /** A migrated PGlite database to copy, or `null` when a real server is used. */
     snapshotFile: string | null;
+    /** The `src` folder of the app. Set in `vitest.config.ts`. */
+    appSource: string;
   }
 }
 

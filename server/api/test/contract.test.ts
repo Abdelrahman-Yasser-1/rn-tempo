@@ -1,0 +1,163 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+import { afterAll, beforeAll, expect, inject, it } from 'vitest';
+import { z } from 'zod';
+
+import { seedDemo } from '../scripts/seed-demo.ts';
+import { endpoints } from '../src/contract/index.ts';
+import { signIn, startApi, type TestApi } from './api.ts';
+
+/*
+ * The app and the API have their own schemas. Here the app's schemas read real answers of the API, so
+ * a change on one side that the other side does not know fails.
+ */
+
+const appSource = inject('appSource');
+
+type Parser = (body: unknown) => unknown;
+type AppModule = Record<string, unknown>;
+
+const ANYTHING: Parser = (body) => body;
+
+/** `undefined` when the project was created without the module that holds the schema. */
+async function appModule(file: string): Promise<AppModule | undefined> {
+  const absolute = path.join(appSource, file);
+  return existsSync(absolute)
+    ? ((await import(/* @vite-ignore */ absolute)) as AppModule)
+    : undefined;
+}
+
+/** The app drops what it does not know. A schema that finds everything must also find something. */
+function parser(module: AppModule | undefined, name: string, list?: string): Parser | undefined {
+  if (!module) {
+    return undefined;
+  }
+  const schema = module[name];
+  if (!(typeof schema === 'object' && schema !== null && 'parse' in schema)) {
+    throw new Error(`The app has no schema ${name} any more`);
+  }
+  const { parse } = schema as { parse: Parser };
+  return (body) => {
+    const result = parse(body);
+    if (list !== undefined) {
+      expect((result as Record<string, unknown[]>)[list]).not.toHaveLength(0);
+    }
+    return result;
+  };
+}
+
+type Case = {
+  path?: string;
+  body?: (user: Awaited<ReturnType<typeof signIn>>) => object;
+  parse: Parser | undefined;
+};
+
+const auth = await appModule('features/auth/api/schemas.ts');
+const user = await appModule('features/auth/types/index.ts');
+const items = await appModule('features/items/types/index.ts');
+const config = await appModule('services/remote-config/appConfig.ts');
+const cms = await appModule('services/cms/schemas.ts');
+
+/** The app reads content with functions that skip a wrong entry, so nothing may be missing after. */
+const parseContentPage: Parser | undefined =
+  cms &&
+  ((body) => {
+    const read = cms['parseCmsEntries'] as (type: string, raw: unknown) => { items: unknown[] };
+    const sent = (body as { items: unknown[] }).items;
+    expect(sent).not.toHaveLength(0);
+    expect(read('announcement', body).items).toHaveLength(sent.length);
+  });
+
+const tokens = z.object({ accessToken: z.string(), refreshToken: z.string() });
+
+const cases: Record<string, Case> = {
+  'auth.login': {
+    body: ({ username, password }) => ({ username, password, expiresInMins: 60 }),
+    parse: parser(auth, 'LoginResponseSchema'),
+  },
+  // The app keeps this schema private, in services/http/client.ts.
+  'auth.refresh': {
+    body: ({ refreshToken }) => ({ refreshToken }),
+    parse: (body) => tokens.parse(body),
+  },
+  'auth.me': { parse: parser(user, 'UserSchema') },
+  'auth.forgotPassword': {
+    body: ({ email }) => ({ email }),
+    parse: parser(auth, 'SuccessResponseSchema'),
+  },
+  'auth.otpVerify': {
+    body: ({ email }) => ({ target: email, code: '123456', purpose: 'register' }),
+    parse: parser(auth, 'OtpVerifyResponseSchema'),
+  },
+  'auth.otpResend': {
+    body: ({ email }) => ({ target: email, purpose: 'register' }),
+    parse: parser(auth, 'OtpResendResponseSchema'),
+  },
+  'users.add': {
+    body: () => ({
+      firstName: 'New',
+      lastName: 'Person',
+      username: 'new-person',
+      email: 'new-person@example.com',
+      password: 'correct-horse-1',
+    }),
+    parse: parser(auth, 'RegisterResponseSchema'),
+  },
+  'users.update': {
+    body: ({ email }) => ({ firstName: 'Nour', lastName: 'Adel', email }),
+    parse: parser(user, 'UserSchema'),
+  },
+  'products.list': {
+    path: '/products?limit=20&skip=0',
+    parse: parser(items, 'ItemsPageSchema', 'products'),
+  },
+  'products.search': {
+    path: '/products/search?q=product&limit=20&skip=0',
+    parse: parser(items, 'ItemsPageSchema', 'products'),
+  },
+  'products.get': { path: '/products/1', parse: parser(items, 'ItemSchema') },
+  'products.add': {
+    body: () => ({ title: 'Lamp', price: 9, description: 'Bright', category: 'home', quantity: 1 }),
+    parse: parser(items, 'CreatedItemSchema'),
+  },
+  'appConfig.get': { parse: parser(config, 'AppConfigSchema') },
+  'content.list': { path: '/content/announcement?locale=ar', parse: parseContentPage },
+  'content.get': {
+    path: '/content/announcement/welcome?locale=ar',
+    parse:
+      cms &&
+      ((body) =>
+        (cms['parseCmsEntry'] as (type: string, raw: unknown) => unknown)('announcement', body)),
+  },
+  // The app does not call it. It is for Docker and load balancers.
+  'health.get': { parse: ANYTHING },
+};
+
+let api: TestApi;
+beforeAll(async () => {
+  api = await startApi();
+  await seedDemo(api.db, 'dev');
+});
+afterAll(() => api.stop());
+
+it('AC-B-2: has a case for every endpoint', () => {
+  expect(Object.keys(cases).sort()).toEqual(endpoints.map(({ id }) => id).sort());
+});
+
+it.each(endpoints)('AC-B-2: the app understands the answer of $id', async (endpoint) => {
+  const { path: given, body, parse } = cases[endpoint.id] ?? { parse: undefined };
+  if (!parse) {
+    // This project was created without the module.
+    return;
+  }
+  const account = await signIn(api);
+  const url = `/api/v1${given ?? endpoint.path.replace(':id', String(account.id))}`;
+  const request = api.request[endpoint.method](url);
+  if (endpoint.access === 'user') {
+    void request.set('Authorization', `Bearer ${account.accessToken}`);
+  }
+  const reply = await request.send(body?.(account));
+  expect(reply.status).toBe(endpoint.status);
+  expect(() => parse(reply.body)).not.toThrow();
+});
