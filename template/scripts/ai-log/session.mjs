@@ -138,7 +138,7 @@ function changedFiles(root, startSha) {
   return [...files].filter((f) => !f.startsWith('.ai/')).sort();
 }
 
-/** Refreshes ended/commits/files and replaces the summary. */
+/** Refreshes ended/commits/files and replaces the summary (with `logPrompts: off`, only by an explicit one). */
 export function stopSession({ summary = '', transcriptPath = null, now = new Date() } = {}) {
   const p = paths();
   const current = readCurrent(p);
@@ -152,7 +152,8 @@ export function stopSession({ summary = '', transcriptPath = null, now = new Dat
   doc.meta.ended = isoNow(now);
   doc.meta.commits = commits;
   doc.meta.files = changedFiles(p.root, current.startSha);
-  const text = (summary || lastAssistantText(transcriptPath)).trim();
+  const lastReply = logPromptsMode(p.root) === 'off' ? '' : lastAssistantText(transcriptPath);
+  const text = (summary || lastReply).trim();
   if (text) {
     const extra = loadExtraPatterns(p.redactFile);
     const clean = redact(text, extra);

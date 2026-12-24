@@ -125,10 +125,11 @@ export function isoNow(date = new Date()) {
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-/** Normalizes the model field, which hooks may send as a string or `{ id, display_name }`. */
-export function resolveModel(input, fallback) {
+/** The model: an explicit `--model`, then `ANTHROPIC_MODEL`, then the hook's (a string or `{ id, display_name }`). */
+export function resolveModel(input, explicit) {
+  if (typeof explicit === 'string') return explicit;
   const fromInput = typeof input?.model === 'string' ? input.model : input?.model?.id;
-  return process.env.ANTHROPIC_MODEL || fromInput || fallback || 'unknown';
+  return process.env.ANTHROPIC_MODEL || fromInput || 'unknown';
 }
 
 // ── Session document (YAML-ish frontmatter + markdown sections) ──────────────

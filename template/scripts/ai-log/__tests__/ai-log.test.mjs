@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
@@ -15,6 +15,19 @@ const FAKE_AWS_KEY = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sh = (cwd, cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8' }).trim();
+
+/** Runs an entry script the way a hook (JSON on stdin) or a person (empty stdin) does. */
+function runScript(name, args = [], { input = '', env = {} } = {}) {
+  const result = spawnSync(process.execPath, [path.join(here, '..', name), ...args], {
+    encoding: 'utf8',
+    input,
+    env: { ...process.env, ...env },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  return result;
+}
+
+const readLog = (dir, current) => parseSession(readFileSync(path.join(dir, current.file), 'utf8'));
 
 function tempRepo() {
   const dir = mkdtempSync(path.join(tmpdir(), 'ai-log-'));
@@ -148,6 +161,74 @@ describe('session lifecycle', () => {
   });
 });
 
+describe('privacy', () => {
+  let dir;
+  beforeEach(() => {
+    dir = tempRepo();
+  });
+
+  const setMode = (logPrompts) =>
+    writeFileSync(path.join(dir, '.tempo.json'), JSON.stringify({ ai: { logPrompts } }));
+
+  function transcript(text) {
+    const file = path.join(dir, 'transcript.jsonl');
+    writeFileSync(file, JSON.stringify({ type: 'assistant', message: { content: text } }));
+    return file;
+  }
+
+  it('off keeps the last reply out of the log, but not a summary written on purpose', () => {
+    const current = startSession({ sessionId: 'abcdef1' });
+    setMode('off');
+    stopSession({ transcriptPath: transcript('the last reply') });
+    assert.equal(getSection(readLog(dir, current).body, 'Summary'), '');
+    stopSession({ summary: 'on purpose', transcriptPath: transcript('the last reply') });
+    assert.equal(getSection(readLog(dir, current).body, 'Summary'), 'on purpose');
+    setMode('full');
+    stopSession({ transcriptPath: transcript('the last reply') });
+    assert.equal(getSection(readLog(dir, current).body, 'Summary'), 'the last reply');
+  });
+
+  it('reports and skips an invalid pattern, and applies the others', () => {
+    mkdirSync(path.join(dir, '.ai'), { recursive: true });
+    writeFileSync(
+      path.join(dir, '.ai', 'redact.json'),
+      JSON.stringify({ patterns: ['CUST-\\d+', '(', 'acme\\.local'] }),
+    );
+    const { stdout, stderr } = runScript('prompt.mjs', ['call CUST-42 at acme.local']);
+    assert.match(readLog(dir, readCurrent()).body, /call \[REDACTED\] at \[REDACTED\]/);
+    assert.match(stderr, /redact\.json: skipped pattern 2: .*Invalid regular expression/);
+    // Claude Code adds the stdout of this hook to the conversation.
+    assert.equal(stdout, '');
+  });
+
+  it('reports a redact.json that cannot be read, and keeps the built-in patterns', () => {
+    mkdirSync(path.join(dir, '.ai'), { recursive: true });
+    for (const text of ['{ "patterns": [', '{ "patterns": "CUST" }', 'null']) {
+      writeFileSync(path.join(dir, '.ai', 'redact.json'), text);
+      const { stderr } = runScript('prompt.mjs', ['token=abc123']);
+      assert.match(stderr, /redact\.json: no custom pattern is applied/);
+      assert.match(readLog(dir, readCurrent()).body, /token=\[REDACTED\]/);
+    }
+  });
+});
+
+describe('model', () => {
+  it('an explicit --model wins over ANTHROPIC_MODEL', () => {
+    const env = { ANTHROPIC_MODEL: 'claude-env' };
+    for (const [script, args] of [
+      ['session-start.mjs', ['--tool', 'cursor']],
+      ['prompt.mjs', ['hello', '--tool', 'cursor']],
+    ]) {
+      tempRepo();
+      runScript(script, [...args, '--model', 'gpt-x'], { env });
+      assert.equal(readCurrent().model, 'gpt-x');
+      tempRepo();
+      runScript(script, args, { env });
+      assert.equal(readCurrent().model, 'claude-env');
+    }
+  });
+});
+
 describe('trailers', () => {
   beforeEach(() => tempRepo());
 
@@ -171,6 +252,24 @@ describe('trailers', () => {
     assert.equal((text.match(/AI-Assisted:/g) ?? []).length, 1);
     assert.doesNotMatch(text, /AI-Session:/);
     assert.match(text, /AI-Assisted: cursor\/gpt-x/);
+  });
+
+  it('stop when a person ends the session, and the log stays', () => {
+    const dir = process.env.AI_LOG_ROOT;
+    const current = startSession({ tool: 'cursor', model: 'gpt-x' });
+    runScript('session-stop.mjs', ['--summary', 'Done']);
+    assert.deepEqual(trailersFor(readCurrent()), []);
+    assert.equal(getSection(readLog(dir, current).body, 'Summary'), 'Done');
+    const msg = path.join(dir, 'MSG');
+    writeFileSync(msg, 'feat(app): by hand\n');
+    runScript('add-trailers.mjs', [msg, 'message']);
+    assert.equal(readFileSync(msg, 'utf8'), 'feat(app): by hand\n');
+  });
+
+  it('go on after the Claude Code Stop hook, which runs after every answer', () => {
+    startSession({ tool: 'claude-code', model: 'claude-x', sessionId: 'abcdef1' });
+    runScript('session-stop.mjs', [], { input: JSON.stringify({ session_id: 'abcdef1' }) });
+    assert.deepEqual(trailersFor(readCurrent()), ['AI-Assisted: claude-code/claude-x']);
   });
 
   it('respects AI_TRACKING=off', () => {
