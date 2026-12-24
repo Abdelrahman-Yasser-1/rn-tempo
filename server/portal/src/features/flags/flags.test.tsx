@@ -21,7 +21,7 @@ const flags = async () =>
   ((await backend.api.request.get('/api/v1/app-config')).body as { flags: object }).flags;
 const save = () => screen.getByRole('button', { name: 'Save changes' });
 
-it('AC-B-5: changes what the app reads, and keeps what somebody else added', async () => {
+it('changes what the app reads, and keeps what somebody else added', async () => {
   const { user } = open('/flags');
   await user.click(await screen.findByRole('switch', { name: 'newHome' }));
   await user.click(screen.getByRole('button', { name: 'Remove oldCart' }));

@@ -67,14 +67,17 @@ it('asks before it shuts people out, and says whom', async () => {
 it('keeps what somebody else saved in the meantime', async () => {
   const { user } = open('/app-settings');
   await user.type(await screen.findByLabelText('Message on the maintenance page'), 'Back at 10');
+  const newest = within(screen.getByRole('group', { name: 'Newest version in the store' }));
+  await user.clear(newest.getByLabelText('iOS'));
+  await user.type(newest.getByLabelText('iOS'), '2.5.0');
   await send('PUT', '/admin/app-config', {
     ...settings,
-    latestVersion: { ios: '3.0.0', android: '3.0.0' },
+    latestVersion: { ios: '2.0.0', android: '3.0.0' },
   });
   await user.click(screen.getByRole('button', { name: 'Save changes' }));
   await screen.findByText('Saved. Phones get it at their next start.');
   expect(await whatPhonesRead()).toMatchObject({
-    latestVersion: { ios: '3.0.0' },
+    latestVersion: { ios: '2.5.0', android: '3.0.0' },
     maintenance: { enabled: false, message: 'Back at 10' },
   });
 });
