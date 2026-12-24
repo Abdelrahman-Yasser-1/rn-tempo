@@ -59,7 +59,7 @@ On a new branch from `main`, run:
 yarn version:packages
 ```
 
-It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a release candidate, run `yarn changeset pre enter rc` first. The version then ends in `-rc.0` and npm gets it under the tag `rc`.
+It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a version that people should try before the real one, run `yarn changeset pre enter next` first. The version then ends in `-next.0`, and npm gets it under the tag `next`, which the commands in these docs use.
 
 Open a pull request with the result and merge it.
 
@@ -77,10 +77,10 @@ git push --follow-tags
 ### 3. Check it
 
 ```bash
-npx create-tempo-app@latest Demo   # or @rc for a release candidate
+npx create-tempo-app@latest Demo   # or @next for a version to try
 ```
 
-To leave the release candidates, run `yarn changeset pre exit`, then start again at step 1.
+For the real version, run `yarn changeset pre exit`, then start again at step 1.
 
 ## Where things stand
 
