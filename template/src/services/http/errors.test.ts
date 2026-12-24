@@ -1,6 +1,12 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 
-import { ApiError, getErrorMessageKey, isRetryable, normalizeError } from './errors';
+import {
+  ApiError,
+  getErrorMessageKey,
+  isFieldRefused,
+  isRetryable,
+  normalizeError,
+} from './errors';
 
 function axiosError(status: number | undefined, data?: unknown, code?: string): AxiosError {
   const config = { headers: new AxiosHeaders() };
@@ -96,5 +102,31 @@ describe('error helpers', () => {
     expect(isRetryable(axiosError(404))).toBe(false);
     expect(isRetryable(axiosError(401))).toBe(false);
     expect(isRetryable(new Error('bug'))).toBe(false);
+  });
+});
+
+describe('isFieldRefused', () => {
+  const refusal = (details: unknown, code: ApiError['code'] = 'VALIDATION') =>
+    new ApiError({ code, message: 'refused', details });
+
+  test.each(['password', 'body.password'])('finds the field in the path %s', (path) => {
+    expect(isFieldRefused(refusal({ errors: [{ path, message: 'wrong' }] }), 'password')).toBe(
+      true,
+    );
+  });
+
+  test.each([
+    ['another field', { errors: [{ path: 'currentPassword' }] }],
+    ['no list of fields', { message: 'wrong' }],
+    ['no body', undefined],
+  ])('is false for %s', (_, details) => {
+    expect(isFieldRefused(refusal(details), 'password')).toBe(false);
+  });
+
+  test('is false for anything but a refused request', () => {
+    const details = { errors: [{ path: 'password' }] };
+
+    expect(isFieldRefused(refusal(details, 'SERVER'), 'password')).toBe(false);
+    expect(isFieldRefused(new Error('boom'), 'password')).toBe(false);
   });
 });
