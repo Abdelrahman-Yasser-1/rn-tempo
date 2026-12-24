@@ -4,7 +4,8 @@
   },
   "email": {
     "invalid": "Introduce un correo electrónico válido.",
-    "required": "Introduce tu correo electrónico."
+    "required": "Introduce tu correo electrónico.",
+    "taken": "Ya existe una cuenta con este correo."
   },
   "formBuilder": {
     "alphanumeric": "Usa solo letras y números.",
@@ -51,6 +52,7 @@
     "invalid": "Introduce un teléfono válido con prefijo de país."
   },
   "username": {
-    "required": "Introduce tu usuario."
+    "required": "Introduce tu usuario.",
+    "taken": "Este nombre de usuario ya está en uso."
   }
 }

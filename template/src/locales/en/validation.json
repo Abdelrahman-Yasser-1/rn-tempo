@@ -4,7 +4,8 @@
   },
   "email": {
     "invalid": "Enter a valid email address.",
-    "required": "Enter your email address."
+    "required": "Enter your email address.",
+    "taken": "There is already an account with this email."
   },
   "formBuilder": {
     "alphanumeric": "Use letters and numbers only.",
@@ -51,6 +52,7 @@
     "invalid": "Enter a valid phone number with country code."
   },
   "username": {
-    "required": "Enter your username."
+    "required": "Enter your username.",
+    "taken": "This username is taken."
   }
 }

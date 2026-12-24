@@ -21,6 +21,7 @@ describe('normalizeError', () => {
     [403, 'FORBIDDEN'],
     [404, 'NOT_FOUND'],
     [400, 'VALIDATION'],
+    [409, 'VALIDATION'],
     [422, 'VALIDATION'],
     [500, 'SERVER'],
     [503, 'SERVER'],
@@ -61,7 +62,7 @@ describe('ApiError.isOperational', () => {
     ['UNAUTHORIZED', 401],
     ['VALIDATION', 422],
     ['SERVER', 503],
-    ['UNKNOWN', 409],
+    ['UNKNOWN', 418],
   ] as const)('%s (status %s) is operational', (code, status) => {
     expect(new ApiError({ code, message: 'x', status }).isOperational).toBe(true);
   });

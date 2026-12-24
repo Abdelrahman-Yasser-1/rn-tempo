@@ -11,6 +11,8 @@ import {
 
 // Keys of the `validation` namespace, declared here so the i18n extractor keeps them.
 // t('username.required', { ns: 'validation', defaultValue: 'Enter your username.' })
+// t('username.taken', { ns: 'validation', defaultValue: 'This username is taken.' })
+// t('email.taken', { ns: 'validation', defaultValue: 'There is already an account with this email.' })
 // t('password.required', { ns: 'validation', defaultValue: 'Enter your password.' })
 
 const usernameSchema = z.string().trim().min(1, 'username.required');
@@ -41,7 +43,7 @@ export const NewPasswordSchema = z
   .object({ password: passwordSchema, confirmPassword: z.string() })
   .refine(arePasswordsEqual, PASSWORD_MISMATCH);
 
-/** dummyjson echoes the created user with a new id; only the id is relied upon. */
+/** The answer is the new user. The app only needs to know that there is one. */
 export const RegisterResponseSchema = z.object({ id: z.number() });
 
 export const ForgotPasswordRequestSchema = z.object({ email: emailSchema });

@@ -34,6 +34,7 @@ restarts and expire safely. Today the signed-out stack shows placeholder screens
 - **AC-12** Given a code that no longer works, when the new password is saved, then the screen says so and leads back to asking for a new code.
 - **AC-13** Given a signed-in user, when they log out, then the server is told to end the session, without making the user wait for its answer.
 - **AC-14** Given Register, when it opens, then it says that signing up accepts the terms of service and the privacy policy, and links to both.
+- **AC-15** Given a username or an email that somebody already uses, when Register is submitted, then the message is at that field.
 
 ## Out of scope
 

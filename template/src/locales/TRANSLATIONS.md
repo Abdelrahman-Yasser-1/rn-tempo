@@ -2,7 +2,7 @@
 
 English (`en`) is the source language. Arabic (`ar`) is maintained with the template. Spanish, German and French were machine-drafted and need a native speaker to review them before a release that ships those languages.
 
-The new `account`, `auth.resetPassword`, `auth.register.legalNote`, `settings.support` and `common.legal` strings need review in Arabic, Spanish, German and French.
+The new `account`, `auth.resetPassword`, `auth.register.legalNote`, `settings.support`, `common.legal`, `validation.username.taken` and `validation.email.taken` strings need review in Arabic, Spanish, German and French.
 <!-- @tempo-feature:app-icons:start -->
 
 The new `settings.appIcon` strings need review in Arabic, Spanish, German and French.

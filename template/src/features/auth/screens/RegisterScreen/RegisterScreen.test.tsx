@@ -23,7 +23,7 @@ beforeEach(() => {
 const VALID_FORM = {
   firstName: 'Emily',
   lastName: 'Johnson',
-  username: 'emilys',
+  username: 'emily-new',
   email: 'emily@example.test',
   password: 'secret123',
 };
@@ -71,6 +71,39 @@ describe('RegisterScreen', () => {
         purpose: 'register',
       });
     });
+  });
+
+  // Written out, because the local backend answers a taken name with 500 inside Jest, and with 409 outside of it.
+  test.each([
+    {
+      field: 'username',
+      backend: 'the local backend',
+      status: 409,
+      path: 'body.username',
+      message: 'This username is taken.',
+    },
+    {
+      field: 'email',
+      backend: 'the server',
+      status: 422,
+      path: 'email',
+      message: 'There is already an account with this email.',
+    },
+  ])('AC-15: a $field that $backend refuses is named at its field', async (refusal) => {
+    const { status, path, message } = refusal;
+    server.use(
+      http.post('*/users/add', () =>
+        HttpResponse.json({ errors: [{ path, message: 'taken' }] }, { status }),
+      ),
+    );
+    const { user } = await renderRegister();
+
+    await fillForm(user);
+    await user.press(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+    expect(screen.queryByText('Some of the information you entered is invalid.')).toBeNull();
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
   });
 
   test('mismatched passwords show the mismatch error and send no request', async () => {

@@ -77,6 +77,21 @@ describe('useRegisterScreen', () => {
     expect(mockNavigation.navigate).not.toHaveBeenCalled();
   });
 
+  test("AC-15: the server's answer names the field, so there is no message for the whole form", async () => {
+    server.use(
+      http.post('*/users/add', () =>
+        HttpResponse.json({ errors: [{ path: 'email', message: 'is taken' }] }, { status: 422 }),
+      ),
+    );
+    const { result } = await submitWith(VALID);
+
+    await waitFor(() => {
+      expect(result.current.control.getFieldState('email').error?.message).toBe('email.taken');
+    });
+    expect(result.current.errorMessage).toBeUndefined();
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
+  });
+
   test('onBack is the navigation goBack', async () => {
     const { result } = await renderHookWithProviders(() => useRegisterScreen());
 
