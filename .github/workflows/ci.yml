@@ -92,6 +92,40 @@ jobs:
       - name: Bundle dry run (iOS and Android)
         run: yarn verify:bundle
 
+  # The API of `--with-backend`. The tests run twice: on the database inside the test process, which is what
+  # developers use, and on a real PostgreSQL, where several connections really work at once.
+  server:
+    name: Server (lint, typecheck, test)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      # The contract test reads the app's schemas, which need the app's packages.
+      - name: Install the template
+        working-directory: template
+        run: yarn install --immutable
+      - name: Install the server
+        working-directory: server
+        run: yarn install --immutable
+      - name: Verify
+        working-directory: server
+        run: yarn verify
+      - name: Test on PostgreSQL
+        working-directory: server
+        run: yarn test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable
+      - name: Build
+        working-directory: server
+        run: yarn workspace api build
+
   commitlint:
     name: Commit messages
     if: github.event_name == 'pull_request'
