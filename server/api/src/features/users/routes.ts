@@ -4,7 +4,7 @@ import { Problem } from '../../shared/problem.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Codes } from '../auth/codes.ts';
 import { mailLanguage } from '../auth/mails.ts';
-import { hashPassword } from '../auth/secrets.ts';
+import { hashPassword } from '../../shared/secrets.ts';
 import type { Users } from './users.ts';
 
 export function userRoutes(

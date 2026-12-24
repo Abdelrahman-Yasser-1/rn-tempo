@@ -2,7 +2,7 @@ import type { CodePurpose } from '../../contract/auth.ts';
 import type { AppDeps } from '../../app.ts';
 import { secondsAfter } from '../../shared/clock.ts';
 import { codeMail } from './mails.ts';
-import { deriveKey, keyedHash, randomCode, sameHash } from './secrets.ts';
+import { deriveKey, keyedHash, randomCode, sameHash } from '../../shared/secrets.ts';
 
 const LIFETIME_SECONDS = 600;
 const RESEND_SECONDS = 60;

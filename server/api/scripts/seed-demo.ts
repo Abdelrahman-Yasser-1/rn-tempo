@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { z } from 'zod';
 
-import { hashPassword } from '../src/features/auth/secrets.ts';
+import { hashPassword } from '../src/shared/secrets.ts';
 import type { Database } from '../src/shared/database.ts';
 import type { Env } from '../src/shared/env.ts';
 

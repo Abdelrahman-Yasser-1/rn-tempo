@@ -12,7 +12,7 @@ import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Users } from '../users/users.ts';
 import type { Codes } from './codes.ts';
 import { mailLanguage } from './mails.ts';
-import { passwordMatches } from './secrets.ts';
+import { passwordMatches } from '../../shared/secrets.ts';
 import type { Sessions } from './sessions.ts';
 
 type AuthDeps = Readonly<{ users: Users; codes: Codes; sessions: Sessions }>;
