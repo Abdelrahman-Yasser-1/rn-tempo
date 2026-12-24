@@ -7,7 +7,7 @@ import type { Database, Tables } from '../../shared/database.ts';
 import type { SessionUser } from '../../shared/endpoint.ts';
 import type { Env } from '../../shared/env.ts';
 import { Problem } from '../../shared/problem.ts';
-import { deriveKey, keyedHash, randomToken } from './secrets.ts';
+import { deriveKey, keyedHash, randomToken } from '../../shared/secrets.ts';
 
 /** How long a used refresh token still works. A phone that lost the reply sends it again. */
 const REUSE_GRACE_SECONDS = 30;
