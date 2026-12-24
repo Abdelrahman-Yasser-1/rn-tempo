@@ -52,7 +52,9 @@ function SignedIn({ session }: { session: Session }) {
           <nav aria-label={t('nav.label')}>
             <ul className={styles['links']}>
               {pages.map(({ path, label, permission }) =>
-                label && session.permissions.includes(permission) ? (
+                label &&
+                session.permissions.includes(permission) &&
+                !(path === 'content-types' && session.strapiUrl) ? (
                   <li key={path}>
                     <NavLink to={path} className={styles['link']}>
                       {t(`nav.${label}`)}

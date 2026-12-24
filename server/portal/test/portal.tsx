@@ -12,8 +12,8 @@ import { routes } from '../src/app/routes.tsx';
 import { createQueryClient } from '../src/shared/api/query-client.ts';
 
 /** The real API, and a `fetch` that does what the browser and the proxy do: origin, cookie, address. */
-export async function startBackend() {
-  const api = await startPortal();
+export async function startBackend(env: Readonly<Record<string, string>> = {}) {
+  const api = await startPortal(env);
   const server = createServer(api.app);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

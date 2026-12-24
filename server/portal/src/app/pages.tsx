@@ -14,7 +14,7 @@ import { UserPage } from '../features/users/UserPage.tsx';
 import { UsersPage } from '../features/users/UsersPage.tsx';
 import type { en } from '../shared/i18n/en.ts';
 
-type Page = {
+export type PortalPage = {
   /** Below `/`. */
   path: string;
   /** Its name in the menu. A page without one is reached from another page. */
@@ -22,10 +22,12 @@ type Page = {
   /** Without it the page is not in the menu, and its address only says so. */
   permission: Permission;
   element: ReactNode;
+  /** The portal does not have it when the team writes content in Strapi. */
+  builtInContent?: true;
 };
 
 /** The menu, in this order. Whoever signs in lands on the first page that their role may open. */
-export const pages: readonly Page[] = [
+export const pages: readonly PortalPage[] = [
   {
     path: 'overview',
     label: 'overview',
@@ -34,18 +36,31 @@ export const pages: readonly Page[] = [
   },
   { path: 'users', label: 'users', permission: 'users:read', element: <UsersPage /> },
   { path: 'users/:id', permission: 'users:read', element: <UserPage /> },
-  { path: 'content', label: 'content', permission: 'content:read', element: <ContentPage /> },
-  { path: 'content/:id', permission: 'content:read', element: <EntryPage /> },
+  {
+    path: 'content',
+    label: 'content',
+    permission: 'content:read',
+    element: <ContentPage />,
+    builtInContent: true,
+  },
+  {
+    path: 'content/:id',
+    permission: 'content:read',
+    element: <EntryPage />,
+    builtInContent: true,
+  },
   {
     path: 'content-types',
     label: 'contentTypes',
     permission: 'content-types:write',
     element: <ContentTypesPage />,
+    builtInContent: true,
   },
   {
     path: 'content-types/:name',
     permission: 'content-types:write',
     element: <ContentTypePage />,
+    builtInContent: true,
   },
   {
     path: 'app-settings',
