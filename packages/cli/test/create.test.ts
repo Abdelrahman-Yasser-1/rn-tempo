@@ -130,6 +130,24 @@ describe('createProject (end to end, local template, no network, no install)', (
     expect(order.indexOf('git add -A')).toBeGreaterThan(order.indexOf('yarn install'));
   });
 
+  it('formats the project after the install, because the new name moves line breaks and table columns', async () => {
+    const result = await createProject(base({ git: true, install: true }));
+    const order = calls.map((call) => call.replace(/^[^:]+: /, ''));
+    expect(order.indexOf('yarn format')).toBeGreaterThan(order.indexOf('yarn install'));
+    expect(order.indexOf('yarn format')).toBeLessThan(order.indexOf('git add -A'));
+    expect(result.steps.slice(-2)).toEqual(['format', 'git commit']);
+  });
+
+  it('notes a failing format instead of failing the create', async () => {
+    const failing: Runner = async (command, args, options) => {
+      if (args[0] === 'format') throw new Error('boom');
+      await runner(command, args, options);
+    };
+    const result = await createProject(base({ install: true, runner: failing }));
+    expect(result.steps).not.toContain('format');
+    expect(result.notes).toEqual([expect.stringContaining('format failed: boom')]);
+  });
+
   describe('ai sync step', () => {
     const syncCall = 'node scripts/ai-sync/sync.mjs';
     const commands = () => calls.map((call) => call.replace(/^[^:]+: /, ''));
@@ -165,7 +183,7 @@ describe('createProject (end to end, local template, no network, no install)', (
     it('AC-1: is skipped, with a note, when the template has no ai sync script', async () => {
       const dropScript: Runner = async (command, args, options) => {
         await runner(command, args, options);
-        if (command === 'yarn') await rm(path.join(options.cwd, 'scripts/ai-sync/sync.mjs'));
+        if (command === 'yarn' && args[0] === 'install') await rm(path.join(options.cwd, 'scripts/ai-sync/sync.mjs'));
       };
       const result = await createProject(base({ install: true, runner: dropScript }));
       expect(commands()).not.toContain(syncCall);

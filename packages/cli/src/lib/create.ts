@@ -9,7 +9,7 @@ import { fetchTemplate } from './fetch-template.ts';
 import { pathExists } from './fs-utils.ts';
 import { runIcons } from './icons.ts';
 import { loadManifests, planRemoval, resolveSelection, type ManifestMap } from './manifest.ts';
-import { gitInit, gitInitialCommit, installPods, run, yarnInstall, type Runner } from './pm.ts';
+import { gitInit, gitInitialCommit, installPods, run, yarnInstall, yarnRun, type Runner } from './pm.ts';
 import { removeFeatures, type PostRemoveStep } from './remove-feature.ts';
 import { isValidAppName, isValidBundleId, kebabCase, renameProject, type AppIdentity } from './rename.ts';
 import { readTempoJson, writeTempoJson } from './tempo-json.ts';
@@ -106,7 +106,7 @@ async function assertTargetFree(dir: string): Promise<void> {
 
 /**
  * The create pipeline: fetch, rename, remove unselected features, configure envs, write
- * `.tempo.json`, rewrite workspace links, then git init / install / pods / ai sync / first commit.
+ * `.tempo.json`, rewrite workspace links, then git init / install / pods / ai sync / format / first commit.
  */
 export async function createProject(options: CreateOptions): Promise<CreateResult> {
   validateCreateInput(options);
@@ -180,7 +180,7 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
   await addCliDevDependency(options.dir, options.cliVersion);
   step('metadata');
 
-  // 6. git, install, pods, ai sync, first commit
+  // 6. git, install, pods, ai sync, format, first commit
   if (options.git) {
     await gitInit(options.dir, runnerOptions);
     step('git init');
@@ -190,6 +190,7 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
     step('install');
     if (await installPods(options.dir, runnerOptions)) step('pods');
     if (await syncAi(options, finalJson.ai.tools, notes)) step('ai sync');
+    if (await formatProject(options, notes)) step('format');
   } else {
     notes.push('ai sync skipped: dependencies were not installed. Run `yarn tempo ai sync` after `yarn install`.');
   }
@@ -209,6 +210,22 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
     notes,
     postRemove: removal.postRemove,
   };
+}
+
+/**
+ * Formats the new project with its own Prettier. The template is formatted for the name TempoApp, so
+ * a longer or shorter name moves line breaks and table columns, and `yarn verify` would fail.
+ */
+async function formatProject(options: CreateOptions, notes: string[]): Promise<boolean> {
+  try {
+    await yarnRun(options.dir, 'format', [], { json: options.json, runner: options.runner });
+    return true;
+  } catch (error) {
+    const note = `format failed: ${errorMessage(error)}. Run \`yarn format\` in the project.`;
+    notes.push(note);
+    options.onWarn?.(note);
+    return false;
+  }
 }
 
 /**

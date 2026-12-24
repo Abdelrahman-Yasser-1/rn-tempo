@@ -26,10 +26,19 @@ async function failureOf(dir: string, bin: string, args: string[]): Promise<stri
 // `feature add` restoring every byte proves that removal is reversible, not that the project left
 // behind works: an import on the wrong side of a module marker passes that test and fails here.
 // Needs the template's installed dependencies, so it runs only with `yarn test:e2e` (TEMPO_E2E=1).
+//
+// One name is long and one is short: a name as long as TempoApp hides code that is only right for
+// that length.
 describe.skipIf(process.env.TEMPO_E2E !== '1').concurrent.each([
-  { label: 'the default modules', isPicked: (manifest: FeatureManifest) => manifest.defaultEnabled },
-  { label: 'no optional module', isPicked: () => false },
-])('a new project with $label', { timeout: 600_000 }, ({ isPicked }) => {
+  {
+    label: 'the default modules',
+    name: 'GreenValleyDeliveries',
+    displayName: 'Green Valley Deliveries',
+    bundleId: 'com.greenvalleydeliveries.customer',
+    isPicked: (manifest: FeatureManifest) => manifest.defaultEnabled,
+  },
+  { label: 'no optional module', name: 'Go', displayName: 'Go', bundleId: 'io.go', isPicked: () => false },
+])('a new project with $label', { timeout: 600_000 }, ({ name, displayName, bundleId, isPicked }) => {
   let dir = '';
   let cleanup = async () => {};
 
@@ -38,11 +47,11 @@ describe.skipIf(process.env.TEMPO_E2E !== '1').concurrent.each([
     cleanup = temp.cleanup;
     const manifests = await loadManifests(TEMPLATE_DIR);
     const project = await createProject({
-      dir: path.join(temp.dir, 'AcmeShop'),
+      dir: path.join(temp.dir, name),
       cwd: temp.dir,
-      name: 'AcmeShop',
-      displayName: 'Acme Shop',
-      bundleId: 'io.acme.shop',
+      name,
+      displayName,
+      bundleId,
       envs: [{ name: 'dev' }, { name: 'staging' }, { name: 'prod' }],
       features: [...manifests.values()].filter(isPicked).map((manifest) => manifest.name),
       template: TEMPLATE_DIR,
@@ -52,6 +61,8 @@ describe.skipIf(process.env.TEMPO_E2E !== '1').concurrent.each([
     });
     dir = project.dir;
     await symlink(path.join(TEMPLATE_DIR, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
+    // The create command does the same after the install.
+    expect(await failureOf(dir, 'prettier/bin/prettier.cjs', ['--write', '.'])).toBe('');
   }, 300_000);
   afterAll(async () => cleanup());
 
@@ -60,7 +71,6 @@ describe.skipIf(process.env.TEMPO_E2E !== '1').concurrent.each([
     ['has no lint error', 'eslint/bin/eslint.js', ['src', 'index.js', '--max-warnings=0']],
     ['has no unused or missing package', 'knip/bin/knip.js', []],
     ['has no unused translation', 'i18next-cli/dist/esm/cli.js', ['extract', '--ci']],
-    ['is formatted', 'prettier/bin/prettier.cjs', ['--check', '.']],
   ])('%s', async (_name, bin, args) => {
     expect(await failureOf(dir, bin, args)).toBe('');
   });

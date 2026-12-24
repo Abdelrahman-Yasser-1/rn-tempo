@@ -76,6 +76,7 @@ function main([name, ...options]) {
   run('git', ['init', '--quiet'], project);
   run('yarn', ['install'], project);
   run('yarn', ['tempo', 'ai', 'sync'], project);
+  run('yarn', ['format'], project);
   console.log(`\nCreated ${project}`);
 }
 
