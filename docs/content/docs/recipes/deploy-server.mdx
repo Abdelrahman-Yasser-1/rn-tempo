@@ -10,7 +10,7 @@ This recipe puts the [server](/docs/server) on the internet. It works with any h
 Each host has its own way to describe a deployment, and your team may already have one. The server comes with images that any of them can run.
 
 <Callout title="Not run on a host" type="warn">
-  CI builds these images and uses the API in containers. The publish workflow and a deployment to a real host have not been tried. Start with staging.
+  CI builds these images and uses the API and the portal in containers. The publish workflow and a deployment to a real host have not been tried. Start with staging.
 </Callout>
 
 ## Before you start
@@ -19,16 +19,17 @@ You need:
 
 - a PostgreSQL 18 database with backups turned on,
 - an SMTP account that sends mail,
-- a domain for the API, such as `api.example.com`. Your host adds HTTPS.
+- a domain for the API, such as `api.example.com`, and one for the portal if you use it. Your host adds HTTPS.
 
 ## 1. Publish the images
 
-The project needs the `ci-github` module for this step. On GitHub, open **Actions**, choose **Publish server images**, and run it with a version such as `1.0.0`. It scans two images and puts them in your repository's packages:
+The project needs the `ci-github` module for this step. On GitHub, open **Actions**, choose **Publish server images**, and run it with a version such as `1.0.0`. It scans three images and puts them in your repository's packages:
 
 | Image | What it is for |
 | --- | --- |
 | `ghcr.io/<owner>/<repository>-server-api:1.0.0` | Runs the API |
 | `ghcr.io/<owner>/<repository>-server-tools:1.0.0` | Applies the migrations and makes the first owner |
+| `ghcr.io/<owner>/<repository>-server-portal:1.0.0` | Serves the portal |
 
 They are built for Intel and AMD servers (`linux/amd64`).
 
@@ -66,13 +67,34 @@ Run the API image with the variables above. It listens on port 4000, or on `PORT
 
 Use `/api/v1/health` as the health check. It also asks the database, so it answers 503 while the database is away. The API recovers by itself, without a restart.
 
-To make the first owner of the portal, run the tools image once from a terminal, with the same variables:
+## 5. Start the portal
+
+Skip this step if your team does not need the [portal](/docs/server/portal).
+
+Run the portal image. It needs no variables, listens on port 8080 and answers `/health`. It serves only files, so the proxy in front of it must do one thing: send `/api` on the portal's address to the API. The cookie of the portal works on one address only.
+
+With Caddy, for example:
+
+```text
+portal.example.com {
+  handle /api/* {
+    reverse_proxy api:4000
+  }
+  handle {
+    reverse_proxy portal:8080
+  }
+}
+```
+
+`PORTAL_ORIGIN` is then `https://portal.example.com`. If the portal is not for the whole internet, limit this address to your office or VPN. The app does not need it.
+
+To make the first owner, run the tools image once from a terminal, with the same variables:
 
 ```sh
 docker run --rm -it --env-file server.env ghcr.io/<owner>/<repository>-server-tools:1.0.0 node scripts/create-owner.ts
 ```
 
-## 5. Point the app at it
+## 6. Point the app at it
 
 Set the address in the app's `.env.staging` or `.env.prod`, and build the app:
 
