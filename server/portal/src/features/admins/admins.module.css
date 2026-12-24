@@ -1,0 +1,22 @@
+.help {
+  color: var(--text-secondary);
+}
+
+.invite {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-lg);
+  max-width: 44rem;
+}
+
+.send {
+  grid-column: 1 / -1;
+}
+
+.role {
+  min-height: 2.5rem;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+}
