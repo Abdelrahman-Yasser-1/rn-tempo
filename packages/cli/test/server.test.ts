@@ -77,6 +77,10 @@ describe('createProject --with-backend', () => {
       expect(await pathExists(path.join(result.dir, file)), file).toBe(true);
     }
     expect(await pathExists(path.join(result.dir, 'server/api/.env'))).toBe(false);
+    // Strapi is hundreds of packages. Nobody gets it without asking for it.
+    expect(await pathExists(path.join(result.dir, 'server/strapi'))).toBe(false);
+    expect(await pathExists(path.join(result.dir, 'server/compose.strapi.yaml'))).toBe(false);
+    expect((await readdir(path.join(result.dir, 'server/docker'))).filter((name) => name.includes('strapi'))).toEqual([]);
 
     expect(JSON.parse(await read('package.json')).scripts.server).toBe('yarn --cwd server');
     expect(await read('tsconfig.json')).toMatch(/"exclude": \[.*"server".*\]/);

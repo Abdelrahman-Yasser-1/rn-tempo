@@ -13,6 +13,9 @@ export const SERVER_DIR = 'server';
 /** What a checkout holds besides the source: packages, builds, secrets, mail and the local database. */
 const LOCAL_NAMES: ReadonlySet<string> = new Set([...IGNORED_DIRS, 'dist', 'coverage', '.env', '.mail', '.media', '.data']);
 
+/** What only a project with Strapi needs, below `server/`. */
+const STRAPI_PARTS = ['strapi', 'compose.strapi.yaml', 'docker/strapi.Dockerfile', 'docker/strapi.caddy'];
+
 /** The server is next to the template, so both always have the same version. */
 export function serverSource(templateSource: string): string {
   const source = isRemoteSource(templateSource)
@@ -88,6 +91,7 @@ export async function addServer({ dir, templateSource, workflows }: AddServerOpt
     }
     await copyLocalServer(source, dest);
   }
+  for (const part of STRAPI_PARTS) await rm(path.join(dest, part), { recursive: true, force: true });
   const github = path.join(dest, '.github');
   if (workflows) {
     await cp(path.join(github, 'workflows'), path.join(dir, '.github', 'workflows'), { recursive: true });
