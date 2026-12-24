@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { ENV } from '@config/env';
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
 import { getNativeName } from '@services/i18n/languages';
@@ -87,6 +88,31 @@ export function SettingsScreen() {
         accessibilityRole="button"
         onPress={vm.onDeleteAccount}
         testID="settings.delete-account"
+      />
+      <ListItem
+        title={t('support.title')}
+        subtitle={ENV.SUPPORT_EMAIL}
+        left={<Icon name="mail" />}
+        showDivider
+        accessibilityRole="link"
+        onPress={vm.onSupport}
+        testID="settings.support"
+      />
+      <ListItem
+        title={t('legal.privacyPolicy', { ns: 'common' })}
+        left={<Icon name="shield-lock" />}
+        showDivider
+        accessibilityRole="link"
+        onPress={vm.onPrivacyPolicy}
+        testID="settings.privacy-policy"
+      />
+      <ListItem
+        title={t('legal.terms', { ns: 'common' })}
+        left={<Icon name="file-text" />}
+        showDivider
+        accessibilityRole="link"
+        onPress={vm.onTerms}
+        testID="settings.terms"
       />
       <ListItem
         title={t('about.title')}

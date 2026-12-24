@@ -38,6 +38,10 @@
     "on": "On",
     "title": "Notifications"
   },
+  "support": {
+    "subject": "Question about the app (version {{version}})",
+    "title": "Contact support"
+  },
   "textSize": {
     "default": "Default",
     "extraLarge": "Extra large",

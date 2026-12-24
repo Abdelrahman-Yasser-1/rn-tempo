@@ -38,6 +38,10 @@
     "on": "Activées",
     "title": "Notifications"
   },
+  "support": {
+    "subject": "Question sur l'application (version {{version}})",
+    "title": "Contacter l'assistance"
+  },
   "textSize": {
     "default": "Par défaut",
     "extraLarge": "Très grand",

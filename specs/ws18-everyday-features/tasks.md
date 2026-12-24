@@ -15,7 +15,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.A6 App: `ResetPassword` after the code screen. The code never appears in a link or a log. An expired code leads back to asking for a new one.
 - [x] T18.A7 App: signing out tells the server with both tokens, without making the person wait. A forced sign-out and a deleted account do not.
 - [x] T18.A8 App: `features/account` with `ChangePassword` and `DeleteAccount`.
-- [ ] T18.A9 App: privacy policy, terms and support address from the environment; shown in Settings and under the sign-up form. Production refuses the example addresses.
+- [x] T18.A9 App: privacy policy, terms and support address from the environment; shown in Settings and under the sign-up form. Production refuses the example addresses.
 - [ ] T18.A10 Specs and docs: `template/specs/account`, `auth`, `settings`; `features/account`, `server/api`, and a guide "Before you publish" with the answers both stores ask for.
 
 ## Phase B: local backend first (`ws18/b-local-backend`)
