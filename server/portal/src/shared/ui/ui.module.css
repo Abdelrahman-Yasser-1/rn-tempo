@@ -215,3 +215,51 @@
 .lead {
   color: var(--text-secondary);
 }
+
+.section {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-xl);
+}
+
+.facts dt {
+  color: var(--text-secondary);
+}
+
+.facts dd {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Stays in sight on a long page. */
+.saveBar {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  padding-block: var(--space-lg);
+  border-block-start: 1px solid var(--border-strong);
+  background: var(--background);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.switchLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-weight: 500;
+}
