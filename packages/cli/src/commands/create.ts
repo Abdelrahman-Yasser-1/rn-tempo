@@ -4,8 +4,9 @@ import { confirm, intro, multiselect, note, outro, text } from '@clack/prompts';
 import type { FeatureName } from '@rn-tempo/contracts';
 import { defineCommand } from 'citty';
 
-import { BUILT_IN_ENVS, createProject, defaultBundleId, defaultDisplayName, defaultEnvIdentity, validateCreateInput } from '../lib/create.ts';
+import { createProject, defaultBundleId, defaultDisplayName, defaultEnvIdentity, validateCreateInput } from '../lib/create.ts';
 import type { EnvInput } from '../lib/env.ts';
+import { BUILT_IN_ENVS } from '../lib/env-lists.ts';
 import { CliError } from '../lib/errors.ts';
 import { defaultFeatures, type ManifestMap } from '../lib/manifest.ts';
 import { commonArgs, resolveCommon, runGuarded } from '../lib/output.ts';
@@ -108,7 +109,7 @@ export default defineCommand({
         if (interactive) {
           const suggested = defaultEnvIdentity(envName, { name, displayName }).displayName;
           input.displayName = answer(await text({ message: `Display name for ${envName}`, defaultValue: suggested, placeholder: suggested }));
-          if (!(BUILT_IN_ENVS as readonly string[]).includes(envName)) {
+          if (!BUILT_IN_ENVS.includes(envName)) {
             input.suffix = answer(await text({ message: `Bundle id suffix for ${envName}`, defaultValue: `.${envName}`, placeholder: `.${envName}` }));
           }
         }

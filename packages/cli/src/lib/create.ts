@@ -15,8 +15,6 @@ import { isValidAppName, isValidBundleId, kebabCase, renameProject, type AppIden
 import { readTempoJson, writeTempoJson } from './tempo-json.ts';
 import { addCliDevDependency, rewriteWorkspaceLinks } from './workspace-links.ts';
 
-export const BUILT_IN_ENVS = ['dev', 'staging', 'prod'] as const;
-
 /** The generated project's own AI file generator (the same script `tempo ai sync` runs). */
 export const AI_SYNC_SCRIPT = 'scripts/ai-sync/sync.mjs';
 

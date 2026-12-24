@@ -4,7 +4,8 @@ import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { addFeature, insertRegions, restoreEnvKeys, restoreJsonPointer } from '../src/lib/add-feature.ts';
-import { readTempoJson } from '../src/lib/tempo-json.ts';
+import { completeEnv } from '../src/lib/env.ts';
+import { readTempoJson, writeTempoJson } from '../src/lib/tempo-json.ts';
 import { makeTempDir, TEMPLATE_DIR } from './helpers.ts';
 
 const TEMPLATE_TS = `import a from 'a';
@@ -121,6 +122,7 @@ const MINI_TEMPLATE_PATHS = [
   'src/services/security/pinning',
   'src/services/http/client.ts',
   'src/app/bootstrap/initSecurity.ts',
+  'fastlane',
 ];
 
 describe('addFeature (small project on a trimmed copy of the template)', () => {
@@ -166,6 +168,16 @@ describe('addFeature (small project on a trimmed copy of the template)', () => {
     expect((await readTempoJson(dir)).features).toContain('ssl-pinning');
     // Files the project lacks (initSecurity.ts, client.ts ...) are reported, not invented.
     expect(real.conflicts.some((conflict) => conflict.file === 'src/services/http/client.ts')).toBe(true);
+  });
+
+  it('restores files that list the envs with the envs of the project', async () => {
+    const tempo = await readTempoJson(dir);
+    const envs = [...tempo.envs.filter((env) => env.name !== 'staging'), completeEnv({ name: 'qa' }, tempo.app)];
+    await writeTempoJson(dir, { ...tempo, envs, features: tempo.features.filter((name) => name !== 'ci-github') });
+    await addFeature({ projectDir: dir, cwd: dir, feature: 'ci-github', template: miniDir });
+    const fastfile = await readFile(path.join(dir, 'fastlane/Fastfile'), 'utf8');
+    expect(fastfile).toContain("'qa' => { flavor: 'Qa', bundle_id: 'com.rntempo.app.qa' }");
+    expect(fastfile).not.toContain("'staging' =>");
   });
 
   it('reports existing module files as conflicts unless --force', async () => {

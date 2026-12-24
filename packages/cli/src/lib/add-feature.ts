@@ -5,6 +5,7 @@ import path from 'node:path';
 import { commentStylesFor, scanMarkers, stripFeature, type FeatureManifest, type FeatureName } from '@rn-tempo/contracts';
 
 import { aiToolsFor, identityOf } from './create.ts';
+import { syncEnvLists } from './env-lists.ts';
 import { CliError } from './errors.ts';
 import { fetchTemplate } from './fetch-template.ts';
 import { assertInsideProject, globToRegExp, isTextFile, pathExists, walk, walkFiles } from './fs-utils.ts';
@@ -311,12 +312,13 @@ async function ownedFiles(templateDir: string, globs: readonly string[]): Promis
     .map((entry) => entry.rel);
 }
 
-/** Fetches the template, renames it like the project and drops regions of features the project lacks. */
+/** Fetches the template, gives it the project's name and envs, and drops regions of features the project lacks. */
 async function prepareTemplate(options: AddFeatureOptions, templateVersion: string, dest: string, enabled: readonly FeatureName[]): Promise<ManifestMap> {
   await fetchTemplate({ template: options.template, cliVersion: templateVersion, dest, cwd: options.cwd });
   const original = await readTempoJson(dest);
   const project = await readTempoJson(options.projectDir);
   await renameProject(dest, identityOf(original), identityOf(project));
+  await syncEnvLists(dest, project);
   const manifests = await loadManifests(dest);
   await stripFeaturesInProject(dest, [...manifests.keys()].filter((name) => !enabled.includes(name)));
   return manifests;

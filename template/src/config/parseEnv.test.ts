@@ -70,7 +70,8 @@ describe('parseEnv', () => {
 
   test('rejects missing required keys and unknown environments', () => {
     expect(() => parseEnv({})).toThrow(EnvError);
-    expect(() => parseEnv({ ...VALID, APP_ENV: 'qa' })).toThrow(/APP_ENV/);
+    // Not a name `tempo env add` can create, so this holds in a project with more environments.
+    expect(() => parseEnv({ ...VALID, APP_ENV: 'not-an-env' })).toThrow(/APP_ENV/);
   });
 });
 // @tempo-feature:cms:start
