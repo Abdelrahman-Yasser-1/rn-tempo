@@ -24,6 +24,7 @@ Guide for every contributor, human or AI agent, working on **this repo** (the te
 | --- | --- | --- |
 | root | `yarn install` | Install workspaces + git hooks |
 | root | `yarn build:tools` | Build the `tempo` CLI that `template/` runs as `yarn tempo` |
+| root | `yarn create:local Demo --cwd <folder>` | Create and install a project from this checkout, without npm |
 | root | `yarn test` / `yarn lint` / `yarn typecheck` | All workspaces |
 | root | `node scripts/versions-report.mjs > VERSIONS.md` | Refresh the versions report |
 | `template/` | `yarn install && yarn pods` | Install the app (`yarn pods` arrives in WS2; until then `cd ios && bundle exec pod install`) |
