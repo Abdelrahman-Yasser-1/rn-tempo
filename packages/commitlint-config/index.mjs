@@ -14,6 +14,7 @@ export const SCOPES = [
   'ui', 'hooks', 'utils',
   // features
   'auth', 'home', 'profile', 'settings', 'items', 'onboarding', 'forms', 'cms',
+  'account', 'notifications', 'help', 'app-lock',
   // tooling
   'e2e', 'test', 'storybook', 'fastlane', 'vscode',
 ];

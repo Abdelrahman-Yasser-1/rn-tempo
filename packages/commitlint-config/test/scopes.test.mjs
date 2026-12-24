@@ -8,6 +8,12 @@ describe('scopes', () => {
     }
   });
 
+  it('includes the features of WS18', () => {
+    for (const scope of ['account', 'notifications', 'help', 'app-lock']) {
+      expect(SCOPES).toContain(scope);
+    }
+  });
+
   it('has no duplicate scopes', () => {
     expect(new Set(SCOPES).size).toBe(SCOPES.length);
   });

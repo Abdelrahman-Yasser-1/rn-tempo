@@ -16,7 +16,7 @@ Format `type(scope): subject`. commitlint (`@rn-tempo/commitlint-config`) enforc
   - repo: `repo template packages cli contracts eslint-config prettier-config commitlint-config tsconfig docs docs-content specs ai ci release deps`
   - app infra: `native android ios env app navigation theme i18n http storage security flags remote-config logger network toast`
   - shared code: `ui hooks utils`
-  - features: `auth home profile settings items onboarding forms`
+  - features: `auth home profile settings items onboarding forms account notifications help app-lock`
   - tooling: `e2e test storybook fastlane vscode`
   - Your own feature names are added in `commitlint.config.mjs` (`createConfig({ extraScopes })`).
 - **Size:** one logical change per commit, about 200 changed lines at most (lockfiles and generated files excluded). No refactor and feature in one commit. Dependency changes are their own `deps` commit. Generated native files get their own `chore(<scope>): regenerate ...` commit.
