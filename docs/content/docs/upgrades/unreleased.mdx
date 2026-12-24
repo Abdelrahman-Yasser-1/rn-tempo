@@ -18,6 +18,10 @@ These come from the changesets in the repository. They will be in the first rele
 | `create-tempo-app` | patch | A new project no longer gets the lint cache of a local template. |
 | `create-tempo-app` | patch | `tempo g feature` no longer lists `--feature`, which it always ignored. |
 | `create-tempo-app` | patch | `create-tempo-app --without <modules>` also works with prompts: the named modules start unticked. |
+| `create-tempo-app` | patch | `tempo g feature` keeps the files of an existing `specs/<feature>/`, also with `--force`. |
+| `create-tempo-app` | patch | `tempo env add` and `tempo env remove` update every list of environments. An app built for a custom environment no longer stops at startup. |
+| `create-tempo-app` | patch | `tempo env add` copies the scripts of an existing environment instead of writing an older version of them. `tempo env remove` deletes all of them. |
+| `create-tempo-app` | patch | `tempo upgrade --apply` applies the rest when you deleted a file that the release changed, and lists that file. |
 
 ## If you already have a project
 

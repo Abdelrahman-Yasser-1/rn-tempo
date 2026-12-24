@@ -67,6 +67,9 @@ The diff skips the following paths.
 the patch again and runs `git apply --3way`. On success, Git stages the changes and
 the CLI writes the new `templateVersion` to `.tempo.json`, which it does not stage.
 
+Files that the release changed but your project no longer has are left out. The command
+lists them under `skipped` and applies the rest. The saved patch still contains them.
+
 On conflicts it exits 1, lists the files and leaves `templateVersion` alone.
 [Resolve conflicts](/docs/upgrades/upgrade-a-project#resolve-conflicts) has the steps.
 
@@ -87,11 +90,12 @@ The file lists contain project-relative paths. An up-to-date result has
   "removed": [],
   "lockfiles": ["yarn.lock"],
   "applied": false,
-  "conflicts": []
+  "conflicts": [],
+  "skipped": []
 }
 ```
 
-An apply conflict returns this shape with `ok: false`, `applied: false` and
+`skipped` is filled by `--apply` only. An apply conflict returns this shape with `ok: false`, `applied: false` and
 the unmerged paths in `conflicts`. Setup and validation failures use the
 shared `{ "ok": false, "error": { "code": "...", "message": "...", "details": [] } }`
 shape. Codes include `NOT_A_TEMPO_PROJECT`, `UPGRADE_DIRTY_TREE`, `GIT_MISSING`,

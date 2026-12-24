@@ -121,6 +121,7 @@ describe('tempo upgrade', () => {
       patch,
       applied: false,
       conflicts: [],
+      skipped: [],
       lockfiles,
       added: ['src/assets/icons/new icon.png'],
       changed: ['.env.example', 'local.md', 'package.json', 'shared.md'],
@@ -192,6 +193,26 @@ describe('tempo upgrade', () => {
     expect((await readTempoJson(project)).templateVersion).toBe('0.0.0');
   });
 
+  it('AC-1: applies the rest when the project deleted files that the release changed or removed', async () => {
+    // A name with glob characters must be left out literally, not as a pattern that also matches shared.md.
+    await file(base, '[a-z]*.md', 'old\n');
+    await file(target, '[a-z]*.md', 'new\n');
+    for (const name of ['local.md', 'removed.md']) await rm(path.join(project, name));
+    await git('init', '-q', root);
+    await file(root, '.git/info/exclude', '/base/\n/target/\n');
+    await commit();
+    const { result, stderr, exitCode } = await runJson(command, project, '--template', target, '--apply');
+    expect(exitCode, stderr).toBe(0);
+    // removed.md is gone on both sides, so there is nothing to report about it.
+    expect(result).toMatchObject({ ok: true, applied: true, conflicts: [], skipped: ['[a-z]*.md', 'local.md'] });
+    expect(stderr).toContain('[a-z]*.md, local.md');
+    expect(await readFile(path.join(project, 'shared.md'), 'utf8')).toBe('AcmeShop updated\n');
+    await expect(readFile(path.join(project, 'local.md'))).rejects.toMatchObject({ code: 'ENOENT' });
+    expect((await readTempoJson(project)).templateVersion).toBe('1.0.0');
+    // The saved patch still holds the whole release.
+    expect(await readFile(path.join(project, patch), 'utf8')).toContain('diff --git a/local.md b/local.md');
+  });
+
   it('AC-1: rejects a non-repository and an untracked change before writing a patch', async () => {
     const apply = () => runJson(command, project, '--template', target, '--apply');
     expect((await apply()).result).toMatchObject({ error: { code: 'UPGRADE_DIRTY_TREE' } });
@@ -200,6 +221,17 @@ describe('tempo upgrade', () => {
     await file(project, 'untracked', 'work');
     expect((await apply()).result).toMatchObject({ error: { code: 'UPGRADE_DIRTY_TREE' } });
     await expect(readFile(path.join(project, patch))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('AC-1: a preview does not block the next apply, because the template ignores the patch', async () => {
+    await cp(path.join(TEMPLATE_DIR, '.gitignore'), path.join(project, '.gitignore'));
+    await git('init', '-q');
+    await commit();
+    expect((await runJson(command, project, '--template', target)).result).toMatchObject({ ok: true, patch });
+    expect(await git('status', '--porcelain')).toBe('');
+    const { result, stderr, exitCode } = await runJson(command, project, '--template', target, '--apply');
+    expect(exitCode, stderr).toBe(0);
+    expect(result).toMatchObject({ ok: true, applied: true });
   });
 
   it('AC-1: returns an empty summary for the current release from npm, --to or --template', async () => {

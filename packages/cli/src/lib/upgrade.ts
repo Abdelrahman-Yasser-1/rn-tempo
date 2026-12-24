@@ -14,7 +14,16 @@ import { readTempoJson, TEMPO_JSON, writeTempoJson } from './tempo-json.ts';
 
 type UpgradeOptions = { cwd: string; to?: string; template?: string; apply?: boolean; json?: boolean };
 type Changes = { added: string[]; changed: string[]; removed: string[]; lockfiles: string[] };
-type UpgradeResult = Changes & { ok: boolean; from: string; to: string; patch: string | null; applied: boolean; conflicts: string[] };
+type UpgradeResult = Changes & {
+  ok: boolean;
+  from: string;
+  to: string;
+  patch: string | null;
+  applied: boolean;
+  conflicts: string[];
+  /** Files the release changed that the project no longer has. Apply leaves them out. */
+  skipped: string[];
+};
 
 const locks = ['yarn.lock', 'Gemfile.lock', 'Podfile.lock'];
 
@@ -145,6 +154,7 @@ export async function upgrade(options: UpgradeOptions): Promise<UpgradeResult> {
       lockfiles: [],
       applied: false,
       conflicts: [],
+      skipped: [],
     };
     if (!options.template && requested === from) return result;
     const fetched = await fetchTemplate({ cwd, cliVersion: requested ?? from, dest: target, template: options.template });
@@ -185,34 +195,31 @@ export async function upgrade(options: UpgradeOptions): Promise<UpgradeResult> {
       else result.changed.push(file);
     }
     const patch = `.tempo/upgrade-${from}-${to}.patch`;
-    const output = path.join(tmp, 'upgrade.patch');
-    await checkedGit(
-      tmp,
-      [
-        ...diff,
-        '--binary',
-        '--full-index',
-        '--src-prefix=a/',
-        '--dst-prefix=b/',
-        '--output=' + output,
-        '--',
-        ...locks.map((name) => ':(exclude,glob)**/' + name),
-      ],
-      env,
-    );
+    const writePatch = async (name: string, leftOut: readonly string[] = []) => {
+      const output = path.join(tmp, name);
+      const excluded = [...locks.map((lock) => ':(exclude,glob)**/' + lock), ...leftOut.map((file) => ':(exclude,literal)' + file)];
+      const flags = ['--binary', '--full-index', '--src-prefix=a/', '--dst-prefix=b/', '--output=' + output];
+      await checkedGit(tmp, [...diff, ...flags, '--', ...excluded], env);
+      return output;
+    };
+    const output = await writePatch('upgrade.patch');
     if (options.apply) await cleanTree(cwd);
     await publishPatch(cwd, patch, output);
     result.patch = patch;
     if (!options.apply) return result;
 
-    if (result.added.length + result.changed.length + result.removed.length > 0) {
+    // Git applies nothing at all when the patch names a file that the project deleted.
+    const tracked = new Set((await checkedGit(cwd, ['ls-files', '-z'])).split('\0'));
+    const gone = [...result.changed, ...result.removed].filter((file) => !tracked.has(file));
+    result.skipped = result.changed.filter((file) => !tracked.has(file));
+    if (result.added.length + result.changed.length + result.removed.length > gone.length) {
       const prefix = await checkedGit(cwd, ['rev-parse', '--show-prefix']);
       const root = await checkedGit(cwd, ['rev-parse', '--show-toplevel']);
       const applied = await git(root, [
         'apply',
         '--3way',
         ...(prefix ? ['--directory=' + prefix.replace(/\/$/, '')] : []),
-        path.join(cwd, patch),
+        await writePatch('apply.patch', gone),
       ]);
       if (applied.exitCode !== 0) {
         result.conflicts = (await checkedGit(cwd, ['diff', '--relative', '--name-only', '--diff-filter=U', '-z', '--', '.']))
