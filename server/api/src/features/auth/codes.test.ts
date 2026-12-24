@@ -113,12 +113,22 @@ it('AC-B-8: keeps codes and addresses out of the log', async () => {
 it('accepts a code once when it arrives eight times at once', async () => {
   const own = await startApi();
   const { email } = await register(own);
-  const code = /\d{6}/.exec(own.mails[0]?.text ?? '')?.[0];
-  const body = { target: email, code, purpose: 'register' };
-  const replies = await Promise.all(
-    Array.from({ length: 8 }, () => own.request.post('/api/v1/auth/otp/verify').send(body)),
-  );
+  const accepted: number[] = [];
+  // More than one round: in the first, the database connections open one after the other, so the
+  // tries hardly meet.
+  for (let round = 0; round < 3; round += 1) {
+    const code = /\d{6}/.exec(own.mails.at(-1)?.text ?? '')?.[0];
+    const body = { target: email, code, purpose: 'register' };
+    const replies = await Promise.all(
+      Array.from({ length: 8 }, () => own.request.post('/api/v1/auth/otp/verify').send(body)),
+    );
+    accepted.push(replies.filter((reply) => (reply.body as { success: boolean }).success).length);
+    own.wait(60);
+    await own.request
+      .post('/api/v1/auth/otp/resend')
+      .send({ target: email, purpose: 'register' })
+      .expect(200);
+  }
   await own.stop();
-  const accepted = replies.filter((reply) => (reply.body as { success: boolean }).success);
-  expect(accepted).toHaveLength(1);
+  expect(accepted).toEqual([1, 1, 1]);
 });
