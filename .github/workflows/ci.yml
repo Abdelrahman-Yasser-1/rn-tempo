@@ -126,6 +126,35 @@ jobs:
         working-directory: server
         run: yarn workspace api build
 
+  server-images:
+    name: Server (images)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - name: Write api/.env
+        run: node api/scripts/setup.ts
+      - name: Use the API with production settings
+        run: docker/smoke.sh prod-like
+      - name: Use the API with development settings
+        run: docker/smoke.sh dev
+      # Pinned to a commit: the tags of this action were once moved to harmful code.
+      - name: Scan the API image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: tempo-server/api
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Scan the tools image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: tempo-server/tools
+          severity: CRITICAL
+          exit-code: '1'
+
   commitlint:
     name: Commit messages
     if: github.event_name == 'pull_request'
