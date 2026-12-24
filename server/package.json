@@ -1,0 +1,32 @@
+{
+  "name": "tempo-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The API that the app talks to, ready to deploy.",
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "workspaces": [
+    "api"
+  ],
+  "scripts": {
+    "setup": "yarn workspace api setup",
+    "db:local": "yarn workspace api db:local",
+    "dev": "yarn workspace api dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "yarn workspaces foreach --all --exclude tempo-server run typecheck",
+    "test": "yarn workspaces foreach --all --exclude tempo-server run test",
+    "verify": "yarn typecheck && yarn lint && yarn format:check && yarn test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.13.0",
+    "eslint-config-prettier": "10.1.8",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  }
+}
