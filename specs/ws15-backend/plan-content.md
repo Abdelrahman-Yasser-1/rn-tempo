@@ -71,6 +71,6 @@ The portal shows the entry the way the app does. It reads Markdown with a copy o
 - [x] 4. Types
 - [x] 5. Images: folder, then bucket
 - [x] 6. Compose volume, smoke test, docs, ADR
-- [ ] 7. Portal: list, editor with preview, publish, history
-- [ ] 8. Portal: types
-- [ ] 9. Browser pass, docs
+- [x] 7. Portal: list, editor with preview, publish, history
+- [x] 8. Portal: types
+- [x] 9. Browser pass, docs
