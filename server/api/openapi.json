@@ -2960,7 +2960,7 @@
               "android"
             ],
             "additionalProperties": false,
-            "description": "Older versions are offered an update"
+            "description": "The app reads it, but does nothing with it yet"
           },
           "maintenance": {
             "type": "object",

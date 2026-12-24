@@ -7,7 +7,9 @@ const perPlatform = z.object({ ios: z.string(), android: z.string() });
 export const AppConfigSchema = z
   .object({
     minSupportedVersion: perPlatform.meta({ description: 'Older versions must update first' }),
-    latestVersion: perPlatform.meta({ description: 'Older versions are offered an update' }),
+    latestVersion: perPlatform.meta({
+      description: 'The app reads it, but does nothing with it yet',
+    }),
     maintenance: z.object({ enabled: z.boolean(), message: z.string().optional() }),
     flags: z
       .record(z.string(), z.boolean())

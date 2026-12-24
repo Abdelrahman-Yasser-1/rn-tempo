@@ -4,8 +4,8 @@ import { defineEndpoint } from '../endpoint.ts';
 import { AppConfigSchema } from '../app-config.ts';
 
 const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
-const FLAG = /^[a-zA-Z][\w.-]{0,63}$/;
 
+export const flagNameInput = z.string().regex(/^[a-zA-Z][\w.-]{0,63}$/, 'is not a flag name');
 const version = z.string().regex(VERSION, 'needs a version such as 1.4.0');
 const versions = z.object({ ios: version, android: version });
 const storeUrl = z
@@ -71,7 +71,7 @@ export const updateFlags = defineEndpoint({
   access: { permission: 'flags:write' },
   body: z.object({
     flags: z
-      .record(z.string().regex(FLAG, 'is not a flag name'), z.boolean())
+      .record(flagNameInput, z.boolean())
       .refine((flags) => Object.keys(flags).length <= 200, 'has more than 200 flags'),
   }),
   status: 200,

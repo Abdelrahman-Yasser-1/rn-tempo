@@ -81,7 +81,7 @@ it('undoes the change when its entry cannot be saved', async () => {
     const [row] = await tables.User.where({ id }).updateAll({ disabledAt: api.now() });
     expect(row?.disabledAt).not.toBeNull();
     // PostgreSQL cannot store this character.
-    return { reply: {} as never, audit: { action: '\u0000', target: '' } };
+    return { reply: {} as never, audit: { action: 'user.disable', target: '\u0000' } };
   });
   const app = express().use(express.json(), router);
   // Express knows an error handler by its four parameters.
