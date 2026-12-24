@@ -2,13 +2,14 @@
   "name": "tempo-server",
   "version": "0.0.0",
   "private": true,
-  "description": "The API that the app talks to, ready to deploy.",
+  "description": "The API that the app talks to, and the portal for the team. Ready to deploy.",
   "packageManager": "yarn@4.18.1",
   "engines": {
     "node": "^24.11.0 || >=26.0.0"
   },
   "workspaces": [
-    "api"
+    "api",
+    "portal"
   ],
   "scripts": {
     "setup": "yarn workspace api setup",
@@ -16,6 +17,7 @@
     "seed": "yarn workspace api seed",
     "create-owner": "yarn workspace api create-owner",
     "dev": "yarn workspace api dev",
+    "portal": "yarn workspace portal dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
@@ -28,6 +30,7 @@
     "@eslint/js": "10.0.1",
     "eslint": "10.13.0",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.9.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.0"
