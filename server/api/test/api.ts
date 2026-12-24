@@ -10,6 +10,7 @@ import { createApp } from '../src/app.ts';
 import { createDatabase } from '../src/shared/database.ts';
 import { loadEnv } from '../src/shared/env.ts';
 import { createLogger } from '../src/shared/logger.ts';
+import type { Mail } from '../src/shared/mailer.ts';
 import { TEMPLATE_DATABASE } from './global-setup.ts';
 
 /** An empty, migrated database of its own: PGlite, or a database on `TEST_DATABASE_URL`. */
@@ -36,16 +37,30 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
   const database = await startDatabase();
   const db = createDatabase(database.url);
   const log: string[] = [];
+  const mails: Mail[] = [];
+  let now = Date.now();
   const settings = loadEnv({ DATABASE_URL: database.url, AUTH_SECRET: 's'.repeat(32), ...env });
   const app = createApp({
     env: settings,
     db,
+    clock: () => new Date(now),
+    mailer: {
+      send(mail) {
+        mails.push(mail);
+        return Promise.resolve();
+      },
+    },
     logger: createLogger(settings, { write: (line) => void log.push(line) }),
   });
   return {
     app,
     db,
     log,
+    mails,
+    /** Moves the API's clock forward. */
+    wait(seconds: number) {
+      now += seconds * 1000;
+    },
     request: supertest(app),
     stopDatabase: database.stop,
     async stop() {
@@ -56,3 +71,34 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
 }
 
 export type TestApi = Awaited<ReturnType<typeof startApi>>;
+
+let count = 0;
+
+/** A new account with its own name, created through the API. */
+export async function register(api: TestApi, change: Readonly<Record<string, string>> = {}) {
+  count += 1;
+  const account = {
+    firstName: 'Nour',
+    lastName: 'Adel',
+    username: `nour${count}`,
+    email: `nour${count}@example.com`,
+    password: 'correct-horse-1',
+    ...change,
+  };
+  const reply = await api.request.post('/api/v1/users/add').send(account);
+  if (reply.status !== 201) {
+    throw new Error(`register answered ${reply.status}`);
+  }
+  return { ...account, id: (reply.body as { id: number }).id };
+}
+
+/** Registers and signs in. */
+export async function signIn(api: TestApi) {
+  const account = await register(api);
+  const reply = await api.request.post('/api/v1/auth/login').send(account);
+  const { accessToken, refreshToken } = reply.body as Record<
+    'accessToken' | 'refreshToken',
+    string
+  >;
+  return { ...account, accessToken, refreshToken };
+}
