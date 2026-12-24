@@ -2,7 +2,8 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 import { PGlite } from '@electric-sql/pglite';
-import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+
+import { servePglite } from './pglite-server.ts';
 
 const run = promisify(execFile);
 const API_DIR = new URL('..', import.meta.url).pathname;
@@ -23,16 +24,9 @@ export async function startPglite(
     dataDir: options.dataDir,
     loadDataDir: options.snapshot,
   });
-  const server = new PGLiteSocketServer({
-    db: pglite,
-    host: '127.0.0.1',
-    port: options.port ?? 0,
-    maxConnections: 20,
-  });
-  await server.start();
-  const address = server.getServerConn();
+  const server = await servePglite(pglite, options.port ?? 0);
   return {
-    url: `postgres://postgres:postgres@${address}/postgres?sslmode=disable`,
+    url: `postgres://postgres:postgres@127.0.0.1:${server.port}/postgres?sslmode=disable`,
     /** The whole database as a file, to start another one from. */
     snapshot: () => pglite.dumpDataDir('none'),
     async stop() {
