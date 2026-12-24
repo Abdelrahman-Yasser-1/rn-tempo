@@ -108,6 +108,10 @@ const rules: Readonly<Record<string, Rule>> = {
     roles: READERS,
     path: async () => `/content/${await entryId()}/versions`,
   },
+  'portalContent.version': {
+    roles: READERS,
+    path: async () => `/content/${await entryId()}/versions/1`,
+  },
   'portalContent.add': { roles: WRITERS, path: () => '/content', body: newEntry, status: 201 },
   'portalContent.save': {
     roles: WRITERS,
@@ -145,7 +149,7 @@ const rules: Readonly<Record<string, Rule>> = {
   'contentTypes.update': {
     roles: ['owner', 'admin'],
     path: async () => `/content-types/${await typeName()}`,
-    body: () => ({ fields }),
+    body: () => ({ fields, seen: [{ ...fields[0], required: false, locked: false }] }),
   },
   'contentTypes.remove': {
     roles: ['owner', 'admin'],

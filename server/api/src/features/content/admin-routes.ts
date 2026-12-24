@@ -8,6 +8,7 @@ import {
   listVersions,
   publishEntry,
   readEntry,
+  readVersion,
   removeEntry,
   restoreEntry,
   saveEntry,
@@ -109,6 +110,26 @@ export function contentAdminRoutes(
 
   mount.read(readEntry, ({ params: { id } }) => view(db.orm.public, id));
 
+  async function findVersion(tables: Tables, entryId: number, number: number) {
+    const version = await tables.ContentVersion.where({ entryId, number }).first();
+    if (!version) {
+      throw new Problem(404, 'There is no such version');
+    }
+    return version;
+  }
+
+  mount.read(readVersion, async ({ params: { id, number } }) => {
+    const row = await find(db.orm.public, id);
+    const { savedBy, savedAt, values } = await findVersion(db.orm.public, id, number);
+    return {
+      number,
+      savedBy,
+      savedAt: savedAt.toISOString(),
+      published: number === row.publishedVersion,
+      values: keepFitting(await fieldsOf(db.orm.public, row.type), valuesSchema.parse(values)),
+    };
+  });
+
   mount.read(listVersions, async ({ params: { id }, query: { page } }) => {
     const row = await find(db.orm.public, id);
     const fields = await fieldsOf(db.orm.public, row.type);
@@ -207,10 +228,7 @@ export function contentAdminRoutes(
   mount.write(restoreEntry, async ({ admin, params: { id }, body }, tables) => {
     const row = await lockEntry(tables, id);
     checkVersion(row, body.version);
-    const old = await tables.ContentVersion.where({ entryId: id, number: body.number }).first();
-    if (!old) {
-      throw new Problem(404, 'There is no such version');
-    }
+    const old = await findVersion(tables, id, body.number);
     const fields = await fieldsOf(tables, row.type);
     const values = keepFitting(fields, valuesSchema.parse(old.values));
     await saveVersion(tables, row, { values, by: admin.name, at: clock() });

@@ -175,6 +175,19 @@ it('lists the versions with their authors', async () => {
   });
 });
 
+it('shows the texts of an old version', async () => {
+  const entry = await add();
+  await entry.save(1, { en: { title: 'Second' } });
+  const version = (number: number) =>
+    call(api, 'get', `/content/${entry.id}/versions/${number}`, cookie);
+  expect((await version(1)).body).toMatchObject({
+    number: 1,
+    published: false,
+    values: { en: { title: 'Hello' } },
+  });
+  expect((await version(3)).status).toBe(404);
+});
+
 it.each([
   ['an unknown field', { en: { headline: 'x' } }, 'values.en.headline'],
   ['a field that every object has', { en: { constructor: 'x' } }, 'values.en.constructor'],

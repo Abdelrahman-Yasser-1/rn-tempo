@@ -74,7 +74,8 @@ it.each([
 it('protects the fields that the app reads', async () => {
   const fields = (await typeOf('announcement'))?.fields ?? [];
   const without = fields.filter(({ name }) => name !== 'title');
-  const put = (next: object) => send('put', '/content-types/announcement', { fields: next });
+  const put = (next: object) =>
+    send('put', '/content-types/announcement', { fields: next, seen: fields });
   expect((await put(without)).status).toBe(400);
   const reply = await put([
     { ...title, label: 'Headline', required: false },
@@ -96,12 +97,23 @@ it('keeps the kind of a field, and never serves a value of an old kind', async (
   });
   const { id } = added.body as { id: number };
   await send('post', `/content/${id}/publish`, { version: 1 });
-  const put = (fields: object[]) => send('put', '/content-types/fact', { fields });
+  const put = async (fields: object[]) =>
+    send('put', '/content-types/fact', { fields, seen: (await typeOf('fact'))?.fields });
   expect((await put([{ ...title, kind: 'boolean' }])).status).toBe(400);
   await put([{ ...title, name: 'other' }]);
   await put([{ ...title, kind: 'boolean' }]);
   const shown = await api.request.get('/api/v1/content/fact/one');
   expect(shown.body).toMatchObject({ fields: { title: null } });
+});
+
+it('refuses an edit that started before somebody else changed the type', async () => {
+  await send('post', '/content-types', { name: 'shared', fields: [title] });
+  const seen = (await typeOf('shared'))?.fields;
+  const put = (name: string) =>
+    send('put', '/content-types/shared', { seen, fields: [title, { ...title, name }] });
+  expect((await put('first')).status).toBe(200);
+  expect((await put('second')).status).toBe(409);
+  expect((await typeOf('shared'))?.fields.map(({ name }) => name)).toEqual(['title', 'first']);
 });
 
 it('removes only a type without entries', async () => {

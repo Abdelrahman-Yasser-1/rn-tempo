@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { AppDeps } from '../../app.ts';
 import {
   addContentType,
@@ -81,6 +83,9 @@ export function contentTypeRoutes(mount: AdminMount, { db }: Pick<AppDeps, 'db'>
 
   mount.write(updateContentType, async ({ params: { name }, body }, tables) => {
     const old = await lockFields(tables, name);
+    if (!isDeepStrictEqual(old, body.seen)) {
+      throw new Problem(409, 'Somebody else changed the type');
+    }
     const fields = merge(old, body.fields);
     await tables.ContentType.where({ name }).updateAll({ fields });
     return {
