@@ -4,7 +4,8 @@
   },
   "email": {
     "invalid": "Saisissez une adresse e-mail valide.",
-    "required": "Saisissez votre adresse e-mail."
+    "required": "Saisissez votre adresse e-mail.",
+    "taken": "Un compte existe déjà avec cette adresse e-mail."
   },
   "formBuilder": {
     "alphanumeric": "Utilisez uniquement des lettres et des chiffres.",
@@ -51,6 +52,7 @@
     "invalid": "Saisissez un numéro de téléphone valide avec l'indicatif du pays."
   },
   "username": {
-    "required": "Saisissez votre nom d'utilisateur."
+    "required": "Saisissez votre nom d'utilisateur.",
+    "taken": "Ce nom d'utilisateur est déjà pris."
   }
 }

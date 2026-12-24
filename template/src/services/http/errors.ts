@@ -71,7 +71,7 @@ function codeForStatus(status: number): ApiErrorCode {
   if (status === 404) {
     return 'NOT_FOUND';
   }
-  if (status === 400 || status === 422) {
+  if (status === 400 || status === 409 || status === 422) {
     return 'VALIDATION';
   }
   return status >= 500 ? 'SERVER' : 'UNKNOWN';

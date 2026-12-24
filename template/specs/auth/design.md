@@ -19,14 +19,15 @@ Every call goes through `request(config, ZodSchema)`.
 - `POST /auth/logout` `{refreshToken}` → `{success}`. Sent with the old tokens after the app has let
   go of them. Nothing waits for the answer.
 - `GET /auth/me` → `User`. Query key `authKeys.me()`; `useMeQuery` syncs the result into the auth store.
-- `POST /users/add` (register) → created user.
+- `POST /users/add` (register) → created user. A username or an email that is taken is 422 from the server and 409 from
+  the local backend, both with the name of the field. `isFieldRefused(error, field)` reads it.
 - `POST /auth/forgot-password` `{email}`, `POST /auth/otp/verify` `{target, code, purpose}`,
   `POST /auth/otp/resend` → `{success, retryAfterSec}`.
 - `POST /auth/reset-password` `{email, code, password}` → `{success}`. `false` means that the code
   no longer works. The server checks the code again, so checking it on Otp does not use it up.
 
-dummyjson has no forgot-password, OTP or reset endpoints. These flows need the local backend
-(Mockrain, `backend/`), which accepts the code `123456`, or the server in `server/`.
+The local backend (Mockrain, `backend/`) stores new accounts and accepts the code `123456`. It cannot set a password
+without the old one, so there the reset only answers. The server in `server/` does all of it.
 
 ## State
 
@@ -59,6 +60,5 @@ None in the template.
 
 ## Risks
 
-- Demo credentials in the dev hint are dummyjson's public account only; shown in mock/dev builds.
 - The local backend accepts one code, `123456`, and keeps the old password after a reset. Only the
   server in `server/` proves these flows for real.

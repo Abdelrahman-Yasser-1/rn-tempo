@@ -4,7 +4,8 @@
   },
   "email": {
     "invalid": "Gib eine gültige E-Mail-Adresse ein.",
-    "required": "Gib deine E-Mail-Adresse ein."
+    "required": "Gib deine E-Mail-Adresse ein.",
+    "taken": "Zu dieser E-Mail-Adresse gibt es schon ein Konto."
   },
   "formBuilder": {
     "alphanumeric": "Verwende nur Buchstaben und Zahlen.",
@@ -51,6 +52,7 @@
     "invalid": "Gib eine gültige Telefonnummer mit Ländervorwahl ein."
   },
   "username": {
-    "required": "Gib deinen Benutzernamen ein."
+    "required": "Gib deinen Benutzernamen ein.",
+    "taken": "Dieser Benutzername ist vergeben."
   }
 }
