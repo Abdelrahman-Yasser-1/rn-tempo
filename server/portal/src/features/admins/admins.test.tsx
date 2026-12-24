@@ -12,7 +12,7 @@ beforeAll(async () => {
 
 afterAll(() => backend.stop());
 
-it('AC-B-6: invites somebody with the smallest role, and withdraws the invite', async () => {
+it('invites somebody with the smallest role, and withdraws the invite', async () => {
   await backend.enter('owner');
   const { user } = open('/admins');
   await user.type(await screen.findByLabelText('Email'), 'sara@team.example.com');

@@ -19,20 +19,31 @@ const isSame = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.st
 export const hasChanged = (before: Settings, after: Settings): boolean =>
   GROUPS.some((group) => !isSame(before[group], after[group]));
 
+/** `newest`, with only the values that differ between `before` and `after`. */
+function apply<Group extends object>(before: Group, after: Group, newest: Group): Group {
+  const result = { ...newest };
+  for (const key of Object.keys({ ...before, ...after }) as (keyof Group)[]) {
+    if (before[key] !== after[key]) {
+      result[key] = after[key];
+    }
+  }
+  return result;
+}
+
 /**
  * The API replaces all settings at once. Only what was changed here may differ from the newest state, or
  * this page would undo what somebody else saved while it was open.
  */
-export function merge(before: Settings, after: Settings, newest: Settings): Settings {
-  const pick = <Group extends keyof Settings>(group: Group): Settings[Group] =>
-    isSame(before[group], after[group]) ? newest[group] : after[group];
-  return {
-    minSupportedVersion: pick('minSupportedVersion'),
-    latestVersion: pick('latestVersion'),
-    maintenance: pick('maintenance'),
-    storeUrls: pick('storeUrls'),
-  };
-}
+export const merge = (before: Settings, after: Settings, newest: Settings): Settings => ({
+  minSupportedVersion: apply(
+    before.minSupportedVersion,
+    after.minSupportedVersion,
+    newest.minSupportedVersion,
+  ),
+  latestVersion: apply(before.latestVersion, after.latestVersion, newest.latestVersion),
+  maintenance: apply(before.maintenance, after.maintenance, newest.maintenance),
+  storeUrls: apply(before.storeUrls, after.storeUrls, newest.storeUrls),
+});
 
 export type ShutOut = { closes: boolean; platforms: readonly Platform[] };
 

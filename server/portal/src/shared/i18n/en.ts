@@ -199,7 +199,8 @@ export const en = {
     versions: 'Versions',
     minimum: 'Oldest version that still works',
     latest: 'Newest version in the store',
-    latestHint: 'The app reads it but does nothing with it yet.',
+    latestHint:
+      'The oldest version cannot be higher than this one. The app does nothing else with it yet.',
     versionError: 'Use a version such as 1.4.0, and no minimum above the newest version.',
     lineOlder: 'Older than {{version}}',
     lineBlocked: 'Must update first',
