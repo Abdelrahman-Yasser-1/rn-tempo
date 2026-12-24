@@ -145,6 +145,7 @@ describe('PaginatedList', () => {
 
   it('lets the first tap reach a row while the keyboard is open', async () => {
     await renderList(makeQuery());
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the scroll view itself has no role
     expect(screen.getByTestId('list.list')).toHaveProp('keyboardShouldPersistTaps', 'handled');
   });
 
