@@ -1,6 +1,12 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { ForgotPasswordScreen, LoginScreen, OtpScreen, RegisterScreen } from '@features/auth';
+import {
+  ForgotPasswordScreen,
+  LoginScreen,
+  OtpScreen,
+  RegisterScreen,
+  ResetPasswordScreen,
+} from '@features/auth';
 import { OnboardingScreen, useShouldShowOnboarding } from '@features/onboarding';
 
 import { LINK_PATHS } from './linking';
@@ -27,6 +33,8 @@ export function createAuthNavigator() {
           Register: { screen: RegisterScreen, linking: LINK_PATHS.Register },
           ForgotPassword: { screen: ForgotPasswordScreen, linking: LINK_PATHS.ForgotPassword },
           Otp: { screen: OtpScreen, linking: LINK_PATHS.Otp },
+          // No deep link on purpose: its params hold the one-time code.
+          ResetPassword: ResetPasswordScreen,
         },
       },
     },

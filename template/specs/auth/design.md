@@ -5,9 +5,11 @@ Spec: [`spec.md`](spec.md)
 ## Screens & navigation
 
 Signed-out stack (`AuthStackParamList`): `Login`, `Register`, `ForgotPassword`,
-`Otp { target, purpose: 'register' | 'reset-password' }`. Login links to Register and
-ForgotPassword. Register and ForgotPassword navigate to Otp; a verified Otp resets the stack to
-Login. Signing in flips the session gate and the navigator switches to Main (Home).
+`Otp { target, purpose: 'register' | 'reset-password' }`, `ResetPassword { email, code }`. Login
+links to Register and ForgotPassword. Register and ForgotPassword navigate to Otp. A right code
+resets the stack to Login (`register`) or opens ResetPassword (`reset-password`), which resets the
+stack to Login after saving. ResetPassword has no deep link: its params hold the code. Signing in
+flips the session gate and the navigator switches to Main (Home).
 
 ## Data/API
 
@@ -18,9 +20,11 @@ Every call goes through `request(config, ZodSchema)`.
 - `POST /users/add` (register) → created user.
 - `POST /auth/forgot-password` `{email}`, `POST /auth/otp/verify` `{target, code, purpose}`,
   `POST /auth/otp/resend` → `{success, retryAfterSec}`.
+- `POST /auth/reset-password` `{email, code, password}` → `{success}`. `false` means that the code
+  no longer works. The server checks the code again, so checking it on Otp does not use it up.
 
-dummyjson has no forgot-password or OTP endpoints. These flows need the local backend (Mockrain)
-(`backend/`), which accepts the code `123456`.
+dummyjson has no forgot-password, OTP or reset endpoints. These flows need the local backend
+(Mockrain, `backend/`), which accepts the code `123456`, or the server in `server/`.
 
 ## State
 
@@ -34,7 +38,7 @@ None.
 
 ## i18n namespaces
 
-`auth` (login, register, forgotPassword, otp), `validation` (`password.mismatch`), `errors`.
+`auth` (login, register, forgotPassword, otp, resetPassword), `validation` (`password.mismatch`), `errors`.
 
 ## a11y
 

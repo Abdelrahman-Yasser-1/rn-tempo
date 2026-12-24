@@ -12,6 +12,7 @@ Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the 
 - `LoginScreen`: Username and password sign in.
 - `OtpScreen`: Enter the code sent for registration or a password reset.
 - `RegisterScreen`: Create an account.
+- `ResetPasswordScreen`: Choose a new password with the code of the mail.
 - `authKeys`: Query key factory (`authKeys.me()`).
 - `useMeQuery`: Loads the signed-in user.
 - `useAuthStatus`: Selector hook for the session status.
@@ -24,11 +25,11 @@ Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the 
 
 ## Screens and routes
 
-Routes of the Auth stack (`AuthStackParamList`): `Login`, `Register`, `ForgotPassword` and `Otp` (params `target`, `purpose`). `Onboarding` belongs to the onboarding feature.
+Routes of the Auth stack (`AuthStackParamList`): `Login`, `Register`, `ForgotPassword`, `Otp` (params `target`, `purpose`) and `ResetPassword` (params `email`, `code`). `ResetPassword` has no deep link, because its params hold the one-time code. `Onboarding` belongs to the onboarding feature.
 
 ## Data
 
-Requests in `api/auth.api.ts`, validated by `api/schemas.ts`: `POST /auth/login`, `GET /auth/me`, `POST /users/add`, `POST /auth/forgot-password`, `POST /auth/otp/verify`, `POST /auth/otp/resend`. Mutations (`useLoginMutation`, `useRegisterMutation`, `useForgotPasswordMutation`, `useVerifyOtpMutation`, `useResendOtpMutation`) are in `api/mutations.ts`; the only query is `me`, keyed by `authKeys.me()`.
+Requests in `api/auth.api.ts`, validated by `api/schemas.ts`: `POST /auth/login`, `GET /auth/me`, `POST /users/add`, `POST /auth/forgot-password`, `POST /auth/otp/verify`, `POST /auth/otp/resend`, `POST /auth/reset-password`. Mutations (`useLoginMutation`, `useRegisterMutation`, `useForgotPasswordMutation`, `useVerifyOtpMutation`, `useResendOtpMutation`, `useResetPasswordMutation`) are in `api/mutations.ts`; the only query is `me`, keyed by `authKeys.me()`.
 
 ## Spec
 

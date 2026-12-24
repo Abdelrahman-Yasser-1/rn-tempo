@@ -11,6 +11,7 @@ export const SKIP_REFRESH_PATHS: readonly string[] = [
   '/auth/otp/verify',
   '/auth/otp/resend',
   '/auth/forgot-password',
+  '/auth/reset-password',
 ];
 
 const ORIGIN = /^[a-z][\d+.a-z-]*:\/\/[^/]+/i;

@@ -2,6 +2,7 @@ export { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 export { LoginScreen } from './screens/LoginScreen';
 export { OtpScreen } from './screens/OtpScreen';
 export { RegisterScreen } from './screens/RegisterScreen';
+export { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 export { authKeys } from './api/keys';
 export { useMeQuery } from './api/queries';
 export { useAuthStatus } from './hooks/useAuthStatus';

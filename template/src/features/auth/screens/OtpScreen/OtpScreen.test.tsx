@@ -118,32 +118,32 @@ describe('OtpScreen', () => {
     expect(screen.getByText(/We sent a 6-digit code to/)).toBeOnTheScreen();
   });
 
-  test('AC-9: entering 123456 shows a success toast and resets the stack to Login', async () => {
-    await renderOtp('reset-password');
-
-    await fireEvent.changeText(firstDigit(), '123456');
-
-    await waitFor(() => {
-      expect(toastSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: 'success',
-          title: 'Code verified. Sign in to continue.',
-        }),
-      );
-    });
-    expect(mockNavigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Login' }] });
-  });
-
-  test('a register code shows the account-created toast', async () => {
+  test('AC-9: a right register code shows a success toast and resets the stack to Login', async () => {
     await renderOtp('register');
 
     await fireEvent.changeText(firstDigit(), '123456');
 
     await waitFor(() => {
-      expect(toastSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Account created. Sign in to continue.' }),
-      );
+      expect(toastSpy).toHaveBeenCalledWith({
+        type: 'success',
+        title: 'Account created. Sign in to continue.',
+      });
     });
+    expect(mockNavigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Login' }] });
+  });
+
+  test('AC-10: a right reset code opens the new password screen', async () => {
+    await renderOtp('reset-password');
+
+    await fireEvent.changeText(firstDigit(), '123456');
+
+    await waitFor(() => {
+      expect(mockNavigation.navigate).toHaveBeenCalledWith('ResetPassword', {
+        email: TARGET,
+        code: '123456',
+      });
+    });
+    expect(mockNavigation.reset).not.toHaveBeenCalled();
   });
 
   test('a wrong code shows the invalid-code error and clears the input', async () => {

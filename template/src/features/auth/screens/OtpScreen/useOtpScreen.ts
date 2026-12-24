@@ -55,10 +55,13 @@ export function useOtpScreen(route: OtpRoute) {
             setCode('');
             return;
           }
-          toast.show({
-            type: 'success',
-            title: t(purpose === 'register' ? 'otp.registeredTitle' : 'otp.resetTitle'),
-          });
+          if (purpose === 'reset-password') {
+            // Empty again for whoever comes back here from the new password.
+            setCode('');
+            navigation.navigate('ResetPassword', { email: target, code: value });
+            return;
+          }
+          toast.show({ type: 'success', title: t('otp.registeredTitle') });
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
         onError: () => {

@@ -33,6 +33,7 @@ jest.mock('@features/auth', () => {
     RegisterScreen: stub('Register'),
     ForgotPasswordScreen: stub('ForgotPassword'),
     OtpScreen: stub('Otp'),
+    ResetPasswordScreen: stub('ResetPassword'),
   };
 });
 

@@ -6,6 +6,7 @@ export type AuthStackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   Otp: { target: string; purpose: 'register' | 'reset-password' };
+  ResetPassword: { email: string; code: string };
 };
 
 export type HomeStackParamList = {

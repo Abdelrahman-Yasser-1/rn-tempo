@@ -14,6 +14,7 @@ import type {
   OtpPurpose,
   OtpVerifyRequest,
   RegisterRequest,
+  ResetPasswordRequest,
 } from './schemas';
 
 const ACCESS_TOKEN_TTL_MINUTES = 60;
@@ -63,4 +64,12 @@ export function verifyOtp(body: Readonly<OtpVerifyRequest>) {
 
 export function resendOtp(body: Readonly<{ target: string; purpose: OtpPurpose }>) {
   return request({ method: 'POST', url: '/auth/otp/resend', data: body }, OtpResendResponseSchema);
+}
+
+/** Saves a new password with the code of the mail. `success: false`: the code no longer works. */
+export function resetPassword(body: Readonly<ResetPasswordRequest>) {
+  return request(
+    { method: 'POST', url: '/auth/reset-password', data: body },
+    SuccessResponseSchema,
+  );
 }
