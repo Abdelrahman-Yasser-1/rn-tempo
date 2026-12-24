@@ -107,6 +107,10 @@
   "inlineMessage": {
     "close": "إغلاق الرسالة"
   },
+  "legal": {
+    "privacyPolicy": "سياسة الخصوصية",
+    "terms": "شروط الخدمة"
+  },
   "listLoadingMore": {
     "label": "جارٍ تحميل المزيد"
   },

@@ -35,13 +35,17 @@ Server state is TanStack Query. Logout calls `signOut()`, which clears tokens an
 and then tells the server. A failed refresh (401) signs the user out via the HTTP layer; the server
 already knows, so it is not told again.
 
+The terms and the privacy policy open in the browser. Their addresses are `TERMS_URL` and
+`PRIVACY_POLICY_URL` in the env file.
+
 ## Flags
 
 None.
 
 ## i18n namespaces
 
-`auth` (login, register, forgotPassword, otp, resetPassword), `validation` (`password.mismatch`), `errors`.
+`auth` (login, register, forgotPassword, otp, resetPassword), `common` (`legal`), `validation`
+(`password.mismatch`), `errors`.
 
 ## a11y
 
@@ -56,4 +60,5 @@ None in the template.
 ## Risks
 
 - Demo credentials in the dev hint are dummyjson's public account only; shown in mock/dev builds.
-- OTP and reset flows are mock-only against the real demo backend.
+- The local backend accepts one code, `123456`, and keeps the old password after a reset. Only the
+  server in `server/` proves these flows for real.

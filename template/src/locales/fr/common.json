@@ -107,6 +107,10 @@
   "inlineMessage": {
     "close": "Ignorer le message"
   },
+  "legal": {
+    "privacyPolicy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
+  },
   "listLoadingMore": {
     "label": "Chargement de la suite"
   },
