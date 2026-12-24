@@ -5,6 +5,7 @@
   "pages": [
     "index",
     "api",
+    "portal-access",
     "docker"
   ]
 }

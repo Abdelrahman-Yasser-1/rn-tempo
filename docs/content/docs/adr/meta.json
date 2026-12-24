@@ -25,6 +25,7 @@
     "023-mockrain-as-a-dependency",
     "024-feature-based-structure",
     "025-server-api-versioning",
-    "026-server-in-projects"
+    "026-server-in-projects",
+    "027-portal-access"
   ]
 }

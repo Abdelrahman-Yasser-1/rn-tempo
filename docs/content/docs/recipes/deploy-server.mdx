@@ -28,7 +28,7 @@ The project needs the `ci-github` module for this step. On GitHub, open **Action
 | Image | What it is for |
 | --- | --- |
 | `ghcr.io/<owner>/<repository>-server-api:1.0.0` | Runs the API |
-| `ghcr.io/<owner>/<repository>-server-tools:1.0.0` | Applies the migrations |
+| `ghcr.io/<owner>/<repository>-server-tools:1.0.0` | Applies the migrations and makes the first owner |
 
 They are built for Intel and AMD servers (`linux/amd64`).
 
@@ -43,6 +43,7 @@ Give them to the host as secrets. Do not put them in Git.
 | `AUTH_SECRET` | A new random value for each environment: `openssl rand -hex 32`. Changing it signs everyone out |
 | `MAIL_URL` | `smtps://user:password@host:465` |
 | `MAIL_FROM` | An address that your mail provider lets you send from |
+| `PORTAL_ORIGIN`, `PORTAL_SECRET` | Only if you use the [portal](/docs/server/portal-access). Keep a copy of the secret: without it no admin can sign in |
 | `TRUST_PROXY` | How many proxies stand in front of the API. Usually `1` |
 
 `TRUST_PROXY` matters for the limit on wrong passwords. If it is too low, all users seem to come from one address and lock each other out. If it is too high, an attacker can invent addresses and guess without a limit.
@@ -64,6 +65,12 @@ The old version keeps running while the migration is applied. So add a column in
 Run the API image with the variables above. It listens on port 4000, or on `PORT` if your host sets it.
 
 Use `/api/v1/health` as the health check. It also asks the database, so it answers 503 while the database is away. The API recovers by itself, without a restart.
+
+To make the first owner of the portal, run the tools image once from a terminal, with the same variables:
+
+```sh
+docker run --rm -it --env-file server.env ghcr.io/<owner>/<repository>-server-tools:1.0.0 node scripts/create-owner.ts
+```
 
 ## 5. Point the app at it
 
