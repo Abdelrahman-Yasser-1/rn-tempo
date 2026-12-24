@@ -12,6 +12,7 @@ import { loadManifests, planRemoval, resolveSelection, type ManifestMap } from '
 import { gitInit, gitInitialCommit, installPods, run, yarnInstall, yarnRun, type Runner } from './pm.ts';
 import { removeFeatures, type PostRemoveStep } from './remove-feature.ts';
 import { isValidAppName, isValidBundleId, kebabCase, renameProject, type AppIdentity } from './rename.ts';
+import { addServer, SERVER_DIR } from './server.ts';
 import { readTempoJson, writeTempoJson } from './tempo-json.ts';
 import { addCliDevDependency, rewriteWorkspaceLinks } from './workspace-links.ts';
 
@@ -34,6 +35,8 @@ export type CreateOptions = {
   features: readonly FeatureName[] | ((manifests: ManifestMap) => Promise<readonly FeatureName[]>);
   logPrompts?: TempoJson['ai']['logPrompts'];
   template?: string;
+  /** Add the server in `server/` (`--with-backend`). */
+  backend?: boolean;
   cliVersion: string;
   git: boolean;
   install: boolean;
@@ -174,11 +177,17 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
     createdWith: `create-tempo-app@${options.cliVersion}`,
     features,
     ai: { tools: aiToolsFor(features), logPrompts: options.logPrompts ?? 'full' },
+    ...(options.backend ? { backend: true } : {}),
   };
   await writeTempoJson(options.dir, finalJson);
   await rewriteWorkspaceLinks(options.dir);
   await addCliDevDependency(options.dir, options.cliVersion);
   step('metadata');
+
+  if (options.backend) {
+    await addServer({ dir: options.dir, templateSource, workflows: features.includes('ci-github') });
+    step('server');
+  }
 
   // 6. git, install, pods, ai sync, format, first commit
   if (options.git) {
@@ -188,6 +197,10 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
   if (options.install) {
     await yarnInstall(options.dir, runnerOptions);
     step('install');
+    if (options.backend) {
+      await yarnInstall(path.join(options.dir, SERVER_DIR), runnerOptions);
+      step('server install');
+    }
     if (await installPods(options.dir, runnerOptions)) step('pods');
     if (await syncAi(options, finalJson.ai.tools, notes)) step('ai sync');
     if (await formatProject(options, notes)) step('format');

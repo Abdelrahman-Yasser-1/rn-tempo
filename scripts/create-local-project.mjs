@@ -3,7 +3,7 @@
 // The shared @rn-tempo/* packages and the CLI are packed into the project's .tempo/packages/, because a new
 // project normally installs them from npm. Every option of create-tempo-app works here too.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -75,6 +75,10 @@ function main([name, ...options]) {
 
   run('git', ['init', '--quiet'], project);
   run('yarn', ['install'], project);
+  const server = path.join(project, 'server');
+  if (existsSync(server)) {
+    run('yarn', ['install'], server);
+  }
   run('yarn', ['tempo', 'ai', 'sync'], project);
   run('yarn', ['format'], project);
   console.log(`\nCreated ${project}`);

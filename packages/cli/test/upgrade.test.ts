@@ -213,6 +213,59 @@ describe('tempo upgrade', () => {
     expect(await readFile(path.join(project, patch), 'utf8')).toContain('diff --git a/local.md b/local.md');
   });
 
+  it('AC-B-12: updates the server of a project that has one', async () => {
+    const configs = ['tsconfig.json', 'eslint.config.mjs', 'jest.config.js', 'knip.json', '.prettierignore'];
+    for (const dir of [base, target]) {
+      for (const name of configs) await cp(path.join(TEMPLATE_DIR, name), path.join(dir, name));
+    }
+    const release = (name: string) => path.join(root, name);
+    for (const [name, text] of [
+      ['v0', 'old'],
+      ['v1', 'new'],
+    ] as const) {
+      await file(release(name), 'package.json', '{ "name": "tempo-server" }\n');
+      await file(release(name), 'api/src/app.ts', `// ${text}\n`);
+      await file(release(name), 'api/.env', 'AUTH_SECRET=private\n');
+    }
+    await file(release('v1'), 'api/src/added.ts', '// added\n');
+    const templates = vi.mocked(downloadTemplate).getMockImplementation()!;
+    vi.mocked(downloadTemplate).mockImplementation(async (source, options) => {
+      const version = /\/server#v(0|1)\.0\.0$/.exec(source)?.[1];
+      if (version === undefined) return templates(source, options);
+      await cp(release(`v${version}`), options!.dir!, { recursive: true });
+      return { dir: options!.dir!, source };
+    });
+    await rm(project, { recursive: true });
+    await createProject({
+      dir: project,
+      cwd: root,
+      name: 'AcmeShop',
+      displayName: 'Acme',
+      bundleId: 'io.acme.shop',
+      envs: [{ name: 'qa', badge: 'QA' }],
+      features: [],
+      backend: true,
+      cliVersion: '0.0.0',
+      git: false,
+      install: false,
+    });
+    // The project's own secret, as `yarn server setup` writes it.
+    await file(project, 'server/api/.env', 'AUTH_SECRET=mine\n');
+    await file(project, '.gitignore', '.env\n');
+    await git('init', '-q');
+    await commit();
+    const { result, stderr, exitCode } = await runJson(command, project, '--to', '1.0.0', '--apply');
+    expect(exitCode, stderr).toBe(0);
+    expect(result).toMatchObject({
+      applied: true,
+      added: expect.arrayContaining(['server/api/src/added.ts']),
+      changed: expect.arrayContaining(['server/api/src/app.ts']),
+    });
+    expect(await readFile(path.join(project, 'server/api/src/app.ts'), 'utf8')).toBe('// new\n');
+    expect(await readFile(path.join(project, 'server/api/.env'), 'utf8')).toBe('AUTH_SECRET=mine\n');
+    expect(await readTempoJson(project)).toMatchObject({ templateVersion: '1.0.0', backend: true });
+  });
+
   it('AC-1: rejects a non-repository and an untracked change before writing a patch', async () => {
     const apply = () => runJson(command, project, '--template', target, '--apply');
     expect((await apply()).result).toMatchObject({ error: { code: 'UPGRADE_DIRTY_TREE' } });

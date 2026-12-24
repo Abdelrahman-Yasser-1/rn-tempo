@@ -51,6 +51,7 @@ export default defineCommand({
     envs: { type: 'string', description: 'Comma separated env names (default: dev,staging,prod)' },
     features: { type: 'string', description: 'Comma separated module names, or none (replaces the defaults)' },
     without: { type: 'string', description: 'Comma separated module names to drop from the defaults' },
+    'with-backend': { type: 'boolean', description: 'Add a server (API and PostgreSQL database) in server/' },
     template: { type: 'string', description: 'Local template folder or giget source (default: the tag of this CLI version)' },
     'skip-install': { type: 'boolean', description: 'Do not run yarn install / pod install' },
     'skip-git': { type: 'boolean', description: 'Do not run git init and the initial commit' },
@@ -117,6 +118,11 @@ export default defineCommand({
       }
       validateCreateInput({ name, bundleId, envs });
 
+      let backend = args['with-backend'] === true;
+      if (interactive && args['with-backend'] === undefined) {
+        backend = answer(await confirm({ message: 'Add a server (API and PostgreSQL database)?', initialValue: false }));
+      }
+
       let git = !args['skip-git'];
       let install = !args['skip-install'];
       if (interactive) {
@@ -143,6 +149,7 @@ export default defineCommand({
         envs,
         features,
         template: args.template,
+        backend,
         cliVersion: CLI_VERSION,
         git,
         install,
@@ -151,7 +158,7 @@ export default defineCommand({
         onWarn: (message) => reporter.warn(message),
       });
 
-      const next = [`cd ${name}`, ...(install ? [] : ['yarn install', 'yarn format', 'yarn pods']), 'yarn ios:dev   # or yarn android:dev'];
+      const next = [`cd ${name}`, ...(install ? [] : ['yarn install', ...(backend ? ['yarn server install'] : []), 'yarn format', 'yarn pods']), 'yarn ios:dev   # or yarn android:dev', ...(backend ? ['yarn server setup   # then see server/README.md'] : [])];
       for (const note of result.notes) reporter.info(note);
       if (result.autoAdded.length > 0) reporter.warn(`Also enabled (required by other modules): ${result.autoAdded.join(', ')}`);
       reporter.result({ ok: true, ...result, nextSteps: next });
