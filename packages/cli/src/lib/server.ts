@@ -1,0 +1,98 @@
+import { appendFile, cp, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import { downloadTemplate } from 'giget';
+
+import { CliError } from './errors.ts';
+import { isRemoteSource } from './fetch-template.ts';
+import { IGNORED_DIRS, pathExists } from './fs-utils.ts';
+
+/** The folder of the server, in this repository and in a project. */
+export const SERVER_DIR = 'server';
+
+/** What a checkout holds besides the source: packages, builds, secrets, mail and the local database. */
+const LOCAL_NAMES: ReadonlySet<string> = new Set([...IGNORED_DIRS, 'dist', 'coverage', '.env', '.mail', '.data']);
+
+/** The server is next to the template, so both always have the same version. */
+export function serverSource(templateSource: string): string {
+  const source = isRemoteSource(templateSource)
+    ? templateSource.replace(/\/template(?=#|$)/, `/${SERVER_DIR}`)
+    : path.join(path.dirname(templateSource), SERVER_DIR);
+  if (source === templateSource) {
+    throw new CliError(`There is no server next to ${templateSource}. --with-backend needs a source that ends in /template.`, {
+      code: 'SERVER_NOT_FOUND',
+    });
+  }
+  return source;
+}
+
+export async function copyLocalServer(source: string, dest: string): Promise<void> {
+  await cp(source, dest, {
+    recursive: true,
+    filter: (item) => item === source || !LOCAL_NAMES.has(path.basename(item)),
+  });
+}
+
+/** Adds text after an anchor. A template that lost the anchor must fail here, not in the user's project. */
+async function insertAfter(file: string, anchor: string, text: string): Promise<void> {
+  const content = await readFile(file, 'utf8');
+  if (content.split(anchor).length !== 2) {
+    throw new CliError(`${path.basename(file)} has no single ${JSON.stringify(anchor)}, so the server cannot be added.`, {
+      code: 'SERVER_CONFIG_ANCHOR',
+    });
+  }
+  await writeFile(file, content.replace(anchor, () => anchor + text));
+}
+
+/** The server has its own packages, types, lint rules and tests. Without this the app's tools read it too. */
+async function excludeFromApp(dir: string): Promise<void> {
+  await insertAfter(path.join(dir, 'tsconfig.json'), '"exclude": [', `"${SERVER_DIR}", `);
+  await insertAfter(path.join(dir, 'eslint.config.mjs'), "      'backend',\n", `      '${SERVER_DIR}',\n`);
+  await insertAfter(path.join(dir, 'jest.config.js'), 'testPathIgnorePatterns: [', `'<rootDir>/${SERVER_DIR}/', `);
+  // Knip finds test files everywhere, whatever `project` says.
+  await insertAfter(path.join(dir, 'knip.json'), '"project": ["src/**/*.{ts,tsx}"],\n', `  "ignore": ["${SERVER_DIR}/**"],\n`);
+  await appendFile(path.join(dir, '.prettierignore'), `# Has its own Prettier.\n${SERVER_DIR}\n`);
+}
+
+/** `yarn server <command>` runs a command of the server from the project folder. */
+async function addScript(dir: string): Promise<void> {
+  const file = path.join(dir, 'package.json');
+  const pkg = JSON.parse(await readFile(file, 'utf8')) as { scripts: Record<string, string> };
+  pkg.scripts[SERVER_DIR] = `yarn --cwd ${SERVER_DIR}`;
+  await writeFile(file, `${JSON.stringify(pkg, null, 2)}\n`);
+}
+
+export type AddServerOptions = Readonly<{
+  dir: string;
+  /** Where the template came from, as `fetchTemplate` returned it. */
+  templateSource: string;
+  /** Move the workflows of the server to the project's `.github/workflows`. */
+  workflows: boolean;
+}>;
+
+/** `--with-backend`: puts the server into a project. Run it after the rename, which must not touch it. */
+export async function addServer({ dir, templateSource, workflows }: AddServerOptions): Promise<void> {
+  const source = serverSource(templateSource);
+  const dest = path.join(dir, SERVER_DIR);
+  if (isRemoteSource(source)) {
+    try {
+      await downloadTemplate(source, { dir: dest, force: true, silent: true });
+    } catch (error) {
+      throw new CliError(`Could not download the server from ${source}: ${error instanceof Error ? error.message : String(error)}`, {
+        code: 'SERVER_DOWNLOAD_FAILED',
+      });
+    }
+  } else {
+    if (!(await pathExists(path.join(source, 'package.json')))) {
+      throw new CliError(`There is no server in ${source}.`, { code: 'SERVER_NOT_FOUND' });
+    }
+    await copyLocalServer(source, dest);
+  }
+  const github = path.join(dest, '.github');
+  if (workflows) {
+    await cp(path.join(github, 'workflows'), path.join(dir, '.github', 'workflows'), { recursive: true });
+  }
+  await rm(github, { recursive: true, force: true });
+  await excludeFromApp(dir);
+  await addScript(dir);
+}

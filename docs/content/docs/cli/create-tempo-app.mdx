@@ -24,6 +24,7 @@ create-tempo-app [name] [options]
 | `--envs <value>` | Comma separated env names (default: dev,staging,prod) |
 | `--features <value>` | Comma separated module names, or none (replaces the defaults) |
 | `--without <value>` | Comma separated module names to drop from the defaults |
+| `--with-backend` | Add a server (API and PostgreSQL database) in server/ |
 | `--template <value>` | Local template folder or giget source (default: the tag of this CLI version) |
 | `--skip-install` | Do not run yarn install / pod install |
 | `--skip-git` | Do not run git init and the initial commit |
@@ -49,6 +50,17 @@ name, display name, bundle id, environments, modules and AI tools.
 
 The target folder must be missing or empty.
 
+### With a server
+
+`--with-backend` adds [the server](/docs/server), an API with a PostgreSQL database, in `server/`. It is a project of its own, with its own packages and tests:
+
+- `yarn server <command>` runs one of its commands from the project folder, for example `yarn server dev`.
+- TypeScript, ESLint, Prettier, Jest and Knip of the app skip the folder.
+- With the `ci-github` module, the project also gets the workflows `server.yml` and `server-images.yml`.
+- `.tempo.json` records `"backend": true`, and `tempo upgrade` then updates the server too.
+
+Without the option, nothing about the server is in the project. A `--template` of your own needs the server in a `server/` folder next to `template/`.
+
 After the install, the command runs the new project's `ai sync`
 (`scripts/ai-sync/sync.mjs`), so the files for the AI tools you picked exist before
 the first commit. It is skipped, with a line in `notes`, when you pass
@@ -62,8 +74,8 @@ run it yourself after `yarn install`.
 ### JSON output
 
 `--json` needs the name and never prompts. `steps` lists the pipeline steps that ran,
-in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `git init`,
-`install`, `pods`, `ai sync`, `format`, `git commit`. `notes` explains each skipped optional step.
+in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `server`, `git init`,
+`install`, `server install`, `pods`, `ai sync`, `format`, `git commit`. `notes` explains each skipped optional step.
 
 ```json
 {
@@ -86,4 +98,5 @@ in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `git in
 `postRemove` lists follow-up steps for removed modules (`pods`, `assets-sync`).
 Error codes include `MISSING_NAME`, `INVALID_NAME`, `INVALID_BUNDLE_ID`,
 `INVALID_ENV`, `TARGET_EXISTS`, `UNKNOWN_FEATURE`, `FEATURE_CONFLICT`,
-`TEMPLATE_NOT_FOUND` and `TEMPLATE_DOWNLOAD_FAILED`.
+`TEMPLATE_NOT_FOUND`, `TEMPLATE_DOWNLOAD_FAILED`, `SERVER_NOT_FOUND` and
+`SERVER_DOWNLOAD_FAILED`.

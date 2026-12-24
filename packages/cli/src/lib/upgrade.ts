@@ -103,6 +103,7 @@ async function prepare(dir: string, project: TempoJson, version: string, source:
       envs: project.envs,
       features: project.features,
       logPrompts: project.ai.logPrompts,
+      backend: project.backend,
       cliVersion: version,
       git: false,
       install: false,
