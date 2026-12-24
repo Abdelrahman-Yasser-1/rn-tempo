@@ -213,7 +213,7 @@ describe('tempo upgrade', () => {
     expect(await readFile(path.join(project, patch), 'utf8')).toContain('diff --git a/local.md b/local.md');
   });
 
-  it('AC-B-12: updates the server of a project that has one', async () => {
+  it.each(['builtin', 'strapi'] as const)('AC-B-12, AC-B-13: updates the server of a project with the cms %s', async (cms) => {
     const configs = ['tsconfig.json', 'eslint.config.mjs', 'jest.config.js', 'knip.json', '.prettierignore'];
     for (const dir of [base, target]) {
       for (const name of configs) await cp(path.join(TEMPLATE_DIR, name), path.join(dir, name));
@@ -226,8 +226,16 @@ describe('tempo upgrade', () => {
       await file(release(name), 'package.json', '{ "name": "tempo-server" }\n');
       await file(release(name), 'api/src/app.ts', `// ${text}\n`);
       await file(release(name), 'api/.env', 'AUTH_SECRET=private\n');
+      // Every release holds Strapi. Only a project that chose it may see that.
+      await file(release(name), 'strapi/src/index.ts', `// ${text}\n`);
+      await file(release(name), 'compose.strapi.yaml', `# ${text}\n`);
+      await file(release(name), 'docker/strapi.Dockerfile', `# ${text}\n`);
+      for (const real of ['api/.env.example', '.github/workflows/server-images.yml']) {
+        await cp(path.join(TEMPLATE_DIR, '../server', real), path.join(release(name), real));
+      }
     }
     await file(release('v1'), 'api/src/added.ts', '// added\n');
+    await file(release('v1'), 'strapi/src/added.ts', '// added\n');
     const templates = vi.mocked(downloadTemplate).getMockImplementation()!;
     vi.mocked(downloadTemplate).mockImplementation(async (source, options) => {
       const version = /\/server#v(0|1)\.0\.0$/.exec(source)?.[1];
@@ -245,6 +253,7 @@ describe('tempo upgrade', () => {
       envs: [{ name: 'qa', badge: 'QA' }],
       features: [],
       backend: true,
+      cms,
       cliVersion: '0.0.0',
       git: false,
       install: false,
@@ -263,7 +272,17 @@ describe('tempo upgrade', () => {
     });
     expect(await readFile(path.join(project, 'server/api/src/app.ts'), 'utf8')).toBe('// new\n');
     expect(await readFile(path.join(project, 'server/api/.env'), 'utf8')).toBe('AUTH_SECRET=mine\n');
-    expect(await readTempoJson(project)).toMatchObject({ templateVersion: '1.0.0', backend: true });
+    expect(await readTempoJson(project)).toMatchObject({ templateVersion: '1.0.0', backend: true, cms });
+    const { added, changed } = result as { added: string[]; changed: string[] };
+    const strapi = [...added, ...changed].filter((name) => name.includes('strapi') || name.includes('compose')).sort();
+    expect(strapi).toEqual(
+      cms === 'builtin'
+        ? []
+        : ['server/compose.override.yaml', 'server/docker/strapi.Dockerfile', 'server/strapi/src/added.ts', 'server/strapi/src/index.ts'],
+    );
+    // The choice itself is not a change of the release.
+    expect(changed).not.toContain('server/api/.env.example');
+    expect(await readFile(path.join(project, 'server/api/.env.example'), 'utf8')).toContain(`\nCMS_SOURCE=${cms}\n`);
   });
 
   it('AC-1: rejects a non-repository and an untracked change before writing a patch', async () => {
