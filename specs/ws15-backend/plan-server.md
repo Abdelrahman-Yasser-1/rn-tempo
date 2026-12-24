@@ -1,6 +1,6 @@
 # Server (part 1) implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** a project made with `--with-backend` has a real, deployable API that the app uses by changing only `API_BASE_URL`.
 
@@ -78,15 +78,15 @@ server/
 - `mount(router: Router, endpoint, handler: (input: { params, query, body, user, req }) => Promise<Response>): void`
 - `createApp(deps: { env: Env; logger: Logger; db: Db; mailer: Mailer }): Express`
 
-- [ ] Tests (red): env rejects a missing `AUTH_SECRET`, one under 32 characters, and in prod a missing `MAIL_URL`, naming the variable and never its value; `GET /api/v1/health` is 200; an unknown path is a 404 problem; bad JSON is 400; a 200 kB body is 413; a thrown error is a 500 problem without a stack; CORS allows only `PORTAL_ORIGIN`; `AC-B-8:` a request with `authorization`, a password body and `?q=someone@x.dev` leaves none of them in the captured log.
-- [ ] Implement until green. Commits: `feat(api): add the server project`, `feat(api): add express skeleton`.
+- [x] Tests (red): env rejects a missing `AUTH_SECRET`, one under 32 characters, and in prod a missing `MAIL_URL`, naming the variable and never its value; `GET /api/v1/health` is 200; an unknown path is a 404 problem; bad JSON is 400; a 200 kB body is 413; a thrown error is a 500 problem without a stack; CORS allows only `PORTAL_ORIGIN`; `AC-B-8:` a request with `authorization`, a password body and `?q=someone@x.dev` leaves none of them in the captured log.
+- [x] Implement until green. Commits: `feat(api): add the server project`, `feat(api): add express skeleton`.
 
 ### Task 2: Versions (T15.D2, AC-B-4)
 
 **Produces:** `versionedRouter(versions: Record<string, { router: Router; deprecated?: { since: Date; sunset: Date } }>): Router`
 
-- [ ] Tests (red): `AC-B-4:` `/api/v9/health` is a 404 problem; a deprecated version answers with `Deprecation: @<unix seconds>` (RFC 9745) and `Sunset: <HTTP date>` (RFC 8594); a current one has neither.
-- [ ] Implement. Commit: `feat(api): add versioned routing`. ADR `025-server-api-versioning`.
+- [x] Tests (red): `AC-B-4:` `/api/v9/health` is a 404 problem; a deprecated version answers with `Deprecation: @<unix seconds>` (RFC 9745) and `Sunset: <HTTP date>` (RFC 8594); a current one has neither.
+- [x] Implement. Commit: `feat(api): add versioned routing`. ADR `025-server-api-versioning`.
 
 ### Task 3: Database (T15.D3)
 
@@ -94,38 +94,38 @@ Models: `User`, `Session`, `RefreshToken`, `OneTimeCode`, `Product`, `AppConfig`
 
 **Produces:** `createDatabase(url: string): Db`; `startTestDatabase(): Promise<{ url, stop }>`; `seedRequired(db)` and `seedDemo(db, env)` (both safe to run twice); `scripts/setup.ts` (writes `.env` with a random `AUTH_SECRET`, never over an existing one) and `scripts/db-local.ts`.
 
-- [ ] Tests (red): migrations apply to an empty database; seeding twice leaves one `emilys` and the same number of products; `seedDemo` throws with `APP_ENV=prod`; health is 503 when the database is gone.
-- [ ] Implement. Commits: `feat(api): add prisma schema and seed`, `build(deps): …` first.
+- [x] Tests (red): migrations apply to an empty database; seeding twice leaves one `emilys` and the same number of products; `seedDemo` throws with `APP_ENV=prod`; health is 503 when the database is gone.
+- [x] Implement. Commits: `feat(api): add prisma schema and seed`, `build(deps): …` first.
 
 ### Task 4: Sign-in and account (T15.D4, AC-B-2, AC-B-8)
 
 **Produces:** `requireUser` (sets `user: { id, sessionId }`), and the endpoints `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/otp/verify`, `POST /auth/otp/resend`, `POST /users/add`, `PUT /users/:id`.
 
-- [ ] Tests (red), sign-in: right and wrong password; unknown user gets the same 401 as a wrong password; `" Emilys "` works; `expiresInMins` can shorten a token, never lengthen it.
-- [ ] Tests (red), refresh: rotation; the old token within 30 s gives new tokens; after it, 401 and the session is still revoked afterwards (the 401 is thrown outside the transaction, or it would undo the revocation); eight refreshes at once with one token never leave the session broken (this also runs on PostgreSQL 18, because PGlite shares one connection); an access token of a revoked session is 401; a disabled user is 401.
-- [ ] Tests (red), codes: wrong code is `{ success: false }`; the fifth wrong try spends the code; an expired code fails; `forgot-password` answers the same for an unknown address; `resend` answers the same for an unknown address; a second resend inside 60 s sends no mail and returns the seconds left.
-- [ ] Tests (red), account: a new user registers, signs in and gets a complete `/auth/me` (`gender` and `image` are strings although the app sends neither); a taken username or email is 422 naming the field; another user's id is 403; the 11th sign-in in 15 minutes is 429 with `Retry-After`.
-- [ ] Implement. Commits: `feat(api): add auth endpoints`, `feat(api): add register and profile endpoints`.
+- [x] Tests (red), sign-in: right and wrong password; unknown user gets the same 401 as a wrong password; `" Emilys "` works; `expiresInMins` can shorten a token, never lengthen it.
+- [x] Tests (red), refresh: rotation; the old token within 30 s gives new tokens; after it, 401 and the session is still revoked afterwards (the 401 is thrown outside the transaction, or it would undo the revocation); eight refreshes at once with one token never leave the session broken (this also runs on PostgreSQL 18, because PGlite shares one connection); an access token of a revoked session is 401; a disabled user is 401.
+- [x] Tests (red), codes: wrong code is `{ success: false }`; the fifth wrong try spends the code; an expired code fails; `forgot-password` answers the same for an unknown address; `resend` answers the same for an unknown address; a second resend inside 60 s sends no mail and returns the seconds left.
+- [x] Tests (red), account: a new user registers, signs in and gets a complete `/auth/me` (`gender` and `image` are strings although the app sends neither); a taken username or email is 422 naming the field; another user's id is 403; the 11th sign-in in 15 minutes is 429 with `Retry-After`.
+- [x] Implement. Commits: `feat(api): add auth endpoints`, `feat(api): add register and profile endpoints`.
 
 ### Task 5: Products, app config and content (T15.D4, AC-B-2)
 
 **Produces:** `GET /products`, `GET /products/search`, `GET /products/:id`, `POST /products/add`, `GET /app-config`, `GET /content/:type`, `GET /content/:type/:idOrSlug`.
 
-- [ ] Tests (red): paging and `total`; search by title without case; `%` and `_` are plain characters; an item created with only the app's fields appears in the list with every field the app needs; `limit` over 100 is 400; `/products/abc` is 400 and `/products/999999` is 404; creating needs a sign-in, stores `quantity` as `stock` and drops unknown fields; app config returns the row; content returns the locale, lists fallback fields, hides drafts, entries before `publishAt` and after `expireAt`, answers 304 to a matching `If-None-Match`, and a 400 with `errors[0].path = "locale"` for an unknown locale.
-- [ ] Implement. Commit: `feat(api): add products app config and content`.
+- [x] Tests (red): paging and `total`; search by title without case; `%` and `_` are plain characters; an item created with only the app's fields appears in the list with every field the app needs; `limit` over 100 is 400; `/products/abc` is 400 and `/products/999999` is 404; creating needs a sign-in, stores `quantity` as `stock` and drops unknown fields; app config returns the row; content returns the locale, lists fallback fields, hides drafts, entries before `publishAt` and after `expireAt`, answers 304 to a matching `If-None-Match`, and a 400 with `errors[0].path = "locale"` for an unknown locale.
+- [x] Implement. Commit: `feat(api): add products app config and content`.
 
 ### Task 6: Proof and delivery (T15.D5, AC-B-2, AC-B-3)
 
-- [ ] `AC-B-2:` a test signs in and calls every endpoint in the contract; the app's own schemas (`template/src/features/*/`, `services/remote-config`, `services/cms`) parse each reply, and lists must not be empty (the app skips invalid entries without an error). A new endpoint without a case fails the test. The app is found at `../../template/src` here and `../../src` in a created project; a schema whose module was removed is skipped by name.
-- [ ] `yarn openapi` writes `openapi.json`; `yarn openapi --check` fails when it is stale. `/docs` shows it in dev and staging and is 404 in prod.
-- [ ] CI job `Server (lint, typecheck, test)`, and one run of the same tests on PostgreSQL 18.
-- [ ] The app on a simulator against the server: sign in, list, search, add, edit the profile.
-- [ ] Docs `server/index` and `server/api`. Commits: `test(api): check responses against the app contract`, `ci(backend): add api pipeline`, `docs(docs-content): …`.
+- [x] `AC-B-2:` a test signs in and calls every endpoint in the contract; the app's own schemas (`template/src/features/*/`, `services/remote-config`, `services/cms`) parse each reply, and lists must not be empty (the app skips invalid entries without an error). A new endpoint without a case fails the test. The app is found at `../../template/src` here and `../../src` in a created project; a schema whose module was removed is skipped by name.
+- [x] `yarn openapi` writes `openapi.json`; `yarn openapi --check` fails when it is stale. `/docs` shows it in dev and staging and is 404 in prod.
+- [x] CI job `Server (lint, typecheck, test)`, and one run of the same tests on PostgreSQL 18.
+- [x] The app on an Android emulator against the server: sign in, list, search, add, edit the profile.
+- [x] Docs `server/index` and `server/api`. Commits: `test(api): check responses against the app contract`, `ci(backend): add api pipeline`, `docs(docs-content): …`.
 
 ## Phase E: `ws15/e-docker` (AC-B-1, AC-B-9)
 
-- [ ] **Task 7** Images (non-root, health check), `compose.yaml` with `dev` and `prod-like`, a Caddyfile. CI starts `prod-like`, waits for health over HTTPS and runs the seed. The portal joins in phase F.
-- [ ] **Task 8** Trivy fails on critical findings. The publish workflow is manual (`workflow_dispatch`) and nobody runs it before the owner agrees. Docs `server/docker` and `recipes/deploy-server`.
+- [x] **Task 7** Images (non-root, health check), `compose.yaml` with `dev` and `prod-like`, a Caddyfile. CI starts `prod-like`, waits for health over HTTPS and runs the seed. The portal joins in phase F.
+- [x] **Task 8** Trivy fails on critical findings. The publish workflow is manual (`workflow_dispatch`) and nobody runs it before the owner agrees. Docs `server/docker` and `recipes/deploy-server`.
 
 ## Phase I, first half: `ws15/i-with-backend` (AC-B-12)
 
