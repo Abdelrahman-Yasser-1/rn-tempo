@@ -46,6 +46,9 @@ jobs:
             build: true
           - name: default modules and a generated feature
             generate: yarn tempo g feature wallet --register
+          - name: default modules and a server
+            options: --with-backend
+            server: true
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-yarn
@@ -61,6 +64,13 @@ jobs:
         run: yarn verify
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+      - name: Check the server
+        if: matrix.server
+        working-directory: ${{ runner.temp }}/Demo
+        run: |
+          yarn server setup
+          yarn server verify
+          server/docker/smoke.sh dev
       - uses: actions/setup-java@v6
         if: matrix.build && env.NATIVE == 'true'
         with:
