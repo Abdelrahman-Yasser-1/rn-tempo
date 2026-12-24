@@ -1,0 +1,34 @@
+---
+title: "ADR-032: A new project talks to its own local backend"
+description: "Why the first run needs yarn backend, on one plain address for both platforms"
+---
+
+- **Status:** accepted · 2026-12-25
+
+## Context
+
+A new project sent its requests to a public test API, `dummyjson.com`. The app worked without a second terminal, but that API has no code screens, no password reset and no content, and it forgets every account that signs up. The project also carried a backend of its own that does all of this, and nobody met it unless they read the docs.
+
+That backend was on HTTPS as soon as a certificate existed, at another address for each platform, and each device had to trust the certificate first.
+
+## Decision
+
+- `.env.dev` and `.env.example` say `API_BASE_URL=http://localhost:8555`, and `yarn backend` serves exactly that. HTTPS has a script of its own, `yarn backend:https`, so a certificate never changes the address.
+- The address is the same on both platforms. `yarn android:<env>` forwards the port after it starts the app, because on Android `localhost` is the device.
+- With `--with-backend` the CLI writes the address of the server, `http://localhost:4000/api/v1`, into every env file.
+- When nothing answers on a local address, a dev build says how to start the backend.
+- A prod build with an address that is not `https` does not start, and `yarn lint:env` reports it.
+- The modules `cms` and `file-picker` are on by default: they work with this backend, and later modules need them.
+
+## Consequences
+
+- The first run needs two terminals. The CLI prints the commands.
+- The app works without the internet, and what a developer does in it is still there the next day.
+- An iPhone needs the Wi-Fi address of the computer, in `.env.dev` or in the debug menu.
+- Plain HTTP hides certificate problems. The team server and `yarn backend:https` are for those.
+
+## Alternatives
+
+- **Keep the public API as the default:** no second terminal, but half of the screens fail in the first minute.
+- **`10.0.2.2` on Android:** no port to forward, but it is wrong on a real phone, and one env file cannot hold two addresses.
+- **Start the backend together with Metro:** one terminal, but two logs in it, and stopping one stops the other.
