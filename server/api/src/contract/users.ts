@@ -54,7 +54,13 @@ export const updateUser = defineEndpoint({
   summary: 'Change the own profile',
   tag: 'users',
   access: 'user',
-  params: z.object({ id: z.coerce.number().int().positive() }),
+  params: z.object({
+    id: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(2 ** 31 - 1),
+  }),
   body: z.object({
     firstName: nameInput.optional(),
     lastName: nameInput.optional(),
