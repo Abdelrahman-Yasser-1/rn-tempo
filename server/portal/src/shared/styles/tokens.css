@@ -1,0 +1,85 @@
+/* Made from the theme of the app by `yarn workspace portal theme`. Do not edit. */
+:root {
+  --primary: #1b8354;
+  --on-primary: #ffffff;
+  --primary-container: #dff6e7;
+  --on-primary-container: #104631;
+  --secondary: #6d428f;
+  --on-secondary: #ffffff;
+  --background: #ffffff;
+  --on-background: #161616;
+  --surface: #f9fafb;
+  --on-surface: #161616;
+  --surface-variant: #f3f4f6;
+  --on-surface-variant: #4d5761;
+  --text-primary: #161616;
+  --text-secondary: #384250;
+  --text-disabled: #9da4ae;
+  --text-inverse: #ffffff;
+  --border: #d2d6db;
+  --border-strong: #6c737f;
+  --divider: #e5e7eb;
+  --focus: #166a45;
+  --success: #067647;
+  --on-success: #ffffff;
+  --warning: #dc6803;
+  --on-warning: #161616;
+  --error: #d92d20;
+  --on-error: #ffffff;
+  --info: #1570ef;
+  --on-info: #ffffff;
+  --overlay: rgba(13, 18, 28, 0.5);
+  --skeleton-base: #e5e7eb;
+  --skeleton-highlight: #f3f4f6;
+  --space-none: 0;
+  --space-xxs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-xxxl: 48px;
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #54c08a;
+    --on-primary: #092a1e;
+    --primary-container: #14573a;
+    --on-primary-container: #dff6e7;
+    --secondary: #a57bba;
+    --on-secondary: #0d121c;
+    --background: #0d121c;
+    --on-background: #fcfcfd;
+    --surface: #111927;
+    --on-surface: #fcfcfd;
+    --surface-variant: #1f2a37;
+    --on-surface-variant: #d2d6db;
+    --text-primary: #fcfcfd;
+    --text-secondary: #9da4ae;
+    --text-disabled: #4d5761;
+    --text-inverse: #161616;
+    --border: #384250;
+    --border-strong: #9da4ae;
+    --divider: #1f2a37;
+    --focus: #88d8ad;
+    --success: #47cd89;
+    --on-success: #0d121c;
+    --warning: #fdb022;
+    --on-warning: #0d121c;
+    --error: #f97066;
+    --on-error: #0d121c;
+    --info: #53b1fd;
+    --on-info: #0d121c;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --skeleton-base: #1f2a37;
+    --skeleton-highlight: #384250;
+  }
+}
