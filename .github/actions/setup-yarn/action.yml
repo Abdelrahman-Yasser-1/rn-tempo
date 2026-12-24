@@ -1,7 +1,7 @@
 name: Set up Node and Yarn
 description: >
   Sets up Node, enables Corepack and restores Yarn's global package cache, so `yarn install` skips the fetch step
-  (about 40 seconds on Linux and more on macOS). The cache is keyed on both lockfiles; a lockfile change restores the
+  (about 40 seconds on Linux and more on macOS). The cache is keyed on every lockfile; a lockfile change restores the
   newest older cache and fetches only what is new. Yarn still checks every package against the lockfile.
 inputs:
   node-version:
@@ -24,5 +24,5 @@ runs:
     - uses: actions/cache@v6
       with:
         path: ${{ steps.folder.outputs.dir }}
-        key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock', 'template/yarn.lock') }}
+        key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock', 'template/yarn.lock', 'server/yarn.lock') }}
         restore-keys: yarn-${{ runner.os }}-
