@@ -15,14 +15,14 @@
 
 ## Tasks
 
-- [ ] 1. Split the contract from the server's code; lint rule
-- [ ] 2. Workspace, theme, languages, API client, shared parts
-- [ ] 3. Sign-in, invite with QR code, menu by role
-- [ ] 4. Image, Caddy, Compose, smoke test, workflows
-- [ ] 5. Overview and audit log
-- [ ] 6. Users
-- [ ] 7. App settings with the release line, and flags
-- [ ] 8. Admins and invites
-- [ ] 9. One test per role; accessibility check of every page
-- [ ] 10. A look in a real browser: both languages, light and dark, narrow
-- [ ] 11. Docs, `VERSIONS.md`, spec
+- [x] 1. Split the contract from the server's code; lint rule
+- [x] 2. Workspace, theme, languages, API client, shared parts
+- [x] 3. Sign-in, invite with QR code, menu by role
+- [x] 4. Image, Caddy, Compose, smoke test, workflows
+- [x] 5. Overview and audit log
+- [x] 6. Users
+- [x] 7. App settings with the release line, and flags
+- [x] 8. Admins and invites
+- [x] 9. One test per role; accessibility check of every page
+- [x] 10. A look in a real browser: both languages, light and dark, narrow
+- [x] 11. Docs, `VERSIONS.md`, spec

@@ -132,10 +132,10 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `backend/portal-access`.
 
 ## Phase G: portal UI (`ws15/g-portal`)
-- [ ] **T15.G1** Vite + React shell.
+- [x] **T15.G1** Vite + React shell.
   - Sign-in with TOTP, a navigation menu that shows only what the role may use, en/ar (RTL), and a CI job.
   - Commits: `feat(portal): add portal shell and sign-in`, `ci(backend): add portal pipeline`.
-- [ ] **T15.G2** Pages: overview, users, app config, flags, admins and roles, and audit log.
+- [x] **T15.G2** Pages: overview, users, app config, flags, admins and roles, and audit log.
   - Commits: one per 1–2 pages, `feat(portal): add <page> page`.
 - [x] **T15.G3** Dropped (amendment 66): Mockrain has its own dashboard. Only the docs page stays.
   - Docs: `backend/portal`.
