@@ -1,0 +1,39 @@
+.markdown {
+  display: grid;
+  gap: var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.markdown :is(h4, h5, h6) {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.markdown h4 {
+  font-size: 1.375rem;
+}
+
+.markdown h5 {
+  font-size: 1.1875rem;
+}
+
+.markdown h6 {
+  font-size: 1.0625rem;
+}
+
+.markdown :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown code {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--surface-variant);
+  font-size: 0.9375em;
+}
