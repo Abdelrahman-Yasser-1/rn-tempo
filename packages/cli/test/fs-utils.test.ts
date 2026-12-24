@@ -46,4 +46,9 @@ describe('isIgnoredPath', () => {
     expect(isIgnoredPath('src/assets/generated/icons.registry.ts')).toBe(false);
     expect(isIgnoredPath('src/assets/icons.keep.ts')).toBe(false);
   });
+
+  it('skips the installed Ruby gems, whose code can hold any word', () => {
+    expect(isIgnoredPath('vendor/bundle/ruby/3.4.0/gems/demo/lib/demo.rb')).toBe(true);
+    expect(isIgnoredPath('vendor/engine/a.ts')).toBe(false);
+  });
 });
