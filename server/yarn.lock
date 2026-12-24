@@ -228,24 +228,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electric-sql/pglite-socket@npm:0.3.5":
-  version: 0.3.5
-  resolution: "@electric-sql/pglite-socket@npm:0.3.5"
-  peerDependencies:
-    "@electric-sql/pglite": 0.6.4
-    "@electric-sql/pglite-age": 0.1.4
-    "@electric-sql/pglite-pg_hashids": 0.1.4
-    "@electric-sql/pglite-pg_ivm": 0.1.4
-    "@electric-sql/pglite-pg_textsearch": 0.1.4
-    "@electric-sql/pglite-pg_uuidv7": 0.1.4
-    "@electric-sql/pglite-pgtap": 0.1.4
-    "@electric-sql/pglite-pgvector": 0.2.0
-  bin:
-    pglite-server: dist/scripts/server.js
-  checksum: 10c0/f489d482e59b13dc23a4e1550bad4f0b29e2a835aaf03866e6505192df758f8e45c862695f884eefda53b7609b5dc3256f29d2fe232ea578ae5c533e3a7503d7
-  languageName: node
-  linkType: hard
-
 "@electric-sql/pglite-tools@npm:0.3.3":
   version: 0.3.3
   resolution: "@electric-sql/pglite-tools@npm:0.3.3"
@@ -2258,7 +2240,6 @@ __metadata:
   resolution: "api@workspace:api"
   dependencies:
     "@electric-sql/pglite": "npm:0.6.4"
-    "@electric-sql/pglite-socket": "npm:0.3.5"
     "@node-rs/argon2": "npm:2.2.2"
     "@prisma/orm-family-sql": "npm:8.0.1"
     "@prisma/orm-framework": "npm:8.0.1"
