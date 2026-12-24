@@ -38,6 +38,15 @@ jest.mock('@features/auth', () => {
 });
 
 // Real tab screens need app providers; they become stubs that name their route.
+jest.mock('@features/account', () => {
+  const { Text: MockText } = jest.requireActual<{ Text: ComponentType<{ children: string }> }>(
+    'react-native',
+  );
+  return {
+    ChangePasswordScreen: () => <MockText>{'screen:ChangePassword'}</MockText>,
+    DeleteAccountScreen: () => <MockText>{'screen:DeleteAccount'}</MockText>,
+  };
+});
 jest.mock('@features/home', () => {
   const { Text: MockText } = jest.requireActual<{ Text: ComponentType<{ children: string }> }>(
     'react-native',
@@ -160,6 +169,8 @@ describe('RootNavigator', () => {
     [`${SCHEME}settings/app-icon`, 'screen:AppIcon'],
     // @tempo-feature:app-icons:end
     [`${SCHEME}settings/text-size`, 'screen:TextSize'],
+    [`${SCHEME}settings/change-password`, 'screen:ChangePassword'],
+    [`${SCHEME}settings/delete-account`, 'screen:DeleteAccount'],
     [`${SCHEME}profile/edit`, 'screen:EditProfile'],
     [`${SCHEME}items/42`, 'screen:ItemDetails'], // @tempo-feature:samples
     [`${SCHEME}whats-new`, 'screen:WhatsNew'], // @tempo-feature:cms

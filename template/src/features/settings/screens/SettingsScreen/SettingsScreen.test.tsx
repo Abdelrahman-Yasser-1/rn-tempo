@@ -29,16 +29,18 @@ beforeEach(() => {
 });
 
 describe('SettingsScreen', () => {
-  test('AC-1: shows the Language, Theme, About and Log out rows', async () => {
+  test('AC-1: shows the Language, Theme, account, About and Log out rows', async () => {
     await renderSettings();
 
     expect(screen.getByText('Language')).toBeOnTheScreen();
     expect(screen.getByText('Theme')).toBeOnTheScreen();
+    expect(screen.getByText('Change password')).toBeOnTheScreen();
+    expect(screen.getByText('Delete account')).toBeOnTheScreen();
     expect(screen.getByText('About')).toBeOnTheScreen();
     expect(screen.getByText('Log out')).toBeOnTheScreen();
   });
 
-  test('AC-1: the Language, Theme and About rows open their screens', async () => {
+  test('AC-1: the Language, Theme, account and About rows open their screens', async () => {
     const { user } = await renderSettings();
 
     await user.press(screen.getByText('Language'));
@@ -49,6 +51,12 @@ describe('SettingsScreen', () => {
 
     await user.press(screen.getByText('Text size'));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('TextSize');
+
+    await user.press(screen.getByText('Change password'));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ChangePassword');
+
+    await user.press(screen.getByText('Delete account'));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('DeleteAccount');
 
     await user.press(screen.getByText('About'));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('About');

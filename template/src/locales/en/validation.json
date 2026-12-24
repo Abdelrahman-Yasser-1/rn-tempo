@@ -44,7 +44,8 @@
     "needsLetter": "Include at least one letter.",
     "needsNumber": "Include at least one number.",
     "required": "Enter your password.",
-    "tooShort": "Use at least 8 characters."
+    "tooShort": "Use at least 8 characters.",
+    "wrong": "Incorrect password."
   },
   "phone": {
     "invalid": "Enter a valid phone number with country code."

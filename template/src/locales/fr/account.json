@@ -1,0 +1,22 @@
+{
+  "changePassword": {
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "current": "Mot de passe actuel",
+    "done": "Mot de passe modifié.",
+    "explanation": "Vous resterez connecté ici et serez déconnecté de vos autres appareils.",
+    "password": "Nouveau mot de passe",
+    "submit": "Changer le mot de passe",
+    "title": "Changer le mot de passe"
+  },
+  "deleteAccount": {
+    "confirm": "Supprimer",
+    "dialogMessage": "Vous serez déconnecté de tous vos appareils. Nous ne pourrons pas récupérer le compte.",
+    "dialogTitle": "Supprimer votre compte ?",
+    "done": "Votre compte a été supprimé.",
+    "explanation": "Saisissez votre mot de passe pour confirmer que c'est bien vous.",
+    "password": "Mot de passe",
+    "submit": "Supprimer le compte",
+    "title": "Supprimer le compte",
+    "warning": "Votre compte et tout ce qui y est enregistré seront supprimés. Cette action est irréversible."
+  }
+}

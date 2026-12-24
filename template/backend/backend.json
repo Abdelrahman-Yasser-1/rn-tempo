@@ -292,6 +292,30 @@
       "wrap": "none"
     },
     {
+      "id": "auth.changePassword",
+      "type": "auth",
+      "action": "updateMe",
+      "method": "POST",
+      "path": "/auth/change-password",
+      "auth": "bearer",
+      "summary": "Change the password; every other session ends",
+      "tags": ["auth"],
+      "wrap": "none"
+    },
+    {
+      "id": "auth.deleteAccount",
+      "type": "static",
+      "method": "POST",
+      "path": "/auth/delete-account",
+      "auth": "bearer",
+      "body": {
+        "success": true
+      },
+      "summary": "Delete the account (answers only, the account stays)",
+      "tags": ["auth"],
+      "wrap": "none"
+    },
+    {
       "id": "users.add",
       "type": "static",
       "method": "POST",

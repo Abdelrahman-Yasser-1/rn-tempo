@@ -1,3 +1,4 @@
+import arAccount from '@locales/ar/account.json';
 import arApp from '@locales/ar/app.json';
 import arAuth from '@locales/ar/auth.json';
 import arCommon from '@locales/ar/common.json';
@@ -8,6 +9,7 @@ import arProfile from '@locales/ar/profile.json';
 import arSettings from '@locales/ar/settings.json';
 import arValidation from '@locales/ar/validation.json';
 import arWhatsNew from '@locales/ar/whats-new.json'; // @tempo-feature:cms
+import deAccount from '@locales/de/account.json';
 import deApp from '@locales/de/app.json';
 import deAuth from '@locales/de/auth.json';
 import deCommon from '@locales/de/common.json';
@@ -18,6 +20,7 @@ import deProfile from '@locales/de/profile.json';
 import deSettings from '@locales/de/settings.json';
 import deValidation from '@locales/de/validation.json';
 import deWhatsNew from '@locales/de/whats-new.json'; // @tempo-feature:cms
+import enAccount from '@locales/en/account.json';
 import enApp from '@locales/en/app.json';
 import enAuth from '@locales/en/auth.json';
 import enCommon from '@locales/en/common.json';
@@ -28,6 +31,7 @@ import enProfile from '@locales/en/profile.json';
 import enSettings from '@locales/en/settings.json';
 import enValidation from '@locales/en/validation.json';
 import enWhatsNew from '@locales/en/whats-new.json'; // @tempo-feature:cms
+import esAccount from '@locales/es/account.json';
 import esApp from '@locales/es/app.json';
 import esAuth from '@locales/es/auth.json';
 import esCommon from '@locales/es/common.json';
@@ -38,6 +42,7 @@ import esProfile from '@locales/es/profile.json';
 import esSettings from '@locales/es/settings.json';
 import esValidation from '@locales/es/validation.json';
 import esWhatsNew from '@locales/es/whats-new.json'; // @tempo-feature:cms
+import frAccount from '@locales/fr/account.json';
 import frApp from '@locales/fr/app.json';
 import frAuth from '@locales/fr/auth.json';
 import frCommon from '@locales/fr/common.json';
@@ -56,6 +61,7 @@ export const resources = {
     errors: enErrors,
     validation: enValidation,
     auth: enAuth,
+    account: enAccount,
     home: enHome,
     profile: enProfile,
     settings: enSettings,
@@ -68,6 +74,7 @@ export const resources = {
     errors: arErrors,
     validation: arValidation,
     auth: arAuth,
+    account: arAccount,
     home: arHome,
     profile: arProfile,
     settings: arSettings,
@@ -80,6 +87,7 @@ export const resources = {
     errors: esErrors,
     validation: esValidation,
     auth: esAuth,
+    account: esAccount,
     home: esHome,
     profile: esProfile,
     settings: esSettings,
@@ -92,6 +100,7 @@ export const resources = {
     errors: deErrors,
     validation: deValidation,
     auth: deAuth,
+    account: deAccount,
     home: deHome,
     profile: deProfile,
     settings: deSettings,
@@ -104,6 +113,7 @@ export const resources = {
     errors: frErrors,
     validation: frValidation,
     auth: frAuth,
+    account: frAccount,
     home: frHome,
     profile: frProfile,
     settings: frSettings,

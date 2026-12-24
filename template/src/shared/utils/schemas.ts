@@ -15,6 +15,7 @@ import { isValidPhone } from './phone';
 // t('password.tooShort', { ns: 'validation', defaultValue: 'Use at least 8 characters.' })
 // t('password.needsLetter', { ns: 'validation', defaultValue: 'Include at least one letter.' })
 // t('password.needsNumber', { ns: 'validation', defaultValue: 'Include at least one number.' })
+// t('password.mismatch', { ns: 'validation', defaultValue: 'Passwords do not match.' })
 // t('phone.invalid', { ns: 'validation', defaultValue: 'Enter a valid phone number with country code.' })
 // t('otp.invalid', { ns: 'validation', defaultValue: 'Enter the 6-digit code.' })
 // t('name.tooShort', { ns: 'validation', defaultValue: 'Enter at least 2 characters.' })
@@ -35,6 +36,14 @@ export const passwordSchema = z
   .min(PASSWORD_MIN_LENGTH, 'password.tooShort')
   .regex(/\p{L}/u, 'password.needsLetter')
   .regex(/\d/, 'password.needsNumber');
+
+type PasswordTypedTwice = Readonly<{ password: string; confirmPassword: string }>;
+
+/** For a form that asks for a new password twice: `.refine(arePasswordsEqual, PASSWORD_MISMATCH)`. */
+export const arePasswordsEqual = ({ password, confirmPassword }: PasswordTypedTwice): boolean =>
+  password === confirmPassword;
+
+export const PASSWORD_MISMATCH = { path: ['confirmPassword'], message: 'password.mismatch' };
 
 export const phoneSchema = z.string().refine((value) => isValidPhone(value), 'phone.invalid');
 

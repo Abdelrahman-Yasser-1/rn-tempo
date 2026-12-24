@@ -71,6 +71,24 @@ export function SettingsScreen() {
       {/* @tempo-feature:push-notifications:end */}
       <CrashReportsRow />
       <ListItem
+        title={t('changePassword.title', { ns: 'account' })}
+        left={<Icon name="lock" />}
+        showChevron
+        showDivider
+        accessibilityRole="button"
+        onPress={vm.onChangePassword}
+        testID="settings.change-password"
+      />
+      <ListItem
+        title={t('deleteAccount.title', { ns: 'account' })}
+        left={<Icon name="user-x" />}
+        showChevron
+        showDivider
+        accessibilityRole="button"
+        onPress={vm.onDeleteAccount}
+        testID="settings.delete-account"
+      />
+      <ListItem
         title={t('about.title')}
         left={<Icon name="info" />}
         showChevron

@@ -1,0 +1,22 @@
+{
+  "changePassword": {
+    "confirmPassword": "Confirm new password",
+    "current": "Current password",
+    "done": "Password changed.",
+    "explanation": "You'll stay signed in here and be signed out on your other devices.",
+    "password": "New password",
+    "submit": "Change password",
+    "title": "Change password"
+  },
+  "deleteAccount": {
+    "confirm": "Delete",
+    "dialogMessage": "You'll be signed out on all your devices. We can't bring the account back.",
+    "dialogTitle": "Delete your account?",
+    "done": "Your account was deleted.",
+    "explanation": "Enter your password so we know it's you.",
+    "password": "Password",
+    "submit": "Delete account",
+    "title": "Delete account",
+    "warning": "This deletes your account and everything saved in it. It can't be undone."
+  }
+}

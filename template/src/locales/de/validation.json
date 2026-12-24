@@ -44,7 +44,8 @@
     "needsLetter": "Verwende mindestens einen Buchstaben.",
     "needsNumber": "Verwende mindestens eine Zahl.",
     "required": "Gib dein Passwort ein.",
-    "tooShort": "Verwende mindestens 8 Zeichen."
+    "tooShort": "Verwende mindestens 8 Zeichen.",
+    "wrong": ""
   },
   "phone": {
     "invalid": "Gib eine gültige Telefonnummer mit Ländervorwahl ein."

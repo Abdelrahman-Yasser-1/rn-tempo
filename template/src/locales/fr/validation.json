@@ -44,7 +44,8 @@
     "needsLetter": "Incluez au moins une lettre.",
     "needsNumber": "Incluez au moins un chiffre.",
     "required": "Saisissez votre mot de passe.",
-    "tooShort": "Utilisez au moins 8 caractères."
+    "tooShort": "Utilisez au moins 8 caractères.",
+    "wrong": ""
   },
   "phone": {
     "invalid": "Saisissez un numéro de téléphone valide avec l'indicatif du pays."

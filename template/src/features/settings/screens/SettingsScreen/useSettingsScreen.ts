@@ -34,6 +34,14 @@ export function useSettingsScreen() {
     navigation.navigate('TextSize');
   };
 
+  const onChangePassword = () => {
+    navigation.navigate('ChangePassword');
+  };
+
+  const onDeleteAccount = () => {
+    navigation.navigate('DeleteAccount');
+  };
+
   const onAbout = () => {
     navigation.navigate('About');
   };
@@ -65,6 +73,8 @@ export function useSettingsScreen() {
     onLanguage,
     onTheme,
     onTextSize,
+    onChangePassword,
+    onDeleteAccount,
     onAbout,
     onLogoutPress,
     onLogoutCancel,

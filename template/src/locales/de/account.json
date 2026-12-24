@@ -1,0 +1,22 @@
+{
+  "changePassword": {
+    "confirmPassword": "Neues Passwort bestätigen",
+    "current": "Aktuelles Passwort",
+    "done": "Passwort geändert.",
+    "explanation": "Du bleibst hier angemeldet und wirst auf deinen anderen Geräten abgemeldet.",
+    "password": "Neues Passwort",
+    "submit": "Passwort ändern",
+    "title": "Passwort ändern"
+  },
+  "deleteAccount": {
+    "confirm": "Löschen",
+    "dialogMessage": "Du wirst auf allen Geräten abgemeldet. Wir können das Konto nicht wiederherstellen.",
+    "dialogTitle": "Konto löschen?",
+    "done": "Dein Konto wurde gelöscht.",
+    "explanation": "Gib dein Passwort ein, damit wir wissen, dass du es bist.",
+    "password": "Passwort",
+    "submit": "Konto löschen",
+    "title": "Konto löschen",
+    "warning": "Dein Konto und alles, was darin gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen."
+  }
+}
