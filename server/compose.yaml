@@ -15,6 +15,9 @@ x-database: &database
 x-portal: &portal
   PORTAL_ORIGIN: https://localhost:8443
 
+x-media: &media
+  MEDIA_URL: file:/pictures
+
 x-api: &api
   build:
     context: .
@@ -31,6 +34,7 @@ x-api: &api
     default:
       aliases: [api]
   restart: unless-stopped
+  volumes: ['pictures:/pictures']
   read_only: true
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
@@ -69,7 +73,7 @@ services:
     <<: *api
     profiles: [dev]
     environment:
-      <<: [*database, *portal]
+      <<: [*database, *portal, *media]
       APP_ENV: dev
       PORT: 4000
       MAIL_URL: smtp://mail:1025
@@ -81,7 +85,7 @@ services:
     <<: *api
     profiles: [prod-like]
     environment:
-      <<: [*database, *portal]
+      <<: [*database, *portal, *media]
       APP_ENV: prod
       PORT: 4000
       MAIL_URL: smtp://mail:1025
@@ -117,5 +121,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  pictures:
   database:
   certificates:
