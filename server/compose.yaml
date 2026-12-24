@@ -60,7 +60,7 @@ services:
     image: tempo-server/tools
     env_file: api/.env
     environment:
-      <<: *database
+      <<: [*database, *portal]
     depends_on:
       postgres:
         condition: service_healthy
