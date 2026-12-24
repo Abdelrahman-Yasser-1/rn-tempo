@@ -1,4 +1,4 @@
-import { multiselect } from '@clack/prompts';
+import { multiselect, select } from '@clack/prompts';
 import { runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +16,7 @@ vi.mock('@clack/prompts', async (original) => ({
   text: vi.fn(async ({ defaultValue }: { defaultValue?: string }) => defaultValue),
   confirm: vi.fn(async () => false),
   multiselect: vi.fn(async ({ initialValues }: { initialValues?: unknown[] }) => initialValues),
+  select: vi.fn(async ({ options }: { options: { value: unknown }[] }) => options[0]?.value),
 }));
 vi.mock('../src/lib/create.ts', async (original) => ({ ...(await original<object>()), createProject: vi.fn() }));
 
@@ -58,5 +59,38 @@ describe('create-tempo-app module options', () => {
 
   it.each([[['--features', 'none']], [['--features=']]])('%j creates a project without optional modules', async (rawArgs) => {
     expect(await selected(false, ...rawArgs)).toEqual([]);
+  });
+
+  const chosen = async (isTTY: boolean, ...rawArgs: string[]) => {
+    await selected(isTTY, ...rawArgs);
+    const { backend, cms } = vi.mocked(createProject).mock.calls[0]![0] as CreateOptions;
+    return { backend, cms };
+  };
+
+  it('AC-B-13: --cms chooses where the team writes content', async () => {
+    expect(await chosen(false, '--with-backend', '--cms', 'strapi')).toEqual({ backend: true, cms: 'strapi' });
+  });
+
+  it('with prompts, --cms strapi brings the server, and only a project with a server is asked', async () => {
+    expect(await chosen(true, '--cms', 'strapi')).toEqual({ backend: true, cms: 'strapi' });
+    expect(select).not.toHaveBeenCalled();
+    vi.mocked(createProject).mockClear();
+    expect(await chosen(true)).toEqual({ backend: false, cms: undefined });
+    expect(select).not.toHaveBeenCalled();
+    vi.mocked(createProject).mockClear();
+    expect(await chosen(true, '--with-backend')).toEqual({ backend: true, cms: 'builtin' });
+  });
+
+  it.each([
+    ['--cms strapi needs --with-backend', false, ['--cms', 'strapi']],
+    ['--cms strapi needs --with-backend', true, ['--cms', 'strapi', '--no-with-backend']],
+    ['Unknown --cms "wordpress"', false, ['--with-backend', '--cms', 'wordpress']],
+  ])('stops with "%s" before anything is created', async (message, isTTY, rawArgs) => {
+    Object.defineProperty(process.stdin, 'isTTY', { value: isTTY, configurable: true });
+    await runCommand(create, { rawArgs: ['MyApp', ...rawArgs] });
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+    expect(vi.mocked(process.stdout.write).mock.calls.join('')).toContain(message);
+    expect(createProject).not.toHaveBeenCalled();
   });
 });
