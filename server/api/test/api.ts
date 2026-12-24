@@ -40,16 +40,17 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
   const mails: Mail[] = [];
   let now = Date.now();
   const settings = loadEnv({ DATABASE_URL: database.url, AUTH_SECRET: 's'.repeat(32), ...env });
+  const mailer = {
+    send(mail: Mail) {
+      mails.push(mail);
+      return Promise.resolve();
+    },
+  };
   const app = createApp({
     env: settings,
     db,
     clock: () => new Date(now),
-    mailer: {
-      send(mail) {
-        mails.push(mail);
-        return Promise.resolve();
-      },
-    },
+    mailer,
     logger: createLogger(settings, { write: (line) => void log.push(line) }),
   });
   return {
@@ -57,6 +58,8 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
     db,
     log,
     mails,
+    mailer,
+    now: () => new Date(now),
     /** Moves the API's clock forward. */
     wait(seconds: number) {
       now += seconds * 1000;
