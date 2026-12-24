@@ -57,7 +57,7 @@ describe('copyLocalServer', () => {
   it('leaves secrets, mail, data and build output behind', async () => {
     const source = path.join(root, 'server');
     const files = ['package.json', 'api/.env.example', 'api/src/app.ts'];
-    const local = ['api/.env', 'api/.mail/1.txt', 'api/.data/db', 'api/dist/server.mjs', 'api/coverage/a', 'node_modules/a/b.js', '.yarn/state.gz'];
+    const local = ['api/.env', 'api/.mail/1.txt', 'api/.media/1.png', 'api/.data/db', 'api/dist/server.mjs', 'api/coverage/a', 'node_modules/a/b.js', '.yarn/state.gz'];
     for (const file of [...files, ...local]) {
       await mkdir(path.dirname(path.join(source, file)), { recursive: true });
       await writeFile(path.join(source, file), 'x');

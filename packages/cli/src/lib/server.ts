@@ -11,7 +11,7 @@ import { IGNORED_DIRS, pathExists } from './fs-utils.ts';
 export const SERVER_DIR = 'server';
 
 /** What a checkout holds besides the source: packages, builds, secrets, mail and the local database. */
-const LOCAL_NAMES: ReadonlySet<string> = new Set([...IGNORED_DIRS, 'dist', 'coverage', '.env', '.mail', '.data']);
+const LOCAL_NAMES: ReadonlySet<string> = new Set([...IGNORED_DIRS, 'dist', 'coverage', '.env', '.mail', '.media', '.data']);
 
 /** The server is next to the template, so both always have the same version. */
 export function serverSource(templateSource: string): string {
