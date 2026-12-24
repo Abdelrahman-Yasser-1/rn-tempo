@@ -1,0 +1,73 @@
+---
+title: Before you publish
+description: What the App Store and Google Play ask of an app with accounts, what the template already has, and what is left for you.
+---
+
+Both stores check an app before it goes public. This list covers the questions that come up for almost every app with a sign-in. Do it before your first upload, because some answers need a page on your website.
+
+## 1. Privacy policy and terms
+
+Both stores want a link to your privacy policy in two places: in the app, and in the store's own form.
+
+1. Publish the policy as a normal web page that anybody can open without signing in. Google does not accept a PDF or a page that people can edit.
+2. Name your app or company in it. Say what you collect, who gets it, how long you keep it, how people delete it, and how to reach you.
+3. Set `PRIVACY_POLICY_URL` and `TERMS_URL` in your [env files](/docs/walkthrough/env-files). Settings and the sign-up form then link to them.
+4. Enter the same address in App Store Connect and in Play Console (**App content > Privacy policy**).
+
+## 2. A way to reach you
+
+Set `SUPPORT_EMAIL`. **Settings > Contact support** opens a mail to it, with the app's version in the subject. App Store Connect also asks for a support address on the web, and that page must show how to contact you.
+
+<Callout title="Prod needs your own addresses" type="info">
+  The env files start with addresses on `example.com`. A prod build that still has one does not start, and the build workflow stops before it.
+</Callout>
+
+## 3. Deleting an account
+
+An app where people can sign up must also let them delete the account, inside the app. Switching it off for a while is not enough.
+
+- **In the app:** done. See [Account](/docs/features/account). If you use your own API, add `POST /auth/delete-account` to it.
+- **On the web, for Google:** you need a page where people can ask for it without the app. It must name your app and say clearly how to ask, for example by mail to your support address. Enter its address in the Data safety form.
+- **Data you must keep**, for example invoices: say so in the privacy policy.
+- **Subscriptions:** deleting the account does not stop them. Tell people that before they delete, and send them to the store to cancel.
+
+## 4. What you collect
+
+Apple asks for the app's privacy details, and Google for a Data safety form. You fill them in yourself, and they must be true for the libraries you use as well. Start from this:
+
+| Part of the template | What it handles |
+| --- | --- |
+| Accounts | Name, username, email, password. The app sends them to your API |
+| [Crash reporting](/docs/features/crash-reporting) | Nothing until you choose a service. Then: crash logs and device details, unless the user switches it off in Settings |
+| [Push notifications](/docs/features/push-notifications) | A device token, when the module is on |
+| [Maps](/docs/features/maps) | The location, only after a tap on "Use my location" |
+| [File picker](/docs/features/file-picker) | The photos and files that the user picks |
+
+Add what your own features collect.
+
+## 5. A way in for the reviewer
+
+A person at the store tries the app, and cannot get past a sign-in form without an account.
+
+1. Create an account on your prod server and give its username and password to both stores: in the review notes of App Store Connect, and in Play Console under **App content > Sign-in details**.
+2. Keep the server running during the review.
+3. The reviewer cannot read a code that is sent by email. Make sure the account can sign in without one, which is how the template works.
+
+## 6. The build
+
+- [ ] The [app name, id and icons](/docs/cli/rename) are yours.
+- [ ] `yarn lint:env` passes with your `.env.prod`.
+- [ ] The prod app starts on a real iPhone and a real Android phone, and you can sign in.
+- [ ] The [device test matrix](/docs/guides/device-test-matrix) is filled in.
+- [ ] A native speaker has read each language you ship. `src/locales/TRANSLATIONS.md` says which ones are still drafts.
+- [ ] The first Android version is uploaded by hand in Play Console. Fastlane can upload only after that.
+
+How a build reaches the stores is in [Release](/docs/walkthrough/release).
+
+## Sources
+
+The stores change their rules. These pages were read in December 2026:
+
+- Apple: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (1.5, 2.1 and 5.1.1) and [account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
+- Google: [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111), [user data](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) and [preparing for review](https://support.google.com/googleplay/android-developer/answer/9859455)
+- Fastlane: [uploading to Google Play](https://docs.fastlane.tools/actions/upload_to_play_store/)
