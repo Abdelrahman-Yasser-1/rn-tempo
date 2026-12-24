@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
+import { serve, setup } from 'swagger-ui-express';
 
 import { appConfigRoutes } from './features/app-config/routes.ts';
 import { createCodes } from './features/auth/codes.ts';
@@ -19,6 +20,7 @@ import type { Env } from './shared/env.ts';
 import { requestLog } from './shared/logger.ts';
 import type { Mailer } from './shared/mailer.ts';
 import { notFound, problemHandler } from './shared/problem.ts';
+import { createOpenApi } from './openapi.ts';
 import { versionedRouter } from './versions.ts';
 
 const BODY_LIMIT = '100kb';
@@ -57,6 +59,13 @@ export function createApp(deps: AppDeps): Express {
   appConfigRoutes(mount, deps);
   contentRoutes(mount, deps);
 
+  if (env.APP_ENV !== 'prod') {
+    const document = createOpenApi();
+    app.get('/openapi.json', (_request, response) => {
+      response.json(document);
+    });
+    app.use('/docs', serve, setup(document));
+  }
   app.use('/api', versionedRouter({ v1: { router: v1 } }));
   app.use(notFound);
   app.use(problemHandler(logger));
