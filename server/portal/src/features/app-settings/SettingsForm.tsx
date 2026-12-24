@@ -93,11 +93,13 @@ export function SettingsForm({ saved }: { saved: Settings }) {
         {(['minSupportedVersion', 'latestVersion'] as const).map((group) => (
           <fieldset key={group} className={styles['pair']}>
             <legend>{t(group === 'latestVersion' ? 'settings.latest' : 'settings.minimum')}</legend>
+            {group === 'latestVersion' ? (
+              <p className={styles['help']}>{t('settings.latestHint')}</p>
+            ) : null}
             {PLATFORMS.map((platform) => (
               <TextField
                 key={platform}
                 label={t(`common.${platform}`)}
-                hint={group === 'latestVersion' && t('settings.latestHint')}
                 error={versionError(group, platform)}
                 {...field(group, platform)}
               />

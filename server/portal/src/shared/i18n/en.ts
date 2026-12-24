@@ -262,7 +262,7 @@ export const en = {
     enabledDone: '{{name}} can sign in again.',
     invite: 'Invite somebody',
     inviteHint:
-      'They get a link by mail. For an admin it resets the password and the authenticator app.',
+      'They get a link by mail. For somebody who is in the list already it resets the password and the authenticator app.',
     email: 'Email',
     send: 'Send invite',
     sent: 'The invite to {{email}} is on its way. It works for three days.',
