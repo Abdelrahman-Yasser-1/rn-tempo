@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.cache/
+.strapi/
+.strapi-updater.json
+.tmp/
+.env
+# Pictures that somebody uploaded on this computer.
+public/uploads/*
+!public/uploads/.gitkeep
+# `strapi develop` writes these from the content types.
+types/generated/

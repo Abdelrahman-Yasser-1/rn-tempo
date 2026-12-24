@@ -4,7 +4,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/coverage', '**/prisma/contract.d.ts', '**/prisma/migrations'] },
+  {
+    ignores: [
+      '**/dist',
+      '**/coverage',
+      '**/prisma/contract.d.ts',
+      '**/prisma/migrations',
+      // Has packages of its own, and TypeScript checks it when it is built.
+      'strapi',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
