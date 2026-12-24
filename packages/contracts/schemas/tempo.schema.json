@@ -49,6 +49,10 @@
         "tools": { "type": "array", "uniqueItems": true, "items": { "enum": ["claude", "cursor", "copilot"] } },
         "logPrompts": { "enum": ["full", "summary", "off"] }
       }
+    },
+    "backend": {
+      "type": "boolean",
+      "description": "The project has a server in `server/` (create-tempo-app --with-backend). `tempo upgrade` then updates it too."
     }
   },
   "$defs": {

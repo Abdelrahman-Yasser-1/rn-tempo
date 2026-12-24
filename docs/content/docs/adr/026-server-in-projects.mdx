@@ -1,0 +1,33 @@
+---
+title: "ADR-026: A project gets the server only when it asks for it"
+description: "Why --with-backend copies a folder and is recorded in .tempo.json"
+---
+
+- **Status:** accepted · 2026-12-24
+- **Changes contract:** `.tempo.json` (C8) gets the optional field `backend`
+
+## Context
+
+Many teams already have an API. For them a server in the project would be a folder to explain and to delete. Other teams start with nothing and want an API that works with the app on the first day.
+
+The template removes parts of the app with modules. A module is a set of files inside `template/`. The server is not part of the app: it has its own packages, its own lockfile and another version of TypeScript's settings.
+
+## Decision
+
+- The server lives in `server/`, next to `template/`, in the same repository. One version tag covers both.
+- `create-tempo-app --with-backend` copies it into the project and tells the app's tools to skip it. Without the option, nothing about it is written.
+- `.tempo.json` records `"backend": true`. The field is optional, so older projects stay valid.
+- `tempo upgrade` reads the field and includes `server/` in its patch.
+- The server is a project of its own. It does not use the packages of this repository.
+
+## Consequences
+
+- `yarn verify` checks the app, and `yarn server verify` checks the server.
+- A test in the server reads the app's schemas, so the two cannot drift apart without a failing test.
+- There is no command yet that adds the server to an existing project. Copy the folder from the repository by hand.
+
+## Alternatives
+
+- **A module like the others:** `tempo feature remove` would then delete a folder that a team has built on for months. Modules also edit single lines of the app, which the server does not need.
+- **A second repository:** the two versions would drift apart, and the contract test could not run.
+- **A workspace of the project:** React Native and the server would share one `node_modules`. Metro and native builds are sensitive to that.

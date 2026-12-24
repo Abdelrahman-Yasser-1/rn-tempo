@@ -74,6 +74,8 @@ export interface TempoJson {
   envs: TempoEnv[];
   features: FeatureName[];
   ai: { tools: ('claude' | 'cursor' | 'copilot')[]; logPrompts: 'full' | 'summary' | 'off' };
+  /** The project has a server in `server/`. Absent means no. */
+  backend?: boolean;
 }
 
 /** Frontmatter of `.ai/sessions/<file>.md` (contract C9). */
