@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { z } from 'zod';
 
 export type ApiErrorCode =
   | 'NETWORK'
@@ -108,6 +109,18 @@ export function normalizeError(error: unknown): ApiError {
     code: 'UNKNOWN',
     message: error instanceof Error ? error.message : 'Unknown error',
   });
+}
+
+const RefusedFieldsSchema = z.object({ errors: z.array(z.object({ path: z.string() })) });
+
+/**
+ * Whether the backend refused this field of the body. The path is the field itself (`password`), or
+ * `body.password` in the answers of the local backend.
+ */
+export function isFieldRefused(error: unknown, field: string): boolean {
+  const { code, details } = normalizeError(error);
+  const refused = code === 'VALIDATION' ? RefusedFieldsSchema.safeParse(details).data : undefined;
+  return refused?.errors.some(({ path }) => path === field || path === `body.${field}`) ?? false;
 }
 
 export type ErrorMessageKey =
