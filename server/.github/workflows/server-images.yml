@@ -2,6 +2,7 @@ name: Publish server images
 
 # By hand only: Actions, "Publish server images", "Run workflow". It puts three images in this
 # repository's GitHub packages: `<repository>-server-api`, `-server-tools` and `-server-portal`.
+# A project with Strapi has a fourth, `-server-strapi`.
 on:
   workflow_dispatch:
     inputs:
