@@ -123,13 +123,23 @@ export async function generateScreen(name: string, feature: string, options: Sca
   return writeScreen(name, feature, options);
 }
 
-/** `tempo g feature`: the C5 feature tree, locales, specs and a first screen. */
+/** `tempo g feature`: the C5 feature tree, locales, specs and a first screen. Spec files that exist are kept, also with `force`. */
 export async function generateFeature(feature: string, options: ScaffoldOptions): Promise<ScaffoldResult> {
   const vars = buildVars(feature, feature, options.date);
   if ((await pathExists(path.join(options.projectDir, 'src/features', vars.feature))) && !options.force) {
     throw new CliError(`Feature "${vars.feature}" already exists (use --force to overwrite files)`, { code: 'FILE_EXISTS' });
   }
-  const base = await renderTemplateDir({ ...options, dirName: 'feature', vars });
+  const keptSpecs: string[] = [];
+  const base = await renderTemplateDir({
+    ...options,
+    dirName: 'feature',
+    vars,
+    skip: async (rel) => {
+      if (!rel.startsWith('specs/') || !(await pathExists(path.join(options.projectDir, rel)))) return false;
+      keptSpecs.push(rel);
+      return true;
+    },
+  });
   // The feature folder does not exist yet on a dry run, so skip the existence check here.
   const screen = await writeScreen(feature, feature, { ...options, force: true });
   const scope = vars.feature;
@@ -138,7 +148,8 @@ export async function generateFeature(feature: string, options: ScaffoldOptions)
     ...screen.followUps,
     `Add "${scope}" to extraScopes in commitlint.config.mjs so commits can use the ${scope} scope`,
     ...namespace.notes,
-    `Fill in specs/${scope}/spec.md and set status: approved before implementing`,
+    ...keptSpecs.map((file) => `Kept your existing ${file}`),
+    ...(keptSpecs.includes(`specs/${scope}/spec.md`) ? [] : [`Fill in specs/${scope}/spec.md and set status: approved before implementing`]),
     'Run yarn verify',
   ];
   return { created: [...base.created, ...screen.created], updated: [...screen.updated, ...namespace.updated], followUps, register: screen.register };

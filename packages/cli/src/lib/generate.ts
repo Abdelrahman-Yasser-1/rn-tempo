@@ -133,7 +133,7 @@ export type RenderOptions = {
   dryRun?: boolean;
   builtInRoot?: string;
   /** Return true to skip a rendered project-relative path. */
-  skip?: (relPath: string) => boolean;
+  skip?: (relPath: string) => boolean | Promise<boolean>;
 };
 
 export type RenderResult = { created: string[]; templateSource: 'project' | 'built-in' };
@@ -149,7 +149,7 @@ export async function renderTemplateDir(options: RenderOptions): Promise<RenderR
   for (const file of await listFiles(dir)) {
     const rel = render(file.replace(/\.tmpl$/, ''), options.vars);
     assertInsideProject(rel, 'generated path');
-    if (options.skip?.(rel)) continue;
+    if (await options.skip?.(rel)) continue;
     plan.push({ rel, text: render(await readFile(path.join(dir, file), 'utf8'), options.vars) });
   }
   const existing: string[] = [];

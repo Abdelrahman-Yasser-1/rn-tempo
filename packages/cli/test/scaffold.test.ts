@@ -116,6 +116,25 @@ describe('scaffold generators', () => {
       expect(await read('src/services/i18n/resources.ts')).toBe(resourcesOnce);
     });
 
+    it('keeps the files of a spec that was written first, also with --force, and adds the missing ones', async () => {
+      const spec = 'specs/wallet/spec.md';
+      await mkdir(path.join(dir, 'specs/wallet'), { recursive: true });
+      await writeFile(path.join(dir, spec), 'status: approved');
+
+      const preview = await generateFeature('wallet', options({ dryRun: true }));
+      const result = await generateFeature('wallet', options());
+      expect(await read(spec)).toBe('status: approved');
+      expect(sorted(result.created)).toEqual(FEATURE_WALLET_FILES.filter((file) => file !== spec));
+      expect(sorted(preview.created)).toEqual(sorted(result.created));
+      expect(result.followUps).toContain('Kept your existing specs/wallet/spec.md');
+      expect(result.followUps.join()).not.toContain('Fill in');
+
+      await writeFile(path.join(dir, 'specs/wallet/tasks.md'), 'my tasks');
+      await generateFeature('wallet', options({ force: true }));
+      expect(await read(spec)).toBe('status: approved');
+      expect(await read('specs/wallet/tasks.md')).toBe('my tasks');
+    });
+
     it('dry-run reports the same files as a real run and writes nothing', async () => {
       const before = await snapshot();
       const preview = await generateFeature('wallet', options({ dryRun: true }));
