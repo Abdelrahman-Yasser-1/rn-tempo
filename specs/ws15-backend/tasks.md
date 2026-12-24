@@ -141,10 +141,10 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `backend/portal`.
 
 ## Phase H: CMS in the portal (`ws15/h-cms`)
-- [ ] **T15.H1** (AC-B-10) Content types and fields, plus per-locale entries.
+- [x] **T15.H1** (AC-B-10) Content types and fields, plus per-locale entries.
   - Also draft/publish, scheduling, versions and media upload.
   - Commit: `feat(api): add content types and entries`.
-- [ ] **T15.H2** (AC-B-10) Public read API: published entries only, locale fallback, ETag.
+- [x] **T15.H2** (AC-B-10) Public read API: published entries only, locale fallback, ETag.
   - Commit: `feat(api): add public content read api`.
 - [ ] **T15.H3** (AC-B-10, AC-B-11) Portal Content section.
   - Admins get the type editor.
