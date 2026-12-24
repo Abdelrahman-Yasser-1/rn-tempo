@@ -6,8 +6,8 @@ import styles from './ui.module.css';
 
 type Props = {
   title: string;
-  /** Names the action again: "Disable Nour", never "OK". */
-  confirm: string;
+  /** Names the action again: "Disable Nour", never "OK". Without it there is only something to read. */
+  confirm?: string | undefined;
   cancel?: string;
   look?: 'primary' | 'danger';
   isBusy?: boolean;
@@ -43,9 +43,11 @@ export function ConfirmDialog(props: Props) {
         <h2 id={id}>{title}</h2>
         {children}
         <div className={styles['actions']}>
-          <Button look={look} disabled={isBusy} onClick={props.onConfirm}>
-            {confirm}
-          </Button>
+          {confirm ? (
+            <Button look={look} disabled={isBusy} onClick={props.onConfirm}>
+              {confirm}
+            </Button>
+          ) : null}
           <Button onClick={props.onCancel}>{cancel ?? t('common.cancel')}</Button>
         </div>
       </div>

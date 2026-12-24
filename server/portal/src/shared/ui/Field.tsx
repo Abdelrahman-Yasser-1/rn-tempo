@@ -35,6 +35,19 @@ export function TextField({ label, hint, error, ...props }: Shared & ComponentPr
   );
 }
 
+export function TextArea({ label, hint, error, ...props }: Shared & ComponentProps<'textarea'>) {
+  const { aria, text } = useDescription({ hint, error });
+  return (
+    <div className={styles['field']}>
+      <label className={styles['label']} htmlFor={aria.id}>
+        {label}
+      </label>
+      <textarea {...props} {...aria} />
+      {text}
+    </div>
+  );
+}
+
 export function SelectField({ label, hint, error, ...props }: Shared & ComponentProps<'select'>) {
   const { aria, text } = useDescription({ hint, error });
   return (

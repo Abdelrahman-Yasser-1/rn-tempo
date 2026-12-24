@@ -1,0 +1,49 @@
+.add {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-lg);
+  max-width: 28rem;
+}
+
+.add > div {
+  width: 100%;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  max-width: 60rem;
+}
+
+/* One field of the type. The line above it separates it from the one before. */
+.fieldEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding-block: var(--space-lg);
+  border-block-start: 1px solid var(--divider);
+}
+
+.fieldEditor legend {
+  float: inline-start;
+  padding: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.note {
+  color: var(--text-secondary);
+}
