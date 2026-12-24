@@ -1,15 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { IMAGE_TYPES, uploadMedia } from 'api/contract/admin/media.ts';
+import type { Locale } from 'api/contract/content.ts';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError, request } from '../../shared/api/request.ts';
-import { Button } from '../../shared/ui/Button.tsx';
+import { Button, buttonClass } from '../../shared/ui/Button.tsx';
 import { TextField } from '../../shared/ui/Field.tsx';
 import { useErrorText } from '../../shared/ui/Message.tsx';
 import uiStyles from '../../shared/ui/ui.module.css';
 import styles from './content.module.css';
-import type { Picture } from './values.ts';
+import { directionOf, type Picture } from './values.ts';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -32,10 +33,12 @@ type Props = {
   hint?: string | undefined;
   error?: string | undefined;
   value: Picture | null;
+  /** The language of the description. */
+  locale: Locale;
   onChange: (value: Picture | null) => void;
 };
 
-export function PictureInput({ label, hint, error, value, onChange }: Props) {
+export function PictureInput({ label, hint, error, value, locale, onChange }: Props) {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const id = useId();
@@ -56,6 +59,7 @@ export function PictureInput({ label, hint, error, value, onChange }: Props) {
   const tooLarge = status === 413 ? t('content.pictureSize') : undefined;
   const problem =
     refused ?? tooLarge ?? (upload.error ? errorText(upload.error) : undefined) ?? error;
+  const action = t(value ? 'content.pictureReplace' : 'content.pictureChoose');
   return (
     <fieldset className={styles['pictureField']}>
       <legend className={uiStyles['label']}>{label}</legend>
@@ -66,22 +70,25 @@ export function PictureInput({ label, hint, error, value, onChange }: Props) {
           alt=""
         />
       ) : null}
-      <input
-        type="file"
-        aria-label={t(value ? 'content.pictureReplace' : 'content.pictureChoose', { label })}
-        aria-describedby={`${id}-text`}
-        aria-invalid={problem ? true : undefined}
-        accept={IMAGE_TYPES.join(',')}
-        disabled={upload.isPending}
-        onChange={({ target }) => {
-          const file = target.files?.[0];
-          if (file) {
-            upload.mutate(file);
-          }
-          // So that the same file can be chosen again after a failure.
-          target.value = '';
-        }}
-      />
+      <label className={`${buttonClass('plain')} ${styles['fileButton']}`}>
+        {action}
+        <input
+          type="file"
+          aria-label={`${label}: ${action}`}
+          aria-describedby={`${id}-text`}
+          aria-invalid={problem ? true : undefined}
+          accept={IMAGE_TYPES.join(',')}
+          disabled={upload.isPending}
+          onChange={({ target }) => {
+            const file = target.files?.[0];
+            if (file) {
+              upload.mutate(file);
+            }
+            // So that the same file can be chosen again after a failure.
+            target.value = '';
+          }}
+        />
+      </label>
       <span
         id={`${id}-text`}
         className={problem ? uiStyles['fieldError'] : uiStyles['hint']}
@@ -96,6 +103,8 @@ export function PictureInput({ label, hint, error, value, onChange }: Props) {
           <TextField
             label={t('content.pictureAlt')}
             hint={t('content.pictureAltHint')}
+            lang={locale}
+            dir={directionOf(locale)}
             value={value.alt}
             maxLength={300}
             onChange={({ target }) => {

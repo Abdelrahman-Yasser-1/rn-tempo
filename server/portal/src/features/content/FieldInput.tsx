@@ -40,7 +40,7 @@ export function FieldInput({ field, values, locale, isRefused, onChange }: Props
   const error = isRefused ? t(`content.refused.${kind}`) : undefined;
 
   if (kind === 'image') {
-    const shared = { label, hint, error, onChange };
+    const shared = { label, hint, error, locale, onChange };
     return <PictureInput {...shared} value={pictureOf(value)} />;
   }
   if (kind === 'boolean' || kind === 'select') {

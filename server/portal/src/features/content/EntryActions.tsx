@@ -29,9 +29,9 @@ export function EntryActions({ entry, fields, change, isEditing }: Props) {
   const { state, hasChanges } = entry;
   const missing = missingFields(fields, entry.values);
   const isTimesOnly = (state === 'live' || state === 'scheduled') && !hasChanges;
-  const why = missing.length
-    ? t('content.missing', { fields: missing.map(({ label }) => label).join(', ') })
-    : t('content.saveFirst');
+  const why = isEditing
+    ? t('content.saveFirst')
+    : t('content.missing', { fields: missing.map(({ label }) => label).join(', ') });
   const failed = change.variables?.action === 'unpublish' ? change.error : null;
   return (
     <div className={styles['actions']}>
