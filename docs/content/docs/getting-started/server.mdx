@@ -36,23 +36,17 @@ yarn server dev         # http://localhost:4000
 
 Open `http://localhost:4000/docs`. You should see every endpoint.
 
-## 3. Point the app at it
+## 3. Run the app
 
-In `.env.dev`, set the address:
+In a third terminal:
 
-```sh
-API_BASE_URL=http://localhost:4000/api/v1
-```
+<CommandTabs yarn="ios:dev" />
 
-Then build the app:
+<CommandTabs yarn="android:dev" />
 
-```sh
-yarn ios:dev
-```
+The app finds the API because its `.env.dev` says `API_BASE_URL=http://localhost:4000/api/v1`.
 
-On Android, first run `adb reverse tcp:4000 tcp:4000`, so that `localhost` on the emulator is your computer. Then run `yarn android:dev`.
-
-Sign in with `emilys` / `emilyspass`. In the terminal of the API you see a line for each request.
+Sign in with `emilys` / `emilyspass`. In the terminal of the API you see a line for each request. You can also create an account: the code is in a file in `server/api/.mail`.
 
 ## Next
 

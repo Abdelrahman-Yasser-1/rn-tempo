@@ -47,16 +47,13 @@ Open `http://localhost:4000/docs` to see and try every endpoint. Sign in with `e
 
 ## Point the app at it
 
-Set the address in `.env.dev`, then build the app again:
+A project that you created `--with-backend` talks to the server already. For another app, set the address in its `.env.dev` and build it again:
 
 ```sh
 API_BASE_URL=http://localhost:4000/api/v1
 ```
 
-| Target | Address |
-| --- | --- |
-| iOS simulator | `http://localhost:4000/api/v1` |
-| Android emulator | `http://10.0.2.2:4000/api/v1`, or run `adb reverse tcp:4000 tcp:4000` and use `localhost` |
+This address works on the iOS simulator and on Android, where `yarn android:dev` forwards the port. An iPhone needs the Wi-Fi address of your computer in place of `localhost`.
 
 ## Commands
 
