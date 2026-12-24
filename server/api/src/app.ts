@@ -10,6 +10,8 @@ import { authRoutes } from './features/auth/routes.ts';
 import { createSessions } from './features/auth/sessions.ts';
 import { contentRoutes } from './features/content/routes.ts';
 import { healthRoutes } from './features/health/routes.ts';
+import { mediaRoutes } from './features/media/routes.ts';
+import type { MediaStore } from './features/media/store.ts';
 import { productRoutes } from './features/products/routes.ts';
 import { userRoutes } from './features/users/routes.ts';
 import { createUsers } from './features/users/users.ts';
@@ -28,6 +30,7 @@ export type AppDeps = Readonly<{
   logger: Logger;
   db: Database;
   mailer: Mailer;
+  media: MediaStore;
   clock: Clock;
 }>;
 
@@ -54,6 +57,7 @@ export function createApp(deps: AppDeps): Express {
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
   contentRoutes(mount, deps);
+  mediaRoutes(v1, deps);
   if (env.PORTAL_ORIGIN !== undefined && env.PORTAL_SECRET !== undefined) {
     v1.use(portalRouter(deps, { origin: env.PORTAL_ORIGIN, secret: env.PORTAL_SECRET }));
   }

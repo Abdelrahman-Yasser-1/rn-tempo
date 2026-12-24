@@ -8,6 +8,24 @@ import {
   updateAdmin,
 } from './admins.ts';
 import { readAppConfig, updateAppConfig, updateFlags } from './app-config.ts';
+import {
+  addContentType,
+  listContentTypes,
+  removeContentType,
+  updateContentType,
+} from './content-types.ts';
+import {
+  addEntry,
+  listEntries,
+  listVersions,
+  publishEntry,
+  readEntry,
+  removeEntry,
+  restoreEntry,
+  saveEntry,
+  unpublishEntry,
+} from './content.ts';
+import { uploadMedia } from './media.ts';
 import { getOverview, listAudit } from './reports.ts';
 import { getPortalSession, signInToPortal, signOutOfPortal } from './session.ts';
 import { disableUser, getUser, listUsers, revokeUserSessions } from './users.ts';
@@ -27,6 +45,20 @@ export const adminEndpoints: readonly Endpoint[] = [
   readAppConfig,
   updateAppConfig,
   updateFlags,
+  listEntries,
+  readEntry,
+  listVersions,
+  addEntry,
+  saveEntry,
+  publishEntry,
+  unpublishEntry,
+  restoreEntry,
+  removeEntry,
+  uploadMedia,
+  listContentTypes,
+  addContentType,
+  updateContentType,
+  removeContentType,
   listAdmins,
   updateAdmin,
   inviteAdmin,

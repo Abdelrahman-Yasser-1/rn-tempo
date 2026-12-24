@@ -4,6 +4,9 @@ import type { AppDeps } from '../../app.ts';
 import { createAdminMount } from '../../shared/admin-mount.ts';
 import { appConfigAdminRoutes } from '../app-config/admin-routes.ts';
 import { reportRoutes } from '../audit/routes.ts';
+import { contentAdminRoutes } from '../content/admin-routes.ts';
+import { contentTypeRoutes } from '../content/type-routes.ts';
+import { mediaAdminRoutes } from '../media/routes.ts';
 import { userAdminRoutes } from '../users/admin-routes.ts';
 import { createAdminSessions, onlyFromPortal, type Portal } from './admin-sessions.ts';
 import { createInvites } from './invites.ts';
@@ -23,6 +26,9 @@ export function portalRouter(deps: AppDeps, portal: Portal): Router {
   adminRoutes(mount, { ...deps, sessions, invites });
   userAdminRoutes(mount, deps);
   appConfigAdminRoutes(mount, deps);
+  contentAdminRoutes(mount, deps);
+  contentTypeRoutes(mount, deps);
+  mediaAdminRoutes(mount, deps);
   reportRoutes(mount, deps);
   return router;
 }

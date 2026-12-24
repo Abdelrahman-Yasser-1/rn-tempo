@@ -35,12 +35,41 @@ async function inviteId(): Promise<number> {
   return (reply.body as { id: number }).id;
 }
 
+let entries = 0;
+/** An entry that somebody only started. */
+async function entryId(): Promise<number> {
+  const reply = await call(api, 'post', '/content', cookies.get('owner')).send(newEntry());
+  return (reply.body as { id: number }).id;
+}
+const newEntry = () => ({
+  type: 'announcement',
+  slug: `entry-${(entries += 1)}`,
+  values: { en: { title: 'Hello' } },
+});
+async function publishedId(): Promise<number> {
+  const id = await entryId();
+  await call(api, 'post', `/content/${id}/publish`, cookies.get('owner')).send({ version: 1 });
+  return id;
+}
+const fields = [{ name: 'title', kind: 'text', label: 'Title' }];
+let types = 0;
+const newType = () => ({ name: `type-${(types += 1)}`, fields });
+async function typeName(): Promise<string> {
+  const type = newType();
+  await call(api, 'post', '/content-types', cookies.get('owner')).send(type);
+  return type.name;
+}
+const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 type Rule = Readonly<{
   roles: readonly Role[];
   path: () => string | Promise<string>;
   body?: () => object;
   status?: number;
 }>;
+
+const READERS = ['owner', 'admin', 'editor', 'viewer'] as const;
+const WRITERS = ['owner', 'admin', 'editor'] as const;
 
 /**
  * Written by hand from the table in the documentation. Never build it from `ROLE_PERMISSIONS`: it
@@ -72,6 +101,55 @@ const rules: Readonly<Record<string, Rule>> = {
     roles: ['owner', 'admin'],
     path: () => '/flags',
     body: () => ({ flags: { newHome: true } }),
+  },
+  'portalContent.list': { roles: READERS, path: () => '/content' },
+  'portalContent.get': { roles: READERS, path: async () => `/content/${await entryId()}` },
+  'portalContent.versions': {
+    roles: READERS,
+    path: async () => `/content/${await entryId()}/versions`,
+  },
+  'portalContent.add': { roles: WRITERS, path: () => '/content', body: newEntry, status: 201 },
+  'portalContent.save': {
+    roles: WRITERS,
+    path: async () => `/content/${await entryId()}`,
+    body: () => ({ version: 1, values: {} }),
+  },
+  'portalContent.publish': {
+    roles: WRITERS,
+    path: async () => `/content/${await entryId()}/publish`,
+    body: () => ({ version: 1 }),
+  },
+  'portalContent.unpublish': {
+    roles: WRITERS,
+    path: async () => `/content/${await publishedId()}/unpublish`,
+  },
+  'portalContent.restore': {
+    roles: WRITERS,
+    path: async () => `/content/${await entryId()}/restore`,
+    body: () => ({ version: 1, number: 1 }),
+  },
+  'portalContent.remove': { roles: WRITERS, path: async () => `/content/${await entryId()}` },
+  'media.add': {
+    roles: WRITERS,
+    path: () => '/media',
+    body: () => ({ data: PIXEL }),
+    status: 201,
+  },
+  'contentTypes.list': { roles: READERS, path: () => '/content-types' },
+  'contentTypes.add': {
+    roles: ['owner', 'admin'],
+    path: () => '/content-types',
+    body: newType,
+    status: 201,
+  },
+  'contentTypes.update': {
+    roles: ['owner', 'admin'],
+    path: async () => `/content-types/${await typeName()}`,
+    body: () => ({ fields }),
+  },
+  'contentTypes.remove': {
+    roles: ['owner', 'admin'],
+    path: async () => `/content-types/${await typeName()}`,
   },
   'admins.list': { roles: ['owner'], path: () => '/admins' },
   'admins.update': {

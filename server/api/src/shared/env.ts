@@ -21,6 +21,16 @@ const schema = z
       .optional(),
     /** Encrypts the second factor of every admin. Changing it means that each one starts again. */
     PORTAL_SECRET: z.string().min(32).optional(),
+    /**
+     * Where the pictures of the content are: `file:.media`, or a bucket such as
+     * `s3://my-bucket?region=eu-central-1&endpoint=https://s3.example.com`.
+     */
+    MEDIA_URL: z
+      .string()
+      .regex(/^(?:file:.+|s3:\/\/[\w.-]+(?:\?.+)?)$/, 'starts with file: or s3://')
+      .optional(),
+    MEDIA_KEY_ID: z.string().optional(),
+    MEDIA_SECRET: z.string().optional(),
     /** How many proxies stand in front of the API. Wrong values let callers fake their address. */
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
@@ -39,7 +49,16 @@ const schema = z
   .refine((env) => env.APP_ENV === 'dev' || !env.PORTAL_ORIGIN?.startsWith('http:'), {
     path: ['PORTAL_ORIGIN'],
     message: 'needs https outside dev',
-  });
+  })
+  .refine((env) => env.APP_ENV === 'dev' || !env.PORTAL_ORIGIN || env.MEDIA_URL !== undefined, {
+    path: ['MEDIA_URL'],
+    message: 'is required with the portal outside dev, or its pictures go with the container',
+  })
+  .refine((env) => !env.MEDIA_URL?.startsWith('s3:') || (env.MEDIA_KEY_ID && env.MEDIA_SECRET), {
+    path: ['MEDIA_KEY_ID'],
+    message: 'and MEDIA_SECRET are required for a bucket',
+  })
+  .transform((env) => ({ ...env, MEDIA_URL: env.MEDIA_URL ?? 'file:.media' }));
 
 export type Env = z.infer<typeof schema>;
 

@@ -46,11 +46,20 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
       return Promise.resolve();
     },
   };
+  const pictures = new Map<string, Uint8Array>();
+  const media = {
+    put(name: string, bytes: Uint8Array) {
+      pictures.set(name, bytes);
+      return Promise.resolve();
+    },
+    get: (name: string) => Promise.resolve(pictures.get(name)),
+  };
   const app = createApp({
     env: settings,
     db,
     clock: () => new Date(now),
     mailer,
+    media,
     logger: createLogger(settings, { write: (line) => void log.push(line) }),
   });
   return {
@@ -59,6 +68,7 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
     log,
     mails,
     mailer,
+    media,
     now: () => new Date(now),
     /** Moves the API's clock forward. */
     wait(seconds: number) {

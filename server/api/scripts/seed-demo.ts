@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises';
 
 import { z } from 'zod';
 
+import { createEntry, lockEntry, publish } from '../src/features/content/entries.ts';
+import { checkValues, valuesSchema } from '../src/features/content/fields.ts';
+import { findFields } from '../src/features/content/types.ts';
 import { hashPassword } from '../src/shared/secrets.ts';
 import type { Database } from '../src/shared/database.ts';
 import type { Env } from '../src/shared/env.ts';
@@ -10,8 +13,29 @@ const CATEGORIES = ['beauty', 'fragrances', 'furniture', 'groceries', 'lighting'
 const PRODUCTS = 100;
 
 const contentSchema = z.array(
-  z.object({ type: z.string(), slug: z.string(), values: z.record(z.string(), z.json()) }),
+  z.object({ type: z.string(), slug: z.string(), values: valuesSchema }),
 );
+
+type Entry = z.infer<typeof contentSchema>[number];
+
+/** The same steps as in the portal, so that a demo entry is like any other. */
+function addPublished(db: Database, { type, slug, values }: Entry): Promise<void> {
+  return db.transaction(async (tx) => {
+    const tables = tx.orm.public;
+    const now = new Date();
+    const fields = (await findFields(tables, type)) ?? [];
+    const checked = checkValues(fields, values);
+    const { id } = await createEntry(tables, {
+      type,
+      slug,
+      values: checked,
+      by: 'Demo data',
+      at: now,
+    });
+    const times = { publishAt: null, expireAt: null, now };
+    await publish(tables, await lockEntry(tables, id), { fields, values: checked }, times);
+  });
+}
 
 /** The same user, products and announcements as the app's Mockrain backend. Safe to run again. */
 export async function seedDemo(db: Database, appEnv: Env['APP_ENV']): Promise<void> {
@@ -49,7 +73,7 @@ export async function seedDemo(db: Database, appEnv: Env['APP_ENV']): Promise<vo
   const file = new URL('../seed/content.json', import.meta.url);
   for (const entry of contentSchema.parse(JSON.parse(await readFile(file, 'utf8')))) {
     if (!(await ContentEntry.first({ type: entry.type, slug: entry.slug }))) {
-      await ContentEntry.create({ ...entry, publishedAt: new Date() });
+      await addPublished(db, entry);
     }
   }
 }
