@@ -107,6 +107,10 @@
   "inlineMessage": {
     "close": "Meldung schließen"
   },
+  "legal": {
+    "privacyPolicy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  },
   "listLoadingMore": {
     "label": "Weitere werden geladen"
   },

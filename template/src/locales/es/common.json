@@ -107,6 +107,10 @@
   "inlineMessage": {
     "close": "Descartar mensaje"
   },
+  "legal": {
+    "privacyPolicy": "Política de privacidad",
+    "terms": "Términos del servicio"
+  },
   "listLoadingMore": {
     "label": "Cargando más"
   },

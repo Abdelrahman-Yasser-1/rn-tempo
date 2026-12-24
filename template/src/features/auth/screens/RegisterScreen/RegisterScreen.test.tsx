@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
+import { Linking } from 'react-native';
 
+import { ENV } from '@config/env';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -105,5 +107,31 @@ describe('RegisterScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
     expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['Terms of service', ENV.TERMS_URL],
+    ['Privacy policy', ENV.PRIVACY_POLICY_URL],
+  ])('the "%s" link opens its page', async (name, url) => {
+    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const { user } = await renderRegister();
+
+    await user.press(screen.getByRole('link', { name }));
+
+    await waitFor(() => {
+      expect(openURL).toHaveBeenCalledWith(url);
+    });
+  });
+
+  test('AC-14: says that signing up accepts the terms and the privacy policy', async () => {
+    await renderRegister();
+
+    expect(
+      screen.getByText(
+        'By creating an account, you accept the terms of service and the privacy policy.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
   });
 });

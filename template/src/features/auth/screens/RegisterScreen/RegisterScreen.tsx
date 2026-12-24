@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
+import { ENV } from '@config/env';
 import { AuthLayout } from '@features/auth/components/AuthLayout';
-import { Button, FormError, FormTextField } from '@shared/components';
+import { Button, FormError, FormTextField, Link, Text } from '@shared/components';
 
+import { styles } from './styles';
 import { useRegisterScreen } from './useRegisterScreen';
 
 export function RegisterScreen() {
@@ -15,6 +18,21 @@ export function RegisterScreen() {
       onBack={vm.onBack}
       title={t('register.title')}
       subtitle={t('register.subtitle')}
+      footer={
+        <View style={styles.legal}>
+          <Text variant="bodySmall" color="textSecondary">
+            {t('register.legalNote')}
+          </Text>
+          <View style={styles.links}>
+            <Link href={ENV.TERMS_URL} testID="register.terms">
+              {t('legal.terms', { ns: 'common' })}
+            </Link>
+            <Link href={ENV.PRIVACY_POLICY_URL} testID="register.privacy-policy">
+              {t('legal.privacyPolicy', { ns: 'common' })}
+            </Link>
+          </View>
+        </View>
+      }
       testID="register-screen"
     >
       <FormTextField
