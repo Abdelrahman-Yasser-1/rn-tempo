@@ -11,9 +11,9 @@ description: Serve your local backend over HTTPS with mkcert and make the iOS si
   Its **Settings** screen has a button for each step on this page and a QR code for a phone. This page shows the same steps in a terminal.
 </Callout>
 
-## Why HTTPS locally
+## Do you need it?
 
-iOS App Transport Security, Android's network security config and SSL pinning all expect HTTPS. Testing against plain HTTP hides problems that appear on a real network. [mkcert](https://github.com/FiloSottile/mkcert) creates a local CA and a certificate signed by it, so the app can call your local backend the way it calls a real server.
+Not for everyday work. `yarn backend` serves plain HTTP, and dev builds allow that. Follow this page to test what only happens with HTTPS, such as [SSL pinning](/docs/features/ssl-pinning) or a certificate that a phone does not trust. [mkcert](https://github.com/FiloSottile/mkcert) creates a local CA and a certificate signed by it, so the app can call your local backend the way it calls a real server.
 
 ## 1. Create the certificate
 
@@ -28,10 +28,10 @@ This writes `cert.pem`, `key.pem` and a copy of the public `rootCA.pem` to `back
 ## 2. Start the server
 
 ```sh
-yarn backend
+yarn backend:https
 ```
 
-The server uses HTTPS when `cert.pem` and `key.pem` exist, and says so in the URLs it prints. `yarn backend --http` forces plain HTTP. Without a certificate it serves HTTP.
+It serves `https://localhost:8555`, and prints the URLs. The port is the one of `yarn backend`, so stop that first. Without a certificate it serves plain HTTP.
 
 ## 3. Trust the CA on each target
 
@@ -69,22 +69,21 @@ Only the **devDebug** variant (the dev flavor, debug build type) trusts user-ins
 
 ## 4. Point the app at it
 
-Set the base URL in `.env.dev` (the lines are in `.env.example`, commented out):
+Set the address in `.env.dev`, then build the app again:
 
-| Target | `API_BASE_URL` |
+| Where the app runs | `API_BASE_URL` |
 | --- | --- |
-| iOS simulator | `https://localhost:8443` |
-| Android emulator | `https://10.0.2.2:8443` |
-| Physical device | `https://<your LAN IP>:8443` (the LAN URL `yarn backend` prints) |
+| iOS simulator, Android emulator, or an Android phone on a cable | `https://localhost:8555` |
+| iPhone, or an Android phone on Wi-Fi | `https://<your LAN IP>:8555` (the LAN URL that `yarn backend:https` prints) |
 
 ## API source switch
 
 You can also switch a dev build to the local server from the app, without editing `.env.dev` or rebuilding. Open the debug menu (shake, or the `debug` deep link) and pick **API source**:
 
 - **Build default**: the `API_BASE_URL` of the env file.
-- **Mockrain**: requests go to the URL in the field. For a backend on a team server, enter `https://<host>/b/<name>`. It starts as `https://localhost:8443` on iOS and `https://10.0.2.2:8443` on Android. On a physical phone, enter the LAN URL (`https://<your LAN IP>:8443`).
+- **Mockrain**: requests go to the URL in the field, which starts as `http://localhost:8555`. For a backend on a team server, enter `https://<host>/b/<name>`.
 
-The choice is saved in the app (`app.api-source`, `app.backend-url`) and applies after you close and reopen the app. It only exists in dev builds (`__DEV__` and not prod); release bundles do not contain it. The simulator or emulator must still trust the CA (steps 3 above), and on Android only the **devDebug** variant does.
+The choice is saved in the app (`app.api-source`, `app.backend-url`) and applies after you close and reopen the app. It only exists in dev builds (`__DEV__` and not prod); release bundles do not contain it. For an HTTPS address, the device must still trust the CA (step 3 above), and on Android only the **devDebug** variant does.
 
 ## SSL pinning
 
@@ -100,7 +99,7 @@ Put the result in `SSL_PINS`. The pin changes every time you regenerate the cert
 
 ## When your LAN IP changes
 
-If the certificate does not cover the current LAN IP, run the `certs` command again, then restart `yarn backend`. The CA stays the same, so devices need no change.
+If the certificate does not cover the current LAN IP, run the `certs` command again, then restart `yarn backend:https`. The CA stays the same, so devices need no change.
 
 ## Troubleshooting
 
@@ -110,7 +109,7 @@ If the certificate does not cover the current LAN IP, run the `certs` command ag
 | Android: "Trust anchor for certification path not found" | The CA is not installed on the emulator or device, or the build is not devDebug. Install the CA (see above) and run the dev flavor's debug build. |
 | iOS: error -1202 ("server certificate is untrusted") | The simulator does not trust the CA (run the `trust ios` command above), or on a real iPhone the **Certificate Trust Settings** switch is off. |
 | Certificate error only on the LAN URL | The certificate was made for another IP. Run the `certs` command again and restart the backend. |
-| Connection refused | Wrong host for the target: use `10.0.2.2` on the Android emulator, `localhost` on the iOS simulator. |
+| Connection refused | The backend is not running. On Android, also run `yarn android:reverse`: until then `localhost` is the device itself. |
 | `mkcert is not installed` | `brew install mkcert`. |
 
 ## Security

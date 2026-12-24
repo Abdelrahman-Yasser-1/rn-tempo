@@ -15,11 +15,19 @@ Never delete `ios/build`.
 
 ## The Android app cannot reach Metro
 
-Debug builds need Metro, and the emulator needs a reverse port:
+On an Android device, `localhost` is the device itself. `yarn android:dev` forwards the ports of Metro and of the backend. A restart of the device undoes that, so forward them again:
 
 ```bash
-adb reverse tcp:8081 tcp:8081
+yarn android:reverse
 ```
+
+## "Can't reach your backend"
+
+The app talks to a backend on your computer, and nothing answers there.
+
+1. Start it: `yarn backend`, or [the server](/docs/getting-started/server) if the project has one. Leave it running.
+2. On Android, run `yarn android:reverse`.
+3. On an iPhone, `localhost` is the phone. Use the Wi-Fi address of your computer: [Connect the app](/docs/backend#connect-the-app).
 
 ## The splash screen never goes away
 

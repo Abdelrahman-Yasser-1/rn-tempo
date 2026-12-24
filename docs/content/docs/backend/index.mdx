@@ -28,28 +28,34 @@ The same folder answers in three places:
 ## Run it
 
 ```sh
-yarn backend                       # HTTPS on 8443 once a certificate exists, HTTP otherwise
-yarn backend --http --port 8555    # plain HTTP on a port you choose
+yarn backend     # http://localhost:8555. Leave it running
+yarn ios:dev     # in a second terminal, or yarn android:dev
 ```
 
-Sign in with `emilys` / `emilyspass`. For HTTPS, create a certificate once: [Local HTTPS](/docs/backend/local-https).
+Sign in with `emilys` / `emilyspass`, or create an account. The code that a real server would mail is always `123456`.
+
+The backend keeps what you do in `backend/.data/`. Delete that folder to start again from the seed. Changes to `backend.json` apply live.
 
 ## Connect the app
 
-A dev build calls the `API_BASE_URL` of `.env.dev`. To use your local backend without a rebuild:
+A new project is connected: `API_BASE_URL` in `.env.dev` is `http://localhost:8555`. Only two places need another address.
+
+| Where the app runs | Address |
+| --- | --- |
+| iOS simulator | `http://localhost:8555` |
+| Android emulator, or an Android phone on a cable | `http://localhost:8555` |
+| iPhone | `http://<your computer's Wi-Fi address>:8555` |
+| Any of them, with a team server | `https://<host>/b/<name>` |
+
+On Android, `localhost` is the device itself. `yarn android:dev` forwards the port, so it is your computer there too. After you restart the device, run `yarn android:reverse`.
+
+To use another address, change `.env.dev` and build the app again. In a dev build you can also do it without a build:
 
 1. Open the **debug menu** (shake the device, or use the `debug` deep link).
-2. Under **API source**, pick **Mockrain** and set the URL for your target.
+2. Under **API source**, pick **Mockrain** and type the address.
 3. Close the app completely and open it again.
 
-| Target | URL |
-| --- | --- |
-| iOS simulator | `https://localhost:8443` |
-| Android emulator | `https://10.0.2.2:8443` |
-| Real phone | `https://<your computer's Wi-Fi address>:8443` |
-| Team server | `https://<host>/b/<name>` |
-
-Changes to `backend.json` apply live. Only changing the API source needs a restart.
+If the app cannot reach the backend, its error message says how to start it.
 
 ## Change what it answers
 

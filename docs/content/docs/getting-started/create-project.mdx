@@ -20,7 +20,26 @@ The CLI asks for the app name, bundle ID and which modules to keep (see the tabl
 3. writes `.tempo.json`, runs `yarn install` (which also installs the git hooks) and, on macOS, `pod install`;
 4. initializes git with a first commit.
 
-### Modules
+## Start it
+
+```bash
+cd Demo
+yarn backend     # the local backend. Leave it running
+```
+
+In a second terminal:
+
+<CommandTabs yarn="ios:dev" />
+
+<CommandTabs yarn="android:dev" />
+
+You should see the sign-in screen. Sign in with `emilys` / `emilyspass`, or create an account with the code `123456`. The answers come from the folder `backend/` of your project: [Backend](/docs/backend).
+
+Do you want a real API with a database? [Start with a server](/docs/getting-started/server).
+
+## Modules
+
+The CLI has the usual ones selected already. [Features](/docs/features) lists what each one adds, and which are on by default.
 
 <FeatureBadge name="ssl-pinning" /> <FeatureBadge name="device-integrity" /> <FeatureBadge name="storybook" /> <FeatureBadge name="dynamic-forms" /> <FeatureBadge name="samples" /> <FeatureBadge name="app-icons" /> <FeatureBadge name="cms" /> <FeatureBadge name="maestro" /> <FeatureBadge name="ci-github" /> <FeatureBadge name="ai-claude" /> <FeatureBadge name="ai-cursor" /> <FeatureBadge name="ai-copilot" /> <FeatureBadge name="ai-vendored-skills" /> <FeatureBadge name="webview" /> <FeatureBadge name="file-picker" /> <FeatureBadge name="maps" /> <FeatureBadge name="firebase-core" /> <FeatureBadge name="push-notifications" /> <FeatureBadge name="crashlytics" />
 
@@ -43,6 +62,7 @@ The `template/` folder is a runnable app with its own lockfile (it is not a work
 
 ```bash
 yarn install            # repo root
+yarn build:tools        # the CLI that the template runs as `yarn tempo`
 cd template
 yarn install
 yarn pods               # macOS only
