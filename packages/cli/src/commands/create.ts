@@ -49,7 +49,7 @@ export default defineCommand({
     'display-name': { type: 'string', description: 'Name shown under the app icon' },
     'bundle-id': { type: 'string', description: 'Base bundle id (reverse-DNS, lowercase)' },
     envs: { type: 'string', description: 'Comma separated env names (default: dev,staging,prod)' },
-    features: { type: 'string', description: 'Comma separated module names (replaces the defaults)' },
+    features: { type: 'string', description: 'Comma separated module names, or none (replaces the defaults)' },
     without: { type: 'string', description: 'Comma separated module names to drop from the defaults' },
     template: { type: 'string', description: 'Local template folder or giget source (default: the tag of this CLI version)' },
     'skip-install': { type: 'boolean', description: 'Do not run yarn install / pod install' },
@@ -125,8 +125,8 @@ export default defineCommand({
       }
 
       const withoutList = splitList(args.without);
-      const features: Parameters<typeof createProject>[0]['features'] = args.features
-        ? (splitList(args.features) as FeatureName[])
+      const features: Parameters<typeof createProject>[0]['features'] = args.features !== undefined
+        ? (splitList(args.features === 'none' ? '' : args.features) as FeatureName[])
         : async (manifests) => {
             const defaults = defaultFeatures(manifests).filter((feature) => !withoutList.includes(feature));
             return interactive ? promptFeatures(manifests, defaults) : defaults;
