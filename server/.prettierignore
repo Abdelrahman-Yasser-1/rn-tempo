@@ -4,6 +4,10 @@ coverage
 .mail
 # Written by tools.
 yarn.lock
+strapi/types
+strapi/.strapi
+strapi/.strapi-updater.json
+strapi/database
 api/openapi.json
 api/prisma/contract.json
 api/prisma/contract.d.ts
