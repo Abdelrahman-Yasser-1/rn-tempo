@@ -25,6 +25,7 @@ create-tempo-app [name] [options]
 | `--features <value>` | Comma separated module names, or none (replaces the defaults) |
 | `--without <value>` | Comma separated module names to drop from the defaults |
 | `--with-backend` | Add a server (API and PostgreSQL database) in server/ |
+| `--cms <value>` | Where the team writes content, with --with-backend: builtin (the portal, default) or strapi |
 | `--template <value>` | Local template folder or giget source (default: the tag of this CLI version) |
 | `--skip-install` | Do not run yarn install / pod install |
 | `--skip-git` | Do not run git init and the initial commit |
@@ -59,7 +60,9 @@ The target folder must be missing or empty.
 - With the `ci-github` module, the project also gets the workflows `server.yml` and `server-images.yml`.
 - `.tempo.json` records `"backend": true`, and `tempo upgrade` then updates the server too.
 
-Without the option, nothing about the server is in the project. A `--template` of your own needs the server in a `server/` folder next to `template/`.
+Add `--cms strapi` if your team wants to write content in [Strapi](/docs/server/strapi) and not in the server's portal. The project then also has `server/strapi/` and a `compose.override.yaml` that starts it, and `.tempo.json` records `"cms": "strapi"`. The option needs `--with-backend`.
+
+Without `--with-backend`, nothing about the server is in the project. A `--template` of your own needs the server in a `server/` folder next to `template/`.
 
 After the install, the command runs the new project's `ai sync`
 (`scripts/ai-sync/sync.mjs`), so the files for the AI tools you picked exist before
@@ -98,5 +101,5 @@ in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `server
 `postRemove` lists follow-up steps for removed modules (`pods`, `assets-sync`).
 Error codes include `MISSING_NAME`, `INVALID_NAME`, `INVALID_BUNDLE_ID`,
 `INVALID_ENV`, `TARGET_EXISTS`, `UNKNOWN_FEATURE`, `FEATURE_CONFLICT`,
-`TEMPLATE_NOT_FOUND`, `TEMPLATE_DOWNLOAD_FAILED`, `SERVER_NOT_FOUND` and
-`SERVER_DOWNLOAD_FAILED`.
+`TEMPLATE_NOT_FOUND`, `TEMPLATE_DOWNLOAD_FAILED`, `SERVER_NOT_FOUND`,
+`SERVER_DOWNLOAD_FAILED`, `INVALID_CMS` and `CMS_NEEDS_BACKEND`.

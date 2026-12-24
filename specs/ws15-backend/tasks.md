@@ -165,9 +165,9 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `server/strapi` (setup, what Community lacks, how to switch back).
 
 ## Phase I: CLI (`ws15/i-cli`)
-- [ ] **T15.I1** `create-tempo-app` gets the option `--cms builtin|strapi`, which applies with `--with-backend` and records `cms` in `.tempo.json`. (It no longer adds `@rn-tempo/dev-api` or `api/`: both were removed in T15.Z9.)
+- [x] **T15.I1** `create-tempo-app` gets the option `--cms builtin|strapi`, which applies with `--with-backend` and records `cms` in `.tempo.json`. (It no longer adds `@rn-tempo/dev-api` or `api/`: both were removed in T15.Z9.)
   - `--with-backend` copies `server/` and wires its scripts, and `.tempo.json` gets `backend`.
   - Commit: `feat(cli): add dev api and backend options`.
-- [ ] **T15.I2** (AC-B-12, AC-B-13) CLI e2e cases for `--with-backend` and `--with-backend --cms strapi`.
+- [x] **T15.I2** (AC-B-12, AC-B-13) CLI e2e cases for `--with-backend` and `--with-backend --cms strapi`.
   - Commit: `test(cli): create a project with the backend`.
   - Docs: `cli/create` and `getting-started/server`.
