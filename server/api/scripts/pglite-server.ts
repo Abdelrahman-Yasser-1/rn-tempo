@@ -36,7 +36,9 @@ export async function servePglite(pglite: PGlite, port: number) {
     let isStarted = false;
     let endTurn: (() => void) | undefined;
     try {
-      for await (const chunk of socket as AsyncIterable<Buffer>) {
+      // Leaving the loop of a plain socket destroys it with an error, also after a goodbye.
+      const chunks = socket.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>;
+      for await (const chunk of chunks) {
         buffer = Buffer.concat([buffer, chunk]);
         for (;;) {
           // The first message has no type byte in front of its length.

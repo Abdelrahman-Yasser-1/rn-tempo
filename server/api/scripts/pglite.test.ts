@@ -1,5 +1,7 @@
+import { Socket } from 'node:net';
+
 import pg from 'pg';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 import { startPglite } from './pglite.ts';
 
@@ -57,6 +59,18 @@ it('ends the transaction of a client that disappears', async () => {
     lost as unknown as { connection: { stream: { destroy: () => void } } }
   ).connection.stream.destroy();
   expect((await pool.query('SELECT * FROM note')).rowCount).toBe(0);
+});
+
+it('closes the connection without an error when a client says goodbye', async () => {
+  const destroy = vi.spyOn(Socket.prototype, 'destroy');
+  const client = new pg.Client({ connectionString: database.url });
+  await client.connect();
+  await client.end();
+  await vi.waitFor(() => {
+    expect(destroy).toHaveBeenCalled();
+  });
+  expect(destroy.mock.calls.filter(([error]) => error)).toEqual([]);
+  destroy.mockRestore();
 });
 
 it('goes on after an error, inside a transaction and outside', async () => {
