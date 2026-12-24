@@ -24,7 +24,7 @@
 | `yarn db:local` runs PGlite on disk | The API can be tried without Docker |
 | A taken username or email is 422 with `errors[].path` | The app shows 422 as "Some of the information you entered is invalid" and 409 as "Something went wrong" |
 | Lifetimes: access token 15 min, refresh token 30 days from its last use, code 10 min with 5 tries, resend 60 s | One place: `src/shared/env.ts` for the tokens, constants beside the code for the rest |
-| Rate limits count per IP for sign-in and per IP and address for codes; `TRUST_PROXY` says how many proxies to trust | Behind Caddy every user would otherwise share one address |
+| Rate limits count per IP address. Codes also have their own limits per email address: one a minute, five tries; `TRUST_PROXY` says how many proxies to trust | Behind Caddy every user would otherwise share one address |
 | The demo user, products and content need `yarn seed --demo`, which refuses to run with `APP_ENV=prod` | `emilys` / `emilyspass` must never exist in production. The app-config row is always created |
 | Nothing links to `packages/*` | `server/` must install inside a created project |
 
@@ -53,7 +53,7 @@
 server/
 ├── package.json, yarn.lock, .yarnrc.yml, tsconfig.json, eslint.config.mjs, README.md
 └── api/
-    ├── package.json, prisma.config.ts, vitest.config.ts, .env.example, .env.dev, openapi.json
+    ├── package.json, prisma.config.ts, vitest.config.ts, .env.example, openapi.json
     ├── prisma/          contract.prisma + emitted files, migrations/, seed.ts, seed/*.json
     ├── scripts/         setup.ts, db-local.ts, openapi.ts
     ├── test/            app.ts (test server), contract.test.ts
