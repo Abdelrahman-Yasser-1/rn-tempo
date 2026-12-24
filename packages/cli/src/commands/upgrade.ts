@@ -23,6 +23,8 @@ export default defineCommand({
           reporter.info(`${files.length} ${kind}  ${files.slice(0, 5).join(', ')}${files.length > 5 ? ' …' : ''}`);
         }
         if (result.lockfiles.length) reporter.info(`Reinstall to refresh: ${result.lockfiles.join(', ')}`);
+        if (result.skipped.length)
+          reporter.warn(`Skipped, because your project no longer has these files that the release changed: ${result.skipped.join(', ')}`);
         if (result.applied) reporter.success('Applied the patch and updated templateVersion.');
         if (result.conflicts.length)
           reporter.warn(`Resolve the conflicts left in your working tree and index: ${result.conflicts.join(', ')}`);

@@ -9,14 +9,6 @@ This guide brings the changes of a newer template version into your project. Do 
   This needs a released version, and [none exists](/docs/upgrades/versions). The steps come from the source of the command and its tests. Nobody has run them against a real release.
 </Callout>
 
-## Before you start
-
-`tempo upgrade` saves its patch in `.tempo/`, and the template's `.gitignore` does not cover it. Add this line to `.gitignore` and commit it. Otherwise the preview leaves an untracked file, and `--apply` refuses to run:
-
-```
-.tempo/*.patch
-```
-
 ## Steps
 
 1. Create a branch and commit everything, including new files.
@@ -40,6 +32,8 @@ This guide brings the changes of a newer template version into your project. Do 
    ```
 
    Files that you and the release both changed are merged. If the command lists conflicts, [resolve them](#resolve-conflicts) before you go on.
+
+   Files that you deleted or moved are skipped and listed. Read their part of the patch, and make the change by hand if you moved the code.
 
 4. Reinstall. The patch never contains lockfiles.
 
@@ -90,17 +84,9 @@ How to choose:
 | Error code | Cause | Do this |
 | --- | --- | --- |
 | `UPGRADE_DIRTY_TREE` | There are uncommitted or untracked files. | Run `git status`. Commit the files or ignore them. |
-| `UPGRADE_APPLY_FAILED` | Often a file that you deleted and the release changed. Git then applies nothing. | See below. |
+| `UPGRADE_APPLY_FAILED` | Git could not apply the patch and changed nothing. | Read Git's message, which the error contains. |
 | `UPGRADE_LATEST_FAILED` | npm did not answer, or the package is not published. | Check your connection, or name a version with `--to`. |
 | `TEMPLATE_DOWNLOAD_FAILED` | The release tag could not be downloaded. | Check that the version exists. |
-
-For a deleted file, apply the patch yourself without it. Run this from the root of the Git repository, after the failed `--apply`:
-
-```sh
-git apply --3way --exclude=<deleted file> .tempo/upgrade-<from>-<to>.patch
-```
-
-Then resolve any conflicts and set `templateVersion` by hand, as above.
 
 ## Cancel an upgrade
 
