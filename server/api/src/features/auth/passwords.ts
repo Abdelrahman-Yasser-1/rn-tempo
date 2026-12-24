@@ -1,15 +1,18 @@
 import type { AppDeps } from '../../app.ts';
 import type { Tables } from '../../shared/database.ts';
+import { sendInBackground } from '../../shared/mailer.ts';
 import { Problem } from '../../shared/problem.ts';
 import { hashPassword, passwordMatches } from '../../shared/secrets.ts';
 import type { Codes } from './codes.ts';
+import { passwordChangedMail } from './mails.ts';
 import { endSessions, type Sessions } from './sessions.ts';
 
-type Deps = Pick<AppDeps, 'db' | 'clock'> & Readonly<{ codes: Codes; sessions: Sessions }>;
+type Deps = Pick<AppDeps, 'db' | 'clock' | 'mailer' | 'logger'> &
+  Readonly<{ codes: Codes; sessions: Sessions }>;
 export type Passwords = ReturnType<typeof createPasswords>;
 
-/** Checks passwords and changes them. Whoever changes one ends every session of the person. */
-export function createPasswords({ db, clock, codes, sessions }: Deps) {
+/** Checks passwords and changes them. A change ends every session, and the person gets a mail. */
+export function createPasswords({ db, clock, mailer, logger, codes, sessions }: Deps) {
   async function replace(tables: Tables, userId: number, passwordHash: string): Promise<void> {
     await tables.User.where({ id: userId }).updateAll({ passwordHash });
     await endSessions(tables, userId, clock());
@@ -31,13 +34,19 @@ export function createPasswords({ db, clock, codes, sessions }: Deps) {
     });
   }
 
+  const tell = (email: string, language: string) => {
+    sendInBackground({ mailer, logger }, passwordChangedMail(email, language));
+  };
+
+  type Reset = Readonly<{ email: string; code: string; password: string }>;
+
   /** Says `false` when the code is wrong, used or too old. */
-  async function reset(email: string, code: string, password: string): Promise<boolean> {
+  async function reset({ email, code, password }: Reset, language: string): Promise<boolean> {
     // Slow on purpose, so it runs before the transaction, and also for a wrong code: the time that
     // the answer takes says nothing.
     const passwordHash = await hashPassword(password);
     // Never throw in here: that would undo the count of a wrong code.
-    return db.transaction(async (tx) => {
+    const isDone = await db.transaction(async (tx) => {
       const tables = tx.orm.public;
       const isRight = await codes.spend(tables, email, 'reset-password', code);
       const user = isRight ? await tables.User.first({ email }) : null;
@@ -46,27 +55,36 @@ export function createPasswords({ db, clock, codes, sessions }: Deps) {
       }
       return user !== null;
     });
+    if (isDone) {
+      tell(email, language);
+    }
+    return isDone;
   }
 
-  /** Refuses with 422. The app takes a 401 for an ended session. */
-  async function confirm(userId: number, password: string, field: string): Promise<void> {
+  /** Refuses a wrong password with 422. The app takes a 401 for an ended session. */
+  async function confirm(userId: number, password: string, field: string) {
     const user = await db.orm.public.User.first({ id: userId });
-    if (!(await passwordMatches(user?.passwordHash, password))) {
+    if (!(await passwordMatches(user?.passwordHash, password)) || !user) {
       throw new Problem(422, 'The password is wrong', {
         errors: [{ path: field, message: 'is wrong' }],
       });
     }
+    return user;
   }
 
+  type Change = Readonly<{ currentPassword: string; password: string }>;
+
   /** Answers with a new session, so that the phone in the person's hand stays signed in. */
-  async function change(userId: number, currentPassword: string, password: string) {
-    await confirm(userId, currentPassword, 'currentPassword');
-    const passwordHash = await hashPassword(password);
-    return db.transaction(async (tx) => {
+  async function change(userId: number, body: Change, language: string) {
+    const { email } = await confirm(userId, body.currentPassword, 'currentPassword');
+    const passwordHash = await hashPassword(body.password);
+    const session = await db.transaction(async (tx) => {
       const tables = tx.orm.public;
       await replace(tables, userId, passwordHash);
       return sessions.open(tables, userId);
     });
+    tell(email, language);
+    return session;
   }
 
   return { signIn, reset, confirm, change };

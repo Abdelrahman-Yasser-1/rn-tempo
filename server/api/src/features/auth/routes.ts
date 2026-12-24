@@ -27,6 +27,8 @@ type AuthDeps = Readonly<{
 
 export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: AuthDeps): void {
   const limitCodes = limitRequests(30);
+  /** For somebody who found an unlocked phone. */
+  const limitGuesses = limitRequests(10, { failuresOnly: true });
 
   mount(
     login,
@@ -84,19 +86,19 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
 
   mount(
     resetPassword,
-    async ({ body: { email, code, password } }) => ({
-      success: await passwords.reset(email, code, password),
+    async ({ body, request }) => ({
+      success: await passwords.reset(body, mailLanguage(request)),
     }),
     limitCodes,
   );
 
   mount(
     changePassword,
-    async ({ user, body: { currentPassword, password } }) => {
-      const session = await passwords.change(user.id, currentPassword, password);
+    async ({ user, body, request }) => {
+      const session = await passwords.change(user.id, body, mailLanguage(request));
       const accessToken = await sessions.signAccessToken(session);
       return { accessToken, refreshToken: session.refreshToken };
     },
-    limitRequests(10, { failuresOnly: true }),
+    limitGuesses,
   );
 }

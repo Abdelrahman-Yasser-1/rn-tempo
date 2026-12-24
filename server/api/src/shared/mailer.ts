@@ -2,11 +2,25 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { createTransport } from 'nodemailer';
+import type { Logger } from 'pino';
 
 import type { Env } from './env.ts';
 
 export type Mail = Readonly<{ to: string; subject: string; text: string }>;
 export type Mailer = Readonly<{ send: (mail: Mail) => Promise<void> }>;
+
+/**
+ * Sends without making the caller wait: how long a mail server takes would say which addresses have
+ * an account.
+ */
+export function sendInBackground(
+  { mailer, logger }: Readonly<{ mailer: Mailer; logger: Logger }>,
+  mail: Mail,
+): void {
+  mailer.send(mail).catch((error: unknown) => {
+    logger.error({ err: error }, 'mail not sent');
+  });
+}
 
 const MAIL_DIR = '.mail';
 

@@ -2,6 +2,7 @@ import type { CodePurpose } from '../../contract/auth.ts';
 import type { AppDeps } from '../../app.ts';
 import { secondsAfter } from '../../shared/clock.ts';
 import type { Tables } from '../../shared/database.ts';
+import { sendInBackground } from '../../shared/mailer.ts';
 import { codeMail } from './mails.ts';
 import { deriveKey, keyedHash, randomCode, sameHash } from '../../shared/secrets.ts';
 
@@ -42,10 +43,7 @@ export function createCodes({ env, db, clock, mailer, logger }: AppDeps) {
       conflictOn: ['target', 'purpose'],
     });
     if (await db.orm.public.User.first({ email: target })) {
-      // Not awaited: a slow mail server would tell callers which addresses have an account.
-      mailer.send(codeMail({ to: target, code, purpose, language })).catch((error: unknown) => {
-        logger.error({ err: error }, 'mail not sent');
-      });
+      sendInBackground({ mailer, logger }, codeMail({ to: target, code, purpose, language }));
     }
     return RESEND_SECONDS;
   }

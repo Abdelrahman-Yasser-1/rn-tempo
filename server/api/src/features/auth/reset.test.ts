@@ -110,6 +110,18 @@ it('asks for a password that is as strong as at registration', async () => {
   expect(await reset(email, code)).toEqual({ success: true });
 });
 
+it('tells the person by mail that the password is new, and only then', async () => {
+  const { email } = await register(api);
+  const code = await askForCode(email);
+  api.mails.length = 0;
+  await reset(email, wrong(code));
+  expect(api.mails).toEqual([]);
+  await reset(email, code);
+  expect(api.mails.map(({ to, subject }) => [to, subject])).toEqual([
+    [email, 'Your password was changed'],
+  ]);
+});
+
 it('keeps the code and the password out of the log', async () => {
   const { email } = await register(api);
   const code = await askForCode(email);
