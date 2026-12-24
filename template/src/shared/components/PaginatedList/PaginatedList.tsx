@@ -43,6 +43,8 @@ export function PaginatedList<TItem, TPage>({
       onEndReachedThreshold={0.5}
       refreshing={isRefreshing}
       onRefresh={onRefresh}
+      // Above a search field, the first tap must open the row instead of only closing the keyboard.
+      keyboardShouldPersistTaps="handled"
       testID={suffix('list')}
       ListEmptyComponent={
         ListEmptyComponent ?? (

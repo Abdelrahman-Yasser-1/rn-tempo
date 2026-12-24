@@ -143,6 +143,11 @@ describe('PaginatedList', () => {
     expect(fetchNextPage).not.toHaveBeenCalled();
   });
 
+  it('lets the first tap reach a row while the keyboard is open', async () => {
+    await renderList(makeQuery());
+    expect(screen.getByTestId('list.list')).toHaveProp('keyboardShouldPersistTaps', 'handled');
+  });
+
   it('refetches on pull to refresh', async () => {
     const refetch = jest.fn();
     await renderList(makeQuery({ refetch }));
