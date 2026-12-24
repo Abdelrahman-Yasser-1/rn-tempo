@@ -1,0 +1,631 @@
+[
+  {
+    "id": "table.ContentType",
+    "label": "Create table \"ContentType\"",
+    "summary": "Creates table \"ContentType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ContentType"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ContentType\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContentType\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ContentType\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ContentType\"",
+        "sql": "CREATE TABLE \"public\".\"ContentType\" (\n  \"fields\" json NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ContentType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ContentType\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ContentType\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ContentVersion",
+    "label": "Create table \"ContentVersion\"",
+    "summary": "Creates table \"ContentVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ContentVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ContentVersion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContentVersion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ContentVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ContentVersion\"",
+        "sql": "CREATE TABLE \"public\".\"ContentVersion\" (\n  \"entryId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"number\" int4 NOT NULL,\n  \"savedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"savedBy\" text NOT NULL,\n  \"values\" json NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ContentVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ContentVersion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ContentVersion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Media",
+    "label": "Create table \"Media\"",
+    "summary": "Creates table \"Media\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Media"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Media\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Media\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Media\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Media\"",
+        "sql": "CREATE TABLE \"public\".\"Media\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"height\" int4 NOT NULL,\n  \"name\" text NOT NULL,\n  \"savedBy\" text NOT NULL,\n  \"type\" text NOT NULL,\n  \"width\" int4 NOT NULL,\n  PRIMARY KEY (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Media\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Media\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Media\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ContentEntry.draft",
+    "label": "Add column \"draft\" to \"ContentEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "draft",
+        "table": "ContentEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"draft\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "draft"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"draft\" on \"ContentEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"draft\"",
+        "sql": "ALTER TABLE \"public\".\"ContentEntry\" ADD COLUMN \"draft\" json DEFAULT '{}'::json NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"draft\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "draft"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"draft\" on \"ContentEntry\""
+        }
+      },
+      {
+        "description": "verify column \"draft\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "draft",
+          "json"
+        ]
+      },
+      {
+        "description": "verify column \"draft\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "draft",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ContentEntry.publishedVersion",
+    "label": "Add column \"publishedVersion\" to \"ContentEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "publishedVersion",
+        "table": "ContentEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"publishedVersion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "publishedVersion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"publishedVersion\" on \"ContentEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"publishedVersion\"",
+        "sql": "ALTER TABLE \"public\".\"ContentEntry\" ADD COLUMN \"publishedVersion\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"publishedVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "publishedVersion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"publishedVersion\" on \"ContentEntry\""
+        }
+      },
+      {
+        "description": "verify column \"publishedVersion\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "publishedVersion",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ContentEntry.savedAt",
+    "label": "Add column \"savedAt\" to \"ContentEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "savedAt",
+        "table": "ContentEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"savedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "savedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"savedAt\" on \"ContentEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"savedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ContentEntry\" ADD COLUMN \"savedAt\" timestamptz(3) DEFAULT (now()) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"savedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "savedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"savedAt\" on \"ContentEntry\""
+        }
+      },
+      {
+        "description": "verify column \"savedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "savedAt",
+          "timestamp(3) with time zone"
+        ]
+      },
+      {
+        "description": "verify column \"savedAt\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "savedAt",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ContentEntry.version",
+    "label": "Add column \"version\" to \"ContentEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "version",
+        "table": "ContentEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"version\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "version"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"version\" on \"ContentEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"version\"",
+        "sql": "ALTER TABLE \"public\".\"ContentEntry\" ADD COLUMN \"version\" int4 DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"version\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "version"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"version\" on \"ContentEntry\""
+        }
+      },
+      {
+        "description": "verify column \"version\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "version",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"version\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ContentEntry",
+          "version",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ContentVersion.ContentVersion_entryId_number_key",
+    "label": "Add unique constraint on \"ContentVersion\" (entryId, number)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ContentVersion_entryId_number_key",
+        "table": "ContentVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ContentVersion_entryId_number_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ContentVersion_entryId_number_key",
+          "public",
+          "\"public\".\"ContentVersion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ContentVersion_entryId_number_key\" on \"ContentVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ContentVersion_entryId_number_key\"",
+        "sql": "ALTER TABLE \"public\".\"ContentVersion\" ADD CONSTRAINT \"ContentVersion_entryId_number_key\" UNIQUE (\"entryId\", \"number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ContentVersion_entryId_number_key\" exists on (entryId, number)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ContentVersion_entryId_number_key",
+          "public",
+          "\"public\".\"ContentVersion\"",
+          "u",
+          "[\"entryId\",\"number\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ContentVersion.ContentVersion_entryId_idx_8b42d1db",
+    "label": "Create index \"ContentVersion_entryId_idx_8b42d1db\" on \"ContentVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ContentVersion_entryId_idx_8b42d1db",
+        "table": "ContentVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ContentVersion_entryId_idx_8b42d1db\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ContentVersion_entryId_idx_8b42d1db\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ContentVersion_entryId_idx_8b42d1db\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ContentVersion_entryId_idx_8b42d1db\"",
+        "sql": "CREATE INDEX \"ContentVersion_entryId_idx_8b42d1db\" ON \"public\".\"ContentVersion\" (\"entryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ContentVersion_entryId_idx_8b42d1db\" exists on \"ContentVersion\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ContentVersion_entryId_idx_8b42d1db\"",
+          "i",
+          "I",
+          "\"public\".\"ContentVersion\"",
+          "btree",
+          "[\"entryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ContentVersion.ContentVersion_entryId_fkey",
+    "label": "Add foreign key \"ContentVersion_entryId_fkey\" on \"ContentVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ContentVersion_entryId_fkey",
+        "table": "ContentVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ContentVersion_entryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ContentVersion_entryId_fkey",
+          "public",
+          "\"public\".\"ContentVersion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ContentVersion_entryId_fkey\" on \"ContentVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ContentVersion_entryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ContentVersion\"\nADD CONSTRAINT \"ContentVersion_entryId_fkey\"\nFOREIGN KEY (\"entryId\")\nREFERENCES \"public\".\"ContentEntry\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ContentVersion_entryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ContentVersion_entryId_fkey",
+          "public",
+          "\"public\".\"ContentVersion\"",
+          "f",
+          "[\"entryId\"]",
+          "\"public\".\"ContentEntry\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.add-content-types",
+    "label": "Data transform: add-content-types",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check add-content-types has work to do",
+        "sql": "SELECT EXISTS (\n            SELECT given.name FROM (VALUES ('announcement'), ('help-article')) AS given (name)\n            WHERE given.name NOT IN (SELECT name FROM \"public\".\"ContentType\")\n          ) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run add-content-types",
+        "sql": "\n            INSERT INTO \"public\".\"ContentType\" (name, fields) VALUES\n            ('announcement', '[\n              {\"name\": \"title\", \"kind\": \"text\", \"label\": \"Title\", \"required\": true, \"locked\": true},\n              {\"name\": \"body\", \"kind\": \"markdown\", \"label\": \"Text\", \"locked\": true},\n              {\"name\": \"image\", \"kind\": \"image\", \"label\": \"Picture\", \"locked\": true},\n              {\"name\": \"ctaLabel\", \"kind\": \"text\", \"label\": \"Button\", \"locked\": true},\n              {\"name\": \"ctaUrl\", \"kind\": \"link\", \"label\": \"Where the button leads\", \"locked\": true}\n            ]'),\n            ('help-article', '[\n              {\"name\": \"title\", \"kind\": \"text\", \"label\": \"Title\", \"required\": true},\n              {\"name\": \"body\", \"kind\": \"markdown\", \"label\": \"Text\", \"required\": true}\n            ]')\n            ON CONFLICT (name) DO NOTHING\n          ",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify add-content-types resolved all violations",
+        "sql": "SELECT NOT EXISTS (\n            SELECT given.name FROM (VALUES ('announcement'), ('help-article')) AS given (name)\n            WHERE given.name NOT IN (SELECT name FROM \"public\".\"ContentType\")\n          ) AS ok",
+        "params": []
+      }
+    ]
+  },
+  {
+    "id": "data_migration.add-first-versions",
+    "label": "Data transform: add-first-versions",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check add-first-versions has work to do",
+        "sql": "SELECT EXISTS (\n            SELECT entry.slug FROM \"public\".\"ContentEntry\" AS entry WHERE NOT EXISTS (\n              SELECT FROM \"public\".\"ContentVersion\" AS version WHERE version.\"entryId\" = entry.id\n            ) LIMIT 1\n          ) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run add-first-versions",
+        "sql": "\n              UPDATE \"public\".\"ContentEntry\" SET\n                draft = \"values\",\n                \"savedAt\" = \"updatedAt\",\n                \"publishedVersion\" = CASE WHEN \"publishedAt\" IS NULL THEN NULL ELSE 1 END\n            ",
+        "params": []
+      },
+      {
+        "description": "Run add-first-versions",
+        "sql": "\n              INSERT INTO \"public\".\"ContentVersion\" (\"entryId\", number, \"values\", \"savedBy\", \"savedAt\")\n              SELECT id, 1, \"values\", 'Migration', \"updatedAt\" FROM \"public\".\"ContentEntry\"\n            ",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify add-first-versions resolved all violations",
+        "sql": "SELECT NOT EXISTS (\n            SELECT entry.slug FROM \"public\".\"ContentEntry\" AS entry WHERE NOT EXISTS (\n              SELECT FROM \"public\".\"ContentVersion\" AS version WHERE version.\"entryId\" = entry.id\n            ) LIMIT 1\n          ) AS ok",
+        "params": []
+      }
+    ]
+  }
+]
