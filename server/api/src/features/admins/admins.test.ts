@@ -146,6 +146,29 @@ it('a new role counts for the next request, and disabling ends the session', asy
   expect((await open(token)).status).toBe(404);
 });
 
+it('a new role withdraws an open invite, which would bring the old role back', async () => {
+  const person = await addAdmin(api, 'admin');
+  const { token } = await invite('admin', person.email);
+  const change = (body: object) => call(api, 'patch', `/admins/${person.id}`, owner).send(body);
+  await change({ role: 'admin' });
+  expect((await open(token)).status).toBe(200);
+  expect((await change({ role: 'viewer' })).body).toMatchObject({ role: 'viewer' });
+  expect((await open(token)).status).toBe(404);
+});
+
+it('writes down which role an accepted invite replaced', async () => {
+  const person = await addAdmin(api, 'viewer');
+  const { token } = await invite('editor', person.email);
+  await accept(token);
+  const entry = await api.db.orm.public.AuditEntry.where({ action: 'invite.accept' })
+    .orderBy((row) => row.id.desc())
+    .first();
+  expect(entry).toMatchObject({
+    target: `admin:${person.id}`,
+    changes: { role: { from: 'viewer', to: 'editor' } },
+  });
+});
+
 it('lists admins and open invites, without anything secret', async () => {
   const { email, id } = await invite('viewer');
   const reply = await call(api, 'get', '/admins', owner);

@@ -88,7 +88,8 @@ export function createInvites({ db, clock, mailer, logger, portal, factor }: Dep
         });
       }
       // It can have become an owner on the command line since the invite went out.
-      if ((await tables.Admin.first({ email }))?.role === 'owner') {
+      const existing = await tables.Admin.first({ email });
+      if (existing?.role === 'owner') {
         throw new Problem(404, 'This invite was used, withdrawn or is too old');
       }
       const account = { email, name, role: toRole(role), passwordHash, secondFactor, lastStep };
@@ -96,7 +97,7 @@ export function createInvites({ db, clock, mailer, logger, portal, factor }: Dep
       await writeAudit(tables, clock(), admin, {
         action: 'invite.accept',
         target: `admin:${admin.id}`,
-        changes: { role: { from: null, to: role } },
+        changes: { role: { from: existing?.role ?? null, to: role } },
       });
       return { email };
     });

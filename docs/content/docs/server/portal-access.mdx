@@ -60,6 +60,7 @@ The API checks the role on every request, so a new role counts at once. The tabl
 - **Five wrong tries lock the account** for 15 minutes. The answer is the same for a wrong password, a wrong code and a locked account, so a guesser learns nothing.
 - **A session lasts eight hours.** Disabling an admin ends it at once.
 - **A lost phone:** the owner invites the same address again.
+- **A new role:** counts from the next request. It also withdraws an open invite to that address, because the invite carries a role of its own.
 
 The session is a cookie that scripts cannot read and that no other website can use. The API also refuses every change that does not come from `PORTAL_ORIGIN`.
 
