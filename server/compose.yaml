@@ -1,0 +1,105 @@
+# The server on your own computer, in containers.
+#
+#   yarn setup                                once: writes api/.env
+#   docker compose --profile dev up           the API on http://localhost:4000
+#   docker compose --profile prod-like up     the same images with production settings, only over HTTPS
+#
+# Run one profile at a time. This file is not for a public server: its database password is not a secret.
+name: tempo-server
+
+x-database: &database
+  DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: docker/api.Dockerfile
+    target: api
+  image: tempo-server/api
+  env_file: api/.env
+  depends_on:
+    postgres:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+  networks:
+    default:
+      aliases: [api]
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+services:
+  postgres:
+    profiles: [dev, prod-like]
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['database:/var/lib/postgresql']
+    healthcheck:
+      # Over TCP: during its first start PostgreSQL answers on the socket before it is ready.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    profiles: [dev, prod-like]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: tools
+    image: tempo-server/tools
+    env_file: api/.env
+    environment:
+      <<: *database
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    profiles: [dev]
+    environment:
+      <<: *database
+      APP_ENV: dev
+      PORT: 4000
+      MAIL_URL: smtp://mail:1025
+      # Caddy, which also runs in this profile.
+      TRUST_PROXY: 1
+    ports: ['127.0.0.1:4000:4000']
+
+  api-prod-like:
+    <<: *api
+    profiles: [prod-like]
+    environment:
+      <<: *database
+      APP_ENV: prod
+      PORT: 4000
+      MAIL_URL: smtp://mail:1025
+      TRUST_PROXY: 1
+
+  # Catches every mail. Read them on http://localhost:8025.
+  mail:
+    profiles: [dev, prod-like]
+    image: axllent/mailpit:v1.35.1
+    ports: ['127.0.0.1:8025:8025']
+    restart: unless-stopped
+
+  caddy:
+    profiles: [dev, prod-like]
+    image: caddy:2.11.9-alpine
+    environment:
+      API_HOST: ${API_HOST:-api.tempo.test}
+    ports: ['127.0.0.1:8443:8443']
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    restart: unless-stopped
+
+volumes:
+  database:
+  certificates:
