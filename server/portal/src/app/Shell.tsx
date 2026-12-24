@@ -54,15 +54,15 @@ function SignedIn({ session }: { session: Session }) {
         <div id="menu" className={styles['menu']} data-open={isMenuOpen}>
           <nav aria-label={t('nav.label')}>
             <ul className={styles['links']}>
-              {pages
-                .filter(({ permission }) => session.permissions.includes(permission))
-                .map(({ path, label }) => (
+              {pages.map(({ path, label, permission }) =>
+                label && session.permissions.includes(permission) ? (
                   <li key={path}>
                     <NavLink to={path} className={styles['link']}>
                       {t(`nav.${label}`)}
                     </NavLink>
                   </li>
-                ))}
+                ) : null,
+              )}
             </ul>
           </nav>
           <div className={styles['person']}>
