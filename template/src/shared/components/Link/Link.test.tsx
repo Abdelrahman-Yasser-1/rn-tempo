@@ -1,8 +1,11 @@
 import { screen } from '@testing-library/react-native';
+import type { Insets } from 'react-native';
 
 import { openUrlSafe } from '@services/linking/linking';
 import { Text } from '@shared/components/Text';
+import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { typeScale } from '@theme/tokens';
 
 import { Link } from './Link';
 
@@ -11,6 +14,14 @@ jest.mock('@services/linking/linking', () => ({
 }));
 
 describe('Link', () => {
+  it('makes one line of text a touch target of at least 44 points', async () => {
+    await renderWithProviders(<Link onPress={jest.fn()}>See all</Link>);
+    const link = screen.getByRole('link', { name: 'See all' });
+    const { top = 0, bottom = 0 } = link.props.hitSlop as Insets;
+
+    expect(top + typeScale.body.lineHeight + bottom).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+  });
+
   it('is a link that calls onPress', async () => {
     const onPress = jest.fn();
     const { user } = await renderWithProviders(<Link onPress={onPress}>See all</Link>);
