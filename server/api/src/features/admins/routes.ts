@@ -91,8 +91,10 @@ export function adminRoutes(mount: AdminMount, { db, clock, sessions, invites }:
     const disabledAt = disabled ? (found.disabledAt ?? clock()) : null;
     await tables.Admin.where({ id }).updateAll({ role, disabledAt });
     if (disabled) {
-      // An invite would let the person back in.
       await tables.AdminSession.where({ adminId: id }).deleteAll();
+    }
+    if (disabled || role !== before.role) {
+      // An open invite would let the person back in, or give the old role back.
       await tables.AdminInvite.where({ email: found.email }).deleteAll();
     }
     const after = { ...before, role, disabled };
