@@ -1,6 +1,6 @@
 # Backend design: phases D to I, checked again
 
-Status: **waiting for the owner's approval**. Nothing here is built yet.
+Status: **approved by the owner on 2026-12-24**: all four parts in this order, with Prisma 8.
 
 `spec.md` (Tier 2) was approved on 2026-11-16. Since then `@rn-tempo/dev-api` and `@rn-tempo/api-contract` were removed, Mockrain moved to its own repository, and Prisma 8 replaced the API the spec assumed. This page says what changes. Everything it does not mention stays as `spec.md` says.
 
@@ -75,7 +75,7 @@ The CLI moves forward to part 1. Otherwise nobody could make a project with the 
 - On a Mac without Docker: the API, its tests, the portal, and the app against the API.
 - Only in CI: images, Compose, health checks and the Trivy scan. These stay unticked until a CI run has passed.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-24)
 
-1. **How far to go.** Part 1 only, parts 1 to 3, or all four. Mockrain's team server already offers accounts, roles, an audit log and content for a team that needs these before release, so parts 2 to 4 matter only for projects that run their own server in production. Recommended: part 1 now, then decide.
-2. **Prisma 8 or 7.** Recommended: 8.
+1. **All four parts**, in the order above. The owner can stop the work after any part.
+2. **Prisma 8.**
