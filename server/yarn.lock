@@ -2598,9 +2598,11 @@ __metadata:
     "@types/pg": "npm:8.23.1"
     "@types/supertest": "npm:7.2.1"
     "@types/swagger-ui-express": "npm:4.1.8"
+    aws4fetch: "npm:1.0.20"
     express: "npm:5.3.0"
     express-rate-limit: "npm:8.7.6"
     helmet: "npm:9.0.0"
+    image-size: "npm:2.4.0"
     jose: "npm:6.3.1"
     nodemailer: "npm:11.1.0"
     otpauth: "npm:9.6.0"
@@ -2708,6 +2710,13 @@ __metadata:
   version: 1.1.2
   resolution: "aws-ssl-profiles@npm:1.1.2"
   checksum: 10c0/e5f59a4146fe3b88ad2a84f814886c788557b80b744c8cbcb1cbf8cf5ba19cc006a7a12e88819adc614ecda9233993f8f1d1f3b612cbc2f297196df9e8f4f66e
+  languageName: node
+  linkType: hard
+
+"aws4fetch@npm:1.0.20":
+  version: 1.0.20
+  resolution: "aws4fetch@npm:1.0.20"
+  checksum: 10c0/a4eac7bd0d1c3e611c17ed1ef41ac0b48c0a8e74a985ad968c071e74d94586d3572edc943b43fa5ca756c686ea73baa2f48e264d657bb8c2e95c8e0037d48a87
   languageName: node
   linkType: hard
 
@@ -4366,6 +4375,15 @@ __metadata:
   version: 7.0.18
   resolution: "ignore@npm:7.0.18"
   checksum: 10c0/7aaf2c46f9cc1f5324025e649dddb523c831ed7b0d24c7559b46e6c44cd950b411d362d443cdc6834987bb0a6574ef44c4bee23b587d55b698cbc69ea37dcfb7
+  languageName: node
+  linkType: hard
+
+"image-size@npm:2.4.0":
+  version: 2.4.0
+  resolution: "image-size@npm:2.4.0"
+  bin:
+    image-size: bin/image-size.js
+  checksum: 10c0/68a1dbe6b58c63744045faa4bfbb85fdce930e6e7f70c6538f07f1ba7b65f85ab0b5e3419ef75f90c59ed21dcda55f6bad88cdfd9f70a228f35f1933059dd6ac
   languageName: node
   linkType: hard
 
