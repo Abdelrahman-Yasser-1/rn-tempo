@@ -30,6 +30,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       TARGET: ${{ matrix.target }}
       FILE: ${{ matrix.file }}
+      CONTEXT: ${{ matrix.context || 'server' }}
     steps:
       - uses: actions/checkout@v7
       - name: Name the image
@@ -41,7 +42,7 @@ jobs:
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-server-$TARGET:$VERSION" >> "$GITHUB_ENV"
       - name: Build
         run: >
-          docker build server --file "server/docker/$FILE" --target "$TARGET" --tag "$IMAGE"
+          docker build "$CONTEXT" --file "server/docker/$FILE" --target "$TARGET" --tag "$IMAGE"
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           --label "org.opencontainers.image.revision=$GITHUB_SHA"
       - name: Scan

@@ -49,6 +49,9 @@ jobs:
           - name: default modules and a server
             options: --with-backend
             server: true
+          - name: no modules, a server and Strapi
+            options: --features none --with-backend --cms strapi
+            server: true
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-yarn

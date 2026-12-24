@@ -78,3 +78,11 @@ jobs:
           version: v0.77.0
           severity: CRITICAL
           exit-code: '1'
+      - name: Scan the Strapi image
+        if: hashFiles('server/strapi/package.json') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: tempo-server/strapi
+          version: v0.77.0
+          severity: CRITICAL
+          exit-code: '1'
