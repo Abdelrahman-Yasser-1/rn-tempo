@@ -41,7 +41,7 @@ To add a field, for example a phone number:
 If your API uses another path or method, change `api/profile.api.ts`.
 
 <Callout title="No reload after saving" type="info">
-  The mutation does not load the user again, because dummyjson does not keep edits and a reload would undo them. With your own API, you can add `onSettled` that invalidates `authKeys.me()`.
+  The answer of `PUT /users/:id` is the saved user, and the mutation puts it in the cache. If your API answers with less than that, add an `onSettled` that invalidates `authKeys.me()`.
 </Callout>
 
 This is a core feature, so `tempo feature remove` does not cover it.

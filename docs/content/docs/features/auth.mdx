@@ -45,11 +45,12 @@ After sign-up, a right code leads back to Login. After "Forgot password", it lea
 - **At start-up** `initAuth` reads the saved tokens and calls `GET /auth/me`. A `401` or `403` signs the user out. If the device is offline or the server fails, the user stays signed in and the screens load the user later.
 - **An expired access token** is refreshed by the HTTP client. If the refresh is rejected, the user is signed out. See [HTTP client rules](/docs/architecture/http).
 - **Signing out** changes the status first, then clears the query cache and the tokens. The app also tells the server to end the session (`POST /auth/logout`), and nobody waits for the answer. When the phone is offline, that message is lost, and the session on the server ends after 30 days without use.
+- **A username or email that somebody else has** is refused by the backend. The sign-up form then says so under that field, and keeps the rest.
 - **The code for a new password** is checked twice: on the code screen, and again together with the new password. `ResetPassword` has no deep link, because its address would hold the code.
 - **A deep link to a protected screen**, opened while signed out, is kept in `pendingLink` and opened after sign-in.
 
-<Callout title="Use the local backend for codes and password reset" type="info">
-  `.env.dev` points at `https://dummyjson.com`, which knows neither. Run `yarn backend` and [connect the app](/docs/backend#connect-the-app) to try those screens. Sign in with `emilys` / `emilyspass`. The code is always `123456`, and the old password stays after a reset. The [server](/docs/server) sends real codes and really changes the password.
+<Callout title="On the local backend" type="info">
+  Sign in with `emilys` / `emilyspass`, or create an account. The code is always `123456`. "Forgot password" can be walked through, but the old password stays. The [server](/docs/server) sends real codes and really sets the new password.
 </Callout>
 
 ## How to use it

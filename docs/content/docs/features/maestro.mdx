@@ -27,7 +27,7 @@ Start an emulator, then:
 
 ```sh
 yarn e2e:build
-yarn backend --http --port 8555   # in a second terminal
+yarn backend                      # in a second terminal
 adb reverse tcp:8555 tcp:8555
 adb install -r android/app/build/outputs/apk/dev/release/app-dev-release.apk
 yarn e2e
