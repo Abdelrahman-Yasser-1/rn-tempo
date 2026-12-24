@@ -10,6 +10,9 @@ https://{$API_HOST:api.tempo.test}:8443 {
 	reverse_proxy api:4000
 }
 
+# What `compose.strapi.yaml` adds.
+import /etc/caddy/extra/*
+
 # The portal. It and its API share one address, so the browser sends its cookie nowhere else.
 https://localhost:8443 {
 	tls internal

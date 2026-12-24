@@ -1,0 +1,6 @@
+# Strapi's admin, on an address of its own.
+https://localhost:8444 {
+	tls internal
+	encode
+	reverse_proxy strapi:1337
+}
