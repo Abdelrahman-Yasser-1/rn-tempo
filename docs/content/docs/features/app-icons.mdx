@@ -44,5 +44,6 @@ The primary icon and both artwork commands remain available. Use `tempo feature 
 ## Troubleshooting
 
 - **The picker says switching is unavailable.** Check that the installed build includes the native bridge. On iOS, check the built app's alternate icon names for the active configuration.
+- **iOS says the icon could not be changed.** iOS 26 sometimes refuses with `NSPOSIXErrorDomain` 35, on simulators and [on phones](https://developer.apple.com/forums/thread/812125). The app reads the icon back first, so the message means that it did not change. Restart the device and try again.
 - **An icon looks stale.** Run both artwork commands and install a new build. On Android, allow time for the launcher to refresh.
 - **One choice fails on Android.** Check the alias spelling against the Kotlin list and verify its icon and round icon exist in the active flavor.

@@ -8,4 +8,5 @@ Format: `- [ ] T<task id> <summary>`. Tick a box in the same commit that complet
 - [x] T11.4 Done when: all flows pass locally on the Android emulator (devRelease, against the Tempo local backend: a local `serve` of `template/backend` or a CI session, since the in-app mocks were removed in T15.Z9); the iOS simulator run is documented.
 - [x] T11.5 Commits: one per 2 flows.
 - [x] T11.6 (from WS16 phase F, AC-T-*, AC-F-*, AC-L-*, AC-I-*, AC-C-*) Flows `settings-theme-palette`, `settings-text-size`, `settings-language-five`, `settings-app-icon` (Android) and `cms-whats-new` (cms module on), against the local backend. Commit: `test(e2e): cover settings customization and cms`.
-- [ ] T11.7 (from WS16 phase F) Device tour on the iOS simulator and the Android emulator: 5 languages × light/dark × one brand palette × Extra large text, plus app icon switching and What's new. Screenshots go in the PR.
+- [x] T11.7 (from WS16 phase F) Device tour on the iOS simulator and the Android emulator: 5 languages × light/dark × one brand palette × Extra large text, plus What's new on both and app icon switching on Android. Screenshots go in the PR.
+- [ ] T11.8 Switch the app icon on a real iPhone. The iOS 26.3 simulator refuses the request (`NSPOSIXErrorDomain` 35), so only the Android flow covers it.
