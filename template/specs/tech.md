@@ -4,7 +4,7 @@ Technical context shared by every spec. The baseline is the RN-TEMPO template; r
 
 ## Deviations from template
 
-Every departure needs an ADR in `docs/adr/`.
+Every departure needs an ADR in [`docs/adr/`](../docs/adr/README.md).
 
 | Deviation | Reason | ADR |
 | --------- | ------ | --- |

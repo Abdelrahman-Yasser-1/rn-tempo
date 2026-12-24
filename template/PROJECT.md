@@ -28,7 +28,7 @@ Docs site (for `llms.txt`): <!-- https://... -->
 
 ## Deviations from template
 
-Every departure from the template needs an ADR in `docs/adr/`.
+Every departure from the template needs an ADR in [`docs/adr/`](docs/adr/README.md).
 
 | Deviation | ADR |
 | --------- | --- |
