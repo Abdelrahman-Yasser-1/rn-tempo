@@ -37,7 +37,7 @@ it('answers an unknown path with a 404 problem', async () => {
 
 it('answers broken JSON with 400', async () => {
   const reply = await api.request
-    .post('/api/v1/health')
+    .post('/api/v1/auth/login')
     .set('Content-Type', 'application/json')
     .send('{"a":');
   expect(reply.status).toBe(400);
@@ -45,7 +45,9 @@ it('answers broken JSON with 400', async () => {
 });
 
 it('answers a body over the limit with 413', async () => {
-  const reply = await api.request.post('/api/v1/health').send({ text: 'x'.repeat(200_000) });
+  const reply = await api.request
+    .post('/api/v1/auth/login')
+    .send({ username: 'x'.repeat(200_000), password: 'x' });
   expect(reply.status).toBe(413);
   expect(reply.type).toBe('application/problem+json');
 });

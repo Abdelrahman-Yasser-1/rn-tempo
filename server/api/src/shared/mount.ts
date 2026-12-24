@@ -2,6 +2,7 @@ import type { Request, RequestHandler, Router } from 'express';
 import type { z } from 'zod';
 
 import type { AppAccess, Endpoint, Input, Schema } from '../contract/endpoint.ts';
+import { readBody } from './body.ts';
 import { Problem } from './problem.ts';
 
 /** The person who sent the request, and the session their token belongs to. */
@@ -52,6 +53,7 @@ export function createMount(router: Router, authenticate: Authenticate) {
     };
     router[endpoint.method](endpoint.path, note, ...before, async (request, response) => {
       const user = endpoint.access === 'user' ? await authenticate(request) : undefined;
+      await readBody(request, response, endpoint.bodyLimit);
       const input = {
         user,
         request,
