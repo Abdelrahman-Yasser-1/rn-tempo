@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+import { defineEndpoint } from '../../shared/endpoint.ts';
+import { isoDate, pageInput, pageOf } from './shared.ts';
+
+export const getOverview = defineEndpoint({
+  id: 'overview.get',
+  method: 'get',
+  path: '/admin/overview',
+  summary: 'The first page of the portal, in numbers',
+  tag: 'reports',
+  access: { permission: 'overview:read' },
+  status: 200,
+  response: z
+    .object({
+      users: z.int(),
+      newUsers: z.int().meta({ description: 'In the last seven days' }),
+      disabledUsers: z.int(),
+      publishedEntries: z.int(),
+      maintenance: z.boolean(),
+      changedFlags: z.int(),
+    })
+    .meta({ id: 'Overview' }),
+});
+
+export const listAudit = defineEndpoint({
+  id: 'audit.list',
+  method: 'get',
+  path: '/admin/audit',
+  summary: 'Who changed what, newest first',
+  tag: 'reports',
+  access: { permission: 'audit:read' },
+  query: z.object({ page: pageInput }),
+  status: 200,
+  response: pageOf(
+    z
+      .object({
+        id: z.int(),
+        at: isoDate,
+        admin: z.string(),
+        action: z.string(),
+        target: z.string(),
+        changes: z.record(z.string(), z.object({ from: z.unknown(), to: z.unknown() })),
+      })
+      .meta({ id: 'AuditEntry' }),
+  ),
+});
