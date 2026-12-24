@@ -54,7 +54,7 @@ Add your own patterns to `.ai/redact.json`. They are JavaScript regular expressi
 ```
 
 <Callout title="Check your patterns" type="warn">
-  If one pattern is not a valid regular expression, all of your own patterns are skipped, without a message. The built-in ones keep working. Send a test prompt and read the log after you edit this file.
+  A pattern that is not a valid regular expression is skipped, with a message on stderr; the others still apply. Your AI tool may not show that message. After you edit this file, run `yarn ai:prompt "<some test text>"` in a terminal and read the log.
 </Callout>
 
 ## Log less
@@ -67,7 +67,7 @@ Set `ai.logPrompts` in `.tempo.json`:
 | `summary` | The first 140 characters, redacted |
 | `off` | Only the time and `(prompt not logged)` |
 
-This setting covers prompts only. With `off`, the log still has the last reply and all the details in the header, including your name, your email and the file paths.
+With `off`, the last reply is not kept either. A summary that you pass to `yarn ai:stop` still is, and so are the details in the header, including your name, your email and the file paths.
 
 ## Turn it off
 
@@ -92,7 +92,7 @@ Spec: specs/wallet-history
 
 These lines are committed and pushed, so your team can see them. `yarn ai:report` counts them. With the `ci-github` module, a workflow also posts the count on each pull request. Neither reads the logs. The same module fails a pull request that has `AI-Assisted` commits until you tick "AI-assisted" in its description.
 
-A session counts as active for 12 hours after it starts. `yarn ai:stop` does not end that period, so a commit you write by hand on the same day gets the trailer too. Delete `.ai/.current.json` when you want it to stop, or run the commit with `AI_TRACKING=off`.
+A session is active until you run `yarn ai:stop`, or for 12 hours after it starts. Claude Code never runs that command, so a commit you write by hand after a Claude Code session gets the trailer too. Run `yarn ai:stop` first, or run the commit with `AI_TRACKING=off`.
 
 ## Use it with each tool
 

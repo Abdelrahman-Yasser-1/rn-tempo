@@ -17,12 +17,24 @@ export const REDACTED = '[REDACTED]';
 /** Loads extra regex sources from `.ai/redact.json` (`{ "patterns": ["..."] }`). */
 export function loadExtraPatterns(redactFile) {
   if (!redactFile || !existsSync(redactFile)) return [];
+  // stderr, because Claude Code reads the stdout of its hooks.
+  const report = (problem) => console.error(`ai-log: ${redactFile}: ${problem}`);
+  let sources;
   try {
-    const { patterns = [] } = JSON.parse(readFileSync(redactFile, 'utf8'));
-    return patterns.map((source) => new RegExp(source, 'g'));
-  } catch {
+    sources = JSON.parse(readFileSync(redactFile, 'utf8')).patterns ?? [];
+    if (!Array.isArray(sources)) throw new TypeError('"patterns" is not a list');
+  } catch (error) {
+    report(`no custom pattern is applied: ${error.message}`);
     return [];
   }
+  return sources.flatMap((source, index) => {
+    try {
+      return [new RegExp(source, 'g')];
+    } catch (error) {
+      report(`skipped pattern ${index + 1}: ${error.message}`);
+      return [];
+    }
+  });
 }
 
 /** Masks secrets and personal data before a prompt is written to the local session log. */
