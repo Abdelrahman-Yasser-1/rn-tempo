@@ -1,13 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import { screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
 
 import { DebugMenuScreen } from '@features/debug/screens/DebugMenuScreen';
 import { API_SOURCE_KEY, BACKEND_URL_KEY } from '@services/http/apiSource';
 import { initStorage, storage } from '@services/storage/storage';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
-
-import { ApiSourceControls } from './ApiSourceControls';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual<object>('@react-navigation/native'),
@@ -57,32 +54,22 @@ describe('DebugMenuScreen API source', () => {
     expect(screen.getByLabelText('Mockrain URL')).toBeOnTheScreen();
   });
 
-  test('Mockrain shows the platform URL, saves an edited one and resets it', async () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
+  test('Mockrain shows the default URL, saves an edited one and resets it', async () => {
     const { user } = await renderWithProviders(<DebugMenuScreen />);
 
     await user.press(screen.getByRole('radio', { name: 'Mockrain' }));
     expect(storage.getString(API_SOURCE_KEY)).toBe('backend');
-    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('https://localhost:8443');
+    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('http://localhost:8555');
 
     await user.clear(screen.getByLabelText('Mockrain URL'));
-    await user.type(screen.getByLabelText('Mockrain URL'), ' https://192.168.1.20:8443 ');
+    await user.type(screen.getByLabelText('Mockrain URL'), ' https://192.168.1.20:8555 ');
     await user.press(screen.getByRole('button', { name: 'Save URL' }));
-    expect(storage.getString(BACKEND_URL_KEY)).toBe('https://192.168.1.20:8443');
-    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('https://192.168.1.20:8443');
+    expect(storage.getString(BACKEND_URL_KEY)).toBe('https://192.168.1.20:8555');
+    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('https://192.168.1.20:8555');
 
     await user.press(screen.getByRole('button', { name: 'Use default' }));
     expect(storage.getString(BACKEND_URL_KEY)).toBeUndefined();
-    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('https://localhost:8443');
-  });
-
-  test('on Android the default URL is the emulator host alias', async () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    storage.setString(API_SOURCE_KEY, 'backend');
-
-    await renderWithProviders(<ApiSourceControls />);
-
-    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('https://10.0.2.2:8443');
+    expect(screen.getByLabelText('Mockrain URL')).toHaveDisplayValue('http://localhost:8555');
   });
 
   test('renders in Arabic', async () => {

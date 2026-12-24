@@ -81,7 +81,7 @@ describe('ApiError.isOperational', () => {
 });
 
 describe('error helpers', () => {
-  test('getErrorMessageKey explains a network failure on the dev backend (Mockrain)', () => {
+  test('getErrorMessageKey explains a network failure on a local backend', () => {
     expect(
       getErrorMessageKey(new ApiError({ code: 'NETWORK', message: '', isDevBackend: true })),
     ).toBe('networkDevBackend');

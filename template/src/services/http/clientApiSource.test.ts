@@ -1,5 +1,4 @@
 import { http, HttpResponse } from 'msw';
-import type * as reactNative from 'react-native';
 
 import { ENV } from '@config/env';
 import type * as storageModule from '@services/storage/storage';
@@ -18,17 +17,20 @@ type StorageModule = typeof storageModule;
 async function launch(
   setup: (storage: StorageModule['storage']) => void,
   use: (client: Client) => Promise<void> | void,
-  os: 'ios' | 'android' = 'ios',
 ): Promise<void> {
   await jest.isolateModulesAsync(async () => {
-    // The copy has its own `react-native`, so the platform is set on that one.
-    jest.replaceProperty(jest.requireActual<typeof reactNative>('react-native').Platform, 'OS', os);
     const { initStorage, storage } = jest.requireActual<StorageModule>('@services/storage/storage');
     await initStorage();
     storage.clearAll();
     setup(storage);
     await use(jest.requireActual<Client>('./client'));
   });
+}
+
+/** The text that the app shows after a request that got no answer. */
+async function failureKey(client: Client): Promise<string> {
+  const { getErrorMessageKey } = jest.requireActual<typeof errors>('./errors');
+  return client.httpClient.get('/ping').then(() => 'no failure', getErrorMessageKey);
 }
 
 describe('API source in the http client', () => {
@@ -57,9 +59,9 @@ describe('API source in the http client', () => {
     );
   });
 
-  test('backend on iOS: requests go to https://localhost:8443', async () => {
+  test('backend: requests go to http://localhost:8555', async () => {
     server.use(
-      http.get('https://localhost:8443/ping', () => HttpResponse.json({ from: 'backend' })),
+      http.get('http://localhost:8555/ping', () => HttpResponse.json({ from: 'backend' })),
     );
 
     await launch(
@@ -67,69 +69,54 @@ describe('API source in the http client', () => {
         storage.setString('app.api-source', 'backend');
       },
       async (client) => {
-        expect(client.resolveBaseUrl()).toBe('https://localhost:8443');
+        expect(client.resolveBaseUrl()).toBe('http://localhost:8555');
         expect((await client.httpClient.get<{ from: string }>('/ping')).data.from).toBe('backend');
       },
     );
   });
 
-  test('a network failure on Mockrain is marked, so the UI explains what to check', async () => {
-    server.use(http.get('https://localhost:8443/ping', () => HttpResponse.error()));
+  test.each([
+    ['the address of the build', ENV.API_BASE_URL, undefined],
+    ['the address of the debug menu', 'http://localhost:8555', 'backend'],
+  ])('AC-D-2: a backend on this computer that does not answer: %s', async (_, url, source) => {
+    server.use(http.get(`${url}/ping`, () => HttpResponse.error()));
 
     await launch(
       (storage) => {
-        storage.setString('app.api-source', 'backend');
+        if (source !== undefined) {
+          storage.setString('app.api-source', source);
+        }
       },
       async (client) => {
-        const { getErrorMessageKey } = jest.requireActual<typeof errors>('./errors');
-        const failure: unknown = await client.httpClient
-          .get('/ping')
-          .catch((error: unknown) => error);
-        expect(getErrorMessageKey(failure)).toBe('networkDevBackend');
+        expect(await failureKey(client)).toBe('networkDevBackend');
       },
     );
   });
 
-  test('a network failure on the env API keeps the usual offline message', async () => {
-    server.use(http.get(`${ENV.API_BASE_URL}/ping`, () => HttpResponse.error()));
+  test('a network failure anywhere else keeps the usual offline message', async () => {
+    server.use(http.get('https://staging.example.test/ping', () => HttpResponse.error()));
 
-    await launch(
-      () => {
-        // nothing stored: the build default
-      },
-      async (client) => {
-        const { getErrorMessageKey } = jest.requireActual<typeof errors>('./errors');
-        const failure: unknown = await client.httpClient
-          .get('/ping')
-          .catch((error: unknown) => error);
-        expect(getErrorMessageKey(failure)).toBe('network');
-      },
-    );
-  });
-
-  test('backend on Android defaults to the emulator host alias', async () => {
     await launch(
       (storage) => {
-        storage.setString('app.api-source', 'backend');
+        storage.setString('app.api-base-url-override', 'https://staging.example.test');
       },
-      (client) => {
-        expect(client.resolveBaseUrl()).toBe('https://10.0.2.2:8443');
+      async (client) => {
+        expect(await failureKey(client)).toBe('network');
       },
-      'android',
     );
   });
 
   test('backend uses the stored URL, and beats the base URL override', async () => {
-    server.use(http.get('https://192.168.1.20:8443/ping', () => HttpResponse.json({ ok: true })));
+    server.use(http.get('https://192.168.1.20:8555/ping', () => HttpResponse.json({ ok: true })));
 
     await launch(
       (storage) => {
         storage.setString('app.api-source', 'backend');
-        storage.setString('app.backend-url', 'https://192.168.1.20:8443');
+        storage.setString('app.backend-url', 'https://192.168.1.20:8555');
         storage.setString('app.api-base-url-override', 'https://staging.example.test');
       },
       async (client) => {
-        expect(client.resolveBaseUrl()).toBe('https://192.168.1.20:8443');
+        expect(client.resolveBaseUrl()).toBe('https://192.168.1.20:8555');
         expect((await client.httpClient.get<{ ok: boolean }>('/ping')).data.ok).toBe(true);
       },
     );

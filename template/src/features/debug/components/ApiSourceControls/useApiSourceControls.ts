@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import {
-  defaultBackendUrl,
+  DEFAULT_BACKEND_URL,
   isApiSource,
   readApiSource,
   readBackendUrl,
@@ -33,7 +33,7 @@ export function useApiSourceControls() {
 
   const onUrlReset = (): void => {
     writeBackendUrl('');
-    setUrl(defaultBackendUrl());
+    setUrl(DEFAULT_BACKEND_URL);
     setIsSaved(true);
   };
 
@@ -41,7 +41,7 @@ export function useApiSourceControls() {
     source,
     url,
     isSaved,
-    defaultUrl: defaultBackendUrl(),
+    defaultUrl: DEFAULT_BACKEND_URL,
     onSourceChange,
     onUrlChange: setUrl,
     onUrlSave,
