@@ -10,13 +10,13 @@ You need Node 24, Corepack, and the native toolchains: Android Studio with JDK 1
 corepack enable
 yarn install          # packages and git hooks
 yarn pods             # iOS only
-yarn start            # Metro; keep it running
+yarn backend          # the local backend; keep it running
 yarn ios:dev          # in a second terminal, or: yarn android:dev
 ```
 
-The dev build talks to a public test API, so it works right away. To use a local backend instead, run `yarn backend` and see [`backend/README.md`](backend/README.md).
+Sign in with `emilys` / `emilyspass`, or create an account. The backend is the folder [`backend/`](backend/README.md): endpoints and test data that you can change. If the project has a `server/` folder, the app talks to that one, and its README says how to start it.
 
-There are three environments: `dev`, `staging` and `prod`. Replace `dev` in the commands above to run another one. `.env.staging` and `.env.prod` hold secrets and are not in git: copy `.env.example` and fill it in.
+There are three environments: `dev`, `staging` and `prod`. Replace `dev` in the commands above to run another one. `.env.staging` and `.env.prod` hold secrets and are not in git: copy `.env.example`, and set the address of your real API and your keys.
 
 ## Find your way around
 
