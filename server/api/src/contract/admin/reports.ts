@@ -37,6 +37,16 @@ export const AUDIT_ACTIONS = [
   'invite.add',
   'invite.remove',
   'invite.accept',
+  'content.add',
+  'content.save',
+  'content.publish',
+  'content.unpublish',
+  'content.restore',
+  'content.remove',
+  'media.add',
+  'content-type.add',
+  'content-type.update',
+  'content-type.remove',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

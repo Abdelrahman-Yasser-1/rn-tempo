@@ -123,6 +123,7 @@ function restart(): TestApi {
     clock: api.now,
     logger: createLogger(env),
     mailer: { send: () => Promise.resolve() },
+    media: api.media,
   });
   return { ...api, app, request: supertest(app) };
 }
@@ -187,7 +188,11 @@ it.each([
 });
 
 it.each(['staging', 'prod'])('sets a cookie in %s that no script can read', async (APP_ENV) => {
-  const other = await startPortal({ APP_ENV, MAIL_URL: 'smtp://localhost' });
+  const other = await startPortal({
+    APP_ENV,
+    MAIL_URL: 'smtp://localhost',
+    MEDIA_URL: 'file:.media',
+  });
   const reply = await signInAs(other, await addAdmin(other, 'owner'));
   const [name, ...attributes] = (reply.get('Set-Cookie')?.[0] ?? '').split('; ');
   expect(name).toMatch(/^__Host-portal_session=[\w-]{43}$/);

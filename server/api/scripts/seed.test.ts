@@ -17,6 +17,8 @@ it('adds the demo data once, and keeps later edits', async () => {
   expect((await User.all()).map(({ firstName }) => firstName)).toEqual(['Edited']);
   expect(await Product.all()).toHaveLength(100);
   expect(await ContentEntry.all()).toHaveLength(3);
+  const shown = await api.request.get('/api/v1/content/announcement?locale=ar');
+  expect(shown.body).toMatchObject({ items: [{ locale: 'ar' }, {}, {}] });
   const reply = await api.request
     .post('/api/v1/auth/login')
     .send({ username: 'emilys', password: 'emilyspass' });

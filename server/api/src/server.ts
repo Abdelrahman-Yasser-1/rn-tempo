@@ -1,4 +1,5 @@
 import { createApp } from './app.ts';
+import { createMediaStore } from './features/media/store.ts';
 import { createDatabase } from './shared/database.ts';
 import { loadEnv } from './shared/env.ts';
 import { createLogger } from './shared/logger.ts';
@@ -11,7 +12,14 @@ const env = loadEnv(process.env);
 const logger = createLogger(env);
 const db = createDatabase(env.DATABASE_URL);
 
-const deps = { env, logger, db, mailer: createMailer(env), clock: () => new Date() };
+const deps = {
+  env,
+  logger,
+  db,
+  mailer: createMailer(env),
+  media: createMediaStore(env),
+  clock: () => new Date(),
+};
 const server = createApp(deps).listen(env.PORT, (error) => {
   if (error) {
     logger.error({ err: error }, 'cannot start');

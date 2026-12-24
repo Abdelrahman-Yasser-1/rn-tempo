@@ -49,6 +49,18 @@ it.each([
     },
     'PORTAL_ORIGIN',
   ],
+  [
+    'a portal in prod without a place for pictures',
+    {
+      APP_ENV: 'prod',
+      MAIL_URL: 'smtp://mail:25',
+      PORTAL_ORIGIN: PORTAL,
+      PORTAL_SECRET: SECRET,
+    },
+    'MEDIA_URL',
+  ],
+  ['a bucket without its keys', { MEDIA_URL: 's3://pictures' }, 'MEDIA_KEY_ID'],
+  ['a place for pictures that is neither', { MEDIA_URL: 'https://x.example' }, 'MEDIA_URL'],
 ])('refuses %s and names the variable', (_case, change, name) => {
   expect(() => loadEnv({ ...valid, ...change })).toThrow(name);
 });

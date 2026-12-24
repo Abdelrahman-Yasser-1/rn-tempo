@@ -146,6 +146,9 @@ export const ar: Texts<typeof en> = {
       admin: 'المشرف {{id}}',
       invite: 'الدعوة {{id}}',
       'app-config': 'التطبيق',
+      content: 'المحتوى {{id}}',
+      'content-type': 'نوع المحتوى {{id}}',
+      media: 'الصورة {{id}}',
     },
     actions: {
       user: {
@@ -165,6 +168,20 @@ export const ar: Texts<typeof en> = {
         add: 'دعا شخصًا',
         remove: 'سحب دعوة',
         accept: 'قبل دعوة',
+      },
+      content: {
+        add: 'بدأ محتوى',
+        save: 'حفظ محتوى',
+        publish: 'نشر محتوى',
+        unpublish: 'أزال محتوى من التطبيق',
+        restore: 'عاد إلى نسخة قديمة',
+        remove: 'حذف محتوى',
+      },
+      media: { add: 'رفع صورة' },
+      'content-type': {
+        add: 'أضاف نوع محتوى',
+        update: 'غيّر نوع محتوى',
+        remove: 'أزال نوع محتوى',
       },
     },
   },

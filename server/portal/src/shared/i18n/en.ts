@@ -142,6 +142,9 @@ export const en = {
       admin: 'Admin {{id}}',
       invite: 'Invite {{id}}',
       'app-config': 'The app',
+      content: 'Entry {{id}}',
+      'content-type': 'Content type {{id}}',
+      media: 'Picture {{id}}',
     },
     actions: {
       user: {
@@ -161,6 +164,20 @@ export const en = {
         add: 'Invited somebody',
         remove: 'Withdrew an invite',
         accept: 'Accepted an invite',
+      },
+      content: {
+        add: 'Started an entry',
+        save: 'Saved an entry',
+        publish: 'Published an entry',
+        unpublish: 'Took an entry out of the app',
+        restore: 'Went back to an old version',
+        remove: 'Deleted an entry',
+      },
+      media: { add: 'Uploaded a picture' },
+      'content-type': {
+        add: 'Added a content type',
+        update: 'Changed a content type',
+        remove: 'Removed a content type',
       },
     },
   },
