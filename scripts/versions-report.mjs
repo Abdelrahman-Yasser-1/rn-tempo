@@ -11,6 +11,14 @@ const NOTES = {
   '@babel/core': 'Babel 8 blocked: @react-native/babel-preset needs `^7.25` (ADR-013)',
   '@babel/preset-env': 'Babel 7 line (ADR-013)',
   '@babel/runtime': 'Babel 7 line (ADR-013)',
+  '@react-native-firebase/app': 'v27 is iOS SPM-only and needs `use_frameworks! :linkage => :dynamic`, Kotlin >= 2.4.0',
+  '@react-native-firebase/messaging': 'must match `@react-native-firebase/app` exactly',
+  '@react-native-firebase/crashlytics':
+    'must match `@react-native-firebase/app` exactly; Android needs the `firebase-crashlytics-gradle` plugin 3.0.8',
+  'react-native-keyboard-controller': 'Fabric and TurboModules (codegen); peer reanimated >= 3',
+  'react-native-maps': 'needs RN >= 0.81.1 for Fabric',
+  'react-native-network-logger': 'JS only; patches XHR, so it sees axios traffic; no redaction hooks, non-prod only',
+  'react-native-shake': 'TurboModule (codegen); debug menu shake gesture, non-prod only',
 };
 const manifests = {
   template: 'template/package.json',
