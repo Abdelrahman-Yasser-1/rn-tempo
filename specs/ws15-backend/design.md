@@ -20,7 +20,7 @@ The spec built routes from a shared package that no longer exists.
 
 | | How | Trade-off |
 | --- | --- | --- |
-| **1. In the API (recommended)** | Zod schemas in `backend/api/src/contract`. Validation and OpenAPI come from them. A test runs the app's own response schemas against real responses. | Two sets of schemas, kept equal by a test that fails when they differ. |
+| **1. In the API (recommended)** | Zod schemas in `server/api/src/contract`. Validation and OpenAPI come from them. A test runs the app's own response schemas against real responses. | Two sets of schemas, kept equal by a test that fails when they differ. |
 | 2. A new shared package | The app and the API import the same schemas. | Every project gets a third package to build, also when it has no backend. This is what was removed in T15.Z9. |
 | 3. Generate the app's code from OpenAPI | The API is the source, the app's types are generated. | Changes how every feature is written, for all projects. |
 
@@ -30,7 +30,7 @@ The spec built routes from a shared package that no longer exists.
 | --- | --- | --- |
 | Routes from `defineEndpoint` | Approach 1 | The package is gone |
 | Prisma | Prisma 8 with PostgreSQL | It is the current version and stable on PostgreSQL. It is set up for PostgreSQL 18, so Compose uses that version. Its client and commands differ from 7, which gets fixes for 18 months after 8.0 |
-| Tests need a database | PGlite, started by the test run, plus one CI job on real PostgreSQL 18 | Tests run without Docker. Tried on 2026-12-24 with Prisma 8.0.1 and PGlite 0.6.4: plan, migrate, write and read work on one table, with PGlite behind its socket server. Still to prove in D3: transactions and parallel connections, which refresh token rotation needs. If they fail, the tests need Docker or a local PostgreSQL |
+| Tests need a database | PGlite, started by the test run, plus one CI job on real PostgreSQL 18 | Tests run without Docker. Tried on 2026-12-24 with Prisma 8.0.1 and PGlite 0.6.4: plan, migrate, write and read work on one table, with PGlite behind its socket server. Transactions, rollback and eight token rotations at once work too. PGlite shares one connection, so CI repeats the tests on PostgreSQL 18 |
 | Portal reuses the WS17 design system | Colours, type and spacing from the app's theme tokens | WS17 left the repository. A project's rebrand then reaches its portal too |
 | Portal page "Dev API" (T15.G3) | Dropped | Mockrain has its own dashboard |
 | Local names `*.tempo.test` with mkcert | Kept, optional. Plain `http://localhost` works for the API and the simulators | Nobody should need certificates to try it |
@@ -38,8 +38,10 @@ The spec built routes from a shared package that no longer exists.
 
 ## Layout
 
+The folder is `server/`. Every project already has `backend/` for its Mockrain backend, so the two would collide. Plan of part 1: [`plan-server.md`](plan-server.md).
+
 ```
-backend/
+server/
 ├── api/
 │   ├── prisma/          # schema, migrations, seed
 │   └── src/
