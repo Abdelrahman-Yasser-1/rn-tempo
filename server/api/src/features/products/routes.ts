@@ -1,6 +1,6 @@
 import type { AppDeps } from '../../app.ts';
 import { addProduct, getProduct, listProducts, searchProducts } from '../../contract/products.ts';
-import type { Mount } from '../../shared/endpoint.ts';
+import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 
 /** `%`, `_` and `\` have a meaning in LIKE. In a search box they are plain characters. */

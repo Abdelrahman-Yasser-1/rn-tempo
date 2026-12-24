@@ -2,7 +2,7 @@ import { or } from '@prisma/orm-postgres/orm-client';
 
 import type { AppDeps } from '../../app.ts';
 import { getContent, listContent } from '../../contract/content.ts';
-import type { Mount } from '../../shared/endpoint.ts';
+import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 import { isContentType, localize } from './localize.ts';
 

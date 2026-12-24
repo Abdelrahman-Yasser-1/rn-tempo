@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEndpoint } from '../../shared/endpoint.ts';
+import { defineEndpoint } from '../endpoint.ts';
 import { isoDate, pageInput, pageOf } from './shared.ts';
 
 export const getOverview = defineEndpoint({

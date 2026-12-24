@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEndpoint } from '../../shared/endpoint.ts';
+import { defineEndpoint } from '../endpoint.ts';
 import { emailInput } from '../users.ts';
 import { grantableRole, RoleSchema } from './roles.ts';
 import { codeInput } from './session.ts';
