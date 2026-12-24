@@ -25,6 +25,9 @@ it('treats an empty value as not set', () => {
 });
 
 it.each([
+  ['Strapi without its address', { CMS_SOURCE: 'strapi' }, 'STRAPI_URL'],
+  ['Strapi without a token', { CMS_SOURCE: 'strapi' }, 'STRAPI_TOKEN'],
+  ['Strapi without a link for the team', { CMS_SOURCE: 'strapi' }, 'STRAPI_ADMIN_URL'],
   ['a missing secret', { AUTH_SECRET: undefined }, 'AUTH_SECRET'],
   ['a short secret', { AUTH_SECRET: 'too-short' }, 'AUTH_SECRET'],
   ['a wrong port', { PORT: 'http' }, 'PORT'],
