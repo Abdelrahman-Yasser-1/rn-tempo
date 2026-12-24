@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
 import { startApi, type TestApi } from '../../../test/api.ts';
-import { DEFAULT_APP_CONFIG } from './routes.ts';
+import { DEFAULT_APP_CONFIG } from './config.ts';
 
 let api: TestApi;
 beforeAll(async () => {
