@@ -1,0 +1,19 @@
+.changes {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.field {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.values {
+  overflow-wrap: anywhere;
+}
+
+.values ins {
+  font-weight: 500;
+  text-decoration: none;
+}
