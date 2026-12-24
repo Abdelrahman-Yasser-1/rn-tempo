@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { startApi } from '../test/api.ts';
+import { adminEndpoints } from './contract/admin/index.ts';
 import { endpoints } from './contract/index.ts';
 import { createOpenApi } from './openapi.ts';
 
@@ -9,7 +10,7 @@ it('describes every endpoint', () => {
     Object.values(path as Record<string, { operationId: string }>),
   );
   expect(operations.map(({ operationId }) => operationId).sort()).toEqual(
-    endpoints.map(({ id }) => id).sort(),
+    [...endpoints, ...adminEndpoints].map(({ id }) => id).sort(),
   );
 });
 

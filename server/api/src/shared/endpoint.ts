@@ -1,15 +1,23 @@
 import type { Request, RequestHandler, Router } from 'express';
 import type { z } from 'zod';
 
+import type { Permission } from '../contract/admin/roles.ts';
 import { Problem } from './problem.ts';
 
 /** The person who sent the request, and the session their token belongs to. */
 export type SessionUser = { id: number; sessionId: string };
 
-export type Access = 'public' | 'user';
+/** Endpoints of the app. `user` needs an access token. */
+export type AppAccess = 'public' | 'user';
+/**
+ * Endpoints of the portal, which use a cookie. `portal` needs nobody signed in, `admin` anybody, and
+ * the rest a role with that permission.
+ */
+export type AdminAccess = 'portal' | 'admin' | Readonly<{ permission: Permission }>;
+export type Access = AppAccess | AdminAccess;
 
-type Schema = z.ZodType;
-type Input<S> = S extends Schema ? z.output<S> : undefined;
+export type Schema = z.ZodType;
+export type Input<S> = S extends Schema ? z.output<S> : undefined;
 
 /**
  * One endpoint: everything a client may know about it. Validation, the OpenAPI file and the contract
@@ -59,7 +67,7 @@ export type HandlerInput<A, P, Q, B> = {
 
 export type Authenticate = (request: Request) => Promise<SessionUser>;
 
-function read(schema: Schema | undefined, value: unknown): unknown {
+export function read(schema: Schema | undefined, value: unknown): unknown {
   if (!schema) {
     return undefined;
   }
@@ -78,7 +86,7 @@ function read(schema: Schema | undefined, value: unknown): unknown {
  */
 export function createMount(router: Router, authenticate: Authenticate) {
   return function mount<
-    A extends Access,
+    A extends AppAccess,
     P extends Schema | undefined,
     Q extends Schema | undefined,
     B extends Schema | undefined,

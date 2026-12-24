@@ -1,0 +1,79 @@
+import { z } from 'zod';
+
+import { defineEndpoint } from '../../shared/endpoint.ts';
+import { AppConfigSchema } from '../app-config.ts';
+
+const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
+const FLAG = /^[a-zA-Z][\w.-]{0,63}$/;
+
+const version = z.string().regex(VERSION, 'needs a version such as 1.4.0');
+const versions = z.object({ ios: version, android: version });
+const storeUrl = z
+  .url({ protocol: /^https$/ })
+  .max(500)
+  .or(z.literal(''));
+
+function isOlder(one: string, other: string): boolean {
+  const [a, b] = [one, other].map((text) => text.split('.').map(Number));
+  const index = a?.findIndex((part, i) => part !== b?.[i]) ?? -1;
+  return index >= 0 && (a?.[index] ?? 0) < (b?.[index] ?? 0);
+}
+
+/** Every phone reads this at its next start, so a mistake is refused here. */
+const settingsInput = z
+  .object({
+    minSupportedVersion: versions,
+    latestVersion: versions,
+    maintenance: z.object({ enabled: z.boolean(), message: z.string().trim().max(500).optional() }),
+    storeUrls: z.object({ ios: storeUrl, android: storeUrl }),
+  })
+  .superRefine(({ minSupportedVersion, latestVersion }, context) => {
+    for (const platform of ['ios', 'android'] as const) {
+      if (isOlder(latestVersion[platform], minSupportedVersion[platform])) {
+        context.addIssue({
+          code: 'custom',
+          path: ['minSupportedVersion', platform],
+          message: 'is newer than the latest version, so nobody could use the app',
+        });
+      }
+    }
+  });
+
+export const readAppConfig = defineEndpoint({
+  id: 'portalConfig.get',
+  method: 'get',
+  path: '/admin/app-config',
+  summary: 'What the app reads at every start',
+  tag: 'portal config',
+  access: { permission: 'config:read' },
+  status: 200,
+  response: AppConfigSchema,
+});
+
+export const updateAppConfig = defineEndpoint({
+  id: 'portalConfig.update',
+  method: 'put',
+  path: '/admin/app-config',
+  summary: 'Change versions, maintenance and store addresses. Flags stay as they are',
+  tag: 'portal config',
+  access: { permission: 'config:write' },
+  body: settingsInput,
+  status: 200,
+  response: AppConfigSchema,
+});
+
+export const updateFlags = defineEndpoint({
+  id: 'portalFlags.update',
+  method: 'put',
+  path: '/admin/flags',
+  summary: 'Replace the feature flags that differ from the app',
+  tag: 'portal config',
+  access: { permission: 'flags:write' },
+  body: z.object({
+    flags: z
+      .record(z.string().regex(FLAG, 'is not a flag name'), z.boolean())
+      .refine((flags) => Object.keys(flags).length <= 200, 'has more than 200 flags'),
+  }),
+  status: 200,
+  response: AppConfigSchema,
+});
