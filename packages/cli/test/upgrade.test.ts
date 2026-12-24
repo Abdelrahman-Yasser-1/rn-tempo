@@ -214,7 +214,7 @@ describe('tempo upgrade', () => {
   });
 
   it.each(['builtin', 'strapi'] as const)('AC-B-12, AC-B-13: updates the server of a project with the cms %s', async (cms) => {
-    const configs = ['tsconfig.json', 'eslint.config.mjs', 'jest.config.js', 'knip.json', '.prettierignore'];
+    const configs = ['tsconfig.json', 'eslint.config.mjs', 'jest.config.js', 'knip.json', '.prettierignore', '.env.example'];
     for (const dir of [base, target]) {
       for (const name of configs) await cp(path.join(TEMPLATE_DIR, name), path.join(dir, name));
     }
