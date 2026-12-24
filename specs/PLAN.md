@@ -2434,3 +2434,9 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Order:** server with Docker and `--with-backend` (D, E, part of I) → portal (F, G) → content (H) → Strapi (H2, `--cms`). `--with-backend` moves forward so that the first part can be used on its own.
     - **Dropped:** the portal's Dev API page (T15.G3), because Mockrain has its own dashboard, and hand-written collection generators: OpenAPI is the one generated file.
     - **Database:** Prisma 8 on PostgreSQL 18.
+67. **WS18: everyday features, Liquid Glass and motion (owner, 2026-12-24).**
+    - `specs/ws18-everyday-features/spec.md` has the decisions, the contracts and the order. It wins where an older spec lists the same thing as out of scope.
+    - **C13:** the endpoints in the spec's table are new. `/auth/otp/verify` no longer uses up a `reset-password` code. A signed-in person who gives a wrong password gets 422, never 401. See ADR-031.
+    - **C12:** the routes in the spec are new. A reset code is never part of a link.
+    - **C7.1:** `notification-center`, `help-center` and `app-lock` are new modules, on by default. `cms` and `file-picker` turn on by default.
+    - **Default backend:** a new project talks to its own local backend over plain HTTP on `localhost`, not to dummyjson.com.
