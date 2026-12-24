@@ -47,6 +47,9 @@ status() { call --output /dev/null --write-out '%{http_code}' "$@"; }
 post() { call --header 'Content-Type: application/json' --data "$2" "$base/api/v1/$1"; }
 
 check 'health over HTTPS' 200 "$(status "$base/api/v1/health")"
+check 'the portal asks to sign in' 401 "$(status "$base/api/v1/admin/session")"
+check 'the portal refuses another site' 403 \
+  "$(status --request POST --header 'Origin: https://evil.example.com' "$base/api/v1/admin/session")"
 check 'runs as the user node' 1000 "$("${compose[@]}" exec -T "$api" id -u)"
 
 if [ "$profile" = prod-like ]; then
