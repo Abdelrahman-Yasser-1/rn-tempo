@@ -25,6 +25,8 @@ const manifests = {
   'root (repo tooling)': 'package.json',
   'packages/commitlint-config': 'packages/commitlint-config/package.json',
   'packages/contracts': 'packages/contracts/package.json',
+  'server (repo tooling)': 'server/package.json',
+  'server/api': 'server/api/package.json',
 };
 
 async function latest(name) {
