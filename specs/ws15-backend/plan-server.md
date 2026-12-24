@@ -129,5 +129,5 @@ Models: `User`, `Session`, `RefreshToken`, `OneTimeCode`, `Product`, `AppConfig`
 
 ## Phase I, first half: `ws15/i-with-backend` (AC-B-12)
 
-- [ ] **Task 9** `.tempo.json` gets the optional `backend: boolean` (contract change, ADR `026-server-in-projects`). `--with-backend` copies `server/` from the same source as the template, leaves out `.env`, `.mail/`, `.data/`, `node_modules` and `dist`, wires `server:*` scripts, and excludes `server/` from the app's TypeScript, ESLint, Prettier and Jest. Without the flag nothing is written.
-- [ ] **Task 10** `tempo upgrade` includes `server/` when `backend` is true. The "New project" workflow creates one project with the server and runs both test suites. Docs `cli/create` and `getting-started/server`.
+- [x] **Task 9** `.tempo.json` gets the optional `backend: boolean` (contract change, ADR `026-server-in-projects`). `--with-backend` copies `server/` from the same source as the template, leaves out `.env`, `.mail/`, `.data/`, `node_modules` and `dist`, adds the script `yarn server`, and excludes `server/` from the app's TypeScript, ESLint, Prettier, Jest and Knip. Without the flag nothing is written.
+- [x] **Task 10** `tempo upgrade` includes `server/` when `backend` is true. The "New project" workflow creates one project with the server and runs both test suites. Docs `cli/create` and `getting-started/server`.
