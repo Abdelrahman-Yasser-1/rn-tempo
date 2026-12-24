@@ -11,7 +11,7 @@ Some projects need editors to publish localized app content between releases. WS
 
 ## Decision
 
-Register `cms` as an optional module with `defaultEnabled: false`. Projects that enable it use a shared read client whose default provider is Tempo. The Sanity adapter uses a public dataset. Neither provider requires a write token in the app.
+Register `cms` as an optional module with `defaultEnabled: false`. (Changed by [ADR-032](/docs/adr/032-local-backend-first): it is on by default.) Projects that enable it use a shared read client whose default provider is Tempo. The Sanity adapter uses a public dataset. Neither provider requires a write token in the app.
 
 ## Consequences
 
