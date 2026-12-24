@@ -1,0 +1,84 @@
+[
+  {
+    "type": "announcement",
+    "slug": "welcome",
+    "values": {
+      "en": {
+        "title": "Welcome to Tempo",
+        "body": "This is an **announcement** from your own server.\n\nIt is demo data. `yarn seed` added it.",
+        "ctaLabel": "Learn more",
+        "ctaUrl": "https://example.com/whats-new"
+      },
+      "ar": {
+        "title": "مرحبًا بك في Tempo",
+        "body": "هذا **إعلان** من خادمك.\n\nهو بيانات تجريبية أضافها الأمر `yarn seed`.",
+        "ctaLabel": "اعرف المزيد",
+        "ctaUrl": "https://example.com/whats-new"
+      },
+      "es": {
+        "title": "Te damos la bienvenida a Tempo",
+        "body": "Este es un **anuncio** de tu propio servidor.\n\nSon datos de prueba que añadió `yarn seed`.",
+        "ctaLabel": "Más información"
+      },
+      "de": {
+        "title": "Willkommen bei Tempo",
+        "body": "Das ist eine **Ankündigung** von deinem eigenen Server.\n\nEs sind Demodaten, die `yarn seed` angelegt hat.",
+        "ctaLabel": "Mehr erfahren"
+      },
+      "fr": {
+        "title": "Bienvenue dans Tempo",
+        "body": "Voici une **annonce** de votre propre serveur.\n\nCe sont des données de démonstration ajoutées par `yarn seed`.",
+        "ctaLabel": "En savoir plus"
+      }
+    }
+  },
+  {
+    "type": "announcement",
+    "slug": "release-notes",
+    "values": {
+      "en": {
+        "title": "Release notes",
+        "body": "Read the latest app updates here."
+      },
+      "ar": {
+        "title": "ملاحظات الإصدار",
+        "body": "اطّلع هنا على آخر تحديثات التطبيق."
+      },
+      "es": {
+        "title": "Notas de la versión",
+        "body": "Consulta aquí las últimas novedades de la aplicación."
+      },
+      "de": {
+        "title": "Versionshinweise",
+        "body": "Hier findest du die neuesten Updates der App."
+      },
+      "fr": {
+        "title": "Notes de version",
+        "body": "Consultez ici les dernières mises à jour de l'application."
+      }
+    }
+  },
+  {
+    "type": "announcement",
+    "slug": "getting-started",
+    "values": {
+      "en": {
+        "title": "Tips for getting started",
+        "body": "## Quick tips\n\n1. Open **Settings** to pick a theme and a language\n2. Pull down on this screen to refresh\n3. Tap a link to open it in your browser"
+      },
+      "ar": {
+        "title": "نصائح للبدء",
+        "body": "## نصائح سريعة\n\n1. افتح **الإعدادات** لاختيار السمة واللغة\n2. اسحب لأسفل في هذه الشاشة للتحديث\n3. اضغط على رابط لفتحه في المتصفح"
+      },
+      "es": {
+        "title": "Consejos para empezar"
+      },
+      "de": {
+        "title": "Tipps für den Einstieg"
+      },
+      "fr": {
+        "title": "Conseils pour bien démarrer"
+      }
+    }
+  }
+]
