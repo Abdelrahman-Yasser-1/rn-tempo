@@ -1,5 +1,7 @@
+import { SqlQueryError } from '@prisma/orm-family-sql/errors';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
+import { isDatabaseDown } from '../src/shared/database-errors.ts';
 import { startApi, type TestApi } from './api.ts';
 
 let api: TestApi;
@@ -16,4 +18,12 @@ it('says 503 while the database is away, and stays up', async () => {
     expect(reply.status).toBe(503);
     expect(reply.body).toMatchObject({ title: 'The service is not available' });
   }
+});
+
+it.each([
+  ['53300', true],
+  ['3D000', true],
+  ['23505', false],
+])('treats the PostgreSQL error %s as an outage: %s', (sqlState, expected) => {
+  expect(isDatabaseDown(new SqlQueryError('refused', { sqlState }))).toBe(expected);
 });
