@@ -16,6 +16,7 @@
     "postinstall": "node template/scripts/install-hooks.mjs",
     "hooks:install": "lefthook install",
     "build:tools": "yarn workspace create-tempo-app build",
+    "create:local": "node scripts/create-local-project.mjs",
     "lint": "yarn workspaces foreach -A --exclude rn-tempo run lint",
     "test": "yarn workspaces foreach -A --exclude rn-tempo run test",
     "typecheck": "yarn workspaces foreach -A --exclude rn-tempo run typecheck",
