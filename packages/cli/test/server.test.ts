@@ -1,11 +1,12 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createProject, type CreateOptions } from '../src/lib/create.ts';
+import { createProject, identityOf, type CreateOptions } from '../src/lib/create.ts';
 import { pathExists, walkFiles } from '../src/lib/fs-utils.ts';
 import type { Runner } from '../src/lib/pm.ts';
+import { renameProject } from '../src/lib/rename.ts';
 import { copyLocalServer, serverSource } from '../src/lib/server.ts';
 import { readTempoJson } from '../src/lib/tempo-json.ts';
 import { makeTempDir, TEMPLATE_DIR } from './helpers.ts';
@@ -98,6 +99,21 @@ describe('createProject --with-backend', () => {
   it('installs the packages of the server too', async () => {
     await createProject(options({ backend: true, install: true }));
     expect(calls).toContain('server: yarn install');
+  });
+
+  it('keeps the server as it is when the project is renamed later', async () => {
+    // The server says "demo data" and seedDemo, so this name is the one that would do damage.
+    const result = await createProject(options({ name: 'Demo', displayName: 'Demo', bundleId: 'io.acme.demo', backend: true }));
+    const files = (await readdir(path.join(result.dir, 'server'), { recursive: true, withFileTypes: true }))
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name))
+      .sort();
+    const contents = () => Promise.all(files.map((file) => readFile(file, 'utf8')));
+    const before = await contents();
+    const from = identityOf(await readTempoJson(result.dir));
+    await renameProject(result.dir, from, { ...from, name: 'AcmeShop', displayName: 'Acme Shop', bundleId: 'io.acme.shop' });
+    expect(await contents()).toEqual(before);
+    expect((await read('app.json')).includes('Demo')).toBe(false);
   });
 
   it('leaves no trace without the option', async () => {

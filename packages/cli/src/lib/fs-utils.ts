@@ -18,12 +18,14 @@ export const IGNORED_DIRS: ReadonlySet<string> = new Set([
 /**
  * Project-relative prefixes skipped by walks and content rewrites: session logs are history, not
  * source, and the icon SVGs and their generated components (about 3,700 files) hold no project
- * names or feature markers, so scanning them only costs time.
+ * names or feature markers, so scanning them only costs time. The server (`--with-backend`) does not
+ * know the app's name: a rename would only edit words that happen to match, and block later upgrades.
  */
 export const IGNORED_PREFIXES: readonly string[] = [
   '.ai/sessions',
   'src/assets/icons',
   'src/assets/generated/icons',
+  'server',
 ];
 
 const BINARY_EXTENSIONS: ReadonlySet<string> = new Set([
