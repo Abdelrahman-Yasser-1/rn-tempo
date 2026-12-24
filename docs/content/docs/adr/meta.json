@@ -28,6 +28,7 @@
     "026-server-in-projects",
     "027-portal-access",
     "028-content-publishing",
-    "029-strapi-behind-the-api"
+    "029-strapi-behind-the-api",
+    "030-cms-choice-in-tempo-json"
   ]
 }

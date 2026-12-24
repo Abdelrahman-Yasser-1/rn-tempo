@@ -1,0 +1,28 @@
+---
+title: "ADR-030: A project records which CMS it chose"
+description: "Why --cms is saved in .tempo.json and Strapi's files are left out by default"
+---
+
+- **Status:** accepted · 2026-12-24
+- **Changes contract:** `.tempo.json` (C8) gets the optional field `cms`
+
+## Context
+
+A project with a server can take its content from the portal or from [Strapi](/docs/adr/029-strapi-behind-the-api). Strapi's files are of no use to a project that did not choose it. `tempo upgrade` builds the old and the new release again to find what changed, so it has to know which files the project started with.
+
+## Decision
+
+- `create-tempo-app --cms builtin|strapi` chooses. It needs `--with-backend`, and `builtin` is the default.
+- `.tempo.json` records the answer as `cms`. The field is optional, and a project without it counts as `builtin`.
+- Only a project with `strapi` gets `server/strapi/` and the files that start it. Compose reads them without another flag.
+- The switch that the running API obeys stays `CMS_SOURCE`, in its environment.
+
+## Consequences
+
+- `tempo upgrade` updates Strapi's files in the projects that have them, and never adds them to the others.
+- Changing the choice later is a manual step, described on the [Strapi page](/docs/server/strapi).
+
+## Alternatives
+
+- **Copy Strapi's files to everybody and switch with a variable:** no field to record, but every project would carry a second project with its own packages to keep up to date.
+- **Look for the folder `server/strapi`:** nothing to record either. A team that deletes the folder would then be asked nothing and told nothing, and the answer would depend on leftovers.

@@ -9,14 +9,16 @@ The app does not notice the difference. It asks the server's API, and the API as
 
 ## Start it
 
-You need Docker.
+You need Docker. For a new project, name Strapi when you create it:
 
 ```sh
-cd server
-mv compose.strapi.yaml compose.override.yaml   # Compose now reads it by itself
-yarn setup                                     # writes the secrets of both sides
+npx create-tempo-app@next Demo --with-backend --cms strapi
+cd Demo/server
+yarn setup                                # writes the secrets of both sides
 docker compose --profile dev up --build
 ```
+
+Until the first release, use `yarn create:local` [from a clone](/docs/getting-started/create-project#before-the-first-release).
 
 Open `https://localhost:8444/admin` and make the first account.
 
@@ -90,12 +92,15 @@ If you install one of Strapi's upload providers for a bucket, the app loads the 
 | `STRAPI_TOKEN` | The same as Strapi's |
 | `STRAPI_ADMIN_URL` | Where the team opens it: `https://cms.example.com/admin` |
 
+## Add it to a project that has a server
+
+1. Create a second project with `--cms strapi`, next to yours.
+2. Copy these from it: `server/strapi/`, `server/compose.override.yaml`, `server/docker/strapi.Dockerfile` and `server/docker/strapi.caddy`.
+3. Set `"cms": "strapi"` in `.tempo.json`, so that `tempo upgrade` updates them.
+4. Run `yarn setup` again. It keeps the secrets that you have.
+
 ## Go back to the portal
 
-```sh
-mv compose.override.yaml compose.strapi.yaml
-```
-
-Outside Docker, set `CMS_SOURCE=builtin`. The portal shows its content pages again, with everything that was there before. Nothing is copied between the two, so move entries by hand.
+Remove `compose.override.yaml`. Outside Docker, set `CMS_SOURCE=builtin`. When you no longer need Strapi, delete `strapi/` and `docker/strapi.*` too, and set `"cms": "builtin"` in `.tempo.json`. The portal shows its content pages again, with everything that was there before. Nothing is copied between the two, so move entries by hand.
 
 Why it works this way: [ADR-029](/docs/adr/029-strapi-behind-the-api).
