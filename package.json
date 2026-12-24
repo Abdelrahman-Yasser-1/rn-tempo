@@ -23,7 +23,8 @@
     "lint:links": "node scripts/check-links.mjs",
     "test:scripts": "node --test \"scripts/__tests__/*.test.mjs\"",
     "changeset": "changeset",
-    "release": "changeset publish"
+    "version:packages": "changeset version && node scripts/template-version.mjs sync && yarn install --mode=update-lockfile",
+    "release": "yarn build:tools && changeset publish && node scripts/template-version.mjs tag"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
