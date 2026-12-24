@@ -2,5 +2,5 @@
   "title": "Getting started",
   "description": "Prerequisites, creating a project and running each environment.",
   "icon": "rocket",
-  "pages": ["index", "prerequisites", "create-project", "run-envs", "troubleshooting"]
+  "pages": ["index", "prerequisites", "create-project", "run-envs", "server", "troubleshooting"]
 }

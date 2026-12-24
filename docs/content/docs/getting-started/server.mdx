@@ -1,0 +1,57 @@
+---
+title: Start with a server
+description: Create an app with its own API and run both on your computer.
+---
+
+A new project gets its answers from [Mockrain](/docs/backend), a local stand-in for an API. If you also want a real API, create the project with `--with-backend`.
+
+## 1. Create the project
+
+```sh
+npx create-tempo-app@next Demo --with-backend
+```
+
+Until the first release, use `yarn create:local Demo --with-backend` [from a clone](/docs/getting-started/create-project#before-the-first-release).
+
+## 2. Start the API
+
+You need Node 24.11 or newer, and no Docker.
+
+```sh
+cd Demo
+yarn server setup       # once: writes server/api/.env
+yarn server db:local    # a PostgreSQL database. Leave it running
+```
+
+In a second terminal:
+
+```sh
+yarn server seed        # once: a demo user, products and announcements
+yarn server dev         # http://localhost:4000
+```
+
+Open `http://localhost:4000/docs`. You should see every endpoint.
+
+## 3. Point the app at it
+
+In `.env.dev`, set the address:
+
+```sh
+API_BASE_URL=http://localhost:4000/api/v1
+```
+
+Then build the app:
+
+```sh
+yarn ios:dev
+```
+
+On Android, first run `adb reverse tcp:4000 tcp:4000`, so that `localhost` on the emulator is your computer. Then run `yarn android:dev`.
+
+Sign in with `emilys` / `emilyspass`. In the terminal of the API you see a line for each request.
+
+## Next
+
+- [How the API is built](/docs/server/api), and how to add an endpoint
+- [Run it in Docker](/docs/server/docker)
+- [Deploy it](/docs/recipes/deploy-server)
