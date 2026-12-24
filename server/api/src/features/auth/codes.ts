@@ -63,7 +63,14 @@ export function createCodes({ env, db, clock, mailer, logger }: AppDeps) {
     if (counted.length === 0 || !sameHash(codeHash, keyedHash(key, code))) {
       return false;
     }
-    await codes.where({ id }).updateAll({ consumedAt: now });
+    // Another try can have come between the two steps, so only the one that marks the code gets in.
+    const marked = await codes
+      .where({ id, codeHash })
+      .where((code) => code.consumedAt.isNull())
+      .updateAll({ consumedAt: now });
+    if (marked.length === 0) {
+      return false;
+    }
     if (purpose === 'register') {
       await db.orm.public.User.where({ email: target }).updateAll({ emailVerifiedAt: now });
     }
