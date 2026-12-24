@@ -35,7 +35,7 @@ it('AC-B-6: signs in with email, password and code, and out again', async () => 
 
   await fill(user, { Code: codeFor(backend.api, person.key) });
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
-  await heading('There is nothing here for your role yet');
+  await heading('Content');
   await user.click(screen.getByRole('button', { name: 'Sign out' }));
   await heading('Sign in to the portal');
 });

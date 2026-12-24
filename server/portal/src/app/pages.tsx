@@ -4,6 +4,10 @@ import type { ReactNode } from 'react';
 import { AdminsPage } from '../features/admins/AdminsPage.tsx';
 import { AppSettingsPage } from '../features/app-settings/AppSettingsPage.tsx';
 import { AuditPage } from '../features/audit/AuditPage.tsx';
+import { ContentTypePage } from '../features/content-types/ContentTypePage.tsx';
+import { ContentTypesPage } from '../features/content-types/ContentTypesPage.tsx';
+import { ContentPage } from '../features/content/ContentPage.tsx';
+import { EntryPage } from '../features/content/EntryPage.tsx';
 import { FlagsPage } from '../features/flags/FlagsPage.tsx';
 import { OverviewPage } from '../features/overview/OverviewPage.tsx';
 import { UserPage } from '../features/users/UserPage.tsx';
@@ -30,6 +34,19 @@ export const pages: readonly Page[] = [
   },
   { path: 'users', label: 'users', permission: 'users:read', element: <UsersPage /> },
   { path: 'users/:id', permission: 'users:read', element: <UserPage /> },
+  { path: 'content', label: 'content', permission: 'content:read', element: <ContentPage /> },
+  { path: 'content/:id', permission: 'content:read', element: <EntryPage /> },
+  {
+    path: 'content-types',
+    label: 'contentTypes',
+    permission: 'content-types:write',
+    element: <ContentTypesPage />,
+  },
+  {
+    path: 'content-types/:name',
+    permission: 'content-types:write',
+    element: <ContentTypePage />,
+  },
   {
     path: 'app-settings',
     label: 'appSettings',

@@ -5,16 +5,22 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { register } from '../../../api/test/api.ts';
 import { heading, open, startBackend, type Backend } from '../../test/portal.tsx';
+import { send } from '../../test/send.ts';
 import { ar } from '../shared/i18n/ar.ts';
 import { en } from '../shared/i18n/en.ts';
 import { changeLanguage } from '../shared/i18n/i18n.ts';
 
 let backend: Backend;
 let userId: number;
+let entryId: number;
 
 beforeAll(async () => {
   backend = await startBackend();
   userId = (await register(backend.api)).id;
+  await backend.enter('owner');
+  const values = { en: { title: 'Hello', body: '# Heading\n\n- one' } };
+  await send('POST', '/admin/content', { type: 'announcement', slug: 'hello', values });
+  entryId = (await backend.api.db.orm.public.ContentEntry.first())?.id ?? 0;
 });
 
 afterAll(() => backend.stop());
@@ -23,18 +29,29 @@ afterEach(() => {
   changeLanguage('en');
 });
 
-const ALL = ['Overview', 'Users', 'App settings', 'Feature flags', 'Admins', 'Audit log'];
+const ALL = [
+  'Overview',
+  'Users',
+  'Content',
+  'Content types',
+  'App settings',
+  'Feature flags',
+  'Admins',
+  'Audit log',
+];
 /** Written by hand from the table in the spec, so that it can disagree with the code. */
 const MENU: Record<Role, readonly string[]> = {
   owner: ALL,
-  admin: ['Overview', 'Users', 'App settings', 'Feature flags'],
-  editor: [],
+  admin: ['Overview', 'Users', 'Content', 'Content types', 'App settings', 'Feature flags'],
+  editor: ['Content'],
   support: ['Users'],
-  viewer: ['Overview', 'Audit log'],
+  viewer: ['Overview', 'Content', 'Audit log'],
 };
 const ADDRESS: Record<string, string> = {
   Overview: '/overview',
   Users: '/users',
+  Content: '/content',
+  'Content types': '/content-types',
   'App settings': '/app-settings',
   'Feature flags': '/flags',
   Admins: '/admins',
@@ -45,7 +62,7 @@ describe.each(Object.entries(MENU))('AC-B-11: %s', (role, menu) => {
   it('sees the pages of the role and starts on the first', async () => {
     await backend.enter(role as Role);
     open('/');
-    await heading(menu[0] ?? 'There is nothing here for your role yet');
+    await heading(menu[0] ?? '');
     const links = within(screen.getByRole('navigation', { name: 'Pages' })).queryAllByRole('link');
     expect(links.map(({ textContent }) => textContent)).toEqual(menu);
   });
@@ -78,6 +95,8 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
   it.each([
     ...Object.values(ADDRESS),
     '/users/one',
+    '/content/one',
+    '/content-types/announcement',
     '/sign-in',
     '/invite#wrong-token-of-an-invite',
   ])('%s is usable with a screen reader', async (path) => {
@@ -88,7 +107,9 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
     } else {
       await backend.enter('owner');
     }
-    const { container } = open(path.replace('one', String(userId)));
+    const { container } = open(
+      path.replace('/users/one', `/users/${userId}`).replace('/content/one', `/content/${entryId}`),
+    );
     await screen.findByRole('heading', { level: 1 });
     const { loading } = (language === 'ar' ? ar : en).common;
     await expect.poll(() => screen.queryByText(loading)).toBeNull();

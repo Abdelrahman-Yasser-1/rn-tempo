@@ -31,6 +31,8 @@ export function useErrorText(): (error: Error) => string {
         return t('errors.forbidden');
       case 404:
         return t('errors.notFound');
+      case 409:
+        return t('errors.conflict');
       case 429:
         return t('errors.tooMany');
       default:
@@ -42,6 +44,17 @@ export function useErrorText(): (error: Error) => string {
 export function ErrorNotice({ error }: { error: Error | null }) {
   const errorText = useErrorText();
   return error && <Notice tone="error">{errorText(error)}</Notice>;
+}
+
+/** Two people changed the same thing. What this person typed stays on the page until they decide. */
+export function Conflict({ onLoad }: { onLoad: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className={styles['message']}>
+      <Notice tone="error">{t('conflict.text')}</Notice>
+      <Button onClick={onLoad}>{t('conflict.load')}</Button>
+    </div>
+  );
 }
 
 type QueryLike<T> = { data: T | undefined; error: Error | null; refetch: () => unknown };
