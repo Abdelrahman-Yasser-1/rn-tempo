@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { useSession, useSignOut, type Session } from '../features/session/session.ts';
 import { SignInPage } from '../features/session/SignInPage.tsx';
 import { LanguageSelect } from '../shared/i18n/LanguageSelect.tsx';
+import { Brand } from '../shared/ui/Brand.tsx';
 import { ErrorNotice, QueryView } from '../shared/ui/Message.tsx';
 import { pages } from './pages.tsx';
 import styles from './Shell.module.css';
@@ -33,12 +34,8 @@ function SignedIn({ session }: { session: Session }) {
         {t('nav.skip')}
       </a>
       <div className={styles['rail']}>
-        <div className={styles['brand']}>
-          <div>
-            <strong>{t('portal')}</strong>
-            {/* Tells staging and production apart before somebody changes the wrong one. */}
-            <span dir="ltr">{window.location.host}</span>
-          </div>
+        <div className={styles['top']}>
+          <Brand />
           <button
             type="button"
             className={styles['menuButton']}

@@ -152,7 +152,7 @@
   padding: var(--space-md) var(--space-lg) var(--space-md) 0;
   border-block-end: 1px solid var(--divider);
   text-align: start;
-  vertical-align: top;
+  vertical-align: baseline;
 }
 
 :root[dir='rtl'] .table th,
@@ -199,6 +199,22 @@
   gap: var(--space-md);
 }
 
+/* The name of the portal and where it runs */
+.brand strong,
+.brand span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.brand strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.brand span {
+  font-size: 0.875rem;
+}
+
 /* A page */
 .page {
   display: grid;
@@ -218,12 +234,13 @@
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
 }
 
 .facts {
   display: grid;
-  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr);
   gap: var(--space-sm) var(--space-xl);
 }
 
@@ -249,12 +266,6 @@
   padding-block: var(--space-lg);
   border-block-start: 1px solid var(--border-strong);
   background: var(--background);
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-lg);
 }
 
 .switchLine {

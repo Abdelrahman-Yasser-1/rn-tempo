@@ -65,6 +65,7 @@ h2 {
 
 p {
   max-width: 65ch;
+  text-wrap: pretty;
 }
 
 button,
