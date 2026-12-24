@@ -137,3 +137,17 @@ export const changePassword = defineEndpoint({
   response: z.object(tokens),
   problems: { 422: 'The current password is wrong', ...TOO_MANY },
 });
+
+/** A POST, because some proxies drop the body of a DELETE. */
+export const deleteAccount = defineEndpoint({
+  id: 'auth.deleteAccount',
+  method: 'post',
+  path: '/auth/delete-account',
+  summary: 'Delete the own account, with everything that belongs to it',
+  tag: 'auth',
+  access: 'user',
+  body: z.object({ password: oldPasswordInput }),
+  status: 200,
+  response: z.object({ success: z.literal(true) }),
+  problems: { 422: 'The password is wrong', ...TOO_MANY },
+});

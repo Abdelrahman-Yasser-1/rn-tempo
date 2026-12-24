@@ -1,5 +1,6 @@
 import {
   changePassword,
+  deleteAccount,
   forgotPassword,
   getMe,
   login,
@@ -98,6 +99,16 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
       const session = await passwords.change(user.id, body, mailLanguage(request));
       const accessToken = await sessions.signAccessToken(session);
       return { accessToken, refreshToken: session.refreshToken };
+    },
+    limitGuesses,
+  );
+
+  mount(
+    deleteAccount,
+    async ({ user, body }) => {
+      await passwords.confirm(user.id, body.password, 'password');
+      await users.remove(user.id);
+      return { success: true as const };
     },
     limitGuesses,
   );

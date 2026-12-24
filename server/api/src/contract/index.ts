@@ -2,6 +2,7 @@ import type { Endpoint } from './endpoint.ts';
 import { getAppConfig } from './app-config.ts';
 import {
   changePassword,
+  deleteAccount,
   forgotPassword,
   getMe,
   login,
@@ -27,6 +28,7 @@ export const endpoints: readonly Endpoint[] = [
   resendCode,
   resetPassword,
   changePassword,
+  deleteAccount,
   addUser,
   updateUser,
   listProducts,
