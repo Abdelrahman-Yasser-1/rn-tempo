@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { pathExists, walkFiles } from '../src/lib/fs-utils.ts';
 import { isValidAppName, isValidBundleId, kebabCase, renameProject, type AppIdentity } from '../src/lib/rename.ts';
-import { copyTemplate, makeTempDir } from './helpers.ts';
+import { copyTemplate, makeTempDir, TEMPLATE_DIR } from './helpers.ts';
 
 const FROM: AppIdentity = {
   name: 'TempoApp',
@@ -79,13 +79,18 @@ describe('renameProject on the real template', () => {
     expect(gradle).toContain('tempoAllowDebugSigning');
     expect(await read('ios/Config/Dev.shared.xcconfig')).toContain('PRODUCT_BUNDLE_IDENTIFIER = io.acme.shop.dev');
     expect(await read('ios/Config/Prod.shared.xcconfig')).toContain('APP_URL_SCHEME = acme-shop');
-    expect(await read('.env.dev')).toContain('DEEP_LINK_SCHEME=acme-shop-dev');
     const flow = await read('e2e/flows/deeplink-settings.yaml');
     expect(flow).toContain('${LINK_SCHEME || "acme-shop-dev"}');
     expect(flow).toContain('${APP_ID || "io.acme.shop.dev"}');
     expect(JSON.parse(await read('app.json'))).toEqual({ name: 'AcmeShop', displayName: 'Acme Shop' });
     expect(JSON.parse(await read('package.json')).name).toBe('acme-shop');
     expect(await read('package.json')).toContain('--project ios/AcmeShop.xcodeproj --target AcmeShop');
+  });
+
+  it('changes only the link scheme in an env file', async () => {
+    // `tempo` is also a value of its own there: CMS_PROVIDER=tempo.
+    const template = await readFile(path.join(TEMPLATE_DIR, '.env.dev'), 'utf8');
+    expect(await read('.env.dev')).toBe(template.replace('DEEP_LINK_SCHEME=tempo-dev', 'DEEP_LINK_SCHEME=acme-shop-dev'));
   });
 
   it('keeps the contract package scope untouched', async () => {

@@ -76,9 +76,16 @@ function isSchemeFile(rel: string): boolean {
     base.endsWith('.gradle') ||
     base === 'ios-envs.rb' ||
     base === 'icons.mjs' ||
-    rel.startsWith('e2e/') ||
-    base.startsWith('.env')
+    rel.startsWith('e2e/')
   );
+}
+
+/** Replaces URL schemes where they can stand. */
+function renameSchemes(rel: string, text: string, replace: (text: string) => string): string {
+  if (isSchemeFile(rel)) return replace(text);
+  if (!(rel.split('/').pop() ?? '').startsWith('.env')) return text;
+  // One key of an env file holds the scheme. The same word can be the value of another: CMS_PROVIDER=tempo.
+  return text.replace(/^DEEP_LINK_SCHEME=.*$/gm, (line) => replace(line));
 }
 
 function schemeRules(from: AppIdentity, to: AppIdentity): Rule[] {
@@ -123,7 +130,7 @@ function renamePackageName(text: string, fromName: string, toName: string): stri
 
 /**
  * Renames an app in place: file contents (single pass, longest match first), schemes (only in
- * xcconfig, gradle, ios-envs.rb, icons.mjs and `.env*` files), then folders and files named after
+ * xcconfig, gradle, ios-envs.rb, icons.mjs, e2e and `.env*` files), then folders and files named after
  * the app and the Android source directories. `.tempo.json` is left to the caller, which rewrites it.
  */
 export async function renameProject(root: string, from: AppIdentity, to: AppIdentity): Promise<RenameResult> {
@@ -143,7 +150,7 @@ export async function renameProject(root: string, from: AppIdentity, to: AppIden
     if (!(await isTextFile(absolute))) continue;
     const text = await readFile(absolute, 'utf8');
     let next = replaceContent ? replaceContent(text) : text;
-    if (replaceSchemes && isSchemeFile(entry.rel)) next = replaceSchemes(next);
+    if (replaceSchemes) next = renameSchemes(entry.rel, next, replaceSchemes);
     if (entry.rel === 'package.json') next = renamePackageName(next, from.name, to.name);
     if (entry.rel === 'yarn.lock') {
       next = next.replaceAll(`"${kebabCase(from.name)}@workspace`, `"${kebabCase(to.name)}@workspace`);
