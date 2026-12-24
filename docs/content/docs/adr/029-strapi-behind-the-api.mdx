@@ -1,0 +1,34 @@
+---
+title: "ADR-029: Strapi stays behind the API"
+description: "Why the app never talks to Strapi, and why Strapi is a project of its own"
+---
+
+- **Status:** accepted · 2026-12-24
+
+## Context
+
+Some teams want Strapi and not the portal's content pages. The app reads content through one adapter, and an app that is in the stores cannot be changed quickly.
+
+## Decision
+
+- **The API reads from Strapi, and answers as it always does.** Both sources give their entries to the same function, which chooses the language. A test compares the two answers.
+- **The API asks for English entries together with their translations.** English is the base in both sources.
+- **A list in the code names the types and fields that the app may read.** The type in an address is public input, so it never becomes part of a request to Strapi.
+- **Answers are kept for 30 seconds,** and longer while Strapi does not answer.
+- **Pictures go through the API,** as in [ADR-028](/docs/adr/028-content-publishing).
+- **Strapi is a project of its own in `server/strapi`,** with its own lockfile. It needs React 18 where the portal uses 19, and it brings more than 700 MB of packages.
+- **`yarn setup` makes the token, and Strapi stores it when it starts.** It can only read.
+
+## Consequences
+
+- A project can change its mind without a new version of the app.
+- An `id` changes when an entry is published again, because Strapi replaces the published row. Links need the `slug`.
+- A new type needs a line in the API as well.
+- The token can also read drafts. The API always asks for published entries, and a test checks that.
+- Strapi has no second factor and, in the free edition, no audit log.
+
+## Alternatives
+
+- **An adapter for Strapi in the app:** one service less between them. The app would then depend on Strapi's own format, and Strapi would have to be public. It is still possible: see [CMS providers](/docs/recipes/cms-providers).
+- **A workspace next to the API and the portal:** one lockfile, but every project would install Strapi, and two versions of React would share a folder.
+- **A role for everybody in Strapi instead of a token:** no secret, but then everybody who finds the address can read all types.

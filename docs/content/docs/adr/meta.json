@@ -27,6 +27,7 @@
     "025-server-api-versioning",
     "026-server-in-projects",
     "027-portal-access",
-    "028-content-publishing"
+    "028-content-publishing",
+    "029-strapi-behind-the-api"
   ]
 }

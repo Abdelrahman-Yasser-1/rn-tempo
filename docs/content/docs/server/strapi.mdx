@@ -1,0 +1,101 @@
+---
+title: Strapi
+description: Let your team write content in Strapi instead of the portal, with no change in the app.
+---
+
+[Strapi](https://strapi.io) is a separate content system with its own admin. Choose it when your team already knows it, or when it needs content types with relations and components. For everybody else the portal's [content pages](/docs/server/content) are simpler, and there is one service less to run.
+
+The app does not notice the difference. It asks the server's API, and the API asks Strapi.
+
+## Start it
+
+You need Docker.
+
+```sh
+cd server
+mv compose.strapi.yaml compose.override.yaml   # Compose now reads it by itself
+yarn setup                                     # writes the secrets of both sides
+docker compose --profile dev up --build
+```
+
+Open `https://localhost:8444/admin` and make the first account.
+
+<Callout title="The first visitor becomes the owner" type="warn">
+  A new Strapi lets whoever opens its admin first make the owner account. On a public server, do this before anybody else can reach the address.
+</Callout>
+
+`yarn setup` writes one random token into `api/.env` and `strapi/.env`. Strapi stores it at every start as a token that can only read, so you never copy one by hand. To change it, put a new value in both files and restart both.
+
+## Write an announcement
+
+1. In Strapi, open **Content Manager**, then **Announcement**, and create an entry in English. The app shows only entries that are published in English.
+2. Choose another language at the top and translate it. A field that you leave empty shows the English text.
+3. Press **Publish** in each language. A language that is not published is not in the app.
+
+A change is in the app after 30 seconds at most, because the API keeps each answer that long. If Strapi is down, the API goes on sending the last answer it has.
+
+## What is different from the portal
+
+| | Portal | Strapi, free edition |
+| --- | --- | --- |
+| Accounts | The portal's | Its own |
+| Second factor | Every account | None |
+| Audit log | Yes | Enterprise plan |
+| Old versions | All of them | Growth plan, for 14 days |
+| Start and end times | Yes | Start times with Releases, from the Growth plan |
+| Single sign-on | No | Enterprise plan, or an add-on to Growth |
+| Review steps | No | Enterprise plan |
+| Relations and components | No | Yes, but the API passes on only the kinds of field below |
+| A corrected entry | Keeps its date | Gets a new date, and moves to the top |
+
+The plans are those of December 2026 and Strapi 5.67. See [Strapi's list](https://docs.strapi.io/cms/features) for today's.
+
+Two more things to know:
+
+- **Use the address (`slug`) in links, not the `id`.** Strapi gives an entry a new `id` each time it is published.
+- **The portal** shows a link to Strapi in place of its content pages. The overview does not count content.
+
+## Add a type
+
+1. Run Strapi in development, where its **Content-Type Builder** can change files. It needs a PostgreSQL database called `strapi`; its address is `DATABASE_URL` in `strapi/.env`.
+
+   ```sh
+   cd server/strapi
+   yarn install
+   yarn develop
+   ```
+
+2. Add the type with **Internationalization** and **Draft & publish** turned on, and a `slug` field that is not translated.
+3. List it in `server/api/src/features/content/strapi/types.ts`, with the fields that the app may see. Everything else in Strapi stays private.
+
+The API passes on these kinds: `text`, `markdown` (Strapi's **Rich text (Markdown)**, not **Blocks**), `image`, `link`, `date`, `boolean` and `select`.
+
+## Pictures
+
+The API sends Strapi's pictures to the app, so phones never need to reach Strapi. It passes on PNG, JPEG, WebP and GIF files. They are in the volume `uploads`; make a backup of it together with the database.
+
+If you install one of Strapi's upload providers for a bucket, the app loads the pictures from the address that the provider returns. That address has to be public and start with `https://`.
+
+## Deploy it
+
+- Build the image: `docker build -f docker/strapi.Dockerfile -t my-strapi strapi`.
+- Give Strapi its own address with HTTPS, such as `https://cms.example.com`. Set `PUBLIC_URL` to it, and `BEHIND_PROXY=true`.
+- Give it its own database, a volume at `/strapi/public/uploads`, and the variables from `strapi/.env`.
+- Set these for the API:
+
+| Variable | Value |
+| --- | --- |
+| `CMS_SOURCE` | `strapi` |
+| `STRAPI_URL` | Where the API reaches Strapi. It can be a private address |
+| `STRAPI_TOKEN` | The same as Strapi's |
+| `STRAPI_ADMIN_URL` | Where the team opens it: `https://cms.example.com/admin` |
+
+## Go back to the portal
+
+```sh
+mv compose.override.yaml compose.strapi.yaml
+```
+
+Outside Docker, set `CMS_SOURCE=builtin`. The portal shows its content pages again, with everything that was there before. Nothing is copied between the two, so move entries by hand.
+
+Why it works this way: [ADR-029](/docs/adr/029-strapi-behind-the-api).
