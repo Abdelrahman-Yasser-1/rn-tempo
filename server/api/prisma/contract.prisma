@@ -82,19 +82,61 @@ model AppConfig {
   updatedAt DateTime @onCreate(now()) @onUpdate(now())
 }
 
+/// What an entry can hold. Admins define types in the portal.
+model ContentType {
+  /// `announcement`. The app asks for entries with it.
+  name   String @id
+  /// `[{ "name": "title", "kind": "text", … }]`. See `contract/admin/content-types.ts`.
+  fields Json
+}
+
 model ContentEntry {
-  id          Int       @id @default(autoincrement())
-  type        String
-  slug        String
-  /// Field values per locale: `{ "en": { "title": "…" }, "ar": { … } }`.
-  values      Json
-  /// `null` is a draft.
-  publishedAt DateTime?
-  publishAt   DateTime?
-  expireAt    DateTime?
-  updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
+  id               Int              @id @default(autoincrement())
+  type             String
+  slug             String
+  /// What the app shows, per locale: `{ "en": { "title": "…" }, "ar": { … } }`.
+  values           Json
+  /// `null` is a draft. The start, and the order in the app.
+  publishedAt      DateTime?
+  publishAt        DateTime?
+  expireAt         DateTime?
+  /// When the app's text changed the last time.
+  updatedAt        DateTime         @onCreate(now())
+  /// The newest text. Only the portal shows it, until somebody publishes it.
+  draft            Json             @default(json`{}`)
+  /// The number of the version in `draft`.
+  version          Int              @default(1)
+  /// The number of the version in `values`.
+  publishedVersion Int?
+  savedAt          DateTime         @default(now()) @onCreate(now())
+  versions         ContentVersion[]
 
   @@unique([type, slug])
+}
+
+/// Every text that was ever saved. Rows are only added, and go with their entry.
+model ContentVersion {
+  id        Int          @id @default(autoincrement())
+  entryId   Int
+  number    Int
+  values    Json
+  /// The name of the admin. It stays readable when the admin goes.
+  savedBy   String
+  savedAt   DateTime     @default(now()) @onCreate(now())
+  entry     ContentEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, number])
+}
+
+/// An uploaded picture. The bytes are where `MEDIA_URL` says.
+model Media {
+  /// A random name with an extension. It is also the address, so nobody can guess one.
+  name      String   @id
+  type      String
+  width     Int
+  height    Int
+  savedBy   String
+  createdAt DateTime @default(now()) @onCreate(now())
 }
 
 /// A person who may use the portal. Not a user of the app.
