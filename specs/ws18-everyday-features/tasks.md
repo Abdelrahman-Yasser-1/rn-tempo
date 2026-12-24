@@ -39,7 +39,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 ## Phase E: motion (`ws18/e-motion`)
 - [ ] T18.E1 (AC-M-1, AC-M-2) One file with durations and springs, and the rules in `ai/rules/styling.md`.
 - [ ] T18.E2 (AC-M-1) Movement for: wrong input, finished steps, rows that leave, sections that open, placeholders that become content, counters, onboarding.
-- [ ] T18.E3 Docs: `architecture/motion`.
+- [ ] T18.E3 Forms, found while trying phase A on an iPhone: the code field loses digits when somebody types fast, so it becomes one input behind the six boxes. The Next key goes to the next field.
+- [ ] T18.E4 Docs: `architecture/motion`.
 
 ## Phase F: settings (`ws18/f-settings`)
 - [ ] T18.F1 Settings in groups, with the person on top.
