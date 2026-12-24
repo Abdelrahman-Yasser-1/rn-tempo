@@ -21,6 +21,7 @@ yarn jest src/features/settings/screens/ThemeScreen
 | `src/test-utils/factories/` | Build test data |
 | `src/test-utils/seed.ts` | Values the backend starts with, such as the demo user |
 | `src/test-utils/msw/server.ts` | Changes the answer of one request |
+| `src/test-utils/requests.ts` | Waits for requests that a test left running, before the backend stops |
 
 A test sits next to the file it tests: `ThemeScreen.test.tsx` beside `ThemeScreen.tsx`.
 
