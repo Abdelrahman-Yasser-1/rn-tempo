@@ -55,11 +55,15 @@ the first commit. It is skipped, with a line in `notes`, when you pass
 `--skip-install`, when you picked no AI tool or when the template has no such script.
 A failing sync only adds a note. Run `yarn tempo ai sync` yourself later.
 
+Then it runs `yarn format`. A project name that is longer or shorter than `TempoApp` moves
+line breaks and table columns, and `yarn verify` checks the format. With `--skip-install`,
+run it yourself after `yarn install`.
+
 ### JSON output
 
 `--json` needs the name and never prompts. `steps` lists the pipeline steps that ran,
 in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `git init`,
-`install`, `pods`, `ai sync`, `git commit`. `notes` explains each skipped optional step.
+`install`, `pods`, `ai sync`, `format`, `git commit`. `notes` explains each skipped optional step.
 
 ```json
 {
@@ -75,7 +79,7 @@ in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `git in
   "steps": ["fetch", "rename", "features", "envs", "metadata"],
   "notes": ["ai sync skipped: dependencies were not installed. Run `yarn tempo ai sync` after `yarn install`."],
   "postRemove": [],
-  "nextSteps": ["cd MyApp", "yarn install", "yarn pods", "yarn ios:dev   # or yarn android:dev"]
+  "nextSteps": ["cd MyApp", "yarn install", "yarn format", "yarn pods", "yarn ios:dev   # or yarn android:dev"]
 }
 ```
 
