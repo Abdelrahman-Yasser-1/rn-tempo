@@ -56,8 +56,8 @@ describe('serverSource', () => {
 describe('copyLocalServer', () => {
   it('leaves secrets, mail, data and build output behind', async () => {
     const source = path.join(root, 'server');
-    const files = ['package.json', 'api/.env.example', 'api/src/app.ts'];
-    const local = ['api/.env', 'api/.mail/1.txt', 'api/.media/1.png', 'api/.data/db', 'api/dist/server.mjs', 'api/coverage/a', 'node_modules/a/b.js', '.yarn/state.gz'];
+    const files = ['package.json', 'api/.env.example', 'api/src/app.ts', 'strapi/public/uploads/.gitkeep'];
+    const local = ['api/.env', 'api/.mail/1.txt', 'api/.media/1.png', 'api/.data/db', 'api/dist/server.mjs', 'api/coverage/a', 'node_modules/a/b.js', '.yarn/state.gz', 'strapi/.env', 'strapi/.strapi/client/app.js', 'strapi/public/uploads/me.jpg'];
     for (const file of [...files, ...local]) {
       await mkdir(path.dirname(path.join(source, file)), { recursive: true });
       await writeFile(path.join(source, file), 'x');
@@ -77,6 +77,9 @@ describe('createProject --with-backend', () => {
       expect(await pathExists(path.join(result.dir, file)), file).toBe(true);
     }
     expect(await pathExists(path.join(result.dir, 'server/api/.env'))).toBe(false);
+    expect((await readTempoJson(result.dir)).cms).toBe('builtin');
+    expect(await read('server/api/.env.example')).toMatch(/^CMS_SOURCE=builtin$/m);
+    expect(await read('.github/workflows/server-images.yml')).not.toMatch(/target: strapi/);
     // Strapi is hundreds of packages. Nobody gets it without asking for it.
     expect(await pathExists(path.join(result.dir, 'server/strapi'))).toBe(false);
     expect(await pathExists(path.join(result.dir, 'server/compose.strapi.yaml'))).toBe(false);
@@ -88,6 +91,17 @@ describe('createProject --with-backend', () => {
     expect(await read('eslint.config.mjs')).toContain("'server',");
     expect(await read('jest.config.js')).toContain("'<rootDir>/server/'");
     expect(JSON.parse(await read('knip.json')).ignore).toEqual(['server/**']);
+  });
+
+  it('AC-B-13: --cms strapi adds Strapi, ready for Compose and for the API', async () => {
+    const result = await createProject(options({ backend: true, cms: 'strapi' }));
+    expect(await readTempoJson(result.dir)).toMatchObject({ backend: true, cms: 'strapi' });
+    for (const file of ['strapi/package.json', 'strapi/yarn.lock', 'docker/strapi.Dockerfile', 'docker/strapi.caddy', 'compose.override.yaml']) {
+      expect(await pathExists(path.join(result.dir, 'server', file)), file).toBe(true);
+    }
+    expect(await pathExists(path.join(result.dir, 'server/compose.strapi.yaml'))).toBe(false);
+    expect(await read('server/api/.env.example')).toMatch(/^CMS_SOURCE=strapi$/m);
+    expect(await read('.github/workflows/server-images.yml')).toContain('{ target: strapi, file: strapi.Dockerfile, context: server/strapi }');
   });
 
   it('puts the workflows where GitHub finds them, and only with ci-github', async () => {
@@ -123,6 +137,7 @@ describe('createProject --with-backend', () => {
   it('leaves no trace without the option', async () => {
     const result = await createProject(options({}));
     expect((await readTempoJson(result.dir)).backend).toBeUndefined();
+    expect((await readTempoJson(result.dir)).cms).toBeUndefined();
     expect(await pathExists(path.join(result.dir, 'server'))).toBe(false);
     expect(await pathExists(path.join(result.dir, '.github/workflows/server.yml'))).toBe(false);
     expect(JSON.parse(await read('package.json')).scripts.server).toBeUndefined();
