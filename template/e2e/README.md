@@ -5,7 +5,7 @@
 ```
 config.yaml   workspace settings
 flows/        one file per test
-subflows/     steps that several flows share: a clean start, signing in
+subflows/     steps that several flows share: a clean start, signing in, opening a link
 ```
 
 ## Run on Android
@@ -36,6 +36,7 @@ The simulator shares your computer's network, so there is no port to forward.
 - Start with the `launch-clean` subflow, so a flow never depends on another one.
 - Find elements by `id`, which is the `testID` in the code (`<screen>.<element>`). Use text only to check what the user reads.
 - Name the file `<feature>-<what>.yaml` and list the acceptance criteria it covers under `tags:`. `yarn spec:check` counts them.
+- Android and iOS differ in small ways: use `open-link` to open a link (iOS asks first) and `assert-chosen` to check a radio button. Put a step for one platform under `when: platform:`.
 - After an action that loads something, use `extendedWaitUntil`. Never use a fixed wait.
 - Leave shared data as other flows expect it. The seeded user is `emilys`, and flows check the first name Emily.
 
