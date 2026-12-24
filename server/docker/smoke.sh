@@ -72,6 +72,33 @@ check 'it can keep pictures' picture \
   "$("${compose[@]}" exec -T "$api" sh -c 'echo picture > /pictures/check && cat /pictures/check')"
 check 'runs as the user node' 1000 "$("${compose[@]}" exec -T "$api" id -u)"
 
+# Only with `compose.strapi.yaml`: writes an announcement the way Strapi's admin does, and reads it like the app.
+if [ -f compose.override.yaml ]; then
+  strapi=https://localhost:8444
+  check 'Strapi runs as the user node' 1000 "$("${compose[@]}" exec -T strapi id -u)"
+  check 'its admin opens' 200 "$(status "$strapi/admin")"
+  admin=$(call --header 'Content-Type: application/json' "$strapi/admin/register-admin" \
+    --data '{"firstname":"Smoke","lastname":"Test","email":"smoke@team.example.com","password":"Correct-horse-1"}' | jq -r .data.token)
+  as_admin() { call --header "Authorization: Bearer $admin" "$@"; }
+  save() { as_admin --header 'Content-Type: application/json' --request "$1" "$strapi/content-manager/collection-types/api::announcement.announcement$2" --data "$3"; }
+
+  # The smallest PNG there is.
+  base64 -d >"$work/dot.png" <<<'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+  picture=$(as_admin --form "files=@$work/dot.png;type=image/png" "$strapi/upload" | jq '.[0].id')
+  entry=$(save POST '?locale=en' "{\"slug\":\"smoke\",\"title\":\"Hello\",\"body\":\"Text\",\"image\":$picture}" | jq -r .data.documentId)
+  save PUT "/$entry?locale=ar" '{"slug":"smoke","title":"مرحبا"}' >/dev/null
+  announcements="$base/api/v1/content/announcement"
+  check 'a draft in Strapi stays there' 0 "$(call "$announcements" | jq '.items | length')"
+  # The API keeps an answer for 30 seconds. Another page size is another question.
+  for locale in en ar; do save POST "/$entry/actions/publish?locale=$locale" '{}' >/dev/null; done
+  call "$announcements?locale=ar&limit=5" >"$work/arabic.json"
+  check 'its Arabic title arrives' 'مرحبا' "$(jq -r '.items[0].fields.title' "$work/arabic.json")"
+  check 'the rest is in English' '["body","image"]' "$(jq -c '.items[0].fallbackFields' "$work/arabic.json")"
+  # Not the same bytes: Strapi makes pictures smaller.
+  picture=$(jq -r '.items[0].fields.image.url' "$work/arabic.json")
+  check 'its picture arrives' image/png "$(call --output /dev/null --write-out '%{content_type}' "$picture")"
+fi
+
 if [ "$profile" = prod-like ]; then
   check 'documentation is hidden' 404 "$(status "$base/docs/")"
   check 'port 4000 is closed' 000 "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:4000/api/v1/health || true)"
