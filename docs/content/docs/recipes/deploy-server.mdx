@@ -1,0 +1,83 @@
+---
+title: Deploy the server
+description: Publish the server's images and run them on a host of your choice.
+---
+
+This recipe puts the [server](/docs/server) on the internet. It works with any host that runs containers and offers PostgreSQL.
+
+## Why it is not in the template
+
+Each host has its own way to describe a deployment, and your team may already have one. The server comes with images that any of them can run.
+
+<Callout title="Not run on a host" type="warn">
+  CI builds these images and uses the API in containers. The publish workflow and a deployment to a real host have not been tried. Start with staging.
+</Callout>
+
+## Before you start
+
+You need:
+
+- a PostgreSQL 18 database with backups turned on,
+- an SMTP account that sends mail,
+- a domain for the API, such as `api.example.com`. Your host adds HTTPS.
+
+## 1. Publish the images
+
+On GitHub, open **Actions**, choose **Publish server images**, and run it with a version such as `1.0.0`. It scans two images and puts them in your repository's packages:
+
+| Image | What it is for |
+| --- | --- |
+| `ghcr.io/<owner>/<repository>-server-api:1.0.0` | Runs the API |
+| `ghcr.io/<owner>/<repository>-server-tools:1.0.0` | Applies the migrations |
+
+They are built for Intel and AMD servers (`linux/amd64`).
+
+## 2. Set the variables
+
+Give them to the host as secrets. Do not put them in Git.
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` | `staging` or `prod` |
+| `DATABASE_URL` | The address of the database. Add `?sslmode=verify-full` if it is reached over the internet |
+| `AUTH_SECRET` | A new random value for each environment: `openssl rand -hex 32`. Changing it signs everyone out |
+| `MAIL_URL` | `smtps://user:password@host:465` |
+| `MAIL_FROM` | An address that your mail provider lets you send from |
+| `TRUST_PROXY` | How many proxies stand in front of the API. Usually `1` |
+
+`TRUST_PROXY` matters for the limit on wrong passwords. If it is too low, all users seem to come from one address and lock each other out. If it is too high, an attacker can invent addresses and guess without a limit.
+
+## 3. Apply the migrations
+
+Run the tools image once before each new version of the API. It needs only `DATABASE_URL`:
+
+```sh
+docker run --rm --env DATABASE_URL ghcr.io/<owner>/<repository>-server-tools:1.0.0
+```
+
+Many hosts call this a release command or a job. If it fails, do not start the new version.
+
+The old version keeps running while the migration is applied. So add a column in one release, and remove the old one in a later release.
+
+## 4. Start the API
+
+Run the API image with the variables above. It listens on port 4000, or on `PORT` if your host sets it.
+
+Use `/api/v1/health` as the health check. It also asks the database, so it answers 503 while the database is away. The API recovers by itself, without a restart.
+
+## 5. Point the app at it
+
+Set the address in the app's `.env.staging` or `.env.prod`, and build the app:
+
+```sh
+API_BASE_URL=https://api.example.com/api/v1
+```
+
+## Check it
+
+```sh
+curl https://api.example.com/api/v1/health          # {"status":"ok"}
+curl -o /dev/null -w '%{http_code}\n' https://api.example.com/docs/    # 404 in prod
+```
+
+Then register in the app with your own address, and check that the code arrives.

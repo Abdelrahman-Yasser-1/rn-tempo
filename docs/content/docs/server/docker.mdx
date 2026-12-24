@@ -1,0 +1,70 @@
+---
+title: Docker
+description: Run the API, its database and a mail catcher in containers, with development or production settings.
+---
+
+You do not need Docker to work on the server; [yarn db:local](/docs/server#start-it) is enough. Use it when you want the same PostgreSQL as production, or want to check the images before you deploy them.
+
+## Start it
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose. Stop `yarn db:local` first, because both use port 5432.
+
+```sh
+cd server
+yarn setup                              # once: writes api/.env
+docker compose --profile dev up --build
+```
+
+Add the demo data from a second terminal:
+
+```sh
+docker compose --profile dev run --rm migrate node scripts/seed.ts
+```
+
+There are two profiles. Run one at a time.
+
+| | `dev` | `prod-like` |
+| --- | --- | --- |
+| Settings | `APP_ENV=dev` | `APP_ENV=prod` |
+| `http://localhost:4000` | yes | no |
+| `https://localhost:8443` | yes | yes |
+| `/docs` | yes | no |
+
+`prod-like` shows how the API behaves in production, on your own computer. Do not use this file on a public server: its database password is `postgres`.
+
+## What runs
+
+| Container | What it does |
+| --- | --- |
+| `postgres` | The database. The data stays in a volume when you stop the containers |
+| `migrate` | Applies the migrations, then ends. The API waits for it |
+| `api` | The API. It runs as a normal user, with a read-only file system |
+| `mail` | Catches every mail. Read the codes on `http://localhost:8025` |
+| `caddy` | Adds HTTPS |
+
+To start again with an empty database, run `docker compose --profile dev down --volumes`. This deletes the data.
+
+## Trust the certificate
+
+Caddy signs its own certificate, so your browser warns about it. To trust it, copy its root certificate out and add it to your computer:
+
+```sh
+docker compose --profile dev cp caddy:/data/caddy/pki/authorities/local/root.crt .
+```
+
+On a Mac, open `root.crt` in Keychain Access and set it to **Always Trust**. Delete the file afterwards.
+
+The API also answers on `https://api.tempo.test:8443` when you add `127.0.0.1 api.tempo.test` to `/etc/hosts`.
+
+## Check the images
+
+```sh
+docker/smoke.sh prod-like
+docker/smoke.sh dev
+```
+
+This builds the images and uses the API like a client: it registers a user, reads the code from the mail and confirms it. Then it removes the containers. It refuses to start if you already have a database from Compose, so it cannot delete your data.
+
+CI runs both, and scans the images with [Trivy](https://trivy.dev). A critical vulnerability fails the build.
+
+Next: [deploy the server](/docs/recipes/deploy-server).

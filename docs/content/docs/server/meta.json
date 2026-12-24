@@ -4,6 +4,7 @@
   "icon": "cloud",
   "pages": [
     "index",
-    "api"
+    "api",
+    "docker"
   ]
 }
