@@ -153,16 +153,16 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Docs: `backend/cms`.
 
 ## Phase H2: Strapi option (`ws15/h2-strapi`)
-- [ ] **T15.H4** (AC-B-13) Strapi 5 service in Compose, behind a profile or option, with a seed of content types and locales.
+- [x] **T15.H4** (AC-B-13) Strapi 5 service in Compose, behind a profile or option, with a seed of content types and locales.
   - Commit: `feat(docker): add optional strapi service`.
-- [ ] **T15.H5** (AC-B-13) Content pass-through in the API (`CMS_SOURCE=builtin|strapi`):
+- [x] **T15.H5** (AC-B-13) Content pass-through in the API (`CMS_SOURCE=builtin|strapi`):
   - map Strapi responses to the content shape
   - cache them
   - run a contract test against both sources
   - Commit: `feat(api): serve content from strapi when selected`.
-- [ ] **T15.H6** Portal hides its Content section and links to the Strapi admin when Strapi is selected.
+- [x] **T15.H6** Portal hides its Content section and links to the Strapi admin when Strapi is selected.
   - Commit: `feat(portal): link to strapi when it is the cms`.
-  - Docs: `backend/cms-strapi` (setup, what Community lacks, how to switch back).
+  - Docs: `server/strapi` (setup, what Community lacks, how to switch back).
 
 ## Phase I: CLI (`ws15/i-cli`)
 - [ ] **T15.I1** `create-tempo-app` gets the option `--cms builtin|strapi`, which applies with `--with-backend` and records `cms` in `.tempo.json`. (It no longer adds `@rn-tempo/dev-api` or `api/`: both were removed in T15.Z9.)
