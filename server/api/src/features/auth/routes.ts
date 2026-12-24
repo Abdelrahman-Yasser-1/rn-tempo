@@ -1,7 +1,9 @@
 import {
+  changePassword,
   forgotPassword,
   getMe,
   login,
+  logout,
   refresh,
   resendCode,
   resetPassword,
@@ -14,7 +16,6 @@ import type { Users } from '../users/users.ts';
 import type { Codes } from './codes.ts';
 import { mailLanguage } from './mails.ts';
 import type { Passwords } from './passwords.ts';
-import { passwordMatches } from '../../shared/secrets.ts';
 import type { Sessions } from './sessions.ts';
 
 type AuthDeps = Readonly<{
@@ -30,14 +31,11 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
   mount(
     login,
     async ({ body: { username, password, expiresInMins } }) => {
-      const user = await users.findByUsername(username);
-      const matches = await passwordMatches(user?.passwordHash, password);
-      if (!user || !matches || user.disabledAt) {
+      const user = await passwords.signIn(username, password);
+      if (!user) {
         throw new Problem(401, 'The username or password is wrong');
       }
-      const session = await sessions.open(user.id);
-      const accessToken = await sessions.signAccessToken(session, expiresInMins);
-      return { ...user, accessToken, refreshToken: session.refreshToken };
+      return { ...user, accessToken: await sessions.signAccessToken(user, expiresInMins) };
     },
     limitRequests(10, { failuresOnly: true }),
   );
@@ -49,6 +47,11 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
     }
     const accessToken = await sessions.signAccessToken(session);
     return { accessToken, refreshToken: session.refreshToken };
+  });
+
+  mount(logout, async ({ body }) => {
+    await sessions.end(body.refreshToken);
+    return { success: true as const };
   });
 
   mount(getMe, ({ user }) => users.get(user.id));
@@ -85,5 +88,15 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
       success: await passwords.reset(email, code, password),
     }),
     limitCodes,
+  );
+
+  mount(
+    changePassword,
+    async ({ user, body: { currentPassword, password } }) => {
+      const session = await passwords.change(user.id, currentPassword, password);
+      const accessToken = await sessions.signAccessToken(session);
+      return { accessToken, refreshToken: session.refreshToken };
+    },
+    limitRequests(10, { failuresOnly: true }),
   );
 }

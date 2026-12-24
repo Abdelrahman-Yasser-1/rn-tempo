@@ -9,8 +9,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 ## Phase A: account (`ws18/a-account`)
 - [x] T18.A1 Plan: this spec, amendment 67, C12, C13 and ADR-031.
 - [x] T18.A2 Server: a `reset-password` code survives the check, and `reset-password` uses it up, sets the password and ends every session in one transaction.
-- [ ] T18.A3 Server: `logout` ends the session of a refresh token, also when the access token has expired.
-- [ ] T18.A4 Server: `change-password` ends every session and answers with a new one. A wrong password is 422.
+- [x] T18.A3 Server: `logout` ends the session of a refresh token, also when the access token has expired.
+- [x] T18.A4 Server: `change-password` ends every session and answers with a new one. A wrong password is 422.
 - [ ] T18.A5 Server: `delete-account` removes the user, their sessions and their codes.
 - [ ] T18.A6 App: `ResetPassword` after the code screen. The code never appears in a link or a log. An expired code leads back to asking for a new one.
 - [ ] T18.A7 App: signing out tells the server with both tokens, without making the person wait. A forced sign-out and a deleted account do not.

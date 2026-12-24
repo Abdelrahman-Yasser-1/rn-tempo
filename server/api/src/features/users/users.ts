@@ -58,7 +58,6 @@ export function createUsers({ db }: Pick<AppDeps, 'db'>) {
     get,
     update,
     add: (user: NewUser) => refuseTaken(users.create(user).then((row) => row)),
-    findByUsername: (username: string) => users.first({ username }),
   };
 }
 

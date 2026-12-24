@@ -81,6 +81,10 @@ const cases: Record<string, Case> = {
     body: ({ refreshToken }) => ({ refreshToken }),
     parse: (body) => tokens.parse(body),
   },
+  'auth.logout': {
+    body: ({ refreshToken }) => ({ refreshToken }),
+    parse: parser(auth, 'SuccessResponseSchema'),
+  },
   'auth.me': { parse: parser(user, 'UserSchema') },
   'auth.forgotPassword': {
     body: ({ email }) => ({ email }),
@@ -97,6 +101,10 @@ const cases: Record<string, Case> = {
   'auth.resetPassword': {
     body: ({ email, password }) => ({ email, password, code: '123456' }),
     parse: parser(auth, 'SuccessResponseSchema'),
+  },
+  'auth.changePassword': {
+    body: ({ password }) => ({ currentPassword: password, password: 'new-horse-22' }),
+    parse: (body) => tokens.parse(body),
   },
   'users.add': {
     body: () => ({

@@ -51,15 +51,20 @@ export function createSessions(deps: Readonly<{ env: Env; db: Database; clock: C
       .sign(accessKey);
   }
 
-  async function open(userId: number): Promise<Rotation> {
-    return db.transaction(async (tx) => {
-      const { id: sessionId } = await tx.orm.public.Session.create({ userId });
-      return {
-        id: userId,
-        sessionId,
-        refreshToken: await addRefreshToken(tx.orm.public, sessionId),
-      };
-    });
+  async function open(tables: Tables, userId: number): Promise<Rotation> {
+    const { id: sessionId } = await tables.Session.create({ userId });
+    return { id: userId, sessionId, refreshToken: await addRefreshToken(tables, sessionId) };
+  }
+
+  /** Ends the session of a refresh token, also when the token was used or is too old. */
+  async function end(token: string): Promise<void> {
+    const tables = db.orm.public;
+    const found = await tables.RefreshToken.first({ tokenHash: keyedHash(refreshKey, token) });
+    if (found) {
+      await tables.Session.where({ id: found.sessionId })
+        .where((row) => row.revokedAt.isNull())
+        .updateAll({ revokedAt: clock() });
+    }
   }
 
   /**
@@ -131,5 +136,5 @@ export function createSessions(deps: Readonly<{ env: Env; db: Database; clock: C
     return { id: session.userId, sessionId };
   }
 
-  return { open, rotate, signAccessToken, authenticate };
+  return { open, end, rotate, signAccessToken, authenticate };
 }

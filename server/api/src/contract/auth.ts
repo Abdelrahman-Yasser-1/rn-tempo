@@ -4,6 +4,9 @@ import { defineEndpoint } from './endpoint.ts';
 import { emailInput, passwordInput, usernameInput, UserSchema } from './users.ts';
 
 const tokens = { accessToken: z.string(), refreshToken: z.string() };
+const refreshTokenInput = z.string().min(1).max(200);
+/** Not the rules for a new one: an old password can be older than the rules. */
+const oldPasswordInput = z.string().min(1).max(200);
 const purpose = z.enum(['register', 'reset-password']);
 const codeInput = z.string().regex(/^\d{6}$/);
 export type CodePurpose = z.infer<typeof purpose>;
@@ -19,7 +22,7 @@ export const login = defineEndpoint({
   access: 'public',
   body: z.object({
     username: usernameInput,
-    password: z.string().min(1).max(200),
+    password: oldPasswordInput,
     expiresInMins: z
       .number()
       .positive()
@@ -38,10 +41,22 @@ export const refresh = defineEndpoint({
   summary: 'Trade a refresh token for new tokens',
   tag: 'auth',
   access: 'public',
-  body: z.object({ refreshToken: z.string().min(1).max(200) }),
+  body: z.object({ refreshToken: refreshTokenInput }),
   status: 200,
   response: z.object(tokens),
   problems: { 401: 'The session has ended' },
+});
+
+export const logout = defineEndpoint({
+  id: 'auth.logout',
+  method: 'post',
+  path: '/auth/logout',
+  summary: 'End the session of a refresh token. A token that is not known gets the same answer',
+  tag: 'auth',
+  access: 'public',
+  body: z.object({ refreshToken: refreshTokenInput }),
+  status: 200,
+  response: z.object({ success: z.literal(true) }),
 });
 
 export const getMe = defineEndpoint({
@@ -108,4 +123,17 @@ export const resetPassword = defineEndpoint({
     success: z.boolean().meta({ description: '`false` when the code is wrong, used or too old' }),
   }),
   problems: TOO_MANY,
+});
+
+export const changePassword = defineEndpoint({
+  id: 'auth.changePassword',
+  method: 'post',
+  path: '/auth/change-password',
+  summary: 'Change the password. It ends every session, and answers with a new one',
+  tag: 'auth',
+  access: 'user',
+  body: z.object({ currentPassword: oldPasswordInput, password: passwordInput }),
+  status: 200,
+  response: z.object(tokens),
+  problems: { 422: 'The current password is wrong', ...TOO_MANY },
 });
