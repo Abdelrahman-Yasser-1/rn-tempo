@@ -117,7 +117,22 @@ it('shows 20 entries per page, newest first', async () => {
 });
 
 it('counts for the overview', async () => {
+  const [yesterday, tomorrow] = [-1, 1].map(
+    (days) => new Date(api.now().getTime() + days * 24 * 3600 * 1000),
+  );
+  const entry = { type: 'announcement', values: {}, publishedAt: yesterday };
+  await api.db.orm.public.ContentEntry.createAll([
+    { ...entry, slug: 'live' },
+    { ...entry, slug: 'scheduled', publishAt: tomorrow },
+    { ...entry, slug: 'ended', expireAt: yesterday },
+    { ...entry, slug: 'draft', publishedAt: null },
+  ]);
   const reply = await call(api, 'get', '/overview', owner.cookie);
-  expect(reply.body).toMatchObject({ disabledUsers: 1, maintenance: false, changedFlags: 1 });
+  expect(reply.body).toMatchObject({
+    disabledUsers: 1,
+    publishedEntries: 1,
+    maintenance: false,
+    changedFlags: 1,
+  });
   expect((reply.body as { users: number }).users).toBeGreaterThan(1);
 });

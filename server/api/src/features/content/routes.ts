@@ -7,6 +7,7 @@ import { getContent, listContent } from '../../contract/content.ts';
 import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 import { localize } from './localize.ts';
+import { liveEntries } from './state.ts';
 import { findFields } from './types.ts';
 
 /** The app requires a complete address, and an emulator reaches the API under another one. */
@@ -16,14 +17,7 @@ const mediaUrlFor =
     `${protocol}://${host}${baseUrl}/media/${name}`;
 
 export function contentRoutes(mount: Mount, { db, clock }: Pick<AppDeps, 'db' | 'clock'>): void {
-  /** Published, already due and not over. */
-  function visible(type: string) {
-    const now = clock();
-    return db.orm.public.ContentEntry.where({ type })
-      .where((entry) => entry.publishedAt.isNotNull())
-      .where((entry) => or(entry.publishAt.isNull(), entry.publishAt.lte(now)))
-      .where((entry) => or(entry.expireAt.isNull(), entry.expireAt.gt(now)));
-  }
+  const visible = (type: string) => liveEntries(db.orm.public, clock()).where({ type });
 
   async function fieldsOf(type: string) {
     const fields = await findFields(db.orm.public, type);
