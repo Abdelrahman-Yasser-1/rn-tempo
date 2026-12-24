@@ -13,6 +13,10 @@ const SessionSchema = z
     email: z.string(),
     role: RoleSchema,
     permissions: z.array(PermissionSchema),
+    strapiUrl: z
+      .url()
+      .optional()
+      .meta({ description: 'Where the team writes content, if that is not the portal' }),
   })
   .meta({ id: 'PortalSession' });
 

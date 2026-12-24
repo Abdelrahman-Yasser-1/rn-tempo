@@ -10,6 +10,9 @@ import { authRoutes } from './features/auth/routes.ts';
 import { createSessions } from './features/auth/sessions.ts';
 import { contentRoutes } from './features/content/routes.ts';
 import { databaseSource } from './features/content/source.ts';
+import { createStrapiClient } from './features/content/strapi/client.ts';
+import { strapiMediaRoutes } from './features/content/strapi/media.ts';
+import { strapiSource } from './features/content/strapi/source.ts';
 import { healthRoutes } from './features/health/routes.ts';
 import { mediaRoutes } from './features/media/routes.ts';
 import type { MediaStore } from './features/media/store.ts';
@@ -57,8 +60,15 @@ export function createApp(deps: AppDeps): Express {
   userRoutes(mount, { users, codes });
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
-  contentRoutes(mount, databaseSource(deps));
-  mediaRoutes(v1, deps);
+  const { STRAPI_URL: url, STRAPI_TOKEN: token } = env;
+  if (env.CMS_SOURCE === 'strapi' && url !== undefined && token !== undefined) {
+    const strapi = createStrapiClient({ url, token }, deps);
+    contentRoutes(mount, strapiSource(strapi));
+    strapiMediaRoutes(v1, strapi);
+  } else {
+    contentRoutes(mount, databaseSource(deps));
+    mediaRoutes(v1, deps);
+  }
   if (env.PORTAL_ORIGIN !== undefined && env.PORTAL_SECRET !== undefined) {
     v1.use(portalRouter(deps, { origin: env.PORTAL_ORIGIN, secret: env.PORTAL_SECRET }));
   }

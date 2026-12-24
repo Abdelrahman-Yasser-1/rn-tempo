@@ -16,7 +16,10 @@ export const getOverview = defineEndpoint({
       users: z.int(),
       newUsers: z.int().meta({ description: 'In the last seven days' }),
       disabledUsers: z.int(),
-      publishedEntries: z.int(),
+      publishedEntries: z
+        .int()
+        .optional()
+        .meta({ description: 'Not known when the team writes content in Strapi' }),
       maintenance: z.boolean(),
       changedFlags: z.int(),
     })

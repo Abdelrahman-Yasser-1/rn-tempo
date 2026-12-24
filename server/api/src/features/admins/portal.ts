@@ -26,9 +26,11 @@ export function portalRouter(deps: AppDeps, portal: Portal): Router {
   adminRoutes(mount, { ...deps, sessions, invites });
   userAdminRoutes(mount, deps);
   appConfigAdminRoutes(mount, deps);
-  contentAdminRoutes(mount, deps);
-  contentTypeRoutes(mount, deps);
-  mediaAdminRoutes(mount, deps);
+  if (deps.env.CMS_SOURCE === 'builtin') {
+    contentAdminRoutes(mount, deps);
+    contentTypeRoutes(mount, deps);
+    mediaAdminRoutes(mount, deps);
+  }
   reportRoutes(mount, deps);
   return router;
 }
