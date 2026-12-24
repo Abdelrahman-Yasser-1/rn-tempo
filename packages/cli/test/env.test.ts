@@ -55,7 +55,7 @@ describe('envScripts', () => {
 
   it('copies the scripts of the first env that has some, with the names of the new env', async () => {
     expect(envScripts(await templateScripts(), [dev, staging, prod], qa, 'TempoApp')).toEqual({
-      'android:qa': 'react-native run-android --main-activity .MainActivity --mode qaDebug --appIdSuffix beta',
+      'android:qa': 'node scripts/android-reverse.mjs --exec react-native run-android --main-activity .MainActivity --mode qaDebug --appIdSuffix beta',
       'android:qa:release': 'node scripts/icons-prune.mjs --exec sh -c "cd android && ./gradlew assembleQaRelease"',
       'android:qa:bundle': 'node scripts/icons-prune.mjs --exec sh -c "cd android && ./gradlew bundleQaRelease"',
       'ios:qa': 'react-native run-ios --scheme TempoApp-Qa --mode Debug-Qa',
@@ -111,7 +111,7 @@ describe('addEnv / removeEnv', () => {
     expect((await listEnvs(dir)).map((env) => env.name)).toEqual(['dev', 'staging', 'prod', 'qa']);
     expect(await readFile(path.join(dir, 'android/app/build.gradle'), 'utf8')).toContain('applicationIdSuffix ".qa"');
     const pkg = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
-    expect(pkg.scripts['android:qa']).toBe('react-native run-android --main-activity .MainActivity --mode qaDebug --appIdSuffix qa');
+    expect(pkg.scripts['android:qa']).toBe('node scripts/android-reverse.mjs --exec react-native run-android --main-activity .MainActivity --mode qaDebug --appIdSuffix qa');
     expect(pkg.scripts['ios:qa']).toBe('react-native run-ios --scheme TempoApp-Qa --mode Debug-Qa');
     expect(pkg.scripts['ios:envs']).toContain('--envs dev:Dev,staging:Staging,prod:Prod,qa:Qa --meta \'{"qa":');
     const envFile = await readFile(path.join(dir, '.env.qa'), 'utf8');
