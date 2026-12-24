@@ -80,7 +80,7 @@ If you install one of Strapi's upload providers for a bucket, the app loads the 
 
 ## Deploy it
 
-- Build the image: `docker build -f docker/strapi.Dockerfile -t my-strapi strapi`.
+- Publish the images as for [the rest of the server](/docs/recipes/deploy-server#1-publish-the-images). Strapi's is `ghcr.io/<owner>/<repository>-server-strapi`. To build it yourself, run `docker build -f docker/strapi.Dockerfile -t my-strapi strapi` in `server/`.
 - Give Strapi its own address with HTTPS, such as `https://cms.example.com`. Set `PUBLIC_URL` to it, and `BEHIND_PROXY=true`.
 - Give it its own database, a volume at `/strapi/public/uploads`, and the variables from `strapi/.env`.
 - Set these for the API:
