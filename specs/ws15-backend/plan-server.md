@@ -1,6 +1,6 @@
 # Server (part 1) implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** a project made with `--with-backend` has a real, deployable API that the app uses by changing only `API_BASE_URL`.
 
@@ -25,7 +25,7 @@
 | A taken username or email is 422 with `errors[].path` | The app shows 422 as "Some of the information you entered is invalid" and 409 as "Something went wrong" |
 | Lifetimes: access token 15 min, refresh token 30 days from its last use, code 10 min with 5 tries, resend 60 s | One place: `src/shared/env.ts` for the tokens, constants beside the code for the rest |
 | Rate limits count per IP address. Codes also have their own limits per email address: one a minute, five tries; `TRUST_PROXY` says how many proxies to trust | Behind Caddy every user would otherwise share one address |
-| The demo user, products and content need `yarn seed --demo`, which refuses to run with `APP_ENV=prod` | `emilys` / `emilyspass` must never exist in production. The app-config row is always created |
+| The demo user, products and content need `yarn seed`, which refuses to run with `APP_ENV=prod` | `emilys` / `emilyspass` must never exist in production. Without an app-config row the API answers with values that block nobody |
 | Nothing links to `packages/*` | `server/` must install inside a created project |
 
 ## Global constraints
@@ -119,7 +119,7 @@ Models: `User`, `Session`, `RefreshToken`, `OneTimeCode`, `Product`, `AppConfig`
 - [x] `AC-B-2:` a test signs in and calls every endpoint in the contract; the app's own schemas (`template/src/features/*/`, `services/remote-config`, `services/cms`) parse each reply, and lists must not be empty (the app skips invalid entries without an error). A new endpoint without a case fails the test. The app is found at `../../template/src` here and `../../src` in a created project; a schema whose module was removed is skipped by name.
 - [x] `yarn openapi` writes `openapi.json`; `yarn openapi --check` fails when it is stale. `/docs` shows it in dev and staging and is 404 in prod.
 - [x] CI job `Server (lint, typecheck, test)`, and one run of the same tests on PostgreSQL 18.
-- [x] The app on an Android emulator against the server: sign in, list, search, add, edit the profile.
+- [x] The app on an Android emulator against the server: sign in, list, search, edit the profile. Adding an item was not tried on a device; a test sends the app's whole form.
 - [x] Docs `server/index` and `server/api`. Commits: `test(api): check responses against the app contract`, `ci(backend): add api pipeline`, `docs(docs-content): …`.
 
 ## Phase E: `ws15/e-docker` (AC-B-1, AC-B-9)
