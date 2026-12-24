@@ -29,7 +29,7 @@ import {
 import { checkValues, keepFitting, own, titleOf, valuesSchema, type Values } from './fields.ts';
 import { addImageSizes } from './images.ts';
 import { stateOf } from './state.ts';
-import { allTypes, findFields } from './types.ts';
+import { allTypes, findFields, lockFields } from './types.ts';
 
 type EntryRow = Awaited<ReturnType<typeof lockEntry>>;
 
@@ -130,7 +130,7 @@ export function contentAdminRoutes(
   });
 
   mount.write(addEntry, async ({ admin, body: { type, slug, values } }, tables) => {
-    const fields = await fieldsOf(tables, type);
+    const fields = await lockFields(tables, type);
     const checked = await check(tables, fields, values);
     const row = await createEntry(tables, {
       type,

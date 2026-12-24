@@ -4,12 +4,13 @@ import { PAGE_SIZE } from '../../contract/admin/shared.ts';
 import type { AdminMount } from '../../shared/admin-mount.ts';
 import { secondsAfter } from '../../shared/clock.ts';
 import { readConfig } from '../app-config/config.ts';
+import { liveEntries } from '../content/state.ts';
 import type { Changes } from './audit.ts';
 
 const WEEK_SECONDS = 7 * 24 * 3600;
 
 export function reportRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 'db' | 'clock'>) {
-  const { User, ContentEntry, AuditEntry } = db.orm.public;
+  const { User, AuditEntry } = db.orm.public;
 
   mount.read(getOverview, async () => {
     const now = clock();
@@ -20,9 +21,9 @@ export function reportRoutes(mount: AdminMount, { db, clock }: Pick<AppDeps, 'db
     const { disabledUsers } = await User.where((row) => row.disabledAt.isNotNull()).aggregate(
       (total) => ({ disabledUsers: total.count() }),
     );
-    const { publishedEntries } = await ContentEntry.where((row) =>
-      row.publishedAt.isNotNull(),
-    ).aggregate((total) => ({ publishedEntries: total.count() }));
+    const { publishedEntries } = await liveEntries(db.orm.public, now).aggregate((total) => ({
+      publishedEntries: total.count(),
+    }));
     const config = await readConfig(db.orm.public);
     return {
       users,

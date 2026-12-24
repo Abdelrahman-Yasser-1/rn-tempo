@@ -10,7 +10,7 @@ import type { AdminMount } from '../../shared/admin-mount.ts';
 import type { Tables } from '../../shared/database.ts';
 import { violatedUnique } from '../../shared/database-errors.ts';
 import { Problem, type FieldError } from '../../shared/problem.ts';
-import { allTypes, findFields } from './types.ts';
+import { allTypes, lockFields } from './types.ts';
 
 type NewField = Omit<Field, 'locked'>;
 
@@ -50,16 +50,6 @@ export function contentTypeRoutes(mount: AdminMount, { db }: Pick<AppDeps, 'db'>
     return { name, fields: [...fields], entries };
   }
 
-  async function find(tables: Tables, name: string): Promise<Field[]> {
-    // Two admins who edit at once wait for each other.
-    await tables.ContentType.where({ name }).forNoKeyUpdate().first();
-    const fields = await findFields(tables, name);
-    if (!fields) {
-      throw new Problem(404, 'There is no such content type');
-    }
-    return fields;
-  }
-
   mount.read(listContentTypes, async () => {
     const types = await allTypes(db.orm.public);
     const items = [];
@@ -90,7 +80,7 @@ export function contentTypeRoutes(mount: AdminMount, { db }: Pick<AppDeps, 'db'>
   });
 
   mount.write(updateContentType, async ({ params: { name }, body }, tables) => {
-    const old = await find(tables, name);
+    const old = await lockFields(tables, name);
     const fields = merge(old, body.fields);
     await tables.ContentType.where({ name }).updateAll({ fields });
     return {
@@ -104,7 +94,7 @@ export function contentTypeRoutes(mount: AdminMount, { db }: Pick<AppDeps, 'db'>
   });
 
   mount.write(removeContentType, async ({ params: { name } }, tables) => {
-    const { fields, entries } = await view(tables, name, await find(tables, name));
+    const { fields, entries } = await view(tables, name, await lockFields(tables, name));
     if (entries > 0 || fields.some(({ locked }) => locked)) {
       throw new Problem(409, entries > 0 ? 'It has entries' : 'The app reads this type');
     }
