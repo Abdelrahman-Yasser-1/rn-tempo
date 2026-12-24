@@ -146,7 +146,7 @@ Read [`design.md`](design.md) and [`plan-server.md`](plan-server.md) first (amen
   - Commit: `feat(api): add content types and entries`.
 - [x] **T15.H2** (AC-B-10) Public read API: published entries only, locale fallback, ETag.
   - Commit: `feat(api): add public content read api`.
-- [ ] **T15.H3** (AC-B-10, AC-B-11) Portal Content section.
+- [x] **T15.H3** (AC-B-10, AC-B-11) Portal Content section.
   - Admins get the type editor.
   - Editors get the entry editor, preview, publish/schedule, and history with rollback.
   - Commits: `feat(portal): add content editor`, `feat(portal): add content types editor`.
