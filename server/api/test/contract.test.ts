@@ -145,11 +145,10 @@ it('AC-B-2: has a case for every endpoint', () => {
   expect(Object.keys(cases).sort()).toEqual(endpoints.map(({ id }) => id).sort());
 });
 
-it.each(endpoints)('AC-B-2: the app understands the answer of $id', async (endpoint) => {
+it.for(endpoints)('AC-B-2: the app understands the answer of $id', async (endpoint, { skip }) => {
   const { path: given, body, parse } = cases[endpoint.id] ?? { parse: undefined };
   if (!parse) {
-    // This project was created without the module.
-    return;
+    return skip('this project was created without the module that reads it');
   }
   const account = await signIn(api);
   const url = `/api/v1${given ?? endpoint.path.replace(':id', String(account.id))}`;
