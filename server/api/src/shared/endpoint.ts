@@ -88,7 +88,11 @@ export function createMount(router: Router, authenticate: Authenticate) {
     handle: (input: HandlerInput<A, P, Q, B>) => Promise<z.input<R>>,
     ...before: readonly RequestHandler[]
   ): void {
-    router[endpoint.method](endpoint.path, ...before, async (request, response) => {
+    const note: RequestHandler = (request, response, next) => {
+      response.locals['route'] = request.baseUrl + endpoint.path;
+      next();
+    };
+    router[endpoint.method](endpoint.path, note, ...before, async (request, response) => {
       const user = endpoint.access === 'user' ? await authenticate(request) : undefined;
       const input = {
         user,

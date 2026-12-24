@@ -73,6 +73,16 @@ it('returns the request id of the app, or its own', async () => {
   expect(wrong.get('x-request-id')).toMatch(/^[\da-f-]{36}$/);
 });
 
+it('logs the whole route pattern, also when the request fails', async () => {
+  api.log.length = 0;
+  await api.request.get('/api/v1/products/999999');
+  expect(JSON.parse(api.log[0] ?? '{}')).toMatchObject({
+    method: 'GET',
+    route: '/api/v1/products/:id',
+    status: 404,
+  });
+});
+
 it('AC-B-8: keeps passwords, tokens and addresses out of the log', async () => {
   api.log.length = 0;
   await api.request

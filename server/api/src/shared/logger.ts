@@ -48,7 +48,10 @@ export function createLogger(env: Pick<Env, 'LOG_LEVEL'>, destination?: Destinat
   );
 }
 
-/** One line per request: the route pattern, not the URL, because a URL can hold personal data. */
+/**
+ * One line per request: the route pattern, not the URL, because a URL can hold personal data. `mount`
+ * puts it in `response.locals.route`.
+ */
 export function requestLog(logger: Logger): RequestHandler {
   return (request, response, next) => {
     const given = request.get('x-request-id');
@@ -56,12 +59,12 @@ export function requestLog(logger: Logger): RequestHandler {
     const start = performance.now();
     response.setHeader('x-request-id', requestId);
     response.on('finish', () => {
-      const route: unknown = (request.route as { path?: unknown } | undefined)?.path;
+      const { route = null } = response.locals as { route?: string };
       logger.info(
         {
           requestId,
           method: request.method,
-          route: typeof route === 'string' ? request.baseUrl + route : null,
+          route,
           status: response.statusCode,
           ms: Math.round(performance.now() - start),
         },
