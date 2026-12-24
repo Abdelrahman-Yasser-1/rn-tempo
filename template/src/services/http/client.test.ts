@@ -216,6 +216,51 @@ describe('httpClient token refresh', () => {
     expect(unauthorized).toHaveBeenCalledTimes(1);
   });
 
+  /** Answers the refresh only after `change` ran, like a slow network would. */
+  const refreshDuring = (change: () => Promise<void>, status = 200) =>
+    http.post(`${ENV.API_BASE_URL}/auth/refresh`, async () => {
+      refreshCalls += 1;
+      await change();
+      return status === 200
+        ? HttpResponse.json({ accessToken: 'late', refreshToken: 'ref-late' })
+        : HttpResponse.json({ message: 'bad refresh token' }, { status });
+    });
+
+  test('signing out during a refresh does not bring the tokens back', async () => {
+    const calls: string[] = [];
+    server.use(
+      protectedHandler(calls),
+      refreshDuring(() => tokenStore.clear()),
+    );
+
+    await expect(httpClient.get('/secure')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+
+    expect(tokenStore.hasTokens()).toBe(false);
+    expect(calls).toEqual(['Bearer old']);
+    expect(unauthorized).not.toHaveBeenCalled();
+  });
+
+  test.each([200, 401])(
+    'new tokens that arrive during a refresh win over its answer (%s)',
+    async (status) => {
+      const calls: string[] = [];
+      server.use(
+        protectedHandler(calls),
+        refreshDuring(
+          () => tokenStore.setTokens({ accessToken: 'new', refreshToken: 'ref-new' }),
+          status,
+        ),
+      );
+
+      const response = await httpClient.get<{ ok: boolean }>('/secure');
+
+      expect(response.data.ok).toBe(true);
+      expect(calls).toEqual(['Bearer old', 'Bearer new']);
+      expect(tokenStore.getRefreshToken()).toBe('ref-new');
+      expect(unauthorized).not.toHaveBeenCalled();
+    },
+  );
+
   test('concurrent 401s share one transient refresh failure without signing out', async () => {
     const calls: string[] = [];
     server.use(protectedHandler(calls), refreshHandler(503));

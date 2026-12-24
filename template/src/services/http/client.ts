@@ -132,9 +132,12 @@ export function setUnauthorizedHandler(handler: (() => void) | undefined): void 
 }
 
 type RefreshOutcome =
+  // The store holds a working pair: from this refresh, or from a password change that finished meanwhile.
   | { kind: 'ok' }
   // The session is gone: the refresh token was rejected or the reply is unusable.
   | { kind: 'expired' }
+  // Somebody signed out while the refresh was under way: its answer belongs to nobody.
+  | { kind: 'signedOut' }
   // The session may still be valid: keep it and let the caller retry later.
   | { kind: 'transient'; error: unknown };
 
@@ -146,24 +149,38 @@ function isDefinitiveRefreshFailure(error: unknown): boolean {
   return status !== undefined && DEFINITIVE_REFRESH_STATUSES.has(status);
 }
 
+type RefreshAnswer = { data: unknown } | { error: unknown };
+
+async function requestRefresh(refreshToken: string): Promise<RefreshAnswer> {
+  try {
+    const response = await refreshClient.post<unknown>(
+      REFRESH_PATH,
+      { refreshToken },
+      { baseURL: resolveBaseUrl() },
+    );
+    return { data: response.data };
+  } catch (error) {
+    return { error };
+  }
+}
+
 async function performRefresh(): Promise<RefreshOutcome> {
   const refreshToken = tokenStore.getRefreshToken();
   if (!refreshToken) {
     return { kind: 'expired' };
   }
-  let data: unknown;
-  try {
-    const response = await refreshClient.post(
-      REFRESH_PATH,
-      { refreshToken },
-      { baseURL: resolveBaseUrl() },
-    );
-    data = response.data;
-  } catch (error) {
-    // No response (offline, timeout) or a 5xx says nothing about the session itself.
-    return isDefinitiveRefreshFailure(error) ? { kind: 'expired' } : { kind: 'transient', error };
+  const answer = await requestRefresh(refreshToken);
+  const current = tokenStore.getRefreshToken();
+  if (current !== refreshToken) {
+    return { kind: current === null ? 'signedOut' : 'ok' };
   }
-  const tokens = RefreshResponseSchema.safeParse(data);
+  if ('error' in answer) {
+    // No response (offline, timeout) or a 5xx says nothing about the session itself.
+    return isDefinitiveRefreshFailure(answer.error)
+      ? { kind: 'expired' }
+      : { kind: 'transient', error: answer.error };
+  }
+  const tokens = RefreshResponseSchema.safeParse(answer.data);
   if (!tokens.success) {
     return { kind: 'expired' };
   }
@@ -216,6 +233,9 @@ async function handleUnauthorized(error: unknown): Promise<never> {
     if (outcome.kind === 'transient') {
       // Rejecting with the refresh error keeps the tokens; the final interceptor normalizes it.
       throw outcome.error;
+    }
+    if (outcome.kind === 'signedOut') {
+      throw error;
     }
   }
   config.isRetry = true;
