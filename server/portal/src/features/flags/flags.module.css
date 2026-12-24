@@ -1,0 +1,22 @@
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  max-width: 44rem;
+}
+
+.name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.add {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  max-width: 24rem;
+}
+
+.add > :first-child {
+  width: 100%;
+}
