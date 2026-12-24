@@ -1,11 +1,26 @@
 ---
 title: Settings
-description: The Settings tab, and its Text size screen that scales every font without a restart.
+description: The Settings tab, its links to support and the legal pages, and the Text size screen that scales every font without a restart.
 ---
 
 ## What it is
 
-The Settings tab lists Language, Theme ([modes and palettes](/docs/features/theming)), Text size, About and Log out. Language, theme and text size are saved in MMKV. Projects with the app-icons module also show a launcher icon picker. [App icons](/docs/features/app-icons)
+The Settings tab lists:
+
+| Row | What it does |
+| --- | --- |
+| Language | [Five languages](/docs/features/i18n) |
+| Theme | [Modes and palettes](/docs/features/theming) |
+| Text size | See below |
+| App icon | Only with the [app-icons](/docs/features/app-icons) module |
+| Notifications | Only with the [push-notifications](/docs/features/push-notifications) module |
+| Change password, Delete account | See [Account](/docs/features/account) |
+| Contact support | Opens a mail to `SUPPORT_EMAIL`. Its subject names the version of the app |
+| Privacy policy, Terms of service | Open `PRIVACY_POLICY_URL` and `TERMS_URL` in the browser |
+| About | Versions and environment. Five taps on the version open the [debug menu](/docs/architecture/debug-menu), except in prod |
+| Log out | Asks first |
+
+Language, theme and text size are saved in MMKV. The three addresses are in the [env files](/docs/walkthrough/env-files), and a prod build needs your own.
 
 ## Text size
 

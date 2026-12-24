@@ -9,10 +9,13 @@ All requests go through `request()` and the axios instance in `@services/http`.
 
 A `401` on a request that sent a token triggers one refresh (shared by concurrent requests) and a replay. Some `401`s are plain answers, not an expired session: a wrong password, a wrong code. Those must not refresh or sign the user out.
 
-`SKIP_REFRESH_PATHS` (`src/services/http/skipRefresh.ts`) lists them: `/auth/login`, `/auth/refresh`, `/auth/otp/verify`, `/auth/otp/resend`, `/auth/forgot-password`. For these the error is normalized to an `ApiError` (`UNAUTHORIZED`) and rejected.
+`SKIP_REFRESH_PATHS` (`src/services/http/skipRefresh.ts`) lists them: `/auth/login`, `/auth/logout`, `/auth/refresh`, `/auth/otp/verify`, `/auth/otp/resend`, `/auth/forgot-password`, `/auth/reset-password`. For these the error is normalized to an `ApiError` (`UNAUTHORIZED`) and rejected.
 
 - Matching is **exact** on the path alone: the base URL, query string and hash are ignored, so `/auth/login?next=/home` is skipped and `/auth/login-history` is not.
 - A single request can opt out with `skipAuthRefresh: true` in its axios config.
+- A request that needs the password of a signed-in person, such as `/auth/change-password`, is not on the list. The server answers a wrong password with `422`, and `isFieldRefused(error, 'currentPassword')` in `errors.ts` reads which field it was.
+
+A refresh can finish late, after the person has signed out or changed their password. The client then compares the stored refresh token with the one it sent. If they differ, it leaves the stored tokens alone.
 
 ## Sensitive endpoints
 

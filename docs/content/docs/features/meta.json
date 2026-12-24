@@ -5,6 +5,7 @@
   "pages": [
     "index",
     "auth",
+    "account",
     "onboarding",
     "home",
     "profile",

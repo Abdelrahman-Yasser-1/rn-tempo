@@ -16,7 +16,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.A7 App: signing out tells the server with both tokens, without making the person wait. A forced sign-out and a deleted account do not.
 - [x] T18.A8 App: `features/account` with `ChangePassword` and `DeleteAccount`.
 - [x] T18.A9 App: privacy policy, terms and support address from the environment; shown in Settings and under the sign-up form. Production refuses the example addresses.
-- [ ] T18.A10 Specs and docs: `template/specs/account`, `auth`, `settings`; `features/account`, `server/api`, and a guide "Before you publish" with the answers both stores ask for.
+- [x] T18.A10 Specs and docs: `template/specs/account`, `auth`, `settings`; `features/account`, `server/api`, and a guide "Before you publish" with the answers both stores ask for.
 
 ## Phase B: local backend first (`ws18/b-local-backend`)
 - [ ] T18.B1 (AC-D-1) `yarn backend` serves `http://localhost:8555`, HTTPS only with `--https`. `backend.json`, `apiSource.ts`, `.env.dev` and `.env.example` agree. Signing up stores the account.

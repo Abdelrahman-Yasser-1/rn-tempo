@@ -26,7 +26,9 @@ Screens never navigate to Home after sign-in. They change the status, and the ro
   Login --> ForgotPassword[Forgot password]
   Register --> Otp[Code screen]
   ForgotPassword --> Otp
-  Otp --> Login`}
+  Otp --> Login
+  Otp --> NewPassword[New password]
+  NewPassword --> Login`}
 />
 
 | Screen | Route | Request |
@@ -35,19 +37,19 @@ Screens never navigate to Home after sign-in. They change the status, and the ro
 | Create account | `Register` | `POST /users/add` |
 | Forgot password | `ForgotPassword` | `POST /auth/forgot-password` |
 | One-time code | `Otp` | `POST /auth/otp/verify`, `POST /auth/otp/resend` |
+| New password | `ResetPassword` | `POST /auth/reset-password` |
+
+After sign-up, a right code leads back to Login. After "Forgot password", it leads to the screen for the new password.
 
 - **Tokens** are saved in the Keychain or Keystore by `tokenStore` (`src/services/secure-storage`). They are never in the store or in MMKV.
 - **At start-up** `initAuth` reads the saved tokens and calls `GET /auth/me`. A `401` or `403` signs the user out. If the device is offline or the server fails, the user stays signed in and the screens load the user later.
 - **An expired access token** is refreshed by the HTTP client. If the refresh is rejected, the user is signed out. See [HTTP client rules](/docs/architecture/http).
-- **Signing out** changes the status first, then clears the query cache and the tokens.
+- **Signing out** changes the status first, then clears the query cache and the tokens. The app also tells the server to end the session (`POST /auth/logout`), and nobody waits for the answer. When the phone is offline, that message is lost, and the session on the server ends after 30 days without use.
+- **The code for a new password** is checked twice: on the code screen, and again together with the new password. `ResetPassword` has no deep link, because its address would hold the code.
 - **A deep link to a protected screen**, opened while signed out, is kept in `pendingLink` and opened after sign-in.
 
 <Callout title="Use the local backend for codes and password reset" type="info">
-  `.env.dev` points at `https://dummyjson.com`. The code and forgot-password requests are defined in `backend/backend.json`, so run `yarn backend` and [connect the app](/docs/backend#connect-the-app) to try those screens. Sign in with `emilys` / `emilyspass`.
-</Callout>
-
-<Callout title="The reset flow stops at the code" type="warn">
-  After a correct code the user returns to Login. There is no screen to type a new password: add one that fits your API.
+  `.env.dev` points at `https://dummyjson.com`, which knows neither. Run `yarn backend` and [connect the app](/docs/backend#connect-the-app) to try those screens. Sign in with `emilys` / `emilyspass`. The code is always `123456`, and the old password stays after a reset. The [server](/docs/server) sends real codes and really changes the password.
 </Callout>
 
 ## How to use it
@@ -81,6 +83,7 @@ const logout = useLogout(); // call it to sign out
 | The user's fields | `UserSchema` in `types/index.ts` |
 | Code length and resend delay | `OTP_LENGTH` and `OTP_RESEND_SECONDS` in `constants.ts` |
 | The refresh request | `REFRESH_PATH` and `RefreshResponseSchema` in `src/services/http/client.ts` |
+| The links under the sign-up form | `TERMS_URL` and `PRIVACY_POLICY_URL` in the [env files](/docs/walkthrough/env-files) |
 | Texts | `src/locales/<lang>/auth.json` |
 
 If your sign-in answer has other field names, change `LoginResponseSchema` first, then `onSuccess` of `useLoginMutation` in `api/mutations.ts`, which splits the tokens from the user.
