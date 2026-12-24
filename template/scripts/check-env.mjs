@@ -48,14 +48,22 @@ export function findMismatches(files) {
   return result;
 }
 
+const EXAMPLE = /\bexample\.(?:com|net|org)\b/;
+const ONLY_FOR_DEV = {
+  API_BASE_URL: /=http:/,
+  PRIVACY_POLICY_URL: EXAMPLE,
+  TERMS_URL: EXAMPLE,
+  SUPPORT_EMAIL: EXAMPLE,
+};
+
 /**
- * The keys of `.env.prod` that still have an example address. `parseEnv` refuses them, so the app would stop at
- * startup. A build finds out here instead.
+ * The keys of `.env.prod` that still have the address of the example file. `parseEnv` refuses them, so the app would
+ * stop at startup. A build finds out here instead.
  */
-export function findExampleAddresses(files) {
+export function findDevAddresses(files) {
   const lines = (files['.env.prod'] ?? '').split(/\r?\n/);
-  return ['PRIVACY_POLICY_URL', 'TERMS_URL', 'SUPPORT_EMAIL'].filter((key) =>
-    lines.some((line) => line.startsWith(`${key}=`) && /\bexample\.(?:com|net|org)\b/.test(line)),
+  return Object.keys(ONLY_FOR_DEV).filter((key) =>
+    lines.some((line) => line.startsWith(`${key}=`) && ONLY_FOR_DEV[key].test(line)),
   );
 }
 
@@ -99,9 +107,9 @@ function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const files = readEnvFiles(root);
   const problems = describeMismatches(findMismatches(files));
-  const exampleAddresses = findExampleAddresses(files);
-  if (exampleAddresses.length > 0) {
-    problems.push(`.env.prod still has an example address in: ${exampleAddresses.join(', ')}`);
+  const devAddresses = findDevAddresses(files);
+  if (devAddresses.length > 0) {
+    problems.push(`.env.prod still has an address for development in: ${devAddresses.join(', ')}`);
   }
   if (isRootEnvTracked(root)) {
     problems.push(

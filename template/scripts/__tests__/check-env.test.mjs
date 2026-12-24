@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   compareKeys,
   describeMismatches,
-  findExampleAddresses,
+  findDevAddresses,
   findMismatches,
   isRootEnvTracked,
   parseEnvKeys,
@@ -55,22 +55,31 @@ describe('findMismatches', () => {
   });
 });
 
-describe('findExampleAddresses', () => {
-  const env = (url, mail) =>
-    `PRIVACY_POLICY_URL=${url}/privacy\nTERMS_URL=${url}/terms\nSUPPORT_EMAIL=${mail}\n`;
+describe('findDevAddresses', () => {
+  const env = (url, mail, api = 'https://api.tempo.app') =>
+    `API_BASE_URL=${api}\nPRIVACY_POLICY_URL=${url}/privacy\nTERMS_URL=${url}/terms\nSUPPORT_EMAIL=${mail}\n`;
 
   it('names the keys of a prod file that still have the address of the example file', () => {
     const files = { '.env.prod': env('https://example.com', 'help@tempo.app') };
-    assert.deepEqual(findExampleAddresses(files), ['PRIVACY_POLICY_URL', 'TERMS_URL']);
+    assert.deepEqual(findDevAddresses(files), ['PRIVACY_POLICY_URL', 'TERMS_URL']);
+  });
+
+  it('names an API without https, such as the local backend', () => {
+    const files = {
+      '.env.prod': env('https://tempo.app', 'help@tempo.app', 'http://localhost:8555'),
+    };
+    assert.deepEqual(findDevAddresses(files), ['API_BASE_URL']);
   });
 
   it('passes your own addresses, other environments and a missing prod file', () => {
     assert.deepEqual(
-      findExampleAddresses({ '.env.prod': env('https://tempo.app', 'help@tempo.app') }),
+      findDevAddresses({ '.env.prod': env('https://tempo.app', 'help@tempo.app') }),
       [],
     );
     assert.deepEqual(
-      findExampleAddresses({ '.env.dev': env('https://example.com', 'help@example.com') }),
+      findDevAddresses({
+        '.env.dev': env('https://example.com', 'help@example.com', 'http://localhost:8555'),
+      }),
       [],
     );
   });

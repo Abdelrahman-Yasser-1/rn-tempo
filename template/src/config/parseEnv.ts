@@ -65,6 +65,13 @@ const EnvSchema = z
       });
     }
     const appEnv: AppEnv = env.APP_ENV;
+    if (appEnv === 'prod' && !env.API_BASE_URL.startsWith('https://')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['API_BASE_URL'],
+        message: 'Set the https address of your API for prod',
+      });
+    }
     for (const key of LEGAL_KEYS) {
       if (appEnv === 'prod' && EXAMPLE_ADDRESS.test(env[key])) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'Set your own address for prod' });
