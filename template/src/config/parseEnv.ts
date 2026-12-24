@@ -10,6 +10,10 @@ const optionalCmsSetting = z
   .transform((value) => (value === '' ? undefined : value));
 // @tempo-feature:cms:end
 
+// Works for development. A prod build needs its own, see `superRefine` below.
+const EXAMPLE_ADDRESS = /\bexample\.(?:com|net|org)\b/;
+const LEGAL_KEYS = ['PRIVACY_POLICY_URL', 'TERMS_URL', 'SUPPORT_EMAIL'] as const;
+
 const EnvSchema = z
   .object({
     APP_ENV: z.enum(['dev', 'staging', 'prod']),
@@ -37,6 +41,9 @@ const EnvSchema = z
     DEEP_LINK_SCHEME: z.string().min(1),
     DEEP_LINK_HOST: z.string().default(''),
     APP_CONFIG_PATH: z.string().default('/app-config'),
+    PRIVACY_POLICY_URL: z.url().default('https://example.com/privacy'),
+    TERMS_URL: z.url().default('https://example.com/terms'),
+    SUPPORT_EMAIL: z.email().default('support@example.com'),
     FIREBASE_ENABLED: bool.default(false),
     PUSH_ENABLED: bool.default(false),
     CRASH_REPORTING_ENABLED: bool.default(false),
@@ -56,6 +63,12 @@ const EnvSchema = z
         path: ['SSL_PINS'],
         message: 'At least 2 pins required when SSL_PINNING_ENABLED=true',
       });
+    }
+    const appEnv: AppEnv = env.APP_ENV;
+    for (const key of LEGAL_KEYS) {
+      if (appEnv === 'prod' && EXAMPLE_ADDRESS.test(env[key])) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'Set your own address for prod' });
+      }
     }
   });
 
