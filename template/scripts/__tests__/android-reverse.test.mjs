@@ -11,20 +11,17 @@ import { portsToForward, readyDevices } from '../android-reverse.mjs';
 const SCRIPT = fileURLToPath(new URL('../android-reverse.mjs', import.meta.url));
 
 describe('portsToForward', () => {
-  it('forwards Metro, and a backend on this computer', () => {
-    assert.deepEqual(portsToForward('API_BASE_URL=http://localhost:8555\n'), [8081, 8555]);
-    assert.deepEqual(
-      portsToForward('A=1\nAPI_BASE_URL=http://127.0.0.1:4000/api/v1\n'),
-      [8081, 4000],
-    );
+  it('forwards Metro, and every backend on this computer once', () => {
+    const local = 'API_BASE_URL=http://localhost:8555\n';
+    const server = 'A=1\nAPI_BASE_URL=http://127.0.0.1:4000/api/v1\n';
+    assert.deepEqual(portsToForward([local, server, local]), [8081, 8555, 4000]);
   });
 
-  it('forwards only Metro when the backend is somewhere else', () => {
-    assert.deepEqual(portsToForward('API_BASE_URL=https://api.example.com:8555\n'), [8081]);
-    assert.deepEqual(
-      portsToForward('# API_BASE_URL=http://localhost:8555\nAPI_BASE_URL=http://192.168.1.20:8555'),
-      [8081],
-    );
+  it('forwards only Metro when the backends are somewhere else', () => {
+    const team = 'API_BASE_URL=https://api.example.com:8555\n';
+    const lan = '# API_BASE_URL=http://localhost:8555\nAPI_BASE_URL=http://192.168.1.20:8555';
+    assert.deepEqual(portsToForward([team, lan]), [8081]);
+    assert.deepEqual(portsToForward([]), [8081]);
   });
 });
 
@@ -44,14 +41,18 @@ describe('the command, with a fake adb', () => {
     writeFileSync(join(dir, 'platform-tools', 'adb'), adb, { mode: 0o755 });
     return spawnSync(process.execPath, [SCRIPT, ...args], {
       encoding: 'utf8',
-      env: { ...process.env, ANDROID_HOME: dir, ENVFILE: join(dir, '.env') },
+      cwd: dir,
+      env: { ...process.env, ANDROID_HOME: dir, ENVFILE: '' },
     });
   };
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'reverse-'));
     mkdirSync(join(dir, 'platform-tools'));
-    writeFileSync(join(dir, '.env'), 'API_BASE_URL=http://localhost:8555\n');
+    writeFileSync(join(dir, '.env.qa'), 'API_BASE_URL=http://localhost:8555\n');
+    // Neither of these is a build: a list of the keys, and the copy that the iOS build makes.
+    writeFileSync(join(dir, '.env.example'), 'API_BASE_URL=http://localhost:1\n');
+    writeFileSync(join(dir, '.env'), 'API_BASE_URL=http://localhost:2\n');
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 

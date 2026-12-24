@@ -1,19 +1,29 @@
-// On an Android device `localhost` is the device itself. This forwards the ports of Metro and of the backend, so there
-// `localhost` is this computer too.
+// On an Android device `localhost` is the device itself. This forwards the ports of Metro and of the backends in the
+// env files, so there `localhost` is this computer too.
 //
 //   yarn android:reverse                               forward now, for example after a device restarted
 //   node scripts/android-reverse.mjs --exec <command>  run the command, then forward: it can start the emulator
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const METRO_PORT = 8081;
 
-/** Metro, and the port of `API_BASE_URL` when that is this computer. */
-export function portsToForward(env) {
-  const backend = /^API_BASE_URL=https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/m.exec(env)?.[1];
-  return backend === undefined ? [METRO_PORT] : [METRO_PORT, Number(backend)];
+/** Metro, and the port of each `API_BASE_URL` that is this computer. */
+export function portsToForward(envs) {
+  const backends = envs.flatMap((env) => {
+    const port = /^API_BASE_URL=https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/m.exec(env)?.[1];
+    return port === undefined ? [] : [Number(port)];
+  });
+  return [...new Set([METRO_PORT, ...backends])];
+}
+
+/** The env files that a build can use: `.env.<env>`, and the one in `ENVFILE`. */
+function readEnvs() {
+  const names = readdirSync('.').filter((name) => /^\.env\.(?!example$)[\w-]+$/.test(name));
+  const chosen = process.env.ENVFILE ? [process.env.ENVFILE] : [];
+  return [...names, ...chosen].map((name) => readFileSync(name, 'utf8'));
 }
 
 /** The devices in the answer of `adb devices` that take commands. */
@@ -31,7 +41,7 @@ function adb(...args) {
 
 /** Whether every port works on at least one device. */
 function forward() {
-  const ports = portsToForward(readFileSync(process.env.ENVFILE ?? '.env.dev', 'utf8'));
+  const ports = portsToForward(readEnvs());
   const devices = readyDevices(adb('devices').stdout ?? '');
   const reached = devices.filter((serial) =>
     ports.every((port) => {
