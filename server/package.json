@@ -20,7 +20,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "yarn workspaces foreach --all --exclude tempo-server run typecheck",
     "test": "yarn workspaces foreach --all --exclude tempo-server run test",
-    "verify": "yarn typecheck && yarn lint && yarn format:check && yarn test"
+    "verify": "yarn typecheck && yarn lint && yarn format:check && yarn openapi --check && yarn test",
+    "openapi": "yarn workspace api openapi"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
