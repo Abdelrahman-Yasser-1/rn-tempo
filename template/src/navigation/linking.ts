@@ -27,6 +27,8 @@ export const LINK_PATHS = {
   // @tempo-feature:app-icons:end
   TextSize: 'settings/text-size',
   About: 'settings/about',
+  ChangePassword: 'settings/change-password',
+  DeleteAccount: 'settings/delete-account',
   DebugMenu: 'debug',
   NetworkLog: 'debug/network',
 } as const;

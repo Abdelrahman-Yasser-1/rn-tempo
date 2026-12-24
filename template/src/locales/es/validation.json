@@ -44,7 +44,8 @@
     "needsLetter": "Incluye al menos una letra.",
     "needsNumber": "Incluye al menos un número.",
     "required": "Introduce tu contraseña.",
-    "tooShort": "Usa al menos 8 caracteres."
+    "tooShort": "Usa al menos 8 caracteres.",
+    "wrong": ""
   },
   "phone": {
     "invalid": "Introduce un teléfono válido con prefijo de país."

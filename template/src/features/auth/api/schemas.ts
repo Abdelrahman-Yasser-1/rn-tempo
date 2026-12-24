@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
 import { UserSchema } from '@features/auth/types';
-import { emailSchema, nameSchema, passwordSchema } from '@shared/utils/schemas';
+import {
+  arePasswordsEqual,
+  emailSchema,
+  nameSchema,
+  PASSWORD_MISMATCH,
+  passwordSchema,
+} from '@shared/utils/schemas';
 
 // Keys of the `validation` namespace, declared here so the i18n extractor keeps them.
 // t('username.required', { ns: 'validation', defaultValue: 'Enter your username.' })
 // t('password.required', { ns: 'validation', defaultValue: 'Enter your password.' })
-// t('password.mismatch', { ns: 'validation', defaultValue: 'Passwords do not match.' })
 
 const usernameSchema = z.string().trim().min(1, 'username.required');
 
@@ -29,18 +34,12 @@ export const RegisterRequestSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
   })
-  .refine((value) => value.password === value.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'password.mismatch',
-  });
+  .refine(arePasswordsEqual, PASSWORD_MISMATCH);
 
 /** A new password, typed twice. */
 export const NewPasswordSchema = z
   .object({ password: passwordSchema, confirmPassword: z.string() })
-  .refine((value) => value.password === value.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'password.mismatch',
-  });
+  .refine(arePasswordsEqual, PASSWORD_MISMATCH);
 
 /** dummyjson echoes the created user with a new id; only the id is relied upon. */
 export const RegisterResponseSchema = z.object({ id: z.number() });

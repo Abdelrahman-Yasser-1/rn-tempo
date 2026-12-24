@@ -19,7 +19,7 @@ Users need one place to change language and theme, see build details and sign ou
 
 ## Acceptance criteria
 
-- **AC-1** Given Settings, when it opens, then Language, Theme, About and Log out rows are shown.
+- **AC-1** Given Settings, when it opens, then Language, Theme, Change password, Delete account, About and Log out rows are shown.
 - **AC-2** Given the Language screen, when a different language is picked, then a confirm dialog shows and confirming applies it.
 - **AC-3** Given the Theme screen, when System, Light or Dark is picked, then the preference applies immediately.
 - **AC-4** Given About in a non-prod build, when the version label is tapped 5 times within 3 s, then DebugMenu opens.
@@ -28,7 +28,7 @@ Users need one place to change language and theme, see build details and sign ou
 ## Out of scope
 
 - Notification preferences.
-- Account deletion.
+- What the account rows open: see the `account` spec.
 
 ## Open questions
 

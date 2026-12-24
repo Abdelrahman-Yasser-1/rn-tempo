@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { ChangePasswordScreen, DeleteAccountScreen } from '@features/account';
 import { HomeScreen } from '@features/home';
 import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
 import { EditProfileScreen, ProfileScreen } from '@features/profile';
@@ -69,6 +70,8 @@ export function createSettingsStack() {
       // @tempo-feature:app-icons:end
       TextSize: { screen: TextSizeScreen, linking: LINK_PATHS.TextSize },
       About: { screen: AboutScreen, linking: LINK_PATHS.About },
+      ChangePassword: { screen: ChangePasswordScreen, linking: LINK_PATHS.ChangePassword },
+      DeleteAccount: { screen: DeleteAccountScreen, linking: LINK_PATHS.DeleteAccount },
     },
   });
 }

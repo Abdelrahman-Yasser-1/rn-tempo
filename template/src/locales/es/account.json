@@ -1,0 +1,22 @@
+{
+  "changePassword": {
+    "confirmPassword": "Confirmar contraseña nueva",
+    "current": "Contraseña actual",
+    "done": "Contraseña cambiada.",
+    "explanation": "Seguirás con la sesión iniciada aquí y se cerrará en tus otros dispositivos.",
+    "password": "Contraseña nueva",
+    "submit": "Cambiar contraseña",
+    "title": "Cambiar contraseña"
+  },
+  "deleteAccount": {
+    "confirm": "Eliminar",
+    "dialogMessage": "Se cerrará la sesión en todos tus dispositivos. No podemos recuperar la cuenta.",
+    "dialogTitle": "¿Eliminar tu cuenta?",
+    "done": "Tu cuenta se ha eliminado.",
+    "explanation": "Escribe tu contraseña para saber que eres tú.",
+    "password": "Contraseña",
+    "submit": "Eliminar cuenta",
+    "title": "Eliminar cuenta",
+    "warning": "Se eliminarán tu cuenta y todo lo que hay guardado en ella. No se puede deshacer."
+  }
+}

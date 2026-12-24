@@ -36,10 +36,12 @@ export type { PageItem } from './paginationRange';
 export { retry, sleep } from './retry';
 export type { RetryOptions } from './retry';
 export {
+  arePasswordsEqual,
   emailSchema,
   isoDateSchema,
   nameSchema,
   otpSchema,
+  PASSWORD_MISMATCH,
   passwordSchema,
   phoneSchema,
 } from './schemas';

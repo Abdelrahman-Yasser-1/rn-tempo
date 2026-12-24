@@ -25,6 +25,7 @@ describe('i18n resources', () => {
 
     expect(namespaces).toEqual(
       expect.arrayContaining([
+        'account',
         'app',
         'auth',
         'common',

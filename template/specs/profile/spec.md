@@ -26,7 +26,7 @@ Users cannot see or correct the personal details the app holds about them.
 ## Out of scope
 
 - Avatar upload.
-- Password change.
+- Password change: see the `account` spec.
 
 ## Open questions
 
