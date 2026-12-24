@@ -9,6 +9,7 @@ import { createCodes } from './features/auth/codes.ts';
 import { authRoutes } from './features/auth/routes.ts';
 import { createSessions } from './features/auth/sessions.ts';
 import { contentRoutes } from './features/content/routes.ts';
+import { databaseSource } from './features/content/source.ts';
 import { healthRoutes } from './features/health/routes.ts';
 import { mediaRoutes } from './features/media/routes.ts';
 import type { MediaStore } from './features/media/store.ts';
@@ -56,7 +57,7 @@ export function createApp(deps: AppDeps): Express {
   userRoutes(mount, { users, codes });
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
-  contentRoutes(mount, deps);
+  contentRoutes(mount, databaseSource(deps));
   mediaRoutes(v1, deps);
   if (env.PORTAL_ORIGIN !== undefined && env.PORTAL_SECRET !== undefined) {
     v1.use(portalRouter(deps, { origin: env.PORTAL_ORIGIN, secret: env.PORTAL_SECRET }));

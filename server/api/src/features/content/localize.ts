@@ -1,15 +1,15 @@
 import type { z } from 'zod';
 
-import type { Field } from '../../contract/admin/content-types.ts';
 import {
   DEFAULT_LOCALE,
   LOCALES,
   type ContentEntrySchema,
   type Locale,
 } from '../../contract/content.ts';
-import { imageValue, readValue, valuesSchema } from './fields.ts';
+import { imageValue, readValue, valuesSchema, type ReadField } from './fields.ts';
 
-type Row = Readonly<{
+/** An entry as `localize` needs it, wherever it comes from. */
+export type Row = Readonly<{
   id: number;
   type: string;
   slug: string;
@@ -19,7 +19,7 @@ type Row = Readonly<{
 }>;
 
 type Options = Readonly<{
-  fields: readonly Field[];
+  fields: readonly ReadField[];
   locale: Locale;
   /** The address of an image, for the one who asks. */
   mediaUrl: (name: string) => string;

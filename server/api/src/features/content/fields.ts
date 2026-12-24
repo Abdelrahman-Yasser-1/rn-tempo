@@ -20,7 +20,7 @@ const LINK = /^(?:https?|mailto):[^\s\u0000-\u001f\u007f]+$/i;
 
 /** An image as it is stored. The address is made when somebody asks, see `media.ts`. */
 export const imageValue = z.object({
-  media: z.string().max(100),
+  media: z.string().max(1000),
   alt: z.string().trim().max(300).default(''),
   width: z.int().positive().optional(),
   height: z.int().positive().optional(),
@@ -37,11 +37,14 @@ const KINDS = {
   select: line,
 } satisfies Record<FieldKind, z.ZodType>;
 
-function schemaOf({ kind, options = [] }: Field): z.ZodType<Json> {
+/** What it takes to read a value. The rest of a field is for the editor. */
+export type ReadField = Pick<Field, 'name' | 'kind' | 'options'>;
+
+function schemaOf({ kind, options = [] }: ReadField): z.ZodType<Json> {
   return kind === 'select' ? z.enum(options) : (KINDS[kind] as z.ZodType<Json>);
 }
 
-const isEmpty = (value: Json) =>
+export const isEmpty = (value: Json) =>
   value === null || (typeof value === 'string' && value.trim() === '');
 
 /**
@@ -79,7 +82,7 @@ export function checkValues(fields: readonly Field[], values: Values): Values {
 }
 
 /** The value of a field, or `null` when it no longer fits what an admin made of the field. */
-export function readValue(field: Field, fields: Fields | undefined): Json {
+export function readValue(field: ReadField, fields: Fields | undefined): Json {
   const value = own(fields, field.name);
   if (value === null) {
     return null;
