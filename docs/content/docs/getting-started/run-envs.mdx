@@ -27,10 +27,10 @@ Use `staging` or `prod` in place of `dev` for the other environments. All three 
 
 On iOS, a scheme pre-action copies `.env.<env>` to `.env` before the build. `src/config/env.ts` hands the values to `parseEnv` (`src/config/parseEnv.ts`), which validates every key with Zod and throws an `EnvError` at startup when one is wrong, so a broken build never reaches users. Import `ENV` from `@config/env`, never `react-native-config`; ESLint enforces it.
 
-<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="15,52-60,69-73">
-  <Note line={15}>`APP_ENV` is the only key every part of the app can rely on to tell environments apart.</Note>
-  <Note line={53}>Cross-field rule: SSL pinning on requires at least two pins, so a pin can be rotated.</Note>
-  <Note line={70}>Fail fast with a readable message instead of a broken request later. The error lists the Zod issues in `issues`.</Note>
+<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="19,59-73,82-86">
+  <Note line={19}>`APP_ENV` is the only key every part of the app can rely on to tell environments apart.</Note>
+  <Note line={60}>Cross-field rule: SSL pinning on requires at least two pins, so a pin can be rotated.</Note>
+  <Note line={83}>Fail fast with a readable message instead of a broken request later. The error lists the Zod issues in `issues`.</Note>
 </AnnotatedCode>
 
 `parseEnv` is a pure function, so a test can call it with any object and needs no native module.

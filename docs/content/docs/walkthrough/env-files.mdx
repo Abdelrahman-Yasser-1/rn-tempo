@@ -30,12 +30,13 @@ An env file is a list of `KEY=value` lines with the settings of one environment:
 
 The checks are a Zod schema. Zod is a library that describes the shape of data and validates it.
 
-<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="13-16,52-60,77-83">
+<AnnotatedCode file="template/src/config/parseEnv.ts" highlight="17-20,59-73,90-96">
   <Note line={5}>Env values are always text, so `true` and `false` are converted here.</Note>
-  <Note line={15}>Only these names are accepted. `tempo env add` and `tempo env remove` update the list.</Note>
-  <Note line={24}>Text becomes a number. A key with a default may be missing.</Note>
-  <Note line={53}>A rule across two keys: pinning needs at least two pins.</Note>
-  <Note line={77}>A plain function, so a test can call it with any object.</Note>
+  <Note line={19}>Only these names are accepted. `tempo env add` and `tempo env remove` update the list.</Note>
+  <Note line={28}>Text becomes a number. A key with a default may be missing.</Note>
+  <Note line={60}>A rule across two keys: pinning needs at least two pins.</Note>
+  <Note line={69}>A prod build needs your own legal pages and support address.</Note>
+  <Note line={90}>A plain function, so a test can call it with any object.</Note>
 </AnnotatedCode>
 
 `src/config/constants.ts` holds two values that are the same in every environment: `APP_VERSION` and `APP_BUNDLE_ID`.
@@ -50,6 +51,7 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 | `APP_CONFIG_PATH` | Path of the remote config, added to the API address |
 | `SSL_PINNING_ENABLED`, `SSL_PINS`, `DEVICE_INTEGRITY_ENABLED` | See [Security](/docs/walkthrough/security) |
 | `DEEP_LINK_SCHEME`, `DEEP_LINK_HOST` | See [Navigation and deep links](/docs/walkthrough/navigation#where-the-link-settings-live) |
+| `PRIVACY_POLICY_URL`, `TERMS_URL`, `SUPPORT_EMAIL` | Your legal pages and support address, shown in Settings and under the sign-up form. An address on `example.com` works everywhere except in prod |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent`. See [Logger](/docs/architecture/logger) |
 | `STORYBOOK_ENABLED` | Validated, but Metro does not read it from here. Use `yarn storybook` |
 | `CRASH_REPORTING_ENABLED`, `CRASH_REPORTER` | See [Crashlytics](/docs/features/crashlytics#per-environment-control) |
@@ -63,8 +65,9 @@ The checks are a Zod schema. Zod is a library that describes the shape of data a
 1. Copy `.env.example` to `.env.prod`.
 2. Set `APP_ENV=prod`, your `API_BASE_URL` and `DEEP_LINK_SCHEME=tempo`. The scheme of each environment is in `.tempo.json`.
 3. Set `SSL_PINNING_ENABLED=true` and put at least two pins in `SSL_PINS`. While the `ssl-pinning` module is installed, a prod app with pinning off shows the security screen and goes no further.
-4. Set `LOG_LEVEL` to `warn` or higher, and turn on the services prod uses.
-5. Run `yarn lint:env`.
+4. Set `PRIVACY_POLICY_URL`, `TERMS_URL` and `SUPPORT_EMAIL` to your own. A prod app that still has the example addresses does not start.
+5. Set `LOG_LEVEL` to `warn` or higher, and turn on the services prod uses.
+6. Run `yarn lint:env`.
 
 ## Add another environment
 

@@ -68,6 +68,41 @@ describe('parseEnv', () => {
     ]);
   });
 
+  describe('legal and support addresses', () => {
+    const OWN = {
+      PRIVACY_POLICY_URL: 'https://tempo.app/privacy',
+      TERMS_URL: 'https://tempo.app/terms',
+      SUPPORT_EMAIL: 'help@tempo.app',
+    };
+
+    test('fall back to example addresses, so an older env file still works', () => {
+      expect(parseEnv(VALID)).toMatchObject({
+        PRIVACY_POLICY_URL: 'https://example.com/privacy',
+        TERMS_URL: 'https://example.com/terms',
+        SUPPORT_EMAIL: 'support@example.com',
+      });
+    });
+
+    test('a prod build accepts its own addresses', () => {
+      expect(parseEnv({ ...VALID, ...OWN, APP_ENV: 'prod' })).toMatchObject(OWN);
+    });
+
+    test.each(Object.keys(OWN))('a prod build without its own %s does not start', (key) => {
+      const others = Object.fromEntries(Object.entries(OWN).filter(([name]) => name !== key));
+
+      expect(() => parseEnv({ ...VALID, ...others, APP_ENV: 'prod' })).toThrow(
+        new RegExp(`Set your own address[^]*${key}`),
+      );
+    });
+
+    test.each(Object.entries({ PRIVACY_POLICY_URL: 'tempo.app', SUPPORT_EMAIL: 'nobody' }))(
+      'a broken %s is refused everywhere',
+      (key, value) => {
+        expect(() => parseEnv({ ...VALID, [key]: value })).toThrow(new RegExp(key));
+      },
+    );
+  });
+
   test('rejects missing required keys and unknown environments', () => {
     expect(() => parseEnv({})).toThrow(EnvError);
     // Not a name `tempo env add` can create, so this holds in a project with more environments.

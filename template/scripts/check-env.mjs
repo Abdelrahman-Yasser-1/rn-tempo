@@ -48,6 +48,17 @@ export function findMismatches(files) {
   return result;
 }
 
+/**
+ * The keys of `.env.prod` that still have an example address. `parseEnv` refuses them, so the app would stop at
+ * startup. A build finds out here instead.
+ */
+export function findExampleAddresses(files) {
+  const lines = (files['.env.prod'] ?? '').split(/\r?\n/);
+  return ['PRIVACY_POLICY_URL', 'TERMS_URL', 'SUPPORT_EMAIL'].filter((key) =>
+    lines.some((line) => line.startsWith(`${key}=`) && /\bexample\.(?:com|net|org)\b/.test(line)),
+  );
+}
+
 /** Human-readable report lines for the mismatches. */
 export function describeMismatches(mismatches) {
   const lines = [];
@@ -86,7 +97,12 @@ export function isRootEnvTracked(root, exec = spawnSync) {
 
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const problems = describeMismatches(findMismatches(readEnvFiles(root)));
+  const files = readEnvFiles(root);
+  const problems = describeMismatches(findMismatches(files));
+  const exampleAddresses = findExampleAddresses(files);
+  if (exampleAddresses.length > 0) {
+    problems.push(`.env.prod still has an example address in: ${exampleAddresses.join(', ')}`);
+  }
   if (isRootEnvTracked(root)) {
     problems.push(
       '.env is tracked by git. It is a copy made by the iOS scheme pre-action; run `git rm --cached .env`.',
