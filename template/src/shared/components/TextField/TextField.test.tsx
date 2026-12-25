@@ -1,11 +1,16 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import { KeyboardController } from 'react-native-keyboard-controller';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { TextField } from './TextField';
 
 describe('TextField', () => {
+  beforeEach(() => {
+    jest.mocked(KeyboardController.setFocusTo).mockClear();
+  });
+
   it('labels the input with its label', async () => {
     await renderWithProviders(<TextField label="Email" onChangeText={jest.fn()} />);
     expect(screen.getByLabelText('Email')).toBeOnTheScreen();
@@ -147,5 +152,31 @@ describe('TextField', () => {
     await rerender(<TextField label="Email" helperText="Work only" errorText="Invalid" />);
     expect(screen.queryByText('Work only')).not.toBeOnTheScreen();
     expect(screen.getByRole('alert', { name: 'Invalid' })).toBeOnTheScreen();
+  });
+
+  it('goes to the next field with the Next key, and keeps the keyboard open', async () => {
+    await renderWithProviders(<TextField label="Email" returnKeyType="next" />);
+    const input = screen.getByLabelText('Email');
+    expect(input).toHaveProp('submitBehavior', 'submit');
+    await fireEvent(input, 'submitEditing');
+    expect(KeyboardController.setFocusTo).toHaveBeenCalledWith('next');
+  });
+
+  it('leaves the return key to the screen when that handles it', async () => {
+    const onSubmitEditing = jest.fn();
+    await renderWithProviders(
+      <TextField label="Email" returnKeyType="next" onSubmitEditing={onSubmitEditing} />,
+    );
+    await fireEvent(screen.getByLabelText('Email'), 'submitEditing');
+    expect(onSubmitEditing).toHaveBeenCalledTimes(1);
+    expect(KeyboardController.setFocusTo).not.toHaveBeenCalled();
+  });
+
+  it('does not move the focus with another return key', async () => {
+    await renderWithProviders(<TextField label="Email" returnKeyType="done" />);
+    const input = screen.getByLabelText('Email');
+    expect(input).not.toHaveProp('submitBehavior', 'submit');
+    await fireEvent(input, 'submitEditing');
+    expect(KeyboardController.setFocusTo).not.toHaveBeenCalled();
   });
 });
