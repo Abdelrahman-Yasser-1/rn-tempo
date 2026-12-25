@@ -1,0 +1,37 @@
+/* A line of the app's list, as wide as a phone. */
+.phone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-md);
+  max-width: 24rem;
+  padding: var(--space-lg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+/* The dot of a message that nobody opened yet. It only decorates: every new one has it. */
+.unread {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-block-start: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
+.phone h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Keeps the lines that somebody typed. */
+.phone p {
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.note {
+  color: var(--text-secondary);
+}

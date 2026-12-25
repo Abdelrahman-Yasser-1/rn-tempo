@@ -1,0 +1,59 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+
+import { useFormat } from '../../shared/i18n/format.ts';
+import { QueryView } from '../../shared/ui/Message.tsx';
+import { Page } from '../../shared/ui/Page.tsx';
+import { Pager, usePage } from '../../shared/ui/Pager.tsx';
+import { Table } from '../../shared/ui/Table.tsx';
+import { titleIn, useNotifications } from './notifications.ts';
+import { Recipient } from './Recipient.tsx';
+
+export function NotificationsPage() {
+  const { t, i18n } = useTranslation();
+  const { moment, number } = useFormat();
+  const notifications = useNotifications(usePage());
+  return (
+    <Page title={t('notifications.title')} lead={t('notifications.lead')}>
+      <QueryView query={notifications}>
+        {({ items, total, pageSize }) =>
+          total === 0 ? (
+            <p>{t('notifications.none')}</p>
+          ) : (
+            <>
+              <Table
+                label={t('notifications.title')}
+                columns={[
+                  t('notifications.name'),
+                  t('notifications.to'),
+                  t('notifications.topic'),
+                  t('notifications.sentAt'),
+                  t('notifications.readers'),
+                  t('common.status'),
+                ]}
+              >
+                {items.map(({ id, to, topic, texts, createdAt, readers, takenBackAt }) => (
+                  <tr key={id}>
+                    <td>
+                      <Link to={`/notifications/${id}`}>
+                        <bdi>{titleIn(texts, i18n.language)}</bdi>
+                      </Link>
+                    </td>
+                    <td>
+                      <Recipient to={to} />
+                    </td>
+                    <td>{t(`notifications.topics.${topic}`)}</td>
+                    <td>{moment(createdAt)}</td>
+                    <td>{number(readers)}</td>
+                    <td>{t(takenBackAt ? 'notifications.takenBack' : 'notifications.sent')}</td>
+                  </tr>
+                ))}
+              </Table>
+              <Pager total={total} pageSize={pageSize} />
+            </>
+          )
+        }
+      </QueryView>
+    </Page>
+  );
+}
