@@ -47,6 +47,19 @@ describe('Screen', () => {
     expect(screen.getByText('Long content')).toBeOnTheScreen();
   });
 
+  it.each(['fixed', 'scroll', 'list'] as const)(
+    'shows its header on a %s screen',
+    async (preset) => {
+      await renderWithProviders(
+        <Screen preset={preset} header={<Text>Title</Text>} testID="screen">
+          <Text>Body</Text>
+        </Screen>,
+      );
+      expect(screen.getByText('Title')).toBeOnTheScreen();
+      expect(screen.getByText('Body')).toBeOnTheScreen();
+    },
+  );
+
   it('renders a keyboard-aware scroll screen', async () => {
     await renderWithProviders(
       <Screen preset="scroll" keyboardAware testID="screen">
