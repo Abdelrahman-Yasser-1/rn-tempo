@@ -22,7 +22,11 @@ model User {
   disabledAt      DateTime?
   createdAt       DateTime  @default(now()) @onCreate(now())
   updatedAt       DateTime  @onCreate(now()) @onUpdate(now())
+  /// `false` hides notifications with the topic `news`.
+  wantsNews       Boolean   @default(true)
   sessions        Session[]
+  notifications   Notification[]
+  receipts        NotificationReceipt[]
 }
 
 /// One sign-in on one device. Revoking it signs that device out at once.
@@ -158,6 +162,7 @@ model Admin {
   disabledAt      DateTime?
   createdAt       DateTime       @default(now()) @onCreate(now())
   sessions        AdminSession[]
+  notifications   Notification[]
 }
 
 model AdminSession {
@@ -195,4 +200,44 @@ model AuditEntry {
   target    String
   /// `{ "field": { "from": …, "to": … } }`
   changes   Json
+}
+
+/// One message in the list of the app. A message to everybody is one row, not one per person.
+model Notification {
+  id          Int                   @id @default(autoincrement())
+  /// `null` is everybody. A row to one person goes with their account: it must never become `null`.
+  userId      Int?
+  /// `news` or `account`. See `contract/notifications.ts`.
+  topic       String
+  /// Per language: `{ "en": { "title": "…", "body": "…" }, "ar": { … } }`. English is always there.
+  texts       Json
+  /// A path in the app, `items/5`.
+  link        String?
+  /// Who sent it. `null` when that admin is gone.
+  adminId     Int?
+  /// The API wrote it itself, after a new password for example. The portal does not show it.
+  automatic   Boolean               @default(false)
+  createdAt   DateTime              @default(now()) @onCreate(now())
+  /// Nobody sees it any more.
+  takenBackAt DateTime?
+  user        User?                 @relation(fields: [userId], references: [id], onDelete: Cascade, index: "notification_by_person")
+  admin       Admin?                @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  receipts    NotificationReceipt[]
+
+  @@index([userId, id], name: "notification_by_person")
+}
+
+/// What one person did with one notification. Without a row it is unread.
+model NotificationReceipt {
+  userId         Int
+  notificationId Int
+  readAt         DateTime?
+  /// This person does not see it any more. Everybody else does.
+  removedAt      DateTime?
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade, index: false)
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade, index: "receipt_by_notification")
+
+  /// It starts with the person, so it also serves as the index of that relation.
+  @@id([userId, notificationId])
+  @@index([notificationId, readAt], name: "receipt_by_notification")
 }
