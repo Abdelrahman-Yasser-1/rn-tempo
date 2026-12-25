@@ -29,12 +29,12 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.C1 (AC-M-4) Monitor in the debug menu: both threads, average and worst.
 - [x] T18.C2 (AC-M-3) A flow that runs the measured actions and reads the numbers, and the baseline before glass and motion. Done as: the flow `frame-rate` and the table in `architecture/frame-rate`. AC-M-3 itself stays open until phase L: swiping a row away and opening a section come with phases H and I, and no real phone is measured yet.
 
-## Phase D: Liquid Glass (`ws18/d-glass`)
-- [ ] T18.D1 (AC-G-1, AC-G-3) Trial, then the system tab bar on iOS: Arabic order, test ids, bottom inset, dark app on a light phone.
-- [ ] T18.D2 (AC-G-5) Every tab measures its own safe area, which removes the empty band.
-- [ ] T18.D3 (AC-G-5) `Screen` takes a header that stays in place while the content scrolls under it.
-- [ ] T18.D4 (AC-G-1, AC-G-2, AC-G-4, AC-G-6) `GlassSurface`, used by header buttons, `Fab` and toasts.
-- [ ] T18.D5 Docs: `architecture/liquid-glass`, with how to turn it off. ADR-033.
+## Phase D: Liquid Glass (`ws18/d-liquid-glass`)
+- [x] T18.D1 (AC-G-1, AC-G-3) Trial, then the system tab bar on iOS: Arabic order, test ids, bottom inset, dark app on a light phone. Done as: `NativeTabsNavigator`, a navigator of our own on `Tabs.Host` from react-native-screens, and `MainTabs.ios.tsx`. ADR-033 says why.
+- [x] T18.D2 (AC-G-5) Every tab measures its own safe area, which removes the empty band. Done as: `TabSafeArea`.
+- [x] T18.D3 (AC-G-5) `Screen` takes a header that stays in place while the content scrolls under it. Done as: the `header` prop of `Screen`, and the preset `list`.
+- [x] T18.D4 (AC-G-1, AC-G-2, AC-G-4, AC-G-6) `GlassSurface`, used by header buttons, `Fab` and toasts. Done as: planned, and a toast becomes glass only when it has arrived, because glass must not fade.
+- [x] T18.D5 Docs: `architecture/liquid-glass`, with how to turn it off. ADR-033.
 
 ## Phase E: motion (`ws18/e-motion`)
 - [ ] T18.E1 (AC-M-1, AC-M-2) One file with durations and springs, and the rules in `ai/rules/styling.md`.
