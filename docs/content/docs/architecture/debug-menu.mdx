@@ -3,14 +3,14 @@ title: Debug menu and network log
 description: The non-production debug menu, the shake gesture and the network log.
 ---
 
-The debug menu (`DebugMenu` route, deep link `debug`) exists only outside production. It shows the environment, picks the API source, overrides the API base URL and feature flags, clears data, and opens the network log.
+The debug menu (`DebugMenu` route, deep link `debug`) exists only outside production. It shows the environment, picks the API source, overrides the API base URL and feature flags, shows the [frame rate](#frame-rate), clears data, and opens the network log.
 
 ## Open it
 
 - **Shake the device** anywhere in the app (`react-native-shake`). The hook skips the shake while the debug menu or network log is already showing, or before navigation is ready.
   - On the iOS Simulator use Device > Shake (the React Native dev menu also opens in debug builds; dismiss it).
   - Android emulators are unreliable: the detector counts about eight alternating acceleration peaks, which the extended controls (Virtual sensors) can only approximate, so the library itself advises real devices. On an emulator use the deep link below instead.
-- Deep link: `xcrun simctl openurl booted tempo-dev://debug` on iOS, `adb shell am start -a android.intent.action.VIEW -d tempo-dev://debug` on Android; `debug/network` opens the log.
+- Deep link: `xcrun simctl openurl booted tempo-dev://debug` on iOS, `adb shell am start -a android.intent.action.VIEW -d tempo-dev://debug` on Android; `debug/network` opens the log. Both work before anyone has signed in, so a tester can change the API address first.
 
 The `isProd` checks are runtime guards: the code ships in production bundles but never subscribes to the sensor, registers the routes or starts the logger.
 
@@ -26,6 +26,10 @@ The **API source** section chooses where the app's requests go, with no `.env` e
 The choice is stored in MMKV (`app.api-source`, with `app.backend-url` for the URL) and applies **after an app restart**, like the base URL override. The URL starts as `http://localhost:8555`, the address of `yarn backend`. Change it for an iPhone (use the LAN URL that the backend prints), or for a team server: `https://<host>/b/<name>`. See [Connect the app](/docs/backend#connect-the-app).
 
 The section, the adapter that reads it and both keys exist in dev builds only. `client.ts` loads them through `require` calls inside `if (__DEV__ && !isProd)`, which Metro removes from release bundles, so a staging or prod release has no trace of them. `yarn verify:bundle` fails if the section ever gets into a release bundle. The debug menu has no restart button; close and reopen the app.
+
+## Frame rate
+
+**Show the frame rate** puts two lines on top of every screen: frames per second of the UI thread and of the JavaScript thread, now, on average, and in the worst second. Tap them to start again. They stay until you switch them off or the app restarts. On an iPhone the menu covers them, so close it first. [Frame rate](/docs/architecture/frame-rate) explains the numbers and how to measure with a flow.
 
 ## Network log
 
