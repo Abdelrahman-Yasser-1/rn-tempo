@@ -8,6 +8,7 @@ import { Page } from '../../shared/ui/Page.tsx';
 import { Pager, usePage } from '../../shared/ui/Pager.tsx';
 import { Table } from '../../shared/ui/Table.tsx';
 import { useMay } from '../session/session.ts';
+import styles from './notifications.module.css';
 import { titleIn, useNotifications } from './notifications.ts';
 import { Recipient } from './Recipient.tsx';
 
@@ -44,7 +45,7 @@ export function NotificationsPage() {
               >
                 {items.map(({ id, to, topic, texts, createdAt, readers, takenBackAt }) => (
                   <tr key={id}>
-                    <td>
+                    <td className={styles['title']}>
                       <Link to={`/notifications/${id}`}>
                         <bdi>{titleIn(texts, i18n.language)}</bdi>
                       </Link>
@@ -53,7 +54,7 @@ export function NotificationsPage() {
                       <Recipient to={to} />
                     </td>
                     <td>{t(`notifications.topics.${topic}`)}</td>
-                    <td>{moment(createdAt)}</td>
+                    <td className={styles['time']}>{moment(createdAt)}</td>
                     <td>{number(readers)}</td>
                     <td>{t(takenBackAt ? 'notifications.takenBack' : 'notifications.sent')}</td>
                   </tr>
