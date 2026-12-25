@@ -8,11 +8,11 @@ Spec: [`spec.md`](spec.md)
 
 ## Data/API
 
-None.
+`GET /app-config`: `storeUrls` for the share and store rows, `latestVersion` for the message about a new version. The person comes from `useMeQuery()`, or the stored user until it answers.
 
 ## State
 
-Language via `useLanguage()` and theme preference via `useAppTheme()` (both persisted by their services). The secret tap counter is local hook state.
+Language via `useLanguage()` and theme preference via `useAppTheme()` (both persisted by their services). The secret tap counter is local hook state. The last version that the person was told about is in MMKV `app.update-notice-version`.
 
 ## Flags
 
@@ -20,7 +20,7 @@ None; the debug menu is gated by `APP_ENV !== 'prod'`.
 
 ## i18n namespaces
 
-`settings` namespace: `title`, rows, `language.*` (native language names, restart dialog), `theme.*`, `about.*`, `logout.*`.
+`settings` namespace: `title`, rows, `groups.*`, `share.*`, `store.*`, `language.*` (native language names, restart dialog), `theme.*`, `about.*`, `logout.*`. The message about a new version is `updateNotice.*` in the `app` namespace.
 
 ## a11y
 

@@ -37,7 +37,7 @@ At start-up the app sends `GET` to `APP_CONFIG_PATH` (an env key, `/app-config` 
 }
 ```
 
-`message` is optional, and `flags` needs only the flags you want to change. The other keys are required. The app does nothing with `latestVersion` yet.
+`message` is optional, and `flags` needs only the flags you want to change. The other keys are required. A higher `latestVersion` shows a [message once](/docs/features/settings#new-version-available) and blocks nothing.
 
 If the request fails or the answer has the wrong shape, the app logs a warning and uses the defaults. Nothing is blocked.
 

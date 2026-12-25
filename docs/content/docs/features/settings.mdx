@@ -1,26 +1,37 @@
 ---
 title: Settings
-description: The Settings tab, its links to support and the legal pages, and the Text size screen that scales every font without a restart.
+description: The Settings tab and its groups, the message about a new version, and the Text size screen that scales every font without a restart.
 ---
 
 ## What it is
 
-The Settings tab lists:
+The person's name, email and photo are on top and open the profile. The rows below are in groups, and **Log out** is alone at the end and asks first:
 
-| Row | What it does |
-| --- | --- |
-| Language | [Five languages](/docs/features/i18n) |
-| Theme | [Modes and palettes](/docs/features/theming) |
-| Text size | See below |
-| App icon | Only with the [app-icons](/docs/features/app-icons) module |
-| Notifications | Only with the [push-notifications](/docs/features/push-notifications) module |
-| Change password, Delete account | See [Account](/docs/features/account) |
-| Contact support | Opens a mail to `SUPPORT_EMAIL`. Its subject names the version of the app |
-| Privacy policy, Terms of service | Open `PRIVACY_POLICY_URL` and `TERMS_URL` in the browser |
-| About | Versions and environment. Five taps on the version open the [debug menu](/docs/architecture/debug-menu), except in prod |
-| Log out | Asks first |
+| Group | Row | What it does |
+| --- | --- | --- |
+| Preferences | Notifications | Only with the [push-notifications](/docs/features/push-notifications) module |
+| | Language | [Five languages](/docs/features/i18n) |
+| | Theme | [Modes and palettes](/docs/features/theming) |
+| | App icon | Only with the [app-icons](/docs/features/app-icons) module |
+| | Text size | See below |
+| Account and privacy | Crash reports | Only when crash reports are set up |
+| | Change password, Delete account | See [Account](/docs/features/account) |
+| Help and about | Contact support | Opens a mail to `SUPPORT_EMAIL`. Its subject names the version of the app |
+| | Share the app, Rate the app | Share or open the page of the app in this phone's store |
+| | Privacy policy, Terms of service | Open `PRIVACY_POLICY_URL` and `TERMS_URL` in the browser |
+| | About | Versions and environment. Five taps on the version open the [debug menu](/docs/architecture/debug-menu), except in prod |
+
+The page in the store comes from `storeUrls` of the [remote config](/docs/features/feature-flags#remote-config). While it is empty, the share and rate rows are hidden.
+
+To add a row, put a `ListItem` in the `SettingsGroup` it belongs to, in `SettingsScreen.tsx`.
 
 Language, theme and text size are saved in MMKV. The three addresses are in the [env files](/docs/walkthrough/env-files), and a prod build needs your own.
+
+## New version available
+
+When `latestVersion` of the remote config is higher than the version of the app, a message offers **Update** and **Later**. Update opens the store. Either answer ends it for that version, and the next version is told again. It waits until somebody is signed in, and it needs a page in the store.
+
+To see it, choose the `newVersion` scenario of `GET /app-config` in the [local backend](/docs/backend). A version that must not be used any more is a different thing: see [force update](/docs/features/feature-flags#force-update-and-maintenance).
 
 ## Text size
 
