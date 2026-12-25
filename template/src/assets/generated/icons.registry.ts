@@ -1656,6 +1656,7 @@ import SeedlingFilled from './icons/SeedlingFilled';
 import SendFilled from './icons/SendFilled';
 import SettingsFilled from './icons/SettingsFilled';
 import Settings from './icons/Settings';
+import Share2 from './icons/Share2';
 import ShieldCheckFilled from './icons/ShieldCheckFilled';
 import ShieldCheckeredFilled from './icons/ShieldCheckeredFilled';
 import ShieldFilled from './icons/ShieldFilled';
@@ -1801,6 +1802,7 @@ import Stack3Filled from './icons/Stack3Filled';
 import StackFilled from './icons/StackFilled';
 import StarFilled from './icons/StarFilled';
 import StarHalfFilled from './icons/StarHalfFilled';
+import Star from './icons/Star';
 import StarsFilled from './icons/StarsFilled';
 import SteeringWheelFilled from './icons/SteeringWheelFilled';
 import SunFilled from './icons/SunFilled';
@@ -3539,6 +3541,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'send-filled': SendFilled,
   'settings-filled': SettingsFilled,
   settings: Settings,
+  'share-2': Share2,
   'shield-check-filled': ShieldCheckFilled,
   'shield-checkered-filled': ShieldCheckeredFilled,
   'shield-filled': ShieldFilled,
@@ -3684,6 +3687,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'stack-filled': StackFilled,
   'star-filled': StarFilled,
   'star-half-filled': StarHalfFilled,
+  star: Star,
   'stars-filled': StarsFilled,
   'steering-wheel-filled': SteeringWheelFilled,
   'sun-filled': SunFilled,
