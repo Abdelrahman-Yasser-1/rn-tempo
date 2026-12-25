@@ -2440,4 +2440,5 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **C12:** the routes in the spec are new. A reset code is never part of a link.
     - **C10.2 and C11:** each new feature has a commit scope and a namespace: `account`, `notifications`, `help`, `app-lock`.
     - **C7.1:** `notification-center`, `help-center` and `app-lock` are new modules, on by default. `cms` and `file-picker` turn on by default.
+    - **C15:** the MMKV key `app.update-notice-version` keeps the last version that the person was told about.
     - **Default backend:** a new project talks to its own local backend over plain HTTP on `localhost`, not to dummyjson.com.
