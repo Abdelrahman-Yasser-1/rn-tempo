@@ -57,7 +57,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [ ] T18.H3 (AC-Q-1) App: list, unread count, mark as read, swipe away, settings. Module `notification-center`. ADR-034.
 
 ## Phase I: help center (`ws18/i-help`)
-- [ ] T18.I1 Server and portal: messages from people, open and done.
+- [x] T18.I1 Server and portal: messages from people, open and done. Five in an hour for each person; every try counts (ADR-034).
 - [ ] T18.I2 (AC-Q-1) App: questions and answers from `help-article`, and the contact form. Module `help-center`.
 
 ## Phase J: profile photo (`ws18/j-photo`)
