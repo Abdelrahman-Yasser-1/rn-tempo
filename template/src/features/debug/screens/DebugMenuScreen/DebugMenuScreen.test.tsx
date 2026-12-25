@@ -52,6 +52,17 @@ describe('DebugMenuScreen crash reporting', () => {
 });
 
 describe('DebugMenuScreen', () => {
+  test('has a title and a back button that closes it', async () => {
+    const goBack = jest.fn();
+    jest.mocked(useNavigation).mockReturnValue({ navigate: jest.fn(), goBack });
+    const { user } = await renderWithProviders(<DebugMenuScreen />);
+
+    expect(screen.getByRole('header', { name: 'Debug menu' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back' }));
+
+    expect(goBack).toHaveBeenCalledTimes(1);
+  });
+
   test('shows environment info', async () => {
     await renderWithProviders(<DebugMenuScreen />);
 

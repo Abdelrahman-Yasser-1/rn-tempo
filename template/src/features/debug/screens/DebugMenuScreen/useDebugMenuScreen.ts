@@ -84,6 +84,9 @@ export function useDebugMenuScreen() {
     onApiUrlChange: setApiUrl,
     onApiUrlSave,
     onApiUrlClear,
+    onBack: () => {
+      navigation.goBack();
+    },
     onResetFlags: clearFlagOverrides,
     onSendTestError,
     onShowFrameRate,
