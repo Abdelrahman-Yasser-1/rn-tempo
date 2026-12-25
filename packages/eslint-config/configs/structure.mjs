@@ -114,7 +114,12 @@ const folderStructure = (stories) => ({
       folder('bootstrap', camelFiles),
       folder('screens', [screenFolders]),
     ]),
-    folder('navigation', [file('{PascalCase}.tsx'), file('{PascalCase}.test.tsx'), ...camelFiles]),
+    folder('navigation', [
+      file('{PascalCase}.tsx'),
+      file('{PascalCase}.ios.tsx'),
+      file('{PascalCase}.test.tsx'),
+      ...camelFiles,
+    ]),
     folder('features', [folder(KEBAB, featureChildren)]),
     folder('shared', [
       folder('components', [file('index.ts'), sharedComponent(stories)]),

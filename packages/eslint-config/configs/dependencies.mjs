@@ -106,6 +106,10 @@ export const DEPENDENCY_POLICY = {
   ),
 
   // UI libraries wrapped by one shared component.
+  '@callstack/liquid-glass': owned(
+    ['src/shared/components/GlassSurface/**'],
+    'Use GlassSurface from @shared/components; it falls back to a solid surface.',
+  ),
   'react-native-svg': owned(
     ['src/shared/components/Icon/**', 'src/assets/generated/**'],
     'Draw icons with <Icon name=... /> from @shared/components.',
@@ -159,7 +163,10 @@ export const DEPENDENCY_POLICY = {
   'react-native-nitro-modules': native(
     'Runtime of Nitro native modules (MMKV); never imported by app code.',
   ),
-  'react-native-screens': native('Used by React Navigation; app code does not import it.'),
+  'react-native-screens': owned(
+    ['src/navigation/**'],
+    'Used by React Navigation and by the native tab bar in src/navigation.',
+  ),
 
   // Test support (devDependencies): imported only by tests, stories and src/test-utils.
   '@testing-library/*': owned(

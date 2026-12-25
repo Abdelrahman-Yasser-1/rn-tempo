@@ -1,4 +1,5 @@
 // Every owned or native package, imported from a folder that owns none of them.
+import '@callstack/liquid-glass';
 import 'axios';
 import 'react-native-mmkv';
 import 'react-native-keychain';
