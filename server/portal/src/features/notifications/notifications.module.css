@@ -1,3 +1,13 @@
+/* On a phone the table scrolls to the side. Without these two, each word gets a line of its own. */
+.title {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  white-space: nowrap;
+}
+
 /* A line of the app's list, as wide as a phone. */
 .phone {
   display: grid;
