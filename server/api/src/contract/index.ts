@@ -24,6 +24,7 @@ import {
   updateNotificationSettings,
 } from './notifications.ts';
 import { addProduct, getProduct, listProducts, searchProducts } from './products.ts';
+import { sendSupportMessage } from './support.ts';
 import { addUser, updateUser } from './users.ts';
 
 /** Every endpoint of version 1. The OpenAPI file and the contract test read this list. */
@@ -47,6 +48,7 @@ export const endpoints: readonly Endpoint[] = [
   removeNotification,
   getNotificationSettings,
   updateNotificationSettings,
+  sendSupportMessage,
   listProducts,
   searchProducts,
   getProduct,

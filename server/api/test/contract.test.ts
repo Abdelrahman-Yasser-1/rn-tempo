@@ -176,6 +176,10 @@ const cases: Record<string, Case> = {
     path: async (user) => `/notifications/${(await notify(user)).id}`,
     parse: (body) => success.parse(body),
   },
+  'support.send': {
+    body: () => ({ topic: 'bug', message: 'It stops' }),
+    parse: (body) => success.parse(body),
+  },
   'notifications.settings': { parse: (body) => settings.parse(body) },
   'notifications.updateSettings': {
     body: () => ({ news: true }),
