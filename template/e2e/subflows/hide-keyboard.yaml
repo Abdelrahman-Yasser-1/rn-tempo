@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+# iOS keeps the keyboard open. Its forms scroll the field in use above it, but it can still cover the button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard

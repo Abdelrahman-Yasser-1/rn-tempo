@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+# A tap on the monitor forgets what it measured before.
+- tapOn:
+    id: frame-rate
+    waitToSettleTimeoutMs: 50

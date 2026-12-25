@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+# Prints the frame rate of both threads since measure-start, under the name in ACTION.
+- extendedWaitUntil:
+    visible:
+      id: frame-rate
+      text: .*\d.*
+    timeout: 5000
+- copyTextFrom:
+    id: frame-rate
+- runScript:
+    file: ../scripts/read-frame-rate.js
+    env:
+      ACTION: ${ACTION}
