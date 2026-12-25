@@ -1,6 +1,6 @@
 ---
 title: Portal
-description: The website where your team looks after users, notifications, content, app settings and feature flags.
+description: The website where your team looks after users, notifications, messages, content, app settings and feature flags.
 ---
 
 `server/portal/` is a small website for your team. It works on a phone, follows the computer's light or dark setting, and speaks English and Arabic.
@@ -26,6 +26,7 @@ Use `localhost`, not `127.0.0.1`: the API accepts changes from one address only.
 | Overview | See if the app is open, and count people and content |
 | Users | Find somebody, disable the account, or sign them out everywhere |
 | Notifications | [Send a message](#send-a-notification) to everybody or to one person, see how many read it, and take it back |
+| Support | Read [what people wrote](#answer-a-message) from the app, and mark it as done |
 | Content | Write, translate, preview, publish and restore [content](/docs/server/content) |
 | Content types | Decide which fields an entry has |
 | App settings | Set the oldest version that still works, close the app for maintenance, and set the store addresses |
@@ -50,6 +51,12 @@ It appears in the list inside the app. It does not make the phone ring.
 5. Press **Send**. The portal says how many people get it, and asks once more.
 
 To take one back, open it and press **Take back**. It disappears from every phone the next time the app asks for the list. The portal keeps it, with the number of people who read it.
+
+## Answer a message
+
+**Support** shows the open messages, the newest first. Change the filter to see the ones that are done, or only one topic.
+
+Open a message to read all of it. **Answer to** starts an email to the person. You can also send them a notification. When you are finished, press **Mark as done**. **Open again** takes that back.
 
 ## How it is built
 
