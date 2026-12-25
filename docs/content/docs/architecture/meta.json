@@ -14,6 +14,7 @@
     "storage",
     "http",
     "keyboard",
+    "liquid-glass",
     "error-boundary",
     "debug-menu",
     "frame-rate"

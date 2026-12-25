@@ -9,7 +9,8 @@ Navigation decides which screen is visible. A deep link is a link that opens one
 | --- | --- |
 | `RootNavigator.tsx` | The top level: signed out, signed in, blocking screens, debug screens |
 | `AuthNavigator.tsx` | Onboarding, sign in, register, password and code screens |
-| `MainTabs.tsx` | The three tabs |
+| `MainTabs.tsx`, `MainTabs.ios.tsx` | The three tabs, on Android and on iPhones |
+| `NativeTabsNavigator.tsx` and its files | The system's tab bar for iPhones. [Liquid Glass](/docs/architecture/liquid-glass#the-tab-bar) explains it |
 | `stacks.ts` | The screens inside each tab |
 | `types.ts` | The name and the parameters of every screen |
 | `linking.ts` | The link of every screen, and what happens to a link before it opens |

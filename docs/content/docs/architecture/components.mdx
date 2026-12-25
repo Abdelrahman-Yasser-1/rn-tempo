@@ -13,9 +13,9 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `Screen` | Screen container: safe-area insets, fixed or scrolling content, keyboard avoidance, status bar. |
+| `Screen` | Screen container: safe-area insets, fixed or scrolling content, a header that stays in place, keyboard avoidance, status bar. Scrolling content passes under the tab bar, and its end can be scrolled clear of it. |
 | `ScreenLayout` | Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for the primary actions. |
-| `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. |
+| `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. The buttons are glass on iOS 26. |
 | `SectionHeader` | Heading of a screen section with an optional subtitle and an action link such as "See all". |
 | `Box` | Layout container whose spacing, background and radius props map to theme tokens. |
 | `Row` | Row: a Box with `flexDirection: row`; `align` and `justify` use friendly names. |
@@ -44,14 +44,15 @@ Structure for screens and content.
 | --- | --- |
 | `Button` | Pressable button with variants, sizes, an icon, a loading state and animated press feedback. |
 | `IconButton` | Round icon-only button. |
-| `Fab` | Floating action button at the bottom-end of its parent, above the bottom safe-area inset. |
+| `Fab` | Floating action button at the bottom-end of its parent, above the bottom safe-area inset. Glass in the primary color on iOS 26. |
+| `GlassSurface` | Surface for what floats over content: [Liquid Glass](/docs/architecture/liquid-glass) on iOS 26, a solid surface with a border and a shadow everywhere else. |
 | `Chip` | Compact pill for filters and tags; pass `onPress` to make it selectable. |
 
 ## Lists and data
 
 | Component | What it is |
 | --- | --- |
-| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. |
+| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. It belongs in a `<Screen preset="list">`. |
 | `Pagination` | Page picker with previous/next arrows (they mirror in Arabic) and ellipses over skipped pages. |
 | `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`. |
 | `ListItemContent` | The inside of a list row: leading slot (icon, avatar or image), title with subtitle and meta in one of three layouts, and a trailing slot (chevron, switch, text or badge). |

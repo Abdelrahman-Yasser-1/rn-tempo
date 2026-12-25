@@ -12,7 +12,7 @@ The template uses [`react-native-keyboard-controller`](https://github.com/kirill
 | `preset`  | What renders                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------- |
 | `scroll`  | The library's `KeyboardAwareScrollView`, which scrolls the focused field into view (offset: `xl`). |
-| `fixed`   | The library's `KeyboardAvoidingView` with `behavior="padding"`.                                    |
+| `fixed`, `list` | The library's `KeyboardAvoidingView` with `behavior="padding"`.                                    |
 
 Without `keyboardAware`, `scroll` is a plain `ScrollView`. `ScreenLayout` and the auth feature's `AuthLayout` pass the prop through, so Login, Register, Item create and Edit profile need no change.
 

@@ -1,0 +1,63 @@
+---
+title: Liquid Glass
+description: Where the app is glass on iOS 26, what other phones show, and how to turn it off.
+---
+
+Liquid Glass is Apple's material since iOS 26: a clear surface that bends and blurs what is behind it. The app uses it for the few things that float over content. Phones without it show the same things on a solid surface.
+
+| What | iOS 26 and later | Before iOS 26 | Android |
+| --- | --- | --- | --- |
+| Tab bar | The system's, in glass | The system's usual bar | React Navigation's bar |
+| Back button and actions of a `Header` | Glass circles, over the content | On the solid header | On the solid header |
+| `Fab` | Glass in the primary color | Solid, primary color | Solid, primary color |
+| Toasts | Glass with some surface color, so text stays readable | Solid, with a colored edge | Solid, with a colored edge |
+
+Cards, rows, forms, dialogs and sheets stay solid. That is Apple's own rule: glass is for controls above the content, and glass on glass is hard to read.
+
+When a person switches on **Reduce Transparency** in the settings of the phone, everything turns solid at once.
+
+## GlassSurface
+
+Everything except the tab bar goes through one component, so one place decides who gets glass:
+
+```tsx
+import { GlassSurface } from '@shared/components';
+
+<GlassSurface interactive style={styles.pill}>
+  <IconButton icon="search" accessibilityLabel={t('search')} onPress={onSearch} />
+</GlassSurface>;
+```
+
+- `style` is the shape: radius, size, layout. Don't set a background there, it covers the glass.
+- `solidStyle` is the look without glass. The default is the surface color with a border and a shadow.
+- `tint` lays a theme color over the glass, for the one main action.
+- `interactive` lets the glass answer a touch. Use it for buttons.
+- `isInPlace={false}` while the surface, or a view around it, fades. Glass does not survive an opacity below 1, not even after the animation. `ToastHost` does this while a toast slides in.
+
+`useGlassSurface()` tells whether glass is on, for a layout that differs. `Header` uses it to become see-through, and `Screen` to let the header float.
+
+ESLint allows `@callstack/liquid-glass` only inside `GlassSurface`.
+
+## Screens under glass
+
+Glass needs something behind it. Pass the header to `Screen` instead of placing it in the content:
+
+```tsx
+<Screen preset="scroll" header={<Header title={t('title')} onBack={onBack} />}>
+```
+
+- The header stays in place while the content scrolls. With glass it floats, and the content fades out before it reaches the title.
+- The content of `scroll` passes under the tab bar, and its end can be scrolled clear of it.
+- Use `preset="list"` around a `PaginatedList`. The list then reaches the bottom of the screen and keeps its last row clear by itself.
+- Every tab measures its own safe area. `useSafeAreaInsets().bottom` includes a bar that floats, and is 0 above a bar that takes its own room.
+
+## The tab bar
+
+`MainTabs.ios.tsx` holds the tabs of iPhones and `MainTabs.tsx` those of Android. Change both when you add a tab. On iOS the icons are [SF Symbols](https://developer.apple.com/sf-symbols/), and `tabTestID` is the id that Maestro finds.
+
+`NativeTabsNavigator` connects the system's bar (`react-native-screens`) to React Navigation. Links, `navigate`, the state of each tab and the `tabPress` event work as before, and a second tap on a tab goes back to its first screen. [ADR-033](/docs/adr/033-system-tab-bar-and-glass) says why the template has a navigator of its own.
+
+## Turn it off
+
+- **Header buttons, `Fab` and toasts:** set `IS_GLASS_ENABLED` to `false` in `src/shared/constants/glass.ts`.
+- **The tab bar:** delete `src/navigation/MainTabs.ios.tsx`, `NativeTabsNavigator.tsx`, `NativeTabsView.tsx`, `nativeTabsTypes.ts` and `useNativeTabs.ts` with its test, and the line for `MainTabs.ios.tsx` in `MainTabs.test.tsx`. iPhones then get the bar that Android has. The system decides how its own bar looks, so there is no switch for a solid one.
