@@ -7,7 +7,7 @@ import { ENV, isProd } from '@config/env';
 import { isCrashReportingConfigured } from '@services/crash-reporting/crashReporting';
 import type { FlagKey } from '@services/flags/flags';
 import { resolveBaseUrl } from '@services/http/client';
-import { Button, Screen, Switch, Text, TextField } from '@shared/components';
+import { Button, Header, Screen, Switch, Text, TextField } from '@shared/components';
 
 import { styles } from './styles';
 import { FLAG_KEYS, useDebugFlag, useDebugMenuScreen } from './useDebugMenuScreen';
@@ -102,6 +102,8 @@ export function DebugMenuScreen() {
 
   return (
     <Screen contentContainerStyle={styles.content} preset="scroll" testID="debug-menu-screen">
+      <Header title={t('debug.title')} onBack={vm.onBack} testID="debug-menu.header" />
+
       <Section title={t('debug.env.title')}>
         <InfoRow label={t('debug.env.appEnv')} value={ENV.APP_ENV} />
         <InfoRow label={t('debug.env.version')} value={APP_VERSION} />

@@ -69,7 +69,8 @@
     "storybook": {
       "hint": "Um Storybook statt der App zu öffnen, beende Metro, führe `yarn storybook` aus und lade neu.",
       "title": "Storybook"
-    }
+    },
+    "title": "Debug-Menü"
   },
   "forceUpdate": {
     "message": "Diese Version der App wird nicht mehr unterstützt. Bitte aktualisiere, um fortzufahren.",

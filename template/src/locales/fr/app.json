@@ -69,7 +69,8 @@
     "storybook": {
       "hint": "Pour ouvrir Storybook à la place de l'app, arrêtez Metro, lancez `yarn storybook` et rechargez.",
       "title": "Storybook"
-    }
+    },
+    "title": "Menu de débogage"
   },
   "forceUpdate": {
     "message": "Cette version de l'app n'est plus prise en charge. Veuillez la mettre à jour pour continuer.",
