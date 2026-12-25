@@ -69,6 +69,14 @@ async function notificationId(): Promise<number> {
   const reply = await call(api, 'post', '/notifications', owner).send(newNotification());
   return (reply.body as { id: number }).id;
 }
+/** All from one person: the API limits registrations. */
+let writer: Promise<number> | undefined;
+async function messageId(change: object = {}): Promise<number> {
+  writer ??= userId();
+  const { SupportMessage } = api.db.orm.public;
+  const row = { userId: await writer, topic: 'bug', message: 'It stops', ...change };
+  return (await SupportMessage.create(row)).id;
+}
 const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 type Rule = Readonly<{
@@ -122,6 +130,22 @@ const rules: Readonly<Record<string, Rule>> = {
   'portalNotifications.takeBack': {
     roles: ['owner', 'admin'],
     path: async () => `/notifications/${await notificationId()}/take-back`,
+  },
+  'portalSupport.list': {
+    roles: ['owner', 'admin', 'support'],
+    path: () => '/support/messages',
+  },
+  'portalSupport.get': {
+    roles: ['owner', 'admin', 'support'],
+    path: async () => `/support/messages/${await messageId()}`,
+  },
+  'portalSupport.close': {
+    roles: ['owner', 'admin', 'support'],
+    path: async () => `/support/messages/${await messageId()}/close`,
+  },
+  'portalSupport.reopen': {
+    roles: ['owner', 'admin', 'support'],
+    path: async () => `/support/messages/${await messageId({ closedAt: new Date() })}/reopen`,
   },
   'portalConfig.get': { roles: ['owner', 'admin'], path: () => '/app-config' },
   'portalConfig.update': {
