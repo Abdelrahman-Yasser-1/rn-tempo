@@ -13,6 +13,7 @@ import { changeLanguage } from '../shared/i18n/i18n.ts';
 let backend: Backend;
 let userId: number;
 let entryId: number;
+let notificationId: number;
 
 beforeAll(async () => {
   backend = await startBackend();
@@ -20,6 +21,9 @@ beforeAll(async () => {
   await backend.enter('owner');
   const values = { en: { title: 'Hello', body: '# Heading\n\n- one' } };
   await send('POST', '/admin/content', { type: 'announcement', slug: 'hello', values });
+  notificationId = (
+    await backend.api.db.orm.public.Notification.create({ topic: 'news', texts: values })
+  ).id;
   entryId = (await backend.api.db.orm.public.ContentEntry.first())?.id ?? 0;
 });
 
@@ -32,6 +36,7 @@ afterEach(() => {
 const ALL = [
   'Overview',
   'Users',
+  'Notifications',
   'Content',
   'Content types',
   'App settings',
@@ -42,14 +47,23 @@ const ALL = [
 /** Written by hand from the table in the spec, so that it can disagree with the code. */
 const MENU: Record<Role, readonly string[]> = {
   owner: ALL,
-  admin: ['Overview', 'Users', 'Content', 'Content types', 'App settings', 'Feature flags'],
+  admin: [
+    'Overview',
+    'Users',
+    'Notifications',
+    'Content',
+    'Content types',
+    'App settings',
+    'Feature flags',
+  ],
   editor: ['Content'],
-  support: ['Users'],
+  support: ['Users', 'Notifications'],
   viewer: ['Overview', 'Content', 'Audit log'],
 };
 const ADDRESS: Record<string, string> = {
   Overview: '/overview',
   Users: '/users',
+  Notifications: '/notifications',
   Content: '/content',
   'Content types': '/content-types',
   'App settings': '/app-settings',
@@ -95,6 +109,7 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
   it.each([
     ...Object.values(ADDRESS),
     '/users/one',
+    '/notifications/one',
     '/content/one',
     '/content-types/announcement',
     '/sign-in',
@@ -108,7 +123,10 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
       await backend.enter('owner');
     }
     const { container } = open(
-      path.replace('/users/one', `/users/${userId}`).replace('/content/one', `/content/${entryId}`),
+      path
+        .replace('/users/one', `/users/${userId}`)
+        .replace('/notifications/one', `/notifications/${notificationId}`)
+        .replace('/content/one', `/content/${entryId}`),
     );
     await screen.findByRole('heading', { level: 1 });
     const { loading } = (language === 'ar' ? ar : en).common;
