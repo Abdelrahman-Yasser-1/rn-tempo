@@ -282,21 +282,21 @@
   font-weight: 500;
 }
 
-/* Choosing one of the app's languages */
-.languages {
+/* One of a few, all in sight */
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
-.languages legend {
+.choices legend {
   float: inline-start;
   width: 100%;
   padding: 0;
 }
 
 /* The whole box can be pressed. The circle inside says which one is chosen, not only the colour. */
-.language {
+.choice {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -307,18 +307,18 @@
   cursor: pointer;
 }
 
-.language:has(:checked) {
+.choice:has(:checked) {
   border-color: var(--primary);
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
 
-.language:has(:focus-visible) {
+.choice:has(:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.language input {
+.choice input {
   margin: 0;
   outline: none;
   accent-color: var(--primary);
