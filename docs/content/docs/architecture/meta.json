@@ -15,6 +15,7 @@
     "http",
     "keyboard",
     "liquid-glass",
+    "motion",
     "error-boundary",
     "debug-menu",
     "frame-rate"
