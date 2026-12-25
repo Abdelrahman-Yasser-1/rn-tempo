@@ -51,6 +51,16 @@ it('AC-Q-1: removes what was sent to the person, and what they read', async () =
   expect((await NotificationReceipt.all()).map(({ userId }) => userId)).toEqual([other.id]);
 });
 
+it('removes what the person wrote to the team', async () => {
+  const [me, other] = [await signIn(api), await signIn(api)];
+  const { SupportMessage } = api.db.orm.public;
+  for (const { id } of [me, other]) {
+    await SupportMessage.create({ userId: id, topic: 'bug', message: 'It stops' });
+  }
+  await remove(me.accessToken, me.password);
+  expect((await SupportMessage.all()).map(({ userId }) => userId)).toEqual([other.id]);
+});
+
 it('leaves everybody else alone', async () => {
   const { accessToken, password } = await signIn(api);
   const other = await signIn(api);
