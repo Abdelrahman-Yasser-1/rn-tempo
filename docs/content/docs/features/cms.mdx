@@ -138,7 +138,7 @@ export function AnnouncementsScreen() {
   const query = useCmsEntries('announcement');
 
   return (
-    <Screen preset="fixed">
+    <Screen preset="list">
       <PaginatedList
         query={query}
         getItems={getAnnouncements}

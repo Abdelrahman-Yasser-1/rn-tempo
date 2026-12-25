@@ -1,0 +1,34 @@
+---
+title: "ADR-033: The system's tab bar on iPhones, and one component for glass"
+description: "Why iPhones get a native tab bar through a small navigator of our own, and how glass is kept in one place"
+---
+
+- **Status:** accepted · 2026-12-25
+
+## Context
+
+Since iOS 26 the system draws bars and floating controls in Liquid Glass. The tabs of the template were drawn in JavaScript, so on a new iPhone the app looked older than the phone. Android has no such material.
+
+Only the system can draw the real tab bar. React Navigation 7 has native tabs (`@react-navigation/bottom-tabs/unstable`), on top of `react-native-screens`. They pass on neither the direction of the app nor test ids. Arabic chosen in the app would have kept the tabs from left to right, and the end-to-end flows could not find a tab.
+
+## Decision
+
+- iPhones use the system's tab bar, in `MainTabs.ios.tsx`. Android keeps React Navigation's, in `MainTabs.tsx`.
+- A small navigator of our own, `NativeTabsNavigator`, connects `Tabs.Host` of `react-native-screens` to React Navigation's public `useNavigationBuilder` and `TabRouter`. It passes on the direction, the theme of the app and the test ids.
+- Other glass goes through `GlassSurface`, on `@callstack/liquid-glass`. It decides once: iOS 26, the constant `IS_GLASS_ENABLED`, and Reduce Transparency. Without glass it draws a solid surface.
+- Only what floats over content is glass: tab bar, header buttons, floating button, toasts.
+- Every tab has its own safe area, and `Screen` holds the header, so content can pass under both bars.
+
+## Consequences
+
+- The app looks at home on iOS 26 without a second design. The bar follows new iOS versions by itself.
+- A new tab is added in two files, with an SF Symbol on iOS and an icon of the template on Android.
+- About 250 lines are ours to keep in step with `react-native-screens`. When React Navigation's native tabs are stable and pass on direction and test ids, they replace our navigator.
+- The system decides the look of its bar. Its background color has no effect on iOS 26.
+
+## Alternatives
+
+- **React Navigation's native tabs now:** no code of ours, but wrong in Arabic, without test ids, and marked unstable.
+- **`expo-router` or Expo's glass package:** both need Expo modules, which the template does not have.
+- **A JavaScript bar on a glass view:** the same file for both platforms, but it lacks what the system's bar does: the drop that moves between tabs, the large-text preview, and the change in each iOS version.
+- **Blur everywhere:** it looks alike on both platforms, belongs to neither, and costs frames on Android.
