@@ -7,6 +7,8 @@ var jsAverage = numbers[4];
 var jsLowest = numbers[5];
 
 output.lowestFrameRate = Math.min(output.lowestFrameRate || uiLowest, uiLowest, jsLowest);
-console.log(
-  ACTION + ': UI ' + uiAverage + ' (lowest ' + uiLowest + '), JS ' + jsAverage + ' (lowest ' + jsLowest + ')',
-);
+console.log(ACTION + ': ' + show('UI', uiAverage, uiLowest) + ', ' + show('JS', jsAverage, jsLowest));
+
+function show(thread, average, lowest) {
+  return thread + ' ' + average + ' (lowest ' + lowest + ')';
+}

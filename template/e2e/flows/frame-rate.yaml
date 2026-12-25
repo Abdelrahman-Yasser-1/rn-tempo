@@ -120,7 +120,7 @@ tags:
 - inputText: Frame rate
 - tapOn:
     id: item-create.price-input
-- inputText: "5"
+- inputText: '5'
 - runFlow: ../subflows/hide-keyboard.yaml
 - scrollUntilVisible:
     element:
