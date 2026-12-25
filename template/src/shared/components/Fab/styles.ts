@@ -9,6 +9,13 @@ export const styles = StyleSheet.create((theme) => ({
     bottom: bottomInset + theme.spacing.lg,
     zIndex: theme.zIndex.sticky,
   }),
+  shape: {
+    borderRadius: theme.radii.full,
+  },
+  solid: {
+    backgroundColor: theme.colors.primary,
+    ...theme.shadows.md,
+  },
   button: {
     minWidth: SIZE,
     height: SIZE,
@@ -16,9 +23,6 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.spacing.sm,
-    borderRadius: theme.radii.full,
-    backgroundColor: theme.colors.primary,
-    ...theme.shadows.md,
     variants: {
       isExtended: {
         true: { paddingHorizontal: theme.spacing.xl },

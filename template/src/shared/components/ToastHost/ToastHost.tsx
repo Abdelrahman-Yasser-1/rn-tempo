@@ -2,18 +2,25 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import type { ToastConfig, ToastConfigParams } from 'react-native-toast-message';
+import type {
+  ToastAnimationConfig,
+  ToastConfig,
+  ToastConfigParams,
+} from 'react-native-toast-message';
 import { useUnistyles } from 'react-native-unistyles';
 
 import type { IconName } from '@assets/generated/icons.types';
 import type { ToastExtras, ToastType } from '@services/toast/toast';
 import { Button } from '@shared/components/Button';
+import { GlassSurface } from '@shared/components/GlassSurface';
 import { Icon } from '@shared/components/Icon';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
+import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
 
 import { styles } from './styles';
 import type { ToastHostProps } from './types';
+import { useIsInPlace } from './useToastHost';
 
 const ICON: Record<ToastType, IconName> = {
   success: 'circle-check',
@@ -24,21 +31,29 @@ const ICON: Record<ToastType, IconName> = {
 
 const MAX_ACTIONS = 2;
 
+const ANIMATION: ToastAnimationConfig = { type: 'timing', duration: ANIMATION_DURATION_MS };
+
 type ToastCardProps = Readonly<
   { type: ToastType } & Pick<
     ToastConfigParams<ToastExtras | undefined>,
-    'text1' | 'text2' | 'onPress' | 'props' | 'hide'
+    'text1' | 'text2' | 'isVisible' | 'onPress' | 'props' | 'hide'
   >
 >;
 
-function ToastCard({ type, text1, text2, onPress, props, hide }: ToastCardProps) {
+function ToastCard({ type, text1, text2, isVisible, onPress, props, hide }: ToastCardProps) {
   // The host renders outside the app's Suspense boundaries, so it must not suspend on i18n.
   const { t } = useTranslation(undefined, { useSuspense: false });
+  const isInPlace = useIsInPlace(isVisible);
   styles.useVariants({ type });
   const actions = (props?.actions ?? []).slice(0, MAX_ACTIONS);
 
   return (
-    <View style={styles.card}>
+    <GlassSurface
+      tint="surface"
+      isInPlace={isInPlace}
+      style={styles.card}
+      solidStyle={styles.solid}
+    >
       <View style={styles.header}>
         <Pressable
           accessible
@@ -92,16 +107,24 @@ function ToastCard({ type, text1, text2, onPress, props, hide }: ToastCardProps)
           ))}
         </View>
       )}
-    </View>
+    </GlassSurface>
   );
 }
 
 function renderer(type: ToastType) {
-  return ({ text1, text2, onPress, props, hide }: ToastConfigParams<ToastExtras | undefined>) => (
+  return ({
+    text1,
+    text2,
+    isVisible,
+    onPress,
+    props,
+    hide,
+  }: ToastConfigParams<ToastExtras | undefined>) => (
     <ToastCard
       type={type}
       text1={text1}
       text2={text2}
+      isVisible={isVisible}
       onPress={onPress}
       props={props}
       hide={hide}
@@ -124,6 +147,7 @@ export function ToastHost({ position = 'top' }: ToastHostProps) {
   return (
     <Toast
       config={config}
+      animationConfig={ANIMATION}
       position={position}
       topOffset={insets.top + theme.spacing.sm}
       bottomOffset={insets.bottom + theme.spacing.sm}

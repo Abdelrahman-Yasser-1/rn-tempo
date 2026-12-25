@@ -7,11 +7,13 @@ export const styles = StyleSheet.create((theme) => ({
     alignSelf: 'stretch',
     marginHorizontal: theme.spacing.lg,
     borderRadius: theme.radii.md,
+    overflow: 'hidden',
+  },
+  solid: {
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderStartWidth: theme.spacing.xs,
     backgroundColor: theme.colors.background,
-    overflow: 'hidden',
     ...theme.shadows.lg,
     variants: {
       // The status colour bar at the start edge.

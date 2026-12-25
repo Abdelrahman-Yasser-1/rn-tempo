@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { GlassSurface, useGlassSurface } from '@shared/components/GlassSurface';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
 
@@ -23,22 +24,27 @@ export function Header({
   testID,
 }: HeaderProps) {
   const { t } = useTranslation();
+  const isGlass = useGlassSurface();
+  // Glass needs content behind it, so the header itself is see-through there.
+  const shownVariant = variant === 'default' && isGlass ? 'transparent' : variant;
   // `default` is Unistyles' fallback variant, selected by passing nothing.
-  styles.useVariants({ variant: variant === 'default' ? undefined : variant });
+  styles.useVariants({ variant: shownVariant === 'default' ? undefined : shownVariant });
   const isOnColor = variant === 'onColor';
   const buttonVariant = isOnColor ? 'outlineOnColor' : 'ghost';
 
   return (
-    <View testID={testID} style={styles.root}>
+    <View testID={testID} style={[styles.root, isGlass && styles.roundButtons]}>
       <View style={styles.slot}>
         {onBack !== undefined && (
-          <IconButton
-            testID={testID ? `${testID}.back` : undefined}
-            icon="chevron-left"
-            variant={buttonVariant}
-            accessibilityLabel={backLabel ?? t('header.back')}
-            onPress={onBack}
-          />
+          <GlassSurface interactive style={styles.buttons} solidStyle={null}>
+            <IconButton
+              testID={testID ? `${testID}.back` : undefined}
+              icon="chevron-left"
+              variant={buttonVariant}
+              accessibilityLabel={backLabel ?? t('header.back')}
+              onPress={onBack}
+            />
+          </GlassSurface>
         )}
       </View>
       <View style={styles.titles}>
@@ -67,16 +73,20 @@ export function Header({
         )}
       </View>
       <View style={[styles.slot, styles.end]}>
-        {actions.slice(0, MAX_ACTIONS).map((action) => (
-          <IconButton
-            key={action.accessibilityLabel}
-            testID={action.testID}
-            icon={action.icon}
-            variant={buttonVariant}
-            accessibilityLabel={action.accessibilityLabel}
-            onPress={action.onPress}
-          />
-        ))}
+        {actions.length > 0 && (
+          <GlassSurface interactive style={styles.buttons} solidStyle={null}>
+            {actions.slice(0, MAX_ACTIONS).map((action) => (
+              <IconButton
+                key={action.accessibilityLabel}
+                testID={action.testID}
+                icon={action.icon}
+                variant={buttonVariant}
+                accessibilityLabel={action.accessibilityLabel}
+                onPress={action.onPress}
+              />
+            ))}
+          </GlassSurface>
+        )}
       </View>
     </View>
   );
