@@ -1537,6 +1537,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@callstack/liquid-glass@npm:0.8.2":
+  version: 0.8.2
+  resolution: "@callstack/liquid-glass@npm:0.8.2"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/3eb3340b335eba263d75a2301fa5afc7e1202a5b306915949abdb4d23bd10ed8edeebf6604a281ff4dbfb6ab363e8c987caf6f2d9418c0eef5ffdd4b32865954
+  languageName: node
+  linkType: hard
+
 "@commitlint/cli@npm:21.2.4":
   version: 21.2.4
   resolution: "@commitlint/cli@npm:21.2.4"
@@ -15618,6 +15628,7 @@ __metadata:
     "@babel/core": "npm:7.29.7"
     "@babel/preset-env": "npm:7.29.7"
     "@babel/runtime": "npm:7.29.10"
+    "@callstack/liquid-glass": "npm:0.8.2"
     "@commitlint/cli": "npm:21.2.4"
     "@d11/react-native-fast-image": "npm:8.13.0"
     "@gorhom/bottom-sheet": "npm:5.2.14"
