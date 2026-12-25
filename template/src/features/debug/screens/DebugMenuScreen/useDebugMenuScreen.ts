@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@features/auth';
+import { useFrameRateStore } from '@features/debug/store/frameRate.store';
 import type { RootStackParamList } from '@navigation/types';
 import { recordError } from '@services/crash-reporting/crashReporting';
 import { clearFlagOverrides, setFlagOverride } from '@services/flags/flagOverrides';
@@ -26,12 +27,14 @@ export function useDebugFlag(flag: FlagKey) {
   return { isEnabled, onChange };
 }
 
-/** Logic of the debug menu: API URL override, flag reset and data reset actions. */
+/** Logic of the debug menu: API URL override, flag reset, frame rate and data reset actions. */
 export function useDebugMenuScreen() {
   const { t } = useTranslation('app');
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'DebugMenu'>>();
   const [apiUrl, setApiUrl] = useState(storage.getString(STORAGE_KEYS.apiBaseUrlOverride) ?? '');
   const [doneMessage, setDoneMessage] = useState('');
+  const isFrameRateShown = useFrameRateStore((state) => state.isShown);
+  const onShowFrameRate = useFrameRateStore((state) => state.setShown);
 
   const markDone = (): void => {
     setDoneMessage(t('debug.done'));
@@ -77,11 +80,13 @@ export function useDebugMenuScreen() {
   return {
     apiUrl,
     doneMessage,
+    isFrameRateShown,
     onApiUrlChange: setApiUrl,
     onApiUrlSave,
     onApiUrlClear,
     onResetFlags: clearFlagOverrides,
     onSendTestError,
+    onShowFrameRate,
     onClearStorage,
     onClearQueryCache,
     onClearTokens,

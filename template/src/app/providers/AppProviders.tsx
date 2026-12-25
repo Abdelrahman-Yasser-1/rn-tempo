@@ -6,6 +6,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { isProd } from '@config/env';
+import { FrameRateMonitor } from '@features/debug';
 import { queryClient } from '@services/http/queryClient';
 import { i18n } from '@services/i18n/i18n';
 import { ErrorBoundary, ToastHost } from '@shared/components';
@@ -16,7 +18,8 @@ type Props = { children: ReactNode };
 
 /**
  * Provider order, outermost first (task 3.12): gesture root, safe area, keyboard, query client, i18n, error
- * boundary, bottom sheets, the app content (which owns the NavigationContainer), then the toast host.
+ * boundary, bottom sheets, the app content (which owns the NavigationContainer), then the toast host. The
+ * frame rate comes last, so sheets do not cover it.
  */
 export function AppProviders({ children }: Readonly<Props>) {
   return (
@@ -30,6 +33,7 @@ export function AppProviders({ children }: Readonly<Props>) {
                   {children}
                   <ToastHost />
                 </BottomSheetModalProvider>
+                {isProd ? null : <FrameRateMonitor />}
               </ErrorBoundary>
             </I18nextProvider>
           </QueryClientProvider>

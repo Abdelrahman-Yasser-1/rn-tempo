@@ -95,7 +95,7 @@ function FlagRow({ flag }: Readonly<{ flag: FlagKey }>) {
   );
 }
 
-/** Non-prod only. Environment info, API URL override, flag overrides and data reset tools. */
+/** Non-prod only. Environment info, API URL and flag overrides, frame rate, logs and data reset tools. */
 export function DebugMenuScreen() {
   const { t } = useTranslation('app');
   const vm = useDebugMenuScreen();
@@ -163,6 +163,18 @@ export function DebugMenuScreen() {
             testID="debug-menu.flags-reset"
           />
         </View>
+      </Section>
+
+      <Section title={t('debug.frameRate.title')}>
+        <Switch
+          label={t('debug.frameRate.show')}
+          onValueChange={vm.onShowFrameRate}
+          testID="debug-menu.frame-rate"
+          value={vm.isFrameRateShown}
+        />
+        <Text color="textSecondary" variant="caption">
+          {t('debug.frameRate.hint')}
+        </Text>
       </Section>
 
       <Section title={t('debug.networkLog.title')}>

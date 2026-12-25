@@ -46,6 +46,14 @@
       "openJson": "Ouvrir la démo JSON",
       "title": "Formulaires dynamiques"
     },
+    "frameRate": {
+      "hint": "Images par seconde du thread d’interface (UI) et du thread JavaScript (JS) : maintenant, en moyenne et dans la pire seconde. Touchez les chiffres pour recommencer. Mesurez avec une version de production : une version de débogage est plus lente.",
+      "numbers": "{{thread}} {{now}} · moy. {{average}} · min. {{worst}}",
+      "show": "Afficher les images par seconde",
+      "startAgain": "Recommence la mesure",
+      "title": "Images par seconde",
+      "waiting": "{{thread}} …"
+    },
     "networkLog": {
       "hint": "Requêtes effectuées par cette app. Les requêtes de connexion, de jeton et de profil sont masquées. Tout le reste est affiché tel qu'envoyé, en-tête Authorization compris ; à réserver aux builds de développement et de staging.",
       "open": "Ouvrir le journal réseau",
