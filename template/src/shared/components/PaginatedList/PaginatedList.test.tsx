@@ -1,6 +1,7 @@
 import type { InfiniteData } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -53,6 +54,25 @@ async function renderList(query: PaginatedQuery<Page>) {
 }
 
 describe('PaginatedList', () => {
+  it('AC-G-5: ends clear of what covers the bottom of the screen', async () => {
+    await renderWithProviders(
+      <SafeAreaInsetsContext value={{ top: 0, bottom: 83, left: 0, right: 0 }}>
+        <PaginatedList
+          query={makeQuery()}
+          getItems={(page) => page.rows}
+          renderItem={({ item }) => <Text>{item}</Text>}
+          keyExtractor={(item) => item}
+          testID="list"
+        />
+      </SafeAreaInsetsContext>,
+    );
+    await settle();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the scroll container has no role
+    expect(screen.getByTestId('list.list')).toHaveProp('contentContainerStyle', {
+      paddingBottom: 83,
+    });
+  });
+
   it('renders the items of every page', async () => {
     await renderList(makeQuery());
     expect(screen.getByText('Alpha')).toBeOnTheScreen();

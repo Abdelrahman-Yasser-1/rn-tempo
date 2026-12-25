@@ -5,6 +5,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { styles } from './styles';
 import type { ScreenProps, ScreenStatusBarStyle } from './types';
+import { useScreen } from './useScreen';
 
 const DEFAULT_EDGES = ['top', 'bottom'] as const;
 
@@ -17,7 +18,11 @@ const barStyleFor = (
   return resolved === 'light' ? 'light-content' : 'dark-content';
 };
 
-/** Screen container: safe-area insets, fixed or scrolling content, keyboard avoidance, status bar. */
+/**
+ * Screen container: safe-area insets, fixed or scrolling content, a header that stays in place,
+ * keyboard avoidance, status bar. Scrolling content passes under the tab bar and the system's
+ * gesture area, and its end can be scrolled clear of them.
+ */
 export function Screen({
   preset = 'fixed',
   safeAreaEdges = DEFAULT_EDGES,
@@ -25,12 +30,26 @@ export function Screen({
   statusBarStyle = 'auto',
   padding = 'none',
   contentContainerStyle,
+  header,
   testID,
   children,
 }: ScreenProps) {
   const { theme } = useUnistyles();
+  const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } =
+    useScreen({ preset, hasHeader: header !== undefined, safeAreaEdges });
 
-  const scrollContent = [styles.scrollContent(padding), contentContainerStyle];
+  const outerContent = styles.scrollOuter(insets);
+  const innerContent = (
+    <View
+      style={[
+        styles.scrollContent(padding),
+        header !== undefined && styles.belowHeader,
+        contentContainerStyle,
+      ]}
+    >
+      {children}
+    </View>
+  );
   // A scrolling keyboard-aware screen scrolls the focused field into view itself; the library
   // view below it would only shrink the scroll area a second time.
   const isKeyboardScroll = isKeyboardAware && preset === 'scroll';
@@ -40,13 +59,18 @@ export function Screen({
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps="handled"
         bottomOffset={theme.spacing.xl}
-        contentContainerStyle={scrollContent}
+        scrollIndicatorInsets={indicatorInsets}
+        contentContainerStyle={outerContent}
       >
-        {children}
+        {innerContent}
       </KeyboardAwareScrollView>
     ) : (
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={scrollContent}>
-        {children}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        scrollIndicatorInsets={indicatorInsets}
+        contentContainerStyle={outerContent}
+      >
+        {innerContent}
       </ScrollView>
     );
 
@@ -58,8 +82,16 @@ export function Screen({
     );
 
   return (
-    <SafeAreaView testID={testID} edges={safeAreaEdges} style={styles.root}>
+    <SafeAreaView testID={testID} edges={edges} style={styles.root}>
       <StatusBar barStyle={barStyleFor(statusBarStyle, theme.name)} />
+      {header !== undefined && (
+        <View
+          pointerEvents="box-none"
+          style={isHeaderFloating ? styles.floatingHeader(insets.safeTop, headerHeight) : undefined}
+        >
+          <View onLayout={onHeaderLayout}>{header}</View>
+        </View>
+      )}
       {isKeyboardAware && !isKeyboardScroll ? (
         <KeyboardAvoidingView
           style={styles.flex}
