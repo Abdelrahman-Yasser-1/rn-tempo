@@ -50,6 +50,11 @@ jest.mock('@gorhom/bottom-sheet', () => {
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual<object>('react-native-keyboard-controller/jest'),
 );
+// Liquid Glass needs iOS 26; tests see the solid look unless they mock it as supported.
+jest.mock('@callstack/liquid-glass', () => {
+  const { View } = jest.requireActual<{ View: ComponentType }>('react-native');
+  return { isLiquidGlassSupported: false, LiquidGlassView: View, LiquidGlassContainerView: View };
+});
 // react-native-shake ships no jest mock; tests grab the listener from `addListener` to fire a shake.
 jest.mock('react-native-shake', () => ({
   __esModule: true,
