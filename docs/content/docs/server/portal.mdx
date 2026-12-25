@@ -1,6 +1,6 @@
 ---
 title: Portal
-description: The website where your team looks after users, content, app settings and feature flags.
+description: The website where your team looks after users, notifications, content, app settings and feature flags.
 ---
 
 `server/portal/` is a small website for your team. It works on a phone, follows the computer's light or dark setting, and speaks English and Arabic.
@@ -25,6 +25,7 @@ Use `localhost`, not `127.0.0.1`: the API accepts changes from one address only.
 | --- | --- |
 | Overview | See if the app is open, and count people and content |
 | Users | Find somebody, disable the account, or sign them out everywhere |
+| Notifications | [Send a message](#send-a-notification) to everybody or to one person, see how many read it, and take it back |
 | Content | Write, translate, preview, publish and restore [content](/docs/server/content) |
 | Content types | Decide which fields an entry has |
 | App settings | Set the oldest version that still works, close the app for maintenance, and set the store addresses |
@@ -37,6 +38,18 @@ The menu shows only what a role may use. [Portal access](/docs/server/portal-acc
 Phones read the settings and flags when the app starts, so a change reaches people at their next start. The portal asks before it saves something that shuts people out: a higher oldest version, or maintenance.
 
 If two people change the settings at the same time, both changes stay. If both change the same value, the last one wins.
+
+## Send a notification
+
+It appears in the list inside the app. It does not make the phone ring.
+
+1. Choose everybody, or search for one person by name, username or email.
+2. Choose the topic. People can switch **News** off. **Account** always arrives, so keep it for what matters to the account.
+3. Write the title and the text. English is needed. People who use another language see English until you translate it.
+4. If a tap should open a page, name it, such as `settings/theme`.
+5. Press **Send**. The portal says how many people get it, and asks once more.
+
+To take one back, open it and press **Take back**. It disappears from every phone the next time the app asks for the list. The portal keeps it, with the number of people who read it.
 
 ## How it is built
 
