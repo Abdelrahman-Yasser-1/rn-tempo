@@ -1,4 +1,5 @@
 import { Pressable } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Box } from '@shared/components/Box';
 import { FieldLabel } from '@shared/components/FieldLabel';
@@ -6,6 +7,7 @@ import { FieldMessage } from '@shared/components/FieldMessage';
 import { Icon } from '@shared/components/Icon';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
+import { useShake } from '@shared/hooks/useShake';
 
 import { styles } from './styles';
 import type { PickerFieldProps } from './types';
@@ -32,6 +34,7 @@ export function PickerField({
   testID,
 }: PickerFieldProps) {
   const isInvalid = errorText !== undefined && errorText !== '';
+  const shakeStyle = useShake(isInvalid);
   styles.useVariants({
     open: isOpen,
     invalid: isInvalid,
@@ -54,29 +57,36 @@ export function PickerField({
           tooltip={tooltip}
         />
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: valueText }}
-        accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
-        hitSlop={HIT_SLOP}
-        testID={testID}
-        disabled={isDisabled}
-        style={styles.trigger}
-        onPress={isReadOnly ? undefined : onPress}
-      >
-        <Text
-          testID={suffix('value')}
-          style={styles.value}
-          numberOfLines={1}
-          color={valueText === undefined ? 'textSecondary' : 'textPrimary'}
+      <Animated.View style={shakeStyle}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityValue={{ text: valueText }}
+          accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
+          hitSlop={HIT_SLOP}
+          testID={testID}
+          disabled={isDisabled}
+          style={styles.trigger}
+          onPress={isReadOnly ? undefined : onPress}
         >
-          {valueText ?? placeholder}
-        </Text>
-        {!isReadOnly && <Icon name={icon} size="md" color="textSecondary" />}
-      </Pressable>
+          <Text
+            testID={suffix('value')}
+            style={styles.value}
+            numberOfLines={1}
+            color={valueText === undefined ? 'textSecondary' : 'textPrimary'}
+          >
+            {valueText ?? placeholder}
+          </Text>
+          {!isReadOnly && <Icon name={icon} size="md" color="textSecondary" />}
+        </Pressable>
+      </Animated.View>
       {message !== undefined && message !== '' && (
-        <FieldMessage testID={suffix(messageKind)} variant={messageKind} message={message} />
+        <FieldMessage
+          key={messageKind}
+          testID={suffix(messageKind)}
+          variant={messageKind}
+          message={message}
+        />
       )}
     </Box>
   );

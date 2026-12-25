@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { TextInput } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box } from '@shared/components/Box';
 import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { IconButton } from '@shared/components/IconButton';
+import { useShake } from '@shared/hooks/useShake';
 
 import { styles } from './styles';
 import type { NumberInputProps } from './types';
@@ -43,6 +45,7 @@ export function NumberInput({
   const { theme } = useUnistyles();
   const vm = useNumberInput({ value, onChange, formatValue, min, max, step });
   const isInvalid = errorText !== undefined && errorText !== '';
+  const shakeStyle = useShake(isInvalid);
   const isInert = isDisabled || isReadOnly;
   styles.useVariants({
     focused: vm.isFocused && !isReadOnly,
@@ -74,7 +77,7 @@ export function NumberInput({
           tooltip={tooltip}
         />
       )}
-      <Box style={styles.control}>
+      <Animated.View style={[styles.control, shakeStyle]}>
         <IconButton
           testID={suffix('decrement')}
           icon="minus"
@@ -118,7 +121,7 @@ export function NumberInput({
           accessibilityLabel={t('numberInput.increase')}
           onPress={vm.onIncrement}
         />
-      </Box>
+      </Animated.View>
       {message !== undefined && message !== '' && (
         <FieldMessage testID={suffix(messageKind)} variant={messageKind} message={message} />
       )}
