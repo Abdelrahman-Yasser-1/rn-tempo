@@ -33,6 +33,8 @@ export const AUDIT_ACTIONS = [
   'user.sign-out',
   'notification.send',
   'notification.take-back',
+  'support.close',
+  'support.reopen',
   'config.update',
   'flags.update',
   'admin.sign-in',

@@ -14,7 +14,7 @@ export const ar: Texts<typeof en> = {
   roleHelp: {
     admin: 'كل شيء ما عدا هذه الصفحة وسجل التغييرات',
     editor: 'يكتب المحتوى وينشره',
-    support: 'يبحث عن المستخدمين ويسجل خروجهم ويرى الإشعارات المرسلة',
+    support: 'يبحث عن المستخدمين ويسجل خروجهم ويتابع رسائلهم ويرى الإشعارات المرسلة',
     viewer: 'يطلع على النظرة العامة والمحتوى وسجل التغييرات',
   },
   nav: {
@@ -300,6 +300,7 @@ export const ar: Texts<typeof en> = {
     targets: {
       user: 'المستخدم {{id}}',
       notification: 'الإشعار {{id}}',
+      support: 'الرسالة {{id}}',
       admin: 'المشرف {{id}}',
       invite: 'الدعوة {{id}}',
       'app-config': 'التطبيق',
@@ -314,6 +315,7 @@ export const ar: Texts<typeof en> = {
         'sign-out': 'سجّل خروج مستخدم من كل الأجهزة',
       },
       notification: { send: 'أرسل إشعارًا', 'take-back': 'سحب إشعارًا' },
+      support: { close: 'حدد رسالة كمنتهية', reopen: 'أعاد فتح رسالة' },
       config: { update: 'غيّر إعدادات التطبيق' },
       flags: { update: 'غيّر مفاتيح الميزات' },
       admin: {

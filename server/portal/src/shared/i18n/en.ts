@@ -10,7 +10,8 @@ export const en = {
   roleHelp: {
     admin: 'Everything except this page and the audit log',
     editor: 'Writes and publishes content',
-    support: 'Looks users up, signs them out and sees which notifications were sent',
+    support:
+      'Looks users up, signs them out, answers their messages and sees which notifications were sent',
     viewer: 'Reads the overview, the content and the audit log',
   },
   nav: {
@@ -300,6 +301,7 @@ export const en = {
     targets: {
       user: 'User {{id}}',
       notification: 'Notification {{id}}',
+      support: 'Message {{id}}',
       admin: 'Admin {{id}}',
       invite: 'Invite {{id}}',
       'app-config': 'The app',
@@ -314,6 +316,7 @@ export const en = {
         'sign-out': 'Signed a user out everywhere',
       },
       notification: { send: 'Sent a notification', 'take-back': 'Took a notification back' },
+      support: { close: 'Marked a message as done', reopen: 'Opened a message again' },
       config: { update: 'Changed the app settings' },
       flags: { update: 'Changed feature flags' },
       admin: {

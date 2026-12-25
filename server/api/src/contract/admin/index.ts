@@ -36,6 +36,12 @@ import {
 } from './notifications.ts';
 import { getOverview, listAudit } from './reports.ts';
 import { getPortalSession, signInToPortal, signOutOfPortal } from './session.ts';
+import {
+  closeSupportMessage,
+  getSupportMessage,
+  listSupportMessages,
+  reopenSupportMessage,
+} from './support.ts';
 import { disableUser, getUser, listUsers, revokeUserSessions } from './users.ts';
 
 /** Every endpoint of the portal. The app never calls them. */
@@ -55,6 +61,10 @@ export const adminEndpoints: readonly Endpoint[] = [
   getSentNotification,
   sendNotification,
   takeBackNotification,
+  listSupportMessages,
+  getSupportMessage,
+  closeSupportMessage,
+  reopenSupportMessage,
   readAppConfig,
   updateAppConfig,
   updateFlags,
