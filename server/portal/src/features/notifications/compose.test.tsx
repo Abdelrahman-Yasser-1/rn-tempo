@@ -68,6 +68,10 @@ it('finds one person by name and sends only to them', async () => {
   );
   await user.click(await screen.findByRole('button', { name: /Salma Adel/ }));
   expect(screen.queryByRole('searchbox')).toBeNull();
+  // The button that had the focus is gone. The keyboard goes on from the same place.
+  expect(screen.getByRole('group', { name: 'One person' })).toHaveFocus();
+  await user.tab();
+  expect(press('Choose somebody else')).toHaveFocus();
   expect(screen.getByText('Salma Adel')).toBeVisible();
   await user.selectOptions(screen.getByRole('combobox', { name: 'Topic' }), 'Account');
   type('Title', 'Your order');

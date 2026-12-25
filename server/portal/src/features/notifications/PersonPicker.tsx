@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '../../shared/ui/Button.tsx';
@@ -55,45 +55,59 @@ type Props = {
 export function PersonPicker({ person, error, onChoose }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const group = useRef<HTMLDivElement>(null);
 
-  if (person) {
-    return (
-      <div className={styles['chosen']}>
-        <p>
-          <strong>
-            <bdi>{person.name}</bdi>
-          </strong>{' '}
-          <bdi className={styles['note']}>{person.email}</bdi>
-        </p>
-        <Button
-          onClick={() => {
-            onChoose(undefined);
-          }}
-        >
-          {t('notifications.chooseOther')}
-        </Button>
-      </div>
-    );
+  // The button that was pressed goes away. Without this, the keyboard starts again at the top.
+  function choose(next: Person | undefined) {
+    onChoose(next);
+    group.current?.focus();
   }
 
   function find(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSearch(textOf(event.currentTarget)('search').trim());
   }
+
   return (
-    <>
-      <form className={styles['search']} role="search" onSubmit={find}>
-        <TextField
-          label={t('users.search')}
-          error={error}
-          name="search"
-          type="search"
-          maxLength={100}
-          defaultValue={search}
-        />
-        <Button type="submit">{t('users.find')}</Button>
-      </form>
-      {search ? <Found search={search} onChoose={onChoose} /> : null}
-    </>
+    <div
+      ref={group}
+      role="group"
+      aria-label={t('notifications.onePerson')}
+      tabIndex={-1}
+      className={styles['picker']}
+    >
+      {person ? (
+        <div className={styles['chosen']}>
+          <p>
+            <strong>
+              <bdi>{person.name}</bdi>
+            </strong>{' '}
+            <bdi className={styles['note']}>{person.email}</bdi>
+          </p>
+          <Button
+            onClick={() => {
+              choose(undefined);
+            }}
+          >
+            {t('notifications.chooseOther')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <form className={styles['search']} role="search" onSubmit={find}>
+            <TextField
+              label={t('users.search')}
+              error={error}
+              name="search"
+              type="search"
+              maxLength={100}
+              defaultValue={search}
+            />
+            <Button type="submit">{t('users.find')}</Button>
+          </form>
+          {search ? <Found search={search} onChoose={choose} /> : null}
+        </>
+      )}
+    </div>
   );
 }
