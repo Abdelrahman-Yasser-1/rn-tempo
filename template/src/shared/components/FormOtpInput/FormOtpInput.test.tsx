@@ -38,7 +38,7 @@ describe('FormOtpInput', () => {
     const onValid = jest.fn();
     const { user } = await renderWithProviders(<Harness onValid={onValid} />);
     // A pasted or autofilled code lands in the first cell and spreads over the others.
-    await fireEvent.changeText(screen.getByLabelText('Digit 1 of 6'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('Code with 6 digits'), '123456');
     await user.press(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => {
       expect(onValid).toHaveBeenCalledWith({ field: '123456' });
@@ -74,17 +74,16 @@ function Extra({ defaultValue = '' }: Readonly<{ defaultValue?: string }>) {
 describe('FormOtpInput default and error states', () => {
   it('starts from the default code', async () => {
     await renderWithProviders(<Extra defaultValue="123456" />);
-    expect(screen.getByLabelText('Digit 1 of 6')).toHaveDisplayValue('1');
-    expect(screen.getByLabelText('Digit 6 of 6')).toHaveDisplayValue('6');
+    expect(screen.getByLabelText('Code with 6 digits')).toHaveDisplayValue('123456');
   });
 
   it('keeps the error while the code is incomplete and clears it once it is complete', async () => {
     const { user } = await renderWithProviders(<Extra />);
     await user.press(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert', { name: 'Enter the 6-digit code.' })).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText('Digit 1 of 6'), '123');
+    await fireEvent.changeText(screen.getByLabelText('Code with 6 digits'), '123');
     expect(await screen.findByRole('alert', { name: 'Enter the 6-digit code.' })).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText('Digit 1 of 6'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('Code with 6 digits'), '123456');
     await waitFor(() => {
       expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
     });

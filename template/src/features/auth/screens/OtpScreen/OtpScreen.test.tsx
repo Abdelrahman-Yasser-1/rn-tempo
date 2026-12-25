@@ -33,7 +33,7 @@ async function renderOtp(purpose: 'register' | 'reset-password' = 'reset-passwor
   return view;
 }
 
-const firstDigit = () => screen.getByLabelText('Digit 1 of 6');
+const codeField = () => screen.getByLabelText('Code with 6 digits');
 
 /** Ticks the countdown one second at a time, letting React commit between ticks. */
 async function tickSeconds(seconds: number) {
@@ -121,7 +121,7 @@ describe('OtpScreen', () => {
   test('AC-9: a right register code shows a success toast and resets the stack to Login', async () => {
     await renderOtp('register');
 
-    await fireEvent.changeText(firstDigit(), '123456');
+    await fireEvent.changeText(codeField(), '123456');
 
     await waitFor(() => {
       expect(toastSpy).toHaveBeenCalledWith({
@@ -135,7 +135,7 @@ describe('OtpScreen', () => {
   test('AC-10: a right reset code opens the new password screen', async () => {
     await renderOtp('reset-password');
 
-    await fireEvent.changeText(firstDigit(), '123456');
+    await fireEvent.changeText(codeField(), '123456');
 
     await waitFor(() => {
       expect(mockNavigation.navigate).toHaveBeenCalledWith('ResetPassword', {
@@ -149,10 +149,10 @@ describe('OtpScreen', () => {
   test('a wrong code shows the invalid-code error and clears the input', async () => {
     await renderOtp('reset-password');
 
-    await fireEvent.changeText(firstDigit(), '000000');
+    await fireEvent.changeText(codeField(), '000000');
 
     expect(await screen.findByText('That code is incorrect. Try again.')).toBeOnTheScreen();
-    expect(firstDigit()).toHaveDisplayValue('');
+    expect(codeField()).toHaveDisplayValue('');
     expect(toastSpy).not.toHaveBeenCalled();
     expect(mockNavigation.reset).not.toHaveBeenCalled();
   });

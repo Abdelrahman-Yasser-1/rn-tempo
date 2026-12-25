@@ -150,7 +150,7 @@
     "banner": "Vous êtes hors ligne"
   },
   "otp": {
-    "digit": "Chiffre {{index}} sur {{total}}"
+    "label": "Code à {{total}} chiffres"
   },
   "paginatedList": {
     "emptyTitle": "Rien à afficher"
