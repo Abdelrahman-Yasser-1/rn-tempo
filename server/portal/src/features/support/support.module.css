@@ -1,0 +1,36 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.filters > * {
+  flex: 0 1 16rem;
+}
+
+/* The start of the message, on two lines at most. All of it is on its own page. */
+.start {
+  min-width: 14rem;
+  max-width: 28rem;
+}
+
+.start a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+/* Keeps the lines that the person typed. As wide as its text, so that a short message in the other
+   direction does not stand far away from everything else. */
+.message {
+  width: fit-content;
+  max-width: 42rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
