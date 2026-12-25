@@ -94,7 +94,14 @@ in order, for example `fetch`, `rename`, `features`, `envs`, `metadata`, `server
   "steps": ["fetch", "rename", "features", "envs", "metadata"],
   "notes": ["ai sync skipped: dependencies were not installed. Run `yarn tempo ai sync` after `yarn install`."],
   "postRemove": [],
-  "nextSteps": ["cd MyApp", "yarn install", "yarn format", "yarn pods", "yarn ios:dev   # or yarn android:dev"]
+  "nextSteps": [
+    "cd MyApp",
+    "yarn install",
+    "yarn format",
+    "yarn pods      # iOS only",
+    "yarn backend   # the local backend: leave it running",
+    "yarn ios:dev   # in another terminal, or yarn android:dev"
+  ]
 }
 ```
 

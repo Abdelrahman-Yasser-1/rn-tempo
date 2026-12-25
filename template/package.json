@@ -39,7 +39,7 @@
     "ios:prod:release": "node scripts/icons-prune.mjs --exec react-native run-ios --scheme TempoApp-Prod --mode Release-Prod",
     "ios:envs": "bundle exec ruby scripts/native/ios-envs.rb --project ios/TempoApp.xcodeproj --target TempoApp --envs dev:Dev,staging:Staging,prod:Prod",
     "fresh-install": "node scripts/fresh-install.mjs",
-    "pods": "cd ios && bundle exec pod install",
+    "pods": "cd ios && (bundle check || bundle install) && bundle exec pod install",
     "lint": "eslint . --max-warnings=0",
     "lint:align-deps": "rnx-align-deps --diff-mode allow-subset",
     "lint:deps": "node scripts/check-dependencies.mjs",
