@@ -8,17 +8,9 @@
   flex: 0 1 16rem;
 }
 
-/* The start of the message, on two lines at most. All of it is on its own page. */
 .start {
   min-width: 14rem;
   max-width: 28rem;
-}
-
-.start a {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
 }
 

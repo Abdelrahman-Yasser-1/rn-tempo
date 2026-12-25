@@ -75,7 +75,8 @@ it('starts at the first page again when the filter changes', async () => {
 it('shows one in full, as text, and marks it as done and open again', async () => {
   const { id } = await add('<b>Hello</b>\nIt stops');
   const { user, container } = open(`/support/${id}`);
-  await heading('Something is broken');
+  await heading('Message from Nour Adel');
+  expect(screen.getByText('Something is broken')).toBeVisible();
   expect(container.querySelector('main b')).toBeNull();
   expect(screen.getByText(/<b>Hello<\/b>\s+It stops/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Nour Adel' })).toBeVisible();
@@ -102,6 +103,17 @@ it('shows what is true when somebody else was faster', async () => {
   await user.click(button);
   expect(await screen.findByRole('alert')).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Open again' })).toBeVisible();
+});
+
+it('names a long message by its start, and shows all of it on its own page', async () => {
+  // A family is one sign for the reader, and eleven characters for the computer.
+  const family = '👨‍👩‍👧‍👦';
+  const text = `${'a'.repeat(119)}${family}${'b'.repeat(500)}`;
+  await add(text);
+  const { user } = open('/support');
+  const start = await link(`${'a'.repeat(119)}${family}…`);
+  await user.click(start);
+  expect(await screen.findByText(text)).toBeVisible();
 });
 
 it('is not in the menu of a role that may not read it', async () => {

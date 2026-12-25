@@ -11,7 +11,7 @@ import { Pager, usePage } from '../../shared/ui/Pager.tsx';
 import { Table } from '../../shared/ui/Table.tsx';
 import { PersonLink } from '../users/PersonLink.tsx';
 import styles from './support.module.css';
-import { filterOf, useMessages } from './support.ts';
+import { filterOf, startOf, useMessages } from './support.ts';
 
 const EVERY = 'all';
 
@@ -93,7 +93,7 @@ export function SupportPage() {
                   <tr key={id}>
                     <td className={styles['start']}>
                       <Link to={`/support/${id}`}>
-                        <bdi>{message}</bdi>
+                        <bdi>{startOf(message)}</bdi>
                       </Link>
                     </td>
                     <td>

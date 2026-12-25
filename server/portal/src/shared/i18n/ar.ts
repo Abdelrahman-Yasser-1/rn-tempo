@@ -406,6 +406,7 @@ export const ar: Texts<typeof en> = {
     back: 'كل الرسائل',
     none: 'لا توجد رسائل هنا.',
     message: 'الرسالة',
+    messageFrom: 'رسالة من {{name}}',
     from: 'من',
     answerTo: 'الرد على',
     topic: 'الموضوع',
