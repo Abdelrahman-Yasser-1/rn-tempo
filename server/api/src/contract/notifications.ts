@@ -24,6 +24,15 @@ export const textsSchema = z
   });
 export type NotificationTexts = z.infer<typeof textsSchema>;
 
+/**
+ * A path inside the app, never a website: words of letters, digits, `-` and `_` with single slashes
+ * between them. The app has the same rule for a push message, and ignores a path it does not know.
+ */
+export const linkSchema = z
+  .string()
+  .max(200)
+  .regex(/^[\w-]+(?:\/[\w-]+)*$/);
+
 export const NotificationSchema = z
   .object({
     id: z.int(),

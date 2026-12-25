@@ -59,6 +59,16 @@ async function typeName(): Promise<string> {
   await call(api, 'post', '/content-types', cookies.get('owner')).send(type);
   return type.name;
 }
+const newNotification = () => ({
+  to: null,
+  topic: 'news',
+  texts: { en: { title: 'Hello', body: 'Text' } },
+});
+async function notificationId(): Promise<number> {
+  const owner = cookies.get('owner');
+  const reply = await call(api, 'post', '/notifications', owner).send(newNotification());
+  return (reply.body as { id: number }).id;
+}
 const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 type Rule = Readonly<{
@@ -90,6 +100,28 @@ const rules: Readonly<Record<string, Rule>> = {
   'portalUsers.revokeSessions': {
     roles: ['owner', 'admin', 'support'],
     path: async () => `/users/${await userId()}/sessions`,
+  },
+  'portalNotifications.list': {
+    roles: ['owner', 'admin', 'support'],
+    path: () => '/notifications',
+  },
+  'portalNotifications.audience': {
+    roles: ['owner', 'admin'],
+    path: () => '/notifications/audience?topic=news',
+  },
+  'portalNotifications.get': {
+    roles: ['owner', 'admin', 'support'],
+    path: async () => `/notifications/${await notificationId()}`,
+  },
+  'portalNotifications.send': {
+    roles: ['owner', 'admin'],
+    path: () => '/notifications',
+    body: newNotification,
+    status: 201,
+  },
+  'portalNotifications.takeBack': {
+    roles: ['owner', 'admin'],
+    path: async () => `/notifications/${await notificationId()}/take-back`,
   },
   'portalConfig.get': { roles: ['owner', 'admin'], path: () => '/app-config' },
   'portalConfig.update': {

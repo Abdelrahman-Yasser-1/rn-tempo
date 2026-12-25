@@ -6,6 +6,8 @@ export const PERMISSIONS = [
   'users:read',
   'users:disable',
   'users:revoke-sessions',
+  'notifications:read',
+  'notifications:send',
   'config:read',
   'config:write',
   'flags:write',
@@ -31,6 +33,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     'users:read',
     'users:disable',
     'users:revoke-sessions',
+    'notifications:read',
+    'notifications:send',
     'config:read',
     'config:write',
     'flags:write',
@@ -39,7 +43,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     'content-types:write',
   ],
   editor: ['content:read', 'content:write'],
-  support: ['users:read', 'users:revoke-sessions'],
+  support: ['users:read', 'users:revoke-sessions', 'notifications:read'],
   viewer: ['overview:read', 'content:read', 'audit:read'],
 };
 
