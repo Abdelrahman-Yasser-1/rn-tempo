@@ -21,6 +21,11 @@
     "description": "Envoyez des rapports de plantage anonymes pour que les problèmes soient corrigés plus vite.",
     "title": "Partager les rapports de plantage"
   },
+  "groups": {
+    "help": "Aide et informations",
+    "preferences": "Préférences",
+    "security": "Compte et confidentialité"
+  },
   "language": {
     "restartMessage": "L'app peut redémarrer pour appliquer la nouvelle langue et le sens de lecture.",
     "restartTitle": "Changer de langue ?",
@@ -37,6 +42,14 @@
     "off": "Désactivées",
     "on": "Activées",
     "title": "Notifications"
+  },
+  "share": {
+    "message": "Découvrez cette app :",
+    "title": "Partager l’app"
+  },
+  "store": {
+    "subtitle": "Ouvre sa page dans le store",
+    "title": "Noter l’app"
   },
   "support": {
     "subject": "Question sur l'application (version {{version}})",

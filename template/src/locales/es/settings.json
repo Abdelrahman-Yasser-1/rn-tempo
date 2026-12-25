@@ -21,6 +21,11 @@
     "description": "Envía informes de fallos anónimos para que los problemas se corrijan antes.",
     "title": "Compartir informes de fallos"
   },
+  "groups": {
+    "help": "Ayuda e información",
+    "preferences": "Preferencias",
+    "security": "Cuenta y privacidad"
+  },
   "language": {
     "restartMessage": "Puede que la app se reinicie para aplicar el nuevo idioma y la dirección del diseño.",
     "restartTitle": "¿Cambiar de idioma?",
@@ -37,6 +42,14 @@
     "off": "Desactivadas",
     "on": "Activadas",
     "title": "Notificaciones"
+  },
+  "share": {
+    "message": "Echa un vistazo a esta app:",
+    "title": "Compartir la app"
+  },
+  "store": {
+    "subtitle": "Abre su página en la tienda",
+    "title": "Valorar la app"
   },
   "support": {
     "subject": "Pregunta sobre la app (versión {{version}})",

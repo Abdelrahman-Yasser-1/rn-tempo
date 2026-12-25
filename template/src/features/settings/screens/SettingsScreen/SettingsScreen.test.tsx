@@ -1,12 +1,15 @@
 import { screen, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { http, HttpResponse } from 'msw';
+import { Linking, Share } from 'react-native';
 
 import { APP_VERSION } from '@config/constants';
 import { ENV } from '@config/env';
 import { useAuthStore } from '@features/auth';
 import { appIconService } from '@services/app-icon'; // @tempo-feature:app-icons
 import { createUser } from '@test-utils/factories/user';
+import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { mockAppConfig } from '@test-utils/seed';
 
 import { SettingsScreen } from './SettingsScreen';
 
@@ -27,8 +30,13 @@ function mockLinking() {
   return jest.spyOn(Linking, 'openURL').mockReset().mockResolvedValue(undefined);
 }
 
+/** Waits for the person and the app config, so nothing changes after a test. */
 async function renderSettings() {
-  return renderWithProviders(<SettingsScreen />);
+  const view = await renderWithProviders(<SettingsScreen />);
+  await waitFor(() => {
+    expect(view.queryClient.isFetching()).toBe(0);
+  });
+  return view;
 }
 
 beforeEach(() => {
@@ -105,6 +113,54 @@ describe('SettingsScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(useAuthStore.getState().status).toBe('signedIn');
+  });
+
+  test('AC-8: names its groups with headings', async () => {
+    await renderSettings();
+    for (const name of ['Preferences', 'Account and privacy', 'Help and about']) {
+      expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+    }
+  });
+
+  test('AC-9: shows the person on top and opens their profile', async () => {
+    useAuthStore.setState({
+      user: createUser({ firstName: 'Mona', lastName: 'Ali', email: 'm@a.test' }),
+    });
+    const { user } = await renderSettings();
+    await user.press(screen.getByRole('button', { name: 'Mona Ali, m@a.test' }));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ProfileTab');
+  });
+
+  test('AC-10: shares the page of the store', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    const { user } = await renderSettings();
+    await user.press(await screen.findByRole('button', { name: 'Share the app' }));
+    expect(share).toHaveBeenCalledWith({
+      message: 'Have a look at this app:',
+      url: mockAppConfig.storeUrls.ios,
+    });
+  });
+
+  test('AC-10: opens the page of the store', async () => {
+    const openURL = mockLinking();
+    const { user } = await renderSettings();
+    await user.press(await screen.findByRole('link', { name: /^Rate the app/ }));
+    await waitFor(() => {
+      expect(openURL).toHaveBeenCalledWith(mockAppConfig.storeUrls.ios);
+    });
+  });
+
+  test('AC-10: has neither row while the app is in no store', async () => {
+    server.use(
+      http.get(`${ENV.API_BASE_URL}${ENV.APP_CONFIG_PATH}`, () =>
+        HttpResponse.json({ ...mockAppConfig, storeUrls: { ios: '', android: '' } }),
+      ),
+    );
+    await renderSettings();
+    expect(screen.queryByText('Share the app')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Rate the app')).not.toBeOnTheScreen();
   });
 
   describe('AC-6: the legal pages', () => {

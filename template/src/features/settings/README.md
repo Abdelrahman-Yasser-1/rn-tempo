@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Language, theme (mode and palette), text size and about screens, plus the hidden debug menu entry (non-production builds).
+The Settings tab in groups with the person on top, the language, theme (mode and palette), text size and about screens, plus the hidden debug menu entry (non-production builds).
 
 ## Public API
 
@@ -23,7 +23,7 @@ Routes of the Settings stack (`SettingsStackParamList`): `Settings`, `Language`,
 
 ## Data
 
-Preferences are written through `@services/i18n` (language) and `@theme` (theme), which persist them in MMKV (`app.language`, `app.theme` for the mode, `app.palette`, `app.font-scale` for the text size).
+The person comes from `@features/auth`, and the page in the store from `useStoreUrl()` of `@services/remote-config`; the share and rate rows are hidden without one. Preferences are written through `@services/i18n` (language) and `@theme` (theme), which persist them in MMKV (`app.language`, `app.theme` for the mode, `app.palette`, `app.font-scale` for the text size).
 <!-- @tempo-feature:app-icons:start -->
 
 The `AppIcon` route opens at `settings/app-icon`. The app icon selection is read from the operating system on focus through `@services/app-icon`. On Android, the launcher can take a few seconds to update and may remove home-screen shortcuts.
