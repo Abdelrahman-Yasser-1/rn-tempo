@@ -22,7 +22,7 @@ export function MessagePage() {
   const { data } = message;
   return (
     <Page
-      title={data ? t(`support.topics.${data.topic}`) : t('support.title')}
+      title={data ? t('support.messageFrom', { name: data.from.name }) : t('support.title')}
       lead={<Link to="/support">{t('support.back')}</Link>}
     >
       {mark.isSuccess ? (
@@ -30,7 +30,7 @@ export function MessagePage() {
       ) : null}
       <ErrorNotice error={mark.error} />
       <QueryView query={message}>
-        {({ from, message: text, createdAt, closedAt, closedBy }) => (
+        {({ from, topic, message: text, createdAt, closedAt, closedBy }) => (
           <>
             <Facts
               items={[
@@ -42,6 +42,7 @@ export function MessagePage() {
                     <bdi>{from.email}</bdi>
                   </a>,
                 ],
+                [t('support.topic'), t(`support.topics.${topic}`)],
                 [t('support.sentAt'), moment(createdAt)],
                 ...(closedAt === null
                   ? []
