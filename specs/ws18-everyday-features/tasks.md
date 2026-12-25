@@ -43,9 +43,9 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.E4 Docs: `architecture/motion`.
 
 ## Phase F: settings (`ws18/f-settings`)
-- [ ] T18.F1 Settings in groups, with the person on top.
-- [ ] T18.F2 Share the app, open its store page.
-- [ ] T18.F3 "New version available" from `latestVersion`, once per version.
+- [x] T18.F1 Settings in groups, with the person on top.
+- [x] T18.F2 Share the app, open its store page.
+- [x] T18.F3 "New version available" from `latestVersion`, once per version.
 
 ## Phase G: app lock (`ws18/g-app-lock`)
 - [ ] T18.G1 Module `app-lock`: Face ID, fingerprint or the phone's code, on start and after a chosen time away. Content is hidden in the app switcher.
