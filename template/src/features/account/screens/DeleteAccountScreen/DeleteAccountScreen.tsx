@@ -15,9 +15,15 @@ export function DeleteAccountScreen() {
       preset="scroll"
       keyboardAware
       contentContainerStyle={styles.content}
+      header={
+        <Header
+          title={t('deleteAccount.title')}
+          onBack={vm.onBack}
+          testID="delete-account.header"
+        />
+      }
       testID="delete-account-screen"
     >
-      <Header title={t('deleteAccount.title')} onBack={vm.onBack} testID="delete-account.header" />
       <View style={styles.body}>
         <Text>{t('deleteAccount.warning')}</Text>
         <Text color="textSecondary">{t('deleteAccount.explanation')}</Text>

@@ -21,8 +21,12 @@ export function AppIconScreen() {
   const vm = useAppIconScreen();
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="app-icon-screen">
-      <Header title={t('appIcon.title')} onBack={vm.onBack} testID="app-icon.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('appIcon.title')} onBack={vm.onBack} testID="app-icon.header" />}
+      testID="app-icon-screen"
+    >
       {vm.isSupported ? (
         <>
           <RadioGroup

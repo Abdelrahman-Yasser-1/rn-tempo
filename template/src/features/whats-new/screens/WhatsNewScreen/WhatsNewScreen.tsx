@@ -24,7 +24,7 @@ export function WhatsNewScreen() {
   );
 
   return (
-    <Screen preset="fixed" testID="whats-new-screen">
+    <Screen preset="list" testID="whats-new-screen">
       <Header title={t('title')} onBack={vm.onBack} testID="whats-new.header" />
       <View style={styles.body}>
         <PaginatedList

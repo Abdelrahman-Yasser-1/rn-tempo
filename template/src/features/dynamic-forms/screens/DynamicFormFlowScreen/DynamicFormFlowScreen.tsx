@@ -21,13 +21,15 @@ export function DynamicFormFlowScreen({ route }: DynamicFormFlowScreenProps) {
       preset="scroll"
       keyboardAware
       contentContainerStyle={styles.content}
+      header={
+        <Header
+          title={t('formBuilder.flow.header')}
+          onBack={vm.onBack}
+          testID="dynamic-form-flow.header"
+        />
+      }
       testID="dynamic-form-flow-screen"
     >
-      <Header
-        title={t('formBuilder.flow.header')}
-        onBack={vm.onBack}
-        testID="dynamic-form-flow.header"
-      />
       {vm.flow ? (
         <FormFlow flow={vm.flow} onSubmit={vm.onSubmit} />
       ) : (

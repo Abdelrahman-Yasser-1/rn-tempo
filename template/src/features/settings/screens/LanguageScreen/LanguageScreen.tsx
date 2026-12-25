@@ -11,8 +11,12 @@ export function LanguageScreen() {
   const vm = useLanguageScreen();
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="language-screen">
-      <Header title={t('language.title')} onBack={vm.onBack} testID="language.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('language.title')} onBack={vm.onBack} testID="language.header" />}
+      testID="language-screen"
+    >
       <RadioGroup
         value={vm.language}
         onChange={vm.onChange}

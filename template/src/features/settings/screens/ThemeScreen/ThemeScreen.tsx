@@ -20,8 +20,12 @@ export function ThemeScreen() {
   };
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="theme-screen">
-      <Header title={t('theme.title')} onBack={vm.onBack} testID="theme.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('theme.title')} onBack={vm.onBack} testID="theme.header" />}
+      testID="theme-screen"
+    >
       <Text variant="title" accessibilityRole="header">
         {t('theme.mode')}
       </Text>
