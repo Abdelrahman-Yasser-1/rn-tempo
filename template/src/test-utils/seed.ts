@@ -28,7 +28,7 @@ export const mockUser = {
 /** A remote config that blocks nothing, to build overrides from. */
 export const mockAppConfig = {
   minSupportedVersion: { ios: '0.0.0', android: '0.0.0' },
-  latestVersion: { ios: '1.0.0', android: '1.0.0' },
+  latestVersion: { ios: '0.0.0', android: '0.0.0' },
   maintenance: { enabled: false },
   flags: {},
   storeUrls: {

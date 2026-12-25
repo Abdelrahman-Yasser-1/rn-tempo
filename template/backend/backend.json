@@ -410,8 +410,8 @@
           "android": "0.0.0"
         },
         "latestVersion": {
-          "ios": "1.0.0",
-          "android": "1.0.0"
+          "ios": "0.0.0",
+          "android": "0.0.0"
         },
         "maintenance": {
           "enabled": false
@@ -434,8 +434,8 @@
               "android": "0.0.0"
             },
             "latestVersion": {
-              "ios": "1.0.0",
-              "android": "1.0.0"
+              "ios": "0.0.0",
+              "android": "0.0.0"
             },
             "maintenance": {
               "enabled": true,
@@ -455,8 +455,28 @@
               "android": "99.0.0"
             },
             "latestVersion": {
-              "ios": "1.0.0",
-              "android": "1.0.0"
+              "ios": "0.0.0",
+              "android": "0.0.0"
+            },
+            "maintenance": {
+              "enabled": false
+            },
+            "flags": {},
+            "storeUrls": {
+              "ios": "https://apps.apple.com/app/id0000000000",
+              "android": "https://play.google.com/store/apps/details?id=com.rntempo.app"
+            }
+          }
+        },
+        "newVersion": {
+          "body": {
+            "minSupportedVersion": {
+              "ios": "0.0.0",
+              "android": "0.0.0"
+            },
+            "latestVersion": {
+              "ios": "99.0.0",
+              "android": "99.0.0"
             },
             "maintenance": {
               "enabled": false
