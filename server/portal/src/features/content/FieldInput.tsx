@@ -2,17 +2,10 @@ import type { Field } from 'api/contract/admin/content-types.ts';
 import type { Locale } from 'api/contract/content.ts';
 import { useTranslation } from 'react-i18next';
 
+import { directionOf } from '../../shared/i18n/format.ts';
 import { SelectField, TextArea, TextField } from '../../shared/ui/Field.tsx';
 import { PictureInput } from './PictureInput.tsx';
-import {
-  BASE,
-  directionOf,
-  pictureOf,
-  textOfValue,
-  valueOf,
-  type Value,
-  type Values,
-} from './values.ts';
+import { BASE, pictureOf, textOfValue, valueOf, type Value, type Values } from './values.ts';
 
 type Props = {
   field: Field;

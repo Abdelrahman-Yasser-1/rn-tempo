@@ -113,47 +113,6 @@
   font-weight: 500;
 }
 
-.languages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.languages legend {
-  float: inline-start;
-  width: 100%;
-  padding: 0;
-}
-
-/* The whole box can be pressed. The circle inside says which one is chosen, not only the colour. */
-.language {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 2.75rem;
-  padding: var(--space-xs) var(--space-lg);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-
-.language:has(:checked) {
-  border-color: var(--primary);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.language:has(:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.language input {
-  margin: 0;
-  outline: none;
-  accent-color: var(--primary);
-}
-
 .pictureField {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
