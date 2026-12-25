@@ -56,10 +56,9 @@ export const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.radii.full,
     backgroundColor: theme.colors.surfaceVariant,
   },
-  fill: (ratio: number) => ({
-    width: `${String(Math.round(ratio * 100))}%`,
+  fill: {
     height: BAR_HEIGHT,
     borderRadius: theme.radii.full,
     backgroundColor: theme.colors.primary,
-  }),
+  },
 }));

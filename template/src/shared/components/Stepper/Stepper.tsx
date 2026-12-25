@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Icon } from '@shared/components/Icon';
 import { Text } from '@shared/components/Text';
+import { usePop } from '@shared/hooks/usePop';
 
 import { styles } from './styles';
 import type { StepperProps, StepperStep } from './types';
+import { useStepper } from './useStepper';
 
 type StepStatus = 'done' | 'current' | 'upcoming';
 
@@ -20,6 +23,7 @@ type StepItemProps = Readonly<{
 
 function StepItem({ step, index, status, isFirst, isLast, testID }: StepItemProps) {
   const { t } = useTranslation();
+  const popStyle = usePop(status === 'done');
   styles.useVariants({ status });
   // Literal keys, so the i18n extractor sees every one of them.
   let statusLabel = t('stepper.upcoming');
@@ -39,7 +43,7 @@ function StepItem({ step, index, status, isFirst, isLast, testID }: StepItemProp
     >
       <View style={styles.track}>
         <View style={styles.connector(status !== 'upcoming', isFirst)} />
-        <View style={styles.circle}>
+        <Animated.View style={[styles.circle, popStyle]}>
           {status === 'done' ? (
             <Icon name="check" size="sm" color="onPrimary" />
           ) : (
@@ -47,7 +51,7 @@ function StepItem({ step, index, status, isFirst, isLast, testID }: StepItemProp
               {String(index + 1)}
             </Text>
           )}
-        </View>
+        </Animated.View>
         <View style={styles.connector(status === 'done', isLast)} />
       </View>
       <Text
@@ -64,12 +68,12 @@ function StepItem({ step, index, status, isFirst, isLast, testID }: StepItemProp
 
 /**
  * Progress through a multi-step flow. `numbered` is a row of circles (a check when done) with
- * labels and connectors; `progress` is a bar with "Step n of m". Reads right to left in Arabic.
+ * labels and connectors; `progress` is a bar with "Step n of m". A step pops when it is done, and
+ * the bar slides on. Reads right to left in Arabic.
  */
 export function Stepper({ steps, current, variant = 'numbered', testID }: StepperProps) {
   const { t } = useTranslation();
-  const total = steps.length;
-  const position = Math.min(Math.max(current, 0), Math.max(total - 1, 0));
+  const { total, position, fillStyle } = useStepper(steps.length, current);
 
   if (variant === 'progress') {
     const label = t('stepper.progress', { current: position + 1, total });
@@ -86,7 +90,7 @@ export function Stepper({ steps, current, variant = 'numbered', testID }: Steppe
           {label}
         </Text>
         <View style={styles.bar}>
-          <View style={styles.fill((position + 1) / Math.max(total, 1))} />
+          <Animated.View style={[styles.fill, fillStyle]} />
         </View>
       </View>
     );
