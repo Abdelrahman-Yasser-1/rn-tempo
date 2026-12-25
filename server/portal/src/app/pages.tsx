@@ -9,6 +9,7 @@ import { ContentTypesPage } from '../features/content-types/ContentTypesPage.tsx
 import { ContentPage } from '../features/content/ContentPage.tsx';
 import { EntryPage } from '../features/content/EntryPage.tsx';
 import { FlagsPage } from '../features/flags/FlagsPage.tsx';
+import { ComposePage } from '../features/notifications/ComposePage.tsx';
 import { NotificationPage } from '../features/notifications/NotificationPage.tsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx';
 import { OverviewPage } from '../features/overview/OverviewPage.tsx';
@@ -43,6 +44,11 @@ export const pages: readonly PortalPage[] = [
     label: 'notifications',
     permission: 'notifications:read',
     element: <NotificationsPage />,
+  },
+  {
+    path: 'notifications/new',
+    permission: 'notifications:send',
+    element: <ComposePage />,
   },
   {
     path: 'notifications/:id',

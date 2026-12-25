@@ -110,6 +110,7 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
     ...Object.values(ADDRESS),
     '/users/one',
     '/notifications/one',
+    '/notifications/new',
     '/content/one',
     '/content-types/announcement',
     '/sign-in',

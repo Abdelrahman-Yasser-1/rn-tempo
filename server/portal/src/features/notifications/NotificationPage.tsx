@@ -2,7 +2,7 @@ import type { SentNotification } from 'api/contract/admin/notifications.ts';
 import { DEFAULT_LOCALE, type Locale } from 'api/contract/content.ts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { useFormat } from '../../shared/i18n/format.ts';
 import { Button } from '../../shared/ui/Button.tsx';
@@ -67,6 +67,7 @@ export function NotificationPage() {
   const id = Number(useParams()['id']);
   const notification = useNotification(id);
   const takeBack = useTakeBack(id);
+  const { state } = useLocation() as { state: { isSent?: boolean } | null };
   const [isAsking, setIsAsking] = useState(false);
   const { data } = notification;
   const close = () => {
@@ -77,8 +78,10 @@ export function NotificationPage() {
       title={data ? titleIn(data.texts, i18n.language) : t('notifications.title')}
       lead={<Link to="/notifications">{t('notifications.back')}</Link>}
     >
-      {takeBack.isSuccess ? (
-        <Notice tone="success">{t('notifications.takenBackDone')}</Notice>
+      {takeBack.isSuccess || state?.isSent ? (
+        <Notice tone="success">
+          {t(takeBack.isSuccess ? 'notifications.takenBackDone' : 'notifications.sentDone')}
+        </Notice>
       ) : null}
       <ErrorNotice error={takeBack.error} />
       <QueryView query={notification}>
