@@ -14,6 +14,7 @@ let backend: Backend;
 let userId: number;
 let entryId: number;
 let notificationId: number;
+let messageId: number;
 
 beforeAll(async () => {
   backend = await startBackend();
@@ -23,6 +24,13 @@ beforeAll(async () => {
   await send('POST', '/admin/content', { type: 'announcement', slug: 'hello', values });
   notificationId = (
     await backend.api.db.orm.public.Notification.create({ topic: 'news', texts: values })
+  ).id;
+  messageId = (
+    await backend.api.db.orm.public.SupportMessage.create({
+      userId,
+      topic: 'bug',
+      message: 'Hello',
+    })
   ).id;
   entryId = (await backend.api.db.orm.public.ContentEntry.first())?.id ?? 0;
 });
@@ -37,6 +45,7 @@ const ALL = [
   'Overview',
   'Users',
   'Notifications',
+  'Support',
   'Content',
   'Content types',
   'App settings',
@@ -51,19 +60,21 @@ const MENU: Record<Role, readonly string[]> = {
     'Overview',
     'Users',
     'Notifications',
+    'Support',
     'Content',
     'Content types',
     'App settings',
     'Feature flags',
   ],
   editor: ['Content'],
-  support: ['Users', 'Notifications'],
+  support: ['Users', 'Notifications', 'Support'],
   viewer: ['Overview', 'Content', 'Audit log'],
 };
 const ADDRESS: Record<string, string> = {
   Overview: '/overview',
   Users: '/users',
   Notifications: '/notifications',
+  Support: '/support',
   Content: '/content',
   'Content types': '/content-types',
   'App settings': '/app-settings',
@@ -111,6 +122,7 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
     '/users/one',
     '/notifications/one',
     '/notifications/new',
+    '/support/one',
     '/content/one',
     '/content-types/announcement',
     '/sign-in',
@@ -127,6 +139,7 @@ describe.each(['en', 'ar'] as const)('in %s', (language) => {
       path
         .replace('/users/one', `/users/${userId}`)
         .replace('/notifications/one', `/notifications/${notificationId}`)
+        .replace('/support/one', `/support/${messageId}`)
         .replace('/content/one', `/content/${entryId}`),
     );
     await screen.findByRole('heading', { level: 1 });
