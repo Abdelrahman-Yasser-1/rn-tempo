@@ -1,5 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@shared/components/EmptyState';
 import { ErrorState } from '@shared/components/ErrorState';
@@ -12,7 +13,8 @@ import { usePaginatedList } from './usePaginatedList';
 /**
  * FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an
  * error state with retry, an empty state, a footer spinner while the next page loads, paging at
- * the end of the list and pull-to-refresh.
+ * the end of the list and pull-to-refresh. Rows pass under the tab bar, and the last one ends above
+ * it, so it belongs in a `<Screen preset="list">`.
  */
 export function PaginatedList<TItem, TPage>({
   query,
@@ -24,6 +26,7 @@ export function PaginatedList<TItem, TPage>({
   testID,
 }: PaginatedListProps<TItem, TPage>) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { items, isRefreshing, onEndReached, onRefresh } = usePaginatedList({ query, getItems });
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
@@ -45,6 +48,7 @@ export function PaginatedList<TItem, TPage>({
       onRefresh={onRefresh}
       // Above a search field, the first tap must open the row instead of only closing the keyboard.
       keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
       testID={suffix('list')}
       ListEmptyComponent={
         ListEmptyComponent ?? (

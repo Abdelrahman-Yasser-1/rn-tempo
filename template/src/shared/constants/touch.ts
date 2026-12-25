@@ -3,6 +3,9 @@ import type { Insets } from 'react-native';
 /** Minimum touch target in points (WCAG / platform guidelines). */
 export const MIN_TOUCH_TARGET = 44;
 
+/** Height of a header with one line of text: a touch target with some air. */
+export const HEADER_MIN_HEIGHT = MIN_TOUCH_TARGET + 12;
+
 /** Extends small controls so their hit area reaches the minimum touch target. */
 export const HIT_SLOP: Insets = { top: 8, bottom: 8, left: 8, right: 8 };
 
