@@ -27,6 +27,7 @@ model User {
   sessions        Session[]
   notifications   Notification[]
   receipts        NotificationReceipt[]
+  supportMessages SupportMessage[]
 }
 
 /// One sign-in on one device. Revoking it signs that device out at once.
@@ -163,6 +164,7 @@ model Admin {
   createdAt       DateTime       @default(now()) @onCreate(now())
   sessions        AdminSession[]
   notifications   Notification[]
+  closedMessages  SupportMessage[]
 }
 
 model AdminSession {
@@ -240,4 +242,20 @@ model NotificationReceipt {
   /// It starts with the person, so it also serves as the index of that relation.
   @@id([userId, notificationId])
   @@index([notificationId, readAt], name: "receipt_by_notification")
+}
+
+/// What a person wrote to the team from the app.
+model SupportMessage {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  /// `account`, `bug`, `idea` or `other`. See `contract/support.ts`.
+  topic      String
+  message    String
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  /// `null` while it is open.
+  closedAt   DateTime?
+  /// Who marked it as done. `null` when it is open, and when that admin is gone.
+  closedById Int?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  closedBy   Admin?    @relation(fields: [closedById], references: [id], onDelete: SetNull)
 }
