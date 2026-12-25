@@ -28,6 +28,7 @@ export const DEPENDENCY_POLICY = {
   'react-i18next': free('Translations are used by every screen and component.'),
   'react-native-unistyles': free('All styling goes through Unistyles.'),
   'react-native-reanimated': free('Animations are used by shared components and hooks.'),
+  'react-native-worklets': free('Goes with reanimated: an animation calls back to JS with it.'),
   'react-native-gesture-handler': free('Gesture components and the root view are used widely.'),
   'react-native-safe-area-context': free('Insets are read by layout components and providers.'),
 
@@ -159,9 +160,6 @@ export const DEPENDENCY_POLICY = {
     'Runtime of Nitro native modules (MMKV); never imported by app code.',
   ),
   'react-native-screens': native('Used by React Navigation; app code does not import it.'),
-  'react-native-worklets': native(
-    'Babel plugin and Reanimated runtime; app code does not import it.',
-  ),
 
   // Test support (devDependencies): imported only by tests, stories and src/test-utils.
   '@testing-library/*': owned(

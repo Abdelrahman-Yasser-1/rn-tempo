@@ -32,7 +32,6 @@ import 'react-native-edge-to-edge';
 import 'react-native-get-random-values';
 import 'react-native-nitro-modules';
 import 'react-native-screens';
-import 'react-native-worklets';
 import '@testing-library/react-native';
 import 'msw';
 import 'test-renderer';
