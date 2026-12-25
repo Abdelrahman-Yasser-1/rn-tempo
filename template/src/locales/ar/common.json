@@ -150,7 +150,7 @@
     "banner": "أنت غير متصل بالإنترنت"
   },
   "otp": {
-    "digit": "الرقم {{index}} من {{total}}"
+    "label": "رمز من {{total}} أرقام"
   },
   "paginatedList": {
     "emptyTitle": "لا يوجد شيء لعرضه"

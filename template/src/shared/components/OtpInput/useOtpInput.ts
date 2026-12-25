@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import type { TextInputInstance } from 'react-native';
+import { useState } from 'react';
 
 import type { OtpInputProps } from './types';
 
@@ -8,59 +7,36 @@ export const DEFAULT_LENGTH = 6;
 type UseOtpInputParams = Pick<OtpInputProps, 'value' | 'onChangeText' | 'onComplete'> &
   Readonly<{ length: number }>;
 
-/** Logic of the OTP input: cell focus, auto-advance, backspace-to-previous and paste/autofill. */
+/** Logic of the code input: keeps the digits, says when the code is complete, and what each box shows. */
 export function useOtpInput({ value, onChangeText, onComplete, length }: UseOtpInputParams) {
-  const cellsRef = useRef<(TextInputInstance | null)[]>([]);
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-  const cells = Array.from({ length }, (_, index) => index);
+  const [isFocused, setIsFocused] = useState(false);
+  const currentIndex = Math.min(value.length, length - 1);
 
-  const commit = (next: string, focusIndex: number) => {
+  const boxes = Array.from({ length }, (_, index) => ({
+    key: `box-${String(index)}`,
+    digit: value[index] ?? '',
+    isCurrent: isFocused && index === currentIndex,
+  }));
+
+  const onChange = (text: string) => {
+    const next = text.replaceAll(/\D/g, '').slice(0, length);
+    // Typing on after the last digit changes nothing, and must not send a complete code again.
+    if (next === value) {
+      return;
+    }
     onChangeText(next);
-    cellsRef.current[Math.min(focusIndex, length - 1)]?.focus();
     if (next.length === length) {
       onComplete?.(next);
     }
   };
 
-  const setCellRef = (index: number, node: TextInputInstance | null) => {
-    cellsRef.current[index] = node;
+  const onFocus = () => {
+    setIsFocused(true);
   };
 
-  const onCellChange = (index: number, text: string) => {
-    const digits = text.replaceAll(/\D/g, '');
-    const padded = value.padEnd(index, ' ');
-    if (digits === '') {
-      commit((padded.slice(0, index) + padded.slice(index + 1)).trimEnd(), index);
-      return;
-    }
-    // More than one digit means a paste or an SMS autofill: spread it from this cell.
-    const next = (padded.slice(0, index) + digits + padded.slice(index + digits.length))
-      .slice(0, length)
-      .trimEnd();
-    commit(next, index + digits.length);
+  const onBlur = () => {
+    setIsFocused(false);
   };
 
-  const onCellBackspace = (index: number) => {
-    if (value[index] === undefined && index > 0) {
-      commit(value.slice(0, index - 1), index - 1);
-    }
-  };
-
-  const onCellFocus = (index: number) => {
-    setFocusedIndex(index);
-  };
-
-  const onCellBlur = (index: number) => {
-    setFocusedIndex((current) => (current === index ? null : current));
-  };
-
-  return {
-    cells,
-    focusedIndex,
-    setCellRef,
-    onCellChange,
-    onCellBackspace,
-    onCellFocus,
-    onCellBlur,
-  };
+  return { boxes, onChange, onFocus, onBlur };
 }

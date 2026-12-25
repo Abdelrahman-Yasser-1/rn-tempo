@@ -7,24 +7,30 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.xs,
   },
   row: {
+    alignSelf: 'center',
+  },
+  boxes: {
     // Digits read left to right in every locale.
     direction: 'ltr',
     flexDirection: 'row',
-    justifyContent: 'center',
     gap: theme.spacing.sm,
   },
-  cell: {
+  // Over the boxes and see-through. Not `opacity: 0`: iOS does not offer such a field its autofill.
+  input: {
+    ...StyleSheet.absoluteFillObject,
+    color: 'transparent',
+    backgroundColor: 'transparent',
+  },
+  box: {
     width: MIN_TOUCH_TARGET,
     // Minimum, not fixed: the digit grows with the text size and must not clip.
     minHeight: theme.spacing.xxxl + theme.spacing.xs,
-    textAlign: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderRadius: theme.radii.md,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceVariant,
-    color: theme.colors.textPrimary,
-    fontFamily: theme.typography.h3.fontFamily,
-    fontSize: theme.typography.h3.fontSize,
     variants: {
       focused: {
         true: { borderColor: theme.colors.focus },
@@ -35,7 +41,7 @@ export const styles = StyleSheet.create((theme) => ({
         false: {},
       },
       disabled: {
-        true: { color: theme.colors.textDisabled, backgroundColor: theme.colors.surface },
+        true: { backgroundColor: theme.colors.surface },
         false: {},
       },
     },

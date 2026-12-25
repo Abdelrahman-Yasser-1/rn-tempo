@@ -91,7 +91,7 @@ describe('field registry', () => {
 
   it('AC-1: renders the OTP input, which has no label slot', async () => {
     await renderWithProviders(<Gallery>{gallery.otp}</Gallery>);
-    expect(screen.getByLabelText('Digit 1 of 6')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Code with 6 digits')).toBeOnTheScreen();
   });
 
   it('AC-1: shows the form value of each bound field', async () => {

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { TextInput } from 'react-native';
-import type { TextInputInstance } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Box } from '@shared/components/Box';
 import { Text } from '@shared/components/Text';
@@ -9,7 +8,10 @@ import { styles } from './styles';
 import type { OtpInputProps } from './types';
 import { DEFAULT_LENGTH, useOtpInput } from './useOtpInput';
 
-/** Fixed-length one-time-code input: auto-advance, backspace-to-previous and paste/autofill. */
+/**
+ * Fixed-length one-time-code input. The boxes are only drawn: one real field lies over them, so
+ * fast typing, paste and the code from a text message all arrive as one text.
+ */
 export function OtpInput({
   value,
   onChangeText,
@@ -21,53 +23,57 @@ export function OtpInput({
   testID,
 }: OtpInputProps) {
   const { t } = useTranslation();
-  const {
-    cells,
-    focusedIndex,
-    setCellRef,
-    onCellChange,
-    onCellBackspace,
-    onCellFocus,
-    onCellBlur,
-  } = useOtpInput({ value, onChangeText, onComplete, length });
+  const { boxes, onChange, onFocus, onBlur } = useOtpInput({
+    value,
+    onChangeText,
+    onComplete,
+    length,
+  });
   const isInvalid = errorText !== undefined && errorText !== '';
+  const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   return (
     <Box style={styles.root}>
-      <Box style={styles.row} testID={testID}>
-        {cells.map((index) => (
-          <OTPCell
-            key={`cell-${String(index)}`}
-            index={index}
-            total={length}
-            digit={value[index] ?? ''}
-            isFocused={focusedIndex === index}
-            isDisabled={isDisabled}
-            isInvalid={isInvalid}
-            isAutoFocus={isAutoFocus && index === 0}
-            testID={testID ? `${testID}.${String(index)}` : undefined}
-            label={t('otp.digit', { index: index + 1, total: length })}
-            inputRef={(node) => {
-              setCellRef(index, node);
-            }}
-            onChangeText={(text) => {
-              onCellChange(index, text);
-            }}
-            onBackspace={() => {
-              onCellBackspace(index);
-            }}
-            onFocus={() => {
-              onCellFocus(index);
-            }}
-            onBlur={() => {
-              onCellBlur(index);
-            }}
-          />
-        ))}
-      </Box>
+      <View style={styles.row}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={styles.boxes}
+        >
+          {boxes.map((box) => (
+            <OtpBox
+              key={box.key}
+              digit={box.digit}
+              isCurrent={box.isCurrent}
+              isDisabled={isDisabled}
+              isInvalid={isInvalid}
+              testID={suffix(box.key)}
+            />
+          ))}
+        </View>
+        <TextInput
+          testID={testID}
+          style={styles.input}
+          value={value}
+          accessibilityLabel={t('otp.label', { total: length })}
+          accessibilityState={{ disabled: isDisabled }}
+          editable={!isDisabled}
+          autoFocus={isAutoFocus}
+          keyboardType="number-pad"
+          inputMode="numeric"
+          textContentType="oneTimeCode"
+          autoComplete="sms-otp"
+          caretHidden
+          maxFontSizeMultiplier={1}
+          onChangeText={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        />
+      </View>
       {isInvalid && (
         <Text
-          testID={testID ? `${testID}.error` : undefined}
+          testID={suffix('error')}
           variant="caption"
           color="error"
           align="center"
@@ -81,65 +87,22 @@ export function OtpInput({
   );
 }
 
-type OTPCellProps = Readonly<{
-  index: number;
-  total: number;
+type OtpBoxProps = Readonly<{
   digit: string;
-  label: string;
-  isFocused: boolean;
+  isCurrent: boolean;
   isDisabled: boolean;
   isInvalid: boolean;
-  isAutoFocus: boolean;
   testID?: string;
-  inputRef: (node: TextInputInstance | null) => void;
-  onChangeText: (text: string) => void;
-  onBackspace: () => void;
-  onFocus: () => void;
-  onBlur: () => void;
 }>;
 
-function OTPCell({
-  digit,
-  label,
-  isFocused,
-  isDisabled,
-  isInvalid,
-  isAutoFocus,
-  testID,
-  inputRef,
-  onChangeText,
-  onBackspace,
-  onFocus,
-  onBlur,
-}: OTPCellProps) {
-  const state = { disabled: isDisabled };
-  styles.useVariants({ focused: isFocused, invalid: isInvalid, disabled: isDisabled });
+function OtpBox({ digit, isCurrent, isDisabled, isInvalid, testID }: OtpBoxProps) {
+  styles.useVariants({ focused: isCurrent, invalid: isInvalid, disabled: isDisabled });
 
   return (
-    <TextInput
-      ref={inputRef}
-      testID={testID}
-      style={styles.cell}
-      value={digit}
-      accessibilityLabel={label}
-      accessibilityState={state}
-      editable={!isDisabled}
-      autoFocus={isAutoFocus}
-      keyboardType="number-pad"
-      inputMode="numeric"
-      textContentType="oneTimeCode"
-      autoComplete="sms-otp"
-      selectTextOnFocus
-      caretHidden
-      maxFontSizeMultiplier={1.5}
-      onChangeText={onChangeText}
-      onKeyPress={(event) => {
-        if (event.nativeEvent.key === 'Backspace') {
-          onBackspace();
-        }
-      }}
-      onFocus={onFocus}
-      onBlur={onBlur}
-    />
+    <View testID={testID} style={styles.box}>
+      <Text variant="h3" color={isDisabled ? 'textDisabled' : 'textPrimary'}>
+        {digit}
+      </Text>
+    </View>
   );
 }

@@ -150,7 +150,7 @@
     "banner": "You are offline"
   },
   "otp": {
-    "digit": "Digit {{index}} of {{total}}"
+    "label": "Code with {{total}} digits"
   },
   "paginatedList": {
     "emptyTitle": "Nothing to show"
