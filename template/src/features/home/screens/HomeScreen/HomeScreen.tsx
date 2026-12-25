@@ -13,8 +13,12 @@ export function HomeScreen() {
   const vm = useHomeScreen();
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="home-screen">
-      <Header title={t('title')} testID="home.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('title')} testID="home.header" />}
+      testID="home-screen"
+    >
       <OfflineBanner testID="home.offline-banner" />
       <View style={styles.body}>
         <Text variant="h1" accessibilityRole="header" testID="home.greeting">

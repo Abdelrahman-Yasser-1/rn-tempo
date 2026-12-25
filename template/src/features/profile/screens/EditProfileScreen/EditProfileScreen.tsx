@@ -15,9 +15,9 @@ export function EditProfileScreen() {
       preset="scroll"
       keyboardAware
       contentContainerStyle={styles.content}
+      header={<Header title={t('editTitle')} onBack={vm.onBack} testID="edit-profile.header" />}
       testID="edit-profile-screen"
     >
-      <Header title={t('editTitle')} onBack={vm.onBack} testID="edit-profile.header" />
       <View style={styles.body}>
         <FormTextField
           control={vm.control}

@@ -15,13 +15,15 @@ export function ChangePasswordScreen() {
       preset="scroll"
       keyboardAware
       contentContainerStyle={styles.content}
+      header={
+        <Header
+          title={t('changePassword.title')}
+          onBack={vm.onBack}
+          testID="change-password.header"
+        />
+      }
       testID="change-password-screen"
     >
-      <Header
-        title={t('changePassword.title')}
-        onBack={vm.onBack}
-        testID="change-password.header"
-      />
       <View style={styles.body}>
         <Text color="textSecondary">{t('changePassword.explanation')}</Text>
         <FormTextField

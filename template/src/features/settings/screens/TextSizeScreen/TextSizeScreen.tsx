@@ -17,8 +17,12 @@ export function TextSizeScreen() {
   };
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="text-size-screen">
-      <Header title={t('textSize.title')} onBack={vm.onBack} testID="text-size.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('textSize.title')} onBack={vm.onBack} testID="text-size.header" />}
+      testID="text-size-screen"
+    >
       <RadioGroup
         value={vm.value}
         onChange={vm.onChange}
