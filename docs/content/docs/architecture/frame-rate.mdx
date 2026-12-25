@@ -1,0 +1,58 @@
+---
+title: Frame rate
+description: How to see how smooth the app is, how to measure it, and what to do when it stutters.
+---
+
+A phone draws its screen 60 times per second, so the app has 16.7 milliseconds for each frame. When a frame is late, the last one stays on the screen and the movement stutters. Two threads do the work, and each can be late on its own:
+
+| Thread | Its work | When it is late |
+| --- | --- | --- |
+| UI | Draws the native views, scrolls, and runs Reanimated animations and gestures | Scrolling and animations stutter |
+| JavaScript (JS) | Runs React, your code, requests and stores | A tap answers late, or a list shows empty rows. An animation that runs on the UI thread stays smooth |
+
+## See it on a phone
+
+1. Open the [debug menu](/docs/architecture/debug-menu) and switch on **Show the frame rate**.
+2. Close the menu. Two lines stay on top of every screen: frames per second now, on average, and in the worst second.
+3. Tap the lines to start again, do what you want to check, and read them.
+
+Use a release build (`yarn android:dev:release`, `yarn ios:dev:release`). A debug build checks more and runs slower JavaScript, so its numbers say nothing about the app in the store. The switch works in dev and staging builds, and production never shows the numbers.
+
+## Measure with a flow
+
+The [Maestro](/docs/features/maestro) flow `frame-rate` does the same steps every time: it changes tabs, opens a screen, scrolls a list, opens a sheet, sends a form and shows a toast. Close what keeps your computer busy, install the release build, and run:
+
+```sh
+maestro test --test-output-dir e2e/.output e2e/flows/frame-rate.yaml
+grep -rh JsConsole e2e/.output | sed 's/.*JsConsole: //'
+```
+
+`-e MIN_FPS=55` makes the flow fail when one second had fewer frames than that. Without it the flow only checks that the numbers are there, because the computers in CI are slower than a phone.
+
+These are the numbers of 25 December 2026, from release builds with the test backend on a Mac: an emulator with Android 16, and an iPhone 17 Pro simulator with iOS 26.3. Both draw 60 times per second. The average comes first, then the worst second.
+
+| Action | Android, UI | Android, JS | iPhone, UI | iPhone, JS |
+| --- | --- | --- | --- | --- |
+| Change tabs | 60, 60 | 60, 58 | 60, 59 | 60, 58 |
+| Open a screen | 60, 60 | 58, 55 | 60, 60 | 56, 56 |
+| Scroll a list | 60, 59 | 59, 56 | 60, 60 | 60, 59 |
+| Open and close a sheet | 60, 60 | 60, 58 | 59, 58 | 60, 60 |
+| Send a form and show a toast | 60, 60 | 60, 59 | 58, 58 | 60, 60 |
+
+The table shows one run of each. The flow ran three times on Android and twice on the iPhone, where only one run sent the form. The runs were at most two frames apart, except for one second of changing tabs in the first Android run: it had 47 frames on the UI thread and 46 on the JavaScript thread. No real phone is measured yet.
+
+## What the numbers do not show
+
+- An emulator and a simulator draw with the computer's chip. Use them to compare two versions of the app, and a real phone, the slowest you support, to know what people see.
+- Maestro reads the whole screen before each step, and that costs frames in the app too. Changing tabs shows it: with the same taps sent by `adb shell input`, Android's own counter (`adb shell dumpsys gfxinfo`) saw 3 late frames of 290 the first time, and 1 of 295 after that.
+- iOS draws glass, the keyboard and its own transitions outside the app. The UI number can say 60 while one of these stutters.
+- Some phones draw 90 or 120 times per second, so a number above 60 is normal there.
+
+## When a number is low
+
+| What you see | Usual cause | What helps |
+| --- | --- | --- |
+| UI is low while an animation runs | It changes sizes or positions, so every frame needs a new layout | Animate `transform` and `opacity` |
+| UI is low in a list | Large images, shadows, or many views in each row | Smaller images, simpler rows |
+| JS is low when a screen opens | Too much is drawn at once | Show a placeholder first, and load the rest after it |
+| JS is low while typing or scrolling | The whole screen draws again for each change | Read only what you need from a store, and keep the state close to where it is used |
