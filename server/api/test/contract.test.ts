@@ -50,7 +50,8 @@ function parser(module: AppModule | undefined, name: string, list?: string): Par
 type Account = Awaited<ReturnType<typeof signIn>>;
 
 type Case = {
-  path?: string;
+  /** A function when something has to be there first. */
+  path?: string | ((user: Account) => Promise<string>);
   body?: (user: Account) => object;
   parse: Parser | undefined;
   /** The account is of no use after it. The other cases share one: the API limits registrations. */
@@ -72,6 +73,10 @@ const parseContentPage: Parser | undefined =
     expect(sent).not.toHaveLength(0);
     expect(read('announcement', body).items).toHaveLength(sent.length);
   });
+
+const texts = { en: { title: 'Hello', body: 'Welcome' } };
+const notify = ({ id: userId }: Account) =>
+  api.db.orm.public.Notification.create({ userId, topic: 'news', texts, link: 'items/5' });
 
 const tokens = z.object({ accessToken: z.string(), refreshToken: z.string() });
 
@@ -131,6 +136,32 @@ const cases: Record<string, Case> = {
     body: ({ email }) => ({ firstName: 'Nour', lastName: 'Adel', email }),
     parse: parser(user, 'UserSchema'),
   },
+  // The app gets its own schemas with its list, in T18.H3.
+  'notifications.list': {
+    path: async (user) => {
+      await notify(user);
+      return '/notifications';
+    },
+    parse: (body) =>
+      z
+        .strictObject({
+          notifications: z
+            .array(
+              z.strictObject({
+                id: z.number(),
+                title: z.string(),
+                body: z.string(),
+                link: z.string().nullable(),
+                topic: z.enum(['news', 'account']),
+                read: z.boolean(),
+                createdAt: z.string(),
+              }),
+            )
+            .min(1),
+          next: z.number().nullable(),
+        })
+        .parse(body),
+  },
   'products.list': {
     path: '/products?limit=20&skip=0',
     parse: parser(items, 'ItemsPageSchema', 'products'),
@@ -175,7 +206,8 @@ it.for(endpoints)('AC-B-2: the app understands the answer of $id', async (endpoi
     return skip('this project was created without the module that reads it');
   }
   const account = endsSession ? await signIn(api) : (shared ??= await signIn(api));
-  const url = `/api/v1${given ?? endpoint.path.replace(':id', String(account.id))}`;
+  const path = typeof given === 'function' ? await given(account) : given;
+  const url = `/api/v1${path ?? endpoint.path.replace(':id', String(account.id))}`;
   const request = api.request[endpoint.method](url);
   if (endpoint.access === 'user') {
     void request.set('Authorization', `Bearer ${account.accessToken}`);
