@@ -17,6 +17,15 @@ export type Filter = Readonly<{
   topic: SupportTopic | undefined;
 }>;
 
+const START = 120;
+
+/** The start of a message, for the list. Cut in text and not in CSS: a link is read out in full. */
+export function startOf(message: string): string {
+  // By what a reader sees as one sign, so that an emoji is never cut in half.
+  const signs = Array.from(new Intl.Segmenter().segment(message), ({ segment }) => segment);
+  return signs.length > START ? `${signs.slice(0, START).join('')}…` : message;
+}
+
 /** Reads the filter from the address. Open messages are the work to do, so they come without asking. */
 export function filterOf(params: URLSearchParams): Filter {
   const state = params.get('state') ?? 'open';

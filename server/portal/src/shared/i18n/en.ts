@@ -408,6 +408,7 @@ export const en = {
     back: 'All messages',
     none: 'No messages here.',
     message: 'Message',
+    messageFrom: 'Message from {{name}}',
     from: 'From',
     answerTo: 'Answer to',
     topic: 'Topic',
