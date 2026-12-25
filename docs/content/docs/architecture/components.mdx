@@ -70,7 +70,7 @@ Structure for screens and content.
 | `Tabs` | Row of tabs (`underline` or `pill`) that scrolls when it overflows and reads right to left in Arabic. |
 | `SegmentedControl` | Two to four equal-width segments with an animated selection thumb (a content switcher). |
 | `Accordion` | Group of `AccordionItem`s that keeps one open at a time, or several with `allowMultiple`. |
-| `AccordionItem` | Collapsible section: a header button with a rotating chevron over an animated content panel. |
+| `AccordionItem` | Collapsible section: a header button with a rotating chevron over its content, which slides in. |
 | `Stepper` | Progress through a multi-step flow. |
 | `StepperLayout` | Multi-step form shell: a Header whose back button steps back, the Stepper, the current step's content and a sticky Back / Next (Submit on the last step) footer. |
 
@@ -90,6 +90,7 @@ Structure for screens and content.
 | Component | What it is |
 | --- | --- |
 | `Loader` | Activity indicator with an optional caption, announced as a busy progress bar. |
+| `Appear` | Shows a placeholder until the content is ready, then lets the content come in. |
 | `Skeleton` | Loading placeholder container. |
 | `Bone` | Placeholder block with a moving highlight. |
 | `ListShimmer` | Placeholder for a loading list: a column of `CardShimmer` rows. |

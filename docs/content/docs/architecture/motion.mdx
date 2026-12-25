@@ -1,0 +1,63 @@
+---
+title: Motion
+description: What moves in the app, the three hooks that do it, and the rules that keep it at 60 frames per second.
+---
+
+Something moves when it helps a person see what changed: a wrong field shakes, a finished step pops, a list takes the place of its placeholder. Nothing moves only because a screen opened. The system moves the screens, the tabs and the sheets.
+
+## What moves
+
+| When | What you see | Where |
+| --- | --- | --- |
+| A finger is on a button or a row | It fades a little | `usePressFeedback` |
+| A value is wrong | The field shakes once, and its message comes in | `TextField`, `NumberInput`, `PickerField`, `OtpInput`, `FieldMessage` |
+| A step is done | Its circle pops, and the bar slides on | `Stepper` |
+| A number changes | The counter pops | `Badge` |
+| A section opens | Its content fades and slides in, and the chevron turns | `AccordionItem` |
+| Content is loaded | It comes in where the placeholder was | `Appear` |
+| Another segment is chosen | The thumb slides to it | `SegmentedControl` |
+| The walkthrough goes to the next page | The dots slide, and the icon pops | `features/onboarding` |
+
+## Add movement to a component
+
+Every duration, spring and distance is in `src/shared/constants/motion.ts`. Change one there, and the whole app follows. Three hooks use them. Each gives a style for an `Animated.View`:
+
+| Hook | Use it for |
+| --- | --- |
+| `useEntrance(isAnimated)` | Content that comes in. It runs once, when the component is mounted |
+| `useShake(isWrong)` | Something that just became wrong. It stays still while it is wrong, and shakes again the next time |
+| `usePop(value)` | A tick or a counter. It pops when `value` changes, not when it is first shown |
+
+```tsx
+import Animated from 'react-native-reanimated';
+
+import { usePop } from '@shared/hooks';
+
+export function CartCount({ count }: CartCountProps) {
+  const popStyle = usePop(count);
+
+  return (
+    <Animated.View style={popStyle}>
+      <Text>{count}</Text>
+    </Animated.View>
+  );
+}
+```
+
+For content that loads, use `Appear`. It shows the placeholder, then lets the content come in. Content from the cache is there at once and does not move:
+
+```tsx
+<Appear isReady={data !== undefined} placeholder={<DetailsShimmer />}>
+  <Details item={data} />
+</Appear>
+```
+
+## The rules
+
+- **Only `transform` and `opacity`.** A new `width` or `height` makes the phone lay out the screen again for every frame. A section therefore takes its full height at once, and only its content moves. The bar of the `Stepper` is always as wide as its track, and slides out of it.
+- **Never fade glass**, or a view around it. Glass that fades disappears. See [Liquid Glass](/docs/architecture/liquid-glass).
+- **Reduce Motion.** With this setting of the phone the state changes and nothing moves. The three hooks do this for you. A new animation needs it too, and a test that proves it.
+- **No `entering` or `exiting` on the rows of a list.** FlashList uses the same view again for another row, so the wrong row would move.
+- **Right to left.** `translateX` does not turn around by itself. Multiply it by the direction, as `SegmentedControl` does.
+
+To see if it stays smooth, [measure the frame rate](/docs/architecture/frame-rate).
