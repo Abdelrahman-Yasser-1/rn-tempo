@@ -12,6 +12,11 @@ tags:
     timeout: 15000
 - tapOn:
     id: tabs.settings
+# The row lies behind the tab bar of iOS 26 at first, and a tap there would change the tab.
+- scrollUntilVisible:
+    element:
+      id: settings.logout
+    centerElement: true
 - tapOn:
     id: settings.logout
 - assertVisible:
