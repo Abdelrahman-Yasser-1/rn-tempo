@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useAuthStore } from '@features/auth';
+import { useFrameRateStore } from '@features/debug/store/frameRate.store';
 import * as crashReporting from '@services/crash-reporting/crashReporting';
 import { getFlagOverride } from '@services/flags/flagOverrides';
 import { queryClient } from '@services/http/queryClient';
@@ -57,6 +58,17 @@ describe('DebugMenuScreen', () => {
     expect(screen.getByText('dev')).toBeOnTheScreen();
     expect(screen.getByText('com.rntempo.app.dev')).toBeOnTheScreen();
     expect(screen.getByText('0.0.1')).toBeOnTheScreen();
+  });
+
+  test('AC-M-4: switches the frame rate on and off', async () => {
+    const { user } = await renderWithProviders(<DebugMenuScreen />);
+    const isShown = () => useFrameRateStore.getState().isShown;
+
+    await user.press(screen.getByRole('switch', { name: 'Show the frame rate' }));
+    expect(isShown()).toBe(true);
+
+    await user.press(screen.getByRole('switch', { name: 'Show the frame rate' }));
+    expect(isShown()).toBe(false);
   });
 
   test('saves and clears the API base URL override', async () => {

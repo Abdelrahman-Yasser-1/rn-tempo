@@ -46,6 +46,14 @@
       "openJson": "JSON-Demo öffnen",
       "title": "Dynamische Formulare"
     },
+    "frameRate": {
+      "hint": "Bilder pro Sekunde des UI-Threads und des JS-Threads: jetzt, im Schnitt und in der schlechtesten Sekunde. Tippe auf die Zahlen, um neu zu beginnen. Miss mit einem Release-Build, denn ein Debug-Build ist langsamer.",
+      "numbers": "{{thread}} {{now}} · Ø {{average}} · min. {{worst}}",
+      "show": "Bildrate anzeigen",
+      "startAgain": "Beginnt die Messung neu",
+      "title": "Bildrate",
+      "waiting": "{{thread}} …"
+    },
     "networkLog": {
       "hint": "Anfragen dieser App. Anmeldung, Token und Profilanfragen sind ausgeblendet. Alles andere wird so gezeigt, wie es gesendet wurde, einschließlich des Authorization-Headers, daher nur für Dev- und Staging-Builds.",
       "open": "Netzwerkprotokoll öffnen",

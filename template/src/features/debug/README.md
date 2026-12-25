@@ -2,13 +2,14 @@
 
 ## Purpose
 
-The developer tools: the debug menu, the network log, and the shake gesture that opens the menu. The screens open in non-production builds only.
+The developer tools: the debug menu, the network log, the frame rate over the app, and the shake gesture that opens the menu. They work in non-production builds only.
 
 ## Public API
 
 Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the barrel differ, so update both together.
 
 - `DebugMenuScreen`: The menu, with one section per tool.
+- `FrameRateMonitor`: The frame rate of the UI thread and the JS thread, over every screen; `AppProviders` renders it, the menu switches it on.
 - `NetworkLogScreen`: The requests the app made, in the app theme.
 - `useShakeToOpenDebugMenu`: Opens the menu when the device is shaken; `App.tsx` calls it once.
 

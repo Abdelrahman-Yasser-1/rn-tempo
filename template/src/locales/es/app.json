@@ -46,6 +46,14 @@
       "openJson": "Abrir la demo JSON",
       "title": "Formularios dinámicos"
     },
+    "frameRate": {
+      "hint": "Fotogramas por segundo del hilo de la interfaz (UI) y del hilo de JavaScript (JS): ahora, de media y en el peor segundo. Toca los números para empezar de nuevo. Mide con una compilación de release: la de depuración es más lenta.",
+      "numbers": "{{thread}} {{now}} · media {{average}} · mín. {{worst}}",
+      "show": "Mostrar los fotogramas por segundo",
+      "startAgain": "Empieza a medir de nuevo",
+      "title": "Fotogramas por segundo",
+      "waiting": "{{thread}} …"
+    },
     "networkLog": {
       "hint": "Solicitudes realizadas por esta app. Las de inicio de sesión, token y perfil están ocultas. Todo lo demás se muestra tal como se envió, incluida la cabecera Authorization, así que es solo para compilaciones de desarrollo y staging.",
       "open": "Abrir registro de red",

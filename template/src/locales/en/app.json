@@ -46,6 +46,14 @@
       "openJson": "Open the JSON demo",
       "title": "Dynamic forms"
     },
+    "frameRate": {
+      "hint": "Frames per second of the UI thread and the JS thread: now, on average, and in the worst second. Tap the numbers to start again. Measure in a release build, because a debug build is slower.",
+      "numbers": "{{thread}} {{now}} · avg {{average}} · low {{worst}}",
+      "show": "Show the frame rate",
+      "startAgain": "Starts measuring again",
+      "title": "Frame rate",
+      "waiting": "{{thread}} …"
+    },
     "networkLog": {
       "hint": "Requests made by this app. Sign-in, token and profile requests are hidden. Everything else is shown as sent, Authorization header included, so this is for dev and staging builds only.",
       "open": "Open network log",
