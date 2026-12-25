@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6f269c42d617a53cb9b06c9045a58d3fed2160528366f142b5613c5014f1b1a6'>;
+  StorageHashBase<'7f47950a3d87a04f54da52e0c626453789e64d7c710fdfd8c39e0b3a0eb38770'>;
 export type ExecutionHash =
-  ExecutionHashBase<'3a39471f916ff560588e2e518289846c4d5d3346ff0517c3abe5f38355039af9'>;
+  ExecutionHashBase<'f9b24ad5fd2a187228f77a90e6fd2b3526b61653fafc16a3740fa81a801ef514'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -336,9 +336,10 @@ export namespace Models {
     passwordHash: FieldOutputTypes['public']['Admin']['passwordHash'];
     role: FieldOutputTypes['public']['Admin']['role'];
     secondFactor: FieldOutputTypes['public']['Admin']['secondFactor'];
+    closedMessages: public_SupportMessage[];
     notifications: public_Notification[];
     sessions: public_AdminSession[];
-    readonly [RelationKeys]?: 'notifications' | 'sessions';
+    readonly [RelationKeys]?: 'closedMessages' | 'notifications' | 'sessions';
   };
   export type public_AdminInvite = {
     createdAt: FieldOutputTypes['public']['AdminInvite']['createdAt'];
@@ -479,6 +480,18 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'refreshTokens' | 'user';
   };
+  export type public_SupportMessage = {
+    closedAt: FieldOutputTypes['public']['SupportMessage']['closedAt'];
+    closedById: FieldOutputTypes['public']['SupportMessage']['closedById'];
+    createdAt: FieldOutputTypes['public']['SupportMessage']['createdAt'];
+    id: FieldOutputTypes['public']['SupportMessage']['id'];
+    message: FieldOutputTypes['public']['SupportMessage']['message'];
+    topic: FieldOutputTypes['public']['SupportMessage']['topic'];
+    userId: FieldOutputTypes['public']['SupportMessage']['userId'];
+    closedBy: public_Admin | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'closedBy' | 'user';
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     disabledAt: FieldOutputTypes['public']['User']['disabledAt'];
@@ -496,7 +509,8 @@ export namespace Models {
     notifications: public_Notification[];
     receipts: public_NotificationReceipt[];
     sessions: public_Session[];
-    readonly [RelationKeys]?: 'notifications' | 'receipts' | 'sessions';
+    supportMessages: public_SupportMessage[];
+    readonly [RelationKeys]?: 'notifications' | 'receipts' | 'sessions' | 'supportMessages';
   };
 }
 
@@ -517,6 +531,7 @@ export declare const models: {
     Product: Models.public_Product;
     RefreshToken: Models.public_RefreshToken;
     Session: Models.public_Session;
+    SupportMessage: Models.public_SupportMessage;
     User: Models.public_User;
   };
 };
@@ -1501,6 +1516,101 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly SupportMessage: {
+              columns: {
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly closedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly topic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportMessage_closedById_idx_3fbe6e44';
+                  readonly prefix: 'SupportMessage_closedById_idx';
+                  readonly columns: readonly ['closedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportMessage_userId_idx_a489d58a';
+                  readonly prefix: 'SupportMessage_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportMessage';
+                    readonly columns: readonly ['closedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Admin';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportMessage';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -1667,6 +1777,10 @@ type ContractBase = Omit<
       readonly model: 'RefreshToken';
     };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly SupportMessage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportMessage';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -1733,6 +1847,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly closedMessages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['closedById'];
+                };
+              };
               readonly notifications: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2581,6 +2706,82 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SupportMessage: {
+            readonly fields: {
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly closedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly closedBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Admin';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['closedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportMessage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly closedById: { readonly column: 'closedById' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly message: { readonly column: 'message' };
+                readonly topic: { readonly column: 'topic' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -2679,6 +2880,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Session';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly supportMessages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportMessage';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2871,6 +3083,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Session';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SupportMessage';
+            readonly field: 'createdAt';
             readonly namespace: 'public';
           };
         },
