@@ -95,6 +95,16 @@ describe('scaffold generators', () => {
       expect(await read('src/features/wallet/index.ts')).toContain("export { WalletScreen } from './screens/WalletScreen';");
     });
 
+    it('adds the locale imports in the order that import-x/order wants', async () => {
+      await generateFeature('wallet', options());
+      await generateFeature('zebra', options());
+      await generateFeature('basket', options());
+
+      const imports = (await read('src/services/i18n/resources.ts')).match(/(?<=from ')@locales\/[^']+/g) ?? [];
+      expect(imports).toContain('@locales/en/wallet.json');
+      expect(imports).toEqual([...imports].sort());
+    });
+
     it('generates a README that passes the template feature-readme checker', async () => {
       await generateFeature('wallet', options());
       await rm(path.join(dir, 'src/features/items'), { recursive: true, force: true }); // the fixture's hand-made feature has no README
