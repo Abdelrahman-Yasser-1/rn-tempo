@@ -164,5 +164,11 @@
     "home": "Home",
     "profile": "Profile",
     "settings": "Settings"
+  },
+  "updateNotice": {
+    "later": "Later",
+    "message": "Version {{version}} is in the store.",
+    "title": "New version available",
+    "update": "Update"
   }
 }

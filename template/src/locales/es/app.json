@@ -164,5 +164,11 @@
     "home": "Inicio",
     "profile": "Perfil",
     "settings": "Ajustes"
+  },
+  "updateNotice": {
+    "later": "Más tarde",
+    "message": "La versión {{version}} está en la tienda.",
+    "title": "Nueva versión disponible",
+    "update": "Actualizar"
   }
 }
