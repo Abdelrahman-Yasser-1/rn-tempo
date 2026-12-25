@@ -123,6 +123,22 @@ it('does not send to a person who would not get it', async () => {
   expect(dialog.queryByRole('button', { name: 'Send now' })).toBeNull();
 });
 
+it('gives the right reason when nobody has an account yet', async () => {
+  const { user } = await write();
+  await backend.api.db.orm.public.User.where((row) => row.id.gt(0)).updateAll({
+    disabledAt: new Date(),
+  });
+  type('Title', 'News');
+  type('Text', 'Text');
+  await user.click(press('Send…'));
+  expect(
+    await within(screen.getByRole('dialog')).findByText(
+      'Nobody would get it. No account can get this topic now.',
+    ),
+  ).toBeVisible();
+  await backend.api.db.orm.public.User.where((row) => row.id.gt(0)).updateAll({ disabledAt: null });
+});
+
 it('keeps the text when sending fails', async () => {
   const { user } = await write();
   type('Title', 'Kept');

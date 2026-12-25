@@ -43,7 +43,7 @@ export function SendDialog({ notification, name, isBusy, onConfirm, onCancel }: 
               <p>{t('notifications.sendText')}</p>
             </>
           ) : (
-            <p>{t('notifications.nobody')}</p>
+            <p>{t(name === undefined ? 'notifications.nobodyAtAll' : 'notifications.nobody')}</p>
           )
         }
       </QueryView>

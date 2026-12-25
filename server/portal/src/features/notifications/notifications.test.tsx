@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 
 import { signIn } from '../../../../api/test/api.ts';
@@ -87,6 +87,16 @@ it('shows one in each language, and takes it back after a question', async () =>
   expect(screen.queryByRole('button', { name: 'Take back' })).toBeNull();
   const row = await backend.api.db.orm.public.Notification.first({ id });
   expect(row?.takenBackAt).not.toBeNull();
+});
+
+it('does not say that it is sent once it is taken back', async () => {
+  const { id } = await add('Sent and gone', { takenBackAt: new Date() });
+  await backend.enter('admin');
+  // The browser keeps this state when the page is loaded again.
+  const { router } = open('/notifications');
+  await act(() => router.navigate(`/notifications/${id}`, { state: { isSent: true } }));
+  await heading('Sent and gone');
+  expect(screen.queryByText('The notification is sent.')).toBeNull();
 });
 
 it('draws what somebody typed as text, never as HTML', async () => {

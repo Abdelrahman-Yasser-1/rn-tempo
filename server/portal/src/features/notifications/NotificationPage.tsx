@@ -1,6 +1,6 @@
 import type { SentNotification } from 'api/contract/admin/notifications.ts';
 import { DEFAULT_LOCALE, type Locale } from 'api/contract/content.ts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 
@@ -70,6 +70,15 @@ export function NotificationPage() {
   const { state } = useLocation() as { state: { isSent?: boolean } | null };
   const [isAsking, setIsAsking] = useState(false);
   const { data } = notification;
+  // The browser keeps `state` when the page is loaded again, and it may be taken back by then.
+  const isJustSent = state?.isSent === true && data?.takenBackAt === null;
+  const isDone = takeBack.isSuccess && !isAsking;
+  // The button that opened the question is gone, so the browser cannot give the focus back to it.
+  useEffect(() => {
+    if (isDone) {
+      document.getElementById('main')?.focus();
+    }
+  }, [isDone]);
   const close = () => {
     setIsAsking(false);
   };
@@ -78,7 +87,7 @@ export function NotificationPage() {
       title={data ? titleIn(data.texts, i18n.language) : t('notifications.title')}
       lead={<Link to="/notifications">{t('notifications.back')}</Link>}
     >
-      {takeBack.isSuccess || state?.isSent ? (
+      {takeBack.isSuccess || isJustSent ? (
         <Notice tone="success">
           {t(takeBack.isSuccess ? 'notifications.takenBackDone' : 'notifications.sentDone')}
         </Notice>
