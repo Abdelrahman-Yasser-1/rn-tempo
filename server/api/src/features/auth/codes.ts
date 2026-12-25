@@ -1,4 +1,5 @@
 import type { CodePurpose } from '../../contract/auth.ts';
+import type { Locale } from '../../contract/content.ts';
 import type { AppDeps } from '../../app.ts';
 import { secondsAfter } from '../../shared/clock.ts';
 import type { Tables } from '../../shared/database.ts';
@@ -20,7 +21,7 @@ export function createCodes({ env, db, clock, mailer, logger }: AppDeps) {
    * Sends a new code, unless the last one is younger than a minute. Returns the seconds until the
    * next one. An address without an account gets the same answer and no mail.
    */
-  async function send(target: string, purpose: CodePurpose, language: string): Promise<number> {
+  async function send(target: string, purpose: CodePurpose, language: Locale): Promise<number> {
     const now = clock();
     const last = await codes.first({ target, purpose });
     if (last) {

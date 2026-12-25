@@ -1,4 +1,5 @@
 import type { AppDeps } from '../../app.ts';
+import type { Locale } from '../../contract/content.ts';
 import type { Tables } from '../../shared/database.ts';
 import { sendInBackground } from '../../shared/mailer.ts';
 import { Problem } from '../../shared/problem.ts';
@@ -34,14 +35,14 @@ export function createPasswords({ db, clock, mailer, logger, codes, sessions }: 
     });
   }
 
-  const tell = (email: string, language: string) => {
+  const tell = (email: string, language: Locale) => {
     sendInBackground({ mailer, logger }, passwordChangedMail(email, language));
   };
 
   type Reset = Readonly<{ email: string; code: string; password: string }>;
 
   /** Says `false` when the code is wrong, used or too old. */
-  async function reset({ email, code, password }: Reset, language: string): Promise<boolean> {
+  async function reset({ email, code, password }: Reset, language: Locale): Promise<boolean> {
     // Slow on purpose, so it runs before the transaction, and also for a wrong code: the time that
     // the answer takes says nothing.
     const passwordHash = await hashPassword(password);
@@ -75,7 +76,7 @@ export function createPasswords({ db, clock, mailer, logger, codes, sessions }: 
   type Change = Readonly<{ currentPassword: string; password: string }>;
 
   /** Answers with a new session, so that the phone in the person's hand stays signed in. */
-  async function change(userId: number, body: Change, language: string) {
+  async function change(userId: number, body: Change, language: Locale) {
     const { email } = await confirm(userId, body.currentPassword, 'currentPassword');
     const passwordHash = await hashPassword(body.password);
     const session = await db.transaction(async (tx) => {
