@@ -37,10 +37,10 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.D5 Docs: `architecture/liquid-glass`, with how to turn it off. ADR-033.
 
 ## Phase E: motion (`ws18/e-motion`)
-- [ ] T18.E1 (AC-M-1, AC-M-2) One file with durations and springs, and the rules in `ai/rules/styling.md`.
-- [ ] T18.E2 (AC-M-1) Movement for: wrong input, finished steps, rows that leave, sections that open, placeholders that become content, counters, onboarding.
-- [ ] T18.E3 Forms, found while trying phase A on an iPhone: the code field loses digits when somebody types fast, so it becomes one input behind the six boxes. The Next key goes to the next field.
-- [ ] T18.E4 Docs: `architecture/motion`.
+- [x] T18.E1 (AC-M-1, AC-M-2) One file with durations and springs, and the rules in `ai/rules/styling.md`.
+- [x] T18.E2 (AC-M-1) Movement for: wrong input, finished steps, sections that open, placeholders that become content, counters, onboarding. Rows that leave come with the first list that has them, in T18.H3.
+- [x] T18.E3 Forms, found while trying phase A on an iPhone: the code field loses digits when somebody types fast, so it becomes one input behind the six boxes. The Next key goes to the next field.
+- [x] T18.E4 Docs: `architecture/motion`.
 
 ## Phase F: settings (`ws18/f-settings`)
 - [ ] T18.F1 Settings in groups, with the person on top.
