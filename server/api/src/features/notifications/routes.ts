@@ -1,9 +1,11 @@
 import {
   countUnread,
+  getNotificationSettings,
   listNotifications,
   readAllNotifications,
   readNotification,
   removeNotification,
+  updateNotificationSettings,
 } from '../../contract/notifications.ts';
 import { requestLanguage } from '../../shared/language.ts';
 import type { Mount } from '../../shared/mount.ts';
@@ -33,4 +35,8 @@ export function notificationRoutes(
     await notifications.remove(user.id, params.id);
     return { success: true as const };
   });
+
+  mount(getNotificationSettings, ({ user }) => notifications.settings(user.id));
+
+  mount(updateNotificationSettings, ({ user, body }) => notifications.choose(user.id, body));
 }

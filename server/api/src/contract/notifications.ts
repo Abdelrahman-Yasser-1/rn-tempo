@@ -116,3 +116,30 @@ export const removeNotification = defineEndpoint({
   response: done,
   problems: NOT_THERE,
 });
+
+const settings = z.object({
+  news: z.boolean().meta({ description: 'Whether the topic `news` arrives' }),
+});
+
+export const getNotificationSettings = defineEndpoint({
+  id: 'notifications.settings',
+  method: 'get',
+  path: '/notifications/settings',
+  summary: 'What this person wants to get',
+  tag: 'notifications',
+  access: 'user',
+  status: 200,
+  response: settings,
+});
+
+export const updateNotificationSettings = defineEndpoint({
+  id: 'notifications.updateSettings',
+  method: 'put',
+  path: '/notifications/settings',
+  summary: 'Choose what to get. The topic `account` always arrives',
+  tag: 'notifications',
+  access: 'user',
+  body: settings,
+  status: 200,
+  response: settings,
+});
