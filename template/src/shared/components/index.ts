@@ -3,6 +3,8 @@ export { Accordion } from './Accordion';
 export type { AccordionEntry, AccordionProps } from './Accordion';
 export { AccordionItem } from './AccordionItem';
 export type { AccordionItemProps } from './AccordionItem';
+export { Appear } from './Appear';
+export type { AppearProps } from './Appear';
 export { Avatar } from './Avatar';
 export type { AvatarProps, AvatarSize } from './Avatar';
 export { Badge } from './Badge';
