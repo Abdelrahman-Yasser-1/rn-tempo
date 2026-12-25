@@ -3,10 +3,10 @@ import Animated from 'react-native-reanimated';
 
 import { Header } from '@shared/components/Header';
 import { Screen } from '@shared/components/Screen';
+import { useEntrance } from '@shared/hooks/useEntrance';
 
 import { styles } from './styles';
 import type { ScreenLayoutProps } from './types';
-import { useScreenLayout } from './useScreenLayout';
 
 /**
  * Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for
@@ -22,7 +22,7 @@ export function ScreenLayout({
   testID,
   children,
 }: ScreenLayoutProps) {
-  const { contentStyle } = useScreenLayout(isAnimated);
+  const contentStyle = useEntrance(isAnimated);
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   const content = isScrollable ? (

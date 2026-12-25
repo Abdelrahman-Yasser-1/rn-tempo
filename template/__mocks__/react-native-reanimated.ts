@@ -68,6 +68,15 @@ export function withTiming<T>(toValue: T): T {
   return toValue;
 }
 
+export function withSpring<T>(toValue: T): T {
+  return toValue;
+}
+
+/** The value after the last step. */
+export function withSequence<T>(...steps: readonly T[]): T | undefined {
+  return steps.at(-1);
+}
+
 export function interpolate(
   value: number,
   input: readonly number[],

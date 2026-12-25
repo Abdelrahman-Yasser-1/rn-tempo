@@ -21,14 +21,17 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.spacing.xxs,
   },
+  // Stays mounted, so what somebody typed in it is still there after closing.
   panel: {
     overflow: 'hidden',
+    variants: {
+      expanded: {
+        true: {},
+        false: { display: 'none' },
+      },
+    },
   },
-  measure: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    top: 0,
+  content: {
     paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.lg,
   },

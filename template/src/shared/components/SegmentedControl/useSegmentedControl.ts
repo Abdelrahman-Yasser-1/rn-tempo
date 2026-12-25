@@ -7,7 +7,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
+import { MOTION_MS } from '@shared/constants/motion';
 import { useRtl } from '@shared/hooks';
 
 import type { SegmentedControlProps } from './types';
@@ -37,7 +37,7 @@ export function useSegmentedControl({ items, value, inset }: UseSegmentedControl
   useEffect(() => {
     offset.set(
       withTiming(direction * index * segmentWidth, {
-        duration: isReducedMotion ? 0 : ANIMATION_DURATION_MS,
+        duration: isReducedMotion ? 0 : MOTION_MS.base,
       }),
     );
   }, [direction, index, segmentWidth, isReducedMotion, offset]);

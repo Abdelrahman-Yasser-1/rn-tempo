@@ -16,7 +16,7 @@ import { GlassSurface } from '@shared/components/GlassSurface';
 import { Icon } from '@shared/components/Icon';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
-import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
+import { MOTION_MS } from '@shared/constants/motion';
 
 import { styles } from './styles';
 import type { ToastHostProps } from './types';
@@ -31,7 +31,7 @@ const ICON: Record<ToastType, IconName> = {
 
 const MAX_ACTIONS = 2;
 
-const ANIMATION: ToastAnimationConfig = { type: 'timing', duration: ANIMATION_DURATION_MS };
+const ANIMATION: ToastAnimationConfig = { type: 'timing', duration: MOTION_MS.base };
 
 type ToastCardProps = Readonly<
   { type: ToastType } & Pick<

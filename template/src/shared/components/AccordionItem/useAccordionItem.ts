@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
 import {
   interpolate,
   useAnimatedStyle,
@@ -8,7 +7,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
+import { MOTION_MS, MOTION_OFFSET } from '@shared/constants/motion';
 
 import type { AccordionItemProps } from './types';
 
@@ -19,7 +18,11 @@ type UseAccordionItemParams = Pick<
 
 const HALF_TURN_DEG = 180;
 
-/** Controlled or uncontrolled expanded state plus the animated height and chevron rotation. */
+/**
+ * Controlled or uncontrolled expanded state, and how a section opens: it takes its full height at
+ * once, then the content fades and slides in. An animated height would need a new layout of the
+ * screen for every frame.
+ */
 export function useAccordionItem({
   expanded: isControlledExpanded,
   defaultExpanded: isDefaultExpanded = false,
@@ -30,12 +33,11 @@ export function useAccordionItem({
   const [isInternalExpanded, setIsInternalExpanded] = useState(isDefaultExpanded);
   const isExpanded = isControlledExpanded ?? isInternalExpanded;
   const progress = useSharedValue(isExpanded ? 1 : 0);
-  const contentHeight = useSharedValue(0);
 
   // Drive the animation from the resolved state, so a controlled change animates too.
   useEffect(() => {
     progress.set(
-      withTiming(isExpanded ? 1 : 0, { duration: isReducedMotion ? 0 : ANIMATION_DURATION_MS }),
+      withTiming(isExpanded ? 1 : 0, { duration: isReducedMotion ? 0 : MOTION_MS.base }),
     );
   }, [isExpanded, isReducedMotion, progress]);
 
@@ -50,13 +52,9 @@ export function useAccordionItem({
     onToggle?.(willExpand);
   };
 
-  const onContentLayout = (event: LayoutChangeEvent) => {
-    contentHeight.set(event.nativeEvent.layout.height);
-  };
-
   const panelStyle = useAnimatedStyle(() => ({
-    height: contentHeight.value * progress.value,
     opacity: progress.value,
+    transform: [{ translateY: (progress.value - 1) * MOTION_OFFSET.section }],
   }));
 
   const chevronStyle = useAnimatedStyle(() => ({
@@ -65,5 +63,5 @@ export function useAccordionItem({
     ],
   }));
 
-  return { isExpanded, onPress, onContentLayout, panelStyle, chevronStyle };
+  return { isExpanded, onPress, panelStyle, chevronStyle };
 }

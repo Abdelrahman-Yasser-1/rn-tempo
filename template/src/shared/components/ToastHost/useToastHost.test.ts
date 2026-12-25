@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
+import { MOTION_MS } from '@shared/constants/motion';
 
 import { useIsInPlace } from './useToastHost';
 
@@ -19,7 +19,7 @@ describe('useIsInPlace', () => {
     );
     expect(result.current).toBe(false);
     await act(() => {
-      jest.advanceTimersByTime(ANIMATION_DURATION_MS);
+      jest.advanceTimersByTime(MOTION_MS.base);
     });
     expect(result.current).toBe(true);
     await rerender({ isVisible: false });
