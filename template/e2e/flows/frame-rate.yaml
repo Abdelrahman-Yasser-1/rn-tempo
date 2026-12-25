@@ -1,0 +1,172 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+  LINK_SCHEME: ${LINK_SCHEME || "tempo-dev"}
+  # A slow machine drops frames that a phone draws, so CI only checks that the numbers are there.
+  MIN_FPS: ${MIN_FPS || "1"}
+tags:
+  - AC-M-4
+---
+# Moves through the app with the frame rate monitor on, and prints the numbers of both threads for each action.
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home.browse-items
+    timeout: 15000
+- runFlow:
+    file: ../subflows/open-link.yaml
+    env:
+      LINK: ${LINK_SCHEME}://debug
+- scrollUntilVisible:
+    element:
+      id: debug-menu.frame-rate
+    timeout: 20000
+- tapOn:
+    id: debug-menu.frame-rate
+- scrollUntilVisible:
+    element:
+      id: debug-menu.header.back
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: debug-menu.header.back
+- extendedWaitUntil:
+    visible:
+      id: home.browse-items
+    timeout: 5000
+# On iOS the menu is a sheet over the numbers, so they show once it is closed.
+- assertVisible:
+    id: frame-rate
+
+- runFlow: ../subflows/measure-start.yaml
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: tabs.profile
+          waitToSettleTimeoutMs: 50
+      - tapOn:
+          id: tabs.settings
+          waitToSettleTimeoutMs: 50
+      - tapOn:
+          id: tabs.home
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Change tabs
+
+# @tempo-feature:samples:start
+- runFlow: ../subflows/measure-start.yaml
+- tapOn:
+    id: home.browse-items
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+    timeout: 15000
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Open a screen
+
+- runFlow: ../subflows/measure-start.yaml
+- repeat:
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 25%
+          duration: 200
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Scroll a list
+
+- tapOn:
+    id: items-list.create-button
+- extendedWaitUntil:
+    visible:
+      id: item-create-screen
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: item-create.tags-select
+    timeout: 20000
+- runFlow: ../subflows/measure-start.yaml
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: item-create.tags-select
+          waitToSettleTimeoutMs: 50
+      - tapOn:
+          id: item-create.tags-select.close
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Open and close a sheet
+
+- scrollUntilVisible:
+    element:
+      id: item-create.title-input
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: item-create.title-input
+- inputText: Frame rate
+- tapOn:
+    id: item-create.price-input
+- inputText: "5"
+- runFlow: ../subflows/hide-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      id: item-create.description-input
+    timeout: 20000
+- tapOn:
+    id: item-create.description-input
+- inputText: Made by the frame rate flow
+- runFlow: ../subflows/hide-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      id: item-create.category-input
+    timeout: 20000
+- tapOn:
+    id: item-create.category-input
+- inputText: tests
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow: ../subflows/hide-keyboard.yaml
+      - scrollUntilVisible:
+          element:
+            id: item-create.submit-button
+          timeout: 20000
+      - runFlow: ../subflows/measure-start.yaml
+      - tapOn:
+          id: item-create.submit-button
+          waitToSettleTimeoutMs: 50
+# On iOS the keyboard covers the button, and its Done key sends the form.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow: ../subflows/measure-start.yaml
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: toast.success
+    timeout: 15000
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Send a form and show a toast
+# @tempo-feature:samples:end
+
+- assertTrue:
+    condition: ${output.lowestFrameRate >= Number(MIN_FPS)}
+    label: No second had fewer than ${MIN_FPS} frames

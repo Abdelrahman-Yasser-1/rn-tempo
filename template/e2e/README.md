@@ -6,6 +6,7 @@
 config.yaml   workspace settings
 flows/        one file per test
 subflows/     steps that several flows share: a clean start, signing in, opening a link
+scripts/      JavaScript that a flow runs, for what YAML cannot do
 ```
 
 ## Run on Android
@@ -30,6 +31,17 @@ The simulator shares your computer's network, so there is no port to forward.
 2. Run `yarn backend` in a second terminal.
 3. Run `yarn ios:dev:release`, which builds, installs and starts the app.
 4. Run `maestro test e2e --exclude-tags android`.
+
+## Measure how smooth the app is
+
+`frame-rate.yaml` moves through the app with the frame rate switched on, and writes the frames per second of both threads for each action to Maestro's log. Nothing else should be busy on your computer.
+
+```sh
+maestro test --test-output-dir e2e/.output e2e/flows/frame-rate.yaml
+grep -rh JsConsole e2e/.output | sed 's/.*JsConsole: //'
+```
+
+It passes with any number, because a slow machine drops frames that a phone draws. Add `-e MIN_FPS=55` to make it fail when one second had fewer frames than that.
 
 ## Write a flow
 
