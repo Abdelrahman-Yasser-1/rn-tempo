@@ -14,6 +14,7 @@ import {
 } from './auth.ts';
 import { getContent, listContent } from './content.ts';
 import { getHealth } from './health.ts';
+import { listNotifications } from './notifications.ts';
 import { addProduct, getProduct, listProducts, searchProducts } from './products.ts';
 import { addUser, updateUser } from './users.ts';
 
@@ -31,6 +32,7 @@ export const endpoints: readonly Endpoint[] = [
   deleteAccount,
   addUser,
   updateUser,
+  listNotifications,
   listProducts,
   searchProducts,
   getProduct,

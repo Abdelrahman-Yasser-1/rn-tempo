@@ -17,6 +17,8 @@ import { strapiSource } from './features/content/strapi/source.ts';
 import { healthRoutes } from './features/health/routes.ts';
 import { mediaRoutes } from './features/media/routes.ts';
 import type { MediaStore } from './features/media/store.ts';
+import { createNotifications } from './features/notifications/notifications.ts';
+import { notificationRoutes } from './features/notifications/routes.ts';
 import { productRoutes } from './features/products/routes.ts';
 import { userRoutes } from './features/users/routes.ts';
 import { createUsers } from './features/users/users.ts';
@@ -60,6 +62,7 @@ export function createApp(deps: AppDeps): Express {
   healthRoutes(mount, deps);
   authRoutes(mount, { users, codes, sessions, passwords });
   userRoutes(mount, { users, codes });
+  notificationRoutes(mount, { notifications: createNotifications({ ...deps, users }) });
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
   const { STRAPI_URL: url, STRAPI_TOKEN: token } = env;
