@@ -13,6 +13,8 @@ import { ComposePage } from '../features/notifications/ComposePage.tsx';
 import { NotificationPage } from '../features/notifications/NotificationPage.tsx';
 import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx';
 import { OverviewPage } from '../features/overview/OverviewPage.tsx';
+import { MessagePage } from '../features/support/MessagePage.tsx';
+import { SupportPage } from '../features/support/SupportPage.tsx';
 import { UserPage } from '../features/users/UserPage.tsx';
 import { UsersPage } from '../features/users/UsersPage.tsx';
 import type { en } from '../shared/i18n/en.ts';
@@ -54,6 +56,17 @@ export const pages: readonly PortalPage[] = [
     path: 'notifications/:id',
     permission: 'notifications:read',
     element: <NotificationPage />,
+  },
+  {
+    path: 'support',
+    label: 'support',
+    permission: 'support:read',
+    element: <SupportPage />,
+  },
+  {
+    path: 'support/:id',
+    permission: 'support:read',
+    element: <MessagePage />,
   },
   {
     path: 'content',
