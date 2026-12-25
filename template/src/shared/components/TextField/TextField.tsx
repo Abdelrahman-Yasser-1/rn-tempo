@@ -86,6 +86,9 @@ export function TextField({
   numberOfLines,
   accessibilityLabel,
   accessibilityState,
+  returnKeyType,
+  submitBehavior,
+  onSubmitEditing,
   onFocus,
   onBlur,
   testID,
@@ -98,7 +101,9 @@ export function TextField({
     onFocus: handleFocus,
     onBlur: handleBlur,
     onToggleReveal,
-  } = useTextField({ onFocus, onBlur });
+    onSubmitEditing: handleSubmitEditing,
+    submitBehavior: keyBehavior,
+  } = useTextField({ onFocus, onBlur, returnKeyType, onSubmitEditing, submitBehavior });
   const isInvalid = errorText !== undefined && errorText !== '';
   styles.useVariants({
     multiline: isMultiline,
@@ -154,6 +159,9 @@ export function TextField({
             styles.input,
             isMultiline && styles.multilineHeight(numberOfLines ?? DEFAULT_MULTILINE_LINES),
           ]}
+          returnKeyType={returnKeyType}
+          submitBehavior={keyBehavior}
+          onSubmitEditing={handleSubmitEditing}
           onFocus={handleFocus}
           onBlur={handleBlur}
         />

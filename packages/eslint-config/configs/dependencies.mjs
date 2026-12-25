@@ -139,8 +139,12 @@ export const DEPENDENCY_POLICY = {
     'Use <Skeleton /> or <Bone /> from @shared/components.',
   ),
   'react-native-keyboard-controller': owned(
-    ['src/app/providers/**', 'src/shared/components/Screen/**'],
-    'Keyboard handling belongs to <Screen /> and the app providers.',
+    [
+      'src/app/providers/**',
+      'src/shared/components/Screen/**',
+      'src/shared/components/TextField/**',
+    ],
+    'Keyboard handling belongs to <Screen />, <TextField /> and the app providers.',
   ),
   'react-native-maps': owned(
     ['src/shared/components/MapPicker/**'],
