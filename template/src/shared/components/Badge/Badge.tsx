@@ -1,6 +1,7 @@
-import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Text } from '@shared/components/Text';
+import { usePop } from '@shared/hooks/usePop';
 import type { ColorTokens } from '@theme/tokens';
 
 import { styles } from './styles';
@@ -15,7 +16,7 @@ const CONTENT_COLOR: Record<BadgeVariant, keyof ColorTokens> = {
   info: 'onInfo',
 };
 
-/** Small status pill or counter. */
+/** Small status pill or counter. A counter pops when its number changes. */
 export function Badge({
   label,
   count,
@@ -31,12 +32,14 @@ export function Badge({
     content = count > max ? `${String(max)}+` : String(count);
   }
 
+  const popStyle = usePop(count);
+
   return (
-    <View
+    <Animated.View
       accessible
       accessibilityLabel={accessibilityLabel ?? content}
       testID={testID}
-      style={styles.root}
+      style={[styles.root, popStyle]}
     >
       <Text
         testID={testID ? `${testID}.label` : undefined}
@@ -46,6 +49,6 @@ export function Badge({
       >
         {content}
       </Text>
-    </View>
+    </Animated.View>
   );
 }
