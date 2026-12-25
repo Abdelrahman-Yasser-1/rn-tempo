@@ -35,7 +35,7 @@ it('AC-B-6: signs in with password and code, and knows the role', async () => {
     name: 'The support',
     email: person.email,
     role: 'support',
-    permissions: ['users:read', 'users:revoke-sessions'],
+    permissions: ['users:read', 'users:revoke-sessions', 'notifications:read'],
   };
   expect(reply.body).toEqual(session);
   api.wait(30);

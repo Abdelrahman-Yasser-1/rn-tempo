@@ -31,6 +31,8 @@ export const AUDIT_ACTIONS = [
   'user.disable',
   'user.enable',
   'user.sign-out',
+  'notification.send',
+  'notification.take-back',
   'config.update',
   'flags.update',
   'admin.sign-in',
