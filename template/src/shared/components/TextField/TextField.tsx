@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Box } from '@shared/components/Box';
@@ -8,6 +9,7 @@ import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
+import { useShake } from '@shared/hooks/useShake';
 
 import { styles } from './styles';
 import type { TextFieldProps } from './types';
@@ -105,6 +107,7 @@ export function TextField({
     submitBehavior: keyBehavior,
   } = useTextField({ onFocus, onBlur, returnKeyType, onSubmitEditing, submitBehavior });
   const isInvalid = errorText !== undefined && errorText !== '';
+  const shakeStyle = useShake(isInvalid);
   styles.useVariants({
     multiline: isMultiline,
     focused: isFocused && !isReadOnly,
@@ -138,7 +141,7 @@ export function TextField({
           tooltip={tooltip}
         />
       )}
-      <Box style={styles.container}>
+      <Animated.View style={[styles.container, shakeStyle]}>
         <Adornment content={left} />
         <Affix content={prefix} testID={testID ? `${testID}.prefix` : undefined} />
         <TextInput
@@ -167,9 +170,10 @@ export function TextField({
         />
         <Affix content={suffix} testID={testID ? `${testID}.suffix` : undefined} />
         <Adornment content={endAdornment} />
-      </Box>
+      </Animated.View>
       {message !== undefined && message !== '' && (
         <FieldMessage
+          key={messageKind}
           testID={testID ? `${testID}.${messageKind}` : undefined}
           variant={messageKind}
           message={message}

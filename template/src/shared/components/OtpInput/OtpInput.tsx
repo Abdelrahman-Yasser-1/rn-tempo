@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Box } from '@shared/components/Box';
 import { Text } from '@shared/components/Text';
+import { useShake } from '@shared/hooks/useShake';
 
 import { styles } from './styles';
 import type { OtpInputProps } from './types';
@@ -30,11 +32,12 @@ export function OtpInput({
     length,
   });
   const isInvalid = errorText !== undefined && errorText !== '';
+  const shakeStyle = useShake(isInvalid);
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   return (
     <Box style={styles.root}>
-      <View style={styles.row}>
+      <Animated.View style={[styles.row, shakeStyle]}>
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -70,7 +73,7 @@ export function OtpInput({
           onFocus={onFocus}
           onBlur={onBlur}
         />
-      </View>
+      </Animated.View>
       {isInvalid && (
         <Text
           testID={suffix('error')}

@@ -1,16 +1,20 @@
+import Animated from 'react-native-reanimated';
+
 import { Box } from '@shared/components/Box';
 import { Icon } from '@shared/components/Icon';
 import { Text } from '@shared/components/Text';
+import { useEntrance } from '@shared/hooks/useEntrance';
 
 import { styles } from './styles';
 import type { FieldMessageProps } from './types';
 
-/** Helper or error line under a form field, with an icon; errors are announced politely. */
+/** Helper or error line under a form field, with an icon; errors come in and are announced politely. */
 export function FieldMessage({ message, variant = 'helper', testID }: FieldMessageProps) {
   const isError = variant === 'error';
+  const entranceStyle = useEntrance(isError);
 
   return (
-    <Box style={styles.root}>
+    <Animated.View style={[styles.root, entranceStyle]}>
       <Box style={styles.icon}>
         <Icon
           name={isError ? 'alert-circle' : 'info'}
@@ -28,6 +32,6 @@ export function FieldMessage({ message, variant = 'helper', testID }: FieldMessa
       >
         {message}
       </Text>
-    </Box>
+    </Animated.View>
   );
 }
