@@ -78,6 +78,7 @@ const texts = { en: { title: 'Hello', body: 'Welcome' } };
 const notify = ({ id: userId }: Account) =>
   api.db.orm.public.Notification.create({ userId, topic: 'news', texts, link: 'items/5' });
 
+const settings = z.strictObject({ news: z.boolean() });
 const success = z.strictObject({ success: z.literal(true) });
 const tokens = z.object({ accessToken: z.string(), refreshToken: z.string() });
 
@@ -174,6 +175,11 @@ const cases: Record<string, Case> = {
   'notifications.remove': {
     path: async (user) => `/notifications/${(await notify(user)).id}`,
     parse: (body) => success.parse(body),
+  },
+  'notifications.settings': { parse: (body) => settings.parse(body) },
+  'notifications.updateSettings': {
+    body: () => ({ news: true }),
+    parse: (body) => settings.parse(body),
   },
   'products.list': {
     path: '/products?limit=20&skip=0',

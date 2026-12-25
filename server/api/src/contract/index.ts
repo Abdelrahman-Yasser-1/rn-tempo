@@ -16,10 +16,12 @@ import { getContent, listContent } from './content.ts';
 import { getHealth } from './health.ts';
 import {
   countUnread,
+  getNotificationSettings,
   listNotifications,
   readAllNotifications,
   readNotification,
   removeNotification,
+  updateNotificationSettings,
 } from './notifications.ts';
 import { addProduct, getProduct, listProducts, searchProducts } from './products.ts';
 import { addUser, updateUser } from './users.ts';
@@ -43,6 +45,8 @@ export const endpoints: readonly Endpoint[] = [
   readNotification,
   readAllNotifications,
   removeNotification,
+  getNotificationSettings,
+  updateNotificationSettings,
   listProducts,
   searchProducts,
   getProduct,

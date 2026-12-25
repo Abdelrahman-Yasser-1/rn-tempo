@@ -33,7 +33,8 @@ export function createNotifications({ db, clock, users }: Deps) {
         row.receipts.none((receipt) =>
           and(receipt.userId.eq(person.id), receipt.removedAt.isNotNull()),
         ),
-      );
+      )
+      .with((query) => !person.wantsNews && query.where((row) => row.topic.neq('news')));
   }
 
   /** Reading or removing one writes a receipt, so unread is what has none. */
@@ -117,7 +118,16 @@ export function createNotifications({ db, clock, users }: Deps) {
     });
   }
 
-  return { list, countUnread, read, readAll, remove };
+  async function settings(userId: number) {
+    return { news: (await users.get(userId)).wantsNews };
+  }
+
+  async function choose(userId: number, { news }: Readonly<{ news: boolean }>) {
+    await db.orm.public.User.where({ id: userId }).updateAll({ wantsNews: news });
+    return { news };
+  }
+
+  return { list, countUnread, read, readAll, remove, settings, choose };
 }
 
 export type Notifications = ReturnType<typeof createNotifications>;
