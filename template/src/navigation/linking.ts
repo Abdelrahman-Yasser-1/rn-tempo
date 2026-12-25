@@ -41,6 +41,9 @@ const AUTH_PATHS = new Set<string>([
   LINK_PATHS.Otp,
 ]);
 
+/** Screens of non-prod builds. A production build does not have them. */
+const DEBUG_PATHS = new Set<string>([LINK_PATHS.DebugMenu, LINK_PATHS.NetworkLog]);
+
 /** `tempo-dev://` plus `https://<host>` when a host is configured. */
 export const linkingPrefixes: string[] = [
   `${ENV.DEEP_LINK_SCHEME}://`,
@@ -74,9 +77,9 @@ export function isKnownLinkPath(path: string): boolean {
 }
 // @tempo-feature:push-notifications:end
 
-/** Whether a path is reachable while signed out (auth screens and the empty root path). */
+/** Whether a path is reachable while signed out: auth screens, the empty root path, the debug screens. */
 export function isPublicPath(path: string): boolean {
-  return path === '' || AUTH_PATHS.has(path);
+  return path === '' || AUTH_PATHS.has(path) || (!isProd && DEBUG_PATHS.has(path));
 }
 
 // #region intercept-link
@@ -96,8 +99,8 @@ export function interceptLink(url: string | null | undefined): string | null {
   if (path === null || isPublicPath(path)) {
     return url;
   }
-  // The debug screens only exist in non-prod builds; ignore it elsewhere rather than parking it.
-  if ((path === LINK_PATHS.DebugMenu || path === LINK_PATHS.NetworkLog) && isProd) {
+  // Only a production build gets here with a debug path. It has no such screen, so nothing is parked.
+  if (DEBUG_PATHS.has(path)) {
     return null;
   }
   setPendingLink(url);

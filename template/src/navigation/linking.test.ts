@@ -37,6 +37,8 @@ describe('isPublicPath', () => {
     ['login', true],
     ['otp', true],
     ['', true],
+    ['debug', true],
+    ['debug/network', true],
     ['settings', false],
     ['items/1', false],
     ['whats-new', false], // @tempo-feature:cms
@@ -61,6 +63,11 @@ describe('interceptLink', () => {
 
   test('lets auth links through when signed out', () => {
     expect(interceptLink(`${SCHEME}login`)).toBe(`${SCHEME}login`);
+    expect(useAuthStore.getState().pendingLink).toBeNull();
+  });
+
+  test('opens the debug menu when signed out: that is where a wrong backend address shows', () => {
+    expect(interceptLink(`${SCHEME}debug`)).toBe(`${SCHEME}debug`);
     expect(useAuthStore.getState().pendingLink).toBeNull();
   });
 
