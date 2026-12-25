@@ -35,6 +35,22 @@ it('removes the person, their sessions and their codes', async () => {
   expect(await login(username, password)).toBe(401);
 });
 
+it('AC-Q-1: removes what was sent to the person, and what they read', async () => {
+  const [me, other] = [await signIn(api), await signIn(api)];
+  const { Notification, NotificationReceipt } = api.db.orm.public;
+  const row = { topic: 'news', texts: { en: { title: 'Hello', body: 'Text' } } };
+  const own = await Notification.create({ ...row, userId: me.id });
+  const all = await Notification.create(row);
+  for (const person of [me, other]) {
+    await NotificationReceipt.create({ userId: person.id, notificationId: all.id });
+  }
+  await NotificationReceipt.create({ userId: me.id, notificationId: own.id });
+  await remove(me.accessToken, me.password);
+  // Without the person, a message to one must not turn into a message to everybody.
+  expect((await Notification.all()).map(({ id }) => id)).toEqual([all.id]);
+  expect((await NotificationReceipt.all()).map(({ userId }) => userId)).toEqual([other.id]);
+});
+
 it('leaves everybody else alone', async () => {
   const { accessToken, password } = await signIn(api);
   const other = await signIn(api);

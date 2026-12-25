@@ -4,6 +4,7 @@ import type { Tables } from '../../shared/database.ts';
 import { sendInBackground } from '../../shared/mailer.ts';
 import { Problem } from '../../shared/problem.ts';
 import { hashPassword, passwordMatches } from '../../shared/secrets.ts';
+import { notifyPasswordChanged } from '../notifications/password-notice.ts';
 import type { Codes } from './codes.ts';
 import { passwordChangedMail } from './mails.ts';
 import { endSessions, type Sessions } from './sessions.ts';
@@ -12,11 +13,12 @@ type Deps = Pick<AppDeps, 'db' | 'clock' | 'mailer' | 'logger'> &
   Readonly<{ codes: Codes; sessions: Sessions }>;
 export type Passwords = ReturnType<typeof createPasswords>;
 
-/** Checks passwords and changes them. A change ends every session, and the person gets a mail. */
+/** Checks passwords and changes them. A change ends every session, and the person gets a mail and a notification. */
 export function createPasswords({ db, clock, mailer, logger, codes, sessions }: Deps) {
   async function replace(tables: Tables, userId: number, passwordHash: string): Promise<void> {
     await tables.User.where({ id: userId }).updateAll({ passwordHash });
     await endSessions(tables, userId, clock());
+    await notifyPasswordChanged(tables, userId);
   }
 
   /** Opens a session, or returns `undefined` when the name or the password is wrong. */
