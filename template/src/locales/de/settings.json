@@ -21,6 +21,11 @@
     "description": "Sende anonyme Absturzberichte, damit Probleme schneller behoben werden.",
     "title": "Absturzberichte teilen"
   },
+  "groups": {
+    "help": "Hilfe und Info",
+    "preferences": "Einstellungen",
+    "security": "Konto und Datenschutz"
+  },
   "language": {
     "restartMessage": "Die App wird möglicherweise neu gestartet, um die neue Sprache und Layoutrichtung anzuwenden.",
     "restartTitle": "Sprache ändern?",
@@ -37,6 +42,14 @@
     "off": "Aus",
     "on": "Ein",
     "title": "Benachrichtigungen"
+  },
+  "share": {
+    "message": "Schau dir diese App an:",
+    "title": "App teilen"
+  },
+  "store": {
+    "subtitle": "Öffnet ihre Seite im Store",
+    "title": "App bewerten"
   },
   "support": {
     "subject": "Frage zur App (Version {{version}})",

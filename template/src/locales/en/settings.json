@@ -21,6 +21,11 @@
     "description": "Send anonymous crash reports so problems get fixed faster.",
     "title": "Share crash reports"
   },
+  "groups": {
+    "help": "Help and about",
+    "preferences": "Preferences",
+    "security": "Account and privacy"
+  },
   "language": {
     "restartMessage": "The app may restart to apply the new language and layout direction.",
     "restartTitle": "Change language?",
@@ -37,6 +42,14 @@
     "off": "Off",
     "on": "On",
     "title": "Notifications"
+  },
+  "share": {
+    "message": "Have a look at this app:",
+    "title": "Share the app"
+  },
+  "store": {
+    "subtitle": "Opens its page in the store",
+    "title": "Rate the app"
   },
   "support": {
     "subject": "Question about the app (version {{version}})",

@@ -1,22 +1,33 @@
-import { useNavigation } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useNavigation, type CompositeNavigationProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { APP_VERSION } from '@config/constants';
 import { ENV } from '@config/env';
-import { useLogout } from '@features/auth';
+import { useCurrentUser, useLogout, useMeQuery } from '@features/auth';
 import { TEXT_SIZE_OPTIONS } from '@features/settings/constants';
 import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon'; // @tempo-feature:app-icons
-import type { SettingsStackParamList } from '@navigation/types';
+import type { MainTabsParamList, SettingsStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
-import { openEmail, openUrlSafe } from '@services/linking/linking';
+import { openEmail, openUrlSafe, shareLink } from '@services/linking/linking';
+import { useStoreUrl } from '@services/remote-config/useStoreUrl';
 import { useAppTheme } from '@theme/index';
+
+type SettingsNavigation = CompositeNavigationProp<
+  NativeStackNavigationProp<SettingsStackParamList, 'Settings'>,
+  BottomTabNavigationProp<MainTabsParamList>
+>;
 
 /** Logic of the settings screen: current language/theme, section navigation and logout dialog. */
 export function useSettingsScreen() {
   const { t } = useTranslation('settings');
-  const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList, 'Settings'>>();
+  const navigation = useNavigation<SettingsNavigation>();
+  const { data: freshUser } = useMeQuery();
+  const storedUser = useCurrentUser();
+  const user = freshUser ?? storedUser;
+  const storeUrl = useStoreUrl();
   const { language } = useLanguage();
   const { mode, fontScale } = useAppTheme();
   const fontScaleId =
@@ -26,6 +37,10 @@ export function useSettingsScreen() {
   // @tempo-feature:app-icons:end
   const logout = useLogout();
   const [isLogoutVisible, setIsLogoutVisible] = useState(false);
+
+  const onPerson = () => {
+    navigation.navigate('ProfileTab');
+  };
 
   const onLanguage = () => {
     navigation.navigate('Language');
@@ -54,6 +69,18 @@ export function useSettingsScreen() {
     });
   };
 
+  const onShare = () => {
+    if (storeUrl !== undefined) {
+      void shareLink(t('share.message'), storeUrl);
+    }
+  };
+
+  const onStore = () => {
+    if (storeUrl !== undefined) {
+      void openUrlSafe(storeUrl);
+    }
+  };
+
   const onPrivacyPolicy = () => {
     void openUrlSafe(ENV.PRIVACY_POLICY_URL);
   };
@@ -80,6 +107,10 @@ export function useSettingsScreen() {
   };
 
   return {
+    fullName: user ? `${user.firstName} ${user.lastName}` : '',
+    email: user?.email,
+    avatar: user?.image ? { uri: user.image } : undefined,
+    hasStorePage: storeUrl !== undefined,
     language,
     mode,
     fontScaleId,
@@ -90,12 +121,15 @@ export function useSettingsScreen() {
     },
     // @tempo-feature:app-icons:end
     isLogoutVisible,
+    onPerson,
     onLanguage,
     onTheme,
     onTextSize,
     onChangePassword,
     onDeleteAccount,
     onSupport,
+    onShare,
+    onStore,
     onPrivacyPolicy,
     onTerms,
     onAbout,
