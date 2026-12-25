@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+
+// The answers come from a real API and database. One second, the default, is short on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 // The test of the theme runs without a page.
 if (typeof document !== 'undefined') {
