@@ -38,6 +38,7 @@ export function OtpScreen({ route }: OtpScreenProps) {
       />
       <Button
         variant="ghost"
+        fullWidth
         title={
           vm.isCooldownRunning
             ? t('otp.resendIn', { seconds: vm.cooldownRemaining })

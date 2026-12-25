@@ -53,6 +53,7 @@ export function ResetPasswordScreen({ route }: ResetPasswordScreenProps) {
       {vm.isCodeExpired ? (
         <Button
           variant="ghost"
+          fullWidth
           title={t('resetPassword.newCode')}
           onPress={vm.onNewCode}
           testID="reset-password.new-code-button"
