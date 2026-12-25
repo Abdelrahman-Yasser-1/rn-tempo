@@ -1,0 +1,47 @@
+---
+title: "ADR-034: Notifications inside the app"
+description: "How the server stores, lists and takes back the messages that a team sends to people in the app"
+---
+
+- **Status:** accepted · 2026-12-25
+- **Changes contract:** API endpoints (C13)
+
+## Context
+
+A team wants to tell people something in the app: news for everybody, or a note about one account. The app shows a list, a number for what is unread, and a switch for news.
+
+Three things make this harder than a table of messages. A message to 100,000 people must not write 100,000 rows. The list changes while somebody scrolls: new messages arrive on top, and others are swiped away or taken back. And the app asks for the unread number often.
+
+## Decision
+
+- **A message to everybody is one row.** `Notification` has a person or nobody, and nobody means everybody. `NotificationReceipt` gets a row only when a person reads or removes a message. No receipt means unread.
+- **A message looks like this in the list:** `{id, title, body, link, topic, read, createdAt}`. `link` is `null` when there is none. `topic` is `news` or `account`.
+- **Pages follow the id.** `next` is the id of the last message on the page, or `null` at the end. The next request sends it as `before`. Two messages from the same millisecond have different ids, so none is skipped or repeated.
+- **Text exists per language, and English is required.** The API answers in the first language of `Accept-Language` that the app has, or in English when a translation is missing. The title and the text always come in the same language.
+- **A new account sees only what was sent after it was made.**
+- **The news switch hides, it does not delete.** While it is off, news is in neither the list nor the number. When it is on again, everything is back: what was read is still read, and what was sent in between is unread. `account` messages always arrive.
+- **What a person never got is 404**, and so is a message that was taken back. Removing something twice, or something that was just taken back, answers success: it is gone, as the person wanted.
+- **A link is a path inside the app**, such as `settings/theme`, with no slash at the start. An address of a website is refused. The app ignores a path that it does not know.
+- **A new password makes an `account` message**, in the same transaction as the password. The portal does not list what the API writes itself.
+- **Taking back keeps the row.** The portal still shows what was sent, by whom, and how many people read it. The message is gone from every phone the next time the phone asks.
+- **Sending must name its target.** The request says `to: null` for everybody. If `to` is missing, the API refuses the request.
+- **The activity log keeps the number of the message, its target and its topic.** It keeps no text and no name.
+
+Owners and admins may send. The support role may look, because people ask support about what they got.
+
+## Consequences
+
+- Marking everything as read writes one receipt per unread message, in groups of 1,000. Two phones can do it at the same time: a receipt that exists is left alone.
+- The unread number needs two indexes and no table scan. With 200,000 messages, 400 of them to everybody, it took about 1 ms on a laptop.
+- "Read by" counts people who opened the message or marked it as read. The API cannot know who only saw it in the list.
+- When an admin account is deleted, its messages stay without a name. When a person deletes their account, their messages and receipts go too.
+- The switch for news is part of the person, so it is the same on every phone.
+- A message waits in the app. It does not make the phone ring; push is a feature of its own.
+
+## Alternatives
+
+- **One row per person and message:** simple to read. Sending to everybody would take minutes and could stop halfway.
+- **Page numbers:** one new message on top shifts every page, and the last row of a page appears twice.
+- **Sort by time:** two messages can have the same time. It would need the id as well, and the id alone is enough.
+- **Delete what is taken back:** the team could no longer see what people had read.
+- **Forget the news that was sent while the switch was off:** the server would have to remember every time that somebody used the switch.

@@ -12,7 +12,7 @@ server/api/
 ├── test/            # the test API, and the contract test
 └── src/
     ├── contract/    # what clients see: one file per feature
-    ├── features/    # auth, users, products, app-config, content, media, health, and admins and audit for the portal
+    ├── features/    # auth, users, products, notifications, app-config, content, media, health, and admins and audit for the portal
     ├── shared/      # environment, database, errors, logs, mail
     ├── app.ts       # puts it together
     └── server.ts    # starts and stops the process
@@ -109,7 +109,7 @@ Every error has the same shape, `application/problem+json`:
 - **Access tokens** last 15 minutes. The API checks the session on every request, so a revoked session or a disabled user stops at once.
 - **Signing out** ends the session, also when the access token has expired. After that, both tokens are refused.
 - **A new password ends every session** of that person. After a change, the phone that asked gets a new one. After a reset, they sign in again everywhere.
-- **Deleting an account** asks for the password, and removes the person with their sessions and codes. The activity log keeps only a number, such as `user:12`.
+- **Deleting an account** asks for the password, and removes the person with their sessions, codes and notifications. The activity log keeps only a number, such as `user:12`.
 - **Refresh tokens** last 30 days from the last use, and each one works once. If a used token comes back, somebody has copied it, and the session ends.
 - **A lost reply is forgiven.** A phone can lose the answer to a refresh, for example in a lift. For 30 seconds the old token still works.
 - **Guessing is limited** to 10 wrong passwords from one IP address in 15 minutes, for signing in and again for changing a password or deleting an account. Registration and codes have limits too. Each running copy of the API counts on its own, so two copies allow twice as many.
@@ -118,9 +118,44 @@ Every error has the same shape, `application/problem+json`:
 
 Registration and "forgot password" send a 6-digit code. It works for 10 minutes and five tries, and a new one can be sent after a minute. The answer never says whether an address has an account. A code for a new password stays valid after it is checked, because `POST /auth/reset-password` needs it once more, together with the new password.
 
-After a password has changed, the person gets a mail that says so.
+After a password has changed, the person gets a mail and a notification that say so.
 
 During development, mail is not sent. Each one is a file in `server/api/.mail/`. In staging and production you must set `MAIL_URL`.
+
+## Notifications
+
+Your team sends short messages from the [portal](/docs/server/portal#send-a-notification), and the app asks for them here. All of these need a signed-in person.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /notifications?limit=20&before=` | The newest first. Answers `{notifications, next}` |
+| `GET /notifications/unread-count` | `{unread}` |
+| `POST /notifications/:id/read` | Marks one as read |
+| `POST /notifications/read-all` | Marks all as read |
+| `DELETE /notifications/:id` | Removes one, for this person only |
+| `GET` and `PUT /notifications/settings` | `{news}`: does this person want news? |
+
+One of them looks like this:
+
+```json
+{
+  "id": 42,
+  "title": "Dark mode is here",
+  "body": "Find it in the settings.",
+  "link": "settings/theme",
+  "topic": "news",
+  "read": false,
+  "createdAt": "2026-12-25T10:00:00.000Z"
+}
+```
+
+- **More pages:** send `next` as `before`. `null` means that there are no more.
+- **The language** comes from `Accept-Language`. English takes the place of a missing translation.
+- **`link`** is a page of the app, or `null`. It is never a website.
+- **`topic`** is `news` or `account`. News can be switched off. After it is switched on again, the news that was sent in between is there, unread.
+- **`title` and `body` are plain text.** Never draw them as HTML.
+
+To write one from your own code, add a row to `Notification`, as `password-notice.ts` in `features/notifications` does. [ADR-034](/docs/adr/034-notifications) has the reasons.
 
 ## Logs
 
