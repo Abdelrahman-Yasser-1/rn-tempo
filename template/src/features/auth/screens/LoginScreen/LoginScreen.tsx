@@ -20,12 +20,14 @@ export function LoginScreen() {
           <View style={styles.links}>
             <Button
               variant="ghost"
+              fullWidth
               title={t('login.forgotPassword')}
               onPress={vm.onForgotPassword}
               testID="login.forgot-password-link"
             />
             <Button
               variant="ghost"
+              fullWidth
               title={t('login.createAccount')}
               onPress={vm.onRegister}
               testID="login.register-link"
