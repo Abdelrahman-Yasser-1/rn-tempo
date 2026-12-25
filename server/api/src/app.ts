@@ -20,6 +20,7 @@ import type { MediaStore } from './features/media/store.ts';
 import { createNotifications } from './features/notifications/notifications.ts';
 import { notificationRoutes } from './features/notifications/routes.ts';
 import { productRoutes } from './features/products/routes.ts';
+import { supportRoutes } from './features/support/routes.ts';
 import { userRoutes } from './features/users/routes.ts';
 import { createUsers } from './features/users/users.ts';
 import type { Clock } from './shared/clock.ts';
@@ -63,6 +64,7 @@ export function createApp(deps: AppDeps): Express {
   authRoutes(mount, { users, codes, sessions, passwords });
   userRoutes(mount, { users, codes });
   notificationRoutes(mount, { notifications: createNotifications({ ...deps, users }) });
+  supportRoutes(mount, { ...deps, authenticate: sessions.authenticate });
   productRoutes(mount, deps);
   appConfigRoutes(mount, deps);
   const { STRAPI_URL: url, STRAPI_TOKEN: token } = env;
