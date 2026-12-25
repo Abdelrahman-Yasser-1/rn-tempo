@@ -4,7 +4,7 @@
  * need the press-feedback surface: shared values update immediately and animated styles are
  * evaluated once. Auto-applied because it sits in the root `__mocks__` folder.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView as RNScrollView, View as RNView } from 'react-native';
 
 type SharedValue<T> = { value: T; set: (next: T) => void };
@@ -27,6 +27,41 @@ export function useSharedValue<T>(initialValue: T): SharedValue<T> {
 // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- name mirrors the Reanimated export
 export function useAnimatedStyle<T>(updater: () => T): T {
   return updater();
+}
+
+export type FrameInfo = {
+  timestamp: number;
+  timeSincePreviousFrame: number | null;
+  timeSinceFirstFrame: number;
+};
+
+/** Calls back on every `requestAnimationFrame`, which fake timers move along. */
+export function useFrameCallback(callback: (frame: FrameInfo) => void, shouldStart = true) {
+  const [isActive, setIsActive] = useState(shouldStart);
+  const [frameCallback] = useState(() => ({ setActive: setIsActive, isActive, callbackId: 0 }));
+
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+    let first: number | null = null;
+    let previous: number | null = null;
+    let request = requestAnimationFrame(function onFrame(timestamp) {
+      first ??= timestamp;
+      callback({
+        timestamp,
+        timeSincePreviousFrame: previous === null ? null : timestamp - previous,
+        timeSinceFirstFrame: timestamp - first,
+      });
+      previous = timestamp;
+      request = requestAnimationFrame(onFrame);
+    });
+    return () => {
+      cancelAnimationFrame(request);
+    };
+  }, [callback, isActive]);
+
+  return frameCallback;
 }
 
 export function withTiming<T>(toValue: T): T {
