@@ -16,6 +16,7 @@ import { initFormDrafts } from './bootstrap/initFormDrafts'; // @tempo-feature:d
 import { useSecurityStore } from './bootstrap/securityStore';
 import { useBootstrap, type BootstrapState } from './bootstrap/useBootstrap';
 import { AppProviders } from './providers/AppProviders';
+import { UpdateNotice } from './providers/UpdateNotice';
 import { ForceUpdateScreen } from './screens/ForceUpdateScreen';
 import { MaintenanceScreen } from './screens/MaintenanceScreen';
 import { NotFoundScreen } from './screens/NotFoundScreen';
@@ -111,6 +112,7 @@ function AppContent() {
     <>
       <StatusBar barStyle={theme.name === 'dark' ? 'light-content' : 'dark-content'} />
       <Navigation linking={linking} ref={navigationRef} theme={navigationTheme} />
+      <UpdateNotice />
       {DevTools ? <DevTools /> : null}
     </>
   );

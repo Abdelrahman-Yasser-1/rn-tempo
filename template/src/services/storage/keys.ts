@@ -18,6 +18,8 @@ export const STORAGE_KEYS = {
   // `@services/http/apiSource`, which only `__DEV__` code requires, so release bundles never carry them.
   /** User opted out of crash reports (Settings); absent means shared. */
   crashReportsOptOut: 'app.crash-reports-opt-out',
+  /** The newest version whose "New version available" message was answered. */
+  updateNoticeVersion: 'app.update-notice-version',
   /** Prefix for Zustand persisted stores: `zustand.<store-name>`. */
   zustandPrefix: 'zustand.',
   /** Prefix for debug-menu feature flag overrides: `flags.override.<flag>`. */
