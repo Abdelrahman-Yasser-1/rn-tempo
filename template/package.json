@@ -90,6 +90,7 @@
     "verify:changed": "node scripts/verify-changed.mjs"
   },
   "dependencies": {
+    "@callstack/liquid-glass": "0.8.2",
     "@d11/react-native-fast-image": "8.13.0",
     "@gorhom/bottom-sheet": "5.2.14",
     "@hookform/resolvers": "6.0.0",
