@@ -104,6 +104,8 @@ export { FormTimePicker } from './FormTimePicker';
 export type { FormTimePickerProps } from './FormTimePicker';
 export { FormTimeSlot } from './FormTimeSlot';
 export type { FormTimeSlotProps } from './FormTimeSlot';
+export { GlassSurface, useGlassSurface } from './GlassSurface';
+export type { GlassSurfaceProps } from './GlassSurface';
 export { Header } from './Header';
 export type { HeaderAction, HeaderProps, HeaderVariant } from './Header';
 export { Icon } from './Icon';
