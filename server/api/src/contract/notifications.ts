@@ -64,3 +64,55 @@ export const listNotifications = defineEndpoint({
     })
     .meta({ id: 'NotificationPage' }),
 });
+
+const byId = z.object({ id: z.coerce.number().int().min(1).max(MAX_ID) });
+const done = z.object({ success: z.literal(true) });
+const NOT_THERE = { 404: 'This person has no such notification' };
+
+export const countUnread = defineEndpoint({
+  id: 'notifications.unreadCount',
+  method: 'get',
+  path: '/notifications/unread-count',
+  summary: 'How many notifications this person did not read yet',
+  tag: 'notifications',
+  access: 'user',
+  status: 200,
+  response: z.object({ unread: z.int() }),
+});
+
+export const readNotification = defineEndpoint({
+  id: 'notifications.read',
+  method: 'post',
+  path: '/notifications/:id/read',
+  summary: 'Mark one as read',
+  tag: 'notifications',
+  access: 'user',
+  params: byId,
+  status: 200,
+  response: done,
+  problems: NOT_THERE,
+});
+
+export const readAllNotifications = defineEndpoint({
+  id: 'notifications.readAll',
+  method: 'post',
+  path: '/notifications/read-all',
+  summary: 'Mark all as read',
+  tag: 'notifications',
+  access: 'user',
+  status: 200,
+  response: done,
+});
+
+export const removeNotification = defineEndpoint({
+  id: 'notifications.remove',
+  method: 'delete',
+  path: '/notifications/:id',
+  summary: 'Remove one from the list of this person. Everybody else keeps it',
+  tag: 'notifications',
+  access: 'user',
+  params: byId,
+  status: 200,
+  response: done,
+  problems: NOT_THERE,
+});
