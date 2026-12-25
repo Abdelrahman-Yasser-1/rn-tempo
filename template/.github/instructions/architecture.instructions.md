@@ -25,7 +25,7 @@ Start inside the feature. Move code to `shared/` when a second feature needs it,
 
 ```
 app/         App.tsx, providers/, bootstrap/, screens/<Name>Screen/ (only screens shown instead of the app: update, maintenance, errors)
-navigation/  RootNavigator.tsx AuthNavigator.tsx MainTabs.tsx linking.ts types.ts navigationRef.ts useIsSignedIn.ts
+navigation/  RootNavigator.tsx AuthNavigator.tsx MainTabs.tsx MainTabs.ios.tsx linking.ts types.ts navigationRef.ts useIsSignedIn.ts
 features/<kebab-name>/
   api/ components/<PascalName>/ hooks/ screens/<Name>Screen/ store/ types/ utils/ constants.ts index.ts
 shared/      components/<PascalName>/  hooks/  utils/  constants/  types/
