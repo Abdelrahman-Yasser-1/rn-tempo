@@ -1,6 +1,5 @@
-import type { Request } from 'express';
-
 import type { CodePurpose } from '../../contract/auth.ts';
+import type { Locale } from '../../contract/content.ts';
 import type { Mail } from '../../shared/mailer.ts';
 
 type Texts = Readonly<
@@ -11,7 +10,7 @@ type Texts = Readonly<
 >;
 
 /** The app's five languages. */
-const TEXTS: Readonly<Record<string, Texts>> = {
+const TEXTS: Readonly<Record<Locale, Texts>> = {
   en: {
     register: 'Your code to confirm your email',
     'reset-password': 'Your code to reset the password',
@@ -63,27 +62,14 @@ const TEXTS: Readonly<Record<string, Texts>> = {
   },
 };
 
-/** The language that the app asks for, or English. */
-export function mailLanguage(request: Request): string {
-  return request.acceptsLanguages(Object.keys(TEXTS)) || 'en';
-}
-
-function textsFor(language: string): Texts {
-  const texts = TEXTS[language] ?? TEXTS['en'];
-  if (!texts) {
-    throw new Error('The English mail texts are missing');
-  }
-  return texts;
-}
-
 export function codeMail(
-  options: Readonly<{ to: string; code: string; purpose: CodePurpose; language: string }>,
+  options: Readonly<{ to: string; code: string; purpose: CodePurpose; language: Locale }>,
 ): Mail {
-  const texts = textsFor(options.language);
+  const texts = TEXTS[options.language];
   return { to: options.to, subject: texts[options.purpose], text: texts.body(options.code) };
 }
 
 /** For the owner of the account, in case somebody else changed the password. */
-export function passwordChangedMail(to: string, language: string): Mail {
-  return { to, ...textsFor(language).changed };
+export function passwordChangedMail(to: string, language: Locale): Mail {
+  return { to, ...TEXTS[language].changed };
 }

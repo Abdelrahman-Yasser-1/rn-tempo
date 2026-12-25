@@ -12,10 +12,10 @@ import {
 } from '../../contract/auth.ts';
 import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
+import { requestLanguage } from '../../shared/language.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Users } from '../users/users.ts';
 import type { Codes } from './codes.ts';
-import { mailLanguage } from './mails.ts';
 import type { Passwords } from './passwords.ts';
 import type { Sessions } from './sessions.ts';
 
@@ -62,7 +62,7 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
   mount(
     forgotPassword,
     async ({ body, request }) => {
-      await codes.send(body.email, 'reset-password', mailLanguage(request));
+      await codes.send(body.email, 'reset-password', requestLanguage(request));
       return { success: true as const };
     },
     limitCodes,
@@ -80,7 +80,7 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
     resendCode,
     async ({ body, request }) => ({
       success: true as const,
-      retryAfterSec: await codes.send(body.target, body.purpose, mailLanguage(request)),
+      retryAfterSec: await codes.send(body.target, body.purpose, requestLanguage(request)),
     }),
     limitCodes,
   );
@@ -88,7 +88,7 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
   mount(
     resetPassword,
     async ({ body, request }) => ({
-      success: await passwords.reset(body, mailLanguage(request)),
+      success: await passwords.reset(body, requestLanguage(request)),
     }),
     limitCodes,
   );
@@ -96,7 +96,7 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
   mount(
     changePassword,
     async ({ user, body, request }) => {
-      const session = await passwords.change(user.id, body, mailLanguage(request));
+      const session = await passwords.change(user.id, body, requestLanguage(request));
       const accessToken = await sessions.signAccessToken(session);
       return { accessToken, refreshToken: session.refreshToken };
     },
