@@ -5,12 +5,13 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError, request } from '../../shared/api/request.ts';
+import { directionOf } from '../../shared/i18n/format.ts';
 import { Button, buttonClass } from '../../shared/ui/Button.tsx';
 import { TextField } from '../../shared/ui/Field.tsx';
 import { useErrorText } from '../../shared/ui/Message.tsx';
 import uiStyles from '../../shared/ui/ui.module.css';
 import styles from './content.module.css';
-import { directionOf, type Picture } from './values.ts';
+import type { Picture } from './values.ts';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 

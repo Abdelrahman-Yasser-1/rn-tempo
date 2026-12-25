@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '../../shared/api/request.ts';
+import { LanguagePicker } from '../../shared/ui/LanguagePicker.tsx';
 import { Conflict, ErrorNotice, Notice } from '../../shared/ui/Message.tsx';
 import { Section } from '../../shared/ui/Section.tsx';
 import { UnsavedChanges } from '../../shared/ui/UnsavedChanges.tsx';
@@ -14,9 +15,8 @@ import { EntryActions } from './EntryActions.tsx';
 import { EntryState } from './EntryState.tsx';
 import { FieldInput } from './FieldInput.tsx';
 import { History } from './History.tsx';
-import { LanguagePicker } from './LanguagePicker.tsx';
 import { Preview } from './Preview.tsx';
-import { BASE, isSame, withValue, type Value, type Values } from './values.ts';
+import { BASE, isSame, isTranslated, withValue, type Value, type Values } from './values.ts';
 
 /** What is typed and not saved, and the version it started from. */
 type Edit = { base: Entry; values: Values };
@@ -78,8 +78,8 @@ export function EntryEditor({ entry, fields }: { entry: Entry; fields: readonly 
       ) : null}
       {change.isSuccess ? <Notice tone="success">{t(DONE[change.variables.action])}</Notice> : null}
       <LanguagePicker
-        values={values}
         chosen={locale}
+        isFilled={(one) => isTranslated(values, one)}
         refused={refusedLocales}
         onChoose={setLocale}
       />

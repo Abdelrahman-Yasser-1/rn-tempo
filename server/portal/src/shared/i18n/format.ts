@@ -1,4 +1,8 @@
+import type { Locale } from 'api/contract/content.ts';
 import { useTranslation } from 'react-i18next';
+
+/** Which way a text in this language of the app runs. */
+export const directionOf = (locale: Locale) => (locale === 'ar' ? 'rtl' : 'ltr');
 
 /** Dates and numbers the way the chosen language writes them. */
 export function useFormat() {

@@ -2,32 +2,31 @@ import { LOCALES, type Locale } from 'api/contract/content.ts';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useFormat } from '../../shared/i18n/format.ts';
-import uiStyles from '../../shared/ui/ui.module.css';
-import styles from './content.module.css';
-import { isTranslated, type Values } from './values.ts';
+import { useFormat } from '../i18n/format.ts';
+import styles from './ui.module.css';
 
 type Props = {
-  values: Values;
   chosen: Locale;
-  /** The languages with a field that the API refused. */
+  isFilled: (locale: Locale) => boolean;
+  /** The languages with a field that was refused. */
   refused: ReadonlySet<Locale>;
   onChoose: (locale: Locale) => void;
 };
 
-export function LanguagePicker({ values, chosen, refused, onChoose }: Props) {
+/** Chooses one of the app's languages to write in, and says which ones are still empty. */
+export function LanguagePicker({ chosen, isFilled, refused, onChoose }: Props) {
   const { t } = useTranslation();
   const { languageName } = useFormat();
   const id = useId();
   const stateOf = (locale: Locale) => {
     if (refused.has(locale)) {
-      return t('content.languageRefused');
+      return t('common.languageRefused');
     }
-    return isTranslated(values, locale) ? undefined : t('content.languageEmpty');
+    return isFilled(locale) ? undefined : t('common.languageEmpty');
   };
   return (
     <fieldset className={styles['languages']}>
-      <legend className={uiStyles['label']}>{t('content.language')}</legend>
+      <legend className={styles['label']}>{t('common.language')}</legend>
       {LOCALES.map((locale) => (
         <label key={locale} className={styles['language']}>
           <input

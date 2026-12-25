@@ -9,7 +9,6 @@ export type Picture = { media: string; alt: string; width?: number; height?: num
 
 /** The language that fills what the others leave empty. */
 export const BASE: Locale = 'en';
-export const directionOf = (locale: Locale) => (locale === 'ar' ? 'rtl' : 'ltr');
 
 /** `null` is "not filled in". A field may have a name that every object knows, such as `constructor`. */
 export function valueOf(values: Values, locale: Locale, name: string): Value {
