@@ -7,9 +7,10 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
+import { MOTION_MS } from '@shared/constants/motion';
+
 const PRESSED_OPACITY = 0.7;
 const PRESSED_SCALE = 0.97;
-const PRESS_DURATION_MS = 100;
 
 /**
  * Press feedback for touchables: fades and slightly scales the target while pressed. With
@@ -28,11 +29,11 @@ export function usePressFeedback() {
   }));
 
   const onPressIn = useCallback(() => {
-    progress.set(withTiming(1, { duration: isReducedMotion ? 0 : PRESS_DURATION_MS }));
+    progress.set(withTiming(1, { duration: isReducedMotion ? 0 : MOTION_MS.press }));
   }, [isReducedMotion, progress]);
 
   const onPressOut = useCallback(() => {
-    progress.set(withTiming(0, { duration: isReducedMotion ? 0 : PRESS_DURATION_MS }));
+    progress.set(withTiming(0, { duration: isReducedMotion ? 0 : MOTION_MS.press }));
   }, [isReducedMotion, progress]);
 
   return { animatedStyle, handlers: { onPressIn, onPressOut } };

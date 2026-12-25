@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { ANIMATION_DURATION_MS } from '@shared/constants/motion';
+import { MOTION_MS } from '@shared/constants/motion';
 
 /** Whether a toast has reached its place. The library fades it on the way in and out. */
 export function useIsInPlace(isVisible: boolean): boolean {
@@ -9,7 +9,7 @@ export function useIsInPlace(isVisible: boolean): boolean {
   useEffect(() => {
     const timer = setTimeout(() => {
       setHasArrived(isVisible);
-    }, ANIMATION_DURATION_MS);
+    }, MOTION_MS.base);
     return () => {
       clearTimeout(timer);
       setHasArrived(false);
