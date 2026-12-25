@@ -280,6 +280,7 @@ export async function readLocaleLanguages(projectDir: string): Promise<string[]>
 
 /**
  * Registers a feature's locale files as an i18n namespace in `resources.ts` so `t()` keys are typed.
+ * The imports stay in alphabetical order, as `import-x/order` wants.
  * Idempotent; returns a note instead of failing when the file is not in the expected shape.
  */
 export async function registerNamespace(projectDir: string, namespace: string, pascal: string, dryRun = false): Promise<RegisterResult> {
@@ -290,13 +291,15 @@ export async function registerNamespace(projectDir: string, namespace: string, p
   const importLine = (lang: string) => `import ${lang}${pascal} from '@locales/${lang}/${namespace}.json';`;
   if (text.includes(importLine('en'))) return { updated: [], notes: [] };
   for (const lang of localeLanguages(text)) {
-    const lines = text.split('\n');
-    const last = lines.findLastIndex((value) => value.startsWith(`import ${lang}`) && value.includes(`'@locales/${lang}/`));
+    const source = `@locales/${lang}/${namespace}.json`;
+    const locales = importStatements(text.split('\n')).filter((statement) => statement.source.startsWith(`@locales/${lang}/`));
+    const last = locales.at(-1);
     const block = findBlock(text, new RegExp(`^  ${lang}:\\s*\\{`, 'm'));
-    if (last === -1 || !block) return { updated: [], notes: [`Could not update ${RESOURCES_FILE}. ${manual}`] };
+    if (!last || !block) return { updated: [], notes: [`Could not update ${RESOURCES_FILE}. ${manual}`] };
     text = insertInBlock(text, block, `${/^[A-Za-z_]\w*$/.test(namespace) ? namespace : `'${namespace}'`}: ${lang}${pascal},`);
+    const next = locales.find((statement) => statement.source > source);
     const withImport = text.split('\n');
-    withImport.splice(last + 1, 0, importLine(lang));
+    withImport.splice(next ? next.start : last.end + 1, 0, importLine(lang));
     text = withImport.join('\n');
   }
   if (!dryRun) await writeFile(file, text);
