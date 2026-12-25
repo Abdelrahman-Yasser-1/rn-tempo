@@ -9,15 +9,18 @@ import { textIn, type Texts } from './notifications.ts';
 export function Preview({ texts, locale }: { texts: Texts; locale: Locale }) {
   const { t } = useTranslation();
   const text = textIn(texts, locale);
-  const isBorrowed = locale !== DEFAULT_LOCALE && text !== undefined && !texts[locale];
+  if (!text) {
+    return <p>{t('notifications.previewEmpty')}</p>;
+  }
+  const isBorrowed = !texts[locale];
   const shown = isBorrowed ? DEFAULT_LOCALE : locale;
   return (
     <>
       <div className={styles['phone']} lang={shown} dir={directionOf(shown)}>
         <span className={styles['unread']} />
         <div>
-          <h3>{text?.title}</h3>
-          <p>{text?.body}</p>
+          <h3>{text.title}</h3>
+          <p>{text.body}</p>
         </div>
       </div>
       {isBorrowed ? <p className={styles['note']}>{t('notifications.borrowed')}</p> : null}

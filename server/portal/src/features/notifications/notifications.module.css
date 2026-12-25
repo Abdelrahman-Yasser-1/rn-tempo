@@ -35,3 +35,83 @@
 .note {
   color: var(--text-secondary);
 }
+
+/* Text on one side, the phone on the other. Below each other where there is no room for both. */
+.editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-xxl);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.preview {
+  position: sticky;
+  inset-block-start: var(--space-xl);
+  align-self: start;
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.search > :first-child {
+  flex: 0 1 24rem;
+}
+
+/* In line with the box, also when an error stands below it. */
+.search button {
+  min-height: 2.75rem;
+  margin-block-start: calc(1lh + var(--space-xs));
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  overflow-wrap: anywhere;
+}
+
+.people {
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+
+.people li + li {
+  border-block-start: 1px solid var(--divider);
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.person:hover {
+  background: var(--surface-variant);
+}
