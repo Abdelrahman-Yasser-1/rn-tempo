@@ -12,7 +12,7 @@ server/api/
 ├── test/            # the test API, and the contract test
 └── src/
     ├── contract/    # what clients see: one file per feature
-    ├── features/    # auth, users, products, notifications, app-config, content, media, health, and admins and audit for the portal
+    ├── features/    # auth, users, products, notifications, support, app-config, content, media, health, and admins and audit for the portal
     ├── shared/      # environment, database, errors, logs, mail
     ├── app.ts       # puts it together
     └── server.ts    # starts and stops the process
@@ -109,7 +109,7 @@ Every error has the same shape, `application/problem+json`:
 - **Access tokens** last 15 minutes. The API checks the session on every request, so a revoked session or a disabled user stops at once.
 - **Signing out** ends the session, also when the access token has expired. After that, both tokens are refused.
 - **A new password ends every session** of that person. After a change, the phone that asked gets a new one. After a reset, they sign in again everywhere.
-- **Deleting an account** asks for the password, and removes the person with their sessions, codes and notifications. The activity log keeps only a number, such as `user:12`.
+- **Deleting an account** asks for the password, and removes the person with their sessions, codes, notifications and messages to the team. The activity log keeps only a number, such as `user:12`.
 - **Refresh tokens** last 30 days from the last use, and each one works once. If a used token comes back, somebody has copied it, and the session ends.
 - **A lost reply is forgiven.** A phone can lose the answer to a refresh, for example in a lift. For 30 seconds the old token still works.
 - **Guessing is limited** to 10 wrong passwords from one IP address in 15 minutes, for signing in and again for changing a password or deleting an account. Registration and codes have limits too. Each running copy of the API counts on its own, so two copies allow twice as many.
@@ -156,6 +156,14 @@ One of them looks like this:
 - **`title` and `body` are plain text.** Never draw them as HTML.
 
 To write one from your own code, add a row to `Notification`, as `password-notice.ts` in `features/notifications` does. [ADR-034](/docs/adr/034-notifications) has the reasons.
+
+## Messages to the team
+
+`POST /support/messages` takes `{topic, message}` from a signed-in person and answers `{success: true}`. Your team reads them in the [portal](/docs/server/portal#answer-a-message).
+
+- **`topic`** is `account`, `bug`, `idea` or `other`. The list is in `src/contract/support.ts`. If you add one, the portal does not compile until it has a text in both languages. Give the app a text too.
+- **`message`** has 1 to 2,000 characters and is plain text.
+- **One person can send five in an hour**, on all their phones together. After that the answer is 429. Tries with a mistake count too, so check the message in the app first.
 
 ## Logs
 

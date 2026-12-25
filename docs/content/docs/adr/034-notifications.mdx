@@ -1,6 +1,6 @@
 ---
-title: "ADR-034: Notifications inside the app"
-description: "How the server stores, lists and takes back the messages that a team sends to people in the app"
+title: "ADR-034: Notifications and support messages"
+description: "How a team sends messages to people in the app, and how people write back"
 ---
 
 - **Status:** accepted · 2026-12-25
@@ -29,6 +29,17 @@ Three things make this harder than a table of messages. A message to 100,000 peo
 
 Owners and admins may send. The support role may look, because people ask support about what they got.
 
+### Messages from people
+
+People also write to the team, from the app's contact form.
+
+- **`POST /support/messages`** takes `{topic, message}`. The topics are a fixed list: `account`, `bug`, `idea` and `other`. A message has 1 to 2,000 characters.
+- **Five messages in an hour for each person.** The limit counts the person and not the address, so one office does not share it and a second phone does not help. Every try counts, also one with a mistake. A limit that forgives failures can be avoided: hang up before the answer, and the message is saved but not counted.
+- **A message is open or done.** The time when it was closed says which, and who closed it is kept with it.
+- **Owner, admin and support may read, close and open again.** They are the roles that may look at people. The team sees the email address, because it answers by email.
+- **The log keeps the number of the message**, never its text.
+- **Messages go with the account.** When an admin who closed one is deleted, the message stays done, without a name.
+
 ## Consequences
 
 - Marking everything as read writes one receipt per unread message, in groups of 1,000. Two phones can do it at the same time: a receipt that exists is left alone.
@@ -36,10 +47,13 @@ Owners and admins may send. The support role may look, because people ask suppor
 - "Read by" counts people who opened the message or marked it as read. The API cannot know who only saw it in the list.
 - When an admin account is deleted, its messages stay without a name. When a person deletes their account, their messages and receipts go too.
 - The switch for news is part of the person, so it is the same on every phone.
-- A message waits in the app. It does not make the phone ring; push is a feature of its own.
+- The limit is counted in each running copy of the API, as the other limits are. Two copies allow twice as many.
+- The app does not show an answer to a support message. The team writes an email, or sends a notification to that person.
+- A notification waits in the app. It does not make the phone ring; push is a feature of its own.
 
 ## Alternatives
 
+- **A conversation in the app:** people would see answers where they asked. It needs a chat on both sides, and the project may already use a help desk.
 - **One row per person and message:** simple to read. Sending to everybody would take minutes and could stop halfway.
 - **Page numbers:** one new message on top shifts every page, and the last row of a page appears twice.
 - **Sort by time:** two messages can have the same time. It would need the id as well, and the id alone is enough.
