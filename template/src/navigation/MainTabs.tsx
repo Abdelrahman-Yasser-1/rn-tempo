@@ -4,6 +4,7 @@ import { i18n } from '@services/i18n/i18n';
 import { Icon } from '@shared/components';
 
 import { createHomeStack, createProfileStack, createSettingsStack } from './stacks';
+import { TabSafeArea } from './TabSafeArea';
 
 /**
  * Three tabs, each with its own stack. Options are functions so labels are translated at render
@@ -12,6 +13,7 @@ import { createHomeStack, createProfileStack, createSettingsStack } from './stac
 export function createMainTabs() {
   return createBottomTabNavigator({
     screenOptions: { headerShown: false },
+    screenLayout: ({ children }) => <TabSafeArea>{children}</TabSafeArea>,
     screens: {
       HomeTab: {
         screen: createHomeStack(),
