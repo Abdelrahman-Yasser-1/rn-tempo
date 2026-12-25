@@ -394,6 +394,7 @@ export const en = {
     sendText:
       'They see it at once. You can take it back, but some people may have read it by then.',
     nobody: 'Nobody would get it. The account is disabled, or this person switched news off.',
+    nobodyAtAll: 'Nobody would get it. No account can get this topic now.',
     sendNow: 'Send now',
     sentDone: 'The notification is sent.',
   },

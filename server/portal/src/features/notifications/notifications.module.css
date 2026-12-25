@@ -75,14 +75,11 @@
 }
 
 .search {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) auto;
   align-items: start;
+  justify-content: start;
   gap: var(--space-md);
-}
-
-.search > :first-child {
-  flex: 0 1 24rem;
 }
 
 /* In line with the box, also when an error stands below it. */
