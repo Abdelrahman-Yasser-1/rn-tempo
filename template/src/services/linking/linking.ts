@@ -1,4 +1,4 @@
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, Share } from 'react-native';
 
 import { queryClient } from '@services/http/queryClient';
 import { i18n } from '@services/i18n/i18n';
@@ -137,4 +137,17 @@ export function openMaps(point: Readonly<MapPoint>): Promise<boolean> {
   }
   const os = Platform.select<MapsPlatform>({ ios: 'ios', default: 'android' });
   return openUrlSafe(buildMapsUrl(point, os));
+}
+
+/** Opens the share sheet of the phone with a text and a link. */
+export async function shareLink(message: string, url: string): Promise<boolean> {
+  try {
+    // Android has no field for a link, so there it belongs to the text.
+    await Share.share(Platform.OS === 'ios' ? { message, url } : { message: `${message}\n${url}` });
+    return true;
+  } catch (error) {
+    logger.warn('Failed to open the share sheet', error);
+    toast.show({ type: 'error', title: i18n.t('linking.shareFailed', { ns: 'app' }) });
+    return false;
+  }
 }

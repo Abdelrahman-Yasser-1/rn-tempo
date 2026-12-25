@@ -114,7 +114,8 @@
     }
   },
   "linking": {
-    "openFailed": "Nous n'avons pas pu ouvrir ce lien."
+    "openFailed": "Nous n'avons pas pu ouvrir ce lien.",
+    "shareFailed": "Nous n'avons pas pu ouvrir le menu de partage."
   },
   "maintenance": {
     "message": "L'app est en maintenance. Veuillez réessayer dans quelques minutes.",

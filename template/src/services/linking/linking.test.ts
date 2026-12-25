@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, Share } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { queryClient } from '@services/http/queryClient';
@@ -21,6 +21,7 @@ import {
   openSettings,
   openStore,
   openUrlSafe,
+  shareLink,
 } from './linking';
 
 const toast = jest.spyOn(Toast, 'show').mockImplementation(jest.fn());
@@ -264,5 +265,30 @@ describe('android/app/src/main/AndroidManifest.xml', () => {
     const queries = /<queries>[\s\S]*<\/queries>/.exec(manifest)?.[0];
 
     expect(queries).toContain(`<data android:scheme="${scheme}" />`);
+  });
+});
+
+describe('shareLink', () => {
+  const share = jest.spyOn(Share, 'share');
+  const url = 'https://example.test/app';
+
+  test('AC-10: gives iOS the link in a field of its own', async () => {
+    share.mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await expect(shareLink('Look:', url)).resolves.toBe(true);
+    expect(share).toHaveBeenCalledWith({ message: 'Look:', url });
+  });
+
+  test('AC-10: puts the link in the text on Android', async () => {
+    share.mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await shareLink('Look:', url);
+    expect(share).toHaveBeenCalledWith({ message: `Look:\n${url}` });
+  });
+
+  test('tells when the share sheet does not open', async () => {
+    share.mockRejectedValue(new Error('no sheet'));
+    await expect(shareLink('Look:', url)).resolves.toBe(false);
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
   });
 });
