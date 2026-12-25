@@ -101,9 +101,12 @@ export function DebugMenuScreen() {
   const vm = useDebugMenuScreen();
 
   return (
-    <Screen contentContainerStyle={styles.content} preset="scroll" testID="debug-menu-screen">
-      <Header title={t('debug.title')} onBack={vm.onBack} testID="debug-menu.header" />
-
+    <Screen
+      contentContainerStyle={styles.content}
+      preset="scroll"
+      header={<Header title={t('debug.title')} onBack={vm.onBack} testID="debug-menu.header" />}
+      testID="debug-menu-screen"
+    >
       <Section title={t('debug.env.title')}>
         <InfoRow label={t('debug.env.appEnv')} value={ENV.APP_ENV} />
         <InfoRow label={t('debug.env.version')} value={APP_VERSION} />

@@ -23,8 +23,12 @@ export function SettingsScreen() {
   };
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="settings-screen">
-      <Header title={t('title')} testID="settings.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('title')} testID="settings.header" />}
+      testID="settings-screen"
+    >
       <ListItem
         title={t('language.title')}
         subtitle={getNativeName(vm.language)}

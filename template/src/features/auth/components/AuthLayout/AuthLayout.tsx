@@ -20,6 +20,7 @@ export function AuthLayout({
   testID,
 }: AuthLayoutProps) {
   const headerTestID = testID?.replace(/-screen$/, '.header');
+  const hasHeader = headerTitle !== undefined || onBack !== undefined;
 
   return (
     <Screen
@@ -27,11 +28,11 @@ export function AuthLayout({
       keyboardAware
       padding="xl"
       contentContainerStyle={styles.content}
+      header={
+        hasHeader ? <Header title={headerTitle} onBack={onBack} testID={headerTestID} /> : undefined
+      }
       testID={testID}
     >
-      {(headerTitle !== undefined || onBack !== undefined) && (
-        <Header title={headerTitle} onBack={onBack} testID={headerTestID} />
-      )}
       {logo !== undefined && <View style={styles.logo}>{logo}</View>}
       <View>
         <Text variant="h1" accessibilityRole="header">

@@ -57,7 +57,7 @@ export function ItemsListScreen() {
   };
 
   return (
-    <Screen preset="fixed" testID="items-list-screen">
+    <Screen preset="list" testID="items-list-screen">
       <Header
         title={t('list.title')}
         onBack={vm.onBack}

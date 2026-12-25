@@ -67,8 +67,12 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
   }
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="item-details-screen">
-      <Header title={t('details.title')} onBack={vm.onBack} testID="item-details.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('details.title')} onBack={vm.onBack} testID="item-details.header" />}
+      testID="item-details-screen"
+    >
       {body}
     </Screen>
   );

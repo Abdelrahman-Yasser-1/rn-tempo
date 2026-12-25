@@ -11,8 +11,12 @@ export function ProfileScreen() {
   const { user, fullName, onEdit } = useProfileScreen();
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="profile-screen">
-      <Header title={t('title')} testID="profile.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('title')} testID="profile.header" />}
+      testID="profile-screen"
+    >
       <View style={styles.body}>
         <Avatar
           size="xl"

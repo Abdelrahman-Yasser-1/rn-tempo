@@ -16,8 +16,12 @@ export function AboutScreen() {
   const vm = useAboutScreen();
 
   return (
-    <Screen preset="scroll" contentContainerStyle={styles.content} testID="about-screen">
-      <Header title={t('about.title')} onBack={vm.onBack} testID="about.header" />
+    <Screen
+      preset="scroll"
+      contentContainerStyle={styles.content}
+      header={<Header title={t('about.title')} onBack={vm.onBack} testID="about.header" />}
+      testID="about-screen"
+    >
       <ListItem
         title={t('about.version')}
         subtitle={APP_VERSION}

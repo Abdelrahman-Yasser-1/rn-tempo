@@ -32,9 +32,9 @@ export function ItemCreateScreen() {
       preset="scroll"
       keyboardAware
       contentContainerStyle={styles.content}
+      header={<Header title={t('create.title')} onBack={vm.onBack} testID="item-create.header" />}
       testID="item-create-screen"
     >
-      <Header title={t('create.title')} onBack={vm.onBack} testID="item-create.header" />
       <View style={styles.body}>
         {vm.isEnabled ? (
           <>
