@@ -114,7 +114,8 @@
     }
   },
   "linking": {
-    "openFailed": "Wir konnten diesen Link nicht öffnen."
+    "openFailed": "Wir konnten diesen Link nicht öffnen.",
+    "shareFailed": "Wir konnten das Menü zum Teilen nicht öffnen."
   },
   "maintenance": {
     "message": "Die App wird gerade gewartet. Bitte versuche es in ein paar Minuten erneut.",
