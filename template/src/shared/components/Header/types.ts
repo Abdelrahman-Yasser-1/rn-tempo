@@ -7,6 +7,8 @@ export type HeaderAction = Readonly<{
   /** Required: an icon alone has no accessible name. */
   accessibilityLabel: string;
   onPress: () => void;
+  /** Number on the icon, `99+` above 99 and nothing at 0. Say it in `accessibilityLabel` too. */
+  count?: number;
   testID?: string;
 }>;
 

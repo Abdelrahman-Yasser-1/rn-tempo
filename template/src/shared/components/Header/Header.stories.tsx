@@ -32,6 +32,19 @@ export const WithActions: Story = { args: { actions: ACTIONS.slice(0, 1) } };
 
 export const ThreeActions: Story = { args: { actions: ACTIONS, subtitle: 'Up to three actions' } };
 
+export const WithCount: Story = {
+  args: {
+    actions: [
+      {
+        icon: 'bell',
+        accessibilityLabel: 'Notifications, 7 unread',
+        count: 7,
+        onPress: action('onNotifications'),
+      },
+    ],
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <Column gap="md">
