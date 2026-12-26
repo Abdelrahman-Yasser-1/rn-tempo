@@ -1,4 +1,5 @@
 import arAccount from '@locales/ar/account.json';
+import arAppLock from '@locales/ar/app-lock.json'; // @tempo-feature:app-lock
 import arApp from '@locales/ar/app.json';
 import arAuth from '@locales/ar/auth.json';
 import arCommon from '@locales/ar/common.json';
@@ -10,6 +11,7 @@ import arSettings from '@locales/ar/settings.json';
 import arValidation from '@locales/ar/validation.json';
 import arWhatsNew from '@locales/ar/whats-new.json'; // @tempo-feature:cms
 import deAccount from '@locales/de/account.json';
+import deAppLock from '@locales/de/app-lock.json'; // @tempo-feature:app-lock
 import deApp from '@locales/de/app.json';
 import deAuth from '@locales/de/auth.json';
 import deCommon from '@locales/de/common.json';
@@ -21,6 +23,7 @@ import deSettings from '@locales/de/settings.json';
 import deValidation from '@locales/de/validation.json';
 import deWhatsNew from '@locales/de/whats-new.json'; // @tempo-feature:cms
 import enAccount from '@locales/en/account.json';
+import enAppLock from '@locales/en/app-lock.json'; // @tempo-feature:app-lock
 import enApp from '@locales/en/app.json';
 import enAuth from '@locales/en/auth.json';
 import enCommon from '@locales/en/common.json';
@@ -32,6 +35,7 @@ import enSettings from '@locales/en/settings.json';
 import enValidation from '@locales/en/validation.json';
 import enWhatsNew from '@locales/en/whats-new.json'; // @tempo-feature:cms
 import esAccount from '@locales/es/account.json';
+import esAppLock from '@locales/es/app-lock.json'; // @tempo-feature:app-lock
 import esApp from '@locales/es/app.json';
 import esAuth from '@locales/es/auth.json';
 import esCommon from '@locales/es/common.json';
@@ -43,6 +47,7 @@ import esSettings from '@locales/es/settings.json';
 import esValidation from '@locales/es/validation.json';
 import esWhatsNew from '@locales/es/whats-new.json'; // @tempo-feature:cms
 import frAccount from '@locales/fr/account.json';
+import frAppLock from '@locales/fr/app-lock.json'; // @tempo-feature:app-lock
 import frApp from '@locales/fr/app.json';
 import frAuth from '@locales/fr/auth.json';
 import frCommon from '@locales/fr/common.json';
@@ -67,6 +72,7 @@ export const resources = {
     settings: enSettings,
     items: enItems, // @tempo-feature:samples
     'whats-new': enWhatsNew, // @tempo-feature:cms
+    'app-lock': enAppLock, // @tempo-feature:app-lock
     app: enApp,
   },
   ar: {
@@ -80,6 +86,7 @@ export const resources = {
     settings: arSettings,
     items: arItems, // @tempo-feature:samples
     'whats-new': arWhatsNew, // @tempo-feature:cms
+    'app-lock': arAppLock, // @tempo-feature:app-lock
     app: arApp,
   },
   es: {
@@ -93,6 +100,7 @@ export const resources = {
     settings: esSettings,
     items: esItems, // @tempo-feature:samples
     'whats-new': esWhatsNew, // @tempo-feature:cms
+    'app-lock': esAppLock, // @tempo-feature:app-lock
     app: esApp,
   },
   de: {
@@ -106,6 +114,7 @@ export const resources = {
     settings: deSettings,
     items: deItems, // @tempo-feature:samples
     'whats-new': deWhatsNew, // @tempo-feature:cms
+    'app-lock': deAppLock, // @tempo-feature:app-lock
     app: deApp,
   },
   fr: {
@@ -119,6 +128,7 @@ export const resources = {
     settings: frSettings,
     items: frItems, // @tempo-feature:samples
     'whats-new': frWhatsNew, // @tempo-feature:cms
+    'app-lock': frAppLock, // @tempo-feature:app-lock
     app: frApp,
   },
 };

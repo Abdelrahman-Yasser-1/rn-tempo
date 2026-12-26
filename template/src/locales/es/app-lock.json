@@ -1,0 +1,23 @@
+{
+  "cancel": "Cancelar",
+  "description": "Abre la app con tu cara, tu huella o el código del teléfono. Además, la app no muestra nada en la lista de apps abiertas.",
+  "lockAfter": {
+    "fifteenMinutes": "15 minutos fuera",
+    "fiveMinutes": "5 minutos fuera",
+    "now": "Al instante",
+    "oneMinute": "1 minuto fuera",
+    "title": "Bloquear la app después de"
+  },
+  "locked": {
+    "logout": "Cerrar sesión",
+    "noScreenLock": "Este teléfono ya no puede comprobar que eres tú, porque su bloqueo de pantalla se cambió o se quitó. Cierra sesión y vuelve a entrar para usar la app.",
+    "title": "La app está bloqueada",
+    "unlock": "Desbloquear"
+  },
+  "noScreenLock": "Primero configura un código, una cara o una huella en los ajustes del teléfono.",
+  "off": "Desactivado",
+  "on": "Activado",
+  "prompt": "Desbloquear la app",
+  "switch": "Bloquear la app",
+  "title": "Bloqueo de la app"
+}

@@ -1,0 +1,23 @@
+{
+  "cancel": "Abbrechen",
+  "description": "Öffne die App mit deinem Gesicht, deinem Fingerabdruck oder dem Code deines Telefons. In der Liste der offenen Apps zeigt die App dann keine Inhalte.",
+  "lockAfter": {
+    "fifteenMinutes": "15 Minuten Abwesenheit",
+    "fiveMinutes": "5 Minuten Abwesenheit",
+    "now": "Sofort",
+    "oneMinute": "1 Minute Abwesenheit",
+    "title": "App sperren nach"
+  },
+  "locked": {
+    "logout": "Abmelden",
+    "noScreenLock": "Dieses Telefon kann nicht mehr prüfen, dass du es bist, weil die Bildschirmsperre geändert oder entfernt wurde. Melde dich ab und wieder an, um die App zu nutzen.",
+    "title": "Die App ist gesperrt",
+    "unlock": "Entsperren"
+  },
+  "noScreenLock": "Richte zuerst in den Einstellungen deines Telefons einen Code, ein Gesicht oder einen Fingerabdruck ein.",
+  "off": "Aus",
+  "on": "An",
+  "prompt": "App entsperren",
+  "switch": "App sperren",
+  "title": "App-Sperre"
+}

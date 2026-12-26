@@ -1,0 +1,23 @@
+{
+  "cancel": "Annuler",
+  "description": "Ouvrez l’app avec votre visage, votre empreinte ou le code du téléphone. L’app ne montre alors rien dans la liste des apps ouvertes.",
+  "lockAfter": {
+    "fifteenMinutes": "15 minutes d’absence",
+    "fiveMinutes": "5 minutes d’absence",
+    "now": "Tout de suite",
+    "oneMinute": "1 minute d’absence",
+    "title": "Verrouiller l’app après"
+  },
+  "locked": {
+    "logout": "Se déconnecter",
+    "noScreenLock": "Ce téléphone ne peut plus vérifier que c’est vous, car son verrouillage d’écran a été modifié ou supprimé. Déconnectez-vous puis reconnectez-vous pour utiliser l’app.",
+    "title": "L’app est verrouillée",
+    "unlock": "Déverrouiller"
+  },
+  "noScreenLock": "Configurez d’abord un code, un visage ou une empreinte dans les réglages du téléphone.",
+  "off": "Désactivé",
+  "on": "Activé",
+  "prompt": "Déverrouiller l’app",
+  "switch": "Verrouiller l’app",
+  "title": "Verrouillage de l’app"
+}
