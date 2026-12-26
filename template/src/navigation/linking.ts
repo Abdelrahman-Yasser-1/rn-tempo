@@ -17,6 +17,9 @@ export const LINK_PATHS = {
   // @tempo-feature:cms:start
   WhatsNew: 'whats-new',
   // @tempo-feature:cms:end
+  // @tempo-feature:notification-center:start
+  Notifications: 'notifications',
+  // @tempo-feature:notification-center:end
   Profile: 'profile',
   EditProfile: 'profile/edit',
   Settings: 'settings',
@@ -28,6 +31,9 @@ export const LINK_PATHS = {
   // @tempo-feature:app-lock:start
   AppLock: 'settings/app-lock',
   // @tempo-feature:app-lock:end
+  // @tempo-feature:notification-center:start
+  NotificationSettings: 'settings/notifications',
+  // @tempo-feature:notification-center:end
   TextSize: 'settings/text-size',
   About: 'settings/about',
   ChangePassword: 'settings/change-password',
@@ -65,7 +71,6 @@ export function toPath(url: string): string | null {
     .filter((segment) => segment !== '')
     .join('/');
 }
-// @tempo-feature:push-notifications:start
 
 /** Whether a bare path (`items/5`) matches one of the deep link paths above. */
 export function isKnownLinkPath(path: string): boolean {
@@ -78,7 +83,6 @@ export function isKnownLinkPath(path: string): boolean {
     );
   });
 }
-// @tempo-feature:push-notifications:end
 
 /** Whether a path is reachable while signed out: auth screens, the empty root path, the debug screens. */
 export function isPublicPath(path: string): boolean {

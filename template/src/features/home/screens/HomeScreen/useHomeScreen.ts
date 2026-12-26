@@ -3,7 +3,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
 import { useCurrentUser, useMeQuery } from '@features/auth';
+import { useNotificationsAction } from '@features/notifications'; // @tempo-feature:notification-center
 import type { HomeStackParamList } from '@navigation/types'; // @tempo-feature:samples
+import type { HeaderAction } from '@shared/components';
 import { useRefreshOnFocus } from '@shared/hooks';
 
 /** Logic of the home screen: greeting from the freshest user, refresh on focus and navigation. */
@@ -15,6 +17,9 @@ export function useHomeScreen() {
   const { data, refetch } = useMeQuery();
   const user = useCurrentUser();
   useRefreshOnFocus(refetch);
+
+  const headerActions: HeaderAction[] = [];
+  headerActions.push(useNotificationsAction()); // @tempo-feature:notification-center
 
   const firstName = data?.firstName ?? user?.firstName;
   const gender = data?.gender ?? user?.gender;
@@ -31,6 +36,7 @@ export function useHomeScreen() {
 
   return {
     greeting,
+    headerActions,
     // @tempo-feature:samples:start
     onBrowseItems,
     // @tempo-feature:samples:end

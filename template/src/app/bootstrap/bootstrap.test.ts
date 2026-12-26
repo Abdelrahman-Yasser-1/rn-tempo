@@ -21,6 +21,7 @@ function createSteps(overrides: Partial<BootstrapSteps> = {}) {
     initAppLock: track('initAppLock', Promise.resolve()), // @tempo-feature:app-lock
     initRemoteConfig: track('initRemoteConfig', Promise.resolve(DEFAULT_APP_CONFIG)),
     initPush: track('initPush', Promise.resolve()), // @tempo-feature:push-notifications
+    initNotificationLinks: track('initNotificationLinks', Promise.resolve()), // @tempo-feature:notification-center
     evaluateGate: track('evaluateGate', 'open' as const),
     hideSplash: track('hideSplash', Promise.resolve()),
     ...overrides,
@@ -44,6 +45,7 @@ describe('bootstrap step graph', () => {
       'app-lock', // @tempo-feature:app-lock
       'remote-config',
       'push', // @tempo-feature:push-notifications
+      'notification-links', // @tempo-feature:notification-center
     ]);
   });
 
@@ -64,6 +66,7 @@ describe('bootstrap step graph', () => {
       'app-lock': 'fatal', // @tempo-feature:app-lock
       'remote-config': 'continue',
       push: 'continue', // @tempo-feature:push-notifications
+      'notification-links': 'continue', // @tempo-feature:notification-center
     });
   });
 });
@@ -85,6 +88,7 @@ describe('runBootstrap', () => {
       'initRemoteConfig',
       'evaluateGate',
       'initPush', // @tempo-feature:push-notifications
+      'initNotificationLinks', // @tempo-feature:notification-center
       'hideSplash',
     ]);
   });

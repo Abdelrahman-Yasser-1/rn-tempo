@@ -8,6 +8,7 @@
   "conflicts": [],
   "deleteGlobs": [
     "src/features/notifications/**",
+    "src/app/bootstrap/initNotificationLinks{,.test}.ts",
     "src/locales/*/notifications.json",
     "src/test-utils/factories/notification.ts",
     "src/test-utils/msw/notifications.ts"
