@@ -9,6 +9,7 @@ import type { Notification } from '@features/notifications/types';
 import { setNotificationPathCheck } from '@features/notifications/utils/notificationLinks';
 import { useNetworkStore } from '@services/network/network';
 import { toast } from '@services/toast/toast';
+import { ToastHost } from '@shared/components';
 import { actAsync } from '@test-utils/act';
 import { createNotification, createNotifications } from '@test-utils/factories/notification';
 import { refuse, serveNotifications } from '@test-utils/msw/notifications';
@@ -18,7 +19,7 @@ import { renderWithProviders } from '@test-utils/renderWithProviders';
 import { NotificationsScreen } from './NotificationsScreen';
 
 const showToast = jest.spyOn(Toast, 'show').mockReturnValue(undefined);
-jest.spyOn(Toast, 'hide').mockReturnValue(undefined);
+const hideToast = jest.spyOn(Toast, 'hide').mockReturnValue(undefined);
 const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
 
 const NOW = new Date('2026-12-24T18:30:00.000Z').getTime();
@@ -209,10 +210,48 @@ describe('NotificationsScreen', () => {
     expect(await row(/Here again/)).toBeOnTheScreen();
   });
 
+  test('AC-8: a loaded list stays when loading it again fails', async () => {
+    const { queryClient } = await renderScreen(createNotifications(2));
+    await row(/Notification 2\./);
+    refuse('get', '');
+
+    await actAsync(() => {
+      void queryClient.refetchQueries({ queryKey: ['notifications', 'list'] });
+    });
+    await waitFor(() => {
+      expect(queryClient.getQueryState(['notifications', 'list', 'en'])?.status).toBe('error');
+    });
+
+    expect(await row(/Notification 2\./)).toBeOnTheScreen();
+    expect(screen.queryByText('Something went wrong')).not.toBeOnTheScreen();
+  });
+
   test('AC-8: without a connection a banner says so', async () => {
     useNetworkStore.setState({ isConnected: false, isInternetReachable: false });
     await renderScreen([]);
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- the banner has no name of its own
     expect(await screen.findByTestId('notifications.offline-banner')).toBeOnTheScreen();
+  });
+
+  // Last, because it takes the real toast instead of the spies.
+  test('AC-5: Undo of the real toast brings the row back, and nothing is sent', async () => {
+    showToast.mockRestore();
+    hideToast.mockRestore();
+    const { sent } = serveNotifications(createNotifications(2));
+    const { user } = await renderWithProviders(
+      <>
+        <NotificationsScreen />
+        <ToastHost />
+      </>,
+      { authenticated: true },
+    );
+    await fireEvent(await row(/Notification 2\./), 'accessibilityAction', {
+      nativeEvent: { actionName: 'delete' },
+    });
+    await user.press(await screen.findByRole('button', { name: 'Undo' }));
+
+    expect(await row(/Notification 2\./)).toBeOnTheScreen();
+    expect(screen.getByText('2 unread')).toBeOnTheScreen();
+    expect(sent).toEqual([]);
   });
 });
