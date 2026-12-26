@@ -93,5 +93,7 @@ export const toast = {
   /** Dismisses the visible toast. */
   hide: (): void => {
     Toast.hide();
+    // Also when no host is mounted that could tell.
+    notifyHidden();
   },
 };
