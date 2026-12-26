@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - android
+---
+# Android only: an iPhone simulator always says that it has a code. A flow cannot show a face, so
+# this proves the way without a screen lock.
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- scrollUntilVisible:
+    element:
+      id: settings.app-lock
+- tapOn:
+    id: settings.app-lock
+- tapOn:
+    id: app-lock.switch
+- assertVisible:
+    id: app-lock.message
+- assertNotVisible:
+    id: app-lock.after
