@@ -13,7 +13,8 @@
     "src/shared/components/FilePicker/**",
     "src/shared/components/MultiFilePicker/**",
     "src/shared/components/FormFilePicker/**",
-    "src/shared/components/FormMultiFilePicker/**"
+    "src/shared/components/FormMultiFilePicker/**",
+    "src/features/profile/components/ProfilePhoto/**"
   ],
   "dependencies": [
     "@react-native-documents/picker",
@@ -71,6 +72,31 @@
       "file": "src/locales/fr/items.json",
       "op": "remove",
       "path": "/create/attachment"
+    },
+    {
+      "file": "src/locales/en/profile.json",
+      "op": "remove",
+      "path": "/photo"
+    },
+    {
+      "file": "src/locales/ar/profile.json",
+      "op": "remove",
+      "path": "/photo"
+    },
+    {
+      "file": "src/locales/es/profile.json",
+      "op": "remove",
+      "path": "/photo"
+    },
+    {
+      "file": "src/locales/de/profile.json",
+      "op": "remove",
+      "path": "/photo"
+    },
+    {
+      "file": "src/locales/fr/profile.json",
+      "op": "remove",
+      "path": "/photo"
     }
   ],
   "postRemove": [

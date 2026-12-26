@@ -22,10 +22,12 @@ Users cannot see or correct the personal details the app holds about them.
 - **AC-2** Given invalid input, when EditProfile is submitted, then field validation errors show and no request is sent.
 - **AC-3** Given valid input, when saved, then the profile updates optimistically and the user returns to Profile.
 - **AC-4** Given the update request fails, when saved, then the optimistic change is rolled back and an error toast shows.
+- **AC-5** Given EditProfile, when the user takes or chooses a photo, then it is made small, saved right away and shown on every screen.
+- **AC-6** Given a user with a photo, when they remove it, then the initials show again. Without a photo there is no such button.
+- **AC-7** Given the photo request fails, then the old photo stays and an error toast shows.
 
 ## Out of scope
 
-- Avatar upload.
 - Password change: see the `account` spec.
 
 ## Open questions

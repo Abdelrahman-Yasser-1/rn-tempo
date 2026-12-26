@@ -14,17 +14,19 @@ Spec: [`spec.md`](spec.md)
 
 Optimistic update via `onMutate` snapshot and `setQueryData`; `onError` restores the snapshot. Nothing is loaded again afterwards, because the answer is the saved user.
 
+The photo is saved on its own with `PUT /auth/me/photo`. It is not optimistic: the new address comes with the answer.
+
 ## Flags
 
 None.
 
 ## i18n namespaces
 
-`profile` namespace: `title`, `editTitle`, `edit`, `firstName`, `lastName`, `email`, `save`, `avatarLabel`. Validation messages come from `validation`; errors from `errors`.
+`profile` namespace: `title`, `editTitle`, `edit`, `firstName`, `lastName`, `email`, `save`, `avatarLabel`, `photo`. Validation messages come from `validation`; errors from `errors`.
 
 ## a11y
 
-Headers use the header role; avatar has a label; form fields are labelled; the save button shows a loading state.
+Headers use the header role; avatar has a label; form fields are labelled; the save and photo buttons show a loading state.
 
 ## Analytics
 

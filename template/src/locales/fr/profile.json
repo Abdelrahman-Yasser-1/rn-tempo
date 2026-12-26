@@ -5,6 +5,12 @@
   "email": "E-mail",
   "firstName": "Prénom",
   "lastName": "Nom",
+  "photo": {
+    "add": "Ajouter une photo",
+    "change": "Changer la photo",
+    "remove": "Supprimer la photo",
+    "sheetTitle": "Votre photo"
+  },
   "save": "Enregistrer",
   "title": "Profil"
 }
