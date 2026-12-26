@@ -59,4 +59,14 @@ describe('formatCurrency', () => {
   it('formats an amount with its currency symbol and two decimals', () => {
     expect(formatCurrency(5, 'USD', 'en-US')).toBe('$5.00');
   });
+
+  it('keeps the parts of a symbol like US$ together in a right-to-left text', () => {
+    // A left-to-right mark after the $ holds it next to "US". Without it Arabic shows "$US 5.00".
+    expect(formatCurrency(5, 'USD', 'ar')).toContain('US$\u200E');
+  });
+
+  it('adds no mark to a symbol of one kind, or in a left-to-right language', () => {
+    expect(formatCurrency(5, 'EUR', 'ar')).not.toContain('\u200E');
+    expect(formatCurrency(5, 'USD', 'en-CA')).not.toContain('\u200E');
+  });
 });
