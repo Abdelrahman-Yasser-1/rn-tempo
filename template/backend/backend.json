@@ -192,6 +192,71 @@
         }
       ],
       "seed": "products.json"
+    },
+    {
+      "name": "notifications",
+      "fields": [
+        {
+          "name": "person",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "link",
+          "type": "string"
+        },
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true,
+          "default": "account"
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "required": true,
+          "default": false
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "seed": "notifications.json"
+    },
+    {
+      "name": "notificationSettings",
+      "fields": [
+        {
+          "name": "person",
+          "type": "number",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "news",
+          "type": "boolean",
+          "required": true,
+          "default": true
+        }
+      ],
+      "seed": [
+        {
+          "person": 1,
+          "news": true
+        }
+      ]
     }
   ],
   "endpoints": [
@@ -534,6 +599,109 @@
       "tags": [
         "stats"
       ],
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notifications",
+      "tags": ["notifications"],
+      "id": "notifications.list",
+      "action": "list",
+      "listShape": "cursor",
+      "hiddenFields": ["person"],
+      "method": "GET",
+      "path": "/notifications",
+      "summary": "My notifications, the newest first",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notifications",
+      "tags": ["notifications"],
+      "id": "notifications.unreadCount",
+      "action": "count",
+      "countName": "unread",
+      "where": { "read": false },
+      "method": "GET",
+      "path": "/notifications/unread-count",
+      "summary": "How many I did not read yet",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notifications",
+      "tags": ["notifications"],
+      "id": "notifications.read",
+      "action": "update",
+      "set": { "read": true },
+      "reply": "success",
+      "method": "POST",
+      "path": "/notifications/:id/read",
+      "summary": "Mark one as read",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notifications",
+      "tags": ["notifications"],
+      "id": "notifications.readAll",
+      "action": "updateAll",
+      "where": { "read": false },
+      "set": { "read": true },
+      "reply": "success",
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "summary": "Mark all as read",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notifications",
+      "tags": ["notifications"],
+      "id": "notifications.remove",
+      "action": "delete",
+      "reply": "success",
+      "method": "DELETE",
+      "path": "/notifications/:id",
+      "summary": "Remove one from my list",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notificationSettings",
+      "single": true,
+      "path": "/notifications/settings",
+      "tags": ["notifications"],
+      "id": "notifications.settings",
+      "action": "get",
+      "method": "GET",
+      "summary": "What I want to get",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "auth": "bearer",
+      "ownerField": "person",
+      "collection": "notificationSettings",
+      "single": true,
+      "path": "/notifications/settings",
+      "tags": ["notifications"],
+      "id": "notifications.updateSettings",
+      "action": "update",
+      "method": "PUT",
+      "summary": "Choose what I want to get",
       "wrap": "none"
     }
   ]
