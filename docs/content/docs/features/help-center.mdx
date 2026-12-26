@@ -1,0 +1,66 @@
+---
+title: Help center
+description: Questions and answers inside the app that your team edits without a new version, and a form to write to the team.
+---
+
+## What it is
+
+**Settings > Help** (deep link `settings/help`) shows questions in groups. A question opens its answer in its place. The search looks through questions and answers in the language of the app, and finds words without their accents too.
+
+**Settings > Contact support** (deep link `settings/contact`) is a form with a topic and a message. Help leads to it as well. The answer comes by email.
+
+The module needs the [`cms`](/docs/features/cms) module, because the answers are content.
+
+## Write the answers
+
+An answer is an entry of the type `help-article`. It has a `title` (the question) and a `body` ([Markdown](/docs/features/cms#markdown)).
+
+- **With the server:** write them in the portal, see [Content](/docs/server/content).
+- **With the local backend:** `backend/backend.json` has eight examples in five languages. They are about things that the template can do, so read them before you publish the app. The type is called `help_article` there, because Mockrain allows no dash in a name.
+
+An answer without a translation is shown in English and says so.
+
+### Groups
+
+The first word of the slug decides the group:
+
+| Slug starts with | Group |
+| --- | --- |
+| `account-` | Your account |
+| `privacy-` | Privacy and security |
+| `app-` | Using the app |
+| anything else | Other questions |
+
+A group without questions is not shown. To add a group, add its word to `NAMED_GROUPS` in `features/help/constants.ts`, its key to `GROUP_TITLES` in `HelpScreen.tsx`, and its name to `help.json` of every language.
+
+## The contact form
+
+It sends `POST /support/messages`:
+
+```json
+{ "topic": "bug", "message": "The list is empty after I sign in." }
+```
+
+| Answer | What the person sees |
+| --- | --- |
+| 200 | A short confirmation, and the screen before |
+| 422 | The form says that something is wrong. It checks the same rules before it sends |
+| 429 with `Retry-After` | In how many minutes to try again |
+| No connection | The form says so at once. The message never waits and goes out later |
+
+The text stays in the form whenever sending fails. Leaving with a text that was not sent asks first.
+
+The local backend checks a message like the server does and then forgets it. It takes five tries in an hour from one person.
+
+## Change it
+
+- **The topics:** `TOPICS` in `features/help/constants.ts`, with a name in `ContactScreen.tsx` and `help.json`. The server has the same list and refuses other topics, so change both.
+- **The length:** `MESSAGE_MAX_LENGTH`, also on both sides.
+
+## Remove it
+
+```sh
+yarn tempo feature remove help-center
+```
+
+**Contact support** then opens a mail to `SUPPORT_EMAIL`. The articles and the endpoint stay in `backend/backend.json`, because the backend belongs to you.

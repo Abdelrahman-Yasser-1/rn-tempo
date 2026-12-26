@@ -16,7 +16,7 @@ Both stores want a link to your privacy policy in two places: in the app, and in
 
 ## 2. A way to reach you
 
-Set `SUPPORT_EMAIL`. **Settings > Contact support** opens a mail to it, with the app's version in the subject. App Store Connect also asks for a support address on the web, and that page must show how to contact you.
+Set `SUPPORT_EMAIL`. Without the [help-center](/docs/features/help-center) module, **Settings > Contact support** opens a mail to it, with the app's version in the subject. With the module it opens a form, and the message goes to your server. App Store Connect also asks for a support address on the web, and that page must show how to contact you.
 
 <Callout title="Prod needs your own addresses" type="info">
   The env files start with addresses on `example.com`. A prod build that still has one does not start, and the build workflow stops before it.

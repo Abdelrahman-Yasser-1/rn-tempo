@@ -9,8 +9,8 @@ The module has four parts:
 
 - `src/services/cms/` is the service. It has the `CmsClient` interface, the Zod schemas, the query hooks and two adapters (`tempo` and `sanity`).
 - `src/shared/components/Markdown/` renders Markdown text safely. See [Markdown](#markdown).
-- `src/features/whats-new/` is a sample screen that lists `announcement` entries.
-- `backend/backend.json` holds the `announcement` content type and five seed entries for Mockrain.
+- `src/features/whats-new/` is a sample screen that lists `announcement` entries. The [help center](/docs/features/help-center) shows `help-article` entries.
+- `backend/backend.json` holds the `announcement` content type and five seed entries for Mockrain, and the articles of the help center.
 
 ## Enable and disable
 
@@ -20,6 +20,8 @@ The module is on by default.
 tempo feature add cms
 tempo feature remove cms
 ```
+
+The `help-center` module needs this one. The CLI refuses to remove `cms` alone while `help-center` is there, so remove both: `tempo feature remove help-center,cms`.
 
 `remove` deletes the service, the What's new feature and its route, the `whats-new` locale files and the `CMS_*` env keys. It does **not** touch `backend/backend.json`. The `announcement` type and its seeds stay, because the backend is shared infrastructure. Delete the content type in Mockrain's Content screen if you no longer want it. See [Backend](/docs/backend) for the Content tab.
 
@@ -114,11 +116,11 @@ Every adapter maps its provider's documents to one envelope (`cmsEnvelopeSchema`
 | `updatedAt` | ISO date with offset | Last change. |
 | `publishedAt` | ISO date with offset, or `null` | Publish time. |
 
-Fields are validated by `cmsFieldSchemas[type]`. The `announcement` schema has `title` (required), `body` (Markdown), `image` (`url`, optional `alt`, `width`, `height`), `ctaLabel` and `ctaUrl`. A null or missing optional field becomes `undefined`.
+Fields are validated by `cmsFieldSchemas[type]`. The `announcement` schema has `title` (required), `body` (Markdown), `image` (`url`, optional `alt`, `width`, `height`), `ctaLabel` and `ctaUrl`. The `help-article` schema has `title` and `body`, both required. A null or missing optional field becomes `undefined`.
 
 A list returns `{ items, nextCursor }`. The cursor is opaque to the app. Use `parseCmsEntries` and `parseCmsEntry` in your adapter. They validate, skip bad items and log without content.
 
-To add a content type, add a schema to `cmsFieldSchemas` and a type in the backend. To add a provider, see [CMS providers](/docs/recipes/cms-providers).
+To add a content type, add a schema to `cmsFieldSchemas` and a type in the backend. Write the name with dashes, as the server does. Mockrain allows no dash in a name, so call it `help_article` there: after a 404 the `tempo` adapter asks for that name too. To add a provider, see [CMS providers](/docs/recipes/cms-providers).
 
 ## Use the hooks in a screen
 
@@ -131,8 +133,8 @@ import { useCmsEntries } from '@services/cms';
 import type { CmsEntry, CmsPage } from '@services/cms';
 import { EmptyState, PaginatedList, Screen } from '@shared/components';
 
-const getAnnouncements = (page: CmsPage) => page.items;
-const getKey = (entry: CmsEntry) => String(entry.id);
+const getAnnouncements = (page: CmsPage<'announcement'>) => page.items;
+const getKey = (entry: CmsEntry<'announcement'>) => String(entry.id);
 
 export function AnnouncementsScreen() {
   const query = useCmsEntries('announcement');
