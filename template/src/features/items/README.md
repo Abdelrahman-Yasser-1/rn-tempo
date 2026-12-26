@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The reference feature for server data: a paged, searchable list, a detail view and a create form.
+The reference feature for server data: a paged list with search, categories and sorting, a detail view, and forms to create, change and delete.
 
 ## Public API
 
@@ -10,16 +10,17 @@ Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the 
 
 - `ItemCreateScreen`: Form that creates an item.
 - `ItemDetailsScreen`: One item, with retry and back handling.
-- `ItemsListScreen`: Debounced search over a paged list.
+- `ItemEditScreen`: Form that changes an item and sends only what changed.
+- `ItemsListScreen`: Debounced search over a paged list, with a category and a way to sort.
 - `Item`: Type of an item.
 
 ## Screens and routes
 
-Routes of the Home stack: `ItemsList`, `ItemDetails` (param `itemId`) and `ItemCreate`. They exist only when the samples module is enabled.
+Routes of the Home stack: `ItemsList`, `ItemDetails` and `ItemEdit` (param `itemId`), and `ItemCreate`. They exist only when the samples module is enabled.
 
 ## Data
 
-Requests in `api/items.api.ts`: `GET /products` and `/products/search` (paged by `skip`), `GET /products/:id`, `POST /products/add`. Hooks in `api/queries.ts` (`useItemsInfiniteQuery`, `useItemQuery`, both accept `notifyOnChangeProps` so a covered screen does not re-render) and `api/mutations.ts` (`useCreateItemMutation`). Keys come from `itemKeys` in `api/keys.ts`.
+Requests in `api/items.api.ts`: `GET /products` and `/products/search` (paged by `skip`, with `sortBy`, `order` and `category`), `GET /products/category-list`, `GET /products/:id`, `POST /products/add`, `PUT` and `DELETE /products/:id`. Hooks in `api/queries.ts` (`useItemsInfiniteQuery`, `useItemCategoriesQuery`, `useItemQuery`; all accept `notifyOnChangeProps` so a covered screen does not re-render) and `api/mutations.ts` (`useCreateItemMutation`, `useUpdateItemMutation`, `useDeleteItemMutation`). Keys come from `itemKeys` in `api/keys.ts`.
 
 ## Spec
 

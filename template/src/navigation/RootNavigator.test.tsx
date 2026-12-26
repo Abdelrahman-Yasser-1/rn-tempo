@@ -64,7 +64,12 @@ jest.mock('@features/items', () => {
     '@react-navigation/native',
   );
   const Named = () => <MockText>{`screen:${useMockRoute().name}`}</MockText>;
-  return { ItemsListScreen: Named, ItemDetailsScreen: Named, ItemCreateScreen: Named };
+  return {
+    ItemsListScreen: Named,
+    ItemDetailsScreen: Named,
+    ItemEditScreen: Named,
+    ItemCreateScreen: Named,
+  };
 });
 // @tempo-feature:samples:end
 // @tempo-feature:cms:start

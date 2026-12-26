@@ -14,6 +14,7 @@ export type HomeStackParamList = {
   // @tempo-feature:samples:start
   ItemsList: undefined;
   ItemDetails: { itemId: number };
+  ItemEdit: { itemId: number };
   ItemCreate: undefined;
   // @tempo-feature:samples:end
   // @tempo-feature:cms:start

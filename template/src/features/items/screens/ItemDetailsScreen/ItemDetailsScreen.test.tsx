@@ -1,10 +1,15 @@
-import { screen } from '@testing-library/react-native';
+import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
+import { fetchItem } from '@features/items/api/items.api';
+import { itemKeys } from '@features/items/api/keys';
 import { useNetworkStore } from '@services/network/network';
+import { tokenStore } from '@services/secure-storage/tokenStore';
+import { toast } from '@services/toast/toast';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN } from '@test-utils/seed';
 
 import { ItemDetailsScreen } from './ItemDetailsScreen';
 
@@ -41,7 +46,8 @@ async function renderDetails(itemId: number) {
   return renderWithProviders(<ItemDetailsScreen {...props} />);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await tokenStore.setTokens({ accessToken: MOCK_ACCESS_TOKEN, refreshToken: MOCK_REFRESH_TOKEN });
   useNetworkStore.setState({ isConnected: true, isInternetReachable: true });
 });
 
@@ -96,6 +102,54 @@ describe('ItemDetailsScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('Found it')).toBeOnTheScreen();
+  });
+
+  test('AC-9: the edit button opens the form of the item', async () => {
+    const { user } = await renderDetails(1);
+
+    await user.press(await screen.findByRole('button', { name: 'Edit item' }));
+
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ItemEdit', { itemId: 1 });
+  });
+
+  test('AC-10: deleting asks first, then deletes, closes and reloads the list', async () => {
+    const { user, queryClient } = await renderDetails(8);
+    queryClient.setQueryData(itemKeys.list({ q: '' }), {});
+    await user.press(await screen.findByRole('button', { name: 'Delete item' }));
+    expect(screen.getByText('“Product 8” will be gone for everybody.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    });
+    await expect(fetchItem(8)).rejects.toMatchObject({ status: 404 });
+    expect(queryClient.getQueryState(itemKeys.list({ q: '' }))?.isInvalidated).toBe(true);
+  });
+
+  test('AC-10: without the confirmation nothing is deleted', async () => {
+    const { user } = await renderDetails(9);
+    await user.press(await screen.findByRole('button', { name: 'Delete item' }));
+
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    await expect(fetchItem(9)).resolves.toMatchObject({ id: 9 });
+  });
+
+  test('AC-11: an item that is already gone says so and the question closes', async () => {
+    server.use(http.delete('*/products/:id', () => HttpResponse.json({}, { status: 404 })));
+    const show = jest.spyOn(toast, 'show');
+    const { user } = await renderDetails(1);
+    await user.press(await screen.findByRole('button', { name: 'Delete item' }));
+
+    await user.press(screen.getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(show).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
+    });
+    expect(screen.queryByText('Delete this item?')).not.toBeOnTheScreen();
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
   });
   // @tempo-feature:webview:start
 
