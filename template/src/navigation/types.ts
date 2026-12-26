@@ -40,6 +40,10 @@ export type SettingsStackParamList = {
   // @tempo-feature:app-lock:start
   AppLock: undefined;
   // @tempo-feature:app-lock:end
+  // @tempo-feature:help-center:start
+  Help: undefined;
+  Contact: undefined;
+  // @tempo-feature:help-center:end
   // @tempo-feature:app-icons:start
   AppIcon: undefined;
   // @tempo-feature:app-icons:end
