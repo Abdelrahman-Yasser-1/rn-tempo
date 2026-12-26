@@ -174,6 +174,26 @@ describe('pickImage', () => {
     ]);
   });
 
+  test('makes the photo smaller and returns its bytes when a longest side is given', async () => {
+    const response = { assets: [{ ...asset, base64: 'aGk=' }] };
+    mockedLibrary.mockResolvedValue(response);
+    mockedCamera.mockResolvedValue(response);
+    const small = {
+      mediaType: 'photo',
+      maxWidth: 512,
+      maxHeight: 512,
+      quality: 0.8,
+      includeBase64: true,
+    };
+
+    const [chosen] = await pickImage({ source: 'library', maxSide: 512 });
+    await pickImage({ source: 'camera', maxSide: 512 });
+
+    expect(chosen?.base64).toBe('aGk=');
+    expect(mockedLibrary).toHaveBeenCalledWith({ ...small, selectionLimit: 1 });
+    expect(mockedCamera).toHaveBeenCalledWith(small);
+  });
+
   test('uses photo.jpg when the URI has no file name', async () => {
     mockedLibrary.mockResolvedValue({ assets: [{ uri: 'ph://' }] });
 

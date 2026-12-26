@@ -19,6 +19,7 @@ export function useFileSourceSheet({
   accept,
   multiple: isMultiple = false,
   limit,
+  maxSide,
   onPicked,
 }: UseFileSourceSheetOptions) {
   const { t } = useTranslation();
@@ -56,7 +57,7 @@ export function useFileSourceSheet({
       const files =
         source === 'files'
           ? await pickDocument({ accept, multiple: isMultiple })
-          : await pickImage({ source, multiple: isMultiple, limit });
+          : await pickImage({ source, multiple: isMultiple, limit, maxSide });
       if (files.length > 0) {
         latestOnPicked.current(files);
       }
@@ -76,10 +77,12 @@ export function useFileSourceSheet({
     }
   };
 
+  const sources = availableSources(accept);
+
   return {
     isOpen,
     isPicking,
-    sources: availableSources(accept),
+    sources: maxSide === undefined ? sources : sources.filter((source) => source !== 'files'),
     onOpen: () => {
       setIsOpen(true);
     },

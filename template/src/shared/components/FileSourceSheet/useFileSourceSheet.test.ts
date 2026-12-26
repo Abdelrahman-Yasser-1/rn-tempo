@@ -44,6 +44,25 @@ describe('useFileSourceSheet', () => {
     expect(pdfOnly.current.sources).toEqual(['files']);
   });
 
+  it('offers only photos when a longest side is given, and passes it on', async () => {
+    mockedImage.mockResolvedValue([file]);
+    const { result } = await renderHook(() =>
+      useFileSourceSheet({ maxSide: 512, onPicked: jest.fn() }),
+    );
+    expect(result.current.sources).toEqual(['camera', 'library']);
+
+    await act(() => {
+      result.current.onSelect('library');
+    });
+    await act(() => {
+      result.current.onClose();
+    });
+
+    expect(mockedImage).toHaveBeenCalledWith(
+      expect.objectContaining({ source: 'library', maxSide: 512 }),
+    );
+  });
+
   it('opens the native picker only after the sheet has dismissed', async () => {
     mockedDocument.mockResolvedValue([file]);
     const onPicked = jest.fn();
