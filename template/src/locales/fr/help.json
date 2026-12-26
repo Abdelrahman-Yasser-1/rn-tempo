@@ -1,0 +1,52 @@
+{
+  "contact": {
+    "leave": {
+      "confirm": "Quitter",
+      "message": "Votre message sera perdu.",
+      "stay": "Continuer à écrire",
+      "title": "Quitter sans envoyer ?"
+    },
+    "message": "Votre message",
+    "messageRequired": "Écrivez un message.",
+    "more": "Votre question n'est pas ici ?",
+    "receiver": "Notre équipe d'assistance lit votre message et répond par e-mail à {{email}}.",
+    "receiverNoEmail": "Notre équipe d'assistance lit votre message et répond par e-mail.",
+    "send": "Envoyer le message",
+    "sent": "Message envoyé. Nous répondrons par e-mail.",
+    "title": "Contacter l'assistance",
+    "tooMany_one": "Vous avez envoyé beaucoup de messages. Réessayez dans {{count, number}} minute.",
+    "tooMany_many": "Vous avez envoyé beaucoup de messages. Réessayez dans {{count, number}} de minutes.",
+    "tooMany_other": "Vous avez envoyé beaucoup de messages. Réessayez dans {{count, number}} minutes.",
+    "tooManyLater": "Vous avez envoyé beaucoup de messages. Réessayez plus tard.",
+    "topic": "De quoi s'agit-il ?",
+    "topicRequired": "Choisissez un sujet.",
+    "topics": {
+      "account": "Mon compte",
+      "bug": "Quelque chose ne marche pas",
+      "idea": "Une idée",
+      "other": "Autre chose"
+    }
+  },
+  "groups": {
+    "account": "Votre compte",
+    "app": "Utiliser l'application",
+    "other": "Autres questions",
+    "privacy": "Confidentialité et sécurité"
+  },
+  "inEnglish": "Cette réponse n'est pas encore traduite, elle est donc en anglais.",
+  "noArticles": {
+    "message": "Écrivez-nous, nous répondrons par e-mail.",
+    "title": "Pas encore de réponses"
+  },
+  "notFound": {
+    "message": "Essayez d'autres mots ou écrivez-nous.",
+    "title": "Aucune réponse trouvée"
+  },
+  "search": {
+    "count_one": "{{count, number}} réponse",
+    "count_many": "{{count, number}} de réponses",
+    "count_other": "{{count, number}} réponses",
+    "label": "Rechercher dans les réponses"
+  },
+  "title": "Aide"
+}

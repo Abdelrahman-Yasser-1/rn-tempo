@@ -11,6 +11,10 @@ The new `app-lock` strings need review in Arabic, Spanish, German and French.
 
 The new `notifications` strings need review in Arabic, Spanish, German and French.
 <!-- @tempo-feature:notification-center:end -->
+<!-- @tempo-feature:help-center:start -->
+
+The new `help` strings, and the help articles in `backend/backend.json`, need review in Arabic, Spanish, German and French.
+<!-- @tempo-feature:help-center:end -->
 <!-- @tempo-feature:app-icons:start -->
 
 The new `settings.appIcon` strings need review in Arabic, Spanish, German and French.

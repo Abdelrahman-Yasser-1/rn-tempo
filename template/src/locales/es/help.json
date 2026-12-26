@@ -1,0 +1,52 @@
+{
+  "contact": {
+    "leave": {
+      "confirm": "Salir",
+      "message": "Se perderá tu mensaje.",
+      "stay": "Seguir escribiendo",
+      "title": "¿Salir sin enviar?"
+    },
+    "message": "Tu mensaje",
+    "messageRequired": "Escribe un mensaje.",
+    "more": "¿Tu pregunta no está aquí?",
+    "receiver": "Nuestro equipo de soporte lee tu mensaje y responde por correo electrónico a {{email}}.",
+    "receiverNoEmail": "Nuestro equipo de soporte lee tu mensaje y responde por correo electrónico.",
+    "send": "Enviar mensaje",
+    "sent": "Mensaje enviado. Te responderemos por correo electrónico.",
+    "title": "Contactar con soporte",
+    "tooMany_one": "Has enviado muchos mensajes. Inténtalo de nuevo en {{count, number}} minuto.",
+    "tooMany_many": "Has enviado muchos mensajes. Inténtalo de nuevo en {{count, number}} de minutos.",
+    "tooMany_other": "Has enviado muchos mensajes. Inténtalo de nuevo en {{count, number}} minutos.",
+    "tooManyLater": "Has enviado muchos mensajes. Inténtalo de nuevo más tarde.",
+    "topic": "¿De qué se trata?",
+    "topicRequired": "Elige un tema.",
+    "topics": {
+      "account": "Mi cuenta",
+      "bug": "Algo no funciona",
+      "idea": "Una idea",
+      "other": "Otra cosa"
+    }
+  },
+  "groups": {
+    "account": "Tu cuenta",
+    "app": "Usar la app",
+    "other": "Otras preguntas",
+    "privacy": "Privacidad y seguridad"
+  },
+  "inEnglish": "Esta respuesta aún no está traducida, por eso está en inglés.",
+  "noArticles": {
+    "message": "Escríbenos y te responderemos por correo electrónico.",
+    "title": "Aún no hay respuestas"
+  },
+  "notFound": {
+    "message": "Prueba con otras palabras o escríbenos.",
+    "title": "No hay ninguna respuesta"
+  },
+  "search": {
+    "count_one": "{{count, number}} respuesta",
+    "count_many": "{{count, number}} de respuestas",
+    "count_other": "{{count, number}} respuestas",
+    "label": "Buscar en las respuestas"
+  },
+  "title": "Ayuda"
+}
