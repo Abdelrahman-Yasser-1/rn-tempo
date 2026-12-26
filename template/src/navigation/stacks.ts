@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ChangePasswordScreen, DeleteAccountScreen } from '@features/account';
+import { AppLockScreen } from '@features/app-lock'; // @tempo-feature:app-lock
 import { HomeScreen } from '@features/home';
 import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
 import { EditProfileScreen, ProfileScreen } from '@features/profile';
@@ -68,6 +69,9 @@ export function createSettingsStack() {
       // @tempo-feature:app-icons:start
       AppIcon: { screen: AppIconScreen, linking: LINK_PATHS.AppIcon },
       // @tempo-feature:app-icons:end
+      // @tempo-feature:app-lock:start
+      AppLock: { screen: AppLockScreen, linking: LINK_PATHS.AppLock },
+      // @tempo-feature:app-lock:end
       TextSize: { screen: TextSizeScreen, linking: LINK_PATHS.TextSize },
       About: { screen: AboutScreen, linking: LINK_PATHS.About },
       ChangePassword: { screen: ChangePasswordScreen, linking: LINK_PATHS.ChangePassword },
