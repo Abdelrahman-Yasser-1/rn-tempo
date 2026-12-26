@@ -55,6 +55,26 @@ describe('normalizeError', () => {
   });
 });
 
+describe('ApiError.retryAfterSec', () => {
+  const refused = (headers: Record<string, string>) => {
+    const config = { headers: new AxiosHeaders() };
+    const response = { status: 429, data: {}, statusText: '', headers, config };
+    return normalizeError(new AxiosError('boom', undefined, config, undefined, response));
+  };
+
+  test('keeps the seconds that the server asks to wait', () => {
+    expect(refused({ 'retry-after': '3541' }).retryAfterSec).toBe(3541);
+  });
+
+  test.each<Record<string, string>>([
+    {},
+    { 'retry-after': '' },
+    { 'retry-after': 'Wed, 21 Oct 2026 07:28:00 GMT' },
+  ])('is not set for %j', (headers) => {
+    expect(refused(headers).retryAfterSec).toBeUndefined();
+  });
+});
+
 describe('ApiError.isOperational', () => {
   test.each([
     ['NETWORK', undefined],
