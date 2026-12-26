@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { withRoomBelow } from '@theme/roomBelow';
 import type { ColorTokens } from '@theme/tokens';
 
 export const styles = StyleSheet.create((theme, rt) => ({
@@ -9,17 +10,17 @@ export const styles = StyleSheet.create((theme, rt) => ({
     overflow: 'visible',
     variants: {
       variant: {
-        display: theme.typography.display,
-        h1: theme.typography.h1,
-        h2: theme.typography.h2,
-        h3: theme.typography.h3,
-        title: theme.typography.title,
-        body: theme.typography.body,
-        bodyStrong: theme.typography.bodyStrong,
-        bodySmall: theme.typography.bodySmall,
-        label: theme.typography.label,
-        caption: theme.typography.caption,
-        button: theme.typography.button,
+        display: withRoomBelow(theme.typography.display),
+        h1: withRoomBelow(theme.typography.h1),
+        h2: withRoomBelow(theme.typography.h2),
+        h3: withRoomBelow(theme.typography.h3),
+        title: withRoomBelow(theme.typography.title),
+        body: withRoomBelow(theme.typography.body),
+        bodyStrong: withRoomBelow(theme.typography.bodyStrong),
+        bodySmall: withRoomBelow(theme.typography.bodySmall),
+        label: withRoomBelow(theme.typography.label),
+        caption: withRoomBelow(theme.typography.caption),
+        button: withRoomBelow(theme.typography.button),
       },
       align: {
         // `auto` follows the writing direction; `end` needs the runtime RTL flag (no logical value exists).
