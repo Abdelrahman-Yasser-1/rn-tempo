@@ -1,14 +1,14 @@
 {
-  "bell_many": "Notifications, {{count, number}} non lues",
   "bell_one": "Notifications, {{count, number}} non lue",
+  "bell_many": "Notifications, {{count, number}} non lues",
   "bell_other": "Notifications, {{count, number}} non lues",
   "list": {
     "allRead": "Tout est lu",
     "emptyMessage": "Les messages de l’équipe apparaissent ici.",
     "emptyTitle": "Aucune notification",
     "readAll": "Tout marquer comme lu",
-    "unread_many": "{{count, number}} non lues",
     "unread_one": "{{count, number}} non lue",
+    "unread_many": "{{count, number}} non lues",
     "unread_other": "{{count, number}} non lues"
   },
   "removed": {
