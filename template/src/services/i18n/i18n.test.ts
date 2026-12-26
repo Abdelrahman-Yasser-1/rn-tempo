@@ -48,6 +48,7 @@ describe('i18n resources', () => {
         'errors',
         'home',
         'items', // @tempo-feature:samples
+        'notifications', // @tempo-feature:notification-center
         'profile',
         'settings',
         'validation',
