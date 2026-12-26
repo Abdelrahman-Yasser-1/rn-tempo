@@ -12608,9 +12608,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mockrain@file:./backend/engine/mockrain-0.0.0-0e147f6.tgz::locator=tempo-app%40workspace%3A.":
+"mockrain@file:./backend/engine/mockrain-0.0.0-937a0e7.tgz::locator=tempo-app%40workspace%3A.":
   version: 0.0.0
-  resolution: "mockrain@file:./backend/engine/mockrain-0.0.0-0e147f6.tgz#./backend/engine/mockrain-0.0.0-0e147f6.tgz::hash=bb220d&locator=tempo-app%40workspace%3A."
+  resolution: "mockrain@file:./backend/engine/mockrain-0.0.0-937a0e7.tgz#./backend/engine/mockrain-0.0.0-937a0e7.tgz::hash=35f6b4&locator=tempo-app%40workspace%3A."
   dependencies:
     "@modelcontextprotocol/sdk": "npm:1.32.2"
     "@types/ws": "npm:8.18.2"
@@ -12623,7 +12623,7 @@ __metadata:
     zod: "npm:4.6.7"
   bin:
     mockrain: dist/cli.mjs
-  checksum: 10c0/403586b7aa08e720f1d46a1c10b3e856d64a57162bdf79889598902b8eafbeeb5a88d8a58559ff4564fcb763f5cfb2446b1bfe7f185fc9ee7f8430fb8d7e6ecd
+  checksum: 10c0/fcfd6fec2c17cca92bb50fc5e92e23cd74de55470f8b6ad2d1b4169d26766b8babf5bd00f29caf2f6be2855683ee93d9b68c47be6e933c98a42f2da2890f06e5
   languageName: node
   linkType: hard
 
@@ -15682,7 +15682,7 @@ __metadata:
     jest: "npm:30.5.2"
     knip: "npm:6.42.1"
     lefthook: "npm:2.2.2"
-    mockrain: "file:./backend/engine/mockrain-0.0.0-0e147f6.tgz"
+    mockrain: "file:./backend/engine/mockrain-0.0.0-937a0e7.tgz"
     msw: "npm:3.0.3"
     prettier: "npm:3.9.10"
     react: "npm:19.3.1"
