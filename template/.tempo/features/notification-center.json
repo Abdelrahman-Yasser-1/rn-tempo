@@ -11,7 +11,9 @@
     "src/app/bootstrap/initNotificationLinks{,.test}.ts",
     "src/locales/*/notifications.json",
     "src/test-utils/factories/notification.ts",
-    "src/test-utils/msw/notifications.ts"
+    "src/test-utils/msw/notifications.ts",
+    "specs/notifications/**",
+    "e2e/flows/notifications-*.yaml"
   ],
   "dependencies": [],
   "devDependencies": [],
