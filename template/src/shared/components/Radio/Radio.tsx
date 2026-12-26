@@ -44,7 +44,10 @@ export function Radio({
         group?.onChange(value);
       }}
     >
-      <Box style={styles.outer}>{isSelected && <Box style={styles.dot} />}</Box>
+      {/* Always a view of its own: fading it must not move what is inside to another parent. */}
+      <Box collapsable={false} style={styles.outer}>
+        {isSelected && <Box style={styles.dot} />}
+      </Box>
       {leading}
       {label !== undefined && (
         <Text

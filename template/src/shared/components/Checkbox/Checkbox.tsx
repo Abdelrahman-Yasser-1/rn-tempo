@@ -36,7 +36,10 @@ export function Checkbox({
         onChange(!isChecked);
       }}
     >
-      <Box style={styles.box}>{isChecked && <Icon name="check" size={16} color="onPrimary" />}</Box>
+      {/* Always a view of its own: fading it must not move what is inside to another parent. */}
+      <Box collapsable={false} style={styles.box}>
+        {isChecked && <Icon name="check" size={16} color="onPrimary" />}
+      </Box>
       {label !== undefined && (
         <Text
           testID={testID ? `${testID}.label` : undefined}

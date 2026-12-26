@@ -5,6 +5,12 @@ import { renderWithProviders } from '@test-utils/renderWithProviders';
 import { Checkbox } from './Checkbox';
 
 describe('Checkbox', () => {
+  it('keeps the box a view of its own, so fading it moves no view on Android', async () => {
+    await renderWithProviders(<Checkbox checked onChange={jest.fn()} label="Accept" />);
+    const [box] = screen.getByRole('checkbox', { name: 'Accept' }).children;
+    expect(box).toHaveProp('collapsable', false);
+  });
+
   it('is an unchecked checkbox labelled by its label', async () => {
     await renderWithProviders(<Checkbox checked={false} onChange={jest.fn()} label="Accept" />);
     expect(screen.getByRole('checkbox', { name: 'Accept' })).not.toBeChecked();
