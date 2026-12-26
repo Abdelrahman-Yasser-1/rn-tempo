@@ -37,6 +37,15 @@ describe('TextArea', () => {
     expect(screen.getByText('4/4')).toBeOnTheScreen();
   });
 
+  it('keeps the counter away until the text is near the limit', async () => {
+    const { user } = await renderWithProviders(
+      <TextArea label="Notes" maxLength={10} counterFrom={8} defaultValue="abcdefg" />,
+    );
+    expect(screen.queryByText('7/10')).toBeNull();
+    await user.type(screen.getByLabelText('Notes'), 'h');
+    expect(screen.getByText('8/10')).toBeOnTheScreen();
+  });
+
   it('describes the count for screen readers', async () => {
     await renderWithProviders(<TextArea label="Notes" maxLength={10} value="abc" />);
     expect(screen.getByLabelText('3 of 10 characters')).toBeOnTheScreen();
