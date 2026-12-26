@@ -1,0 +1,37 @@
+---
+title: "ADR-035: The app lock is a door in front of the screens"
+description: Why the lock uses its own keychain entry, stays locked when the phone's screen lock is gone, and needs a small native module.
+---
+
+- Status: accepted
+- Date: 2026-12-26
+
+## Context
+
+An app that stays signed in is open to everybody who holds the unlocked phone. People expect a lock with Face ID or a fingerprint. There are two ways to build it: a door in front of the screens, or encryption of the stored data with a key that needs the person.
+
+## Decision
+
+- **A door.** The session and the stored data stay as they are. The docs say so in plain words.
+- **The phone decides who is there.** The app reads a keychain entry that needs a face, a fingerprint or the phone's code. There is no code of the app's own.
+- **An entry of its own.** The session tokens are never behind it: the app reads them at every start and in the background, and a changed fingerprint would end the session.
+- **Off by default for the person, on by default as a module.** Turning it on proves that the entry opens. Turning it off asks too.
+- **It stays locked when it cannot check.** If the screen lock was removed, the way on is to log out. An app that opened then would let anybody in who can change the phone's settings.
+- **It ends with the session.** The next person who signs in chooses for themselves.
+- **A small native module on each platform.** It reports leaving and returning, measures the time with a clock that the date does not change, and draws its own cover for the list of open apps. JavaScript is too slow for that: the list opens with a living picture of the app.
+- **The lock lies over the whole window,** also over dialogs. It uses `FullWindowOverlay` of `react-native-screens` on iOS and a `Modal` on Android.
+
+## Consequences
+
+- Somebody with special tools and full access to the phone's files is not stopped by the lock.
+- In split screen on Android the app stays in sight, because the person can use both apps at once.
+- On Android versions before 13, hiding the content also blocks screenshots while the lock is on.
+- `react-native-screens` is now also used by `features/app-lock`.
+- The template has two native modules of its own. They share one generated spec, `AppSpecs`, and each can be removed alone.
+
+## Alternatives
+
+- **Encrypt the storage with a key that needs the person:** real protection for the data. Every background task and every start would need the person, and a changed fingerprint would lose the data. The recipe shows it for one secret.
+- **`AppState` of React Native:** no native code. It cannot tell a permission question from leaving on Android, and it cannot cover the picture that iOS takes in time.
+- **A code of the app's own:** works on phones without a screen lock. It needs a way to reset it, a limit for wrong tries, and people choose the same code again.
+- **A library for local authentication:** one more dependency for what the keychain library already does, and it only answers yes or no.

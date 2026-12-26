@@ -48,8 +48,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.F3 "New version available" from `latestVersion`, once per version.
 
 ## Phase G: app lock (`ws18/g-app-lock`)
-- [ ] T18.G1 Module `app-lock`: Face ID, fingerprint or the phone's code, on start and after a chosen time away. Content is hidden in the app switcher.
-- [ ] T18.G2 (AC-Q-1) Manifest, CLI round trip, docs. The recipe for a single secret stays.
+- [x] T18.G1 Module `app-lock`: Face ID, fingerprint or the phone's code, on start and after a chosen time away. Content is hidden in the app switcher.
+- [x] T18.G2 (AC-Q-1) Manifest, CLI round trip, docs. The recipe for a single secret stays.
 
 ## Phase H: notification center (`ws18/h-notifications`)
 - [x] T18.H1 Server: tables, endpoints, and a notice after a password change. News that is switched on again shows what was sent in between, unread (ADR-034).
