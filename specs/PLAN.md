@@ -515,6 +515,7 @@ export const breakpoints = { xs: 0, sm: 360, md: 600, lg: 900, xl: 1200 } as con
 | `crashlytics` | off | Crashlytics crash reporting (`@react-native-firebase/crashlytics`) behind the provider-neutral `CrashReporter`; requires `firebase-core` |
 | `push-notifications` | off | FCM push (`@react-native-firebase/messaging`): token, contextual permission, foreground toast, `data.link` routing, Settings row |
 | `app-icons` | on | Settings picker for bundled launcher icons ([ADR-016](../docs/content/docs/adr/016-removable-app-icons.mdx)) |
+| `app-lock` | on | Lock with Face ID, a fingerprint or the phone's code ([ADR-035](../docs/content/docs/adr/035-app-lock.mdx)) |
 
 The template repo keeps **every** module present, `dynamic-forms` included. "Default" only sets the CLI prompt's preselection.
 
@@ -2440,5 +2441,5 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **C12:** the routes in the spec are new. A reset code is never part of a link.
     - **C10.2 and C11:** each new feature has a commit scope and a namespace: `account`, `notifications`, `help`, `app-lock`.
     - **C7.1:** `notification-center`, `help-center` and `app-lock` are new modules, on by default. `cms` and `file-picker` turn on by default.
-    - **C15:** the MMKV key `app.update-notice-version` keeps the last version that the person was told about.
+    - **C15:** the MMKV key `app.update-notice-version` keeps the last version that the person was told about. The MMKV key `app.lock-after` keeps the seconds away until the app locks, and the keychain entry `person-check` holds no secret.
     - **Default backend:** a new project talks to its own local backend over plain HTTP on `localhost`, not to dummyjson.com.

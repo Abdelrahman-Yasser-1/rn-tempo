@@ -15,6 +15,7 @@ No request. `personCheck` saves a keychain entry with `BIOMETRY_ANY_OR_DEVICE_PA
 
 `appLock.store` decides and nothing else does. `load` runs in the start step `app-lock`, after the session and before the first screen. A failure there stops the start, because opening without the lock would be wrong.
 
+- The native module draws a cover of its own when something else is in front. On Android the list of open apps does not pause the app, so `MainActivity` reports `onTopResumedActivityChanged`.
 - `leave` covers the app and `comeBack(ms)` lifts the cover or locks. The time comes from a clock that the date in the phone's settings does not change.
 - The phone's question can be a screen of its own on old Android phones. `isAsking` keeps it from counting as leaving. Being away for more than a minute counts all the same.
 - An unknown stored value counts as "right away". It never means "off".
