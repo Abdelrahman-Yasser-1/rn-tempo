@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ENV } from '@config/env';
+import { AppLockRow } from '@features/app-lock'; // @tempo-feature:app-lock
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
 import { SettingsGroup } from '@features/settings/components/SettingsGroup';
@@ -90,6 +91,9 @@ export function SettingsScreen() {
         />
       </SettingsGroup>
       <SettingsGroup title={t('groups.security')}>
+        {/* @tempo-feature:app-lock:start */}
+        <AppLockRow />
+        {/* @tempo-feature:app-lock:end */}
         <CrashReportsRow />
         <ListItem
           title={t('changePassword.title', { ns: 'account' })}

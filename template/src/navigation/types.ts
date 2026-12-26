@@ -34,6 +34,9 @@ export type SettingsStackParamList = {
   About: undefined;
   ChangePassword: undefined;
   DeleteAccount: undefined;
+  // @tempo-feature:app-lock:start
+  AppLock: undefined;
+  // @tempo-feature:app-lock:end
   // @tempo-feature:app-icons:start
   AppIcon: undefined;
   // @tempo-feature:app-icons:end

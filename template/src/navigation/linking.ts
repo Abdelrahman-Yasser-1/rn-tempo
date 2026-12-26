@@ -25,6 +25,9 @@ export const LINK_PATHS = {
   // @tempo-feature:app-icons:start
   AppIcon: 'settings/app-icon',
   // @tempo-feature:app-icons:end
+  // @tempo-feature:app-lock:start
+  AppLock: 'settings/app-lock',
+  // @tempo-feature:app-lock:end
   TextSize: 'settings/text-size',
   About: 'settings/about',
   ChangePassword: 'settings/change-password',
