@@ -20,6 +20,7 @@ export const FEATURE_NAMES = Object.freeze([
   'crashlytics',
   'app-icons',
   'app-lock',
+  'notification-center',
   'cms',
 ]);
 

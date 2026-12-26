@@ -18,6 +18,7 @@ export type FeatureName =
   | 'crashlytics'
   | 'app-icons'
   | 'app-lock'
+  | 'notification-center'
   | 'cms';
 
 export declare const FEATURE_NAMES: readonly FeatureName[];

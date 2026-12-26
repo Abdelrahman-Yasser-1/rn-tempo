@@ -46,6 +46,7 @@
     "firebase-core",
     "maestro",
     "maps",
+    "notification-center",
     "push-notifications",
     "samples",
     "ssl-pinning",
