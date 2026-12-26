@@ -24,6 +24,8 @@ The `maestro` module adds [Maestro](https://docs.maestro.dev) flows for the main
 | `deeplink-settings` | A link opened while signed out waits for sign-in, then opens its screen |
 | `frame-rate` | The debug menu shows the frame rate on top of every screen. The flow [measures it](/docs/architecture/frame-rate#measure-with-a-flow) while it changes tabs and, with the `samples` module, uses a list, a sheet and a form |
 
+The flows start with the seed of the local backend. A flow that removes something passes once, so delete `backend/.data/` and restart `yarn backend` before you run it again.
+
 ## Run them on Android
 
 Start an emulator, then:
