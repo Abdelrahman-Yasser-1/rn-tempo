@@ -1,0 +1,326 @@
+[
+  {
+    "person": 1,
+    "title": "Welcome to Tempo",
+    "body": "This is where messages from the team arrive. Swipe one away when you do not need it.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-11-29T11:35:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Complete your profile",
+    "body": "Add a photo and your name, so that others know who you are.",
+    "link": "profile",
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-11-30T19:10:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Choose your colors",
+    "body": "The app has four color themes, each in light and dark.",
+    "link": "settings/theme",
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-01T21:20:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "New categories",
+    "body": "We added furniture, groceries and perfume to the shop.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-02T17:25:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your email address is confirmed",
+    "body": "Thank you. You can now use it to sign in.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-02T23:00:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Weekend sale",
+    "body": "Take 20% off furniture until Sunday evening.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-03T02:10:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Order received",
+    "body": "Thank you. We are preparing order 10482.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-04T09:15:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your order is on its way",
+    "body": "Order 10482 left our store this morning.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-05T11:50:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Delivered",
+    "body": "Order 10482 was delivered. Enjoy it!",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-06T08:00:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Free delivery today",
+    "body": "Every order is delivered for free until midnight.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-06T13:05:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Refund sent",
+    "body": "The refund for order 10482 reaches you in three to five days.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-06T16:40:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "A new sign-in",
+    "body": "Somebody signed in to your account on a new phone. If it was not you, change your password.",
+    "link": "profile",
+    "topic": "account",
+    "read": false,
+    "createdAt": "2026-12-07T23:50:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Back in stock",
+    "body": "The desk lamp from your list is available again.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-09T01:55:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Price drop",
+    "body": "The kitchen scale costs less than last week.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-09T22:30:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Order received",
+    "body": "Thank you. We are preparing order 10619.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-10T03:40:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your order is on its way",
+    "body": "Order 10619 left our store this morning.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-10T06:45:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Delivered",
+    "body": "Order 10619 was delivered. Enjoy it!",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-11T14:20:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Autumn collection",
+    "body": "Warm colors and soft fabrics are in the shop now.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-12T16:30:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "We are closed on Friday",
+    "body": "Orders from Thursday evening leave our store on Saturday.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-13T12:35:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your address was changed",
+    "body": "The new address is used from your next order on.",
+    "link": "profile",
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-13T18:10:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Two for one",
+    "body": "Buy one candle and get the second one for free.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-13T21:20:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Order received",
+    "body": "Thank you. We are preparing order 10733.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-15T04:25:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Order 10733 is late",
+    "body": "The truck had a problem. Your order arrives one day later than planned. We are sorry.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-16T07:00:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Delivered",
+    "body": "Order 10733 was delivered. Enjoy it!",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-17T03:10:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Gift cards",
+    "body": "You can now send a gift card to a friend by email.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-17T08:15:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Rest your eyes",
+    "body": "The dark theme is easier to read in the evening.",
+    "link": "settings/theme",
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-17T11:50:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "New products",
+    "body": "Twelve products joined the shop this week.",
+    "link": null,
+    "topic": "news",
+    "read": true,
+    "createdAt": "2026-12-18T19:00:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Refund sent",
+    "body": "The refund for order 10733 reaches you in three to five days.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-19T21:05:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Winter sale",
+    "body": "Coats, scarves and boots cost up to half until the end of the month.",
+    "link": null,
+    "topic": "news",
+    "read": false,
+    "createdAt": "2026-12-20T17:40:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Order received",
+    "body": "Thank you. We are preparing order 10854.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-20T22:50:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Planned maintenance on Sunday night",
+    "body": "The shop is not available on Sunday from 02:00 to 04:00. Orders that you placed before are not affected, and you do not need to do anything. The app shows a message during this time and works again on its own as soon as we are done.",
+    "link": null,
+    "topic": "news",
+    "read": false,
+    "createdAt": "2026-12-21T01:55:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your order is on its way",
+    "body": "Order 10854 left our store this morning.",
+    "link": null,
+    "topic": "account",
+    "read": true,
+    "createdAt": "2026-12-22T09:30:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Your password was changed",
+    "body": "If it was not you, reset your password now and tell us.",
+    "link": "profile",
+    "topic": "account",
+    "read": false,
+    "createdAt": "2026-12-23T11:40:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Last day of the winter sale, with free delivery for every order over fifty dollars",
+    "body": "The offers end tonight at midnight.",
+    "link": null,
+    "topic": "news",
+    "read": false,
+    "createdAt": "2026-12-24T07:45:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Try a new look",
+    "body": "The app has new color themes. Choose the one you like.",
+    "link": "settings/theme",
+    "topic": "news",
+    "read": false,
+    "createdAt": "2026-12-24T13:20:00.000Z"
+  },
+  {
+    "person": 1,
+    "title": "Delivered",
+    "body": "Order 10854 was delivered. Enjoy it!",
+    "link": null,
+    "topic": "account",
+    "read": false,
+    "createdAt": "2026-12-24T16:30:00.000Z"
+  }
+]

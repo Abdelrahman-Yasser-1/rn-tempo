@@ -1,6 +1,6 @@
 # Local backend
 
-This folder is the app's local backend, served by [Mockrain](https://github.com/Abdelrahman-Yasser-1/mockrain): a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
+This folder is the app's local backend, served by [Mockrain](https://github.com/Abdelrahman-Yasser-1/mockrain): a real HTTP API (sign-in, refresh, profile, users, 100 products, OTP, app config, media upload, notifications, a stats handler and a "What's new" content type) that you edit in an app instead of in code.
 
 Sign in as `emilys` / `emilyspass`.
 
@@ -17,7 +17,7 @@ It keeps what you do in `.data/`. Delete that folder to start again from the see
 | Path           | Commit? | What it is                                                           |
 | -------------- | ------- | -------------------------------------------------------------------- |
 | `backend.json` | yes     | The definition: collections, endpoints, scenarios, users, content.   |
-| `seed/`        | yes     | Seed rows (`products.json`).                                         |
+| `seed/`        | yes     | Seed rows (`products.json`, `notifications.json`).                   |
 | `handlers/`    | yes     | JavaScript handlers for endpoints of type `handler`.                 |
 | `engine/`      | yes     | The pinned Mockrain package file that `package.json` installs.       |
 | `.data/`       | **no**  | The database, certificates, logs and uploads. It is git-ignored.     |
@@ -25,6 +25,15 @@ It keeps what you do in `.data/`. Delete that folder to start again from the see
 ## Removing the CMS module
 
 `tempo feature remove cms` deletes only the app's code (`src/services/cms`, `src/features/whats-new`, the `whats-new` locale files and the `CMS_*` env keys). It never edits this folder: the `announcement` content type and its seeds stay in `backend.json`, because the backend is shared infrastructure that other features or your team may use. Delete the content type here yourself if you no longer want it.
+
+## Notifications
+
+Emily has 36 notifications, 7 of them unread. A new account has none. The answers have the shape of the server in `server/api`, with two differences:
+
+- The texts are only in English. The server answers in the language of the app.
+- The switch for news is saved, but news stays in the list. The server hides it.
+
+To send yourself one, add a row to the collection `notifications` in the Mockrain app. `person` is the id of the user.
 
 ## Tests
 
