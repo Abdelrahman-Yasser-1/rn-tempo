@@ -53,6 +53,10 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
       return Promise.resolve();
     },
     get: (name: string) => Promise.resolve(pictures.get(name)),
+    remove(name: string) {
+      pictures.delete(name);
+      return Promise.resolve();
+    },
   };
   const app = createApp({
     env: settings,
@@ -69,6 +73,8 @@ export async function startApi(env: Readonly<Record<string, string>> = {}) {
     mails,
     mailer,
     media,
+    /** The files of the store, by name. */
+    pictures,
     now: () => new Date(now),
     /** Moves the API's clock forward. */
     wait(seconds: number) {
