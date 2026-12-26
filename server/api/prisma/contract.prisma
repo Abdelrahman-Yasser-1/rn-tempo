@@ -17,6 +17,7 @@ model User {
   firstName       String
   lastName        String
   gender          String    @default("")
+  /// The name of a `ProfilePhoto`, or an address somewhere else. Empty without a photo.
   image           String    @default("")
   emailVerifiedAt DateTime?
   disabledAt      DateTime?
@@ -28,6 +29,17 @@ model User {
   notifications   Notification[]
   receipts        NotificationReceipt[]
   supportMessages SupportMessage[]
+  photo           ProfilePhoto?
+}
+
+/// The photo that a person uploaded. The bytes are where `MEDIA_URL` says.
+model ProfilePhoto {
+  /// A random name with an extension. It is also the address, so nobody can guess one.
+  name      String   @id
+  type      String
+  userId    Int      @unique
+  createdAt DateTime @default(now()) @onCreate(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// One sign-in on one device. Revoking it signs that device out at once.
