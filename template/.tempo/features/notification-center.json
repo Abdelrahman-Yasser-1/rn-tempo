@@ -7,7 +7,10 @@
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
-    "src/locales/*/notifications.json"
+    "src/features/notifications/**",
+    "src/locales/*/notifications.json",
+    "src/test-utils/factories/notification.ts",
+    "src/test-utils/msw/notifications.ts"
   ],
   "dependencies": [],
   "devDependencies": [],
