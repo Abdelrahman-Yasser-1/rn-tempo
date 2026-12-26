@@ -63,10 +63,14 @@ export function useReadNotificationMutation() {
       return takeFromUnread(queryClient, id);
     },
     onError: (error, id, wasCounted) => {
+      if (!changes().readIds.has(id)) {
+        // Somebody signed out in the meantime.
+        return;
+      }
       if (isGone(error)) {
         // The team took it back.
         changes().hide(id);
-      } else if (changes().readIds.has(id)) {
+      } else {
         changes().markUnread(id);
         setUnread(queryClient, (unread) => (wasCounted === true ? unread + 1 : unread));
       }
@@ -87,12 +91,15 @@ export function useReadAllNotificationsMutation() {
       const { readUpTo } = changes();
       changes().setReadUpTo(newestId);
       await queryClient.cancelQueries({ queryKey: notificationKeys.unreadCount() });
+      const count = queryClient.getQueryData<UnreadCount>(notificationKeys.unreadCount());
       setUnread(queryClient, () => 0);
-      return { readUpTo };
+      return { readUpTo, unread: count?.unread };
     },
     onError: (error, newestId, context) => {
       if (changes().readUpTo === newestId) {
         changes().setReadUpTo(context?.readUpTo ?? 0);
+        // Without a connection it cannot be asked again.
+        setUnread(queryClient, (unread) => context?.unread ?? unread);
         showError(error);
       }
     },

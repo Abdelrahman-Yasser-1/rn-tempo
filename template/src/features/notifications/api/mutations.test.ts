@@ -192,6 +192,25 @@ describe('reading all', () => {
   });
 });
 
+describe('without any answer', () => {
+  test('AC-4: the number goes back too when it cannot be asked again', async () => {
+    serveNotifications(createNotifications(3));
+    const { result, unreadIds } = await renderEverything();
+    refuse('post', '/read-all');
+    refuse('get', '/unread-count');
+
+    await actAsync(() => {
+      result.current.readAll.mutate(3);
+    });
+
+    await waitFor(() => {
+      expect(result.current.readAll.isError).toBe(true);
+    });
+    expect(unreadIds()).toEqual([3, 2, 1]);
+    expect(result.current.unread).toBe(3);
+  });
+});
+
 describe('the unread number', () => {
   afterEach(() => {
     focusManager.setFocused();
@@ -212,10 +231,10 @@ describe('the unread number', () => {
     });
   });
 
-  test('AC-10: a late refusal does not change the number of the next person', async () => {
+  test.each([500, 404])('AC-10: a late %i changes nothing for the next person', async (status) => {
     serveNotifications(createNotifications(3));
     const { result, queryClient, unmount } = await renderEverything();
-    const release = holdAnswer('post', '/:id/read', {}, 500);
+    const release = holdAnswer('post', '/:id/read', {}, status);
     await actAsync(() => {
       result.current.read.mutate(2);
     });
@@ -228,6 +247,7 @@ describe('the unread number', () => {
     await settleRequests();
 
     expect(queryClient.getQueryData(['notifications', 'unread-count'])).toEqual({ unread: 5 });
+    expect(useChangesStore.getState().hiddenIds.size).toBe(0);
   });
 });
 
