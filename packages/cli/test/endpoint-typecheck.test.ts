@@ -35,9 +35,9 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo g endpoint on a copy of th
     await symlink(path.join(TEMPLATE_DIR, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
     const date = new Date('2026-03-04T12:00:00Z');
     await generateEndpoint('items.getItem', { projectDir: dir, date, path: '/items/:id' });
-    await generateEndpoint('items.updateItem', { projectDir: dir, date, method: 'PUT', path: '/items/:id' });
+    await generateEndpoint('items.updateThing', { projectDir: dir, date, method: 'PUT', path: '/things/:id' });
     await generateEndpoint('items.createThing', { projectDir: dir, date, method: 'POST', path: '/things' });
-    await generateEndpoint('items.removeItem', { projectDir: dir, date, method: 'DELETE', path: '/items/:id/remove' });
+    await generateEndpoint('items.removeThing', { projectDir: dir, date, method: 'DELETE', path: '/things/:id/remove' });
     await generateEndpoint('items.gadgets', { projectDir: dir, date, resource: true });
   });
   afterAll(async () => cleanup());
