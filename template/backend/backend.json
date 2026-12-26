@@ -244,6 +244,17 @@
       "wrap": "none"
     },
     {
+      "id": "auth.photo",
+      "type": "auth",
+      "action": "photo",
+      "method": "PUT",
+      "path": "/auth/me/photo",
+      "auth": "bearer",
+      "summary": "Set the own photo, or remove it with null",
+      "tags": ["auth"],
+      "wrap": "none"
+    },
+    {
       "id": "auth.forgotPassword",
       "type": "auth",
       "action": "forgotPassword",
