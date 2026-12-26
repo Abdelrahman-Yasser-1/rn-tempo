@@ -24,7 +24,15 @@ import {
   removeNotification,
   updateNotificationSettings,
 } from './notifications.ts';
-import { addProduct, getProduct, listProducts, searchProducts } from './products.ts';
+import {
+  addProduct,
+  getProduct,
+  listCategories,
+  listProducts,
+  removeProduct,
+  searchProducts,
+  updateProduct,
+} from './products.ts';
 import { sendSupportMessage } from './support.ts';
 import { addUser, updateUser } from './users.ts';
 
@@ -55,6 +63,9 @@ export const endpoints: readonly Endpoint[] = [
   searchProducts,
   getProduct,
   addProduct,
+  listCategories,
+  updateProduct,
+  removeProduct,
   getAppConfig,
   listContent,
   getContent,
