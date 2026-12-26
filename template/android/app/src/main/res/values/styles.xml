@@ -1,7 +1,15 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:textViewStyle">@style/AppText</item>
+    </style>
+
+    <!-- From Android 15 on, a text is drawn by the outline of its letters, but React Native measures
+         it by their advance. The outline is wider in Arabic, so the last word of a short text moved
+         to a second line that nobody sees. -->
+    <style name="AppText" parent="android:Widget.TextView">
+        <item name="android:useBoundsForWidth" tools:targetApi="35">false</item>
     </style>
 
     <style name="BootTheme" parent="Theme.BootSplash">
