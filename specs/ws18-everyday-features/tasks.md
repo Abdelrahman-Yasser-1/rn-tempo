@@ -54,7 +54,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 ## Phase H: notification center (`ws18/h-notifications`)
 - [x] T18.H1 Server: tables, endpoints, and a notice after a password change. News that is switched on again shows what was sent in between, unread (ADR-034).
 - [x] T18.H2 Portal: send to everybody or one person, in each language, and take it back. Support may look, but not send.
-- [ ] T18.H3 (AC-Q-1) App: list, unread count, mark as read, swipe away, settings. Module `notification-center`. ADR-034.
+- [x] T18.H3 (AC-Q-1) App: list, unread count, mark as read, swipe away, settings. Module `notification-center`. ADR-034.
 
 ## Phase I: help center (`ws18/i-help`)
 - [x] T18.I1 Server and portal: messages from people, open and done. Five in an hour for each person; every try counts (ADR-034).

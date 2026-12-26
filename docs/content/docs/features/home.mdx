@@ -20,7 +20,7 @@ The code is in `src/features/home/screens/HomeScreen`:
 - The name comes from `useMeQuery()`. Until that request answers, the stored user from `useCurrentUser()` is used.
 - `useRefreshOnFocus` loads the user again when the user returns to the tab.
 - The greeting passes the user's gender to the translation, because Arabic addresses a man and a woman differently. See [Languages](/docs/features/i18n).
-- Two parts belong to modules and go away with them: the "browse items" card (`samples`) and the "What's new" card (`cms`).
+- Three parts belong to modules and go away with them: the bell in the header ([`notification-center`](/docs/features/notification-center)), the "browse items" card (`samples`) and the "What's new" card (`cms`).
 
 Home is the `Home` route of the Home stack, inside the `HomeTab` tab. Its deep link path is `home`.
 
