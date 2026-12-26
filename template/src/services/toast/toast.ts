@@ -29,7 +29,18 @@ export type ToastShowOptions = {
   /** How long it stays on screen; defaults to 4 seconds. Ignored when `isFixed`. */
   durationMs?: number;
   onPress?: () => void;
+  /** Called once when the toast is gone: after its time, a swipe, an action, or another toast. */
+  onHide?: () => void;
 };
+
+/** `onHide` of the toast on the screen. The library forgets it when another toast takes the place. */
+let onHideShown: (() => void) | undefined;
+
+function notifyHidden(): void {
+  const onHide = onHideShown;
+  onHideShown = undefined;
+  onHide?.();
+}
 
 const DEFAULT_DURATION_MS = 4000;
 
@@ -45,7 +56,10 @@ function show({
   isFixed = false,
   durationMs = DEFAULT_DURATION_MS,
   onPress,
+  onHide,
 }: Readonly<ToastShowOptions>): void {
+  notifyHidden();
+  onHideShown = onHide;
   const extras: ToastExtras = { actions, isClosable };
   Toast.show({
     type,
@@ -54,6 +68,7 @@ function show({
     visibilityTime: durationMs,
     autoHide: !isFixed,
     onPress,
+    onHide: notifyHidden,
     props: extras,
   });
 }

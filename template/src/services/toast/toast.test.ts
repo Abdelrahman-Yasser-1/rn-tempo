@@ -76,4 +76,31 @@ describe('toast', () => {
     expect(show).toHaveBeenNthCalledWith(1, expect.objectContaining({ autoHide: true }));
     expect(show).toHaveBeenNthCalledWith(2, expect.objectContaining({ autoHide: false }));
   });
+
+  describe('onHide', () => {
+    /** What the library does when the toast on the screen goes away. */
+    const hideLast = (show: jest.SpyInstance) => {
+      (show.mock.lastCall as [{ onHide: () => void }])[0].onHide();
+    };
+
+    it('is called once when the toast goes away', () => {
+      const show = jest.spyOn(Toast, 'show').mockReturnValue(undefined);
+      const onHide = jest.fn();
+      toast.show({ title: 'Removed', onHide });
+      expect(onHide).not.toHaveBeenCalled();
+      hideLast(show);
+      hideLast(show);
+      expect(onHide).toHaveBeenCalledTimes(1);
+    });
+
+    it('is called when another toast takes the place, which the library does not tell', () => {
+      const show = jest.spyOn(Toast, 'show').mockReturnValue(undefined);
+      const onHide = jest.fn();
+      toast.show({ title: 'Removed', onHide });
+      toast.show({ title: 'Saved' });
+      expect(onHide).toHaveBeenCalledTimes(1);
+      hideLast(show);
+      expect(onHide).toHaveBeenCalledTimes(1);
+    });
+  });
 });
