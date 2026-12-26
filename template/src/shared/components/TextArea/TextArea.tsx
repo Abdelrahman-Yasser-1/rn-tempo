@@ -15,6 +15,7 @@ const DEFAULT_LINES = 4;
 export function TextArea({
   maxLength = DEFAULT_MAX_LENGTH,
   numberOfLines = DEFAULT_LINES,
+  counterFrom = 0,
   value,
   defaultValue,
   onChangeText,
@@ -36,15 +37,17 @@ export function TextArea({
         testID={testID}
         onChangeText={handlers.onChangeText}
       />
-      <Text
-        testID={testID ? `${testID}.counter` : undefined}
-        variant="caption"
-        color="textSecondary"
-        style={styles.counter}
-        accessibilityLabel={t('field.characterCount', { current: length, max: maxLength })}
-      >
-        {`${String(length)}/${String(maxLength)}`}
-      </Text>
+      {length >= counterFrom && (
+        <Text
+          testID={testID ? `${testID}.counter` : undefined}
+          variant="caption"
+          color="textSecondary"
+          style={styles.counter}
+          accessibilityLabel={t('field.characterCount', { current: length, max: maxLength })}
+        >
+          {`${String(length)}/${String(maxLength)}`}
+        </Text>
+      )}
     </Box>
   );
 }

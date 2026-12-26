@@ -30,6 +30,7 @@ export const States: Story = {
       <TextArea {...args} readOnly value="Read-only text that can still be selected." />
       <TextArea {...args} disabled value="Disabled" />
       <TextArea {...args} defaultValue="Starts with some text" />
+      <TextArea {...args} counterFrom={100} helperText="Counts from 100 characters on." />
     </Column>
   ),
 };
