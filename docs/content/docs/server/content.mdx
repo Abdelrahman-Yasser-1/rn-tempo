@@ -48,7 +48,8 @@ A type is a list of fields. The template comes with `announcement` and `help-art
 | `select` | One of the options that the type lists |
 
 - A field keeps its name and kind. Its label, its options, and whether it is required can change.
-- The app asks for a type by its name. The template shows only `announcement`; build a screen for your own types with [`useCmsEntries`](/docs/features/cms).
+- The app asks for a type by its name. The template shows `announcement` under What's new and `help-article` in the [help center](/docs/features/help-center). Build a screen for your own types with [`useCmsEntries`](/docs/features/cms).
+- The slug of a `help-article` decides its group in the app: `account-change-password` is under "Your account". See [Groups](/docs/features/help-center#groups).
 - The fields of `announcement` are locked, because the app reads them. You can add fields next to them.
 - A type can be removed when it has no entries.
 
