@@ -142,6 +142,235 @@
           }
         }
       ]
+    },
+    {
+      "name": "help_article",
+      "label": "Help article",
+      "localized": true,
+      "fields": [
+        {
+          "name": "title",
+          "type": "string",
+          "label": "Title",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "richText",
+          "label": "Text (Markdown)",
+          "required": true
+        }
+      ],
+      "seed": [
+        {
+          "slug": "account-reset-password",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "I forgot my password. What can I do?",
+              "body": "1. Choose **Forgot password?** on the sign-in screen.\n2. Enter your email. We send you a code.\n3. Enter the code, then choose a new password.\n\nAfter that, sign in again on all your devices."
+            },
+            "ar": {
+              "title": "نسيت كلمة المرور. ماذا أفعل؟",
+              "body": "1. اختر **نسيت كلمة المرور؟** في شاشة تسجيل الدخول.\n2. أدخل بريدك الإلكتروني. سنرسل إليك رمزًا.\n3. أدخل الرمز، ثم اختر كلمة مرور جديدة.\n\nبعد ذلك سجّل الدخول من جديد على كل أجهزتك."
+            },
+            "es": {
+              "title": "He olvidado mi contraseña. ¿Qué puedo hacer?",
+              "body": "1. Elige **¿Olvidaste tu contraseña?** en la pantalla de inicio de sesión.\n2. Escribe tu correo electrónico. Te enviamos un código.\n3. Escribe el código y elige una contraseña nueva.\n\nDespués, vuelve a iniciar sesión en todos tus dispositivos."
+            },
+            "de": {
+              "title": "Ich habe mein Passwort vergessen. Was kann ich tun?",
+              "body": "1. Wähle **Passwort vergessen?** auf dem Anmeldebildschirm.\n2. Gib deine E-Mail-Adresse ein. Wir senden dir einen Code.\n3. Gib den Code ein und wähle ein neues Passwort.\n\nMelde dich danach auf allen Geräten neu an."
+            },
+            "fr": {
+              "title": "J'ai oublié mon mot de passe. Que faire ?",
+              "body": "1. Choisissez **Mot de passe oublié ?** sur l'écran de connexion.\n2. Saisissez votre e-mail. Nous vous envoyons un code.\n3. Saisissez le code, puis choisissez un nouveau mot de passe.\n\nEnsuite, reconnectez-vous sur tous vos appareils."
+            }
+          }
+        },
+        {
+          "slug": "account-change-password",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "How do I change my password?",
+              "body": "Open **Settings**, then **Change password**. Enter your current password and the new one.\n\nYou stay signed in on this phone. Your other devices are signed out."
+            },
+            "ar": {
+              "title": "كيف أغيّر كلمة المرور؟",
+              "body": "افتح **الإعدادات** ثم **تغيير كلمة المرور**. أدخل كلمة المرور الحالية ثم الجديدة.\n\nستبقى مسجّل الدخول على هذا الهاتف، وسيُسجَّل خروجك من أجهزتك الأخرى."
+            },
+            "es": {
+              "title": "¿Cómo cambio mi contraseña?",
+              "body": "Abre **Ajustes** y después **Cambiar contraseña**. Escribe tu contraseña actual y la nueva.\n\nTu sesión sigue abierta en este teléfono y se cierra en tus otros dispositivos."
+            },
+            "de": {
+              "title": "Wie ändere ich mein Passwort?",
+              "body": "Öffne **Einstellungen** und dann **Passwort ändern**. Gib dein aktuelles und das neue Passwort ein.\n\nAuf diesem Telefon bleibst du angemeldet. Auf deinen anderen Geräten wirst du abgemeldet."
+            },
+            "fr": {
+              "title": "Comment changer mon mot de passe ?",
+              "body": "Ouvrez **Réglages**, puis **Changer le mot de passe**. Saisissez votre mot de passe actuel, puis le nouveau.\n\nVous restez connecté sur ce téléphone. Vos autres appareils sont déconnectés."
+            }
+          }
+        },
+        {
+          "slug": "account-edit-profile",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "How do I change my name or email?",
+              "body": "Open **Profile**, then **Edit profile**. Change your name or email and choose **Save**."
+            },
+            "ar": {
+              "title": "كيف أغيّر اسمي أو بريدي الإلكتروني؟",
+              "body": "افتح **الملف الشخصي** ثم **تعديل الملف الشخصي**. غيّر اسمك أو بريدك الإلكتروني، ثم اختر **حفظ**."
+            },
+            "es": {
+              "title": "¿Cómo cambio mi nombre o mi correo?",
+              "body": "Abre **Perfil** y después **Editar perfil**. Cambia tu nombre o tu correo electrónico y elige **Guardar**."
+            },
+            "de": {
+              "title": "Wie ändere ich meinen Namen oder meine E-Mail-Adresse?",
+              "body": "Öffne **Profil** und dann **Profil bearbeiten**. Ändere deinen Namen oder deine E-Mail-Adresse und wähle **Speichern**."
+            },
+            "fr": {
+              "title": "Comment changer mon nom ou mon e-mail ?",
+              "body": "Ouvrez **Profil**, puis **Modifier le profil**. Changez votre nom ou votre e-mail, puis choisissez **Enregistrer**."
+            }
+          }
+        },
+        {
+          "slug": "privacy-app-lock",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "Can I lock the app?",
+              "body": "Yes. Open **Settings**, then **App lock**, and turn it on. The app then opens with your face, your fingerprint or your phone's code.\n\nYou can choose how long you can be away before it locks. Your phone needs a screen lock for this."
+            },
+            "ar": {
+              "title": "هل يمكنني قفل التطبيق؟",
+              "body": "نعم. افتح **الإعدادات** ثم **قفل التطبيق** وشغّله. بعد ذلك يُفتح التطبيق بوجهك أو بصمتك أو رمز هاتفك.\n\nيمكنك اختيار المدة التي تغيب فيها قبل أن يُقفل. يجب أن يكون لهاتفك قفل شاشة."
+            },
+            "es": {
+              "title": "¿Puedo bloquear la app?",
+              "body": "Sí. Abre **Ajustes** y después **Bloqueo de la app**, y actívalo. La app se abre entonces con tu cara, tu huella o el código del teléfono.\n\nPuedes elegir cuánto tiempo puedes estar fuera antes de que se bloquee. Tu teléfono necesita un bloqueo de pantalla."
+            },
+            "de": {
+              "title": "Kann ich die App sperren?",
+              "body": "Ja. Öffne **Einstellungen** und dann **App-Sperre** und schalte sie ein. Die App öffnet sich dann mit deinem Gesicht, deinem Fingerabdruck oder dem Code deines Telefons.\n\nDu kannst wählen, wie lange du weg sein darfst, bevor sie sich sperrt. Dein Telefon braucht dafür eine Bildschirmsperre."
+            },
+            "fr": {
+              "title": "Puis-je verrouiller l'application ?",
+              "body": "Oui. Ouvrez **Réglages**, puis **Verrouillage de l’app**, et activez-le. L'application s'ouvre alors avec votre visage, votre empreinte ou le code du téléphone.\n\nVous choisissez combien de temps vous pouvez vous absenter avant qu'elle se verrouille. Votre téléphone doit avoir un verrouillage d'écran."
+            }
+          }
+        },
+        {
+          "slug": "privacy-delete-account",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "How do I delete my account?",
+              "body": "Open **Settings**, then **Delete account**. Enter your password and confirm.\n\nThis deletes your account and everything saved in it. It can't be undone."
+            },
+            "ar": {
+              "title": "كيف أحذف حسابي؟",
+              "body": "افتح **الإعدادات** ثم **حذف الحساب**. أدخل كلمة المرور ثم أكّد.\n\nسيُحذف حسابك وكل ما حُفظ فيه، ولا يمكن التراجع عن ذلك."
+            },
+            "es": {
+              "title": "¿Cómo elimino mi cuenta?",
+              "body": "Abre **Ajustes** y después **Eliminar cuenta**. Escribe tu contraseña y confirma.\n\nSe eliminan tu cuenta y todo lo que hay guardado en ella. No se puede deshacer."
+            },
+            "de": {
+              "title": "Wie lösche ich mein Konto?",
+              "body": "Öffne **Einstellungen** und dann **Konto löschen**. Gib dein Passwort ein und bestätige.\n\nDein Konto und alles, was darin gespeichert ist, wird gelöscht. Das lässt sich nicht rückgängig machen."
+            },
+            "fr": {
+              "title": "Comment supprimer mon compte ?",
+              "body": "Ouvrez **Réglages**, puis **Supprimer le compte**. Saisissez votre mot de passe et confirmez.\n\nVotre compte et tout ce qu'il contient sont supprimés. C'est définitif."
+            }
+          }
+        },
+        {
+          "slug": "app-language",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "How do I change the language?",
+              "body": "Open **Settings**, then **Language**, and choose one of the five languages. The app may restart."
+            },
+            "ar": {
+              "title": "كيف أغيّر اللغة؟",
+              "body": "افتح **الإعدادات** ثم **اللغة**، واختر إحدى اللغات الخمس. قد يُعاد تشغيل التطبيق."
+            },
+            "es": {
+              "title": "¿Cómo cambio el idioma?",
+              "body": "Abre **Ajustes** y después **Idioma**, y elige uno de los cinco idiomas. Es posible que la app se reinicie."
+            },
+            "de": {
+              "title": "Wie ändere ich die Sprache?",
+              "body": "Öffne **Einstellungen** und dann **Sprache** und wähle eine der fünf Sprachen. Die App startet dabei vielleicht neu."
+            },
+            "fr": {
+              "title": "Comment changer la langue ?",
+              "body": "Ouvrez **Réglages**, puis **Langue**, et choisissez l'une des cinq langues. L'application peut redémarrer."
+            }
+          }
+        },
+        {
+          "slug": "app-colors-and-text-size",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "Can I change the colors or the size of the text?",
+              "body": "Yes, both are in **Settings**:\n\n- **Theme** changes the colors. Choose light, dark, or the same as your phone.\n- **Text size** makes the text smaller or larger."
+            },
+            "ar": {
+              "title": "هل يمكنني تغيير الألوان أو حجم النص؟",
+              "body": "نعم، كلاهما في **الإعدادات**:\n\n- **المظهر** يغيّر الألوان. اختر الفاتح أو الداكن أو مثل هاتفك.\n- **حجم النص** يصغّر النص أو يكبّره."
+            },
+            "es": {
+              "title": "¿Puedo cambiar los colores o el tamaño del texto?",
+              "body": "Sí, ambos están en **Ajustes**:\n\n- **Tema** cambia los colores. Elige claro, oscuro o igual que tu teléfono.\n- **Tamaño del texto** hace el texto más pequeño o más grande."
+            },
+            "de": {
+              "title": "Kann ich die Farben oder die Textgröße ändern?",
+              "body": "Ja, beides findest du in den **Einstellungen**:\n\n- **Design** ändert die Farben. Wähle hell, dunkel oder wie dein Telefon.\n- **Textgröße** macht den Text kleiner oder größer."
+            },
+            "fr": {
+              "title": "Puis-je changer les couleurs ou la taille du texte ?",
+              "body": "Oui, les deux sont dans **Réglages** :\n\n- **Thème** change les couleurs. Choisissez clair, sombre ou comme votre téléphone.\n- **Taille du texte** rend le texte plus petit ou plus grand."
+            }
+          }
+        },
+        {
+          "slug": "app-whats-new",
+          "status": "published",
+          "values": {
+            "en": {
+              "title": "Where can I read what is new?",
+              "body": "Open **Home**, then **What's new**. The newest message is on top."
+            },
+            "ar": {
+              "title": "أين أقرأ عن الجديد؟",
+              "body": "افتح **الرئيسية** ثم **ما الجديد**. أحدث رسالة في الأعلى."
+            },
+            "es": {
+              "title": "¿Dónde puedo leer las novedades?",
+              "body": "Abre **Inicio** y después **Novedades**. El mensaje más reciente está arriba."
+            },
+            "de": {
+              "title": "Wo lese ich, was es Neues gibt?",
+              "body": "Öffne **Start** und dann **Neuigkeiten**. Die neueste Nachricht steht oben."
+            },
+            "fr": {
+              "title": "Où lire les nouveautés ?",
+              "body": "Ouvrez **Accueil**, puis **Nouveautés**. Le message le plus récent est en haut."
+            }
+          }
+        }
+      ]
     }
   ],
   "collections": [
