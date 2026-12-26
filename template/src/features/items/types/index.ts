@@ -62,9 +62,29 @@ export const CreateItemSchema = z.object({
   // @tempo-feature:maps:end
 });
 
+// t('item.stockInvalid', { ns: 'validation', defaultValue: 'Enter a number of 0 or more.' })
+export const EditItemSchema = CreateItemSchema.pick({
+  title: true,
+  price: true,
+  description: true,
+  category: true,
+}).extend({
+  stock: z.number('item.stockInvalid').int('item.stockInvalid').min(0, 'item.stockInvalid'),
+});
+
 /** The answer is the new item. The app only needs to know that there is one. */
 export const CreatedItemSchema = z.object({ id: z.number() });
 
 /** The form values: `price` is typed text until the schema coerces it. `tags` hold the ids of `ITEM_TAGS`. */
 export type CreateItemInput = z.input<typeof CreateItemSchema>;
 export type CreateItem = z.output<typeof CreateItemSchema>;
+
+/** The edit form: `price` is typed text until the schema coerces it. */
+export type EditItemInput = z.input<typeof EditItemSchema>;
+export type EditItem = z.output<typeof EditItemSchema>;
+
+/** The ways to sort the list. `default` is the order of the server. */
+export type ItemSort = 'default' | 'title' | 'priceLow' | 'priceHigh' | 'rating';
+
+/** What the list shows. */
+export type ItemFilters = Readonly<{ q: string; category?: string; sort?: ItemSort }>;

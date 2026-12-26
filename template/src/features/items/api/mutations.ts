@@ -1,11 +1,38 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { getErrorMessageKey } from '@services/http/errors';
+import { getErrorMessageKey, normalizeError } from '@services/http/errors';
 import { toast } from '@services/toast/toast';
 
-import { createItem } from './items.api';
+import { createItem, deleteItem, updateItem } from './items.api';
 import { itemKeys } from './keys';
+
+/** Loads the list and its categories again: an item can be the first or the last one of its category. */
+async function refreshLists(queryClient: QueryClient): Promise<void> {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: itemKeys.lists() }),
+    queryClient.invalidateQueries({ queryKey: itemKeys.categories() }),
+  ]);
+}
+
+function useErrorToast() {
+  const { t } = useTranslation('errors');
+  return (error: unknown) => {
+    toast.show({ type: 'error', title: t(getErrorMessageKey(error)) });
+  };
+}
+
+/** Says what went wrong. An item that is already gone also leaves the list. */
+function useChangeError() {
+  const queryClient = useQueryClient();
+  const showError = useErrorToast();
+  return (error: unknown) => {
+    showError(error);
+    if (normalizeError(error).status === 404) {
+      void refreshLists(queryClient);
+    }
+  };
+}
 
 export function useCreateItemMutation() {
   const queryClient = useQueryClient();
@@ -15,10 +42,43 @@ export function useCreateItemMutation() {
     mutationFn: createItem,
     onSuccess: async () => {
       toast.show({ type: 'success', title: t('create.success') });
-      await queryClient.invalidateQueries({ queryKey: itemKeys.lists() });
+      await refreshLists(queryClient);
     },
-    onError: (error) => {
-      toast.show({ type: 'error', title: t(getErrorMessageKey(error), { ns: 'errors' }) });
+    onError: useErrorToast(),
+  });
+}
+
+/** Changes an item. The details show the answer right away, the list loads again. */
+export function useUpdateItemMutation() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation('items');
+
+  return useMutation({
+    mutationFn: updateItem,
+    onSuccess: (item) => {
+      queryClient.setQueryData(itemKeys.detail(item.id), item);
+      toast.show({ type: 'success', title: t('edit.success') });
+      void refreshLists(queryClient);
     },
+    onError: useChangeError(),
+  });
+}
+
+/** Deletes an item. Its details stay in the cache, because their screen still shows while it closes. */
+export function useDeleteItemMutation() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation('items');
+
+  return useMutation({
+    mutationFn: deleteItem,
+    onSuccess: async (item) => {
+      toast.show({ type: 'success', title: t('delete.success') });
+      void refreshLists(queryClient);
+      await queryClient.invalidateQueries({
+        queryKey: itemKeys.detail(item.id),
+        refetchType: 'none',
+      });
+    },
+    onError: useChangeError(),
   });
 }

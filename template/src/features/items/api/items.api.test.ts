@@ -7,7 +7,7 @@ import { useNetworkStore } from '@services/network/network';
 import { server } from '@test-utils/msw/server';
 import { createTestQueryClient } from '@test-utils/renderWithProviders';
 
-import { fetchItems } from './items.api';
+import { fetchItemCategories, fetchItems } from './items.api';
 import { useItemsInfiniteQuery } from './queries';
 
 const requested: string[] = [];
@@ -49,12 +49,34 @@ describe('fetchItems', () => {
     expect(page.products.every((item) => item.title.includes('Product 1'))).toBe(true);
   });
 
+  test('AC-8: a category and a way to sort go along, also with a search', async () => {
+    const page = await fetchItems({ q: '', category: 'beauty', sort: 'priceHigh', skip: 0 });
+    await fetchItems({ q: 'lamp', category: 'beauty', sort: 'title', skip: 0 });
+
+    expect(requested).toEqual([
+      '/products?category=beauty&sortBy=price&order=desc&limit=20&skip=0',
+      '/products/search?q=lamp&category=beauty&sortBy=title&order=asc&limit=20&skip=0',
+    ]);
+    const prices = page.products.map((item) => item.price);
+    expect(page.products.every((item) => item.category === 'beauty')).toBe(true);
+    expect(prices).toEqual([...prices].sort((a, b) => b - a));
+  });
+
   test('the page size can be overridden', async () => {
     const page = await fetchItems({ q: '', skip: 0, limit: 5 });
 
     expect(requested).toEqual(['/products?limit=5&skip=0']);
     expect(page.products).toHaveLength(5);
   });
+});
+
+test('AC-8: the categories come from the server, each once', async () => {
+  await expect(fetchItemCategories()).resolves.toEqual([
+    'beauty',
+    'fragrances',
+    'furniture',
+    'groceries',
+  ]);
 });
 
 describe('useItemsInfiniteQuery paging', () => {
@@ -71,7 +93,9 @@ describe('useItemsInfiniteQuery paging', () => {
   test('AC-1: the next page starts after the last loaded item and stops at the total', async () => {
     // The catalog holds 100 items, so 20-item pages end exactly at skip 80.
     // Spreading reads every field during render, so the hook re-renders as pages arrive.
-    const { result } = await renderHook(() => ({ ...useItemsInfiniteQuery('') }), { wrapper });
+    const { result } = await renderHook(() => ({ ...useItemsInfiniteQuery({ q: '' }) }), {
+      wrapper,
+    });
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
