@@ -57,3 +57,12 @@ Write one key per plural form that the language needs, using the i18next suffixe
 7. **Check.** Run `yarn i18n:check`, then `yarn verify`. Look at the app in the new language: long words in buttons and tabs are the usual problem.
 
 For a language that is written right to left, set `isRTL: true` and test the layout on a device; switching to or from it restarts the app.
+
+## Arabic letters on a screen
+
+Four things keep Arabic text whole. Keep them when you change the type scale, the font or the Android theme:
+
+- **Dots below a letter.** The shared `Text` has `overflow: 'visible'`. React Native hides what leaves the box of a text, and the font reaches lower than the line heights. Without this, a final ya loses its dots.
+- **The last word on Android.** `AppText` in `res/values/styles.xml` switches off `useBoundsForWidth`. From Android 15 on, Android lays text out by the outline of its letters, and React Native measures it by their advance. The outline is wider in Arabic, so the last word of a short label moved to a second line that nobody sees.
+- **Prices.** `formatCurrency` puts an invisible left-to-right mark after a symbol such as `US$`. Without it, the `$` stands on the other side of the letters.
+- **Text fields on iPhones.** `inputAlignment` starts them at the right. iOS follows the language of the phone, not the one chosen in the app.
