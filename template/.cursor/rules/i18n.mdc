@@ -11,7 +11,7 @@ alwaysApply: false
 No hard-coded user-facing strings. Every string is a key in every language: `en`, `ar`, `es`, `de` and `fr`.
 
 - Files: `src/locales/<lang>/<ns>.json`, one per namespace per language. Languages: `en` (default, fallback), `ar` (RTL), `es`, `de` and `fr`. `es`, `de` and `fr` are drafts until signed off in `src/locales/TRANSLATIONS.md`. The registry is `LANGUAGES` in `src/services/i18n/languages.ts` (code, native name, `isRTL`); adding a language is described in the docs page features/i18n.
-- Namespaces: `common`, `errors`, `validation`, `auth`, `home`, `profile`, `settings`, `items`, `app`, `forms`. A new feature adds its own namespace file in **every** language.
+- Namespaces: `common`, `errors`, `validation`, `auth`, `home`, `profile`, `settings`, `items`, `app`, `forms`, `account`, `notifications`, `app-lock`. A new feature adds its own namespace file in **every** language.
 - Key format: nested camelCase, e.g. `login.submitButton` in namespace `auth`.
 - In code: string keys, `t('login.submitButton')` after `useTranslation('auth')`, or `t('login.submitButton', { ns: 'auth' })`. Types come from `src/services/i18n/i18next.d.ts` (`CustomTypeOptions` with `resources` typeof `en`), so a missing or renamed key is a type error. Do not use the selector form `t(($) => $.a.b)`; it is a lint error (`rn-tempo/restricted-syntax`).
 - **No dynamic keys.** A template-literal key such as ``t(`status.${s}`)`` is a lint error: it loses type safety and the extractor cannot see it. Map values to keys with an `as const` object, e.g. `const STATUS_KEYS = { open: 'status.open', closed: 'status.closed' } as const satisfies Record<Status, ParseKeys<'items'>>`, then `t(STATUS_KEYS[status], { ns: 'items' })`.
