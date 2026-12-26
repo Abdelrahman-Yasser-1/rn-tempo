@@ -42,6 +42,7 @@ describe('i18n resources', () => {
       expect.arrayContaining([
         'account',
         'app',
+        'app-lock', // @tempo-feature:app-lock
         'auth',
         'common',
         'errors',

@@ -1,0 +1,23 @@
+{
+  "cancel": "Cancel",
+  "description": "Open the app with your face, your fingerprint or your phone's code. The app also shows nothing in the list of open apps.",
+  "lockAfter": {
+    "fifteenMinutes": "15 minutes away",
+    "fiveMinutes": "5 minutes away",
+    "now": "Right away",
+    "oneMinute": "1 minute away",
+    "title": "Lock the app after"
+  },
+  "locked": {
+    "logout": "Log out",
+    "noScreenLock": "This phone can no longer check that it is you, because its screen lock was changed or removed. Log out and sign in again to use the app.",
+    "title": "The app is locked",
+    "unlock": "Unlock"
+  },
+  "noScreenLock": "Set a code, a face or a fingerprint in your phone's settings first.",
+  "off": "Off",
+  "on": "On",
+  "prompt": "Unlock the app",
+  "switch": "Lock the app",
+  "title": "App lock"
+}
