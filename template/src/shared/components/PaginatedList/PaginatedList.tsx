@@ -11,6 +11,12 @@ import type { PaginatedListProps } from './types';
 import { usePaginatedList } from './usePaginatedList';
 
 /**
+ * The list keeps the rows on the screen where they are when others arrive above them. Somebody this
+ * close to the top wants to see the new row instead: after a refresh, or when Undo brings one back.
+ */
+const KEEP_POSITION = { autoscrollToTopThreshold: 20 };
+
+/**
  * FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an
  * error state with retry, an empty state, a footer spinner while the next page loads, paging at
  * the end of the list and pull-to-refresh. Rows pass under the tab bar, and the last one ends above
@@ -46,6 +52,7 @@ export function PaginatedList<TItem, TPage>({
       onEndReachedThreshold={0.5}
       refreshing={isRefreshing}
       onRefresh={onRefresh}
+      maintainVisibleContentPosition={KEEP_POSITION}
       // Above a search field, the first tap must open the row instead of only closing the keyboard.
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: insets.bottom }}
