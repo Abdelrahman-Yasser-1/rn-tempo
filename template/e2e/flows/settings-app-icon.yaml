@@ -21,7 +21,8 @@ tags:
     file: ../subflows/assert-chosen.yaml
     env:
       ID: app-icon.option-forest
-# The app still starts from its new icon, and remembers it.
+# The launcher changes once the app is left. The app then starts from its new icon, and remembers it.
+- pressKey: home
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -42,3 +43,5 @@ tags:
     file: ../subflows/assert-chosen.yaml
     env:
       ID: app-icon.option-default
+# Leaves the first icon on the launcher for the next flow.
+- pressKey: home
