@@ -10,6 +10,7 @@ export const SENSITIVE_ENDPOINTS: readonly string[] = [
   '/auth/me',
   '/users/add',
   '/users/:id',
+  '/support/messages', // @tempo-feature:help-center
 ];
 
 const SEGMENT = '[^/?#]+';

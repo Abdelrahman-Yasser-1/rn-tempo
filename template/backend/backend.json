@@ -932,6 +932,24 @@
       "method": "PUT",
       "summary": "Choose what I want to get",
       "wrap": "none"
+    },
+    {
+      "id": "support.send",
+      "type": "handler",
+      "method": "POST",
+      "path": "/support/messages",
+      "file": "handlers/support-message.js",
+      "auth": "bearer",
+      "faults": {
+        "rateLimit": {
+          "requests": 5,
+          "perSeconds": 3600,
+          "key": "user"
+        }
+      },
+      "summary": "Write to the team (checks the message, keeps nothing)",
+      "tags": ["support"],
+      "wrap": "none"
     }
   ]
 }

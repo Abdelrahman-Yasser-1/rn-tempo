@@ -15,6 +15,7 @@ describe('isSensitiveEndpoint', () => {
     '/auth/new-endpoint',
     '/auth/login-history',
     '/Users/Add',
+    '/support/messages', // @tempo-feature:help-center
   ])('flags %s', (url) => {
     expect(isSensitiveEndpoint(url)).toBe(true);
   });
@@ -45,6 +46,7 @@ describe('sensitiveEndpointPatterns', () => {
     'POST https://api.test/users/add/',
     'POST https://api.test/AUTH/login?x=1',
     'GET https://api.test/auth/new-endpoint',
+    'POST https://api.test/v1/support/messages', // @tempo-feature:help-center
   ])('matches %s', (line) => {
     expect(matches(line)).toBe(true);
   });
