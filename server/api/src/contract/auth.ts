@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineEndpoint } from './endpoint.ts';
+import { PICTURE_BODY_LIMIT, pictureData } from './picture.ts';
 import { emailInput, passwordInput, usernameInput, UserSchema } from './users.ts';
 
 const tokens = { accessToken: z.string(), refreshToken: z.string() };
@@ -139,6 +140,20 @@ export const changePassword = defineEndpoint({
 });
 
 /** A POST, because some proxies drop the body of a DELETE. */
+export const setPhoto = defineEndpoint({
+  id: 'auth.setPhoto',
+  method: 'put',
+  path: '/auth/me/photo',
+  summary: 'Set the own photo, or remove it with `null`. PNG, JPEG, WebP or GIF of up to 5 MB',
+  tag: 'auth',
+  access: 'user',
+  body: z.object({ data: pictureData.nullable() }),
+  bodyLimit: PICTURE_BODY_LIMIT,
+  status: 200,
+  response: UserSchema,
+  problems: { 413: 'The photo is too large', ...TOO_MANY },
+});
+
 export const deleteAccount = defineEndpoint({
   id: 'auth.deleteAccount',
   method: 'post',

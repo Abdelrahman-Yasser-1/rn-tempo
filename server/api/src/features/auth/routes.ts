@@ -8,12 +8,14 @@ import {
   refresh,
   resendCode,
   resetPassword,
+  setPhoto,
   verifyCode,
 } from '../../contract/auth.ts';
 import type { Mount } from '../../shared/mount.ts';
 import { Problem } from '../../shared/problem.ts';
 import { requestLanguage } from '../../shared/language.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
+import { withPhotoUrl, type Photos } from '../users/photos.ts';
 import type { Users } from '../users/users.ts';
 import type { Codes } from './codes.ts';
 import type { Passwords } from './passwords.ts';
@@ -24,21 +26,26 @@ type AuthDeps = Readonly<{
   codes: Codes;
   sessions: Sessions;
   passwords: Passwords;
+  photos: Photos;
 }>;
 
-export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: AuthDeps): void {
+export function authRoutes(
+  mount: Mount,
+  { users, codes, sessions, passwords, photos }: AuthDeps,
+): void {
   const limitCodes = limitRequests(30);
   /** For somebody who found an unlocked phone. */
   const limitGuesses = limitRequests(10, { failuresOnly: true });
 
   mount(
     login,
-    async ({ body: { username, password, expiresInMins } }) => {
+    async ({ body: { username, password, expiresInMins }, request }) => {
       const user = await passwords.signIn(username, password);
       if (!user) {
         throw new Problem(401, 'The username or password is wrong');
       }
-      return { ...user, accessToken: await sessions.signAccessToken(user, expiresInMins) };
+      const accessToken = await sessions.signAccessToken(user, expiresInMins);
+      return { ...withPhotoUrl(request, user), accessToken };
     },
     limitRequests(10, { failuresOnly: true }),
   );
@@ -57,7 +64,16 @@ export function authRoutes(mount: Mount, { users, codes, sessions, passwords }: 
     return { success: true as const };
   });
 
-  mount(getMe, ({ user }) => users.get(user.id));
+  mount(getMe, async ({ user, request }) => withPhotoUrl(request, await users.get(user.id)));
+
+  mount(
+    setPhoto,
+    async ({ user, body, request }) => {
+      await photos.set(user.id, body.data);
+      return withPhotoUrl(request, await users.get(user.id));
+    },
+    limitRequests(30),
+  );
 
   mount(
     forgotPassword,

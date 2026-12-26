@@ -267,6 +267,100 @@
         }
       }
     },
+    "/auth/me/photo": {
+      "put": {
+        "operationId": "auth.setPhoto",
+        "summary": "Set the own photo, or remove it with `null`. PNG, JPEG, WebP or GIF of up to 5 MB",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 6990508,
+                        "description": "The bytes in base64"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in first",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The photo is too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/forgot-password": {
       "post": {
         "operationId": "auth.forgotPassword",
@@ -957,6 +1051,7 @@
                     "maxLength": 50
                   },
                   "image": {
+                    "description": "An https address. Upload a photo with `PUT /auth/me/photo`",
                     "anyOf": [
                       {
                         "type": "string",
@@ -6175,7 +6270,8 @@
             "type": "string"
           },
           "image": {
-            "type": "string"
+            "type": "string",
+            "description": "The address of the photo, or empty"
           },
           "accessToken": {
             "type": "string"
@@ -6265,7 +6361,8 @@
             "type": "string"
           },
           "image": {
-            "type": "string"
+            "type": "string",
+            "description": "The address of the photo, or empty"
           }
         },
         "required": [

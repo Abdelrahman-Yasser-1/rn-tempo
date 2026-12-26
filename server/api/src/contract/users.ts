@@ -24,7 +24,7 @@ export const UserSchema = z
     firstName: z.string(),
     lastName: z.string(),
     gender: z.string(),
-    image: z.string(),
+    image: z.string().meta({ description: 'The address of the photo, or empty' }),
   })
   .meta({ id: 'User' });
 
@@ -67,9 +67,10 @@ export const updateUser = defineEndpoint({
     email: emailInput.optional(),
     gender: z.string().trim().max(50).optional(),
     image: z
-      .url({ protocol: /^https$/ })
+      .url({ protocol: /^https?$/ })
       .or(z.literal(''))
-      .optional(),
+      .optional()
+      .meta({ description: 'An https address. Upload a photo with `PUT /auth/me/photo`' }),
   }),
   status: 200,
   response: UserSchema,
