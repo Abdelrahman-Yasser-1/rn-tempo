@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { useEffect, useMemo, type ComponentType } from 'react';
 import { StatusBar } from 'react-native';
 
+import { AppLock } from '@features/app-lock'; // @tempo-feature:app-lock
 import { DebugMenuScreen, NetworkLogScreen, useShakeToOpenDebugMenu } from '@features/debug';
 import { DynamicFormFlowScreen } from '@features/dynamic-forms'; // @tempo-feature:dynamic-forms
 import { WebViewScreen } from '@features/webview'; // @tempo-feature:webview
@@ -113,6 +114,9 @@ function AppContent() {
       <StatusBar barStyle={theme.name === 'dark' ? 'light-content' : 'dark-content'} />
       <Navigation linking={linking} ref={navigationRef} theme={navigationTheme} />
       <UpdateNotice />
+      {/* @tempo-feature:app-lock:start */}
+      <AppLock />
+      {/* @tempo-feature:app-lock:end */}
       {DevTools ? <DevTools /> : null}
     </>
   );

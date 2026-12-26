@@ -4,6 +4,7 @@ import { logger } from '@services/logger/logger';
 import type { AppConfig } from '@services/remote-config/appConfig';
 import { initStorage } from '@services/storage/storage';
 
+import { initAppLock } from './initAppLock'; // @tempo-feature:app-lock
 import { initAuth } from './initAuth';
 import { initI18n } from './initI18n';
 import { initPush } from './initPush'; // @tempo-feature:push-notifications
@@ -35,6 +36,10 @@ export type BootstrapSteps = {
   initFallbackI18n: () => Promise<void>;
   initSecurity: () => Promise<SecurityResult>;
   initAuth: () => Promise<void>;
+  // @tempo-feature:app-lock:start
+  /** Reads whether the app starts locked. */
+  initAppLock: () => Promise<void>;
+  // @tempo-feature:app-lock:end
   initRemoteConfig: () => Promise<AppConfig>;
   /** Starts push notifications (listeners only; never asks for the permission). */
   initPush: () => Promise<void>; // @tempo-feature:push-notifications
@@ -50,6 +55,7 @@ export const defaultSteps: BootstrapSteps = {
   initFallbackI18n: () => initI18nInstance('en'),
   initSecurity,
   initAuth,
+  initAppLock, // @tempo-feature:app-lock
   initRemoteConfig,
   initPush, // @tempo-feature:push-notifications
   evaluateGate,
@@ -135,6 +141,18 @@ export function createBootstrapSteps(steps: BootstrapSteps): BootstrapStep<Block
         await steps.initAuth();
       },
     },
+    // @tempo-feature:app-lock:start
+    // Fatal, because an app that cannot read the setting must not open as if there were no lock.
+    {
+      id: 'app-lock',
+      dependsOn: ['auth'],
+      onError: 'fatal',
+      failureMessage: 'The app lock could not start',
+      run: async () => {
+        await steps.initAppLock();
+      },
+    },
+    // @tempo-feature:app-lock:end
     // Remote config never throws (defaults on failure); the gate decides the entry screen.
     {
       id: 'remote-config',

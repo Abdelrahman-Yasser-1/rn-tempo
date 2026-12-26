@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { APP_VERSION } from '@config/constants';
+import { useAppLockStore } from '@features/app-lock'; // @tempo-feature:app-lock
 import { useAuthStatus } from '@features/auth';
 import { openUrlSafe } from '@services/linking/linking';
 import { useAppConfig } from '@services/remote-config/remoteConfig';
@@ -18,6 +19,7 @@ export function useUpdateNotice() {
   const { data } = useAppConfig();
   const storeUrl = useStoreUrl();
   const isSignedIn = useAuthStatus() === 'signedIn';
+  const isLocked = useAppLockStore((state) => state.isLocked); // @tempo-feature:app-lock
   const [answeredVersion, setAnsweredVersion] = useState(() =>
     storage.getString(STORAGE_KEYS.updateNoticeVersion),
   );
@@ -41,5 +43,11 @@ export function useUpdateNotice() {
     }
   };
 
-  return { isVisible: isSignedIn && isNew && storeUrl !== undefined, version, onLater, onUpdate };
+  const isVisible =
+    isSignedIn &&
+    !isLocked && // @tempo-feature:app-lock
+    isNew &&
+    storeUrl !== undefined;
+
+  return { isVisible, version, onLater, onUpdate };
 }
