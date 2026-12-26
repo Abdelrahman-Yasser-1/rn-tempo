@@ -60,3 +60,15 @@ test('AC-C-1: single reads distinguish missing entries from invalid or unknown e
     new CmsEntryError('invalid'),
   );
 });
+// @tempo-feature:help-center:start
+
+test('a help article needs a question and an answer', () => {
+  const article = { ...entry, type: 'help-article', fields: { title: 'How?', body: 'So.' } };
+  expect(parseCmsEntry('help-article', article).fields).toEqual({ title: 'How?', body: 'So.' });
+  for (const fields of [{ title: 'How?' }, { title: 'How?', body: '' }, { body: 'So.' }]) {
+    expect(() => parseCmsEntry('help-article', { ...article, fields })).toThrow(
+      new CmsEntryError('invalid'),
+    );
+  }
+});
+// @tempo-feature:help-center:end

@@ -5,7 +5,9 @@ import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { AnnouncementCard } from './AnnouncementCard';
 
-function entry(fields: Partial<CmsEntry['fields']> = {}): CmsEntry {
+type Announcement = CmsEntry<'announcement'>;
+
+function entry(fields: Partial<Announcement['fields']> = {}): Announcement {
   return {
     id: 1,
     slug: 'news',

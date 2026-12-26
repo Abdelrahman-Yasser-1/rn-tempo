@@ -7,7 +7,7 @@ import { isSafeUrl } from '@shared/utils';
 import { styles } from './styles';
 
 type AnnouncementCardProps = Readonly<{
-  entry: CmsEntry;
+  entry: CmsEntry<'announcement'>;
   /** Called with the entry's call-to-action link. */
   onCtaPress: (url: string) => void;
   testID?: string;

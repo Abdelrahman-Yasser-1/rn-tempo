@@ -8,14 +8,16 @@ import { EmptyState, Header, PaginatedList, Screen } from '@shared/components';
 import { styles } from './styles';
 import { useWhatsNewScreen } from './useWhatsNewScreen';
 
-const getAnnouncements = (page: CmsPage) => page.items;
-const getAnnouncementKey = (entry: CmsEntry) => String(entry.id);
+type Announcement = CmsEntry<'announcement'>;
+
+const getAnnouncements = (page: CmsPage<'announcement'>) => page.items;
+const getAnnouncementKey = (entry: Announcement) => String(entry.id);
 
 export function WhatsNewScreen() {
   const { t } = useTranslation('whats-new');
   const vm = useWhatsNewScreen();
 
-  const renderItem = ({ item, index }: Readonly<{ item: CmsEntry; index: number }>) => (
+  const renderItem = ({ item, index }: Readonly<{ item: Announcement; index: number }>) => (
     <AnnouncementCard
       entry={item}
       onCtaPress={vm.onOpenLink}
