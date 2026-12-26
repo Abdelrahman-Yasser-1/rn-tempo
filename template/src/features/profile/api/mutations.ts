@@ -6,6 +6,7 @@ import { getErrorMessageKey } from '@services/http/errors';
 import { toast } from '@services/toast/toast';
 
 import { updateProfile } from './profile.api';
+import { setPhoto } from './profile.api'; // @tempo-feature:file-picker
 import type { UpdateProfile } from './schemas';
 
 type UpdateContext = Readonly<{ previous: User | undefined }>;
@@ -47,3 +48,22 @@ export function useUpdateProfileMutation() {
     // Nothing to load again: the answer is the saved user.
   });
 }
+// @tempo-feature:file-picker:start
+
+/** Sets the photo of the signed-in user, or removes it with `null`. */
+export function useSetPhotoMutation() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation('errors');
+
+  return useMutation({
+    mutationFn: setPhoto,
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.me(), user);
+      useAuthStore.getState().setUser(user);
+    },
+    onError: (error) => {
+      toast.show({ type: 'error', title: t(getErrorMessageKey(error)) });
+    },
+  });
+}
+// @tempo-feature:file-picker:end

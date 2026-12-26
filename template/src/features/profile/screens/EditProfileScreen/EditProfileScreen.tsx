@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { ProfilePhoto } from '@features/profile/components/ProfilePhoto'; // @tempo-feature:file-picker
 import { Button, FormTextField, Header, Screen } from '@shared/components';
 
 import { styles } from './styles';
@@ -19,6 +20,9 @@ export function EditProfileScreen() {
       testID="edit-profile-screen"
     >
       <View style={styles.body}>
+        {/* @tempo-feature:file-picker:start */}
+        <ProfilePhoto />
+        {/* @tempo-feature:file-picker:end */}
         <FormTextField
           control={vm.control}
           name="firstName"

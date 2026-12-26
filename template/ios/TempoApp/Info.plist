@@ -51,7 +51,7 @@
 	</dict>
 	<!-- @tempo-feature:file-picker:start -->
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used to take photos you choose to attach.</string>
+	<string>The camera is used to take photos that you attach or use for your profile.</string>
 	<!-- @tempo-feature:file-picker:end -->
 	<!-- @tempo-feature:app-lock:start -->
 	<key>NSFaceIDUsageDescription</key>
@@ -63,7 +63,7 @@
 	<!-- @tempo-feature:maps:end -->
 	<!-- @tempo-feature:file-picker:start -->
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Your photos are used when you choose a picture to attach.</string>
+	<string>Your photos are used when you choose a picture to attach or to use for your profile.</string>
 	<!-- @tempo-feature:file-picker:end -->
 	<!-- @tempo-feature:push-notifications:start -->
 	<key>UIBackgroundModes</key>

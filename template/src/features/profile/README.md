@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shows the signed-in user and lets them edit their details.
+Shows the signed-in user and lets them edit their details and photo.
 
 ## Public API
 
@@ -18,6 +18,8 @@ Routes of the Profile stack (`ProfileStackParamList`): `Profile` and `EditProfil
 ## Data
 
 The user itself comes from the auth feature (`useCurrentUser`). `api/profile.api.ts` sends `PUT /users/:id`, validated by `api/schemas.ts`; `useUpdateProfileMutation` updates the cached `authKeys.me()` optimistically and rolls back on failure.
+
+`components/ProfilePhoto` sends a new photo with `PUT /auth/me/photo`, or `null` to remove it. It belongs to the `file-picker` module.
 
 ## Spec
 
