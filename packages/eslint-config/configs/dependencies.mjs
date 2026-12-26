@@ -168,8 +168,8 @@ export const DEPENDENCY_POLICY = {
     'Runtime of Nitro native modules (MMKV); never imported by app code.',
   ),
   'react-native-screens': owned(
-    ['src/navigation/**'],
-    'Used by React Navigation and by the native tab bar in src/navigation.',
+    ['src/navigation/**', 'src/features/app-lock/**'],
+    'Used by React Navigation, by the native tab bar in src/navigation and by the window of the app lock.',
   ),
 
   // Test support (devDependencies): imported only by tests, stories and src/test-utils.
