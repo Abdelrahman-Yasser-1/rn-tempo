@@ -6,6 +6,16 @@ import { renderWithProviders } from '@test-utils/renderWithProviders';
 import { Radio } from './Radio';
 
 describe('Radio', () => {
+  it('keeps the ring a view of its own, so fading it moves no view on Android', async () => {
+    await renderWithProviders(
+      <RadioGroup value="a" onChange={jest.fn()}>
+        <Radio value="a" label="Option A" />
+      </RadioGroup>,
+    );
+    const [ring] = screen.getByRole('radio', { name: 'Option A' }).children;
+    expect(ring).toHaveProp('collapsable', false);
+  });
+
   it('is selected inside a group when its value matches', async () => {
     await renderWithProviders(
       <RadioGroup value="b" onChange={jest.fn()}>

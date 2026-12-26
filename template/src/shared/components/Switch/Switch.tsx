@@ -48,7 +48,8 @@ export function Switch({
       }}
     >
       {label !== undefined && !isLabelAtEnd && labelNode}
-      <Box style={styles.track}>
+      {/* Always a view of its own: fading it must not move what is inside to another parent. */}
+      <Box collapsable={false} style={styles.track}>
         <Box style={styles.thumb} />
       </Box>
       {label !== undefined && isLabelAtEnd && labelNode}

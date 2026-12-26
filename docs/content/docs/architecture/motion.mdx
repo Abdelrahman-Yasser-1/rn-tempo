@@ -60,5 +60,6 @@ For content that loads, use `Appear`. It shows the placeholder, then lets the co
 - **Reduce Motion.** With this setting of the phone the state changes and nothing moves. The three hooks do this for you. A new animation needs it too, and a test that proves it.
 - **No `entering` or `exiting` on the rows of a list.** FlashList uses the same view again for another row, so the wrong row would move.
 - **Right to left.** `translateX` does not turn around by itself. Multiply it by the direction, as `SegmentedControl` does.
+- **A faded view that has children needs `collapsable={false}`**, when it is a plain `View` or `Box` whose opacity comes and goes. Android otherwise moves the children to another parent at each change, and the app can crash when the screen closes at that moment. `Radio`, `Checkbox` and `Switch` do this.
 
 To see if it stays smooth, [measure the frame rate](/docs/architecture/frame-rate).

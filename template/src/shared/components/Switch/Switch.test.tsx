@@ -11,6 +11,12 @@ function childTypes(element: TestInstance): string[] {
 }
 
 describe('Switch', () => {
+  it('keeps the track a view of its own, so fading it moves no view on Android', async () => {
+    await renderWithProviders(<Switch value onValueChange={jest.fn()} label="Sound" />);
+    const [, track] = screen.getByRole('switch', { name: 'Sound' }).children;
+    expect(track).toHaveProp('collapsable', false);
+  });
+
   it('is a switch named by its label and reports the on state', async () => {
     await renderWithProviders(<Switch value onValueChange={jest.fn()} label="Notifications" />);
     expect(screen.getByRole('switch', { name: 'Notifications' })).toBeChecked();
