@@ -11,7 +11,8 @@
   "deleteGlobs": [
     "src/features/help/**",
     "src/locales/*/help.json",
-    "specs/help/**"
+    "specs/help/**",
+    "e2e/flows/help-*.yaml"
   ],
   "dependencies": [],
   "devDependencies": [],
