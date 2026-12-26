@@ -29,17 +29,21 @@ grep -rh JsConsole e2e/.output | sed 's/.*JsConsole: //'
 
 `-e MIN_FPS=55` makes the flow fail when one second had fewer frames than that. Without it the flow only checks that the numbers are there, because the computers in CI are slower than a phone.
 
-These are the numbers of 25 December 2026, from release builds with the test backend on a Mac: an emulator with Android 16, and an iPhone 17 Pro simulator with iOS 26.3. Both draw 60 times per second. The average comes first, then the worst second.
+These are the numbers of 26 December 2026, from release builds with the test backend on a Mac: an emulator with Android 16, and an iPhone 17 Pro simulator with iOS 26.3. Both draw 60 times per second. The flow ran three times on each. The first number is the average of the middle run, the second is the worst second of all three.
 
 | Action | Android, UI | Android, JS | iPhone, UI | iPhone, JS |
 | --- | --- | --- | --- | --- |
-| Change tabs | 60, 60 | 60, 58 | 60, 59 | 60, 58 |
-| Open a screen | 60, 60 | 58, 55 | 60, 60 | 56, 56 |
-| Scroll a list | 60, 59 | 59, 56 | 60, 60 | 60, 59 |
-| Open and close a sheet | 60, 60 | 60, 58 | 59, 58 | 60, 60 |
-| Send a form and show a toast | 60, 60 | 60, 59 | 58, 58 | 60, 60 |
+| Change tabs | 60, 60 | 60, 57 | 60, 58 | 60, 57 |
+| Open a screen | 60, 60 | 58, 51 | 58, 57 | 53, 52 |
+| Scroll a list | 60, 60 | 59, 57 | 60, 59 | 60, 58 |
+| Swipe a row away and bring it back | 60, 60 | 59, 58 | 60, 57 | 60, 60 |
+| Open and close a section | 60, 59 | 60, 59 | 60, 59 | 60, 60 |
+| Open and close a sheet | 60, 60 | 60, 60 | 59, 58 | 60, 60 |
+| Send a form and show a toast | 60, 60 | 59, 55 | 57, 56 | 57, 57 |
 
-The table shows one run of each. The flow ran three times on Android and twice on the iPhone, where only one run sent the form. The runs were at most two frames apart, except for one second of changing tabs in the first Android run: it had 47 frames on the UI thread and 46 on the JavaScript thread. No real phone is measured yet.
+Movement stays at 60 or a few frames below it. The weak spot is the first moment of the list of items: its rows are drawn for the first time, and the JavaScript thread of the iPhone misses about 7 frames in that second. On 25 December, before the list had categories and sorting, it missed about 4. The averages of the other actions are within three frames of that day.
+
+The Mac did other work during the runs, so a quiet one may show slightly more. No real phone is measured yet.
 
 ## What the numbers do not show
 
