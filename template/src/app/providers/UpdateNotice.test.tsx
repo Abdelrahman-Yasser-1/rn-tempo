@@ -1,5 +1,6 @@
-import { act, cleanup, screen, waitFor } from '@testing-library/react-native';
+import { cleanup, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
+import { act } from 'react'; // @tempo-feature:app-lock
 import { Linking } from 'react-native';
 
 import { APP_VERSION } from '@config/constants';
@@ -54,7 +55,7 @@ describe('UpdateNotice', () => {
     useAppLockStore.setState({ isLocked: true });
     await renderNotice(latest('99.0.0'));
     expect(screen.queryByText(TITLE)).not.toBeOnTheScreen();
-    await act(() => {
+    act(() => {
       useAppLockStore.getState().open();
     });
     expect(screen.getByText(TITLE)).toBeOnTheScreen();
