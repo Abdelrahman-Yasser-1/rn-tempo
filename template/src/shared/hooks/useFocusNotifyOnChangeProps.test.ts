@@ -66,7 +66,7 @@ describe('useFocusNotifyOnChangeProps', () => {
     expect(notify).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a query from re-rendering the blurred screen, and resumes on focus', async () => {
+  it('keeps a query from re-rendering the blurred screen, and shows what it missed on focus', async () => {
     let passes = 0;
     const { result, queryClient } = await renderHookWithProviders(() => {
       passes += 1;
@@ -95,8 +95,17 @@ describe('useFocusNotifyOnChangeProps', () => {
     expect(passes).toBe(passesBeforeBlurUpdate);
 
     await actAsync(() => {
+      blur = mockFocusEffect?.();
+    });
+    expect(result.current.data).toBe(2);
+    const passesAfterCatchingUp = passes;
+
+    blur?.();
+    await actAsync(() => {
       mockFocusEffect?.();
     });
+    expect(passes).toBe(passesAfterCatchingUp);
+
     await setAndFlush(queryClient, 3);
     expect(result.current.data).toBe(3);
   });
