@@ -1,0 +1,56 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home.notifications
+    timeout: 15000
+- tapOn:
+    id: home.notifications
+- extendedWaitUntil:
+    visible:
+      id: notifications.item-36
+    timeout: 15000
+# A message about a screen opens it.
+- tapOn:
+    id: notifications.item-35
+- extendedWaitUntil:
+    visible:
+      id: theme-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.home
+- extendedWaitUntil:
+    visible:
+      id: notifications.item-36
+    timeout: 15000
+# Swiped away, and back with Undo.
+- swipe:
+    from:
+      id: notifications.item-36
+    direction: LEFT
+- extendedWaitUntil:
+    notVisible:
+      id: notifications.item-36
+    timeout: 5000
+- tapOn: Undo
+- extendedWaitUntil:
+    visible:
+      id: notifications.item-36
+    timeout: 5000
+# Without Undo it is gone, also after loading the list again.
+- swipe:
+    from:
+      id: notifications.item-36
+    direction: LEFT
+- extendedWaitUntil:
+    notVisible: Undo
+    timeout: 15000
+- assertNotVisible:
+    id: notifications.item-36
+- tapOn:
+    id: notifications.read-all
+- assertVisible: Everything is read
