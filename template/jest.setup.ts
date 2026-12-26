@@ -234,9 +234,8 @@ afterEach(async () => {
   // Clearing cancels the 5-minute gc timers that would otherwise keep the Jest process alive.
   queryClient.clear();
   // Tests that swap the keychain via jest.doMock bring their own fake without this helper.
-  jest
-    .requireMock<{ resetKeychainMock?: () => void }>('react-native-keychain')
-    .resetKeychainMock?.();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- `jest.requireMock` gives a second copy that no test uses
+  (require('react-native-keychain') as { resetKeychainMock?: () => void }).resetKeychainMock?.();
 });
 
 afterAll(async () => {
