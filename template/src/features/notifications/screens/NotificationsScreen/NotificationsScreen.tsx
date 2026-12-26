@@ -44,7 +44,7 @@ export function NotificationsScreen() {
       <OfflineBanner testID="notifications.offline-banner" />
       {vm.hasRows && (
         <View style={styles.bar}>
-          <Text color="textSecondary" testID="notifications.count">
+          <Text color="textSecondary" accessibilityLiveRegion="polite" testID="notifications.count">
             {vm.unread === 0 ? t('list.allRead') : t('list.unread', { count: vm.unread })}
           </Text>
           <Button

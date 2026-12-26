@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SwipeAway } from '@features/notifications/components/SwipeAway';
+import { UNDO_BY_EAR_MS } from '@features/notifications/constants';
 import { useChangesStore } from '@features/notifications/store/changes.store';
 import type { Notification } from '@features/notifications/types';
 import { getLinkPath } from '@features/notifications/utils/notificationLinks';
@@ -17,7 +18,7 @@ export type NotificationRowProps = Readonly<{
   /** When the list was loaded; the time in words counts from here. */
   loadedAt: number;
   onPress: (notification: Notification) => void;
-  onRemove: (notification: Notification) => void;
+  onRemove: (notification: Notification, undoMs?: number) => void;
 }>;
 
 const DELETE = 'delete';
@@ -47,7 +48,7 @@ export const NotificationRow = memo(function NotificationRow({
 
   const onAccessibilityAction = ({ nativeEvent }: AccessibilityActionEvent) => {
     if (nativeEvent.actionName === DELETE) {
-      onRemove(notification);
+      onRemove(notification, UNDO_BY_EAR_MS);
     }
   };
 

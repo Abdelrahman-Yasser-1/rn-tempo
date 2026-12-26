@@ -45,6 +45,7 @@ None.
 
 - A row is one element: "Unread", title, text and time as sentences. It is a button only while a press does something.
 - "Remove" is an accessibility action of each row, because a screen reader uses the swipe itself.
+- After that action Undo stays for 20 seconds, because finding a button by ear takes longer than seeing it.
 - With Reduce Motion a row still follows the finger, but it does not slide out or back.
 - "Mark all as read" stays in its place when there is nothing to read, so the list does not jump. It wraps under the number with extra large text.
 

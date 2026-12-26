@@ -29,13 +29,16 @@ function useList() {
 
 async function renderList() {
   const backend = serveNotifications(createNotifications(3));
-  const { result, queryClient } = await renderHookWithProviders(useList, { authenticated: true });
+  const { result, queryClient, unmount } = await renderHookWithProviders(useList, {
+    authenticated: true,
+  });
   await waitFor(() => {
     expect(result.current).toMatchObject({ rows: [{ id: 3 }, { id: 2 }, { id: 1 }], unread: 3 });
   });
   return {
     ...backend,
     queryClient,
+    unmount,
     /** The ids on the screen and the unread number. */
     shown: () => [result.current.rows.map(({ id }) => id), result.current.unread],
     remove: (id: number) =>
@@ -144,6 +147,18 @@ describe('useRemoveNotification', () => {
     await setAppState('background');
 
     expect(hideToast).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(sent).toEqual(['DELETE 2']);
+    });
+  });
+
+  test('AC-5: leaving the screen keeps Undo, and it is still sent afterwards', async () => {
+    const { sent, remove, unmount } = await renderList();
+    await remove(2);
+    await unmount();
+    expect(hideToast).not.toHaveBeenCalled();
+    await endToast();
+
     await waitFor(() => {
       expect(sent).toEqual(['DELETE 2']);
     });

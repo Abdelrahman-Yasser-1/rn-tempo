@@ -24,7 +24,7 @@ What the person reads or removes is in `store/changes.store.ts`, on top of the c
 
 ## Removing one
 
-A row is removed with a swipe, or with the action "Remove" of a screen reader. The server cannot bring a message back, so it hears about a removal only when Undo is gone: after 6 seconds, when another toast takes its place, or when the app goes to the background. `components/SwipeAway` moves the row on the UI thread and needs nothing from this feature.
+A row is removed with a swipe, or with the action "Remove" of a screen reader. The server cannot bring a message back, so it hears about a removal only when Undo is gone: after 6 seconds (20 after the action of a screen reader), when another toast takes its place, or when the app goes to the background. `components/SwipeAway` moves the row on the UI thread and needs nothing from this feature.
 
 ## Specs
 

@@ -41,7 +41,7 @@ env:
     visible:
       id: notifications.item-36
     timeout: 5000
-# Without Undo it is gone, also after loading the list again.
+# Without Undo it is gone.
 - swipe:
     from:
       id: notifications.item-36

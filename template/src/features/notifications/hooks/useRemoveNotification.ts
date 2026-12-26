@@ -17,7 +17,7 @@ export function useRemoveNotification() {
   const { mutate } = useRemoveNotificationMutation();
 
   return useCallback(
-    (notification: Readonly<Pick<Notification, 'id' | 'read'>>) => {
+    (notification: Readonly<Pick<Notification, 'id' | 'read'>>, undoMs = UNDO_MS) => {
       const { id } = notification;
       const { hold, takeWaiting, restore } = useChangesStore.getState();
       // The phone may close an app that is in the background, and then nothing would be sent.
@@ -29,7 +29,7 @@ export function useRemoveNotification() {
       // Before `hold`: this ends the toast of the row that was removed before.
       toast.show({
         title: t('removed.title'),
-        durationMs: UNDO_MS,
+        durationMs: undoMs,
         actions: [
           {
             label: t('removed.undo'),
