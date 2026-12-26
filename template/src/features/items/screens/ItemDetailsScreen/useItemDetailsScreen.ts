@@ -1,21 +1,34 @@
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import { useDeleteItemMutation } from '@features/items/api/mutations';
 import { useItemQuery } from '@features/items/api/queries';
 import { PRODUCT_PAGE_URL } from '@features/items/constants'; // @tempo-feature:webview
 import { navigationRef } from '@navigation/navigationRef'; // @tempo-feature:webview
 import type { HomeStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
-import { useFocusNotifyOnChangeProps } from '@shared/hooks';
+import { useDisclosure, useFocusNotifyOnChangeProps } from '@shared/hooks';
 
-/** Logic of the item details screen: route param, item query, retry and back navigation. */
+/** Logic of the item details screen: route param, item query, retry, edit, delete and back navigation. */
 export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemDetails'>) {
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList, 'ItemDetails'>>();
+  const { itemId } = route.params;
   const { language } = useLanguage();
   const notifyOnChangeProps = useFocusNotifyOnChangeProps();
-  const { data, error, isError, refetch } = useItemQuery(route.params.itemId, {
+  const { data, error, isError, refetch } = useItemQuery(itemId, {
     notifyOnChangeProps,
   });
+
+  const { mutate: deleteItem, isPending: isDeleting } = useDeleteItemMutation();
+  const deleteDialog = useDisclosure();
+
+  const onEdit = () => {
+    navigation.navigate('ItemEdit', { itemId });
+  };
+
+  const onDeleteConfirm = () => {
+    deleteItem(itemId, { onSuccess: navigation.goBack, onError: deleteDialog.close });
+  };
 
   const onRetry = () => {
     void refetch();
@@ -37,6 +50,12 @@ export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemD
     data,
     error,
     isError,
+    isDeleting,
+    isDeleteVisible: deleteDialog.isOpen,
+    onEdit,
+    onDeletePress: deleteDialog.open,
+    onDeleteConfirm,
+    onDeleteCancel: deleteDialog.close,
     onRetry,
     // @tempo-feature:webview:start
     onOpenProductPage,

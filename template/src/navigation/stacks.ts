@@ -4,7 +4,14 @@ import { ChangePasswordScreen, DeleteAccountScreen } from '@features/account';
 import { AppLockScreen } from '@features/app-lock'; // @tempo-feature:app-lock
 import { ContactScreen, HelpScreen } from '@features/help'; // @tempo-feature:help-center
 import { HomeScreen } from '@features/home';
-import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
+// @tempo-feature:samples:start
+import {
+  ItemCreateScreen,
+  ItemDetailsScreen,
+  ItemEditScreen,
+  ItemsListScreen,
+} from '@features/items';
+// @tempo-feature:samples:end
 import { NotificationSettingsScreen, NotificationsScreen } from '@features/notifications'; // @tempo-feature:notification-center
 import { EditProfileScreen, ProfileScreen } from '@features/profile';
 import {
@@ -38,6 +45,10 @@ export function createHomeStack() {
       ItemDetails: {
         screen: ItemDetailsScreen,
         linking: { path: LINK_PATHS.ItemDetails, parse: { itemId: Number } },
+      },
+      ItemEdit: {
+        screen: ItemEditScreen,
+        linking: { path: LINK_PATHS.ItemEdit, parse: { itemId: Number } },
       },
       // @tempo-feature:samples:end
       // @tempo-feature:cms:start

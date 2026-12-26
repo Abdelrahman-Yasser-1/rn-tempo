@@ -14,6 +14,7 @@ export const LINK_PATHS = {
   ItemsList: 'items',
   ItemCreate: 'items/new',
   ItemDetails: 'items/:itemId',
+  ItemEdit: 'items/:itemId/edit',
   // @tempo-feature:cms:start
   WhatsNew: 'whats-new',
   // @tempo-feature:cms:end

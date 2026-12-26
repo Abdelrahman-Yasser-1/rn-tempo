@@ -6,12 +6,14 @@ import type { HomeStackParamList } from '@navigation/types';
 import {
   Appear,
   DetailsShimmer,
+  Dialog,
   ErrorState,
   Header,
   Image,
   Screen,
   Text,
 } from '@shared/components';
+import type { HeaderAction } from '@shared/components';
 import { Button } from '@shared/components/Button'; // @tempo-feature:webview
 import { formatCurrency } from '@shared/utils';
 
@@ -26,6 +28,21 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
   const { t } = useTranslation('items');
   const vm = useItemDetailsScreen(route);
   const { data } = vm;
+
+  const actions: readonly HeaderAction[] = [
+    {
+      icon: 'pencil',
+      accessibilityLabel: t('details.edit'),
+      onPress: vm.onEdit,
+      testID: 'item-details.edit-button',
+    },
+    {
+      icon: 'trash',
+      accessibilityLabel: t('details.delete'),
+      onPress: vm.onDeletePress,
+      testID: 'item-details.delete-button',
+    },
+  ];
 
   let body;
   if (vm.isError) {
@@ -83,10 +100,28 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
     <Screen
       preset="scroll"
       contentContainerStyle={styles.content}
-      header={<Header title={t('details.title')} onBack={vm.onBack} testID="item-details.header" />}
+      header={
+        <Header
+          title={t('details.title')}
+          onBack={vm.onBack}
+          actions={data === undefined ? undefined : actions}
+          testID="item-details.header"
+        />
+      }
       testID="item-details-screen"
     >
       {body}
+      <Dialog
+        visible={vm.isDeleteVisible}
+        title={t('delete.title')}
+        message={t('delete.message', { title: data?.title })}
+        confirmLabel={t('delete.confirm')}
+        destructive
+        loading={vm.isDeleting}
+        onConfirm={vm.onDeleteConfirm}
+        onCancel={vm.onDeleteCancel}
+        testID="item-details.delete-dialog"
+      />
     </Screen>
   );
 }
