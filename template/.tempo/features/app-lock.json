@@ -1,0 +1,34 @@
+{
+  "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
+  "name": "app-lock",
+  "title": "App lock",
+  "description": "Lock the app with Face ID, a fingerprint or the phone's code.",
+  "defaultEnabled": true,
+  "requires": [],
+  "conflicts": [],
+  "deleteGlobs": [
+    "src/features/app-lock/**",
+    "src/app/bootstrap/initAppLock{,.test}.ts",
+    "src/services/app-privacy/**",
+    "src/services/secure-storage/personCheck{,.test}.ts",
+    "src/locales/*/app-lock.json",
+    "ios/*/AppPrivacyModule.mm",
+    "android/app/src/main/java/**/AppPrivacy{Module,Package}.kt",
+    "specs/app-lock/**",
+    "e2e/flows/settings-app-lock.yaml"
+  ],
+  "dependencies": [],
+  "devDependencies": [],
+  "envKeys": [],
+  "jsonPatches": [
+    {
+      "file": "package.json",
+      "op": "remove",
+      "path": "/codegenConfig/ios/modulesProvider/AppPrivacyModule"
+    }
+  ],
+  "postRemove": [
+    "pods"
+  ],
+  "docs": "/docs/features/app-lock"
+}

@@ -12,6 +12,11 @@ ls:
   src/services/app-icon:
     .ts: camelCase | regex:NativeAppIcon
   # @tempo-feature:app-icons:end
+  # @tempo-feature:app-lock:start
+  # The same for the native part of the app lock.
+  src/services/app-privacy:
+    .ts: camelCase | regex:NativeAppPrivacy
+  # @tempo-feature:app-lock:end
   # Contract C5 names renderWithProviders.tsx in camelCase.
   src/test-utils:
     .tsx: camelCase | PascalCase

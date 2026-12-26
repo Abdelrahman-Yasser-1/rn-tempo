@@ -1,9 +1,11 @@
 import { cleanup, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
+import { act } from 'react'; // @tempo-feature:app-lock
 import { Linking } from 'react-native';
 
 import { APP_VERSION } from '@config/constants';
 import { ENV } from '@config/env';
+import { useAppLockStore } from '@features/app-lock'; // @tempo-feature:app-lock
 import { useAuthStore } from '@features/auth';
 import type { AppConfig } from '@services/remote-config/appConfig';
 import { APP_CONFIG_QUERY_KEY } from '@services/remote-config/remoteConfig';
@@ -47,6 +49,18 @@ describe('UpdateNotice', () => {
     await renderNotice(latest(APP_VERSION));
     expect(screen.queryByText(TITLE)).not.toBeOnTheScreen();
   });
+
+  // @tempo-feature:app-lock:start
+  test('AC-11: waits until the app is unlocked', async () => {
+    useAppLockStore.setState({ isLocked: true });
+    await renderNotice(latest('99.0.0'));
+    expect(screen.queryByText(TITLE)).not.toBeOnTheScreen();
+    act(() => {
+      useAppLockStore.getState().open();
+    });
+    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+  });
+  // @tempo-feature:app-lock:end
 
   test('AC-11: "Later" ends it for this version, and the next one is told again', async () => {
     const { user } = await renderNotice(latest('99.0.0'));

@@ -1,0 +1,57 @@
+---
+title: App lock
+description: Ask for Face ID, a fingerprint or the phone's code before the app opens, and hide its content in the list of open apps.
+---
+
+## What it is
+
+**Settings > App lock** (deep link `settings/app-lock`) lets a person lock the app. It is off until they turn it on. Then:
+
+- The phone asks for a face, a fingerprint or its own code when the app starts, and when the person comes back after a time that they choose: right away, 1, 5 or 15 minutes.
+- The list of open apps shows none of the app's content.
+- Turning the lock off asks first. Logging out turns it off, because the lock belongs to that person.
+
+The phone needs a screen lock. Without one, the screen says what to set up.
+
+<Callout title="A door, not a safe" type="warn">
+  The lock keeps other people out of the screens. It does not encrypt anything, and the session stays open behind it. To protect one value, such as a wallet key, use the [biometric unlock recipe](/docs/recipes/biometrics).
+</Callout>
+
+## How it works
+
+| Part | What it does |
+| --- | --- |
+| `services/secure-storage/personCheck.ts` | Saves an entry in the keychain that only opens after a face, a fingerprint or the code. The entry holds no secret |
+| `features/app-lock/store` | Decides when the app is covered, locked or open |
+| `services/app-privacy` | A small native module. It says when the app was left and for how long, and hides the content |
+| `AppLock` in `App.tsx` | Draws the lock over everything, also over an open dialog |
+
+React Native's `AppState` is not enough here. On Android it also reports `background` for a permission question, and it does not know how long the person was away. The native module uses a clock that keeps its pace when somebody changes the date.
+
+On both phones the module puts its own cover over the app as soon as something else is in front, because the list of open apps shows the living app for a moment. The cover looks like the start screen. In split screen on Android the app stays in sight.
+
+The lock is read before the first screen, so no content shows for a moment.
+
+## When the phone's screen lock is removed
+
+The phone deletes the entry, so nobody can be checked any more. The app stays locked, says why and offers **Log out**. Opening it would let anybody in who can remove the screen lock.
+
+## Change it
+
+- **The times:** `LOCK_AFTER_OPTIONS` and `DEFAULT_LOCK_AFTER` in `features/app-lock/constants.ts`, in seconds. Each needs a name in `AppLockScreen` and in `app-lock.json` of every language.
+- **On for everybody:** a bank may not want to leave the choice to the person. Hide the switch, and send people to the screen after they sign in while `lockAfter` is `null`.
+- **The text of Face ID:** `NSFaceIDUsageDescription` in `Info.plist`.
+
+## Good to know
+
+- Android versions before 13 can only hide the content with `FLAG_SECURE`, so screenshots do not work there while the lock is on.
+- On Android a check stays good for five seconds. Coming back within that time can open the app without a question.
+- Android versions before 11 need a fingerprint or a face for the lock. A code alone is not enough there.
+
+## Remove it
+
+```sh
+yarn tempo remove-feature app-lock
+```
+
+Then install the pods and build the app again, because the native module is gone.

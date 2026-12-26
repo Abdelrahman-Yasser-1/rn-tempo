@@ -18,6 +18,7 @@ function createSteps(overrides: Partial<BootstrapSteps> = {}) {
     initFallbackI18n: track('initFallbackI18n', Promise.resolve()),
     initSecurity: track('initSecurity', Promise.resolve({ isSafe: true, reasons: [] })),
     initAuth: track('initAuth', Promise.resolve()),
+    initAppLock: track('initAppLock', Promise.resolve()), // @tempo-feature:app-lock
     initRemoteConfig: track('initRemoteConfig', Promise.resolve(DEFAULT_APP_CONFIG)),
     initPush: track('initPush', Promise.resolve()), // @tempo-feature:push-notifications
     evaluateGate: track('evaluateGate', 'open' as const),
@@ -40,6 +41,7 @@ describe('bootstrap step graph', () => {
       'i18n',
       'security',
       'auth',
+      'app-lock', // @tempo-feature:app-lock
       'remote-config',
       'push', // @tempo-feature:push-notifications
     ]);
@@ -59,6 +61,7 @@ describe('bootstrap step graph', () => {
       i18n: 'fatal',
       security: 'block-security',
       auth: 'fatal',
+      'app-lock': 'fatal', // @tempo-feature:app-lock
       'remote-config': 'continue',
       push: 'continue', // @tempo-feature:push-notifications
     });
@@ -78,6 +81,7 @@ describe('runBootstrap', () => {
       'initI18n',
       'initSecurity',
       'initAuth',
+      'initAppLock', // @tempo-feature:app-lock
       'initRemoteConfig',
       'evaluateGate',
       'initPush', // @tempo-feature:push-notifications
