@@ -4,15 +4,16 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { APP_VERSION } from '@config/constants';
 import { ENV } from '@config/env';
 import { useCurrentUser, useLogout, useMeQuery } from '@features/auth';
 import { TEXT_SIZE_OPTIONS } from '@features/settings/constants';
 import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon'; // @tempo-feature:app-icons
+import { useSupportMail } from '@features/settings/hooks/useSupportMail';
 import type { MainTabsParamList, SettingsStackParamList } from '@navigation/types';
 import { useLanguage } from '@services/i18n/useLanguage';
-import { openEmail, openUrlSafe, shareLink } from '@services/linking/linking';
+import { openUrlSafe, shareLink } from '@services/linking/linking';
 import { useStoreUrl } from '@services/remote-config/useStoreUrl';
+import type { ListItemProps } from '@shared/components';
 import { useAppTheme } from '@theme/index';
 
 type SettingsNavigation = CompositeNavigationProp<
@@ -28,6 +29,7 @@ export function useSettingsScreen() {
   const storedUser = useCurrentUser();
   const user = freshUser ?? storedUser;
   const storeUrl = useStoreUrl();
+  const supportMail = useSupportMail();
   const { language } = useLanguage();
   const { mode, fontScale } = useAppTheme();
   const fontScaleId =
@@ -62,11 +64,16 @@ export function useSettingsScreen() {
     navigation.navigate('DeleteAccount');
   };
 
-  const onSupport = () => {
-    void openEmail({
-      to: ENV.SUPPORT_EMAIL,
-      subject: t('support.subject', { version: APP_VERSION }),
-    });
+  const supportRow: Partial<ListItemProps> = {
+    ...supportMail,
+    // @tempo-feature:help-center:start
+    subtitle: undefined,
+    accessibilityRole: 'button',
+    showChevron: true,
+    onPress: () => {
+      navigation.navigate('Contact');
+    },
+    // @tempo-feature:help-center:end
   };
 
   const onShare = () => {
@@ -127,7 +134,7 @@ export function useSettingsScreen() {
     onTextSize,
     onChangePassword,
     onDeleteAccount,
-    onSupport,
+    supportRow,
     onShare,
     onStore,
     onPrivacyPolicy,

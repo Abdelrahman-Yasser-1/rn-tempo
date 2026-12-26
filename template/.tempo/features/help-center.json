@@ -9,6 +9,8 @@
   ],
   "conflicts": [],
   "deleteGlobs": [
+    "src/features/help/**",
+    "src/locales/*/help.json",
     "specs/help/**"
   ],
   "dependencies": [],

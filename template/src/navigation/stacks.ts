@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ChangePasswordScreen, DeleteAccountScreen } from '@features/account';
 import { AppLockScreen } from '@features/app-lock'; // @tempo-feature:app-lock
+import { ContactScreen, HelpScreen } from '@features/help'; // @tempo-feature:help-center
 import { HomeScreen } from '@features/home';
 import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
 import { NotificationSettingsScreen, NotificationsScreen } from '@features/notifications'; // @tempo-feature:notification-center
@@ -82,6 +83,10 @@ export function createSettingsStack() {
         linking: LINK_PATHS.NotificationSettings,
       },
       // @tempo-feature:notification-center:end
+      // @tempo-feature:help-center:start
+      Help: { screen: HelpScreen, linking: LINK_PATHS.Help },
+      Contact: { screen: ContactScreen, linking: LINK_PATHS.Contact },
+      // @tempo-feature:help-center:end
       TextSize: { screen: TextSizeScreen, linking: LINK_PATHS.TextSize },
       About: { screen: AboutScreen, linking: LINK_PATHS.About },
       ChangePassword: { screen: ChangePasswordScreen, linking: LINK_PATHS.ChangePassword },

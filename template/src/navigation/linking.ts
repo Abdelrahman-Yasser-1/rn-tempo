@@ -34,6 +34,10 @@ export const LINK_PATHS = {
   // @tempo-feature:notification-center:start
   NotificationSettings: 'settings/notifications',
   // @tempo-feature:notification-center:end
+  // @tempo-feature:help-center:start
+  Help: 'settings/help',
+  Contact: 'settings/contact',
+  // @tempo-feature:help-center:end
   TextSize: 'settings/text-size',
   About: 'settings/about',
   ChangePassword: 'settings/change-password',

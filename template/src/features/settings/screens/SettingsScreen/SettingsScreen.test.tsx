@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import { Linking, Share } from 'react-native';
 
-import { APP_VERSION } from '@config/constants';
 import { ENV } from '@config/env';
 import { useAuthStore } from '@features/auth';
 import { appIconService } from '@services/app-icon'; // @tempo-feature:app-icons
@@ -189,19 +188,17 @@ describe('SettingsScreen', () => {
     });
   });
 
-  test('AC-7: Contact support shows the address and writes a mail that names the version', async () => {
-    const openURL = mockLinking();
+  // @tempo-feature:help-center:start
+  test('AC-1: Help opens the questions, and Contact support opens the form', async () => {
     const { user } = await renderSettings();
 
-    await user.press(screen.getByRole('link', { name: `Contact support, ${ENV.SUPPORT_EMAIL}` }));
+    await user.press(screen.getByRole('button', { name: 'Help' }));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('Help');
 
-    await waitFor(() => {
-      expect(openURL).toHaveBeenCalledTimes(1);
-    });
-    const url = openURL.mock.calls[0]?.[0] ?? '';
-    expect(url).toContain(`mailto:${ENV.SUPPORT_EMAIL}?subject=`);
-    expect(decodeURIComponent(url)).toContain(`version ${APP_VERSION}`);
+    await user.press(screen.getByRole('button', { name: 'Contact support' }));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('Contact');
   });
+  // @tempo-feature:help-center:end
 
   test('AC-5: confirming the log-out dialog signs the user out', async () => {
     const { user } = await renderSettings();

@@ -22,13 +22,13 @@ Users need one place to change language and theme, see build details and sign ou
 
 ## Acceptance criteria
 
-- **AC-1** Given Settings, when it opens, then Language, Theme, Change password, Delete account, Contact support, Privacy policy, Terms of service, About and Log out rows are shown.
+- **AC-1** Given Settings, when it opens, then Language, Theme, Change password, Delete account, Help (with the `help-center` module), Contact support, Privacy policy, Terms of service, About and Log out rows are shown.
 - **AC-2** Given the Language screen, when a different language is picked, then a confirm dialog shows and confirming applies it.
 - **AC-3** Given the Theme screen, when System, Light or Dark is picked, then the preference applies immediately.
 - **AC-4** Given About in a non-prod build, when the version label is tapped 5 times within 3 s, then DebugMenu opens.
 - **AC-5** Given Log out, when confirmed in the dialog, then the user is signed out.
 - **AC-6** Given Settings, when Privacy policy or Terms of service is pressed, then the page opens in the browser.
-- **AC-7** Given Settings, when Contact support is pressed, then the mail app opens a message to the support address whose subject names the app's version.
+- **AC-7** Given Settings, when Contact support is pressed, then the contact form opens. Without the `help-center` module the mail app opens a message to the support address whose subject names the app's version.
 - **AC-8** Given Settings, when it opens, then the rows are in named groups: preferences, account and privacy, help and about.
 - **AC-9** Given Settings, when it opens, then the person's name and email are on top, and pressing them opens the profile.
 - **AC-10** Given the app has a page in this phone's store, then Settings can share it and open it; without a page both rows are gone.
