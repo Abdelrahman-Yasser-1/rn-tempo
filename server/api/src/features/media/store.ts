@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { AwsClient } from 'aws4fetch';
@@ -10,6 +10,8 @@ export type MediaStore = Readonly<{
   put: (name: string, bytes: Uint8Array<ArrayBuffer>, type: string) => Promise<void>;
   /** `undefined` when there is no such picture. */
   get: (name: string) => Promise<Uint8Array | undefined>;
+  /** Does nothing when there is no such picture. */
+  remove: (name: string) => Promise<void>;
 }>;
 
 function folderStore(folder: string): MediaStore {
@@ -28,6 +30,7 @@ function folderStore(folder: string): MediaStore {
         throw error;
       }
     },
+    remove: (name) => rm(path.join(folder, name), { force: true }),
   };
 }
 
@@ -65,6 +68,12 @@ function bucketStore(address: URL, keyId: string, secret: string): MediaStore {
         throw failed('a download', reply);
       }
       return new Uint8Array(await reply.arrayBuffer());
+    },
+    async remove(name) {
+      const reply = await client.fetch(urlOf(name), { method: 'DELETE' });
+      if (!reply.ok && reply.status !== 404) {
+        throw failed('a removal', reply);
+      }
     },
   };
 }

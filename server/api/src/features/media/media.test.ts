@@ -103,6 +103,9 @@ describe('where the bytes are', () => {
     await store.put('a.gif', bytes, 'image/gif');
     expect(new Uint8Array((await store.get('a.gif')) ?? [])).toEqual(bytes);
     expect(await store.get('b.gif')).toBeUndefined();
+    await store.remove('a.gif');
+    await store.remove('a.gif');
+    expect(await store.get('a.gif')).toBeUndefined();
     await rm(folder, { recursive: true });
   });
 
@@ -116,6 +119,8 @@ describe('where the bytes are', () => {
         } else if (method === 'PUT') {
           objects.set(url, await buffer(request));
           response.end();
+        } else if (method === 'DELETE') {
+          response.writeHead(objects.delete(url) ? 204 : 404).end();
         } else {
           response.writeHead(objects.has(url) ? 200 : 404).end(objects.get(url));
         }
@@ -129,9 +134,13 @@ describe('where the bytes are', () => {
     expect([...objects.keys()]).toEqual(['/pictures/a.gif']);
     expect(await store.get('a.gif')).toEqual(bytes);
     expect(await store.get('b.gif')).toBeUndefined();
+    await store.remove('a.gif');
+    await store.remove('a.gif');
+    expect(objects.size).toBe(0);
 
     const wrong = createMediaStore({ MEDIA_URL, MEDIA_KEY_ID: 'other', MEDIA_SECRET: 'secret' });
     await expect(wrong.put('c.gif', bytes, 'image/gif')).rejects.toThrow('403');
+    await expect(wrong.remove('c.gif')).rejects.toThrow('403');
     server.close();
   });
 });
