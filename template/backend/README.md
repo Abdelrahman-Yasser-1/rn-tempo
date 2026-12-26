@@ -26,6 +26,8 @@ It keeps what you do in `.data/`. Delete that folder to start again from the see
 
 `tempo feature remove cms` deletes only the app's code (`src/services/cms`, `src/features/whats-new`, the `whats-new` locale files and the `CMS_*` env keys). It never edits this folder: the `announcement` content type and its seeds stay in `backend.json`, because the backend is shared infrastructure that other features or your team may use. Delete the content type here yourself if you no longer want it.
 
+The same is true for `tempo feature remove help-center`: the `help_article` content type, the `support.send` endpoint and its handler stay. The app and the server call the type `help-article`. Mockrain allows no dash in a name, so here it has a `_`, and the app finds it under both names.
+
 ## Notifications
 
 Emily has 36 notifications, 7 of them unread. A new account has none. The answers have the shape of the server in `server/api`, with two differences:
