@@ -114,6 +114,12 @@ describe('SwipeAway', () => {
     expect(onSwipedAway).toHaveBeenCalledTimes(1);
   });
 
+  test('AC-6: a calm swipe over a third of the width is enough', async () => {
+    const { drag } = await renderRow();
+    await drag(-WIDTH / 3, { velocityX: -400 });
+    expect(onSwipedAway).toHaveBeenCalledTimes(1);
+  });
+
   test('AC-6: a flick back to its place keeps the row', async () => {
     const { drag } = await renderRow();
     await drag(-FAR, { velocityX: 1500 });
