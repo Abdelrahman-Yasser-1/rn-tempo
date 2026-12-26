@@ -1,0 +1,33 @@
+---
+title: "ADR-036: A profile photo is a small picture inside JSON"
+description: Why the photo travels as base64, has an address of its own, and goes together with the person.
+---
+
+- Status: accepted
+- Date: 2026-12-26
+
+## Context
+
+People expect to choose a photo for their profile. The app needs to send it, every phone needs to show it, and nothing may stay behind when the person deletes the photo or the account.
+
+## Decision
+
+- **Base64 inside JSON,** like the pictures of the portal. The app makes the photo at most 512 pixels wide and high first, so it is about 100 kB. The server takes up to 5 MB.
+- **The server looks at the bytes.** Only PNG, JPEG, WebP and GIF are kept, whatever the app calls them. SVG can hold scripts and is refused.
+- **A table and an address of its own,** `/photos/<name>`. The pictures of the portal are shared by articles and are never deleted. A photo belongs to one person, and it goes with them.
+- **One row for each person.** The server can only ever remove a person's own photo, never one whose address they sent.
+- **A new name for each photo.** Phones may keep a photo for a year, and still show the new one at once.
+- **Whoever has the address can open the photo.** The name has 128 random bits, so nobody can guess it. Pictures load without a session everywhere in the app.
+- **The photo is part of the `file-picker` module.** Without that module the profile still shows initials, or a picture from another system.
+
+## Consequences
+
+- If the storage cannot be reached when a photo is replaced, the old file stays there. Nobody can open it any more, because its row is gone. The log has a line with its name.
+- Making a photo smaller also drops hidden details like the place where it was taken. On Android a photo that is already small is sent as it is, with those details. Remove them on the server if that matters to you.
+- The server does not cut or turn photos.
+
+## Alternatives
+
+- **`multipart/form-data`:** a third less data. It needs one more library on the server, and the local backend and the portal would do it differently.
+- **An upload address from the storage:** best for videos and large files. It needs a bucket on every developer's computer.
+- **Photos that need a session:** more private. The image library would have to send and renew the token for every picture.

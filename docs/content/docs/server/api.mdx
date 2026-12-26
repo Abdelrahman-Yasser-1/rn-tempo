@@ -165,6 +165,17 @@ To write one from your own code, add a row to `Notification`, as `password-notic
 - **`message`** has 1 to 2,000 characters and is plain text.
 - **One person can send five in an hour**, on all their phones together. After that the answer is 429. Tries with a mistake count too, so check the message in the app first.
 
+## Profile photos
+
+`PUT /auth/me/photo` takes `{ "data": "<base64>" }`, or `{ "data": null }` to remove the photo. It answers with the user.
+
+- **PNG, JPEG, WebP or GIF, up to 5 MB.** The API looks at the bytes, not at a name. From one internet address, 30 photos can be sent in 15 minutes.
+- **`image` is the full address**, `/api/v1/photos/<name>`. Whoever has it can open the photo, and nobody can guess it.
+- **A new photo has a new address.** The old file goes, also when the person deletes the account.
+- The files are in the same place as the [pictures of the portal](/docs/server/content#pictures), in `MEDIA_URL`.
+
+The reasons are in [ADR-036](/docs/adr/036-profile-photo).
+
 ## Logs
 
 Logs are JSON, one line per request, with the route pattern in place of the address. Passwords, tokens, codes, phone numbers and emails are never written. Do not log a request body or a header.
