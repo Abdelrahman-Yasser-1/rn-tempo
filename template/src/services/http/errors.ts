@@ -20,6 +20,7 @@ export type ApiErrorInit = {
   isOperational?: boolean;
   /** Dev builds only: the request went to a backend on the developer's own computer. */
   isDevBackend?: boolean;
+  retryAfterSec?: number;
 };
 
 /** Network, timeout, 4xx and 5xx are expected at runtime; an unexpected shape or error is a bug. */
@@ -39,6 +40,8 @@ export class ApiError extends Error {
   readonly isOperational: boolean;
   /** Dev builds only: the request went to a backend on the developer's own computer. */
   readonly isDevBackend: boolean;
+  /** How long the server asks to wait, from `Retry-After` (a 429 has it). */
+  readonly retryAfterSec?: number;
 
   /** Builds an error from a code and message, plus optional HTTP status and raw details. */
   constructor({
@@ -48,6 +51,7 @@ export class ApiError extends Error {
     details,
     isOperational,
     isDevBackend,
+    retryAfterSec,
   }: Readonly<ApiErrorInit>) {
     super(message);
     this.name = 'ApiError';
@@ -56,6 +60,7 @@ export class ApiError extends Error {
     this.details = details;
     this.isOperational = isOperational ?? isOperationalByDefault(code, status);
     this.isDevBackend = isDevBackend ?? false;
+    this.retryAfterSec = retryAfterSec;
   }
 }
 
@@ -85,6 +90,11 @@ function serverMessage(data: unknown): string | undefined {
   return typeof message === 'string' ? message : undefined;
 }
 
+/** `Retry-After` in seconds. The other form, a date, is not used by our backends. */
+function retryAfterOf(value: unknown): number | undefined {
+  return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : undefined;
+}
+
 /** Converts anything thrown by the HTTP layer into an `ApiError`. */
 export function normalizeError(error: unknown): ApiError {
   if (error instanceof ApiError) {
@@ -99,6 +109,7 @@ export function normalizeError(error: unknown): ApiError {
         status,
         message: serverMessage(data) ?? error.message,
         details: data,
+        retryAfterSec: retryAfterOf(error.response.headers['retry-after']),
       });
     }
     // No response: a timeout, or offline / DNS / TLS failure / dropped connection.
