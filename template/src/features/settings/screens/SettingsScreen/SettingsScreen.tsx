@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { ENV } from '@config/env';
 import { AppLockRow } from '@features/app-lock'; // @tempo-feature:app-lock
+import { HelpRow } from '@features/help'; // @tempo-feature:help-center
 import { NotificationTopicsRow } from '@features/notifications'; // @tempo-feature:notification-center
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
@@ -118,13 +118,14 @@ export function SettingsScreen() {
         />
       </SettingsGroup>
       <SettingsGroup title={t('groups.help')}>
+        {/* @tempo-feature:help-center:start */}
+        <HelpRow />
+        {/* @tempo-feature:help-center:end */}
         <ListItem
+          {...vm.supportRow}
           title={t('support.title')}
-          subtitle={ENV.SUPPORT_EMAIL}
           left={<Icon name="mail" />}
           showDivider
-          accessibilityRole="link"
-          onPress={vm.onSupport}
           testID="settings.support"
         />
         {vm.hasStorePage ? (

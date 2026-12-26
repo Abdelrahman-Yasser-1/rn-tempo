@@ -1373,6 +1373,7 @@ import HelpOctagonFilled from './icons/HelpOctagonFilled';
 import HelpSquareFilled from './icons/HelpSquareFilled';
 import HelpSquareRoundedFilled from './icons/HelpSquareRoundedFilled';
 import HelpTriangleFilled from './icons/HelpTriangleFilled';
+import Help from './icons/Help';
 import HexagonFilled from './icons/HexagonFilled';
 import HexagonLetterAFilled from './icons/HexagonLetterAFilled';
 import HexagonLetterBFilled from './icons/HexagonLetterBFilled';
@@ -3258,6 +3259,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'help-square-filled': HelpSquareFilled,
   'help-square-rounded-filled': HelpSquareRoundedFilled,
   'help-triangle-filled': HelpTriangleFilled,
+  help: Help,
   'hexagon-filled': HexagonFilled,
   'hexagon-letter-a-filled': HexagonLetterAFilled,
   'hexagon-letter-b-filled': HexagonLetterBFilled,

@@ -1378,6 +1378,7 @@ export type IconName =
   | 'help-square-filled'
   | 'help-square-rounded-filled'
   | 'help-triangle-filled'
+  | 'help'
   | 'hexagon-filled'
   | 'hexagon-letter-a-filled'
   | 'hexagon-letter-b-filled'
