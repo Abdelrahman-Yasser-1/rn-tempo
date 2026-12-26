@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
+  "name": "help-center",
+  "title": "Help center",
+  "description": "Questions and answers from the content service, and a form to write to the team.",
+  "defaultEnabled": true,
+  "requires": [
+    "cms"
+  ],
+  "conflicts": [],
+  "deleteGlobs": [
+    "specs/help/**"
+  ],
+  "dependencies": [],
+  "devDependencies": [],
+  "envKeys": [],
+  "jsonPatches": [],
+  "postRemove": [],
+  "docs": "/docs/features/help-center"
+}

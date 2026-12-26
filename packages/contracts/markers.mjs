@@ -21,6 +21,7 @@ export const FEATURE_NAMES = Object.freeze([
   'app-icons',
   'app-lock',
   'notification-center',
+  'help-center',
   'cms',
 ]);
 

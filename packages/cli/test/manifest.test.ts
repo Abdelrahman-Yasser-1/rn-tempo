@@ -35,7 +35,7 @@ describe('loadManifests', () => {
     const loaded = await loadManifests(TEMPLATE_DIR);
     expect([...loaded.keys()].sort()).toEqual([...FEATURE_NAMES].sort());
     const defaults = defaultFeatures(loaded);
-    expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'app-lock', 'notification-center', 'samples', 'cms', 'file-picker']));
+    expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'app-lock', 'notification-center', 'help-center', 'samples', 'cms', 'file-picker']));
     // Only for some apps, or useless without an account at another company.
     for (const optional of ['dynamic-forms', 'webview', 'maps', 'firebase-core', 'push-notifications', 'crashlytics']) expect(defaults).not.toContain(optional);
   });
@@ -45,6 +45,15 @@ describe('loadManifests', () => {
     expect(cms?.deleteGlobs).toEqual(['src/services/cms/**', 'src/features/whats-new/**', 'src/locales/{en,ar,es,de,fr}/whats-new.json', 'e2e/flows/cms-whats-new.yaml']);
     expect(cms?.envKeys).toEqual(['CMS_PROVIDER', 'CMS_BASE_URL', 'CMS_PROJECT_ID', 'CMS_DATASET', 'CMS_API_VERSION']);
     expect(cms?.jsonPatches).toEqual([]); // backend/backend.json is shared infrastructure the CLI never rewrites
+  });
+
+  it('does not take cms away from under the help center', async () => {
+    const loaded = await loadManifests(TEMPLATE_DIR);
+    expect(() => planRemoval(loaded, [...FEATURE_NAMES], ['cms'])).toThrowError(
+      expect.objectContaining({ details: ['"help-center" requires "cms"'] }) as Error,
+    );
+    expect(planRemoval(loaded, [...FEATURE_NAMES], ['cms', 'help-center']).remove).toEqual(['help-center', 'cms']);
+    expect(resolveSelection(loaded, ['help-center']).added).toEqual(['cms']);
   });
 
   it('rejects a manifest with unknown fields', () => {

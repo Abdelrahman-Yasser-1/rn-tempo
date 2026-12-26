@@ -8,7 +8,7 @@ import { addFeature } from '../src/lib/add-feature.ts';
 import { createProject, type CreateOptions } from '../src/lib/create.ts';
 import { copyLocalTemplate } from '../src/lib/fetch-template.ts';
 import { walkFiles } from '../src/lib/fs-utils.ts';
-import { loadManifests } from '../src/lib/manifest.ts';
+import { loadManifests, planRemoval } from '../src/lib/manifest.ts';
 import { removeFeatures } from '../src/lib/remove-feature.ts';
 import { readTempoJson, writeTempoJson } from '../src/lib/tempo-json.ts';
 import { makeTempDir, TEMPLATE_DIR } from './helpers.ts';
@@ -66,6 +66,7 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
    */
   const DEPENDENTS: Partial<Record<FeatureName, readonly FeatureName[]>> = {
     'firebase-core': ['push-notifications', 'crashlytics'],
+    cms: ['help-center'],
   };
 
   it('removes app-icons from a renamed project and restores every byte', async () => {
@@ -130,11 +131,30 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     expect(await readAll(dir)).toEqual(baseline);
   });
 
-  it('removes cms from a renamed project, keeps the backend and restores every byte', async () => {
+  it('removes help-center from a renamed project, keeps cms and restores every byte', async () => {
     const dir = path.join(root, 'baseline');
     const metadata = await readTempoJson(dir);
-    const keep = metadata.features.filter((name) => name !== 'cms');
-    await removeFeatures(dir, await loadManifests(dir), ['cms'], keep);
+    const keep = metadata.features.filter((name) => name !== 'help-center');
+    await removeFeatures(dir, await loadManifests(dir), ['help-center'], keep);
+    await writeTempoJson(dir, { ...metadata, features: keep });
+    const files = await walkFiles(dir);
+    // The manifest of a removed module stays, so that it can come back.
+    expect(files.filter((file) => /help-center|features\/help\/|specs\/help\/|locales\/\w+\/help\.json|flows\/help-/.test(file))).toEqual(['.tempo/features/help-center.json']);
+    expect(files).toContain('src/services/cms/queries.ts');
+    for (const file of files.filter((name) => /^src\/.*\.(?:tsx?|md)$/.test(name))) {
+      expect(await readFile(path.join(dir, file), 'utf8'), file).not.toMatch(/tempo-feature:help-center|@features\/help|help-article|support\/messages/);
+    }
+    const result = await addFeature({ projectDir: dir, cwd: root, feature: 'help-center', template });
+    expect(result.conflicts).toEqual([]);
+    expect(await readAll(dir)).toEqual(baseline);
+  });
+
+  it('removes cms with help-center, which needs it, keeps the backend and restores every byte', async () => {
+    const dir = path.join(root, 'baseline');
+    const metadata = await readTempoJson(dir);
+    const manifests = await loadManifests(dir);
+    const { remove, keep } = planRemoval(manifests, metadata.features, ['cms', 'help-center']);
+    await removeFeatures(dir, manifests, remove, keep);
     await writeTempoJson(dir, { ...metadata, features: keep });
     const files = await walkFiles(dir);
     expect(files.filter((file) => /src\/services\/cms\/|src\/features\/whats-new\/|whats-new\.json$/.test(file))).toEqual([]);
@@ -146,12 +166,13 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     }
     // The backend is shared infrastructure: its content stays, byte for byte.
     expect(await readFile(path.join(dir, 'backend/backend.json'), 'utf8')).toBe(Buffer.from(baseline.get('backend/backend.json') ?? '', 'base64').toString('utf8'));
-    const result = await addFeature({ projectDir: dir, cwd: root, feature: 'cms', template });
+    // Adding the help center brings cms back with it.
+    const result = await addFeature({ projectDir: dir, cwd: root, feature: 'help-center', template });
     expect(result.conflicts).toEqual([]);
     expect(await readAll(dir)).toEqual(baseline);
   });
 
-  it.each(['app-icons', 'app-lock', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'notification-center', 'ai-vendored-skills'] as const)(
+  it.each(['app-icons', 'app-lock', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'notification-center', 'help-center', 'ai-vendored-skills'] as const)(
     'creating without %s and adding it back matches a project created with it',
     async (feature) => {
       const dropped = [feature, ...(DEPENDENTS[feature] ?? [])];
