@@ -517,6 +517,7 @@ export const breakpoints = { xs: 0, sm: 360, md: 600, lg: 900, xl: 1200 } as con
 | `app-icons` | on | Settings picker for bundled launcher icons ([ADR-016](../docs/content/docs/adr/016-removable-app-icons.mdx)) |
 | `notification-center` | on | List of messages from the team, bell with the unread number, switch for news ([ADR-034](../docs/content/docs/adr/034-notifications.mdx)) |
 | `app-lock` | on | Lock with Face ID, a fingerprint or the phone's code ([ADR-035](../docs/content/docs/adr/035-app-lock.mdx)) |
+| `help-center` | on | Questions and answers from the content service, and a form to write to the team (requires `cms`) |
 
 The template repo keeps **every** module present, `dynamic-forms` included. "Default" only sets the CLI prompt's preselection.
 
