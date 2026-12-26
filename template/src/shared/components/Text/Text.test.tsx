@@ -21,6 +21,11 @@ describe('Text', () => {
     expect(screen.getByText('Custom')).toHaveProp('maxFontSizeMultiplier', 2);
   });
 
+  it('lets letters hang out of its box, or Android cuts the dots of a final ya', async () => {
+    await renderWithProviders(<Text>حسابي</Text>);
+    expect(screen.getByText('حسابي')).toHaveStyle({ overflow: 'visible' });
+  });
+
   it('announces display and h1-h3 variants as headings', async () => {
     await renderWithProviders(<Text variant="h1">Title</Text>);
     expect(screen.getByRole('header', { name: 'Title' })).toBeOnTheScreen();

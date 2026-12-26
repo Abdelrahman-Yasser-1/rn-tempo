@@ -4,6 +4,9 @@ import type { ColorTokens } from '@theme/tokens';
 
 export const styles = StyleSheet.create((theme, rt) => ({
   text: {
+    // React Native hides what leaves the box. On Android that cuts the dots of a final ya, because
+    // the font reaches lower than the line heights of the type scale.
+    overflow: 'visible',
     variants: {
       variant: {
         display: theme.typography.display,
