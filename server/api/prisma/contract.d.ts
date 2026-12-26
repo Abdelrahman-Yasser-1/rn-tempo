@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7f47950a3d87a04f54da52e0c626453789e64d7c710fdfd8c39e0b3a0eb38770'>;
+  StorageHashBase<'49312929e56189007e45499559053d9ce755d6719087267f1b7f60f05ee3b231'>;
 export type ExecutionHash =
-  ExecutionHashBase<'f9b24ad5fd2a187228f77a90e6fd2b3526b61653fafc16a3740fa81a801ef514'>;
+  ExecutionHashBase<'5b3c5565cd03828a950a1bfb5e866975b6fa47a487785517b6e0515da86f317a'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -462,6 +462,14 @@ export namespace Models {
     title: FieldOutputTypes['public']['Product']['title'];
     readonly [RelationKeys]?: never;
   };
+  export type public_ProfilePhoto = {
+    createdAt: FieldOutputTypes['public']['ProfilePhoto']['createdAt'];
+    name: FieldOutputTypes['public']['ProfilePhoto']['name'];
+    type: FieldOutputTypes['public']['ProfilePhoto']['type'];
+    userId: FieldOutputTypes['public']['ProfilePhoto']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_RefreshToken = {
     expiresAt: FieldOutputTypes['public']['RefreshToken']['expiresAt'];
     id: FieldOutputTypes['public']['RefreshToken']['id'];
@@ -507,10 +515,12 @@ export namespace Models {
     username: FieldOutputTypes['public']['User']['username'];
     wantsNews: FieldOutputTypes['public']['User']['wantsNews'];
     notifications: public_Notification[];
+    photo: public_ProfilePhoto | null;
     receipts: public_NotificationReceipt[];
     sessions: public_Session[];
     supportMessages: public_SupportMessage[];
-    readonly [RelationKeys]?: 'notifications' | 'receipts' | 'sessions' | 'supportMessages';
+    readonly [RelationKeys]?:
+      'notifications' | 'photo' | 'receipts' | 'sessions' | 'supportMessages';
   };
 }
 
@@ -529,6 +539,7 @@ export declare const models: {
     NotificationReceipt: Models.public_NotificationReceipt;
     OneTimeCode: Models.public_OneTimeCode;
     Product: Models.public_Product;
+    ProfilePhoto: Models.public_ProfilePhoto;
     RefreshToken: Models.public_RefreshToken;
     Session: Models.public_Session;
     SupportMessage: Models.public_SupportMessage;
@@ -1397,6 +1408,53 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly ProfilePhoto: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['name'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProfilePhoto';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly RefreshToken: {
               columns: {
                 readonly expiresAt: {
@@ -1772,6 +1830,10 @@ type ContractBase = Omit<
       readonly model: 'OneTimeCode';
     };
     readonly Product: { readonly namespace: 'public' & NamespaceId; readonly model: 'Product' };
+    readonly ProfilePhoto: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfilePhoto';
+    };
     readonly RefreshToken: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RefreshToken';
@@ -2589,6 +2651,51 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ProfilePhoto: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProfilePhoto';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly name: { readonly column: 'name' };
+                readonly type: { readonly column: 'type' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly RefreshToken: {
             readonly fields: {
               readonly expiresAt: {
@@ -2865,6 +2972,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly photo: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfilePhoto';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly receipts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3062,6 +3181,18 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Product';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ProfilePhoto';
             readonly field: 'createdAt';
             readonly namespace: 'public';
           };

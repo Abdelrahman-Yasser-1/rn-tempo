@@ -1,0 +1,151 @@
+[
+  {
+    "id": "table.ProfilePhoto",
+    "label": "Create table \"ProfilePhoto\"",
+    "summary": "Creates table \"ProfilePhoto\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProfilePhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProfilePhoto\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfilePhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProfilePhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProfilePhoto\"",
+        "sql": "CREATE TABLE \"public\".\"ProfilePhoto\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"name\" text NOT NULL,\n  \"type\" text NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProfilePhoto\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfilePhoto\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProfilePhoto\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ProfilePhoto.ProfilePhoto_userId_key",
+    "label": "Add unique constraint on \"ProfilePhoto\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ProfilePhoto_userId_key",
+        "table": "ProfilePhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProfilePhoto_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfilePhoto_userId_key",
+          "public",
+          "\"public\".\"ProfilePhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProfilePhoto_userId_key\" on \"ProfilePhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ProfilePhoto_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ProfilePhoto\" ADD CONSTRAINT \"ProfilePhoto_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ProfilePhoto_userId_key\" exists on (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ProfilePhoto_userId_key",
+          "public",
+          "\"public\".\"ProfilePhoto\"",
+          "u",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfilePhoto.ProfilePhoto_userId_fkey",
+    "label": "Add foreign key \"ProfilePhoto_userId_fkey\" on \"ProfilePhoto\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfilePhoto_userId_fkey",
+        "table": "ProfilePhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfilePhoto_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfilePhoto_userId_fkey",
+          "public",
+          "\"public\".\"ProfilePhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfilePhoto_userId_fkey\" on \"ProfilePhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfilePhoto_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfilePhoto\"\nADD CONSTRAINT \"ProfilePhoto_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfilePhoto_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfilePhoto_userId_fkey",
+          "public",
+          "\"public\".\"ProfilePhoto\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
