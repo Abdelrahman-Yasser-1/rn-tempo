@@ -103,6 +103,16 @@ describe('SettingsScreen', () => {
     expect(screen.queryByText('Notifications')).not.toBeOnTheScreen();
   });
   // @tempo-feature:push-notifications:end
+  // @tempo-feature:notification-center:start
+
+  test('AC-9: the row for the topics opens their screen, with a name of its own', async () => {
+    const { user } = await renderSettings();
+    await user.press(
+      await screen.findByRole('button', { name: 'Notification topics, Choose what you get' }),
+    );
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('NotificationSettings');
+  });
+  // @tempo-feature:notification-center:end
 
   test('AC-5: cancelling the log-out dialog keeps the user signed in', async () => {
     const { user } = await renderSettings();

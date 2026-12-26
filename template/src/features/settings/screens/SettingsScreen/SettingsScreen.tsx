@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { ENV } from '@config/env';
 import { AppLockRow } from '@features/app-lock'; // @tempo-feature:app-lock
+import { NotificationTopicsRow } from '@features/notifications'; // @tempo-feature:notification-center
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
 import { SettingsGroup } from '@features/settings/components/SettingsGroup';
@@ -48,6 +49,9 @@ export function SettingsScreen() {
         {/* @tempo-feature:push-notifications:start */}
         <NotificationsRow />
         {/* @tempo-feature:push-notifications:end */}
+        {/* @tempo-feature:notification-center:start */}
+        <NotificationTopicsRow />
+        {/* @tempo-feature:notification-center:end */}
         <ListItem
           title={t('language.title')}
           subtitle={getNativeName(vm.language)}

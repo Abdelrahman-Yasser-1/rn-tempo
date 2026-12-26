@@ -7,6 +7,7 @@ import { initStorage } from '@services/storage/storage';
 import { initAppLock } from './initAppLock'; // @tempo-feature:app-lock
 import { initAuth } from './initAuth';
 import { initI18n } from './initI18n';
+import { initNotificationLinks } from './initNotificationLinks'; // @tempo-feature:notification-center
 import { initPush } from './initPush'; // @tempo-feature:push-notifications
 import { initRemoteConfig } from './initRemoteConfig';
 import { initSecurity, type SecurityResult } from './initSecurity';
@@ -43,6 +44,10 @@ export type BootstrapSteps = {
   initRemoteConfig: () => Promise<AppConfig>;
   /** Starts push notifications (listeners only; never asks for the permission). */
   initPush: () => Promise<void>; // @tempo-feature:push-notifications
+  // @tempo-feature:notification-center:start
+  /** Says which paths a notification of the list may open. */
+  initNotificationLinks: () => Promise<void>;
+  // @tempo-feature:notification-center:end
   evaluateGate: (config: AppConfig) => ReturnType<typeof evaluateGate>;
   hideSplash: () => Promise<void>;
 };
@@ -58,6 +63,7 @@ export const defaultSteps: BootstrapSteps = {
   initAppLock, // @tempo-feature:app-lock
   initRemoteConfig,
   initPush, // @tempo-feature:push-notifications
+  initNotificationLinks, // @tempo-feature:notification-center
   evaluateGate,
   hideSplash,
 };
@@ -177,6 +183,18 @@ export function createBootstrapSteps(steps: BootstrapSteps): BootstrapStep<Block
       },
     },
     // @tempo-feature:push-notifications:end
+    // @tempo-feature:notification-center:start
+    // A failure only means that notifications open nothing.
+    {
+      id: 'notification-links',
+      dependsOn: ['auth'],
+      onError: 'continue',
+      failureMessage: 'Links of notifications could not be set up, continuing without them',
+      run: async () => {
+        await steps.initNotificationLinks();
+      },
+    },
+    // @tempo-feature:notification-center:end
   ];
 }
 

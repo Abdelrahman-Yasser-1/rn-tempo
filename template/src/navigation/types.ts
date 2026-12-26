@@ -19,6 +19,9 @@ export type HomeStackParamList = {
   // @tempo-feature:cms:start
   WhatsNew: undefined;
   // @tempo-feature:cms:end
+  // @tempo-feature:notification-center:start
+  Notifications: undefined;
+  // @tempo-feature:notification-center:end
 };
 
 export type ProfileStackParamList = {
@@ -40,6 +43,9 @@ export type SettingsStackParamList = {
   // @tempo-feature:app-icons:start
   AppIcon: undefined;
   // @tempo-feature:app-icons:end
+  // @tempo-feature:notification-center:start
+  NotificationSettings: undefined;
+  // @tempo-feature:notification-center:end
 };
 
 export type MainTabsParamList = {

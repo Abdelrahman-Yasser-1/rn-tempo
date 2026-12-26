@@ -16,7 +16,7 @@ export function HomeScreen() {
     <Screen
       preset="scroll"
       contentContainerStyle={styles.content}
-      header={<Header title={t('title')} testID="home.header" />}
+      header={<Header title={t('title')} actions={vm.headerActions} testID="home.header" />}
       testID="home-screen"
     >
       <OfflineBanner testID="home.offline-banner" />

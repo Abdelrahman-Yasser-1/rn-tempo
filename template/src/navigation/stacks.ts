@@ -4,6 +4,7 @@ import { ChangePasswordScreen, DeleteAccountScreen } from '@features/account';
 import { AppLockScreen } from '@features/app-lock'; // @tempo-feature:app-lock
 import { HomeScreen } from '@features/home';
 import { ItemCreateScreen, ItemDetailsScreen, ItemsListScreen } from '@features/items'; // @tempo-feature:samples
+import { NotificationSettingsScreen, NotificationsScreen } from '@features/notifications'; // @tempo-feature:notification-center
 import { EditProfileScreen, ProfileScreen } from '@features/profile';
 import {
   AboutScreen,
@@ -41,6 +42,9 @@ export function createHomeStack() {
       // @tempo-feature:cms:start
       WhatsNew: { screen: WhatsNewScreen, linking: LINK_PATHS.WhatsNew },
       // @tempo-feature:cms:end
+      // @tempo-feature:notification-center:start
+      Notifications: { screen: NotificationsScreen, linking: LINK_PATHS.Notifications },
+      // @tempo-feature:notification-center:end
     },
   });
 }
@@ -72,6 +76,12 @@ export function createSettingsStack() {
       // @tempo-feature:app-lock:start
       AppLock: { screen: AppLockScreen, linking: LINK_PATHS.AppLock },
       // @tempo-feature:app-lock:end
+      // @tempo-feature:notification-center:start
+      NotificationSettings: {
+        screen: NotificationSettingsScreen,
+        linking: LINK_PATHS.NotificationSettings,
+      },
+      // @tempo-feature:notification-center:end
       TextSize: { screen: TextSizeScreen, linking: LINK_PATHS.TextSize },
       About: { screen: AboutScreen, linking: LINK_PATHS.About },
       ChangePassword: { screen: ChangePasswordScreen, linking: LINK_PATHS.ChangePassword },

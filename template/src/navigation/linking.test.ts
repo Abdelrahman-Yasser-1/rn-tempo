@@ -1,8 +1,7 @@
 import { ENV } from '@config/env';
 import { useAuthStore } from '@features/auth';
 
-import { interceptLink, isPublicPath, linkingPrefixes, toPath } from './linking';
-import { isKnownLinkPath } from './linking'; // @tempo-feature:push-notifications
+import { interceptLink, isKnownLinkPath, isPublicPath, linkingPrefixes, toPath } from './linking';
 
 // The scheme is renamed per project, so tests read it from the env instead of hard-coding it.
 const SCHEME = `${ENV.DEEP_LINK_SCHEME}://`;
@@ -78,9 +77,15 @@ describe('interceptLink', () => {
     expect(useAuthStore.getState().pendingLink).toBeNull();
   });
 });
-// @tempo-feature:push-notifications:start
 
 describe('isKnownLinkPath', () => {
+  // @tempo-feature:notification-center:start
+  test('AC-3: the screens of the notification center are known paths', () => {
+    expect(isKnownLinkPath('notifications')).toBe(true);
+    expect(isKnownLinkPath('settings/notifications')).toBe(true);
+  });
+
+  // @tempo-feature:notification-center:end
   test.each(['home', 'items', 'items/new', 'items/5', 'settings/theme', 'profile/edit'])(
     '%s is a known path',
     (path) => {
@@ -104,4 +109,3 @@ describe('isKnownLinkPath', () => {
     expect(useAuthStore.getState().pendingLink).toBe(url);
   });
 });
-// @tempo-feature:push-notifications:end

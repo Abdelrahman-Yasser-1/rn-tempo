@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native'; // @tempo-feature:samples
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack'; // @tempo-feature:notification-center
 import { screen } from '@testing-library/react-native';
 import { waitFor } from '@testing-library/react-native'; // @tempo-feature:samples
 import { http, HttpResponse } from 'msw';
@@ -7,9 +8,12 @@ import { http, HttpResponse } from 'msw';
 import { useAuthStore } from '@features/auth';
 import type { HomeStackParamList } from '@navigation/types';
 import { useNetworkStore } from '@services/network/network';
+import { Button } from '@shared/components/Button'; // @tempo-feature:notification-center
 import { Header } from '@shared/components/Header'; // @tempo-feature:samples
 import { Text } from '@shared/components/Text'; // @tempo-feature:cms
+import { createNotifications } from '@test-utils/factories/notification'; // @tempo-feature:notification-center
 import { createUser } from '@test-utils/factories/user';
+import { serveNotifications } from '@test-utils/msw/notifications'; // @tempo-feature:notification-center
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -32,6 +36,15 @@ function WhatsNewStub() {
 }
 
 // @tempo-feature:cms:end
+// @tempo-feature:notification-center:start
+/** Stands in for the notifications so the bell's navigation can be observed and returned from. */
+function NotificationsStub({
+  navigation,
+}: Readonly<NativeStackScreenProps<HomeStackParamList, 'Notifications'>>) {
+  return <Button title="Leave the stub" onPress={navigation.goBack} />;
+}
+
+// @tempo-feature:notification-center:end
 /** A real native stack, so focus and navigation behave as they do in the app. */
 function HomeStack() {
   return (
@@ -43,6 +56,9 @@ function HomeStack() {
       {/* @tempo-feature:cms:start */}
       <Stack.Screen name="WhatsNew" component={WhatsNewStub} />
       {/* @tempo-feature:cms:end */}
+      {/* @tempo-feature:notification-center:start */}
+      <Stack.Screen name="Notifications" component={NotificationsStub} />
+      {/* @tempo-feature:notification-center:end */}
     </Stack.Navigator>
   );
 }
@@ -141,4 +157,29 @@ describe('HomeScreen', () => {
     expect(await screen.findByText("What's new stub")).toBeOnTheScreen();
   });
   // @tempo-feature:cms:end
+  // @tempo-feature:notification-center:start
+
+  test('AC-7: the bell says how many are unread and opens the notifications', async () => {
+    const { rows } = serveNotifications(createNotifications(120));
+    const { user } = await renderWithProviders(<HomeStack />);
+    const bell = await screen.findByRole('button', { name: 'Notifications, 120 unread' });
+    expect(screen.getByText('99+', { includeHiddenElements: true })).toBeOnTheScreen();
+
+    await user.press(bell);
+    const leave = await screen.findByRole('button', { name: 'Leave the stub' });
+    rows.splice(1);
+    await user.press(leave);
+
+    expect(
+      await screen.findByRole('button', { name: 'Notifications, 1 unread' }),
+    ).toBeOnTheScreen();
+  });
+
+  test('AC-7: with nothing unread the bell has no number', async () => {
+    serveNotifications([]);
+    await renderWithProviders(<HomeStack />);
+    expect(await screen.findByRole('button', { name: 'Notifications' })).toBeOnTheScreen();
+    expect(screen.queryByText('0', { includeHiddenElements: true })).not.toBeOnTheScreen();
+  });
+  // @tempo-feature:notification-center:end
 });
