@@ -80,17 +80,32 @@ async function readLocalized(path: string, params: CmsEntriesParams): Promise<un
   }
 }
 
+/**
+ * Our server allows a dash in the name of a type; Mockrain does not and has an underscore there. A 404 for a type
+ * with a dash is therefore asked once more with the other spelling.
+ */
+async function readType(type: string, rest: string, params: CmsEntriesParams): Promise<unknown> {
+  try {
+    return await readLocalized(`/${encodeURIComponent(type)}${rest}`, params);
+  } catch (error) {
+    if (type.includes('-') && error instanceof ApiError && error.status === 404) {
+      return readLocalized(`/${encodeURIComponent(type.replaceAll('-', '_'))}${rest}`, params);
+    }
+    throw error;
+  }
+}
+
 /** Reads published entries from Mockrain (or any server with the same content API). */
 export const tempoClient: CmsClient = {
   /** Lists entries of a type. */
   async getEntries(type, params) {
-    return parseCmsEntries(type, await readLocalized(`/${encodeURIComponent(type)}`, params));
+    return parseCmsEntries(type, await readType(type, '', params));
   },
   /** Reads one entry by id or slug. */
   async getEntry(type, idOrSlug, params) {
-    const path = `/${encodeURIComponent(type)}/${encodeURIComponent(String(idOrSlug))}`;
+    const rest = `/${encodeURIComponent(String(idOrSlug))}`;
     try {
-      return parseCmsEntry(type, await readLocalized(path, params));
+      return parseCmsEntry(type, await readType(type, rest, params));
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         throw new CmsEntryError('not-found');

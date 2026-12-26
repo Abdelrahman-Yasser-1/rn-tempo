@@ -34,13 +34,19 @@ export const cmsFieldSchemas = {
     ctaLabel: optionalText,
     ctaUrl: optionalText,
   }),
+  // @tempo-feature:help-center:start
+  'help-article': z.object({ title: z.string().min(1), body: z.string().min(1) }),
+  // @tempo-feature:help-center:end
 };
 
 export type CmsType = keyof typeof cmsFieldSchemas;
+type CmsFields = { [T in CmsType]: z.infer<(typeof cmsFieldSchemas)[T]> };
+// The same schemas, typed so that TypeScript can follow a type `T` to its own fields.
+const fieldSchemas: Readonly<{ [T in CmsType]: z.ZodType<CmsFields[T]> }> = cmsFieldSchemas;
 export type CmsEntry<T extends CmsType = CmsType> = Omit<
   z.infer<typeof cmsEnvelopeSchema>,
   'type' | 'fields'
-> & { type: T; fields: z.infer<(typeof cmsFieldSchemas)[T]> };
+> & { type: T; fields: CmsFields[T] };
 export type CmsPage<T extends CmsType = CmsType> = {
   items: CmsEntry<T>[];
   nextCursor: string | null;
@@ -62,10 +68,15 @@ export function parseCmsEntry<T extends CmsType>(type: T, raw: unknown): CmsEntr
     throw new CmsEntryError('not-found');
   }
   const entry = cmsEnvelopeSchema.safeParse(raw);
-  if (!entry.success || entry.data.type !== type || !Object.hasOwn(cmsFieldSchemas, type)) {
+  // The local backend writes the dash of a type name as `_` (see `readType` in tempo.ts).
+  if (
+    !entry.success ||
+    entry.data.type.replaceAll('_', '-') !== type ||
+    !Object.hasOwn(fieldSchemas, type)
+  ) {
     throw new CmsEntryError('invalid');
   }
-  const fields = cmsFieldSchemas[type].safeParse(entry.data.fields);
+  const fields = fieldSchemas[type].safeParse(entry.data.fields);
   if (!fields.success) {
     throw new CmsEntryError('invalid');
   }

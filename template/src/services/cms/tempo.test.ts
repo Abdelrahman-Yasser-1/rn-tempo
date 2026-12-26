@@ -70,6 +70,31 @@ describe('tempo adapter', () => {
     expect(failure).toMatchObject({ code: 'not-found' });
   });
 
+  // @tempo-feature:help-center:start
+  test('AC-C-2: finds a type with a dash, which the local backend writes with "_"', async () => {
+    const page = await tempoClient.getEntries('help-article', { locale: 'en', limit: 1 });
+    expect(page.items).toEqual([expect.objectContaining({ type: 'help-article' })]);
+
+    const entry = await tempoClient.getEntry('help-article', 'app-language', { locale: 'en' });
+    expect(entry).toMatchObject({ type: 'help-article', slug: 'app-language' });
+    await expect(
+      tempoClient.getEntry('help-article', 'nope', { locale: 'en' }),
+    ).rejects.toMatchObject({ code: 'not-found' });
+  });
+
+  test('AC-C-2: asks a server that knows the type only once', async () => {
+    const urls: string[] = [];
+    server.use(
+      http.get(`${ENV.API_BASE_URL}/content/*`, ({ request }) => {
+        urls.push(new URL(request.url).pathname);
+        return HttpResponse.json({ items: [], nextCursor: null });
+      }),
+    );
+    await tempoClient.getEntries('help-article', { locale: 'en' });
+    expect(urls).toEqual([expect.stringMatching(/\/content\/help-article$/)]);
+  });
+  // @tempo-feature:help-center:end
+
   test('AC-C-2: pages with limit and the backend cursor', async () => {
     const first = await tempoClient.getEntries('announcement', { locale: 'en', limit: 2 });
     expect(first.items).toHaveLength(2);
