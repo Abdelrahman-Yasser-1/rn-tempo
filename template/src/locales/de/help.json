@@ -1,0 +1,50 @@
+{
+  "contact": {
+    "leave": {
+      "confirm": "Verlassen",
+      "message": "Deine Nachricht geht verloren.",
+      "stay": "Weiterschreiben",
+      "title": "Ohne Senden verlassen?"
+    },
+    "message": "Deine Nachricht",
+    "messageRequired": "Schreib eine Nachricht.",
+    "more": "Deine Frage ist nicht dabei?",
+    "receiver": "Unser Support-Team liest deine Nachricht und antwortet per E-Mail an {{email}}.",
+    "receiverNoEmail": "Unser Support-Team liest deine Nachricht und antwortet per E-Mail.",
+    "send": "Nachricht senden",
+    "sent": "Nachricht gesendet. Wir antworten per E-Mail.",
+    "title": "Support kontaktieren",
+    "tooMany_one": "Du hast viele Nachrichten gesendet. Versuche es in {{count, number}} Minute noch einmal.",
+    "tooMany_other": "Du hast viele Nachrichten gesendet. Versuche es in {{count, number}} Minuten noch einmal.",
+    "tooManyLater": "Du hast viele Nachrichten gesendet. Versuche es später noch einmal.",
+    "topic": "Worum geht es?",
+    "topicRequired": "Wähle ein Thema.",
+    "topics": {
+      "account": "Mein Konto",
+      "bug": "Etwas funktioniert nicht",
+      "idea": "Eine Idee",
+      "other": "Etwas anderes"
+    }
+  },
+  "groups": {
+    "account": "Dein Konto",
+    "app": "Die App nutzen",
+    "other": "Weitere Fragen",
+    "privacy": "Datenschutz und Sicherheit"
+  },
+  "inEnglish": "Diese Antwort ist noch nicht übersetzt, deshalb ist sie auf Englisch.",
+  "noArticles": {
+    "message": "Schreib uns, wir antworten per E-Mail.",
+    "title": "Noch keine Antworten"
+  },
+  "notFound": {
+    "message": "Versuche andere Wörter oder schreib uns.",
+    "title": "Keine Antwort gefunden"
+  },
+  "search": {
+    "count_one": "{{count, number}} Antwort",
+    "count_other": "{{count, number}} Antworten",
+    "label": "Antworten durchsuchen"
+  },
+  "title": "Hilfe"
+}

@@ -46,6 +46,7 @@ describe('i18n resources', () => {
         'auth',
         'common',
         'errors',
+        'help', // @tempo-feature:help-center
         'home',
         'items', // @tempo-feature:samples
         'notifications', // @tempo-feature:notification-center

@@ -1,0 +1,50 @@
+{
+  "contact": {
+    "leave": {
+      "confirm": "Leave",
+      "message": "Your message will be lost.",
+      "stay": "Keep writing",
+      "title": "Leave without sending?"
+    },
+    "message": "Your message",
+    "messageRequired": "Write a message.",
+    "more": "Your question is not here?",
+    "receiver": "Our support team reads your message and answers by email to {{email}}.",
+    "receiverNoEmail": "Our support team reads your message and answers by email.",
+    "send": "Send message",
+    "sent": "Message sent. We'll answer by email.",
+    "title": "Contact support",
+    "tooMany_one": "You have sent many messages. Try again in {{count, number}} minute.",
+    "tooMany_other": "You have sent many messages. Try again in {{count, number}} minutes.",
+    "tooManyLater": "You have sent many messages. Try again later.",
+    "topic": "What is it about?",
+    "topicRequired": "Choose a topic.",
+    "topics": {
+      "account": "My account",
+      "bug": "Something doesn't work",
+      "idea": "An idea",
+      "other": "Something else"
+    }
+  },
+  "groups": {
+    "account": "Your account",
+    "app": "Using the app",
+    "other": "Other questions",
+    "privacy": "Privacy and security"
+  },
+  "inEnglish": "This answer is not translated yet, so it is in English.",
+  "noArticles": {
+    "message": "Write to us, and we'll answer by email.",
+    "title": "No answers yet"
+  },
+  "notFound": {
+    "message": "Try other words, or write to us.",
+    "title": "No answer found"
+  },
+  "search": {
+    "count_one": "{{count, number}} answer",
+    "count_other": "{{count, number}} answers",
+    "label": "Search the answers"
+  },
+  "title": "Help"
+}

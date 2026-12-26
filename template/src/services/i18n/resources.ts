@@ -4,6 +4,7 @@ import arApp from '@locales/ar/app.json';
 import arAuth from '@locales/ar/auth.json';
 import arCommon from '@locales/ar/common.json';
 import arErrors from '@locales/ar/errors.json';
+import arHelp from '@locales/ar/help.json'; // @tempo-feature:help-center
 import arHome from '@locales/ar/home.json';
 import arItems from '@locales/ar/items.json'; // @tempo-feature:samples
 import arNotifications from '@locales/ar/notifications.json'; // @tempo-feature:notification-center
@@ -17,6 +18,7 @@ import deApp from '@locales/de/app.json';
 import deAuth from '@locales/de/auth.json';
 import deCommon from '@locales/de/common.json';
 import deErrors from '@locales/de/errors.json';
+import deHelp from '@locales/de/help.json'; // @tempo-feature:help-center
 import deHome from '@locales/de/home.json';
 import deItems from '@locales/de/items.json'; // @tempo-feature:samples
 import deNotifications from '@locales/de/notifications.json'; // @tempo-feature:notification-center
@@ -30,6 +32,7 @@ import enApp from '@locales/en/app.json';
 import enAuth from '@locales/en/auth.json';
 import enCommon from '@locales/en/common.json';
 import enErrors from '@locales/en/errors.json';
+import enHelp from '@locales/en/help.json'; // @tempo-feature:help-center
 import enHome from '@locales/en/home.json';
 import enItems from '@locales/en/items.json'; // @tempo-feature:samples
 import enNotifications from '@locales/en/notifications.json'; // @tempo-feature:notification-center
@@ -43,6 +46,7 @@ import esApp from '@locales/es/app.json';
 import esAuth from '@locales/es/auth.json';
 import esCommon from '@locales/es/common.json';
 import esErrors from '@locales/es/errors.json';
+import esHelp from '@locales/es/help.json'; // @tempo-feature:help-center
 import esHome from '@locales/es/home.json';
 import esItems from '@locales/es/items.json'; // @tempo-feature:samples
 import esNotifications from '@locales/es/notifications.json'; // @tempo-feature:notification-center
@@ -56,6 +60,7 @@ import frApp from '@locales/fr/app.json';
 import frAuth from '@locales/fr/auth.json';
 import frCommon from '@locales/fr/common.json';
 import frErrors from '@locales/fr/errors.json';
+import frHelp from '@locales/fr/help.json'; // @tempo-feature:help-center
 import frHome from '@locales/fr/home.json';
 import frItems from '@locales/fr/items.json'; // @tempo-feature:samples
 import frNotifications from '@locales/fr/notifications.json'; // @tempo-feature:notification-center
@@ -69,6 +74,7 @@ export const resources = {
   en: {
     common: enCommon,
     errors: enErrors,
+    help: enHelp, // @tempo-feature:help-center
     validation: enValidation,
     auth: enAuth,
     account: enAccount,
@@ -84,6 +90,7 @@ export const resources = {
   ar: {
     common: arCommon,
     errors: arErrors,
+    help: arHelp, // @tempo-feature:help-center
     validation: arValidation,
     auth: arAuth,
     account: arAccount,
@@ -99,6 +106,7 @@ export const resources = {
   es: {
     common: esCommon,
     errors: esErrors,
+    help: esHelp, // @tempo-feature:help-center
     validation: esValidation,
     auth: esAuth,
     account: esAccount,
@@ -114,6 +122,7 @@ export const resources = {
   de: {
     common: deCommon,
     errors: deErrors,
+    help: deHelp, // @tempo-feature:help-center
     validation: deValidation,
     auth: deAuth,
     account: deAccount,
@@ -129,6 +138,7 @@ export const resources = {
   fr: {
     common: frCommon,
     errors: frErrors,
+    help: frHelp, // @tempo-feature:help-center
     validation: frValidation,
     auth: frAuth,
     account: frAccount,
