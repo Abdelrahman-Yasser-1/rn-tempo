@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { SortSheet } from '@features/items/components/SortSheet';
+import { ITEM_SORTS } from '@features/items/constants';
 import type { Item, ItemsPage } from '@features/items/types';
 import {
   EmptyState,
+  FilterBar,
   Header,
   Image,
   ListItem,
@@ -21,6 +24,9 @@ import { useItemsListScreen } from './useItemsListScreen';
 const THUMBNAIL_SIZE = 48;
 
 const getItems = (page: ItemsPage) => page.products;
+/** Categories are texts of the server. They start with a capital, like the other words on a chip. */
+const toLabel = (category: string, language: string) =>
+  category.charAt(0).toLocaleUpperCase(language) + category.slice(1);
 const getItemKey = (item: Item) => String(item.id);
 
 export function ItemsListScreen() {
@@ -49,6 +55,13 @@ export function ItemsListScreen() {
     />
   );
 
+  const sorting = ITEM_SORTS.find(({ value }) => value === vm.sort) ?? ITEM_SORTS[0];
+  const sortAction: HeaderAction = {
+    icon: 'arrows-sort',
+    accessibilityLabel: t('list.sort', { sort: t(sorting.labelKey) }),
+    onPress: vm.onSortPress,
+    testID: 'items-list.sort-button',
+  };
   const createAction: HeaderAction = {
     icon: 'plus',
     accessibilityLabel: t('list.create'),
@@ -61,7 +74,7 @@ export function ItemsListScreen() {
       <Header
         title={t('list.title')}
         onBack={vm.onBack}
-        actions={vm.canCreate ? [createAction] : undefined}
+        actions={vm.canCreate ? [sortAction, createAction] : [sortAction]}
         testID="items-list.header"
       />
       <View style={styles.search}>
@@ -76,6 +89,19 @@ export function ItemsListScreen() {
           testID="items-list.search-input"
         />
       </View>
+      {vm.categories.length > 0 && (
+        <View style={styles.categories}>
+          <FilterBar
+            filters={vm.categories.map((category) => ({
+              key: category,
+              label: toLabel(category, vm.language),
+            }))}
+            selected={vm.category === undefined ? [] : [vm.category]}
+            onToggle={vm.onCategoryToggle}
+            testID="items-list.categories"
+          />
+        </View>
+      )}
       {vm.total === undefined ? null : (
         <Text color="textSecondary" style={styles.count} testID="items-list.count">
           {t('list.count', { count: vm.total })}
@@ -83,6 +109,8 @@ export function ItemsListScreen() {
       )}
       <View style={styles.body}>
         <PaginatedList
+          // Another category or order starts at the top again.
+          key={`${vm.category ?? ''}-${vm.sort}`}
           query={vm.itemsQuery}
           getItems={getItems}
           renderItem={renderItem}
@@ -97,6 +125,12 @@ export function ItemsListScreen() {
           testID="items-list"
         />
       </View>
+      <SortSheet
+        visible={vm.isSortVisible}
+        value={vm.sort}
+        onSelect={vm.onSortSelect}
+        onClose={vm.onSortClose}
+      />
     </Screen>
   );
 }

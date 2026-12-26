@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
+import { itemKeys } from '@features/items/api/keys';
 import { ITEMS_PAGE_SIZE, SEARCH_DEBOUNCE_MS } from '@features/items/constants';
 import { setFlagOverride } from '@services/flags/flagOverrides';
 import { useNetworkStore } from '@services/network/network';
@@ -151,7 +152,7 @@ describe('ItemsListScreen', () => {
     await user.type(screen.getByLabelText('Search items'), 'zzz-no-match');
 
     expect(await screen.findByText('No items found', {}, { timeout: 2000 })).toBeOnTheScreen();
-    expect(screen.getByText('Try a different search.')).toBeOnTheScreen();
+    expect(screen.getByText('Try a different search or category.')).toBeOnTheScreen();
   });
 
   test('AC-3: a failed request shows the error state, and Retry loads the list', async () => {
@@ -216,5 +217,41 @@ describe('ItemsListScreen', () => {
     await screen.findByText('Product 1');
 
     expect(screen.queryByRole('button', { name: 'Create item' })).not.toBeOnTheScreen();
+  });
+
+  test('AC-8: a category loads its items from the first page, and again shows all', async () => {
+    const { user } = await renderItemsList();
+    await user.press(await screen.findByRole('button', { name: 'Beauty' }));
+
+    expect(await screen.findByText('25 items')).toBeOnTheScreen();
+    expect(requested).toContain('/products?category=beauty&limit=20&skip=0');
+
+    await user.press(screen.getByRole('button', { name: 'Beauty' }));
+    expect(await screen.findByText('100 items')).toBeOnTheScreen();
+  });
+
+  test('AC-8: a way to sort loads the list again and closes the sheet', async () => {
+    const { user } = await renderItemsList();
+    await screen.findByText('Product 1');
+    await user.press(screen.getByRole('button', { name: 'Sort: Standard order' }));
+
+    await user.press(await screen.findByRole('radio', { name: 'Price, high to low' }));
+
+    await waitFor(() => {
+      expect(requested).toContain('/products?sortBy=price&order=desc&limit=20&skip=0');
+    });
+    expect(screen.getByRole('button', { name: 'Sort: Price, high to low' })).toBeOnTheScreen();
+  });
+
+  test('AC-8: the chosen category keeps its chip when its last item is gone', async () => {
+    let categories = ['beauty', 'toys'];
+    server.use(http.get('*/products/category-list', () => HttpResponse.json(categories)));
+    const { user, queryClient } = await renderItemsList();
+    await user.press(await screen.findByRole('button', { name: 'Toys' }));
+
+    categories = ['beauty'];
+    await act(() => queryClient.invalidateQueries({ queryKey: itemKeys.categories() }));
+
+    expect(screen.getByRole('button', { name: 'Toys' })).toBeOnTheScreen();
   });
 });
