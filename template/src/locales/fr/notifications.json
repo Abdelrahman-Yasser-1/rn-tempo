@@ -1,0 +1,30 @@
+{
+  "bell_many": "Notifications, {{count, number}} non lues",
+  "bell_one": "Notifications, {{count, number}} non lue",
+  "bell_other": "Notifications, {{count, number}} non lues",
+  "list": {
+    "allRead": "Tout est lu",
+    "emptyMessage": "Les messages de l’équipe apparaissent ici.",
+    "emptyTitle": "Aucune notification",
+    "readAll": "Tout marquer comme lu",
+    "unread_many": "{{count, number}} non lues",
+    "unread_one": "{{count, number}} non lue",
+    "unread_other": "{{count, number}} non lues"
+  },
+  "removed": {
+    "title": "Notification retirée",
+    "undo": "Annuler"
+  },
+  "row": {
+    "remove": "Retirer",
+    "unread": "Non lue"
+  },
+  "settings": {
+    "always": "Les messages sur votre compte arrivent toujours.",
+    "news": "Actualités",
+    "newsHint": "Actualités et offres de l’équipe.",
+    "subtitle": "Choisissez ce que vous recevez",
+    "title": "Sujets des notifications"
+  },
+  "title": "Notifications"
+}

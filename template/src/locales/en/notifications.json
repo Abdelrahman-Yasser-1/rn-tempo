@@ -1,0 +1,28 @@
+{
+  "bell_one": "Notifications, {{count, number}} unread",
+  "bell_other": "Notifications, {{count, number}} unread",
+  "list": {
+    "allRead": "Everything is read",
+    "emptyMessage": "Messages from the team appear here.",
+    "emptyTitle": "No notifications",
+    "readAll": "Mark all as read",
+    "unread_one": "{{count, number}} unread",
+    "unread_other": "{{count, number}} unread"
+  },
+  "removed": {
+    "title": "Notification removed",
+    "undo": "Undo"
+  },
+  "row": {
+    "remove": "Remove",
+    "unread": "Unread"
+  },
+  "settings": {
+    "always": "Messages about your account always arrive.",
+    "news": "News",
+    "newsHint": "News and offers from the team.",
+    "subtitle": "Choose what you get",
+    "title": "Notification topics"
+  },
+  "title": "Notifications"
+}

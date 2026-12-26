@@ -6,7 +6,9 @@
   "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
-  "deleteGlobs": [],
+  "deleteGlobs": [
+    "src/locales/*/notifications.json"
+  ],
   "dependencies": [],
   "devDependencies": [],
   "envKeys": [],

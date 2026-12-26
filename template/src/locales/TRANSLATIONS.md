@@ -7,6 +7,10 @@ The new `account`, `auth.resetPassword`, `auth.register.legalNote`, `settings.su
 
 The new `app-lock` strings need review in Arabic, Spanish, German and French.
 <!-- @tempo-feature:app-lock:end -->
+<!-- @tempo-feature:notification-center:start -->
+
+The new `notifications` strings need review in Arabic, Spanish, German and French.
+<!-- @tempo-feature:notification-center:end -->
 <!-- @tempo-feature:app-icons:start -->
 
 The new `settings.appIcon` strings need review in Arabic, Spanish, German and French.

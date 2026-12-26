@@ -6,6 +6,7 @@ import arCommon from '@locales/ar/common.json';
 import arErrors from '@locales/ar/errors.json';
 import arHome from '@locales/ar/home.json';
 import arItems from '@locales/ar/items.json'; // @tempo-feature:samples
+import arNotifications from '@locales/ar/notifications.json'; // @tempo-feature:notification-center
 import arProfile from '@locales/ar/profile.json';
 import arSettings from '@locales/ar/settings.json';
 import arValidation from '@locales/ar/validation.json';
@@ -18,6 +19,7 @@ import deCommon from '@locales/de/common.json';
 import deErrors from '@locales/de/errors.json';
 import deHome from '@locales/de/home.json';
 import deItems from '@locales/de/items.json'; // @tempo-feature:samples
+import deNotifications from '@locales/de/notifications.json'; // @tempo-feature:notification-center
 import deProfile from '@locales/de/profile.json';
 import deSettings from '@locales/de/settings.json';
 import deValidation from '@locales/de/validation.json';
@@ -30,6 +32,7 @@ import enCommon from '@locales/en/common.json';
 import enErrors from '@locales/en/errors.json';
 import enHome from '@locales/en/home.json';
 import enItems from '@locales/en/items.json'; // @tempo-feature:samples
+import enNotifications from '@locales/en/notifications.json'; // @tempo-feature:notification-center
 import enProfile from '@locales/en/profile.json';
 import enSettings from '@locales/en/settings.json';
 import enValidation from '@locales/en/validation.json';
@@ -42,6 +45,7 @@ import esCommon from '@locales/es/common.json';
 import esErrors from '@locales/es/errors.json';
 import esHome from '@locales/es/home.json';
 import esItems from '@locales/es/items.json'; // @tempo-feature:samples
+import esNotifications from '@locales/es/notifications.json'; // @tempo-feature:notification-center
 import esProfile from '@locales/es/profile.json';
 import esSettings from '@locales/es/settings.json';
 import esValidation from '@locales/es/validation.json';
@@ -54,6 +58,7 @@ import frCommon from '@locales/fr/common.json';
 import frErrors from '@locales/fr/errors.json';
 import frHome from '@locales/fr/home.json';
 import frItems from '@locales/fr/items.json'; // @tempo-feature:samples
+import frNotifications from '@locales/fr/notifications.json'; // @tempo-feature:notification-center
 import frProfile from '@locales/fr/profile.json';
 import frSettings from '@locales/fr/settings.json';
 import frValidation from '@locales/fr/validation.json';
@@ -73,6 +78,7 @@ export const resources = {
     items: enItems, // @tempo-feature:samples
     'whats-new': enWhatsNew, // @tempo-feature:cms
     'app-lock': enAppLock, // @tempo-feature:app-lock
+    notifications: enNotifications, // @tempo-feature:notification-center
     app: enApp,
   },
   ar: {
@@ -87,6 +93,7 @@ export const resources = {
     items: arItems, // @tempo-feature:samples
     'whats-new': arWhatsNew, // @tempo-feature:cms
     'app-lock': arAppLock, // @tempo-feature:app-lock
+    notifications: arNotifications, // @tempo-feature:notification-center
     app: arApp,
   },
   es: {
@@ -101,6 +108,7 @@ export const resources = {
     items: esItems, // @tempo-feature:samples
     'whats-new': esWhatsNew, // @tempo-feature:cms
     'app-lock': esAppLock, // @tempo-feature:app-lock
+    notifications: esNotifications, // @tempo-feature:notification-center
     app: esApp,
   },
   de: {
@@ -115,6 +123,7 @@ export const resources = {
     items: deItems, // @tempo-feature:samples
     'whats-new': deWhatsNew, // @tempo-feature:cms
     'app-lock': deAppLock, // @tempo-feature:app-lock
+    notifications: deNotifications, // @tempo-feature:notification-center
     app: deApp,
   },
   fr: {
@@ -129,6 +138,7 @@ export const resources = {
     items: frItems, // @tempo-feature:samples
     'whats-new': frWhatsNew, // @tempo-feature:cms
     'app-lock': frAppLock, // @tempo-feature:app-lock
+    notifications: frNotifications, // @tempo-feature:notification-center
     app: frApp,
   },
 };

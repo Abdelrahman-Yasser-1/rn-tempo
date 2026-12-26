@@ -1,0 +1,28 @@
+{
+  "bell_one": "Benachrichtigungen, {{count, number}} ungelesen",
+  "bell_other": "Benachrichtigungen, {{count, number}} ungelesen",
+  "list": {
+    "allRead": "Alles ist gelesen",
+    "emptyMessage": "Nachrichten vom Team erscheinen hier.",
+    "emptyTitle": "Keine Benachrichtigungen",
+    "readAll": "Alle als gelesen markieren",
+    "unread_one": "{{count, number}} ungelesen",
+    "unread_other": "{{count, number}} ungelesen"
+  },
+  "removed": {
+    "title": "Benachrichtigung entfernt",
+    "undo": "Rückgängig"
+  },
+  "row": {
+    "remove": "Entfernen",
+    "unread": "Ungelesen"
+  },
+  "settings": {
+    "always": "Nachrichten zu deinem Konto kommen immer an.",
+    "news": "Neuigkeiten",
+    "newsHint": "Neuigkeiten und Angebote vom Team.",
+    "subtitle": "Wähle, was du bekommst",
+    "title": "Themen der Benachrichtigungen"
+  },
+  "title": "Benachrichtigungen"
+}
