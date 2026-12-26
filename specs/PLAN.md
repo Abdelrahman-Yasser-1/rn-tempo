@@ -515,6 +515,7 @@ export const breakpoints = { xs: 0, sm: 360, md: 600, lg: 900, xl: 1200 } as con
 | `crashlytics` | off | Crashlytics crash reporting (`@react-native-firebase/crashlytics`) behind the provider-neutral `CrashReporter`; requires `firebase-core` |
 | `push-notifications` | off | FCM push (`@react-native-firebase/messaging`): token, contextual permission, foreground toast, `data.link` routing, Settings row |
 | `app-icons` | on | Settings picker for bundled launcher icons ([ADR-016](../docs/content/docs/adr/016-removable-app-icons.mdx)) |
+| `notification-center` | on | List of messages from the team, bell with the unread number, switch for news ([ADR-034](../docs/content/docs/adr/034-notifications.mdx)) |
 | `app-lock` | on | Lock with Face ID, a fingerprint or the phone's code ([ADR-035](../docs/content/docs/adr/035-app-lock.mdx)) |
 
 The template repo keeps **every** module present, `dynamic-forms` included. "Default" only sets the CLI prompt's preselection.

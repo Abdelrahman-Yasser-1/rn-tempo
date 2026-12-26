@@ -1,0 +1,54 @@
+---
+title: Notification center
+description: A list of what the team sent, a bell with the unread number, a swipe to remove with Undo, and a switch for news.
+---
+
+<FeatureBadge name="notification-center" />
+
+## What it is
+
+The team sends messages from the [portal](/docs/server/portal), to everybody or to one person. The app keeps them in a list:
+
+- **The bell** on Home says how many are unread. The list opens from there, or from the deep link `notifications`.
+- **Pressing a message** marks it as read. When the message has a link that the app knows, such as `settings/theme`, its screen opens.
+- **Swiping a message away** removes it, and **Undo** is there for six seconds. In Arabic the swipe goes to the right.
+- **Settings > Notification topics** (deep link `settings/notifications`) turns news off and on. Messages about the account always arrive.
+
+These messages wait in the app and do not make the phone ring. For that, add [push notifications](/docs/features/push-notifications). Each module works without the other.
+
+## How it works
+
+| Part | What it does |
+| --- | --- |
+| `features/notifications/api` | The requests, the pages and the unread number |
+| `features/notifications/store` | What the person read or removed, on top of the loaded pages |
+| `features/notifications/hooks/useRemoveNotification.ts` | Removes with Undo |
+| `features/notifications/components/SwipeAway` | A row that follows the finger |
+| `useNotificationsAction` | The bell. Give it to the header of another screen of the Home tab to show it there too |
+
+**The screen changes before the server answers.** When the server refuses, the row and the number go back.
+
+**Undo is honest.** The server cannot bring a message back. So the app tells the server only when Undo is gone: after six seconds, when another toast appears, or when the person leaves the app.
+
+**The unread number** is asked again when the person comes back to Home or to the app. There is no timer that asks in between.
+
+## Try it
+
+The [local backend](/docs/backend) has 36 messages for the first test account. Send one yourself: add a row to the collection `notifications` in the backend app, then pull the list down.
+
+With your own API, send it from the portal. [ADR-034](/docs/adr/034-notifications) explains the answers of the server.
+
+## Change it
+
+- **How long Undo stays:** `UNDO_MS` in `features/notifications/constants.ts`.
+- **How far or fast a swipe must go:** `FAR_ENOUGH` and `FAST_ENOUGH` in `SwipeAway.tsx`.
+- **Another topic:** add it to the server first, then a switch in `NotificationSettingsScreen` with its text in every language.
+- **Swipe in another list:** wrap the row in `SwipeAway`, and move the component to `src/shared/components` when a second feature uses it. Give the row an accessibility action too, because a screen reader cannot swipe it.
+
+## Remove it
+
+```sh
+yarn tempo remove-feature notification-center
+```
+
+The endpoints and the test messages stay in `backend/`. Delete them there when no app needs them.
