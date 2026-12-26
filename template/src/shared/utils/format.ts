@@ -1,5 +1,9 @@
 export type DateStyle = 'short' | 'medium' | 'long' | 'full';
 
+const RIGHT_TO_LEFT_MARK = '\u200F';
+const LEFT_TO_RIGHT_MARK = '\u200E';
+/** The end of a currency symbol such as `US$` or `CA$`. */
+const LETTER_AND_SIGN = /[A-Z]\$/;
 const SECOND_MS = 1000;
 const UNITS: readonly { unit: Intl.RelativeTimeFormatUnit; ms: number }[] = [
   { unit: 'year', ms: 365 * 24 * 60 * 60 * SECOND_MS },
@@ -48,7 +52,14 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, options).format(value);
 }
 
-/** Formats an amount as currency, e.g. `formatCurrency(5, 'USD', 'en')` is `$5.00`. */
+/**
+ * Formats an amount as currency, e.g. `formatCurrency(5, 'USD', 'en')` is `$5.00`.
+ * In right-to-left text the `$` of `US$` would jump to the other side of the letters. The mark after
+ * it keeps them together.
+ */
 export function formatCurrency(amount: number, currency: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
+  const text = new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
+  return text.includes(RIGHT_TO_LEFT_MARK)
+    ? text.replace(LETTER_AND_SIGN, `$&${LEFT_TO_RIGHT_MARK}`)
+    : text;
 }
