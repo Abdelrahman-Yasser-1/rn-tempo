@@ -203,6 +203,13 @@ const cases: Record<string, Case> = {
     body: () => ({ title: 'Lamp', price: 9, description: 'Bright', category: 'home', quantity: 1 }),
     parse: parser(items, 'CreatedItemSchema'),
   },
+  'products.categories': { parse: ANYTHING },
+  'products.update': {
+    path: '/products/1',
+    body: () => ({ price: 10 }),
+    parse: parser(items, 'ItemSchema'),
+  },
+  'products.remove': { path: '/products/2', parse: parser(items, 'ItemSchema') },
   'appConfig.get': { parse: parser(config, 'AppConfigSchema') },
   'content.list': { path: '/content/announcement?locale=ar', parse: parseContentPage },
   'content.get': {

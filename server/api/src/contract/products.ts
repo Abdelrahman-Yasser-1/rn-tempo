@@ -20,7 +20,20 @@ export const ProductSchema = z
 const page = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
   skip: z.coerce.number().int().min(0).max(MAX_ID).default(0),
+  sortBy: z.enum(['title', 'price', 'rating']).optional().meta({
+    description: 'Without it the oldest product comes first',
+  }),
+  order: z.enum(['asc', 'desc']).default('asc'),
+  category: z.string().trim().min(1).max(100).optional(),
 });
+
+const byId = z.object({ id: z.coerce.number().int().min(1).max(MAX_ID) });
+
+const title = z.string().trim().min(1).max(200);
+const description = z.string().trim().min(1).max(5000);
+const price = z.number().positive().max(1_000_000_000);
+const category = z.string().trim().min(1).max(100);
+const stock = z.int().min(0).max(MAX_ID);
 
 const ProductPageSchema = z
   .object({
@@ -55,6 +68,17 @@ export const searchProducts = defineEndpoint({
   response: ProductPageSchema,
 });
 
+export const listCategories = defineEndpoint({
+  id: 'products.categories',
+  method: 'get',
+  path: '/products/category-list',
+  summary: 'List the categories that have a product',
+  tag: 'products',
+  access: 'public',
+  status: 200,
+  response: z.array(z.string()),
+});
+
 export const getProduct = defineEndpoint({
   id: 'products.get',
   method: 'get',
@@ -62,7 +86,7 @@ export const getProduct = defineEndpoint({
   summary: 'Get one product',
   tag: 'products',
   access: 'public',
-  params: z.object({ id: z.coerce.number().int().min(1).max(MAX_ID) }),
+  params: byId,
   status: 200,
   response: ProductSchema,
   problems: { 404: 'There is no such product' },
@@ -76,12 +100,42 @@ export const addProduct = defineEndpoint({
   tag: 'products',
   access: 'user',
   body: z.object({
-    title: z.string().trim().min(1).max(200),
-    description: z.string().trim().min(1).max(5000),
-    price: z.number().positive().max(1_000_000_000),
-    category: z.string().trim().min(1).max(100),
-    quantity: z.int().min(0).max(MAX_ID).default(0).meta({ description: 'Stored as `stock`' }),
+    title,
+    description,
+    price,
+    category,
+    quantity: stock.default(0).meta({ description: 'Stored as `stock`' }),
   }),
   status: 201,
   response: ProductSchema,
+});
+
+export const updateProduct = defineEndpoint({
+  id: 'products.update',
+  method: 'put',
+  path: '/products/:id',
+  summary: 'Change a product. What is not sent stays as it is',
+  tag: 'products',
+  access: 'user',
+  params: byId,
+  body: z
+    .object({ title, description, price, category, stock })
+    .partial()
+    .refine((changes) => Object.keys(changes).length > 0, 'Send at least one field'),
+  status: 200,
+  response: ProductSchema,
+  problems: { 404: 'There is no such product' },
+});
+
+export const removeProduct = defineEndpoint({
+  id: 'products.remove',
+  method: 'delete',
+  path: '/products/:id',
+  summary: 'Remove a product. The answer is what it was',
+  tag: 'products',
+  access: 'user',
+  params: byId,
+  status: 200,
+  response: ProductSchema,
+  problems: { 404: 'There is no such product' },
 });
