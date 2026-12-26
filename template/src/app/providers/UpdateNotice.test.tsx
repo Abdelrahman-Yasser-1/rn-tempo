@@ -41,7 +41,7 @@ beforeEach(async () => {
 describe('UpdateNotice', () => {
   test('AC-11: tells about a newer version', async () => {
     await renderNotice(latest('99.0.0'));
-    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(await screen.findByText(TITLE)).toBeOnTheScreen();
     expect(screen.getByText('Version 99.0.0 is in the store.')).toBeOnTheScreen();
   });
 
@@ -58,13 +58,13 @@ describe('UpdateNotice', () => {
     act(() => {
       useAppLockStore.getState().open();
     });
-    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(await screen.findByText(TITLE)).toBeOnTheScreen();
   });
   // @tempo-feature:app-lock:end
 
   test('AC-11: "Later" ends it for this version, and the next one is told again', async () => {
     const { user } = await renderNotice(latest('99.0.0'));
-    await user.press(screen.getByRole('button', { name: 'Later' }));
+    await user.press(await screen.findByRole('button', { name: 'Later' }));
     expect(screen.queryByText(TITLE)).not.toBeOnTheScreen();
     expect(storage.getString(STORAGE_KEYS.updateNoticeVersion)).toBe('99.0.0');
     await cleanup();
@@ -74,14 +74,14 @@ describe('UpdateNotice', () => {
     await cleanup();
 
     await renderNotice(latest('99.1.0'));
-    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(await screen.findByText(TITLE)).toBeOnTheScreen();
   });
 
   test('AC-11: "Update" opens the store page and ends it for this version', async () => {
     jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const { user } = await renderNotice(latest('99.0.0'));
-    await user.press(screen.getByRole('button', { name: 'Update' }));
+    await user.press(await screen.findByRole('button', { name: 'Update' }));
     await waitFor(() => {
       expect(openURL).toHaveBeenCalledWith(mockAppConfig.storeUrls.ios);
     });
