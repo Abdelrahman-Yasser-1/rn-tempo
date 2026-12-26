@@ -35,7 +35,7 @@ describe('loadManifests', () => {
     const loaded = await loadManifests(TEMPLATE_DIR);
     expect([...loaded.keys()].sort()).toEqual([...FEATURE_NAMES].sort());
     const defaults = defaultFeatures(loaded);
-    expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'samples', 'cms', 'file-picker']));
+    expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'app-lock', 'samples', 'cms', 'file-picker']));
     // Only for some apps, or useless without an account at another company.
     for (const optional of ['dynamic-forms', 'webview', 'maps', 'firebase-core', 'push-notifications', 'crashlytics']) expect(defaults).not.toContain(optional);
   });

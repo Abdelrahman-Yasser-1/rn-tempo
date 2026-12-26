@@ -3,3 +3,6 @@
 // @tempo-feature:app-icons:start
 #import "AppIconModule.mm"
 // @tempo-feature:app-icons:end
+// @tempo-feature:app-lock:start
+#import "AppPrivacyModule.mm"
+// @tempo-feature:app-lock:end

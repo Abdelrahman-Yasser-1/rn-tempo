@@ -36,6 +36,7 @@
     "ai-cursor",
     "ai-vendored-skills",
     "app-icons",
+    "app-lock",
     "ci-github",
     "cms",
     "crashlytics",

@@ -53,6 +53,10 @@
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to take photos you choose to attach.</string>
 	<!-- @tempo-feature:file-picker:end -->
+	<!-- @tempo-feature:app-lock:start -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID opens the app when you turn on the app lock.</string>
+	<!-- @tempo-feature:app-lock:end -->
 	<!-- @tempo-feature:maps:start -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used to place the pin on the map when you ask for it.</string>

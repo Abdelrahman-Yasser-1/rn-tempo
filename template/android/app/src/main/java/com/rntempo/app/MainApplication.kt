@@ -20,6 +20,9 @@ class MainApplication : Application(), ReactApplication {
           // @tempo-feature:app-icons:start
           add(AppIconPackage())
           // @tempo-feature:app-icons:end
+          // @tempo-feature:app-lock:start
+          add(AppPrivacyPackage())
+          // @tempo-feature:app-lock:end
         },
     )
   }
