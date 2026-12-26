@@ -24,6 +24,11 @@ export function useSharedValue<T>(initialValue: T): SharedValue<T> {
   return shared;
 }
 
+/** Gesture Handler asks this about each setting of a gesture. */
+export function isSharedValue(value: unknown): boolean {
+  return typeof value === 'object' && value !== null && 'value' in value && 'set' in value;
+}
+
 // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- name mirrors the Reanimated export
 export function useAnimatedStyle<T>(updater: () => T): T {
   return updater();
@@ -64,7 +69,13 @@ export function useFrameCallback(callback: (frame: FrameInfo) => void, shouldSta
   return frameCallback;
 }
 
-export function withTiming<T>(toValue: T): T {
+/** Ends at once: the callback runs before the value is set. */
+export function withTiming<T>(
+  toValue: T,
+  _config?: object,
+  callback?: (isFinished: boolean) => void,
+): T {
+  callback?.(true);
   return toValue;
 }
 
