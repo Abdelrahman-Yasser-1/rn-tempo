@@ -31,6 +31,7 @@
     "descriptionRequired": "Saisissez une description.",
     "priceInvalid": "Saisissez un prix supérieur à 0.",
     "quantityInvalid": "Saisissez une quantité d'au moins 1.",
+    "stockInvalid": "Saisissez un nombre de 0 ou plus.",
     "titleRequired": "Saisissez un titre."
   },
   "name": {

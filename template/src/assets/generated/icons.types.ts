@@ -1569,6 +1569,7 @@ export type IconName =
   | 'parking-circle-filled'
   | 'paw-filled'
   | 'pencil-filled'
+  | 'pencil'
   | 'pennant-2-filled'
   | 'pennant-filled'
   | 'pentagon-filled'

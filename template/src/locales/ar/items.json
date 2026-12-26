@@ -22,12 +22,26 @@
     "titleLabel": "العنوان",
     "unavailable": "إنشاء العناصر غير متاح حاليًا."
   },
+  "delete": {
+    "confirm": "حذف",
+    "message": "سيختفي «{{title}}» لدى الجميع.",
+    "success": "تم حذف العنصر",
+    "title": "حذف هذا العنصر؟"
+  },
   "details": {
     "category": "الفئة: {{category}}",
+    "delete": "حذف العنصر",
+    "edit": "تعديل العنصر",
     "openProduct": "فتح صفحة المنتج",
     "rating": "التقييم: {{rating, number}} / 5",
     "stock": "المتوفر: {{stock, number}}",
     "title": "العنصر"
+  },
+  "edit": {
+    "stock": "المتوفر",
+    "submit": "حفظ التغييرات",
+    "success": "تم حفظ العنصر",
+    "title": "تعديل العنصر"
   },
   "list": {
     "count_zero": "لا توجد عناصر",
@@ -37,10 +51,19 @@
     "count_many": "{{count, number}} عنصرًا",
     "count_other": "{{count, number}} عنصر",
     "create": "إنشاء عنصر",
-    "emptyMessage": "جرّب بحثًا مختلفًا.",
+    "emptyMessage": "جرّب بحثًا أو فئة أخرى.",
     "emptyTitle": "لم يتم العثور على عناصر",
     "searchLabel": "ابحث في العناصر",
     "searchPlaceholder": "ابحث في العناصر",
+    "sort": "الترتيب: {{sort}}",
+    "sortTitle": "الترتيب حسب",
     "title": "العناصر"
+  },
+  "sorts": {
+    "default": "الترتيب الافتراضي",
+    "priceHigh": "السعر، من الأعلى إلى الأقل",
+    "priceLow": "السعر، من الأقل إلى الأعلى",
+    "rating": "الأعلى تقييمًا",
+    "title": "العنوان، من الألف إلى الياء"
   }
 }
