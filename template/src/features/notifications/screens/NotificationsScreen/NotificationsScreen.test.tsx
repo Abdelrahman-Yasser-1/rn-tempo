@@ -153,6 +153,8 @@ describe('NotificationsScreen', () => {
 
     await fireEvent(target, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(screen.queryByLabelText(/Notification 2\./)).not.toBeOnTheScreen();
+    // Finding a button by ear takes longer.
+    expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ visibilityTime: 20_000 }));
 
     await pressUndo();
     expect(await row(/Notification 2\./)).toBeOnTheScreen();
@@ -170,7 +172,7 @@ describe('NotificationsScreen', () => {
     });
     expect(screen.queryByLabelText(/Notification 2\./)).not.toBeOnTheScreen();
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ text1: 'Notification removed' }),
+      expect.objectContaining({ text1: 'Notification removed', visibilityTime: 6000 }),
     );
   });
 
