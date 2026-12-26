@@ -5,6 +5,7 @@ import { requestLanguage } from '../../shared/language.ts';
 import { limitRequests } from '../../shared/rate-limit.ts';
 import type { Codes } from '../auth/codes.ts';
 import { hashPassword } from '../../shared/secrets.ts';
+import { withPhotoUrl } from './photos.ts';
 import type { Users } from './users.ts';
 
 export function userRoutes(
@@ -21,10 +22,10 @@ export function userRoutes(
     limitRequests(20),
   );
 
-  mount(updateUser, ({ params, body, user }) => {
+  mount(updateUser, async ({ params, body, user, request }) => {
     if (params.id !== user.id) {
       throw new Problem(403, 'You can only change your own profile');
     }
-    return users.update(user.id, body);
+    return withPhotoUrl(request, await users.update(user.id, body));
   });
 }

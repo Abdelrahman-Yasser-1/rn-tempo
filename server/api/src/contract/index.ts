@@ -10,6 +10,7 @@ import {
   refresh,
   resendCode,
   resetPassword,
+  setPhoto,
   verifyCode,
 } from './auth.ts';
 import { getContent, listContent } from './content.ts';
@@ -33,6 +34,7 @@ export const endpoints: readonly Endpoint[] = [
   refresh,
   logout,
   getMe,
+  setPhoto,
   forgotPassword,
   verifyCode,
   resendCode,

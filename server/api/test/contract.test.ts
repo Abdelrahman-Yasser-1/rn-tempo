@@ -98,6 +98,11 @@ const cases: Record<string, Case> = {
     parse: parser(auth, 'SuccessResponseSchema'),
   },
   'auth.me': { parse: parser(user, 'UserSchema') },
+  'auth.setPhoto': {
+    // One black point.
+    body: () => ({ data: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }),
+    parse: parser(user, 'UserSchema'),
+  },
   'auth.forgotPassword': {
     body: ({ email }) => ({ email }),
     parse: parser(auth, 'SuccessResponseSchema'),

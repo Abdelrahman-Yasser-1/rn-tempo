@@ -22,6 +22,7 @@ import { notificationRoutes } from './features/notifications/routes.ts';
 import { productRoutes } from './features/products/routes.ts';
 import { supportRoutes } from './features/support/routes.ts';
 import { userRoutes } from './features/users/routes.ts';
+import { createPhotos, photoRoutes } from './features/users/photos.ts';
 import { createUsers } from './features/users/users.ts';
 import type { Clock } from './shared/clock.ts';
 import type { Database } from './shared/database.ts';
@@ -54,15 +55,17 @@ export function createApp(deps: AppDeps): Express {
   // No CORS: no other site may call the API. The portal calls it on its own address, through a proxy.
 
   const sessions = createSessions(deps);
-  const users = createUsers(deps);
+  const photos = createPhotos(deps);
+  const users = createUsers({ ...deps, photos });
   const codes = createCodes(deps);
   const passwords = createPasswords({ ...deps, codes, sessions });
 
   const v1 = Router();
   const mount = createMount(v1, sessions.authenticate);
   healthRoutes(mount, deps);
-  authRoutes(mount, { users, codes, sessions, passwords });
+  authRoutes(mount, { users, codes, sessions, passwords, photos });
   userRoutes(mount, { users, codes });
+  photoRoutes(v1, deps);
   notificationRoutes(mount, { notifications: createNotifications({ ...deps, users }) });
   supportRoutes(mount, { ...deps, authenticate: sessions.authenticate });
   productRoutes(mount, deps);
