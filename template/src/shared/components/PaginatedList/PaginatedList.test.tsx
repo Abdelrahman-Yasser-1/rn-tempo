@@ -54,6 +54,14 @@ async function renderList(query: PaginatedQuery<Page>) {
 }
 
 describe('PaginatedList', () => {
+  it('AC-H-6: shows a row that arrives above the first one to a person at the top', async () => {
+    await renderList(makeQuery());
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- a scroll view has no role to find
+    expect(screen.getByTestId('list.list').props).toMatchObject({
+      maintainVisibleContentPosition: { autoscrollToTopThreshold: 20 },
+    });
+  });
+
   it('AC-G-5: ends clear of what covers the bottom of the screen', async () => {
     await renderWithProviders(
       <SafeAreaInsetsContext value={{ top: 0, bottom: 83, left: 0, right: 0 }}>
