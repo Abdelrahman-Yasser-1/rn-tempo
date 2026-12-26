@@ -19,6 +19,8 @@ export type UseFileSourceSheetOptions = Readonly<{
   multiple?: boolean;
   /** Most photos the library returns when `multiple` is on. */
   limit?: number;
+  /** Offers only photos, made this small (longest side in pixels) and with their bytes. */
+  maxSide?: number;
   /** Called with the picked files (never empty) once the native picker returns. */
   onPicked: (files: readonly PickedFile[]) => void;
 }>;

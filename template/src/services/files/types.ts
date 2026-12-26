@@ -6,6 +6,8 @@ export type PickedFile = Readonly<{
   type: string;
   /** Size in bytes; `0` when the OS did not report one. */
   size: number;
+  /** The bytes in base64. Only for photos that were asked for with `maxSide`. */
+  base64?: string;
 }>;
 
 /** Where the user can get a file from. */

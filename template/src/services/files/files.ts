@@ -29,7 +29,14 @@ export type PickImageOptions = Readonly<{
   multiple?: boolean;
   /** Most photos the library returns when `multiple` is on; `0` means no limit. */
   limit?: number;
+  /**
+   * Makes the photo small enough to send inside a request: no side is longer than this many
+   * pixels, and `base64` holds the bytes.
+   */
+  maxSide?: number;
 }>;
+
+const SMALL_PHOTO_QUALITY = 0.8;
 
 /** The last path segment of a URI, decoded; used when the OS reports no file name. */
 function nameFromUri(uri: string, fallback: string): string {
@@ -62,6 +69,7 @@ function fromAsset(asset: Asset): PickedFile | null {
     name: asset.fileName ?? nameFromUri(asset.uri, 'photo.jpg'),
     type: asset.type ?? FALLBACK_IMAGE_TYPE,
     size: asset.fileSize ?? 0,
+    ...(asset.base64 === undefined ? {} : { base64: asset.base64 }),
   };
 }
 
@@ -115,14 +123,25 @@ export async function pickImage({
   source,
   multiple: isMultiple = false,
   limit = 0,
+  maxSide,
 }: PickImageOptions): Promise<PickedFile[]> {
+  const small =
+    maxSide === undefined
+      ? {}
+      : ({
+          maxWidth: maxSide,
+          maxHeight: maxSide,
+          quality: SMALL_PHOTO_QUALITY,
+          includeBase64: true,
+        } as const);
   try {
     const response =
       source === 'camera'
-        ? await launchCamera({ mediaType: 'photo' })
+        ? await launchCamera({ mediaType: 'photo', ...small })
         : await launchImageLibrary({
             mediaType: 'photo',
             selectionLimit: isMultiple ? limit : 1,
+            ...small,
           });
     return toImageFiles(response);
   } catch (error) {
