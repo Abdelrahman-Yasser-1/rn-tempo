@@ -5,7 +5,7 @@ description: The samples module, a complete list, details and create feature to 
 
 <FeatureBadge name="samples" />
 
-Items is a working example of a feature that talks to a server: a searchable list, a details screen and a create form. Read it before you write your first feature, copy what you need, and remove it when you no longer want it.
+Items is a working example of a feature that talks to a server: a list with search, categories and sorting, a details screen, and forms to create, change and delete. Read it before you write your first feature, copy what you need, and remove it when you no longer want it.
 
 The module is called `samples`. Its code is in `src/features/items`. It is on by default.
 
@@ -13,8 +13,9 @@ The module is called `samples`. Its code is in `src/features/items`. It is on by
 
 | Screen | Route | Deep link path | Shows how to |
 | --- | --- | --- | --- |
-| `ItemsListScreen` | `ItemsList` | `items` | Load pages, search, pull to refresh, handle empty and error states |
-| `ItemDetailsScreen` | `ItemDetails` | `items/:itemId` | Read a route param, show a loading placeholder, retry |
+| `ItemsListScreen` | `ItemsList` | `items` | Load pages, search, choose a category, sort, pull to refresh, handle empty and error states |
+| `ItemDetailsScreen` | `ItemDetails` | `items/:itemId` | Read a route param, show a loading placeholder, retry, ask before deleting |
+| `ItemEditScreen` | `ItemEdit` | `items/:itemId/edit` | Fill a form from the server, send only what changed |
 | `ItemCreateScreen` | `ItemCreate` | `items/new` | Validate a form, send it, refresh the list |
 
 The data goes through these files:
@@ -27,7 +28,14 @@ The data goes through these files:
 | `api/queries.ts`, `api/mutations.ts` | The hooks that screens call |
 
 - The list loads 20 items at a time (`ITEMS_PAGE_SIZE`). The search waits 300 ms after the last key (`SEARCH_DEBOUNCE_MS`), then asks the server.
+- The search, the category and the way to sort work together. They are part of the query key, so each combination is its own list in the cache.
+- Changing an item sends only the changed fields. The details show the new values at once and the lists load again.
+- When an item is already gone, for example because somebody else deleted it, a message says so and the list loads again.
 - Creating an item needs the `itemsCreateEnabled` [feature flag](/docs/features/feature-flags). When it is off, the button is hidden and the create screen says it is unavailable.
+
+<Callout title="Anybody may change them" type="warn">
+Every signed-in person may change and delete every item, because the sample has no owners. Before you use it for real data, give items an owner and check it in `server/api/src/features/products`.
+</Callout>
 
 [Data flow](/docs/architecture/data-flow) follows one request from the screen to the server and back.
 
@@ -43,9 +51,9 @@ Open it from the card on Home, or use it as a model for your own feature:
 
 | To change | Edit |
 | --- | --- |
-| Page size, search delay, pickup slots | `constants.ts` |
+| Page size, search delay, ways to sort, pickup slots | `constants.ts` |
 | Item fields | `ItemSchema` in `types/index.ts` |
-| Form fields and their rules | `CreateItemSchema`, then `ItemCreateScreen` and its hook |
+| Form fields and their rules | `CreateItemSchema` or `EditItemSchema`, then the screen and its hook |
 | Texts | `src/locales/<lang>/items.json` |
 
 Some parts belong to other modules: the attachment field (`file-picker`), the pickup location (`maps`) and the product page button (`webview`). They exist only when that module is on.
@@ -54,4 +62,4 @@ Some parts belong to other modules: the attachment field (`file-picker`), the pi
 
 <CommandTabs yarn="tempo feature remove samples" npm="npx tempo feature remove samples" />
 
-This deletes the feature, its translations, its spec, its tests and its Maestro flows. It also removes the card on Home and the three routes. The command does not touch `backend/backend.json`: delete the `/products` endpoints there if nothing else uses them.
+This deletes the feature, its translations, its spec, its tests and its Maestro flows. It also removes the card on Home and the four routes. The command does not touch `backend/backend.json`: delete the `/products` endpoints there if nothing else uses them.
