@@ -680,6 +680,20 @@
       "tags": [
         "products"
       ],
+      "id": "products.categories",
+      "action": "values",
+      "field": "category",
+      "method": "GET",
+      "path": "/products/category-list",
+      "summary": "List the categories",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "collection": "products",
+      "tags": [
+        "products"
+      ],
       "id": "products.get",
       "action": "get",
       "method": "GET",
@@ -702,6 +716,37 @@
       ],
       "unknownFields": "strip",
       "summary": "Add a product",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "collection": "products",
+      "tags": [
+        "products"
+      ],
+      "id": "products.update",
+      "action": "update",
+      "partial": true,
+      "unknownFields": "strip",
+      "auth": "bearer",
+      "method": "PUT",
+      "path": "/products/:id",
+      "summary": "Change the fields that are sent",
+      "wrap": "none"
+    },
+    {
+      "type": "crud",
+      "collection": "products",
+      "tags": [
+        "products"
+      ],
+      "id": "products.delete",
+      "action": "delete",
+      "deleteMarkers": false,
+      "auth": "bearer",
+      "method": "DELETE",
+      "path": "/products/:id",
+      "summary": "Delete a product",
       "wrap": "none"
     },
     {
