@@ -20,6 +20,10 @@ export const STORAGE_KEYS = {
   crashReportsOptOut: 'app.crash-reports-opt-out',
   /** The newest version whose "New version available" message was answered. */
   updateNoticeVersion: 'app.update-notice-version',
+  // @tempo-feature:app-lock:start
+  /** Seconds away until the app locks: `0`, `60`, `300` or `900`; absent means the lock is off. */
+  lockAfter: 'app.lock-after',
+  // @tempo-feature:app-lock:end
   /** Prefix for Zustand persisted stores: `zustand.<store-name>`. */
   zustandPrefix: 'zustand.',
   /** Prefix for debug-menu feature flag overrides: `flags.override.<flag>`. */
@@ -48,4 +52,5 @@ export const STORAGE_AREA_IDS = {
 export const KEYCHAIN_SERVICES = {
   mmkvKey: `${APP_BUNDLE_ID}.mmkv-key`,
   authTokens: `${APP_BUNDLE_ID}.auth-tokens`,
+  personCheck: `${APP_BUNDLE_ID}.person-check`, // @tempo-feature:app-lock
 } as const;
