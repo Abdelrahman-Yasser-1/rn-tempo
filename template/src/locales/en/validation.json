@@ -31,6 +31,7 @@
     "descriptionRequired": "Enter a description.",
     "priceInvalid": "Enter a price greater than 0.",
     "quantityInvalid": "Enter a quantity of at least 1.",
+    "stockInvalid": "Enter a number of 0 or more.",
     "titleRequired": "Enter a title."
   },
   "name": {

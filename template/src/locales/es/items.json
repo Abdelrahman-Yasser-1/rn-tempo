@@ -22,22 +22,45 @@
     "titleLabel": "Título",
     "unavailable": "Crear artículos no está disponible ahora mismo."
   },
+  "delete": {
+    "confirm": "Eliminar",
+    "message": "“{{title}}” desaparecerá para todos.",
+    "success": "Artículo eliminado",
+    "title": "¿Eliminar este artículo?"
+  },
   "details": {
     "category": "Categoría: {{category}}",
+    "delete": "Eliminar artículo",
+    "edit": "Editar artículo",
     "openProduct": "Abrir página del producto",
     "rating": "Valoración: {{rating, number}} / 5",
     "stock": "En stock: {{stock, number}}",
     "title": "Artículo"
+  },
+  "edit": {
+    "stock": "En stock",
+    "submit": "Guardar cambios",
+    "success": "Artículo guardado",
+    "title": "Editar artículo"
   },
   "list": {
     "count_one": "{{count, number}} artículo",
     "count_many": "{{count, number}} de artículos",
     "count_other": "{{count, number}} artículos",
     "create": "Crear artículo",
-    "emptyMessage": "Prueba con otra búsqueda.",
+    "emptyMessage": "Prueba con otra búsqueda o categoría.",
     "emptyTitle": "No se encontraron artículos",
     "searchLabel": "Buscar artículos",
     "searchPlaceholder": "Buscar artículos",
+    "sort": "Orden: {{sort}}",
+    "sortTitle": "Ordenar por",
     "title": "Artículos"
+  },
+  "sorts": {
+    "default": "Orden normal",
+    "priceHigh": "Precio, de mayor a menor",
+    "priceLow": "Precio, de menor a mayor",
+    "rating": "Mejor valorados",
+    "title": "Título, de la A a la Z"
   }
 }

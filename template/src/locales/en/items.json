@@ -22,21 +22,44 @@
     "titleLabel": "Title",
     "unavailable": "Creating items is not available right now."
   },
+  "delete": {
+    "confirm": "Delete",
+    "message": "“{{title}}” will be gone for everybody.",
+    "success": "Item deleted",
+    "title": "Delete this item?"
+  },
   "details": {
     "category": "Category: {{category}}",
+    "delete": "Delete item",
+    "edit": "Edit item",
     "openProduct": "Open product page",
     "rating": "Rating: {{rating, number}} / 5",
     "stock": "In stock: {{stock, number}}",
     "title": "Item"
   },
+  "edit": {
+    "stock": "In stock",
+    "submit": "Save changes",
+    "success": "Item saved",
+    "title": "Edit item"
+  },
   "list": {
     "count_one": "{{count, number}} item",
     "count_other": "{{count, number}} items",
     "create": "Create item",
-    "emptyMessage": "Try a different search.",
+    "emptyMessage": "Try a different search or category.",
     "emptyTitle": "No items found",
     "searchLabel": "Search items",
     "searchPlaceholder": "Search items",
+    "sort": "Sort: {{sort}}",
+    "sortTitle": "Sort by",
     "title": "Items"
+  },
+  "sorts": {
+    "default": "Standard order",
+    "priceHigh": "Price, high to low",
+    "priceLow": "Price, low to high",
+    "rating": "Best rated",
+    "title": "Title, A to Z"
   }
 }

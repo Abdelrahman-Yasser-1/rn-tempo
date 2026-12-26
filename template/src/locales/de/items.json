@@ -22,21 +22,44 @@
     "titleLabel": "Titel",
     "unavailable": "Artikel können derzeit nicht erstellt werden."
   },
+  "delete": {
+    "confirm": "Löschen",
+    "message": "„{{title}}“ verschwindet für alle.",
+    "success": "Artikel gelöscht",
+    "title": "Diesen Artikel löschen?"
+  },
   "details": {
     "category": "Kategorie: {{category}}",
+    "delete": "Artikel löschen",
+    "edit": "Artikel bearbeiten",
     "openProduct": "Produktseite öffnen",
     "rating": "Bewertung: {{rating, number}} / 5",
     "stock": "Auf Lager: {{stock, number}}",
     "title": "Artikel"
   },
+  "edit": {
+    "stock": "Auf Lager",
+    "submit": "Änderungen speichern",
+    "success": "Artikel gespeichert",
+    "title": "Artikel bearbeiten"
+  },
   "list": {
     "count_one": "{{count, number}} Artikel",
     "count_other": "{{count, number}} Artikel",
     "create": "Artikel erstellen",
-    "emptyMessage": "Versuche eine andere Suche.",
+    "emptyMessage": "Versuche eine andere Suche oder Kategorie.",
     "emptyTitle": "Keine Artikel gefunden",
     "searchLabel": "Artikel suchen",
     "searchPlaceholder": "Artikel suchen",
+    "sort": "Sortierung: {{sort}}",
+    "sortTitle": "Sortieren nach",
     "title": "Artikel"
+  },
+  "sorts": {
+    "default": "Standardreihenfolge",
+    "priceHigh": "Preis, absteigend",
+    "priceLow": "Preis, aufsteigend",
+    "rating": "Beste Bewertung",
+    "title": "Titel, A bis Z"
   }
 }

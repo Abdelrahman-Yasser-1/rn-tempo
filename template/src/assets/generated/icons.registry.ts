@@ -1564,6 +1564,7 @@ import Paperclip from './icons/Paperclip';
 import ParkingCircleFilled from './icons/ParkingCircleFilled';
 import PawFilled from './icons/PawFilled';
 import PencilFilled from './icons/PencilFilled';
+import Pencil from './icons/Pencil';
 import Pennant2Filled from './icons/Pennant2Filled';
 import PennantFilled from './icons/PennantFilled';
 import PentagonFilled from './icons/PentagonFilled';
@@ -3450,6 +3451,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'parking-circle-filled': ParkingCircleFilled,
   'paw-filled': PawFilled,
   'pencil-filled': PencilFilled,
+  pencil: Pencil,
   'pennant-2-filled': Pennant2Filled,
   'pennant-filled': PennantFilled,
   'pentagon-filled': PentagonFilled,

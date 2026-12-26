@@ -31,6 +31,7 @@
     "descriptionRequired": "أدخل الوصف.",
     "priceInvalid": "أدخل سعرًا أكبر من 0.",
     "quantityInvalid": "أدخل كمية لا تقل عن 1.",
+    "stockInvalid": "أدخل رقمًا يساوي 0 أو أكثر.",
     "titleRequired": "أدخل العنوان."
   },
   "name": {
