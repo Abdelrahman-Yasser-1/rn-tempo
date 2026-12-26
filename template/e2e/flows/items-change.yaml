@@ -1,0 +1,77 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-8 AC-9 AC-10
+---
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home.browse-items
+    timeout: 15000
+- tapOn:
+    id: home.browse-items
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+    timeout: 15000
+# The cheapest item first.
+- tapOn:
+    id: items-list.sort-button
+- tapOn:
+    id: items-list.sort-priceLow
+- extendedWaitUntil:
+    notVisible:
+      id: items-list.sort-sheet
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+    timeout: 15000
+- tapOn:
+    id: items-list.item-0
+- extendedWaitUntil:
+    visible:
+      id: item-details.price
+    timeout: 15000
+# A new title shows here right away.
+- tapOn:
+    id: item-details.edit-button
+- extendedWaitUntil:
+    visible:
+      id: item-edit.title-input
+    timeout: 15000
+- tapOn:
+    id: item-edit.title-input
+- eraseText: 60
+- inputText: Green kettle
+# On the iPhone the keyboard stays open over the button, and Maestro calls that visible.
+- runFlow: ../subflows/hide-keyboard.yaml
+- scroll
+- tapOn:
+    id: item-edit.submit-button
+- extendedWaitUntil:
+    visible:
+      id: item-details.title
+      text: Green kettle
+    timeout: 15000
+# The message lies over the header until it goes.
+- extendedWaitUntil:
+    notVisible: Item saved
+    timeout: 10000
+# Deleting asks first.
+- tapOn:
+    id: item-details.delete-button
+- extendedWaitUntil:
+    visible: Delete this item?
+    timeout: 5000
+- tapOn:
+    id: item-details.delete-dialog.confirm
+- extendedWaitUntil:
+    visible:
+      id: items-list.item-0
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: .*Green kettle.*
+    timeout: 15000
