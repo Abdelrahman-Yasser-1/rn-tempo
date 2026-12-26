@@ -34,6 +34,7 @@
     "032-local-backend-first",
     "033-system-tab-bar-and-glass",
     "034-notifications",
-    "035-app-lock"
+    "035-app-lock",
+    "036-profile-photo"
   ]
 }

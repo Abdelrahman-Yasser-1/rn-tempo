@@ -61,8 +61,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [ ] T18.I2 (AC-Q-1) App: questions and answers from `help-article`, and the contact form. Module `help-center`.
 
 ## Phase J: profile photo (`ws18/j-photo`)
-- [ ] T18.J1 Server: `PUT /auth/me/photo`, and the old file goes.
-- [ ] T18.J2 (AC-Q-1) App: choose, take or remove a photo.
+- [x] T18.J1 Server: `PUT /auth/me/photo`, and the old file goes (ADR-036).
+- [x] T18.J2 (AC-Q-1) App: choose, take or remove a photo.
 
 ## Phase K: items (`ws18/k-items`)
 - [ ] T18.K1 Server and local backend: change, remove, sort, filter.

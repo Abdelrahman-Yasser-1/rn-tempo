@@ -24,7 +24,7 @@ It uses [`@react-native-documents/picker`](https://react-native-documents.github
 
 <CommandTabs yarn="tempo feature remove file-picker" npm="npx tempo feature remove file-picker" />
 
-Removal deletes the components and `src/services/files`, the two dependencies, the Info.plist usage strings and the translations, then runs `pod install`.
+Removal deletes the components, the photo buttons of the [profile](/docs/features/profile) and `src/services/files`, the two dependencies, the Info.plist usage strings and the translations, then runs `pod install`.
 
 ## Native setup
 
@@ -44,7 +44,7 @@ When the camera or photo permission is refused, the picker shows a toast with an
 The value is a `PickedFile`:
 
 ```ts
-type PickedFile = { uri: string; name: string; type: string; size: number };
+type PickedFile = { uri: string; name: string; type: string; size: number; base64?: string };
 ```
 
 ```tsx
@@ -69,6 +69,8 @@ import { FilePicker, FormFilePicker } from '@shared/components';
 | `maxFiles`  | `MultiFilePicker` only: the most files in the list. The field disables itself when it is full.        |
 
 `MultiFilePicker` skips duplicates and files that fail the checks, keeps the rest, and shows the first problem.
+
+For a small photo, give `useFileSourceSheet` a `maxSide`. It then offers only the camera and the library, makes the photo that small, and puts its bytes in `base64`. The profile photo does this.
 
 To upload, send `uri` with `FormData` (React Native's `fetch` and axios read `file://` and `content://` URIs):
 
