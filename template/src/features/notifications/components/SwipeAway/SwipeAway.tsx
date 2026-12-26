@@ -28,8 +28,8 @@ export type SwipeAwayProps = Readonly<{
 const START_DISTANCE = 12;
 const SCROLL_DISTANCE = 10;
 /** Letting go here removes the row: this part of the width, or this many points a second. */
-const FAR_ENOUGH = 0.4;
-const FAST_ENOUGH = 800;
+const FAR_ENOUGH = 0.3;
+const FAST_ENOUGH = 500;
 
 /**
  * A row that the finger pushes off the screen: to the left, and in Arabic to the right. All of it
