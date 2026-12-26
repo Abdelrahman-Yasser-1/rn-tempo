@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: implemented
 owner: rn-tempo
 created: 2026-12-26
 sources: src/services/cms, src/services/http, backend/handlers

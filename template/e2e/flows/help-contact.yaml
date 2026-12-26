@@ -1,0 +1,56 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+---
+# Finds an answer, finds none, and writes to the team instead. The local backend takes five
+# messages in an hour from one person.
+- runFlow: ../subflows/launch-clean.yaml
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
+- tapOn:
+    id: tabs.settings
+- scrollUntilVisible:
+    element:
+      id: settings.help
+- tapOn:
+    id: settings.help
+- extendedWaitUntil:
+    visible:
+      id: help.search-input
+    timeout: 15000
+- tapOn:
+    id: help.search-input
+- inputText: language
+- hideKeyboard
+- tapOn:
+    id: help.articles.app-language
+- assertVisible: '.*one of the five languages.*'
+- tapOn:
+    id: help.search-input
+- eraseText
+- inputText: zebra
+- hideKeyboard
+- assertVisible:
+    id: help.not-found
+- tapOn: Contact support
+- tapOn:
+    id: contact.topic-idea
+- tapOn:
+    id: contact.message-input
+- inputText: A test message from Maestro
+- hideKeyboard
+- tapOn:
+    id: contact.header.back
+- tapOn: Keep writing
+- scrollUntilVisible:
+    element:
+      id: contact.send-button
+- tapOn:
+    id: contact.send-button
+- extendedWaitUntil:
+    visible:
+      id: help.not-found
+    timeout: 15000
