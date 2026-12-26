@@ -30,6 +30,12 @@ export const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     borderRadius: theme.radii.full,
   },
+  // Inside the button, because round glass cuts off what sticks out.
+  count: {
+    position: 'absolute',
+    top: theme.spacing.xxs,
+    end: theme.spacing.xxs,
+  },
   end: {
     justifyContent: 'flex-end',
   },

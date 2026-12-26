@@ -50,6 +50,26 @@ describe('Header', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a number on an action, and keeps the name of the action for a screen reader', async () => {
+    const onOpen = jest.fn();
+    const action = { icon: 'bell', onPress: onOpen, testID: 'bell' } as const;
+    const { rerender, user } = await renderWithProviders(
+      <Header
+        title="Home"
+        actions={[{ ...action, accessibilityLabel: 'Inbox, 120', count: 120 }]}
+      />,
+    );
+    expect(screen.getByText('99+', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('99+')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Inbox, 120' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    await rerender(
+      <Header title="Home" actions={[{ ...action, accessibilityLabel: 'Inbox', count: 0 }]} />,
+    );
+    expect(screen.queryByText('0', { includeHiddenElements: true })).not.toBeOnTheScreen();
+  });
+
   it('shows the subtitle under the title', async () => {
     await renderWithProviders(<Header title="Inbox" subtitle="3 unread" />);
     expect(screen.getByText('3 unread')).toBeOnTheScreen();

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Badge } from '@shared/components/Badge';
 import { GlassSurface, useGlassSurface } from '@shared/components/GlassSurface';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
@@ -76,14 +77,26 @@ export function Header({
         {actions.length > 0 && (
           <GlassSurface interactive style={styles.buttons} solidStyle={null}>
             {actions.slice(0, MAX_ACTIONS).map((action) => (
-              <IconButton
-                key={action.accessibilityLabel}
-                testID={action.testID}
-                icon={action.icon}
-                variant={buttonVariant}
-                accessibilityLabel={action.accessibilityLabel}
-                onPress={action.onPress}
-              />
+              // The label can change with the number, and a new key would mount the button again.
+              <View key={action.testID ?? action.accessibilityLabel}>
+                <IconButton
+                  testID={action.testID}
+                  icon={action.icon}
+                  variant={buttonVariant}
+                  accessibilityLabel={action.accessibilityLabel}
+                  onPress={action.onPress}
+                />
+                {action.count !== undefined && action.count > 0 && (
+                  <View
+                    style={styles.count}
+                    pointerEvents="none"
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    <Badge count={action.count} variant="error" size="sm" />
+                  </View>
+                )}
+              </View>
             ))}
           </GlassSurface>
         )}
