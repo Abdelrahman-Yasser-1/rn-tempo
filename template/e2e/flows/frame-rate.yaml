@@ -57,6 +57,63 @@ tags:
     env:
       ACTION: Change tabs
 
+# @tempo-feature:notification-center:start
+- tapOn:
+    id: home.notifications
+- extendedWaitUntil:
+    visible:
+      id: notifications.item-36
+    timeout: 15000
+- runFlow: ../subflows/measure-start.yaml
+# Undo brings the row back, so the flow can run again with the same backend.
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          from:
+            id: notifications.item-36
+          direction: LEFT
+          duration: 200
+          waitToSettleTimeoutMs: 50
+      - tapOn:
+          text: Undo
+          waitToSettleTimeoutMs: 50
+      - extendedWaitUntil:
+          visible:
+            id: notifications.item-36
+          timeout: 5000
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Swipe a row away and bring it back
+- tapOn:
+    id: notifications.header.back
+# @tempo-feature:notification-center:end
+
+# @tempo-feature:help-center:start
+- runFlow:
+    file: ../subflows/open-link.yaml
+    env:
+      LINK: ${LINK_SCHEME}://settings/help
+- extendedWaitUntil:
+    visible:
+      id: help.articles.app-language
+    timeout: 15000
+- runFlow: ../subflows/measure-start.yaml
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: help.articles.app-language
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    file: ../subflows/measure-stop.yaml
+    env:
+      ACTION: Open and close a section
+- tapOn:
+    id: tabs.home
+# @tempo-feature:help-center:end
+
 # @tempo-feature:samples:start
 - runFlow: ../subflows/measure-start.yaml
 - tapOn:
