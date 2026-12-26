@@ -1,4 +1,4 @@
-#import <AppIconSpec/AppIconSpec.h>
+#import <AppSpecs/AppSpecs.h>
 #import <React/RCTUtils.h>
 #import <UIKit/UIKit.h>
 

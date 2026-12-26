@@ -29,4 +29,12 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+
+  // @tempo-feature:app-lock:start
+  // Only the activity hears this. Opening the list of recent apps does not pause the app.
+  override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+    super.onTopResumedActivityChanged(isTopResumedActivity)
+    AppPrivacyModule.current?.onTopChanged(this, isTopResumedActivity)
+  }
+  // @tempo-feature:app-lock:end
 }

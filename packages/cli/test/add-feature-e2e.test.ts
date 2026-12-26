@@ -99,11 +99,33 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     const project = await readFile(path.join(dir, 'ios/AcmeShop.xcodeproj/project.pbxproj'), 'utf8');
     expect(project).toContain('NativeModules.mm in Sources');
     expect(project).not.toContain('AppIconModule');
-    expect(JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8'))).not.toHaveProperty('codegenConfig');
+    // The app lock has a native module too, so only this module's line goes.
+    const { codegenConfig } = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8'));
+    expect(codegenConfig.ios.modulesProvider).toEqual({ AppPrivacyModule: 'AppPrivacyModule' });
     for (const language of ['en', 'ar', 'es', 'de', 'fr']) {
       expect(JSON.parse(await readFile(path.join(dir, 'src/locales', language, 'settings.json'), 'utf8'))).not.toHaveProperty('appIcon');
     }
     const result = await addFeature({ projectDir: dir, cwd: root, feature: 'app-icons', template });
+    expect(result.conflicts).toEqual([]);
+    expect(await readAll(dir)).toEqual(baseline);
+  });
+
+  it('removes app-lock from a renamed project and restores every byte', async () => {
+    const dir = path.join(root, 'baseline');
+    const metadata = await readTempoJson(dir);
+    const keep = metadata.features.filter((name) => name !== 'app-lock');
+    await removeFeatures(dir, await loadManifests(dir), ['app-lock'], keep);
+    await writeTempoJson(dir, { ...metadata, features: keep });
+    const files = await walkFiles(dir);
+    // The manifest of a removed module stays, so that it can come back.
+    const left = files.filter((file) => /app-lock|AppLock|AppPrivacy|app-privacy|personCheck/.test(file));
+    expect(left).toEqual(['.tempo/features/app-lock.json']);
+    for (const file of ['ios/AcmeShop/Info.plist', 'ios/AcmeShop/NativeModules.mm', 'src/app/App.tsx', 'src/services/storage/keys.ts']) {
+      expect(await readFile(path.join(dir, file), 'utf8')).not.toMatch(/FaceID|AppPrivacy|AppLock|personCheck|lockAfter/);
+    }
+    const { codegenConfig } = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8'));
+    expect(codegenConfig.ios.modulesProvider).toEqual({ AppIconModule: 'AppIconModule' });
+    const result = await addFeature({ projectDir: dir, cwd: root, feature: 'app-lock', template });
     expect(result.conflicts).toEqual([]);
     expect(await readAll(dir)).toEqual(baseline);
   });
@@ -129,7 +151,7 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     expect(await readAll(dir)).toEqual(baseline);
   });
 
-  it.each(['app-icons', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'ai-vendored-skills'] as const)(
+  it.each(['app-icons', 'app-lock', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'ai-vendored-skills'] as const)(
     'creating without %s and adding it back matches a project created with it',
     async (feature) => {
       const dropped = [feature, ...(DEPENDENTS[feature] ?? [])];

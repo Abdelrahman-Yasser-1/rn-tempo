@@ -3,15 +3,16 @@
   "version": "0.0.1",
   "private": true,
   "codegenConfig": {
-    "name": "AppIconSpec",
+    "name": "AppSpecs",
     "type": "modules",
-    "jsSrcsDir": "src/services/app-icon",
+    "jsSrcsDir": "src/services",
     "android": {
       "javaPackageName": "com.rntempo.app"
     },
     "ios": {
       "modulesProvider": {
-        "AppIconModule": "AppIconModule"
+        "AppIconModule": "AppIconModule",
+        "AppPrivacyModule": "AppPrivacyModule"
       }
     }
   },
