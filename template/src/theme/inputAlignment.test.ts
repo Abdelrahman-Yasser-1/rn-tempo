@@ -1,13 +1,19 @@
+import { Platform } from 'react-native';
+
 import { inputAlignment } from './inputAlignment';
 
 describe('inputAlignment', () => {
-  it('starts at the right on an iPhone in a right-to-left language', () => {
-    expect(inputAlignment(true, 'ios')).toEqual({ textAlign: 'right' });
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  it('leaves it to the phone everywhere else', () => {
-    expect(inputAlignment(false, 'ios')).toEqual({});
-    expect(inputAlignment(true, 'android')).toEqual({});
-    expect(inputAlignment(false, 'android')).toEqual({});
-  });
+  it.each(['ios', 'android'] as const)(
+    'AC-14: starts at the right on %s in a right-to-left language',
+    (platform) => {
+      jest.replaceProperty(Platform, 'OS', platform);
+
+      expect(inputAlignment(true)).toEqual({ textAlign: 'right' });
+      expect(inputAlignment(false)).toEqual({});
+    },
+  );
 });
