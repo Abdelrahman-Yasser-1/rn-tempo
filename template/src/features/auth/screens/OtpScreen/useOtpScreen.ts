@@ -10,7 +10,7 @@ import type { AuthStackParamList } from '@navigation/types';
 import { getErrorMessageKey } from '@services/http/errors';
 import { toast } from '@services/toast/toast';
 import { useCountdown } from '@shared/hooks';
-import { maskEmail } from '@shared/utils';
+import { leftToRight, maskEmail } from '@shared/utils';
 
 type OtpRoute = RouteProp<AuthStackParamList, 'Otp'>;
 
@@ -97,7 +97,7 @@ export function useOtpScreen(route: OtpRoute) {
   return {
     isValid,
     code,
-    maskedTarget: maskEmail(target),
+    maskedTarget: leftToRight(maskEmail(target)),
     errorMessage,
     isVerifying: verify.isPending,
     isResending: resend.isPending,

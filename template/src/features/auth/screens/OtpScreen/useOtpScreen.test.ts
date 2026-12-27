@@ -48,7 +48,7 @@ describe('useOtpScreen', () => {
     const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
 
     expect(result.current.isValid).toBe(true);
-    expect(result.current.maskedTarget).toBe('e****@example.test');
+    expect(result.current.maskedTarget).toBe('\u2066e****@example.test\u2069');
     expect(result.current.code).toBe('');
     expect(result.current.cooldownRemaining).toBe(OTP_RESEND_SECONDS);
     expect(result.current.isCooldownRunning).toBe(true);

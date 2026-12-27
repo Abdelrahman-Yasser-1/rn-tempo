@@ -1,5 +1,11 @@
 // Barrel (contract C4).
-export { formatCurrency, formatDate, formatNumber, formatRelativeTime } from './format';
+export {
+  formatCurrency,
+  formatDate,
+  formatNumber,
+  formatRelativeTime,
+  leftToRight,
+} from './format';
 export type { DateStyle } from './format';
 export {
   addDays,

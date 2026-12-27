@@ -2,6 +2,8 @@ export type DateStyle = 'short' | 'medium' | 'long' | 'full';
 
 const RIGHT_TO_LEFT_MARK = '\u200F';
 const LEFT_TO_RIGHT_MARK = '\u200E';
+const LEFT_TO_RIGHT_ISOLATE = '\u2066';
+const END_OF_ISOLATE = '\u2069';
 /** The end of a currency symbol such as `US$` or `CA$`. */
 const LETTER_AND_SIGN = /[A-Z]\$/;
 const SECOND_MS = 1000;
@@ -62,4 +64,12 @@ export function formatCurrency(amount: number, currency: string, locale: string)
   return text.includes(RIGHT_TO_LEFT_MARK)
     ? text.replace(LETTER_AND_SIGN, `$&${LEFT_TO_RIGHT_MARK}`)
     : text;
+}
+
+/**
+ * Keeps an address, a link or a code in one piece inside a translated sentence. In right-to-left
+ * text its dots and stars would jump to the other side. The marks around it are invisible.
+ */
+export function leftToRight(text: string): string {
+  return `${LEFT_TO_RIGHT_ISOLATE}${text}${END_OF_ISOLATE}`;
 }
