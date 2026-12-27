@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { UnistylesRuntime } from 'react-native-unistyles';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -70,6 +70,14 @@ describe('TextSizeScreen', () => {
     await renderWithProviders(<TextSizeScreen />);
 
     expect(screen.getByText('The quick brown fox jumps over the lazy dog.')).toBeOnTheScreen();
+  });
+
+  test('AC-14: the frame is a card around the preview, because iOS cuts a framed text', async () => {
+    await renderWithProviders(<TextSizeScreen />);
+
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the card has no role or text of its own
+    const preview = within(screen.getByTestId('text-size.preview')).getByText(/quick brown fox/);
+    expect(preview).not.toHaveStyle({ borderWidth: 1 });
   });
 
   test('the stored size is the one selected when the screen opens', async () => {

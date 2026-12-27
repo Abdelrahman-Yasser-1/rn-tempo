@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Header, Radio, RadioGroup, Screen, Text } from '@shared/components';
+import { Card, Header, Radio, RadioGroup, Screen, Text } from '@shared/components';
 
 import { styles } from './styles';
 import { useTextSizeScreen } from './useTextSizeScreen';
@@ -38,9 +38,9 @@ export function TextSizeScreen() {
           />
         ))}
       </RadioGroup>
-      <Text variant="body" style={styles.preview} testID="text-size.preview">
-        {t('textSize.preview')}
-      </Text>
+      <Card variant="outlined" testID="text-size.preview">
+        <Text variant="body">{t('textSize.preview')}</Text>
+      </Card>
     </Screen>
   );
 }
