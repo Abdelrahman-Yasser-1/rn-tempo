@@ -5,5 +5,7 @@ export type ListGroupProps = Readonly<{
   title?: string;
   /** `ListItem` rows. One that shows nothing leaves no gap. */
   children: ReactNode;
+  /** Explains the group, in small text below it. */
+  note?: string;
   testID?: string;
 }>;

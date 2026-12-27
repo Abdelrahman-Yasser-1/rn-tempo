@@ -1,6 +1,16 @@
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
-import { Header, InlineMessage, Radio, RadioGroup, Screen, Switch, Text } from '@shared/components';
+import {
+  Header,
+  InlineMessage,
+  ListGroup,
+  ListGroupRow,
+  Radio,
+  RadioGroup,
+  Screen,
+  Switch,
+} from '@shared/components';
 
 import { styles } from './styles';
 import { useAppLockScreen } from './useAppLockScreen';
@@ -23,16 +33,21 @@ export function AppLockScreen() {
       header={<Header title={t('title')} onBack={vm.onBack} testID="app-lock.header" />}
       testID="app-lock-screen"
     >
-      <Switch
-        value={vm.isOn}
-        onValueChange={vm.onToggle}
-        disabled={vm.isAsking}
-        label={t('switch')}
-        testID="app-lock.switch"
-      />
-      <Text color="textSecondary">{t('description')}</Text>
+      <ListGroup note={t('description')}>
+        <ListGroupRow>
+          <Switch
+            value={vm.isOn}
+            onValueChange={vm.onToggle}
+            disabled={vm.isAsking}
+            label={t('switch')}
+            testID="app-lock.switch"
+          />
+        </ListGroupRow>
+      </ListGroup>
       {vm.hasNoScreenLock && (
-        <InlineMessage variant="warning" title={t('noScreenLock')} testID="app-lock.message" />
+        <View style={styles.message}>
+          <InlineMessage variant="warning" title={t('noScreenLock')} testID="app-lock.message" />
+        </View>
       )}
       {vm.isOn && (
         <RadioGroup
@@ -41,15 +56,17 @@ export function AppLockScreen() {
           accessibilityLabel={t('lockAfter.title')}
           testID="app-lock.after"
         >
-          <Text variant="bodyStrong">{t('lockAfter.title')}</Text>
-          {vm.options.map((option) => (
-            <Radio
-              key={option}
-              value={String(option)}
-              label={optionNames[option]}
-              testID={`app-lock.after-${String(option)}`}
-            />
-          ))}
+          <ListGroup title={t('lockAfter.title')}>
+            {vm.options.map((option) => (
+              <ListGroupRow key={option}>
+                <Radio
+                  value={String(option)}
+                  label={optionNames[option]}
+                  testID={`app-lock.after-${String(option)}`}
+                />
+              </ListGroupRow>
+            ))}
+          </ListGroup>
         </RadioGroup>
       )}
     </Screen>
