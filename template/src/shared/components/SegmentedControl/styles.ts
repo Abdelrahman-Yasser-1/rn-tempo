@@ -8,7 +8,7 @@ export const styles = StyleSheet.create((theme) => ({
   track: {
     flexDirection: 'row',
     padding: SEGMENT_INSET,
-    borderRadius: theme.radii.lg,
+    borderRadius: theme.shapes.control,
     backgroundColor: theme.colors.surfaceVariant,
   },
   thumb: {
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create((theme) => ({
     top: SEGMENT_INSET,
     bottom: SEGMENT_INSET,
     start: SEGMENT_INSET,
-    borderRadius: theme.radii.md,
+    borderRadius: theme.shapes.control,
     backgroundColor: theme.colors.surface,
     boxShadow: theme.shadows.sm.boxShadow,
   },
