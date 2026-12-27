@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Avatar, Button, Header, Screen, Text } from '@shared/components';
+import { Avatar, Header, ListGroup, ListItem, Screen, Text } from '@shared/components';
 
 import { styles } from './styles';
 import { useProfileScreen } from './useProfileScreen';
@@ -25,16 +25,26 @@ export function ProfileScreen() {
           accessibilityLabel={t('avatarLabel')}
           testID="profile.avatar"
         />
-        <View style={styles.details}>
-          <Text variant="h2" align="center" testID="profile.name">
-            {fullName}
-          </Text>
-          <Text color="textSecondary" align="center" testID="profile.email">
-            {user?.email}
-          </Text>
-        </View>
-        <Button title={t('edit')} fullWidth onPress={onEdit} testID="profile.edit-button" />
+        <Text variant="h2" align="center" testID="profile.name">
+          {fullName}
+        </Text>
       </View>
+      <ListGroup>
+        <ListItem
+          title={t('email')}
+          subtitle={user?.email}
+          leading={{ type: 'icon', name: 'mail', tone: 'blue' }}
+          testID="profile.email"
+        />
+        <ListItem
+          title={t('edit')}
+          leading={{ type: 'icon', name: 'user', tone: 'green' }}
+          showChevron
+          accessibilityRole="button"
+          onPress={onEdit}
+          testID="profile.edit-button"
+        />
+      </ListGroup>
     </Screen>
   );
 }
