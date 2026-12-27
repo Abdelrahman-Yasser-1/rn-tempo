@@ -19,6 +19,7 @@ import {
   Screen,
   Text,
 } from '@shared/components';
+import { leftToRight } from '@shared/utils';
 
 import { styles } from './styles';
 import { useContactScreen } from './useContactScreen';
@@ -52,7 +53,7 @@ export function ContactScreen() {
         <Text color="textSecondary">
           {vm.email === undefined
             ? t('contact.receiverNoEmail')
-            : t('contact.receiver', { email: vm.email })}
+            : t('contact.receiver', { email: leftToRight(vm.email) })}
         </Text>
         <FormRadioGroup
           control={vm.control}

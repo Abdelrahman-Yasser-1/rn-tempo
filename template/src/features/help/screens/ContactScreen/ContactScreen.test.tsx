@@ -96,7 +96,9 @@ describe('ContactScreen', () => {
     await openForm();
 
     expect(
-      screen.getByText(/Our support team reads your message and answers by email to .+@.+/),
+      screen.getByText(
+        /Our support team reads your message and answers by email to \u2066[^@]+@[^@]+\u2069/,
+      ),
     ).toBeOnTheScreen();
     for (const name of ['My account', "Something doesn't work", 'An idea', 'Something else']) {
       expect(screen.getByRole('radio', { name })).not.toBeChecked();

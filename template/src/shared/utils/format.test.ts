@@ -1,4 +1,10 @@
-import { formatCurrency, formatDate, formatNumber, formatRelativeTime } from './format';
+import {
+  formatCurrency,
+  formatDate,
+  formatNumber,
+  formatRelativeTime,
+  leftToRight,
+} from './format';
 
 const NOW = new Date(2026, 9, 27, 12, 0, 0);
 
@@ -68,5 +74,12 @@ describe('formatCurrency', () => {
   it('adds no mark to a symbol of one kind, or in a left-to-right language', () => {
     expect(formatCurrency(5, 'EUR', 'ar')).not.toContain('\u200E');
     expect(formatCurrency(5, 'USD', 'en-CA')).not.toContain('\u200E');
+  });
+});
+
+describe('leftToRight', () => {
+  test('keeps an address in one piece inside an Arabic sentence', () => {
+    // The marks for "left to right from here" and "back to the sentence", which nobody sees.
+    expect(leftToRight('a@b.com')).toBe('\u2066a@b.com\u2069');
   });
 });
