@@ -9,7 +9,7 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.md,
     padding: theme.spacing.lg,
     borderWidth: 1,
-    borderRadius: theme.radii.lg,
+    borderRadius: theme.shapes.card,
     variants: {
       variant: {
         info: {

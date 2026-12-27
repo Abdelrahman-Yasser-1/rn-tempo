@@ -20,7 +20,7 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     gap: theme.spacing.sm,
     padding: theme.spacing.xl,
-    borderRadius: theme.radii.lg,
+    borderRadius: theme.shapes.card,
     backgroundColor: theme.colors.background,
     ...theme.shadows.md,
   },

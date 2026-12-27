@@ -44,7 +44,6 @@ function ToastCard({ type, text1, text2, isVisible, onPress, props, hide }: Toas
   // The host renders outside the app's Suspense boundaries, so it must not suspend on i18n.
   const { t } = useTranslation(undefined, { useSuspense: false });
   const isInPlace = useIsInPlace(isVisible);
-  styles.useVariants({ type });
   const actions = (props?.actions ?? []).slice(0, MAX_ACTIONS);
 
   return (

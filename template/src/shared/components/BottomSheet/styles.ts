@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme, rt) => ({
   background: {
+    borderTopStartRadius: theme.shapes.sheet,
+    borderTopEndRadius: theme.shapes.sheet,
     backgroundColor: theme.colors.surface,
   },
   handle: {

@@ -15,7 +15,7 @@ export const styles = StyleSheet.create((theme) => ({
     alignSelf: 'stretch',
     gap: theme.spacing.md,
     padding: theme.spacing.xl,
-    borderRadius: theme.radii.xl,
+    borderRadius: theme.shapes.dialog,
     backgroundColor: theme.colors.surface,
     ...theme.shadows.lg,
   },

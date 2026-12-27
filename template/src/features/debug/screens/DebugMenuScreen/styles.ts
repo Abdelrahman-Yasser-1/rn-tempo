@@ -5,7 +5,7 @@ export const styles = StyleSheet.create((theme) => ({
   section: {
     gap: theme.spacing.sm,
     padding: theme.spacing.lg,
-    borderRadius: theme.radii.lg,
+    borderRadius: theme.shapes.group,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
