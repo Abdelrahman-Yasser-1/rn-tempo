@@ -16,6 +16,7 @@
     "keyboard",
     "liquid-glass",
     "motion",
+    "animations",
     "error-boundary",
     "debug-menu",
     "frame-rate"

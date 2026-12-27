@@ -1,0 +1,32 @@
+---
+title: "ADR-038: Lottie for drawn animations"
+description: Why empty screens, failures, the loader and the start use Lottie files, and how one file follows the theme.
+---
+
+- Status: accepted
+- Date: 2026-12-27
+
+## Context
+
+An empty or failed screen showed one grey icon, and the app opened with a still logo. The owner asked for animations there, and for a loader of our own beside the one of the system. Reanimated moves the views of the app well, but a drawing with many shapes would be hundreds of lines of code.
+
+## Decision
+
+- **`lottie-react-native` draws them,** and only the shared component `LottieAnimation` may import it. It is part of the core, because the loader and the states are.
+- **A shape is named after a colour of the theme.** `paintAnimation` puts the colours in before the file is played, so one file fits light, dark and every palette. The library can change colours by itself (`colorFilters`), but then each platform does it in its own way.
+- **A state plays once and stays on its last picture.** Only the loader repeats.
+- **With reduced motion** a state is a still picture, `Loader` shows the spinner of the system, and the start only fades.
+- **The start is a curtain over the app.** It looks like the native start screen, so the change cannot be seen. A timer opens it, not the end of the animation, and the app below is in use already. Nothing waits for it.
+- **`ErrorBoundary` and the screens that stop the app keep plain icons.** A broken app must not need an animation to say so.
+
+## Consequences
+
+- The app gets two native libraries, `lottie-ios` and `lottie-android`.
+- A file from the internet needs its shapes renamed before it follows the theme. Without that it keeps its own colours.
+- Another logo needs another `splash.json`. Its first picture must be the logo of the start screen.
+
+## Alternatives
+
+- **Reanimated and SVG:** no new library, but each drawing is code, and a designer cannot change it.
+- **Rive:** can react to touch. It needs its own editor and a larger library.
+- **A GIF or a video:** cannot follow the theme and is not sharp in every size.

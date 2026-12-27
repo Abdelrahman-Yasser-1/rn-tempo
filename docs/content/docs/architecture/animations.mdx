@@ -1,0 +1,59 @@
+---
+title: Animations
+description: The Lottie animations of the app, where they play, and how to change them or add one.
+---
+
+Six animations are in `src/assets/animations`. All of them use the slanted bar of the logo.
+
+| File | What it shows | Where |
+| --- | --- | --- |
+| `splash` | The logo takes one beat, and the app appears | When the app starts |
+| `loader` | Three bars grow and shrink, without an end | `<Loader indicator="brand" />` |
+| `search` | A glass looks over a list and finds nothing | No results: the list of items, Help |
+| `empty` | A box opens, and nothing is in it | Nothing there yet: notifications, What's new |
+| `error` | A mark drops in and shakes once | A screen that could not load |
+| `offline` | The waves go out, and a bar crosses them | The same, without a connection |
+
+## Use them
+
+An empty screen names its animation, and a failed one picks `error` or `offline` by itself:
+
+```tsx
+<EmptyState animation="search" title={t('list.emptyTitle')} />
+<ErrorState animated error={query.error} onRetry={query.refetch} />
+```
+
+Without `animation` or `animated` they show an icon. Keep the icon in a small sheet, and where the app itself may be broken.
+
+`Loader` has two indicators. `spinner` is the one of the system and the default. `brand` shows the bars of the logo, for a moment that covers a whole screen:
+
+```tsx
+<Loader indicator="brand" label={t('checkout.paying')} variant="overlay" />
+```
+
+For anything else, use the component they share. It is decoration that screen readers skip, so the text beside it must say the same:
+
+```tsx
+<LottieAnimation name="empty" size={160} />
+```
+
+Do not put one in the rows of a list. Every row would play its own, and scrolling would stutter.
+
+## Add or change one
+
+1. Save the file as `src/assets/animations/<name>.json` and add it to `index.ts` in the same folder.
+2. Name each fill and stroke after a colour of the theme, such as `primary`, `surface` or `textSecondary` (`nm` in the file, the name of the fill in After Effects). A name that is not a colour keeps the colour of the file.
+3. Make its last picture a good still one. People who reduce motion see only that.
+4. Run the tests of `LottieAnimation`, which check the names, and look at it in Storybook under **Media/LottieAnimation** in light and dark, on both phones. They draw with different libraries.
+
+Use only shapes, paths, trim paths and movement. Effects, expressions and text do not look the same on both phones.
+
+## The start
+
+The native start screen cannot move, because the app is not running yet. `StartAnimation` lies over the app with the same colour and the same logo, and takes over without a change that anyone can see. When the app is ready, the logo takes one beat and the curtain opens, in less than a second. Touches already reach the app below.
+
+It plays only when the app starts. With reduced motion, or when a screen stops the app (an update, maintenance), it fades at once.
+
+**With your own logo:** follow [Add an app icon](/docs/guides/add-icon), then change `splash.json` so that its first picture is your logo, half as wide as the file. To start without an animation, delete `StartAnimation` from `src/app/App.tsx`.
+
+[ADR-038](/docs/adr/038-lottie-animations) has the reasons.
