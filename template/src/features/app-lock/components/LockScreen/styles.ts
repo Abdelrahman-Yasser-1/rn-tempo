@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+const LOGO_SIZE = 96;
+
 export const styles = StyleSheet.create((theme, runtime) => ({
   root: {
     flex: 1,
@@ -9,6 +11,10 @@ export const styles = StyleSheet.create((theme, runtime) => ({
     paddingTop: runtime.insets.top,
     paddingBottom: runtime.insets.bottom,
     backgroundColor: theme.colors.background,
+  },
+  logo: {
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
   },
   texts: {
     alignItems: 'center',
