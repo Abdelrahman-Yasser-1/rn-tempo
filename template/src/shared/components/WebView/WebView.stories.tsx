@@ -16,6 +16,7 @@ function Demo(props: WebViewProps) {
 const meta = {
   title: 'Feedback/WebView',
   component: Demo,
+  parameters: { layout: 'fullscreen' },
   args: { url: 'https://dummyjson.com/docs' },
 } satisfies Meta<typeof Demo>;
 

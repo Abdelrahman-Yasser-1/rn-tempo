@@ -8,6 +8,7 @@ import { StepperLayout } from './StepperLayout';
 const meta = {
   title: 'Layout/StepperLayout',
   component: StepperLayout,
+  parameters: { layout: 'fullscreen' },
   args: {
     title: 'Create account',
     steps: [

@@ -8,6 +8,7 @@ import { Screen } from './Screen';
 const meta = {
   title: 'Primitives/Screen',
   component: Screen,
+  parameters: { layout: 'fullscreen' },
   args: { preset: 'fixed', keyboardAware: false, statusBarStyle: 'auto', padding: 'lg' },
   argTypes: {
     preset: { control: 'select', options: ['fixed', 'scroll'] },
