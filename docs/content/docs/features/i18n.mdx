@@ -7,7 +7,7 @@ description: The five shipped languages (English, Arabic, Spanish, German and Fr
 
 The app ships five languages: English (`en`, the source and fallback), Arabic (`ar`, right-to-left), Spanish (`es`), German (`de`) and French (`fr`). Every language has every namespace with an identical key set, and `yarn i18n:check` enforces it.
 
-- **First launch:** the device language if it is one of the five (a region such as `fr-CA` counts as `fr`), otherwise English.
+- **First launch:** the device language if it is one of the five (a region such as `fr-CA` counts as `fr`), otherwise English. When the screen is not mirrored for that language yet, as on the first start of a phone in Arabic, the app restarts once behind the start screen. It remembers this in `app.direction-restart`, so it cannot restart in a loop.
 - **Settings > Language:** lists each language in its own name (English, العربية, Español, Deutsch, Français). The choice is stored in MMKV `app.language`.
 - **Switching between two left-to-right languages** (for example English to French) applies live, with no dialog and no restart.
 - **Switching between left-to-right and right-to-left** (to or from Arabic) asks for confirmation, then restarts the app to apply the layout direction.

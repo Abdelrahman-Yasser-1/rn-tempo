@@ -2454,3 +2454,4 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - `specs/ws19-design-refresh/spec.md` has the decisions, the values and the order.
     - **C6:** `shapes` gives each corner a role, with its own values for each platform. `background` is the page and `surface` lies on it, in the light theme too. `link` is the brand colour as text. See ADR-037.
     - **Animations (owner, 2026-12-27):** `lottie-react-native` joins the core, behind `LottieAnimation`. `C4` gets that component. Hiding the native start screen stays the last step of the bootstrap; `StartAnimation` takes over from it. See ADR-038.
+    - **C11 and C15 (2026-12-27):** at a start with the wrong direction the app restarts once, without a question: nothing can be lost yet. `app.direction-restart` holds the language it did that for.

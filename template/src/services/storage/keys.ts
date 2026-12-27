@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
   /** Text size multiplier: `0.9`, `1`, `1.15` or `1.3`; absent means `1`. */
   fontScale: 'app.font-scale',
   language: 'app.language',
+  /** The language that the app restarted for at a start, so it never restarts twice for the same one. */
+  directionRestart: 'app.direction-restart',
   onboardingCompleted: 'app.onboarding-completed',
   /** Set on first launch; its absence with tokens present means a reinstall. */
   installMarker: 'app.install-marker',

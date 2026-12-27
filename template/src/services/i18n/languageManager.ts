@@ -39,6 +39,22 @@ export function applyLayoutDirection(language: Language): void {
 }
 
 /**
+ * For the start of the app: restarts it when the screen is not mirrored for the language, as on the
+ * first start of a phone in Arabic. Once for a language, so a phone that keeps its direction still
+ * opens the app.
+ */
+export function alignLayoutDirection(language: Language): void {
+  const isAligned = I18nManager.isRTL === isRtlLanguage(language);
+  applyLayoutDirection(language);
+  if (isAligned) {
+    storage.remove(STORAGE_KEYS.directionRestart);
+  } else if (storage.getString(STORAGE_KEYS.directionRestart) !== language) {
+    storage.setString(STORAGE_KEYS.directionRestart, language);
+    RNRestart.restart();
+  }
+}
+
+/**
  * Persists and applies a language. Only a switch between LTR and RTL needs a native restart
  * (contract C11), so callers confirm with the user first in that case; two LTR languages apply live.
  * Resolves `true` when a restart was triggered.
