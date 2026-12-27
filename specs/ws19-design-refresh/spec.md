@@ -29,7 +29,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 | Titles | The first screen of each tab has a large title at the start edge, which shrinks into the bar while scrolling. Other screens have the small one: centred on the iPhone, at the start on Android | What each system does |
 | Lists in Settings, Help, Profile | iPhone: one white group with lines that begin at the text. Android: single rows, 2 apart, round outside and nearly square between | The shapes of iOS 26 Settings and of Material 1.14 |
 | Icons in these rows | On a small coloured shape: a rounded square on the iPhone, a circle on Android | It brings colour, and rows are found faster |
-| Pressing | iPhone: the control gets a little smaller. Android: the system's ripple | AC-M-1 of WS18 stays: only `transform` and `opacity` move |
+| Pressing | iPhone: the control gets a little smaller. Android: a ripple of our own, because the system's one is not cut at round corners in React Native 0.88 | AC-M-1 of WS18 stays: only `transform` and `opacity` move |
 | Tab bar on Android | The one we have, 64 high, with a pill of 56 x 32 behind the chosen icon | Material's own sizes |
 | Toast | Above the tab bar, on both | At the top it covers the buttons of the header for four seconds, and "Undo" is far from the thumb |
 | New libraries | None | |
