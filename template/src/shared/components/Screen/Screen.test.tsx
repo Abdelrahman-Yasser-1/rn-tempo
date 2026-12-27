@@ -79,6 +79,28 @@ describe('Screen', () => {
     expect(screen.getByText('Fixed form')).toBeOnTheScreen();
   });
 
+  it.each([true, false])(
+    'AC-11: dragging down closes the keyboard (keyboard aware: %s)',
+    async (isKeyboardAware) => {
+      await renderWithProviders(
+        <Screen preset="scroll" keyboardAware={isKeyboardAware} testID="screen">
+          <Text>Form</Text>
+        </Screen>,
+      );
+      expect(screen.getByTestId('screen.scroll')).toHaveProp('keyboardDismissMode', 'interactive');
+    },
+  );
+
+  it('AC-11: keeps room for the button of the form above the keyboard', async () => {
+    await renderWithProviders(
+      <Screen preset="scroll" keyboardAware testID="screen">
+        <Text>Form</Text>
+      </Screen>,
+    );
+    // The gap, a button of an iPhone and the space below it.
+    expect(screen.getByTestId('screen.scroll')).toHaveProp('bottomOffset', 12 + 44 + 24);
+  });
+
   describe('with a large title', () => {
     const page = () => (
       <Screen

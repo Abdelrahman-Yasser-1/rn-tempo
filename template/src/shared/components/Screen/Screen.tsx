@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Text } from '@shared/components/Text';
+import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 
 import { styles } from './styles';
 import type { ScreenProps, ScreenStatusBarStyle } from './types';
@@ -75,8 +76,11 @@ export function Screen({
   const renderScroll = () =>
     isKeyboardScroll ? (
       <KeyboardAwareScrollView
+        testID={suffix('scroll')}
         keyboardShouldPersistTaps="handled"
-        bottomOffset={theme.spacing.xl}
+        keyboardDismissMode="interactive"
+        // Below the last field is the button of the form, which should not hide behind the keyboard.
+        bottomOffset={theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl}
         scrollIndicatorInsets={indicatorInsets}
         contentContainerStyle={outerContent}
       >
@@ -87,6 +91,7 @@ export function Screen({
         testID={suffix('scroll')}
         onScroll={vm.onScroll}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         scrollIndicatorInsets={indicatorInsets}
         contentContainerStyle={outerContent}
       >
