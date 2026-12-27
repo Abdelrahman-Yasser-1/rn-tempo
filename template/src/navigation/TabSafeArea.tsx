@@ -1,9 +1,20 @@
-import type { ReactNode } from 'react';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
+import { use, type ReactNode } from 'react';
 import {
   SafeAreaProvider,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+
+import { useReportTabBar } from '@services/toast/tabBarRoom';
+
+/** The system's bar is part of the inset of a tab. The bar of Android has a height of its own. */
+function ReportTabBar({ children }: Readonly<{ children: ReactNode }>) {
+  const insets = useSafeAreaInsets();
+  const ownHeight = use(BottomTabBarHeightContext);
+  useReportTabBar(ownHeight ?? insets.bottom);
+  return children;
+}
 
 /**
  * Every tab measures its own safe area. Below a bar that takes its own room nothing is left to
@@ -14,5 +25,9 @@ export function TabSafeArea({ children }: Readonly<{ children: ReactNode }>) {
   const insets = useSafeAreaInsets();
   const frame = useSafeAreaFrame();
   // With the outer values it draws at once; its own arrive right after.
-  return <SafeAreaProvider initialMetrics={{ insets, frame }}>{children}</SafeAreaProvider>;
+  return (
+    <SafeAreaProvider initialMetrics={{ insets, frame }}>
+      <ReportTabBar>{children}</ReportTabBar>
+    </SafeAreaProvider>
+  );
 }

@@ -20,7 +20,7 @@ import { MOTION_MS } from '@shared/constants/motion';
 
 import { styles } from './styles';
 import type { ToastHostProps } from './types';
-import { useIsInPlace } from './useToastHost';
+import { useIsInPlace, useToastOffset } from './useToastHost';
 
 const ICON: Record<ToastType, IconName> = {
   success: 'circle-check',
@@ -139,9 +139,14 @@ const config: ToastConfig = {
 };
 
 /** Mount once near the root (inside providers) to render `toast.show(...)` calls with theme tokens. */
-export function ToastHost({ position = 'top' }: ToastHostProps) {
+export function ToastHost({ position = 'bottom', keyboardHeight = 0 }: ToastHostProps) {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
+  const bottomOffset = useToastOffset({
+    inset: insets.bottom,
+    keyboardHeight,
+    gap: theme.spacing.sm,
+  });
 
   return (
     <Toast
@@ -149,7 +154,9 @@ export function ToastHost({ position = 'top' }: ToastHostProps) {
       animationConfig={ANIMATION}
       position={position}
       topOffset={insets.top + theme.spacing.sm}
-      bottomOffset={insets.bottom + theme.spacing.sm}
+      bottomOffset={bottomOffset}
+      // The library knows the keyboard of an iPhone only, so the offset has it already.
+      avoidKeyboard={false}
     />
   );
 }
