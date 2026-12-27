@@ -26,7 +26,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 | One set of components or two? | One. What differs is in the theme, by platform | A screen is written once, and a test can check both |
 | How do corners differ? | By role, not by size: `control`, `field`, `chip`, `check`, `group`, `row`, `card`, `sheet`, `dialog`, `media`, `tile` | `radii.sm` is shared by buttons and checkboxes today, so one number cannot make only the buttons round |
 | Page and content | A light grey page, white content on it. In the dark, black page and lighter content | Both systems do this. It replaces outlines, and only the light half of two tokens changes |
-| Titles | The first screen of each tab has a large title at the start edge, which shrinks into the bar while scrolling. Other screens have the small one: centred on the iPhone, at the start on Android | What each system does |
+| Titles | The first screen of each tab has a large title at the start edge, which goes under the bar while scrolling, where the small one shows. Other screens have the small one: centred on the iPhone, at the start on Android | What each system does |
 | Lists in Settings, Help, Profile | iPhone: one white group with lines that begin at the text. Android: single rows, 2 apart, round outside and nearly square between | The shapes of iOS 26 Settings and of Material 1.14 |
 | Icons in these rows | On a small coloured shape: a rounded square on the iPhone, a circle on Android | It brings colour, and rows are found faster |
 | Pressing | iPhone: the control gets a little smaller. Android: a ripple of our own, because the system's one is not cut at round corners in React Native 0.88 | AC-M-1 of WS18 stays: only `transform` and `opacity` move |
@@ -58,7 +58,7 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 - **AC-3** Buttons, fields and chips have the shapes of their platform, and a target of at least 44 x 44 on the iPhone and 48 x 48 on Android.
 - **AC-4** Pressing shows at once: a ripple inside the shape on Android, a smaller control on the iPhone. With Reduce Motion nothing gets smaller, and the press still shows.
 - **AC-5** Settings and Profile use one shared grouped list. The questions of Help open in place, in a group of the same shape. Its text starts at the same edge as the title above it.
-- **AC-6** Home, Profile and Settings have a large title. It shrinks into the bar on the UI thread, with `transform` and `opacity` only. A screen reader finds one title, not two.
+- **AC-6** Home, Profile and Settings have a large title. It goes under the bar while scrolling, and the small title shows there. Both fade on the UI thread, with `opacity` only. A screen reader finds one title, not two.
 - **AC-7** The list of items has one side margin for its title, search, chips and rows.
 - **AC-8** On Android the chosen tab has a pill behind its icon, right to left too. On the iPhone the bar stays the system's.
 - **AC-9** A toast never covers a button of the header, the tab bar or an open keyboard.
@@ -72,7 +72,7 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 ## Contracts
 
 - **C6** gets `shapes`, a group of roles, next to `radii`. `background` becomes the page and `surface` the content on it, in the light theme too. `link` is the brand colour as text, because the green of the buttons is too light for text on a grey page. ADR-037.
-- The public props of the shared components stay. New: `Header` `large`, `ListGroup`, a `tone` for the icon of a `ListItem`.
+- The public props of the shared components stay. New: `Screen` `largeTitle`, `ListGroup`, a `tone` for the icon of a `ListItem`.
 
 ## Out of scope
 

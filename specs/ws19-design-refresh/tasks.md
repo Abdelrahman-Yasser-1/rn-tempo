@@ -18,8 +18,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T19.C2 Cards, messages, accordion, sheets, dialogs.
 
 ## Phase D: titles (`ws19/d-titles`)
-- [ ] T19.D1 (AC-6) The large title that shrinks into the bar.
-- [ ] T19.D2 (AC-7) Home, the list of items, an item, notifications.
+- [x] T19.D1 (AC-6) The large title that goes under the bar.
+- [x] T19.D2 (AC-7) Home, the list of items, an item, notifications.
 - [ ] T19.D3 (AC-13) The list of items opens without missing frames.
 
 ## Phase E: around the screens (`ws19/e-around`)
