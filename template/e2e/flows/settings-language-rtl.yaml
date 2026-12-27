@@ -34,3 +34,16 @@ tags:
 - assertVisible:
     id: settings.header.title
     text: الإعدادات
+# And back. This needs a second restart, so the app has to know which way it is laid out.
+- tapOn:
+    id: settings.language
+- tapOn:
+    id: language.option-en
+- tapOn:
+    id: language.dialog.confirm
+- extendedWaitUntil:
+    visible:
+      id: tabs.settings
+      rightOf:
+        id: tabs.home
+    timeout: 60000
