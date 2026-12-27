@@ -97,6 +97,12 @@ jest.mock('react-native-ssl-public-key-pinning', () => ({
   addSslPinningErrorListener: jest.fn(),
 }));
 // @tempo-feature:ssl-pinning:end
+// Lottie draws natively. The mock is a View that receives every prop, so tests see how it plays.
+jest.mock('lottie-react-native', () => {
+  const { View } = jest.requireActual<{ View: ComponentType<object> }>('react-native');
+  const { createElement: h } = jest.requireActual<{ createElement: typeof createElement }>('react');
+  return { __esModule: true, default: (props: object) => h(View, props) };
+});
 jest.mock('react-native-bootsplash', () => ({
   __esModule: true,
   default: {
