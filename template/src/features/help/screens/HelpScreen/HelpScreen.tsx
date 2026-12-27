@@ -85,6 +85,7 @@ export function HelpScreen() {
       ))}
       {vm.groups.length === 0 ? (
         <EmptyState
+          animation="search"
           title={t('notFound.title')}
           message={t('notFound.message')}
           actionLabel={t('contact.title')}
@@ -110,11 +111,12 @@ export function HelpScreen() {
       return vm.error === null ? (
         <ListShimmer testID="help.loading" />
       ) : (
-        <ErrorState error={vm.error} onRetry={vm.onRetry} testID="help.error" />
+        <ErrorState animated error={vm.error} onRetry={vm.onRetry} testID="help.error" />
       );
     }
     return vm.articles.length === 0 ? (
       <EmptyState
+        animation="empty"
         title={t('noArticles.title')}
         message={t('noArticles.message')}
         actionLabel={t('contact.title')}

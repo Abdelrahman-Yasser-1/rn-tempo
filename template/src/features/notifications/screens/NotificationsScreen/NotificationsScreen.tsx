@@ -68,7 +68,7 @@ export function NotificationsScreen() {
               <ListShimmer />
             ) : (
               <EmptyState
-                icon="bell"
+                animation="empty"
                 title={t('list.emptyTitle')}
                 message={t('list.emptyMessage')}
                 testID="notifications.empty"

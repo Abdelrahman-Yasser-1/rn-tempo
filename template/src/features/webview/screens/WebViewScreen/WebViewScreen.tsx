@@ -47,6 +47,7 @@ export function WebViewScreen({ route }: WebViewScreenProps) {
         />
       ) : (
         <ErrorState
+          animated
           title={t('webView.errorTitle')}
           message={t('webView.unsafe')}
           testID="web-view.unsafe"

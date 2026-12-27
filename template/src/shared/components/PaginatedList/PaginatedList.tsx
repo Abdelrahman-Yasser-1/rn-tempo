@@ -40,7 +40,7 @@ export function PaginatedList<TItem, TPage>({
     return loadingComponent ?? <ListShimmer testID={suffix('loading')} />;
   }
   if (query.isError) {
-    return <ErrorState error={query.error} onRetry={onRefresh} testID={suffix('error')} />;
+    return <ErrorState animated error={query.error} onRetry={onRefresh} testID={suffix('error')} />;
   }
 
   return (
@@ -60,7 +60,11 @@ export function PaginatedList<TItem, TPage>({
       testID={suffix('list')}
       ListEmptyComponent={
         ListEmptyComponent ?? (
-          <EmptyState title={t('paginatedList.emptyTitle')} testID={suffix('empty')} />
+          <EmptyState
+            animation="empty"
+            title={t('paginatedList.emptyTitle')}
+            testID={suffix('empty')}
+          />
         )
       }
       ListFooterComponent={
