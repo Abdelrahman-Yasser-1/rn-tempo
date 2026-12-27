@@ -11,7 +11,7 @@ export { Badge } from './Badge';
 export type { BadgeProps, BadgeSize, BadgeVariant } from './Badge';
 export { Bone } from './Bone';
 export type { BoneProps } from './Bone';
-export { BottomSheet } from './BottomSheet';
+export { BottomSheet, SheetProvider } from './BottomSheet';
 export type { BottomSheetProps } from './BottomSheet';
 export { Box } from './Box';
 export type { BoxAlign, BoxJustify, BoxProps, BoxSpacingProps, StackProps } from './Box';
