@@ -6,10 +6,11 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.md,
   },
   body: {
-    paddingHorizontal: theme.spacing.xl,
-    gap: theme.spacing.md,
+    gap: theme.spacing.xl,
   },
-  facts: {
-    gap: theme.spacing.xs,
+  // A group of rows has its own margin.
+  texts: {
+    paddingHorizontal: theme.spacing.lg,
+    gap: theme.spacing.md,
   },
 }));

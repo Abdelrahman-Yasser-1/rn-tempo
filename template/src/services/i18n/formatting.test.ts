@@ -62,8 +62,7 @@ describe('formatting inside messages', () => {
   test('AC-N-4: the item details sentences format numbers inside the message', async () => {
     await initI18nInstance('en');
 
-    expect(i18n.t('details.stock', { ns: 'items', stock: 12345 })).toBe('In stock: 12,345');
-    expect(i18n.t('details.rating', { ns: 'items', rating: 4.5 })).toBe('Rating: 4.5 / 5');
+    expect(i18n.t('details.ratingValue', { ns: 'items', rating: 4.5 })).toBe('4.5 / 5');
   });
   // @tempo-feature:samples:end
 
@@ -107,9 +106,9 @@ describe('formatting inside messages', () => {
     async (lng) => {
       await initI18nInstance(lng);
 
-      const stock = i18n.t('details.stock', { ns: 'items', stock: 12345 });
+      const rating = i18n.t('details.ratingValue', { ns: 'items', rating: 12345.5 });
 
-      expect(stock).toContain(new Intl.NumberFormat(lng).format(12345));
+      expect(rating).toContain(new Intl.NumberFormat(lng).format(12345.5));
     },
   );
   // @tempo-feature:samples:end

@@ -29,12 +29,13 @@
     "title": "¿Eliminar este artículo?"
   },
   "details": {
-    "category": "Categoría: {{category}}",
+    "category": "Categoría",
     "delete": "Eliminar artículo",
     "edit": "Editar artículo",
     "openProduct": "Abrir página del producto",
-    "rating": "Valoración: {{rating, number}} / 5",
-    "stock": "En stock: {{stock, number}}",
+    "rating": "Valoración",
+    "ratingValue": "{{rating, number}} / 5",
+    "stock": "En stock",
     "title": "Artículo"
   },
   "edit": {

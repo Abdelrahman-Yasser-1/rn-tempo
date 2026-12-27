@@ -29,12 +29,13 @@
     "title": "حذف هذا العنصر؟"
   },
   "details": {
-    "category": "الفئة: {{category}}",
+    "category": "الفئة",
     "delete": "حذف العنصر",
     "edit": "تعديل العنصر",
     "openProduct": "فتح صفحة المنتج",
-    "rating": "التقييم: {{rating, number}} / 5",
-    "stock": "المتوفر: {{stock, number}}",
+    "rating": "التقييم",
+    "ratingValue": "{{rating, number}} / 5",
+    "stock": "المتوفر",
     "title": "العنصر"
   },
   "edit": {

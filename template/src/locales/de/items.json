@@ -29,12 +29,13 @@
     "title": "Diesen Artikel löschen?"
   },
   "details": {
-    "category": "Kategorie: {{category}}",
+    "category": "Kategorie",
     "delete": "Artikel löschen",
     "edit": "Artikel bearbeiten",
     "openProduct": "Produktseite öffnen",
-    "rating": "Bewertung: {{rating, number}} / 5",
-    "stock": "Auf Lager: {{stock, number}}",
+    "rating": "Bewertung",
+    "ratingValue": "{{rating, number}} / 5",
+    "stock": "Auf Lager",
     "title": "Artikel"
   },
   "edit": {
