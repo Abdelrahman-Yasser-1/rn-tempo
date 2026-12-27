@@ -74,5 +74,5 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T18.L3 Close the spec; update the feature list and the plan.
 
 ## Left open
-- AC-M-3 is met except for two moments on the iPhone simulator: the JavaScript thread draws about 53 frames in the second in which the list of items opens, and both threads about 57 while a form is sent. The numbers are in `docs/content/docs/architecture/frame-rate.mdx`. The design refresh draws that list anew and measures it again.
+- AC-M-3 is not met in two moments: the JavaScript thread draws fewer than 60 frames in the second in which the list of items opens (52 on the iPhone simulator, 51 at worst on the Android emulator), and in the second in which a form is sent (57 and 55). The numbers are in `docs/content/docs/architecture/frame-rate.mdx`. WS19, the design refresh, has this as a criterion of its own.
 - One run on a real iPhone and one on a real Android phone.
