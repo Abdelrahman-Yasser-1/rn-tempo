@@ -144,7 +144,7 @@ export type { ListLoadingMoreProps } from './ListLoadingMore';
 export { ListShimmer } from './ListShimmer';
 export type { ListShimmerProps } from './ListShimmer';
 export { Loader } from './Loader';
-export type { LoaderProps, LoaderSize, LoaderVariant } from './Loader';
+export type { LoaderIndicator, LoaderProps, LoaderSize, LoaderVariant } from './Loader';
 export { LottieAnimation } from './LottieAnimation';
 export type { LottieAnimationProps } from './LottieAnimation';
 export { MapPicker } from './MapPicker'; // @tempo-feature:maps

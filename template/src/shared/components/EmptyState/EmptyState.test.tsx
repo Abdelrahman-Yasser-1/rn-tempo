@@ -46,6 +46,14 @@ describe('EmptyState', () => {
     expect(countSvgs()).toBe(1);
   });
 
+  it('AC-17: shows an animation in place of the icon', async () => {
+    await renderWithProviders(<EmptyState title="Empty" animation="search" testID="empty" />);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- decoration has no role
+    const art = screen.getByTestId('empty.animation', { includeHiddenElements: true });
+    expect(art).toHaveProp('loop', false);
+    expect(countSvgs()).toBe(0);
+  });
+
   it('replaces the icon with the illustration', async () => {
     await renderWithProviders(<EmptyState title="Empty" illustration={<Text>Art</Text>} />);
     expect(screen.getByText('Art')).toBeOnTheScreen();

@@ -14,6 +14,7 @@ const meta = {
   args: { size: 'lg', variant: 'inline' },
   argTypes: {
     size: { control: 'select', options: ['sm', 'lg'] },
+    indicator: { control: 'select', options: ['spinner', 'brand'] },
     variant: { control: 'select', options: ['inline', 'overlay'] },
   },
 } satisfies Meta<typeof Loader>;
@@ -26,6 +27,9 @@ export const Playground: Story = {};
 export const Small: Story = { args: { size: 'sm' } };
 
 export const WithLabel: Story = { args: { label: 'Loading your items' } };
+
+/** The bars of the logo in place of the spinner. */
+export const Brand: Story = { args: { indicator: 'brand', label: 'Loading your items' } };
 
 /** Covers the frame and blocks touches; the label is optional. */
 export const Overlay: Story = {

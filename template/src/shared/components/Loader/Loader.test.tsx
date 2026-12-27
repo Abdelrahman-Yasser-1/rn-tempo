@@ -34,6 +34,17 @@ describe('Loader', () => {
     expect(screen.getByTestId('large.spinner')).toHaveProp('size', 'large');
   });
 
+  it('AC-16: shows the bars of the logo in place of the spinner', async () => {
+    await renderWithProviders(<Loader indicator="brand" label="Loading items" testID="loader" />);
+    expect(screen.getByRole('progressbar', { name: 'Loading items' })).toBeBusy();
+    /* eslint-disable rn-tempo/discouraged-syntax -- both are decoration, without a role */
+    const bars = screen.getByTestId('loader.brand', { includeHiddenElements: true });
+    expect(screen.queryByTestId('loader.spinner')).not.toBeOnTheScreen();
+    /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
+    expect(bars).toHaveProp('loop', true);
+    expect(bars).toHaveStyle({ width: 48, height: 48 });
+  });
+
   it('is not modal when inline', async () => {
     await renderWithProviders(<Loader label="Saving" />);
     expect(screen.getByRole('progressbar', { name: 'Saving' })).toHaveProp(

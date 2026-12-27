@@ -21,3 +21,9 @@ export const POP_SPRING = { damping: 12, stiffness: 260, mass: 0.6 } as const;
 /** How far things move, in points, and how small a pop starts. */
 export const MOTION_OFFSET = { entrance: 16, section: 8, shake: 6 } as const;
 export const POP_SCALE = 0.7;
+
+/** The start: how long the logo moves, how long the curtain takes to open, how big the logo gets. */
+export const START_MOTION = { beatMs: 600, leaveMs: 200, logoScale: 1.2 } as const;
+
+/** Width and height of the animation above the title of an empty or failed screen. */
+export const STATE_ANIMATION_SIZE = 140;
