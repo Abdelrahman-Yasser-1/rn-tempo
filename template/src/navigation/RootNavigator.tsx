@@ -31,6 +31,10 @@ export type AppScreens = {
   /** Rendered only in non-prod builds. */
   DebugMenu: ComponentType;
   NetworkLog: ComponentType;
+  // @tempo-feature:storybook:start
+  ComponentList: ComponentType;
+  ComponentPreview: ComponentType;
+  // @tempo-feature:storybook:end
   // @tempo-feature:webview:start
   /** In-app browser for `https` pages; open it with `navigate('WebView', { url, title })`. */
   WebView: ComponentType<{ route: { params: RootStackParamList['WebView'] } }>;
@@ -71,6 +75,13 @@ export function createRootNavigator(screens: Readonly<AppScreens>) {
               screens: {
                 DebugMenu: { screen: screens.DebugMenu, linking: LINK_PATHS.DebugMenu },
                 NetworkLog: { screen: screens.NetworkLog, linking: LINK_PATHS.NetworkLog },
+                // @tempo-feature:storybook:start
+                ComponentList: { screen: screens.ComponentList, linking: LINK_PATHS.ComponentList },
+                ComponentPreview: {
+                  screen: screens.ComponentPreview,
+                  linking: LINK_PATHS.ComponentPreview,
+                },
+                // @tempo-feature:storybook:end
               },
             },
           }),

@@ -163,6 +163,18 @@ describe('DebugMenuScreen', () => {
 
     expect(navigate).toHaveBeenCalledWith('NetworkLog');
   });
+  // @tempo-feature:storybook:start
+
+  test('AC-1: opens the components', async () => {
+    const navigate = jest.fn();
+    jest.mocked(useNavigation).mockReturnValue({ navigate });
+    const { user } = await renderWithProviders(<DebugMenuScreen />);
+
+    await user.press(screen.getByRole('button', { name: 'Open components' }));
+
+    expect(navigate).toHaveBeenCalledWith('ComponentList');
+  });
+  // @tempo-feature:storybook:end
   // @tempo-feature:dynamic-forms:start
 
   test('opens the two dynamic form demos', async () => {
