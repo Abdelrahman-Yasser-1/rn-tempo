@@ -57,7 +57,7 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 - **AC-2** Text on every surface passes WCAG AA, and outlines of fields 3:1, in the four palettes, light and dark, on both platforms.
 - **AC-3** Buttons, fields and chips have the shapes of their platform, and a target of at least 44 x 44 on the iPhone and 48 x 48 on Android.
 - **AC-4** Pressing shows at once: a ripple inside the shape on Android, a smaller control on the iPhone. With Reduce Motion nothing gets smaller, and the press still shows.
-- **AC-5** Settings, Help and Profile use one shared grouped list. Its text starts at the same edge as the title above it.
+- **AC-5** Settings and Profile use one shared grouped list. The questions of Help open in place, in a group of the same shape. Its text starts at the same edge as the title above it.
 - **AC-6** Home, Profile and Settings have a large title. It shrinks into the bar on the UI thread, with `transform` and `opacity` only. A screen reader finds one title, not two.
 - **AC-7** The list of items has one side margin for its title, search, chips and rows.
 - **AC-8** On Android the chosen tab has a pill behind its icon, right to left too. On the iPhone the bar stays the system's.
@@ -72,7 +72,7 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 ## Contracts
 
 - **C6** gets `shapes`, a group of roles, next to `radii`. `background` becomes the page and `surface` the content on it, in the light theme too. `link` is the brand colour as text, because the green of the buttons is too light for text on a grey page. ADR-037.
-- The public props of the shared components stay. New: `Header` `large`, `ListGroup`, `ListItem` `iconColor`.
+- The public props of the shared components stay. New: `Header` `large`, `ListGroup`, a `tone` for the icon of a `ListItem`.
 
 ## Out of scope
 

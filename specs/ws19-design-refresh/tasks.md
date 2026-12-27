@@ -14,8 +14,8 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T19.B3 (AC-3) Chips, filter bar, segmented control, switch.
 
 ## Phase C: content (`ws19/c-content`)
-- [ ] T19.C1 (AC-5) `ListGroup`, and rows with an icon on a coloured shape. Settings, Help and Profile use it.
-- [ ] T19.C2 Cards, messages, accordion, sheets, dialogs.
+- [x] T19.C1 (AC-5) `ListGroup`, and rows with an icon on a coloured shape. Settings and Profile use it. Help keeps its accordion, which has the same shape.
+- [x] T19.C2 Cards, messages, accordion, sheets, dialogs.
 
 ## Phase D: titles (`ws19/d-titles`)
 - [ ] T19.D1 (AC-6) The large title that shrinks into the bar.
