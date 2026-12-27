@@ -62,7 +62,7 @@ Run everything from the project root.
 9. Component props are `Readonly<Props>`; use `type`, never `interface`.
 10. Server data lives in TanStack Query, client state in Zustand; tokens never go in stores or MMKV.
 11. All HTTP goes through `request()` with a Zod schema; env through `ENV` from `@config/env`; storage through `@services/storage`.
-12. Accessibility props, 44x44 targets and `testID` conventions on every interactive component.
+12. Accessibility props, 44x44 targets (48x48 on Android) and `testID` conventions on every interactive component.
 13. Every new util, hook, store, service, component and screen has a test. Query with `getByRole`; tests run against the local backend in `backend/`, and one route is overridden with MSW's `server.use`; spec'd tests start with `AC-n:`.
 14. Use generators (`yarn tempo g ...`) instead of hand-creating files when available.
 15. Small Conventional Commits `type(scope): subject` (scope required, about 200 lines max, each one green); never `--no-verify`.
