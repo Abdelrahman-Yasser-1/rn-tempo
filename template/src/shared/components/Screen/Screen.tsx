@@ -80,7 +80,8 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         // Below the last field is the button of the form, which should not hide behind the keyboard.
-        bottomOffset={theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl}
+        // The library measures from the cursor, which stands at the top of a tall field.
+        bottomOffset={MIN_TOUCH_TARGET + theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl}
         scrollIndicatorInsets={indicatorInsets}
         contentContainerStyle={outerContent}
       >
