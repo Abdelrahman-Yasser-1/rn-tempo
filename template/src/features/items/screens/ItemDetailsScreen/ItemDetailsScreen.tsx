@@ -65,7 +65,7 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
             <Text variant="h2" accessibilityRole="header" testID="item-details.title">
               {data.title}
             </Text>
-            <Text variant="title" color="primary" testID="item-details.price">
+            <Text variant="title" color="link" testID="item-details.price">
               {formatCurrency(data.price, 'USD', vm.language)}
             </Text>
             <View style={styles.facts}>

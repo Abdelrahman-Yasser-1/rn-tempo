@@ -16,7 +16,7 @@ export function Link({
   onPress,
   href,
   variant = 'underline',
-  color = 'primary',
+  color = 'link',
   inline: isInline = false,
   disabled: isDisabled = false,
   accessibilityLabel,

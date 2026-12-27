@@ -1,16 +1,21 @@
 // Design token contract (C6). Shapes are fixed; color values are built from `palette`.
 
 import { palette } from './palette';
+import type { Shapes } from './shapes';
 
 export type ColorTokens = {
   primary: string;
   onPrimary: string;
   primaryContainer: string;
   onPrimaryContainer: string;
+  /** The brand colour as text or as a thin icon, on the page and on what lies on it. */
+  link: string;
   secondary: string;
   onSecondary: string;
+  /** The page. */
   background: string;
   onBackground: string;
+  /** What lies on the page: rows, cards, fields, sheets. Always lighter than the page. */
   surface: string;
   onSurface: string;
   surfaceVariant: string;
@@ -96,7 +101,10 @@ export type AppTheme = {
   /** Raw primitives for component variants only (amendment 49); use `colors` first. */
   palette: typeof palette;
   spacing: typeof spacing;
+  /** Sizes for what has no role of its own. Use `shapes` first. */
   radii: typeof radii;
+  /** Corners by role, different on each platform. */
+  shapes: Shapes;
   typography: Record<TypographyVariant, TypographyStyle>;
   // RN 0.76+ supports the CSS-like boxShadow string on both platforms.
   shadows: Record<ShadowKey, { boxShadow: string }>;
@@ -117,13 +125,14 @@ export const lightColors: ColorTokens = {
   onPrimary: palette.white,
   primaryContainer: palette.sa[100],
   onPrimaryContainer: palette.sa[900],
+  link: palette.sa[700],
   secondary: palette.lavender[600],
   onSecondary: palette.white,
-  background: palette.white,
+  background: palette.gray[100],
   onBackground: palette.gray[1000],
-  surface: palette.gray[50],
+  surface: palette.white,
   onSurface: palette.gray[1000],
-  surfaceVariant: palette.gray[100],
+  surfaceVariant: palette.gray[200],
   onSurfaceVariant: palette.gray[600],
   textPrimary: palette.gray[1000],
   textSecondary: palette.gray[700],
@@ -151,6 +160,7 @@ export const darkColors: ColorTokens = {
   onPrimary: palette.sa[950],
   primaryContainer: palette.sa[800],
   onPrimaryContainer: palette.sa[100],
+  link: palette.sa[400],
   secondary: palette.lavender[400],
   onSecondary: palette.gray[950],
   background: palette.gray[950],
@@ -192,13 +202,14 @@ const brandLight = ({
   onPrimary: palette.white,
   primaryContainer: primary[100],
   onPrimaryContainer: primary[900],
+  link: primary[800],
   secondary: accent[700],
   onSecondary: palette.white,
-  background: palette.white,
+  background: tint[100],
   onBackground: palette.gray[1000],
-  surface: tint[50],
+  surface: palette.white,
   onSurface: palette.gray[1000],
-  surfaceVariant: tint[100],
+  surfaceVariant: tint[200],
   onSurfaceVariant: palette.gray[600],
   textPrimary: palette.gray[1000],
   textSecondary: palette.gray[700],
@@ -227,6 +238,7 @@ const brandDark = ({ primary, accent, tint }: (typeof palette.brands)[BrandName]
   onPrimary: primary[950],
   primaryContainer: primary[800],
   onPrimaryContainer: primary[100],
+  link: primary[400],
   secondary: accent[400],
   onSecondary: palette.gray[950],
   background: tint[950],

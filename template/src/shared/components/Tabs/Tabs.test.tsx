@@ -38,7 +38,7 @@ describe('Tabs', () => {
     ['light', lightColors],
     ['dark', darkColors],
   ] as const)('keeps selected and idle labels at AA contrast in the %s theme', (_name, colors) => {
-    expect(contrast(colors.primary, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.link, colors.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.textSecondary, colors.background)).toBeGreaterThanOrEqual(4.5);
   });
 

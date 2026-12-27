@@ -41,7 +41,7 @@ function Inline({ nodes, variant, color, marks = NO_MARKS }: InlineProps) {
           <Text
             key={key}
             variant={textVariant}
-            color={marks.link ? 'primary' : color}
+            color={marks.link ? 'link' : color}
             // Nested spans must not repeat the heading role of the block around them.
             accessibilityRole="text"
             style={style}
@@ -85,7 +85,7 @@ function Inline({ nodes, variant, color, marks = NO_MARKS }: InlineProps) {
           <Text
             key={key}
             variant={variant}
-            color="primary"
+            color="link"
             accessibilityRole="link"
             accessibilityLabel={inlineToText(node.children)}
             onPress={() => {
@@ -95,7 +95,7 @@ function Inline({ nodes, variant, color, marks = NO_MARKS }: InlineProps) {
             <Inline
               nodes={node.children}
               variant={variant}
-              color="primary"
+              color="link"
               marks={{ ...marks, link: true }}
             />
           </Text>
