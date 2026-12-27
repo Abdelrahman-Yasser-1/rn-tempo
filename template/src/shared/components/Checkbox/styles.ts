@@ -15,7 +15,7 @@ export const styles = StyleSheet.create((theme) => ({
     width: theme.spacing.xl,
     height: theme.spacing.xl,
     borderWidth: 2,
-    borderRadius: theme.radii.sm,
+    borderRadius: theme.shapes.check,
     borderColor: theme.colors.borderStrong,
     backgroundColor: 'transparent',
     variants: {

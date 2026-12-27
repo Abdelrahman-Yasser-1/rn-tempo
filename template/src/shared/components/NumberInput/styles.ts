@@ -19,7 +19,7 @@ export const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing.md,
     textAlign: 'center',
     borderWidth: 1,
-    borderRadius: theme.radii.sm,
+    borderRadius: theme.shapes.field,
     borderColor: theme.colors.borderStrong,
     backgroundColor: theme.colors.surface,
     color: theme.colors.textPrimary,

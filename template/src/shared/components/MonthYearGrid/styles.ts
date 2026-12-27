@@ -30,7 +30,7 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: MIN_TOUCH_TARGET - theme.spacing.xs,
-    borderRadius: theme.radii.sm,
+    borderRadius: theme.shapes.control,
     variants: {
       selected: {
         true: { backgroundColor: theme.colors.primary },
