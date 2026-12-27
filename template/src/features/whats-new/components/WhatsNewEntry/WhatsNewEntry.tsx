@@ -1,24 +1,25 @@
 import { useTranslation } from 'react-i18next';
 
-import { Card, Text } from '@shared/components';
+import { ListGroup, ListItem } from '@shared/components';
 
 import { useWhatsNewEntry } from './useWhatsNewEntry';
 
-/** Card for the Home screen that opens What's new. */
+/** Row for the Home screen that opens What's new. */
 export function WhatsNewEntry() {
   const { t } = useTranslation('whats-new');
   const vm = useWhatsNewEntry();
 
   return (
-    <Card
-      variant="outlined"
-      accessibilityRole="button"
-      accessibilityLabel={t('entry.title')}
-      onPress={vm.onPress}
-      testID="home.whats-new"
-    >
-      <Text variant="title">{t('entry.title')}</Text>
-      <Text color="textSecondary">{t('entry.hint')}</Text>
-    </Card>
+    <ListGroup>
+      <ListItem
+        title={t('entry.title')}
+        subtitle={t('entry.hint')}
+        leading={{ type: 'icon', name: 'speakerphone', tone: 'orange' }}
+        showChevron
+        accessibilityLabel={t('entry.title')}
+        onPress={vm.onPress}
+        testID="home.whats-new"
+      />
+    </ListGroup>
   );
 }

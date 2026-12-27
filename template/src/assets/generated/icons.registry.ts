@@ -1555,6 +1555,7 @@ import OctagonMinusFilled from './icons/OctagonMinusFilled';
 import OctagonPlusFilled from './icons/OctagonPlusFilled';
 import OvalFilled from './icons/OvalFilled';
 import OvalVerticalFilled from './icons/OvalVerticalFilled';
+import Package from './icons/Package';
 import PacmanFilled from './icons/PacmanFilled';
 import PaintFilled from './icons/PaintFilled';
 import PaletteFilled from './icons/PaletteFilled';
@@ -1678,6 +1679,7 @@ import SoupFilled from './icons/SoupFilled';
 import SpadeFilled from './icons/SpadeFilled';
 import Sparkles2Filled from './icons/Sparkles2Filled';
 import SparklesFilled from './icons/SparklesFilled';
+import Speakerphone from './icons/Speakerphone';
 import SpeedboatFilled from './icons/SpeedboatFilled';
 import SpiderFilled from './icons/SpiderFilled';
 import SquareArrowDownFilled from './icons/SquareArrowDownFilled';
@@ -3442,6 +3444,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'octagon-plus-filled': OctagonPlusFilled,
   'oval-filled': OvalFilled,
   'oval-vertical-filled': OvalVerticalFilled,
+  package: Package,
   'pacman-filled': PacmanFilled,
   'paint-filled': PaintFilled,
   'palette-filled': PaletteFilled,
@@ -3565,6 +3568,7 @@ export const ICONS: Record<IconName, IconComponent> = {
   'spade-filled': SpadeFilled,
   'sparkles-2-filled': Sparkles2Filled,
   'sparkles-filled': SparklesFilled,
+  speakerphone: Speakerphone,
   'speedboat-filled': SpeedboatFilled,
   'spider-filled': SpiderFilled,
   'square-arrow-down-filled': SquareArrowDownFilled,
