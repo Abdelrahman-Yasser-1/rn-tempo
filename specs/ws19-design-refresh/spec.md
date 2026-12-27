@@ -24,7 +24,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 | Question | Answer | Why |
 | --- | --- | --- |
 | One set of components or two? | One. What differs is in the theme, by platform | A screen is written once, and a test can check both |
-| How do corners differ? | By role, not by size: `control`, `field`, `chip`, `check`, `group`, `row`, `card`, `sheet`, `dialog`, `media` | `radii.sm` is shared by buttons and checkboxes today, so one number cannot make only the buttons round |
+| How do corners differ? | By role, not by size: `control`, `field`, `chip`, `check`, `group`, `row`, `card`, `sheet`, `dialog`, `media`, `tile` | `radii.sm` is shared by buttons and checkboxes today, so one number cannot make only the buttons round |
 | Page and content | A light grey page, white content on it. In the dark, black page and lighter content | Both systems do this. It replaces outlines, and only the light half of two tokens changes |
 | Titles | The first screen of each tab has a large title at the start edge, which shrinks into the bar while scrolling. Other screens have the small one: centred on the iPhone, at the start on Android | What each system does |
 | Lists in Settings, Help, Profile | iPhone: one white group with lines that begin at the text. Android: single rows, 2 apart, round outside and nearly square between | The shapes of iOS 26 Settings and of Material 1.14 |
@@ -45,6 +45,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 | `group`, `row` | 26, 0 | 16, 4 | Grouped lists: outside, and between rows |
 | `card` | 26 | 16 | Card, messages, accordion |
 | `media` | 12 | 12 | Small pictures in rows |
+| `tile` | 8 | full | The coloured shape behind the icon of a row, 30 points wide and 40 |
 | `sheet` | 34 | 28 | BottomSheet |
 | `dialog` | 34 | 28 | Dialog, Modal |
 

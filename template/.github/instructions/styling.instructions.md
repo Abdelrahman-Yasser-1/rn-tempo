@@ -14,7 +14,7 @@ Style with `StyleSheet.create` from `react-native-unistyles` and theme tokens. N
 - Use semantic tokens (`theme.colors.*`) first. Reach for `theme.palette` (Saudi primitives such as `palette.sa[600]`) only for component variants that no semantic token covers. No raw hex, ever.
 - Use `borderStrong` for boundaries that identify enabled inputs and selectable controls. Use `border` for decorative dividers and card edges.
 - `background` is the page and `surface` is what lies on it (cards, rows, fields, sheets). The brand colour as text is `link`, not `primary`.
-- Corners come from `theme.shapes` by role (`control field chip check group row card media sheet dialog`), which differ by platform. Use `theme.radii` only when no role fits.
+- Corners come from `theme.shapes` by role (`control field chip check group row card media tile sheet dialog`), which differ by platform. Use `theme.radii` only when no role fits.
 - Themes: 4 palettes (`default`, `ocean`, `forest`, `sunset`) x light/dark. Only use semantic tokens so every variant works; read `theme.name` (`light`/`dark`) and `theme.paletteName` when you must branch. Mode and palette are chosen with `useAppTheme()` (`setMode`, `setPalette`).
 - Typography uses IBM Plex Sans Arabic via the `typography` variants (family per weight); never set `fontFamily` by hand.
 - Tokens come from `src/theme/tokens.ts`: `colors` (e.g. `primary`, `onPrimary`, `surface`, `textPrimary`, `border`, `error`), `spacing` (`none xxs xs sm md lg xl xxl xxxl` = 0, 2, 4, 8, 12, 16, 24, 32, 48), `radii` (`none sm md lg xl full`), `typography` variants (`display h1 h2 h3 title body bodyStrong bodySmall label caption button`), `shadows` (`boxShadow` strings), `zIndex`.

@@ -14,7 +14,7 @@ In the light theme the page and the cards were both white, so every part needed 
 
 ## Decision
 
-- **`theme.shapes` names what a corner belongs to:** `control`, `field`, `chip`, `check`, `group`, `row`, `card`, `media`, `sheet` and `dialog`. The platform decides the number.
+- **`theme.shapes` names what a corner belongs to:** `control`, `field`, `chip`, `check`, `group`, `row`, `card`, `media`, `tile`, `sheet` and `dialog`. The platform decides the number.
 - **One set of components.** What differs between the platforms is in the theme, so a screen is written once.
 - **`shapesFor(platform)` is a plain function.** The tests check the numbers of both platforms, whichever one Jest runs as.
 - **`background` is the page and `surface` lies on it,** in the light theme as in the dark one. The page is a light grey and content is white. In every palette, content is lighter than the page.
