@@ -93,8 +93,8 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
                 testID="item-details.stock"
               />
             </ListGroup>
+            {/* @tempo-feature:webview:start */}
             <View style={styles.texts}>
-              {/* @tempo-feature:webview:start */}
               <Button
                 title={t('details.openProduct')}
                 variant="outline"
@@ -103,8 +103,8 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
                 onPress={vm.onOpenProductPage}
                 testID="item-details.open-product-button"
               />
-              {/* @tempo-feature:webview:end */}
             </View>
+            {/* @tempo-feature:webview:end */}
           </View>
         ) : null}
       </Appear>
