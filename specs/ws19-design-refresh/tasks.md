@@ -20,7 +20,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 ## Phase D: titles (`ws19/d-titles`)
 - [x] T19.D1 (AC-6) The large title that goes under the bar.
 - [x] T19.D2 (AC-7) Home, the list of items, an item, notifications.
-- [ ] T19.D3 (AC-13) The list of items opens without missing frames.
+- [ ] T19.D3 (AC-13) The list of items opens without missing frames. Better than before, but the goal of 57 frames in every second is not met. The numbers are in the docs page about the frame rate.
 
 ## Phase E: around the screens (`ws19/e-around`)
 - [x] T19.E1 (AC-8) The tab bar of Android.
@@ -35,6 +35,6 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T19.F4 (AC-19) The start, looked at frame by frame on both phones.
 
 ## Phase G: proof (`ws19/g-proof`)
-- [ ] T19.G1 (AC-14, AC-15) The tour of every screen, the flows, the modules.
-- [ ] T19.G2 (AC-13) Frame rates, in the docs.
-- [ ] T19.G3 The docs of the design system, with pictures. Close the spec.
+- [x] T19.G1 (AC-14, AC-15) The tour of every screen, the flows, the modules. On an iPhone simulator with iOS 26 and an Android emulator with Android 16, not on a real phone. All 18 flows pass on Android and 15 on the iPhone: the other three are for Android only. CI removes each module and adds it back.
+- [x] T19.G2 (AC-13) Frame rates, in the docs, with every moment below the goal.
+- [x] T19.G3 The docs of the design system, with pictures. The spec stays open for T19.D3 alone.
