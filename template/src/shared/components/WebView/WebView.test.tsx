@@ -59,6 +59,12 @@ describe('WebView', () => {
     expect(screen.queryByRole('progressbar')).not.toBeOnTheScreen();
   });
 
+  it('AC-14: puts white behind a page, which may not set a background itself', async () => {
+    await renderWithProviders(<WebView url="https://dummyjson.com/docs" />);
+    // Black text on nothing could not be read on the dark page of the app.
+    expect(screen.getByLabelText('Web view')).toHaveStyle({ backgroundColor: '#FFFFFF' });
+  });
+
   it('shows the error state and reloads on Retry', async () => {
     const { user } = await renderWithProviders(<WebView url="https://dummyjson.com/docs" />);
     await act(() => {
