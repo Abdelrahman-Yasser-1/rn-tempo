@@ -134,6 +134,16 @@ export function useAnimatedReaction(): void {
   // Nothing runs under Jest, so there is nothing to react to.
 }
 
+/** Hands the event of a scroll view to the handler, as the UI thread does. */
+// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- name mirrors the Reanimated export
+export function useAnimatedScrollHandler<T>(handler: (event: T) => void) {
+  return (event: { nativeEvent: T }) => {
+    handler(event.nativeEvent);
+  };
+}
+
+export const Extrapolation = { IDENTITY: 'identity', CLAMP: 'clamp', EXTEND: 'extend' } as const;
+
 /** Gesture Handler wraps its own components with this; returning the component is enough here. */
 export function createAnimatedComponent<T>(component: T): T {
   return component;

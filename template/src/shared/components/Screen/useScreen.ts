@@ -1,11 +1,33 @@
-import { useState } from 'react';
+import { createContext, use, useMemo, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
+import {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { useGlassSurface } from '@shared/components/GlassSurface';
 import { HEADER_MIN_HEIGHT } from '@shared/constants/touch';
 
-import type { ScreenPreset } from './types';
+import type { LargeTitle, ScreenPreset } from './types';
+
+export const LargeTitleContext = createContext<LargeTitle | null>(null);
+
+/** The large title of the screen around a header, or `null` when it has none. */
+export function useLargeTitle() {
+  return use(LargeTitleContext);
+}
+
+/** From where to where a page scrolls while the title moves into the bar. */
+export function largeTitleRange(height: number): [number, number] {
+  'worklet';
+  // A title that is not measured yet has no height, and a range needs two different ends.
+  const end = Math.max(height, 1);
+  return [end / 2, end];
+}
 
 type Params = Readonly<{
   preset: ScreenPreset;
@@ -23,6 +45,21 @@ export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
   const isGlass = useGlassSurface();
   const [headerHeight, setHeaderHeight] = useState(HEADER_MIN_HEIGHT);
 
+  const scrollY = useSharedValue(0);
+  const titleHeight = useSharedValue(0);
+  const largeTitle = useMemo(() => ({ scrollY, height: titleHeight }), [scrollY, titleHeight]);
+  const onScroll = useAnimatedScrollHandler(({ contentOffset }) => {
+    scrollY.set(contentOffset.y);
+  });
+  const largeTitleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      scrollY.value,
+      largeTitleRange(titleHeight.value),
+      [1, 0],
+      Extrapolation.CLAMP,
+    ),
+  }));
+
   const isScrolling = preset === 'scroll';
   const isHeaderFloating = hasHeader && isScrolling && isGlass;
   const safeTop = safeAreaEdges.includes('top') ? safeArea.top : 0;
@@ -30,6 +67,12 @@ export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
   const bottom = isScrolling && safeAreaEdges.includes('bottom') ? safeArea.bottom : 0;
 
   return {
+    largeTitle,
+    largeTitleStyle,
+    onScroll,
+    onLargeTitleLayout: ({ nativeEvent }: LayoutChangeEvent) => {
+      titleHeight.set(nativeEvent.layout.height);
+    },
     isHeaderFloating,
     headerHeight,
     onHeaderLayout: ({ nativeEvent }: LayoutChangeEvent) => {

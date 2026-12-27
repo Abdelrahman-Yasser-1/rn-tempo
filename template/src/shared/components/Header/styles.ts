@@ -43,6 +43,10 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     alignItems: 'center',
   },
+  // With the padding of the bar, the edge of the content.
+  titlesAtEdge: {
+    paddingStart: theme.spacing.xs,
+  },
   title: {
     alignSelf: 'stretch',
   },

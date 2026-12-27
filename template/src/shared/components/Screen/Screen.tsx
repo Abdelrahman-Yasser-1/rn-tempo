@@ -1,11 +1,14 @@
-import { ScrollView, StatusBar, View } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { Text } from '@shared/components/Text';
+
 import { styles } from './styles';
 import type { ScreenProps, ScreenStatusBarStyle } from './types';
-import { useScreen } from './useScreen';
+import { LargeTitleContext, useScreen } from './useScreen';
 
 const DEFAULT_EDGES = ['top', 'bottom'] as const;
 
@@ -30,15 +33,29 @@ export function Screen({
   statusBarStyle = 'auto',
   padding = 'none',
   contentContainerStyle,
+  largeTitle,
   header,
   testID,
   children,
 }: ScreenProps) {
   const { theme } = useUnistyles();
-  const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } =
-    useScreen({ preset, hasHeader: header !== undefined, safeAreaEdges });
+  const vm = useScreen({ preset, hasHeader: header !== undefined, safeAreaEdges });
+  const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } = vm;
+  const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   const outerContent = styles.scrollOuter(insets);
+  const largeTitleNode = largeTitle !== undefined && (
+    <Animated.View style={[styles.largeTitle, vm.largeTitleStyle]}>
+      <Text
+        testID={suffix('title')}
+        variant="h1"
+        accessibilityRole="header"
+        onLayout={vm.onLargeTitleLayout}
+      >
+        {largeTitle}
+      </Text>
+    </Animated.View>
+  );
   const innerContent = (
     <View
       style={[
@@ -47,6 +64,7 @@ export function Screen({
         contentContainerStyle,
       ]}
     >
+      {largeTitleNode}
       {children}
     </View>
   );
@@ -65,13 +83,15 @@ export function Screen({
         {innerContent}
       </KeyboardAwareScrollView>
     ) : (
-      <ScrollView
+      <Animated.ScrollView
+        testID={suffix('scroll')}
+        onScroll={vm.onScroll}
         keyboardShouldPersistTaps="handled"
         scrollIndicatorInsets={indicatorInsets}
         contentContainerStyle={outerContent}
       >
         {innerContent}
-      </ScrollView>
+      </Animated.ScrollView>
     );
 
   const body =
@@ -89,7 +109,11 @@ export function Screen({
           pointerEvents="box-none"
           style={isHeaderFloating ? styles.floatingHeader(insets.safeTop, headerHeight) : undefined}
         >
-          <View onLayout={onHeaderLayout}>{header}</View>
+          <View onLayout={onHeaderLayout}>
+            <LargeTitleContext value={largeTitle === undefined ? null : vm.largeTitle}>
+              {header}
+            </LargeTitleContext>
+          </View>
         </View>
       )}
       {isKeyboardAware && !isKeyboardScroll ? (

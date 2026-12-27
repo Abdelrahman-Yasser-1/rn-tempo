@@ -1,9 +1,10 @@
 // The safe-area container has no role, so its testID is the only handle on it.
 /* eslint-disable rn-tempo/discouraged-syntax -- safe-area container: testID is the only handle */
 
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { Header } from '@shared/components/Header';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { Screen } from './Screen';
@@ -76,5 +77,39 @@ describe('Screen', () => {
       </Screen>,
     );
     expect(screen.getByText('Fixed form')).toBeOnTheScreen();
+  });
+
+  describe('with a large title', () => {
+    const page = () => (
+      <Screen
+        preset="scroll"
+        largeTitle="Settings"
+        header={<Header title="Settings" testID="header" />}
+        testID="screen"
+      >
+        <Text>Body</Text>
+      </Screen>
+    );
+    const barTitle = () => screen.getByTestId('header.title', { includeHiddenElements: true });
+
+    it('AC-6: has one title for a screen reader, the large one', async () => {
+      await renderWithProviders(page());
+      expect(screen.getAllByRole('header')).toHaveLength(1);
+      expect(screen.getByTestId('screen.title')).toHaveTextContent('Settings');
+    });
+
+    it('AC-6: hides the title of the bar until the large one is gone', async () => {
+      const { rerender } = await renderWithProviders(page());
+      expect(barTitle().parent).toHaveStyle({ opacity: 0 });
+      await fireEvent(screen.getByTestId('screen.title'), 'layout', {
+        nativeEvent: { layout: { height: 40 } },
+      });
+      await fireEvent.scroll(screen.getByTestId('screen.scroll'), {
+        nativeEvent: { contentOffset: { y: 40 } },
+      });
+      await rerender(page());
+      expect(barTitle().parent).toHaveStyle({ opacity: 1 });
+      expect(screen.getByTestId('screen.title').parent).toHaveStyle({ opacity: 0 });
+    });
   });
 });
