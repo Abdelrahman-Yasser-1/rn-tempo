@@ -1,30 +1,36 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { renderHook } from '@testing-library/react-native';
 
-import { MOTION_MS } from '@shared/constants/motion';
+import { useReportTabBar } from '@services/toast/tabBarRoom';
 
-import { useIsInPlace } from './useToastHost';
+import { useToastOffset } from './useToastHost';
 
-describe('useIsInPlace', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
+const GAP = 8;
+
+const renderOffset = (keyboardHeight: number) =>
+  renderHook(() => useToastOffset({ inset: 34, keyboardHeight, gap: GAP }));
+
+const showTabBar = () =>
+  renderHook(() => {
+    useReportTabBar(83);
   });
-  afterEach(() => {
-    jest.useRealTimers();
+
+describe('useToastOffset', () => {
+  test('AC-9: a toast is above the edge of the screen when there is no tab bar', async () => {
+    const { result } = await renderOffset(0);
+    expect(result.current).toBe(34 + GAP);
   });
 
-  it('AC-M-1: is true only while nothing fades: after the way in, before the way out', async () => {
-    const { result, rerender } = await renderHook(
-      ({ isVisible }: { isVisible: boolean }) => useIsInPlace(isVisible),
-      { initialProps: { isVisible: true } },
-    );
-    expect(result.current).toBe(false);
-    await act(() => {
-      jest.advanceTimersByTime(MOTION_MS.base);
-    });
-    expect(result.current).toBe(true);
-    await rerender({ isVisible: false });
-    expect(result.current).toBe(false);
-    await rerender({ isVisible: true });
-    expect(result.current).toBe(false);
+  test('AC-9: a toast is above the tab bar, until the bar is gone', async () => {
+    const { unmount } = await showTabBar();
+    const { result } = await renderOffset(0);
+    expect(result.current).toBe(83 + GAP);
+    await unmount();
+    expect(result.current).toBe(34 + GAP);
+  });
+
+  test('AC-9: a toast is above an open keyboard, which covers the tab bar', async () => {
+    await showTabBar();
+    const { result } = await renderOffset(300);
+    expect(result.current).toBe(300 + GAP);
   });
 });

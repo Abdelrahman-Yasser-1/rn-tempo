@@ -10,9 +10,10 @@ import { isProd } from '@config/env';
 import { FrameRateMonitor } from '@features/debug';
 import { queryClient } from '@services/http/queryClient';
 import { i18n } from '@services/i18n/i18n';
-import { ErrorBoundary, ToastHost } from '@shared/components';
+import { ErrorBoundary } from '@shared/components';
 
 import { styles } from './styles';
+import { Toasts } from './Toasts';
 
 type Props = { children: ReactNode };
 
@@ -31,7 +32,7 @@ export function AppProviders({ children }: Readonly<Props>) {
               <ErrorBoundary>
                 <BottomSheetModalProvider>
                   {children}
-                  <ToastHost />
+                  <Toasts />
                 </BottomSheetModalProvider>
                 {isProd ? null : <FrameRateMonitor />}
               </ErrorBoundary>
