@@ -171,6 +171,8 @@ export { PickerField } from './PickerField';
 export type { PickerFieldProps } from './PickerField';
 export { PickerSheet } from './PickerSheet';
 export type { PickerSheetProps } from './PickerSheet';
+export { PressSurface } from './PressSurface';
+export type { PressSurfaceProps } from './PressSurface';
 export { Radio } from './Radio';
 export type { RadioProps } from './Radio';
 export { RadioGroup, useRadioGroup } from './RadioGroup';
