@@ -4,13 +4,14 @@
   --on-primary: #ffffff;
   --primary-container: #dff6e7;
   --on-primary-container: #104631;
+  --link: #166a45;
   --secondary: #6d428f;
   --on-secondary: #ffffff;
-  --background: #ffffff;
+  --background: #f3f4f6;
   --on-background: #161616;
-  --surface: #f9fafb;
+  --surface: #ffffff;
   --on-surface: #161616;
-  --surface-variant: #f3f4f6;
+  --surface-variant: #e5e7eb;
   --on-surface-variant: #4d5761;
   --text-primary: #161616;
   --text-secondary: #384250;
@@ -54,6 +55,7 @@
     --on-primary: #092a1e;
     --primary-container: #14573a;
     --on-primary-container: #dff6e7;
+    --link: #54c08a;
     --secondary: #a57bba;
     --on-secondary: #0d121c;
     --background: #0d121c;
