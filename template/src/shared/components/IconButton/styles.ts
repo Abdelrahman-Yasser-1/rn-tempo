@@ -13,7 +13,7 @@ export const styles = StyleSheet.create((theme) => {
       borderWidth: StyleSheet.hairlineWidth,
       // Cuts off the ripple.
       overflow: 'hidden',
-      borderRadius: theme.radii.full,
+      borderRadius: theme.shapes.control,
       variants: {
         variant: {
           primary: {
