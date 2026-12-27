@@ -15,6 +15,7 @@ import 'react-native-ssl-public-key-pinning';
 import 'react-native-bootsplash';
 import 'react-native-network-logger';
 import 'react-native-shake';
+import 'lottie-react-native';
 import 'react-native-svg';
 import '@d11/react-native-fast-image';
 import '@gorhom/bottom-sheet';

@@ -12053,6 +12053,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lottie-react-native@npm:7.5.3":
+  version: 7.5.3
+  resolution: "lottie-react-native@npm:7.5.3"
+  peerDependencies:
+    "@lottiefiles/dotlottie-react": ^0.13.5
+    react: ">=19.2"
+    react-native: ">=0.84"
+    react-native-windows: ">=0.63.x"
+  peerDependenciesMeta:
+    "@lottiefiles/dotlottie-react":
+      optional: true
+    react-native-windows:
+      optional: true
+  checksum: 10c0/ca6ea4eaca53fb907020b995cf2c927918b8024123502a6ed2f2d6678ff686bf306496f18d72f83a7a84235936f4a8775be1ecfa27e369decbc52bde6b1d596a
+  languageName: node
+  linkType: hard
+
 "loupe@npm:^3.1.0, loupe@npm:^3.1.4":
   version: 3.2.1
   resolution: "loupe@npm:3.2.1"
@@ -15682,6 +15699,7 @@ __metadata:
     jest: "npm:30.5.2"
     knip: "npm:6.42.1"
     lefthook: "npm:2.2.2"
+    lottie-react-native: "npm:7.5.3"
     mockrain: "file:./backend/engine/mockrain-0.0.0-937a0e7.tgz"
     msw: "npm:3.0.3"
     prettier: "npm:3.9.10"
