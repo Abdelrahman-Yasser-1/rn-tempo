@@ -5,12 +5,19 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { useGlassSurface } from '@shared/components';
 import { useRtl } from '@shared/hooks';
+import { buildTypography } from '@theme/index';
 
 import type { NativeTabDescriptors, NativeTabsNavigation } from './nativeTabsTypes';
 import { TabSafeArea } from './TabSafeArea';
 import { useNativeTabs } from './useNativeTabs';
 
 const GO_TO_START = { repeatedTabSelection: { popToRoot: true, scrollToTop: true } };
+
+// The usual size, whatever text size a person chose: this bar cannot grow, and larger words lie over
+// the icons. The apps of the system keep the size of these labels too.
+const { fontFamily, fontSize } = buildTypography().caption;
+const label = { tabBarItemTitleFontFamily: fontFamily, tabBarItemTitleFontSize: fontSize };
+const items = { normal: label, selected: label };
 
 type NativeTabsViewProps = Readonly<{
   state: TabNavigationState<ParamListBase>;
@@ -37,11 +44,6 @@ export function NativeTabsView({ state, navigation, descriptors }: NativeTabsVie
   const isRtl = useRtl();
   const isGlass = useGlassSurface();
   const tabs = useNativeTabs({ state, navigation });
-  const label = {
-    tabBarItemTitleFontFamily: theme.typography.caption.fontFamily,
-    tabBarItemTitleFontSize: theme.typography.caption.fontSize,
-  };
-  const items = { normal: label, selected: label };
   const appearance = {
     stacked: items,
     inline: items,
