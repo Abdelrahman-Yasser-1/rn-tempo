@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { getErrorMessageKey, normalizeError } from '@services/http/errors';
 import { Button } from '@shared/components/Button';
 import { Icon } from '@shared/components/Icon';
+import { LottieAnimation } from '@shared/components/LottieAnimation';
 import { Text } from '@shared/components/Text';
+import { STATE_ANIMATION_SIZE } from '@shared/constants/motion';
 
 import { styles } from './styles';
 import type { ErrorStateProps } from './types';
@@ -12,6 +14,7 @@ import type { ErrorStateProps } from './types';
 /** Error placeholder: translated message from an `ApiError` plus an optional Retry button. */
 export function ErrorState({
   error,
+  animated: isAnimated = false,
   title,
   message,
   onRetry,
@@ -23,7 +26,15 @@ export function ErrorState({
 
   return (
     <View accessibilityRole="alert" testID={testID} style={styles.root}>
-      <Icon name={isOffline ? 'wifi-off' : 'alert-circle'} size={48} color="error" />
+      {isAnimated ? (
+        <LottieAnimation
+          name={isOffline ? 'offline' : 'error'}
+          size={STATE_ANIMATION_SIZE}
+          testID={testID ? `${testID}.animation` : undefined}
+        />
+      ) : (
+        <Icon name={isOffline ? 'wifi-off' : 'alert-circle'} size={48} color="error" />
+      )}
       <Text testID={testID ? `${testID}.title` : undefined} variant="title" align="center">
         {title ?? t('errorState.title')}
       </Text>

@@ -29,6 +29,23 @@ describe('ErrorState', () => {
     expect(screen.getByText('The request took too long. Please try again.')).toBeOnTheScreen();
   });
 
+  it.each([
+    ['offline', 'NETWORK'],
+    ['error', 'TIMEOUT'],
+  ] as const)('AC-17: plays the animation "%s" for %s', async (name, code) => {
+    const error = new ApiError({ code, message: 'failed' });
+    await renderWithProviders(<ErrorState error={error} animated testID="error" />);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- decoration has no role
+    const art = screen.getByTestId('error.animation', { includeHiddenElements: true });
+    expect((art.props.source as { nm: string }).nm).toBe(name);
+  });
+
+  it('AC-17: stays with an icon unless asked, because a crash shows it too', async () => {
+    await renderWithProviders(<ErrorState testID="error" />);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- decoration has no role
+    expect(screen.queryByTestId('error.animation', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('uses custom title and message when given', async () => {
     await renderWithProviders(<ErrorState title="Oops" message="Could not load the list" />);
     expect(screen.getByText('Oops')).toBeOnTheScreen();

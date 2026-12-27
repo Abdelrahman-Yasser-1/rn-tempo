@@ -4,6 +4,8 @@ export type ErrorStateProps = Readonly<{
    * (see `getErrorMessageKey`); other values show the generic one.
    */
   error?: unknown;
+  /** Shows an animation in place of the icon. Keep it off where the app itself may be broken. */
+  animated?: boolean;
   /** Overrides the default translated title. */
   title?: string;
   /** Overrides the message derived from `error`. */
