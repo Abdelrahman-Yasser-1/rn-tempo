@@ -34,7 +34,7 @@
     "edit": "تعديل العنصر",
     "openProduct": "فتح صفحة المنتج",
     "rating": "التقييم",
-    "ratingValue": "{{rating, number}} / 5",
+    "ratingValue": "{{rating, number}} من 5",
     "stock": "المتوفر",
     "title": "العنصر"
   },
