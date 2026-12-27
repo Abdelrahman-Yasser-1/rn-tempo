@@ -36,4 +36,22 @@ describe('Badge', () => {
     await renderWithProviders(<Badge count={5} accessibilityLabel="5 unread messages" />);
     expect(screen.getByLabelText('5 unread messages')).toBeOnTheScreen();
   });
+
+  it('AC-14: a small counter keeps its size with large text, so it does not cover the icon', async () => {
+    await renderWithProviders(<Badge count={7} size="sm" />);
+
+    expect(screen.getByText('7', { includeHiddenElements: true })).toHaveProp(
+      'maxFontSizeMultiplier',
+      1,
+    );
+  });
+
+  it('other badges grow with the text', async () => {
+    await renderWithProviders(<Badge label="New" size="sm" />);
+
+    expect(screen.getByText('New', { includeHiddenElements: true })).toHaveProp(
+      'maxFontSizeMultiplier',
+      1.5,
+    );
+  });
 });
