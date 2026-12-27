@@ -28,7 +28,13 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T19.E3 (AC-10) The logo of the start screen and of the lock.
 - [x] T19.E4 (AC-11) Forms and the keyboard.
 
-## Phase F: proof (`ws19/f-proof`)
-- [ ] T19.F1 (AC-14, AC-15) The tour of every screen, the flows, the modules.
-- [ ] T19.F2 (AC-13) Frame rates, in the docs.
-- [ ] T19.F3 The docs of the design system, with pictures. Close the spec.
+## Phase F: animations (`ws19/f-animations`)
+- [x] T19.F1 (AC-17, AC-18) `lottie-react-native` and `LottieAnimation`, with the colours of the theme. ADR-038.
+- [x] T19.F2 (AC-16) The bars of the logo as a second indicator of `Loader`.
+- [x] T19.F3 (AC-17) Animations on the empty and the failed screens.
+- [x] T19.F4 (AC-19) The start, looked at frame by frame on both phones.
+
+## Phase G: proof (`ws19/g-proof`)
+- [ ] T19.G1 (AC-14, AC-15) The tour of every screen, the flows, the modules.
+- [ ] T19.G2 (AC-13) Frame rates, in the docs.
+- [ ] T19.G3 The docs of the design system, with pictures. Close the spec.

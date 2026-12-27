@@ -18,6 +18,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 1. Native to each phone: Liquid Glass on the iPhone, Material 3 Expressive on Android.
 2. Softer corners, bigger titles, livelier colours.
 3. The green and the IBM Plex font stay.
+4. Animations for the start, for empty and failed screens, and a loader of our own beside the one of the system (2026-12-27).
 
 ## Decided defaults (implementer; the owner may change them)
 
@@ -32,7 +33,7 @@ Two moments are also slower than the rest: the list of items opens at 52 frames 
 | Pressing | iPhone: the control gets a little smaller. Android: a ripple of our own, because the system's one is not cut at round corners in React Native 0.88 | AC-M-1 of WS18 stays: only `transform` and `opacity` move |
 | Tab bar on Android | The one we have, 64 high, with a pill of 56 x 32 behind the chosen icon | Material's own sizes |
 | Toast | Above the tab bar, on both | At the top it covers the buttons of the header for four seconds, and "Undo" is far from the thumb |
-| New libraries | None | |
+| New libraries | None, except `lottie-react-native` for the animations | The owner asked for them on 2026-12-27. ADR-038 |
 
 ## Values
 
@@ -69,6 +70,11 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 - **AC-14** Every screen was looked at on both platforms, light and dark, in English and Arabic, and with extra large text.
 - **AC-15** Every module can still be removed and added back.
 
+- **AC-16** `Loader` has two indicators: the spinner of the system, which stays the default, and the moving bars of the logo.
+- **AC-17** Empty and failed screens play an animation once and stay on its last picture. One file has the colours of every palette, light and dark. Screen readers skip it. A crash and the small sheets keep their icon.
+- **AC-18** With reduced motion nothing of this moves.
+- **AC-19** When the app starts, the logo takes one beat and is gone within a second. The change from the native start screen cannot be seen, nothing waits for the animation, and the app opens also when it cannot play.
+
 ## Contracts
 
 - **C6** gets `shapes`, a group of roles, next to `radii`. `background` becomes the page and `surface` the content on it, in the light theme too. `link` is the brand colour as text, because the green of the buttons is too light for text on a grey page. ADR-037.
@@ -77,5 +83,5 @@ Android's numbers come from Material Components 1.14 (`m3_sys_shape_corner_value
 ## Out of scope
 
 - Colours taken from the wallpaper (Material You), widgets, tablets with two columns.
-- Other fonts, and new illustrations.
+- Other fonts.
 - The portal and the docs site.
