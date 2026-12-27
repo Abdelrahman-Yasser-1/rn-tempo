@@ -3,7 +3,7 @@
 Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull request from an up-to-date `main` (amendment 52). Docs, specs and `ai/rules` ship with the task (amendment 53). Tick a box in the commit that completes the task.
 
 ## Phase A: the theme (`ws19/a-theme`)
-- [x] T19.A0 (AC-13) Find what costs the frames: the same flow on the same day, with and without the text change of WS18, and with fewer parts in the list. Found: the extra room for letters costs nothing (58 and 57 frames with it, 57 and 57 without). The opening of the list is T19.D3.
+- [x] T19.A0 (AC-13) Find what costs the frames: the same flow on the same day, with and without the text change of WS18, and with fewer parts in the list. Found: the extra room for letters costs nothing (iPhone simulator, two runs each, UI and JS threads. Opening a screen: 58/53 and 58/52 with it, 57/53 and 56/53 without. Sending a form: 58/57 and 57/58 with it, 57/58 and 57/57 without). The opening of the list is T19.D3.
 - [x] T19.A1 (AC-1) `shapes` in the theme, by platform, with a test for both. ADR-037.
 - [x] T19.A2 (AC-2) Page and content colours, in the four palettes. Every contrast test runs for both platforms.
 - [x] T19.A3 (AC-12) Room for Arabic in every text style. The large titles of phase D use `display`, which is big enough already.
