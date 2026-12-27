@@ -1,11 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+// eslint-disable-next-line rn-tempo/restricted-syntax -- the shared Image shimmers while it loads
+import { Image, View, type ImageRequireSource } from 'react-native';
 
-import { Button, Icon, Text } from '@shared/components';
+import { Button, Text } from '@shared/components';
 
 import { styles } from './styles';
 import type { LockScreenProps } from './types';
 import { useLockScreen } from './useLockScreen';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles pictures by require
+const LOGO = require('@assets/icons-source/splash-logo.png') as ImageRequireSource;
+
+/** The logo of the start screen, without a fade: a cover has to be there at once. */
+function Logo() {
+  return <Image source={LOGO} fadeDuration={0} style={styles.logo} testID="app-lock.logo" />;
+}
 
 /** What a person sees instead of the app until the phone knows them. Logging out always works. */
 export function LockScreen({ plain: isPlain = false }: LockScreenProps) {
@@ -16,7 +25,7 @@ export function LockScreen({ plain: isPlain = false }: LockScreenProps) {
     return (
       <View style={styles.root} testID="app-lock.cover">
         <View style={styles.texts}>
-          <Icon name="lock" size="xl" color="primary" />
+          <Logo />
         </View>
       </View>
     );
@@ -25,7 +34,7 @@ export function LockScreen({ plain: isPlain = false }: LockScreenProps) {
   return (
     <View style={styles.root} testID="app-lock.locked">
       <View style={styles.texts}>
-        <Icon name="lock" size="xl" color="primary" />
+        <Logo />
         <Text variant="title" align="center" accessibilityRole="header">
           {t('locked.title')}
         </Text>

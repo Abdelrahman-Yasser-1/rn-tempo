@@ -35,6 +35,8 @@ jest.mock('@services/app-privacy', () => ({
 // The cover is a picture without a word or a role, so only its testID finds it.
 const cover = () => screen.queryByTestId('app-lock.cover'); // eslint-disable-line rn-tempo/discouraged-syntax -- see above
 
+const logo = () => screen.queryByTestId('app-lock.logo', { includeHiddenElements: true }); // eslint-disable-line rn-tempo/discouraged-syntax -- see above
+
 const TITLE = 'The app is locked';
 const MINUTE = 60_000;
 const prompt = { title: 'Unlock the app', cancel: 'Cancel' };
@@ -123,6 +125,13 @@ describe('leaving and coming back', () => {
     });
     expect(cover()).not.toBeOnTheScreen();
     expect(readEntry).toHaveBeenCalledTimes(1);
+  });
+
+  test('AC-10: the lock and its cover show the logo of the app', async () => {
+    refuse();
+    await startLocked();
+    expect(await screen.findByText(TITLE)).toBeOnTheScreen();
+    expect(logo()).toBeOnTheScreen();
   });
 
   test('AC-3: locks and asks again after the chosen time', async () => {

@@ -53,6 +53,19 @@ adaptive background and draws the mark on a separate transparent layer.
 2. Run `yarn icons` to regenerate the native resources. Dev and staging get their
    DEV and STG ribbons. Production keeps the plain artwork.
 
+3. Draw the start screen again, from the logo that step 1 rendered with round corners.
+   The lock screen shows the same picture. Commit your own changes first:
+
+   ```bash
+   yarn react-native-bootsplash generate src/assets/icons-source/splash-logo.png \
+     --platforms android,ios --background F3F4F6 --logo-width 120
+   git checkout -- ios/TempoApp/Info.plist android/app/src/main/AndroidManifest.xml \
+     android/app/src/main/res/values/styles.xml
+   ```
+
+   The generator writes these three files again without their comments, and `tempo` needs
+   the markers in them. Nothing else in them changes.
+
 On iOS, append the capitalized alternate name to the primary set for the environment.
 For Ocean, the resulting names are `AppIcon-Ocean`, `AppIcon-Dev-Ocean`, and
 `AppIcon-Staging-Ocean`. On Android each flavor has `@mipmap/ic_launcher` and
