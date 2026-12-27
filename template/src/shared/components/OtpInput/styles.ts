@@ -30,7 +30,7 @@ export const styles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderRadius: theme.radii.md,
     borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceVariant,
+    backgroundColor: theme.colors.surface,
     variants: {
       focused: {
         true: { borderColor: theme.colors.focus },
@@ -41,7 +41,7 @@ export const styles = StyleSheet.create((theme) => ({
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.surface },
+        true: { backgroundColor: theme.colors.background },
         false: {},
       },
     },

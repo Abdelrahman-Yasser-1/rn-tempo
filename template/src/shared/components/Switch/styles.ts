@@ -44,7 +44,7 @@ export const styles = StyleSheet.create((theme) => ({
     width: theme.spacing.xl,
     height: theme.spacing.xl,
     borderRadius: theme.radii.full,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     variants: {
       value: {
         true: { alignSelf: 'flex-end' },

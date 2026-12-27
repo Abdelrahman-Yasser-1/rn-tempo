@@ -39,8 +39,8 @@ export const styles = StyleSheet.create((theme) => ({
     variants: {
       status: {
         done: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primary },
-        current: { borderColor: theme.colors.primary, backgroundColor: theme.colors.background },
-        upcoming: { borderColor: theme.colors.border, backgroundColor: theme.colors.background },
+        current: { borderColor: theme.colors.primary, backgroundColor: theme.colors.surface },
+        upcoming: { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
       },
     },
   },

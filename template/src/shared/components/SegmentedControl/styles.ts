@@ -17,7 +17,7 @@ export const styles = StyleSheet.create((theme) => ({
     bottom: SEGMENT_INSET,
     start: SEGMENT_INSET,
     borderRadius: theme.radii.md,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     boxShadow: theme.shadows.sm.boxShadow,
   },
   segment: {

@@ -6,6 +6,6 @@ export const styles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderRadius: theme.radii.lg,
     borderColor: theme.colors.border,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
   },
 }));
