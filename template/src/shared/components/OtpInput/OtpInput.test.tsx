@@ -24,6 +24,12 @@ describe('OtpInput', () => {
     expect(screen.queryByText('1')).not.toBeOnTheScreen();
   });
 
+  // It opens together with the screen, before iOS knows the colours of the app.
+  it('AC-14: asks for a keyboard in the colours of the theme', async () => {
+    await renderWithProviders(<OtpInput value="" onChangeText={jest.fn()} testID="code" />);
+    expect(field()).toHaveProp('keyboardAppearance', 'light');
+  });
+
   it('draws one box for each digit', async () => {
     await renderWithProviders(<OtpInput value="12" onChangeText={jest.fn()} testID="code" />);
     expect(box(0)).toHaveTextContent('1');

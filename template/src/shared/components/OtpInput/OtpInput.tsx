@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { Box } from '@shared/components/Box';
 import { Text } from '@shared/components/Text';
@@ -25,6 +26,7 @@ export function OtpInput({
   testID,
 }: OtpInputProps) {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const { boxes, onChange, onFocus, onBlur } = useOtpInput({
     value,
     onChangeText,
@@ -64,6 +66,7 @@ export function OtpInput({
           editable={!isDisabled}
           autoFocus={isAutoFocus}
           keyboardType="number-pad"
+          keyboardAppearance={theme.name}
           inputMode="numeric"
           textContentType="oneTimeCode"
           autoComplete="sms-otp"
