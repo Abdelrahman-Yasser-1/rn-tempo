@@ -1,5 +1,6 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
+import { useListGroup } from '@shared/components/ListGroup';
 import { ListItemContent } from '@shared/components/ListItemContent';
 import { PressSurface } from '@shared/components/PressSurface';
 import { HIT_SLOP } from '@shared/constants/touch';
@@ -29,20 +30,26 @@ export function ListItem({
   ...rest
 }: ListItemProps) {
   const state = { ...accessibilityState, disabled: isDisabled };
-  styles.useVariants({ divider: shouldShowDivider });
+  const isGrouped = useListGroup();
+  styles.useVariants({ divider: shouldShowDivider && !isGrouped, grouped: isGrouped });
 
   const content = (
-    <ListItemContent
-      title={title}
-      subtitle={subtitle}
-      meta={meta}
-      layout={layout}
-      leading={leading}
-      trailing={trailing ?? (shouldShowChevron && onPress !== undefined ? CHEVRON : undefined)}
-      left={left}
-      right={right}
-      partsTestID={testID}
-    />
+    <>
+      {isGrouped && Platform.OS === 'ios' && (
+        <View style={styles.line(leading?.type === 'icon' && leading.tone !== undefined)} />
+      )}
+      <ListItemContent
+        title={title}
+        subtitle={subtitle}
+        meta={meta}
+        layout={layout}
+        leading={leading}
+        trailing={trailing ?? (shouldShowChevron && onPress !== undefined ? CHEVRON : undefined)}
+        left={left}
+        right={right}
+        partsTestID={testID}
+      />
+    </>
   );
 
   if (onPress === undefined) {
