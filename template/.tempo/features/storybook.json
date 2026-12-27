@@ -2,12 +2,15 @@
   "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
   "name": "storybook",
   "title": "On-device Storybook",
-  "description": "Storybook for React Native with stories for every shared component, and a preview of all components inside the app; dev builds only.",
+  "description": "Storybook for React Native with stories for every shared component, a preview of all components inside the app (dev builds only), and a website of them.",
   "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
     ".rnstorybook/**",
+    ".storybook/**",
+    "scripts/storybook-web-check.mjs",
+    "scripts/__tests__/storybook-web-check.test.mjs",
     "src/features/component-preview/**",
     "src/**/*.stories.tsx"
   ],
@@ -16,7 +19,13 @@
     "@storybook/react-native",
     "storybook",
     "@storybook/addon-ondevice-controls",
-    "@storybook/addon-ondevice-actions"
+    "@storybook/addon-ondevice-actions",
+    "@storybook/react-native-web-vite",
+    "@types/react-dom",
+    "lottie-web",
+    "react-dom",
+    "react-native-web",
+    "vite"
   ],
   "envKeys": [
     "STORYBOOK_ENABLED"
@@ -31,6 +40,21 @@
       "file": "package.json",
       "op": "remove",
       "path": "/scripts/storybook:generate"
+    },
+    {
+      "file": "package.json",
+      "op": "remove",
+      "path": "/scripts/storybook:web"
+    },
+    {
+      "file": "package.json",
+      "op": "remove",
+      "path": "/scripts/storybook:web:build"
+    },
+    {
+      "file": "package.json",
+      "op": "remove",
+      "path": "/scripts/storybook:web:check"
     },
     {
       "file": "src/locales/en/app.json",
