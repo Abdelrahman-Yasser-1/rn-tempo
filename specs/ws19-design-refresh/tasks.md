@@ -23,10 +23,10 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [ ] T19.D3 (AC-13) The list of items opens without missing frames.
 
 ## Phase E: around the screens (`ws19/e-around`)
-- [ ] T19.E1 (AC-8) The tab bar of Android.
-- [ ] T19.E2 (AC-9) Toasts above the tab bar.
-- [ ] T19.E3 (AC-10) The logo of the start screen and of the lock.
-- [ ] T19.E4 (AC-11) Forms and the keyboard.
+- [x] T19.E1 (AC-8) The tab bar of Android.
+- [x] T19.E2 (AC-9) Toasts above the tab bar.
+- [x] T19.E3 (AC-10) The logo of the start screen and of the lock.
+- [x] T19.E4 (AC-11) Forms and the keyboard.
 
 ## Phase F: proof (`ws19/f-proof`)
 - [ ] T19.F1 (AC-14, AC-15) The tour of every screen, the flows, the modules.
