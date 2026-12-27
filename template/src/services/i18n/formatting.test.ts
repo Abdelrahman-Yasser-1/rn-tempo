@@ -64,6 +64,13 @@ describe('formatting inside messages', () => {
 
     expect(i18n.t('details.ratingValue', { ns: 'items', rating: 4.5 })).toBe('4.5 / 5');
   });
+
+  // Android turns "4.5 / 5" around in Arabic, and iOS does not. Words read the same on both.
+  test('AC-14: the Arabic rating says "out of" with a word', async () => {
+    await initI18nInstance('ar');
+
+    expect(i18n.t('details.ratingValue', { ns: 'items', rating: 4.5 })).toBe('4.5 من 5');
+  });
   // @tempo-feature:samples:end
 
   test('AC-N-4: the slot sheet title keeps Latin digits in Arabic', async () => {
