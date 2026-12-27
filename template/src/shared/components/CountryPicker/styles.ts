@@ -17,7 +17,7 @@ export const styles = StyleSheet.create((theme) => ({
         true: { paddingHorizontal: theme.spacing.xs, gap: theme.spacing.xs },
         false: {
           borderWidth: 1,
-          borderRadius: theme.radii.sm,
+          borderRadius: theme.shapes.field,
           borderColor: theme.colors.border,
           backgroundColor: theme.colors.surface,
         },

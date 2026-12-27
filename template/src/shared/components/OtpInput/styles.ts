@@ -28,7 +28,7 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: theme.radii.md,
+    borderRadius: theme.shapes.field,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
     variants: {
