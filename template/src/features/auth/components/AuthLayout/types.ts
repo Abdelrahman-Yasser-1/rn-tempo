@@ -13,6 +13,8 @@ export type AuthLayoutProps = Readonly<{
   children?: ReactNode;
   /** Secondary links or hints under the content. */
   footer?: ReactNode;
+  /** Where the content stands. `top` is for a page whose keyboard is always open. */
+  placement?: 'center' | 'top';
   /** Screen root testID, `<screen-kebab>-screen` (C14); the header gets `<screen-kebab>.header`. */
   testID?: string;
 }>;

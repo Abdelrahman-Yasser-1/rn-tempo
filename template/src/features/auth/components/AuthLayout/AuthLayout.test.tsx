@@ -1,4 +1,6 @@
 import { screen } from '@testing-library/react-native';
+// eslint-disable-next-line rn-tempo/restricted-syntax -- the mock of Unistyles does not flatten
+import { StyleSheet, type ViewProps } from 'react-native';
 
 import { Text } from '@shared/components';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -79,5 +81,16 @@ describe('AuthLayout', () => {
     expect(screen.getByRole('header', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.getByText('Form')).toBeOnTheScreen();
     expect(screen.queryByText('Logo')).not.toBeOnTheScreen();
+  });
+
+  it.each([
+    ['center', 'center'],
+    ['top', 'flex-start'],
+  ] as const)('AC-14: places its content at the %s', async (placement, justifyContent) => {
+    await renderWithProviders(
+      <AuthLayout title="Enter the code" placement={placement} testID="otp-screen" />,
+    );
+    const page = screen.getByRole('header').parent?.parent?.props as ViewProps;
+    expect(StyleSheet.flatten(page.style)).toMatchObject({ flexGrow: 1, justifyContent });
   });
 });

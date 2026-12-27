@@ -6,6 +6,9 @@ export const styles = StyleSheet.create((theme) => ({
     justifyContent: 'center',
     gap: theme.spacing.lg,
   },
+  top: {
+    justifyContent: 'flex-start',
+  },
   logo: {
     alignItems: 'center',
   },

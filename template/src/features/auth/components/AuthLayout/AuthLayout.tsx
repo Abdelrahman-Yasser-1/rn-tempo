@@ -17,6 +17,7 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
+  placement = 'center',
   testID,
 }: AuthLayoutProps) {
   const headerTestID = testID?.replace(/-screen$/, '.header');
@@ -27,7 +28,7 @@ export function AuthLayout({
       preset="scroll"
       keyboardAware
       padding="xl"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, placement === 'top' && styles.top]}
       header={
         hasHeader ? <Header title={headerTitle} onBack={onBack} testID={headerTestID} /> : undefined
       }
