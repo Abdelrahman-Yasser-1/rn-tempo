@@ -92,7 +92,8 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `Loader` | Activity indicator with an optional caption, announced as a busy progress bar. |
+| `Loader` | Activity indicator with an optional caption, announced as a busy progress bar. `indicator="brand"` shows the bars of the logo in place of the spinner. |
+| `LottieAnimation` | One of the [animations](/docs/architecture/animations) of the app, in the colours of the theme. A still picture with reduced motion. |
 | `Appear` | Shows a placeholder until the content is ready, then lets the content come in. |
 | `Ripple` | Answer of Material to a finger, first inside a pressable shape: a circle that grows from the place that was touched. Nothing on an iPhone. |
 | `Skeleton` | Loading placeholder container. |
@@ -101,8 +102,8 @@ Structure for screens and content.
 | `CardShimmer` | Placeholder shaped like a list-item card: a heading line and two text lines. |
 | `DetailsShimmer` | Placeholder for a details screen: an image block, a title, body lines and an action. |
 | `ScreenShimmer` | Whole-screen placeholder for screens that fit neither `ListShimmer` nor `DetailsShimmer`. |
-| `EmptyState` | Placeholder for lists and screens with nothing to show, with an optional action. |
-| `ErrorState` | Error placeholder: translated message from an `ApiError` plus an optional Retry button. |
+| `EmptyState` | Placeholder for lists and screens with nothing to show, with an optional action. `animation` plays `search` or `empty` in place of the icon. |
+| `ErrorState` | Error placeholder: translated message from an `ApiError` plus an optional Retry button. With `animated` it plays an animation in place of the icon. |
 | `ErrorBoundary` | Catches a render error below it, reports it and shows a retry screen. See [Error boundary](/docs/architecture/error-boundary). |
 | `InlineMessage` | Tinted banner with a status icon, title, optional description, action link and dismiss. |
 | `OfflineBanner` | Slim banner shown while the device is offline (reads the network store); renders nothing online. |
