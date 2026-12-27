@@ -8,6 +8,7 @@ Shows every component of the app with its examples, in one theme, in all themes 
 
 Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the barrel differ, so update both together.
 
+- `PreviewTile`: One example with a language and a theme of its own. Storybook uses it too.
 - `ComponentListScreen`: All components by feature, with a search.
 - `ComponentPreviewScreen`: The examples of one component.
 

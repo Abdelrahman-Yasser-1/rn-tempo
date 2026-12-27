@@ -1,91 +1,135 @@
 import type { Decorator, Preview } from '@storybook/react-native';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType } from 'react';
+import { ScrollView } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { AppProviders } from '@app/providers/AppProviders';
+import { PreviewTile } from '@features/component-preview';
 import { i18n } from '@services/i18n/i18n';
-import type { Language } from '@services/i18n/languageManager';
-import { isRtlLanguage } from '@services/i18n/languageManager';
+import { getNativeName, SUPPORTED_LANGUAGES, type Language } from '@services/i18n/languages';
 import { Box, Chip, Row } from '@shared/components';
-import { FONT_SCALES, PALETTE_NAMES, useAppTheme } from '@theme/index';
+import { appThemes, FONT_SCALES, PALETTE_NAMES, useAppTheme, type ThemeKey } from '@theme/index';
+
+const VIEWS = ['one', 'themes', 'languages'] as const;
+type StoryView = (typeof VIEWS)[number];
+const THEMES = Object.keys(appThemes) as ThemeKey[];
+
+type StoryFrameProps = Readonly<{ Story: ComponentType; isPage: boolean }>;
 
 /**
- * On-device toolbar for every story. Language switches translations and mirrors the story with
- * `direction` instead of the app's restart-based RTL flip, so both directions can be compared live.
+ * The bar above every story. A story has its own language and direction, not those of the app, so
+ * both directions can be compared without a restart.
  */
-function StoryFrame({ children }: Readonly<{ children: ReactNode }>) {
+function StoryFrame({ Story, isPage }: StoryFrameProps) {
   const { theme, palette, fontScale, setMode, setPalette, setFontScale } = useAppTheme();
-  const [language, setLanguage] = useState<Language>(i18n.language === 'ar' ? 'ar' : 'en');
+  const [view, setView] = useState<StoryView>('one');
+  const [language, setLanguage] = useState<Language>('en');
 
   const selectLanguage = (next: Language) => {
+    // A sheet is drawn outside the story and asks the app for its texts.
     void i18n.changeLanguage(next);
     setLanguage(next);
   };
 
+  const tiles = {
+    one: [{ key: 'one', theme: undefined, language, caption: undefined }],
+    themes: THEMES.map((name) => ({ key: name, theme: name, language, caption: name })),
+    languages: SUPPORTED_LANGUAGES.map((code) => ({
+      key: code,
+      theme: undefined,
+      language: code,
+      caption: getNativeName(code),
+    })),
+  }[view];
+
   return (
-    <Box bg="background" style={isRtlLanguage(language) ? styles.rtl : styles.ltr}>
-      <Row gap="xs" p="sm" style={styles.toolbar}>
-        {(['light', 'dark'] as const).map((name) => (
-          <Chip
-            key={name}
-            label={name}
-            selected={theme.name === name}
-            onPress={() => {
-              setMode(name);
-            }}
-          />
+    <Box bg="background" style={styles.page}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar}>
+        <Row gap="xs" p="sm">
+          {VIEWS.map((name) => (
+            <Chip
+              key={name}
+              label={name}
+              selected={view === name}
+              onPress={() => {
+                setView(name);
+              }}
+            />
+          ))}
+          {(['light', 'dark'] as const).map((name) => (
+            <Chip
+              key={name}
+              label={name}
+              selected={theme.name === name}
+              onPress={() => {
+                setMode(name);
+              }}
+            />
+          ))}
+          {PALETTE_NAMES.map((name) => (
+            <Chip
+              key={name}
+              label={name}
+              selected={palette === name}
+              onPress={() => {
+                setPalette(name);
+              }}
+            />
+          ))}
+        </Row>
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar}>
+        <Row gap="xs" p="sm">
+          {SUPPORTED_LANGUAGES.map((code) => (
+            <Chip
+              key={code}
+              label={getNativeName(code)}
+              selected={language === code}
+              onPress={() => {
+                selectLanguage(code);
+              }}
+            />
+          ))}
+          {FONT_SCALES.map((scale) => (
+            <Chip
+              key={scale}
+              label={`${String(scale)}x`}
+              selected={fontScale === scale}
+              onPress={() => {
+                setFontScale(scale);
+              }}
+            />
+          ))}
+        </Row>
+      </ScrollView>
+      <ScrollView contentContainerStyle={styles.tiles}>
+        {tiles.map((tile) => (
+          <PreviewTile
+            key={tile.key}
+            theme={tile.theme}
+            language={tile.language}
+            caption={tile.caption}
+            isPage={isPage}
+          >
+            <Story />
+          </PreviewTile>
         ))}
-        {PALETTE_NAMES.map((name) => (
-          <Chip
-            key={name}
-            label={name}
-            selected={palette === name}
-            onPress={() => {
-              setPalette(name);
-            }}
-          />
-        ))}
-        {FONT_SCALES.map((scale) => (
-          <Chip
-            key={scale}
-            label={`${String(scale)}x`}
-            selected={fontScale === scale}
-            onPress={() => {
-              setFontScale(scale);
-            }}
-          />
-        ))}
-        {(['en', 'ar'] as const).map((name) => (
-          <Chip
-            key={name}
-            label={name}
-            selected={language === name}
-            onPress={() => {
-              selectLanguage(name);
-            }}
-          />
-        ))}
-      </Row>
-      <Box p="md" style={styles.content}>
-        {children}
-      </Box>
+      </ScrollView>
     </Box>
   );
 }
 
-const withAppProviders: Decorator = (renderStory) => (
+const withAppProviders: Decorator = (story, { parameters }) => (
   <AppProviders>
-    <StoryFrame>{renderStory()}</StoryFrame>
+    <StoryFrame Story={story} isPage={parameters.layout === 'fullscreen'} />
   </AppProviders>
 );
 
-const styles = StyleSheet.create({
-  ltr: { flex: 1, direction: 'ltr' },
-  rtl: { flex: 1, direction: 'rtl' },
-  // Toolbar order stays fixed so the switches do not jump when the story mirrors.
-  toolbar: { direction: 'ltr' },
-  content: { flex: 1 },
-});
+const styles = StyleSheet.create((theme) => ({
+  page: { flex: 1 },
+  bar: { flexGrow: 0 },
+  tiles: { padding: theme.spacing.md, gap: theme.spacing.md },
+}));
 
 const preview: Preview = {
   decorators: [withAppProviders],
