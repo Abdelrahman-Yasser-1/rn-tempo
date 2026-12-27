@@ -1,0 +1,34 @@
+# WS19 tasks
+
+Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull request from an up-to-date `main` (amendment 52). Docs, specs and `ai/rules` ship with the task (amendment 53). Tick a box in the commit that completes the task.
+
+## Phase A: the theme (`ws19/a-theme`)
+- [ ] T19.A0 (AC-13) Find what costs the frames: the same flow on the same day, with and without the text change of WS18, and with fewer parts in the list.
+- [ ] T19.A1 (AC-1) `shapes` in the theme, by platform, with a test for both. ADR-037.
+- [ ] T19.A2 (AC-2) Page and content colours, in the four palettes. Every contrast test runs for both platforms.
+- [ ] T19.A3 (AC-12) Text styles: bigger titles, and room for Arabic.
+
+## Phase B: controls (`ws19/b-controls`)
+- [ ] T19.B1 (AC-3, AC-4) Buttons and icon buttons: shape, size, press.
+- [ ] T19.B2 (AC-3) Fields, selects, pickers, one-time code, checkbox.
+- [ ] T19.B3 (AC-3) Chips, filter bar, segmented control, switch.
+
+## Phase C: content (`ws19/c-content`)
+- [ ] T19.C1 (AC-5) `ListGroup`, and rows with an icon on a coloured shape. Settings, Help and Profile use it.
+- [ ] T19.C2 Cards, messages, accordion, sheets, dialogs.
+
+## Phase D: titles (`ws19/d-titles`)
+- [ ] T19.D1 (AC-6) The large title that shrinks into the bar.
+- [ ] T19.D2 (AC-7) Home, the list of items, an item, notifications.
+- [ ] T19.D3 (AC-13) The list of items opens without missing frames.
+
+## Phase E: around the screens (`ws19/e-around`)
+- [ ] T19.E1 (AC-8) The tab bar of Android.
+- [ ] T19.E2 (AC-9) Toasts above the tab bar.
+- [ ] T19.E3 (AC-10) The logo of the start screen and of the lock.
+- [ ] T19.E4 (AC-11) Forms and the keyboard.
+
+## Phase F: proof (`ws19/f-proof`)
+- [ ] T19.F1 (AC-14, AC-15) The tour of every screen, the flows, the modules.
+- [ ] T19.F2 (AC-13) Frame rates, in the docs.
+- [ ] T19.F3 The docs of the design system, with pictures. Close the spec.
