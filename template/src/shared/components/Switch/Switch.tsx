@@ -1,4 +1,5 @@
 import { Pressable } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Box } from '@shared/components/Box';
 import { Text } from '@shared/components/Text';
@@ -6,6 +7,7 @@ import { HIT_SLOP } from '@shared/constants/touch';
 
 import { styles } from './styles';
 import type { SwitchProps } from './types';
+import { useSwitch } from './useSwitch';
 
 /** On/off toggle; the whole row is pressable. The label sits at the start by default, or the end. */
 export function Switch({
@@ -20,7 +22,8 @@ export function Switch({
   ...rest
 }: SwitchProps) {
   const state = { ...accessibilityState, checked: isOn, disabled: isDisabled };
-  styles.useVariants({ value: isOn, disabled: isDisabled, labelPosition });
+  const { thumbStyle, onStyle } = useSwitch(isOn);
+  styles.useVariants({ disabled: isDisabled, labelPosition });
   const isLabelAtEnd = labelPosition === 'end';
 
   const labelNode = (
@@ -50,7 +53,11 @@ export function Switch({
       {label !== undefined && !isLabelAtEnd && labelNode}
       {/* Always a view of its own: fading it must not move what is inside to another parent. */}
       <Box collapsable={false} style={styles.track}>
-        <Box style={styles.thumb} />
+        <Box style={styles.trackOff} />
+        <Animated.View style={[styles.trackOn, onStyle]} />
+        <Animated.View style={[styles.thumb, thumbStyle]}>
+          <Animated.View style={[styles.thumbOn, onStyle]} />
+        </Animated.View>
       </Box>
       {label !== undefined && isLabelAtEnd && labelNode}
     </Pressable>

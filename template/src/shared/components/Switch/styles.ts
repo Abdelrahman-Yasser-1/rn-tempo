@@ -1,6 +1,11 @@
+import { Platform } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+
+import { SWITCH_SIZE } from './useSwitch';
+
+const isIos = Platform.OS === 'ios';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
@@ -19,37 +24,41 @@ export const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
   },
   track: {
-    width: theme.spacing.xxxl,
-    height: theme.spacing.xl + theme.spacing.xs,
-    padding: theme.spacing.xxs,
+    width: SWITCH_SIZE.width,
+    height: SWITCH_SIZE.height,
     borderRadius: theme.radii.full,
-    backgroundColor: theme.colors.border,
-    // flex-start is the start edge in both LTR and RTL, so the thumb mirrors automatically.
-    justifyContent: 'center',
+    overflow: 'hidden',
     variants: {
-      value: {
-        true: { backgroundColor: theme.colors.primary },
-        false: {},
-      },
       disabled: {
         true: { opacity: 0.5 },
         false: {},
       },
     },
-    compoundVariants: [
-      { value: false, disabled: false, styles: { backgroundColor: theme.colors.borderStrong } },
-    ],
+  },
+  // Material draws a line around a switch that is off, an iPhone fills it.
+  trackOff: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: theme.radii.full,
+    borderWidth: 2,
+    borderColor: theme.colors.borderStrong,
+    backgroundColor: isIos ? theme.colors.borderStrong : theme.colors.surfaceVariant,
+  },
+  trackOn: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.colors.primary,
   },
   thumb: {
-    width: theme.spacing.xl,
-    height: theme.spacing.xl,
+    position: 'absolute',
+    top: (SWITCH_SIZE.height - SWITCH_SIZE.thumbHeight) / 2,
+    start: SWITCH_SIZE.inset,
+    width: SWITCH_SIZE.thumbWidth,
+    height: SWITCH_SIZE.thumbHeight,
     borderRadius: theme.radii.full,
+    overflow: 'hidden',
+    backgroundColor: isIos ? theme.colors.surface : theme.colors.borderStrong,
+  },
+  thumbOn: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: theme.colors.surface,
-    variants: {
-      value: {
-        true: { alignSelf: 'flex-end' },
-        false: { alignSelf: 'flex-start' },
-      },
-    },
   },
 }));
