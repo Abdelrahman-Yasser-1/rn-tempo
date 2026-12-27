@@ -5,6 +5,7 @@ import { ScreenShimmer } from './ScreenShimmer';
 const meta = {
   title: 'Feedback/ScreenShimmer',
   component: ScreenShimmer,
+  parameters: { layout: 'fullscreen' },
   args: { cardCount: 3 },
 } satisfies Meta<typeof ScreenShimmer>;
 
