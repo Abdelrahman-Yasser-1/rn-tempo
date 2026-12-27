@@ -1,9 +1,11 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { i18n } from '@services/i18n/i18n';
-import { Icon } from '@shared/components';
 
+import { ITEM_PADDING, MaterialTabBar } from './MaterialTabBar';
 import { createHomeStack, createProfileStack, createSettingsStack } from './stacks';
+import { PILL, TabIcon } from './TabIcon';
+import { TabLabel } from './TabLabel';
 import { TabSafeArea } from './TabSafeArea';
 
 /**
@@ -12,37 +14,41 @@ import { TabSafeArea } from './TabSafeArea';
  */
 export function createMainTabs() {
   return createBottomTabNavigator({
-    screenOptions: { headerShown: false },
+    tabBar: (props) => <MaterialTabBar {...props} />,
+    screenOptions: {
+      headerShown: false,
+      // Beside the icon, where the library puts it on wide screens, there is no room for the pill.
+      tabBarLabelPosition: 'below-icon',
+      tabBarIconStyle: { width: PILL.width, height: PILL.height },
+      tabBarItemStyle: { paddingVertical: ITEM_PADDING },
+      tabBarLabel: ({ focused: isFocused, children }) => (
+        <TabLabel isFocused={isFocused}>{children}</TabLabel>
+      ),
+    },
     screenLayout: ({ children }) => <TabSafeArea>{children}</TabSafeArea>,
     screens: {
       HomeTab: {
         screen: createHomeStack(),
         options: () => ({
-          tabBarLabel: i18n.t('tabs.home', { ns: 'app' }),
+          title: i18n.t('tabs.home', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.home',
-          tabBarIcon: ({ focused: isFocused }) => (
-            <Icon name="home" color={isFocused ? 'primary' : 'textSecondary'} />
-          ),
+          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="home" isFocused={isFocused} />,
         }),
       },
       ProfileTab: {
         screen: createProfileStack(),
         options: () => ({
-          tabBarLabel: i18n.t('tabs.profile', { ns: 'app' }),
+          title: i18n.t('tabs.profile', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.profile',
-          tabBarIcon: ({ focused: isFocused }) => (
-            <Icon name="user" color={isFocused ? 'primary' : 'textSecondary'} />
-          ),
+          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="user" isFocused={isFocused} />,
         }),
       },
       SettingsTab: {
         screen: createSettingsStack(),
         options: () => ({
-          tabBarLabel: i18n.t('tabs.settings', { ns: 'app' }),
+          title: i18n.t('tabs.settings', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.settings',
-          tabBarIcon: ({ focused: isFocused }) => (
-            <Icon name="settings" color={isFocused ? 'primary' : 'textSecondary'} />
-          ),
+          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="settings" isFocused={isFocused} />,
         }),
       },
     },

@@ -1,7 +1,7 @@
 // Tabs are found by the ids that the end-to-end flows use on both platforms.
 /* eslint-disable rn-tempo/discouraged-syntax, rn-tempo/restricted-syntax -- ids are the subject; the stubs render plain text */
 import { createStaticNavigation } from '@react-navigation/native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,5 +63,29 @@ describe('MainTabs', () => {
     );
     await fireEvent.press(screen.getByTestId('tabs.settings'));
     expect(await screen.findByText(/^Settings \d/)).toBeOnTheScreen();
+  });
+
+  it('AC-8: has a pill behind the icon of the chosen tab only', async () => {
+    const Tabs = createTabs('./MainTabs.tsx');
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <Tabs />
+      </SafeAreaProvider>,
+    );
+    // The library draws the icon of both states on top of each other, and shows one of them.
+    const pillOf = (tab: string) => within(screen.getByTestId(tab)).getByTestId('tabs.pill').parent;
+    expect(pillOf('tabs.home')).toHaveStyle({ opacity: 1 });
+    expect(pillOf('tabs.settings')).toHaveStyle({ opacity: 0 });
+  });
+
+  it('AC-8: is as high as the bar of Material, above the edge of the screen', async () => {
+    const Tabs = createTabs('./MainTabs.tsx');
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <Tabs />
+      </SafeAreaProvider>,
+    );
+    const [list] = screen.container.queryAll(({ props }) => props.role === 'tablist');
+    expect(list?.parent).toHaveStyle({ height: 64 + 34, paddingBottom: 34 });
   });
 });
