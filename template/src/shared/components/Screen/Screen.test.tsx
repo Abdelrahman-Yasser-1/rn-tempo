@@ -97,8 +97,8 @@ describe('Screen', () => {
         <Text>Form</Text>
       </Screen>,
     );
-    // The gap, a button of an iPhone and the space below it.
-    expect(screen.getByTestId('screen.scroll')).toHaveProp('bottomOffset', 12 + 44 + 24);
+    // The field below its cursor, the gap, a button of an iPhone and the space below it.
+    expect(screen.getByTestId('screen.scroll')).toHaveProp('bottomOffset', 44 + 12 + 44 + 24);
   });
 
   describe('with a large title', () => {
