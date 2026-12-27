@@ -41,10 +41,16 @@ env:
 - tapOn:
     id: contact.message-input
 - inputText: A test message from Maestro
-- hideKeyboard
+- runFlow: ../subflows/hide-keyboard.yaml
 - tapOn:
     id: contact.header.back
 - tapOn: Keep writing
+# The open keyboard of iOS covers the button, and Maestro does not know that.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scroll
 - scrollUntilVisible:
     element:
       id: contact.send-button
