@@ -10,12 +10,14 @@ import {
   ErrorState,
   Header,
   Image,
+  ListGroup,
+  ListItem,
   Screen,
   Text,
 } from '@shared/components';
 import type { HeaderAction } from '@shared/components';
 import { Button } from '@shared/components/Button'; // @tempo-feature:webview
-import { formatCurrency } from '@shared/utils';
+import { formatCurrency, formatNumber } from '@shared/utils';
 
 import { styles } from './styles';
 import { useItemDetailsScreen } from './useItemDetailsScreen';
@@ -55,41 +57,54 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
       >
         {data ? (
           <View style={styles.body}>
-            <Image
-              source={{ uri: data.thumbnail }}
-              accessibilityLabel={data.title}
-              height={IMAGE_HEIGHT}
-              radius="lg"
-              testID="item-details.image"
-            />
-            <Text variant="h2" accessibilityRole="header" testID="item-details.title">
-              {data.title}
-            </Text>
-            <Text variant="title" color="link" testID="item-details.price">
-              {formatCurrency(data.price, 'USD', vm.language)}
-            </Text>
-            <View style={styles.facts}>
-              <Text color="textSecondary" testID="item-details.category">
-                {t('details.category', { category: data.category })}
+            <View style={styles.texts}>
+              <Image
+                source={{ uri: data.thumbnail }}
+                accessibilityLabel={data.title}
+                height={IMAGE_HEIGHT}
+                radius="lg"
+                testID="item-details.image"
+              />
+              <Text variant="h2" accessibilityRole="header" testID="item-details.title">
+                {data.title}
               </Text>
-              <Text color="textSecondary" testID="item-details.rating">
-                {t('details.rating', { rating: data.rating })}
+              <Text variant="title" color="link" testID="item-details.price">
+                {formatCurrency(data.price, 'USD', vm.language)}
               </Text>
-              <Text color="textSecondary" testID="item-details.stock">
-                {t('details.stock', { stock: data.stock })}
-              </Text>
+              <Text testID="item-details.description">{data.description}</Text>
             </View>
-            <Text testID="item-details.description">{data.description}</Text>
-            {/* @tempo-feature:webview:start */}
-            <Button
-              title={t('details.openProduct')}
-              variant="outline"
-              icon="external-link"
-              fullWidth
-              onPress={vm.onOpenProductPage}
-              testID="item-details.open-product-button"
-            />
-            {/* @tempo-feature:webview:end */}
+            <ListGroup>
+              <ListItem
+                title={t('details.category')}
+                trailing={{ type: 'text', text: data.category }}
+                testID="item-details.category"
+              />
+              <ListItem
+                title={t('details.rating')}
+                trailing={{
+                  type: 'text',
+                  text: t('details.ratingValue', { rating: data.rating }),
+                }}
+                testID="item-details.rating"
+              />
+              <ListItem
+                title={t('details.stock')}
+                trailing={{ type: 'text', text: formatNumber(data.stock, vm.language) }}
+                testID="item-details.stock"
+              />
+            </ListGroup>
+            <View style={styles.texts}>
+              {/* @tempo-feature:webview:start */}
+              <Button
+                title={t('details.openProduct')}
+                variant="outline"
+                icon="external-link"
+                fullWidth
+                onPress={vm.onOpenProductPage}
+                testID="item-details.open-product-button"
+              />
+              {/* @tempo-feature:webview:end */}
+            </View>
           </View>
         ) : null}
       </Appear>

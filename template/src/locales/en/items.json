@@ -29,12 +29,13 @@
     "title": "Delete this item?"
   },
   "details": {
-    "category": "Category: {{category}}",
+    "category": "Category",
     "delete": "Delete item",
     "edit": "Edit item",
     "openProduct": "Open product page",
-    "rating": "Rating: {{rating, number}} / 5",
-    "stock": "In stock: {{stock, number}}",
+    "rating": "Rating",
+    "ratingValue": "{{rating, number}} / 5",
+    "stock": "In stock",
     "title": "Item"
   },
   "edit": {

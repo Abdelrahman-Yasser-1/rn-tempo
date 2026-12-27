@@ -70,9 +70,9 @@ describe('ItemDetailsScreen', () => {
     await renderDetails(1);
 
     expect(await screen.findByText('Product 1')).toBeOnTheScreen();
-    expect(screen.getByText('Category: beauty')).toBeOnTheScreen();
-    expect(screen.getByText('Rating: 3.1 / 5')).toBeOnTheScreen();
-    expect(screen.getByText('In stock: 11')).toBeOnTheScreen();
+    for (const text of ['Category', 'beauty', 'Rating', '3.1 / 5', 'In stock', '11']) {
+      expect(screen.getByText(text)).toBeOnTheScreen();
+    }
     expect(screen.getByText('Description of product 1')).toBeOnTheScreen();
   });
 
