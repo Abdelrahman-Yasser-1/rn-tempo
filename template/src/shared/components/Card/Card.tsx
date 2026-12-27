@@ -1,7 +1,9 @@
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { Image } from '@shared/components/Image';
+import { Ripple } from '@shared/components/Ripple';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { usePressFeedback } from '@shared/hooks';
 
@@ -25,7 +27,8 @@ export function Card({
   testID,
   ...rest
 }: CardProps) {
-  const { animatedStyle, handlers } = usePressFeedback();
+  const { theme } = useUnistyles();
+  const { animatedStyle, handlers, press } = usePressFeedback();
   styles.useVariants({ variant, padding });
 
   const body = (
@@ -65,7 +68,7 @@ export function Card({
       testID={testID}
       onPress={onPress}
       onPressIn={(event) => {
-        handlers.onPressIn();
+        handlers.onPressIn(event);
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
@@ -73,7 +76,9 @@ export function Card({
         onPressOut?.(event);
       }}
     >
-      <Animated.View style={[styles.root, animatedStyle]}>{body}</Animated.View>
+      <Animated.View style={[styles.root, animatedStyle]}>
+        <Ripple press={press} color={theme.colors.textPrimary} />
+        {body}</Animated.View>
     </Pressable>
   );
 }

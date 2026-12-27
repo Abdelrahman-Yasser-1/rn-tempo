@@ -1,8 +1,9 @@
-import { ActivityIndicator, Pressable } from 'react-native';
+import { ActivityIndicator, Platform, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { Icon } from '@shared/components/Icon';
+import { Ripple } from '@shared/components/Ripple';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { getButtonContentColor } from '@theme/buttonVariants';
@@ -39,7 +40,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const { theme } = useUnistyles();
-  const { animatedStyle, isPressed, ...handlers } = useButton({ onPressIn, onPressOut });
+  const { animatedStyle, press, isPressed, ...handlers } = useButton({ onPressIn, onPressOut });
   const isInactive = isDisabled || isLoading;
   const state = { ...accessibilityState, disabled: isInactive, busy: isLoading };
   styles.useVariants({ variant, size, fullWidth: isFullWidth });
@@ -74,11 +75,13 @@ export function Button({
       <Animated.View
         style={[
           styles.container,
-          isPressed && !isInactive && styles.pressed,
+          // Android answers with the ripple alone.
+          isPressed && !isInactive && Platform.OS !== 'android' && styles.pressed,
           isDisabled && styles.disabled,
           animatedStyle,
         ]}
       >
+        {!isLink && <Ripple press={press} color={contentColor} />}
         {isSpinnerAtStart ? spinner : !isIconAtEnd && iconNode}
         <Text
           testID={testID ? `${testID}.label` : undefined}

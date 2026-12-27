@@ -9,12 +9,12 @@ type UseButtonParams = Pick<ButtonProps, 'onPressIn' | 'onPressOut'>;
 
 /** Pressed state and animated press feedback for a button; forwards the caller's press handlers. */
 export function useButton({ onPressIn, onPressOut }: UseButtonParams) {
-  const { animatedStyle, handlers } = usePressFeedback();
+  const { animatedStyle, handlers, press } = usePressFeedback();
   const [isPressed, setIsPressed] = useState(false);
 
   const handlePressIn = (event: GestureResponderEvent) => {
     setIsPressed(true);
-    handlers.onPressIn();
+    handlers.onPressIn(event);
     onPressIn?.(event);
   };
 
@@ -24,5 +24,5 @@ export function useButton({ onPressIn, onPressOut }: UseButtonParams) {
     onPressOut?.(event);
   };
 
-  return { animatedStyle, isPressed, onPressIn: handlePressIn, onPressOut: handlePressOut };
+  return { animatedStyle, press, isPressed, onPressIn: handlePressIn, onPressOut: handlePressOut };
 }

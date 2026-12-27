@@ -4,6 +4,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import type { ButtonSize } from '@shared/components/Button';
 import { Icon } from '@shared/components/Icon';
+import { Ripple } from '@shared/components/Ripple';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { usePressFeedback } from '@shared/hooks';
 import { getButtonContentColor } from '@theme/buttonVariants';
@@ -27,7 +28,7 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const { theme } = useUnistyles();
-  const { animatedStyle, handlers } = usePressFeedback();
+  const { animatedStyle, handlers, press } = usePressFeedback();
   const isInactive = isDisabled || isLoading;
   const state = { ...accessibilityState, disabled: isInactive, busy: isLoading };
   styles.useVariants({ variant, size });
@@ -45,7 +46,7 @@ export function IconButton({
       testID={testID}
       disabled={isInactive}
       onPressIn={(event) => {
-        handlers.onPressIn();
+        handlers.onPressIn(event);
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
@@ -54,6 +55,7 @@ export function IconButton({
       }}
     >
       <Animated.View style={[styles.container, isDisabled && styles.disabled, animatedStyle]}>
+        <Ripple press={press} color={contentColor} />
         {isLoading ? (
           <ActivityIndicator color={contentColor} />
         ) : (

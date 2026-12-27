@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -10,6 +11,12 @@ function childOrder(button: TestInstance): string[] {
   const [row] = button.children as TestInstance[];
   return (row?.children as TestInstance[]).map((child) => child.type);
 }
+
+const TOUCH = { nativeEvent: { pageX: 0, pageY: 0 } };
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 describe('Button', () => {
   it('renders its title as a button', async () => {
@@ -109,7 +116,7 @@ describe('Button', () => {
     );
     const button = screen.getByRole('button', { name: 'Terms' });
     expect(screen.getByText('Terms')).not.toHaveStyle({ textDecorationLine: 'underline' });
-    await fireEvent(button, 'pressIn');
+    await fireEvent(button, 'pressIn', TOUCH);
     expect(screen.getByText('Terms')).toHaveStyle({ textDecorationLine: 'underline' });
     expect(onPressIn).toHaveBeenCalledTimes(1);
     await fireEvent(button, 'pressOut');
@@ -119,8 +126,20 @@ describe('Button', () => {
 
   it('does not underline the other variants while pressed', async () => {
     await renderWithProviders(<Button title="Save" />);
-    await fireEvent(screen.getByRole('button', { name: 'Save' }), 'pressIn');
+    await fireEvent(screen.getByRole('button', { name: 'Save' }), 'pressIn', TOUCH);
     expect(screen.getByText('Save')).not.toHaveStyle({ textDecorationLine: 'underline' });
+  });
+
+  it('AC-4: has a ripple below its label on Android', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await renderWithProviders(<Button title="Save" />);
+    expect(childOrder(screen.getByRole('button', { name: 'Save' }))).toEqual(['View', 'Text']);
+  });
+
+  it('AC-4: has no ripple as a link, which has no shape to fill', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await renderWithProviders(<Button title="Terms" variant="link" />);
+    expect(childOrder(screen.getByRole('button', { name: 'Terms' }))).toEqual(['Text']);
   });
 
   it('renders a translated label from tx', async () => {
