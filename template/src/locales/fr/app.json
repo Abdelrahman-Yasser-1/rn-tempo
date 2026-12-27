@@ -16,6 +16,26 @@
       "save": "Enregistrer",
       "title": "Remplacement de l'URL de base de l'API"
     },
+    "components": {
+      "empty": {
+        "message": "Essayez un autre nom.",
+        "title": "Aucun composant trouvé"
+      },
+      "hint": "Chaque composant avec ses exemples, dans tous les thèmes et toutes les langues.",
+      "language": "Langue",
+      "note": "Les panneaux gardent la langue de l’app, et les lignes de texte sa hauteur. Pour voir l’arabe exactement comme les utilisateurs, changez la langue de l’app.",
+      "open": "Ouvrir les composants",
+      "search": "Rechercher un composant",
+      "shared": "Partagés",
+      "textSize": "Taille du texte",
+      "theme": "Thème",
+      "title": "Composants",
+      "view": {
+        "languages": "Langues",
+        "one": "Un",
+        "themes": "Thèmes"
+      }
+    },
     "crash": {
       "hint": "Envoie une erreur de test à votre fournisseur de rapports de plantage. Les builds de débogage ne remontent jamais rien ; utilisez un build de release de staging.",
       "send": "Envoyer une erreur de test",
@@ -65,10 +85,6 @@
     },
     "shake": {
       "hint": "Secouez l'appareil pour ouvrir ce menu depuis n'importe où dans l'app."
-    },
-    "storybook": {
-      "hint": "Pour ouvrir Storybook à la place de l'app, arrêtez Metro, lancez `yarn storybook` et rechargez.",
-      "title": "Storybook"
     },
     "title": "Menu de débogage"
   },

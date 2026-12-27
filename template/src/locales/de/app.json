@@ -16,6 +16,26 @@
       "save": "Speichern",
       "title": "Überschreibung der API-Basis-URL"
     },
+    "components": {
+      "empty": {
+        "message": "Versuche einen anderen Namen.",
+        "title": "Keine Komponente gefunden"
+      },
+      "hint": "Jede Komponente mit ihren Beispielen, in allen Designs und Sprachen.",
+      "language": "Sprache",
+      "note": "Ein Sheet behält die App-Sprache, und Textzeilen behalten deren Höhe. Um Arabisch genau so zu sehen wie die Nutzer, stelle die Sprache der App um.",
+      "open": "Komponenten öffnen",
+      "search": "Komponenten suchen",
+      "shared": "Gemeinsam",
+      "textSize": "Textgröße",
+      "theme": "Design",
+      "title": "Komponenten",
+      "view": {
+        "languages": "Sprachen",
+        "one": "Eins",
+        "themes": "Designs"
+      }
+    },
     "crash": {
       "hint": "Sendet einen Testfehler an deinen Crash-Reporting-Anbieter. Debug-Builds melden nie; nutze einen Staging-Release-Build.",
       "send": "Testfehler senden",
@@ -65,10 +85,6 @@
     },
     "shake": {
       "hint": "Schüttle das Gerät, um dieses Menü von überall in der App zu öffnen."
-    },
-    "storybook": {
-      "hint": "Um Storybook statt der App zu öffnen, beende Metro, führe `yarn storybook` aus und lade neu.",
-      "title": "Storybook"
     },
     "title": "Debug-Menü"
   },
