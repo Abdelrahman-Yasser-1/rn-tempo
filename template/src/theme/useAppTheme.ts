@@ -72,6 +72,7 @@ export type ThemePersistence = {
 };
 
 let persistence: ThemePersistence | undefined;
+let isFontScalePreviewed = false;
 
 /**
  * Wires persistence (MMKV `app.theme` for the mode, `app.palette` for the palette, contract C15);
@@ -142,6 +143,28 @@ function setFontScale(scale: FontScale): void {
   persistence?.saveFontScale(scale);
   applyFontScale(scale);
   useChoiceStore.setState({ fontScale: scale });
+}
+
+/** Shows a theme without saving it. End it with `endPreview`. */
+export function previewTheme(key: ThemeKey): void {
+  const { name, paletteName } = appThemes[key];
+  applyTheme(name, paletteName);
+}
+
+/** Shows a text size without saving it. End it with `endPreview`. */
+export function previewFontScale(scale: FontScale): void {
+  isFontScalePreviewed = true;
+  applyFontScale(scale);
+}
+
+/** Brings back the theme and the text size that the person chose. */
+export function endPreview(): void {
+  const { mode, palette, fontScale } = useChoiceStore.getState();
+  applyTheme(mode, palette);
+  if (isFontScalePreviewed) {
+    isFontScalePreviewed = false;
+    applyFontScale(fontScale);
+  }
 }
 
 /** Current theme object plus the user's mode (light/dark/system) and palette and text size, with their setters. */
