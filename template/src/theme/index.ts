@@ -28,7 +28,10 @@ export type {
 } from './tokens';
 export {
   configureThemePersistence,
+  endPreview,
   initTheme,
+  previewFontScale,
+  previewTheme,
   useAppTheme,
   type ThemeModePreference,
   type ThemePalette,

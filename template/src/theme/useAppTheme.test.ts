@@ -3,7 +3,14 @@ import { Appearance } from 'react-native';
 import { UnistylesRuntime } from 'react-native-unistyles';
 
 import { appThemes, buildTypography } from './themes';
-import { configureThemePersistence, initTheme, useAppTheme } from './useAppTheme';
+import {
+  configureThemePersistence,
+  endPreview,
+  initTheme,
+  previewFontScale,
+  previewTheme,
+  useAppTheme,
+} from './useAppTheme';
 
 let storedMode: string | undefined;
 let storedPalette: string | undefined;
@@ -229,6 +236,40 @@ describe('font scale', () => {
     expect(saveMode).not.toHaveBeenCalled();
     expect(savePalette).not.toHaveBeenCalled();
     expect(setTheme).not.toHaveBeenCalled();
+  });
+});
+
+describe('preview', () => {
+  test('AC-4: shows a theme and a text size, saves nothing, and brings the choices back', async () => {
+    storedMode = 'dark';
+    storedPalette = 'ocean';
+    initTheme();
+    jest.clearAllMocks();
+
+    previewTheme('forestLight');
+    previewFontScale(1.3);
+    expect(setTheme).toHaveBeenLastCalledWith('forestLight');
+    expect(updateTheme.mock.lastCall?.[1](appThemes.light).typography.body.fontSize).toBe(
+      buildTypography(1.3).body.fontSize,
+    );
+    expect(await readState()).toMatchObject({ mode: 'dark', palette: 'ocean', fontScale: 1 });
+
+    endPreview();
+    expect(setTheme).toHaveBeenLastCalledWith('oceanDark');
+    expect(updateTheme.mock.lastCall?.[1](appThemes.light).typography.body.fontSize).toBe(
+      buildTypography(1).body.fontSize,
+    );
+    expect(saveMode).not.toHaveBeenCalled();
+    expect(savePalette).not.toHaveBeenCalled();
+    expect(saveFontScale).not.toHaveBeenCalled();
+  });
+
+  test('AC-4: a preview of a theme alone leaves the text size alone', () => {
+    initTheme();
+    previewTheme('dark');
+    endPreview();
+    expect(setAdaptiveThemes).toHaveBeenLastCalledWith(true);
+    expect(updateTheme).not.toHaveBeenCalled();
   });
 });
 
