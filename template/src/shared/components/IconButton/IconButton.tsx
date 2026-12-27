@@ -1,12 +1,10 @@
-import { ActivityIndicator, Pressable } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { ActivityIndicator } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
 import type { ButtonSize } from '@shared/components/Button';
 import { Icon } from '@shared/components/Icon';
-import { Ripple } from '@shared/components/Ripple';
+import { PressSurface } from '@shared/components/PressSurface';
 import { HIT_SLOP } from '@shared/constants/touch';
-import { usePressFeedback } from '@shared/hooks';
 import { getButtonContentColor } from '@theme/buttonVariants';
 
 import { styles } from './styles';
@@ -22,13 +20,10 @@ export function IconButton({
   loading: isLoading = false,
   disabled: isDisabled = false,
   accessibilityState,
-  onPressIn,
-  onPressOut,
   testID,
   ...rest
 }: IconButtonProps) {
   const { theme } = useUnistyles();
-  const { animatedStyle, handlers, press } = usePressFeedback();
   const isInactive = isDisabled || isLoading;
   const state = { ...accessibilityState, disabled: isInactive, busy: isLoading };
   styles.useVariants({ variant, size });
@@ -38,30 +33,21 @@ export function IconButton({
     : getButtonContentColor(theme, variant);
 
   return (
-    <Pressable
+    <PressSurface
       accessibilityRole="button"
       accessibilityState={state}
       hitSlop={HIT_SLOP}
       {...rest}
       testID={testID}
       disabled={isInactive}
-      onPressIn={(event) => {
-        handlers.onPressIn(event);
-        onPressIn?.(event);
-      }}
-      onPressOut={(event) => {
-        handlers.onPressOut();
-        onPressOut?.(event);
-      }}
+      style={[styles.container, isDisabled && styles.disabled]}
+      rippleColor={contentColor}
     >
-      <Animated.View style={[styles.container, isDisabled && styles.disabled, animatedStyle]}>
-        <Ripple press={press} color={contentColor} />
-        {isLoading ? (
-          <ActivityIndicator color={contentColor} />
-        ) : (
-          <Icon name={icon} size={ICON_SIZE[size]} tint={contentColor} />
-        )}
-      </Animated.View>
-    </Pressable>
+      {isLoading ? (
+        <ActivityIndicator color={contentColor} />
+      ) : (
+        <Icon name={icon} size={ICON_SIZE[size]} tint={contentColor} />
+      )}
+    </PressSurface>
   );
 }

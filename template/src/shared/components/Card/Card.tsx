@@ -1,11 +1,8 @@
-import { Pressable, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useUnistyles } from 'react-native-unistyles';
+import { View } from 'react-native';
 
 import { Image } from '@shared/components/Image';
-import { Ripple } from '@shared/components/Ripple';
+import { PressSurface } from '@shared/components/PressSurface';
 import { HIT_SLOP } from '@shared/constants/touch';
-import { usePressFeedback } from '@shared/hooks';
 
 import { styles } from './styles';
 import type { CardProps } from './types';
@@ -22,13 +19,9 @@ export function Card({
   media,
   children,
   onPress,
-  onPressIn,
-  onPressOut,
   testID,
   ...rest
 }: CardProps) {
-  const { theme } = useUnistyles();
-  const { animatedStyle, handlers, press } = usePressFeedback();
   styles.useVariants({ variant, padding });
 
   const body = (
@@ -61,24 +54,15 @@ export function Card({
   }
 
   return (
-    <Pressable
+    <PressSurface
       accessibilityRole="button"
       hitSlop={HIT_SLOP}
       {...rest}
       testID={testID}
       onPress={onPress}
-      onPressIn={(event) => {
-        handlers.onPressIn(event);
-        onPressIn?.(event);
-      }}
-      onPressOut={(event) => {
-        handlers.onPressOut();
-        onPressOut?.(event);
-      }}
+      style={styles.root}
     >
-      <Animated.View style={[styles.root, animatedStyle]}>
-        <Ripple press={press} color={theme.colors.textPrimary} />
-        {body}</Animated.View>
-    </Pressable>
+      {body}
+    </PressSurface>
   );
 }

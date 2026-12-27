@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
+  place: {
+    alignSelf: 'flex-start',
+  },
   root: {
     // The visible chip is smaller than the touch target; hitSlop makes up the difference.
-    alignSelf: 'flex-start',
     minHeight: theme.spacing.xxl,
     flexDirection: 'row',
     alignItems: 'center',
@@ -11,6 +13,8 @@ export const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.xs,
     borderWidth: 1,
+    // Cuts off the ripple.
+    overflow: 'hidden',
     borderRadius: theme.shapes.chip,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,

@@ -18,6 +18,8 @@ export const styles = StyleSheet.create((theme) => ({
     height: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
+    // Cuts off the ripple.
+    overflow: 'hidden',
     borderRadius: theme.radii.full,
     borderWidth: 1,
     borderColor: theme.colors.border,
