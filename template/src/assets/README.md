@@ -5,7 +5,7 @@
 | `icons/`        | Single-color SVG sources, flat, kebab-case (`arrow-left.svg`): the Tabler set |
 | `images/`       | PNG at 1x, 2x and 3x (`logo.png`, `logo@2x.png`, `logo@3x.png`)               |
 | `fonts/`        | Font files, linked natively by `yarn fonts:link`                              |
-| `animations/`   | Lottie files, imported directly                                               |
+| `animations/`   | Lottie files, listed in `index.ts` and shown with `<LottieAnimation>`         |
 | `icons-source/` | Source artwork for the native app icons (`yarn icons`)                        |
 | `generated/`    | Built by `yarn assets`. Never edit it; commit it with the source it came from |
 

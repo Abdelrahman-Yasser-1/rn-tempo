@@ -145,6 +145,8 @@ export { ListShimmer } from './ListShimmer';
 export type { ListShimmerProps } from './ListShimmer';
 export { Loader } from './Loader';
 export type { LoaderProps, LoaderSize, LoaderVariant } from './Loader';
+export { LottieAnimation } from './LottieAnimation';
+export type { LottieAnimationProps } from './LottieAnimation';
 export { MapPicker } from './MapPicker'; // @tempo-feature:maps
 export type { MapCenter, MapLocation, MapPickerProps } from './MapPicker'; // @tempo-feature:maps
 export { Markdown } from './Markdown';

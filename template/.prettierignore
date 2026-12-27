@@ -15,3 +15,5 @@ ai/skills/typescript-advanced-types
 # @tempo-feature:ai-vendored-skills:end
 # Written by Mockrain.
 backend
+# Lottie files are written by a tool, on one line.
+src/assets/animations/*.json
