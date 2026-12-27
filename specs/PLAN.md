@@ -2445,3 +2445,6 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **C7.1:** `notification-center`, `help-center` and `app-lock` are new modules, on by default. `cms` and `file-picker` turn on by default.
     - **C15:** the MMKV key `app.update-notice-version` keeps the last version that the person was told about. The MMKV key `app.lock-after` keeps the seconds away until the app locks, and the keychain entry `person-check` holds no secret.
     - **Default backend:** a new project talks to its own local backend over plain HTTP on `localhost`, not to dummyjson.com.
+    - **Photo and items:** `PUT /auth/me/photo` takes a photo as base64 and removes the old file (ADR-036). `PUT` and `DELETE /products/:id` change and delete an item, and the list takes `sortBy`, `order` and `category`.
+    - **C6:** the shared `Text` never cuts off what a letter draws outside its line. Arabic needs it on both platforms.
+    - **Left open (2026-12-26):** two moments below 60 frames per second and a run on real phones. `tasks.md` names them.

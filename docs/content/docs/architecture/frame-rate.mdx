@@ -41,7 +41,12 @@ These are the numbers of 26 December 2026, from release builds with the test bac
 | Open and close a sheet | 60, 60 | 60, 60 | 59, 58 | 60, 60 |
 | Send a form and show a toast | 60, 60 | 59, 55 | 57, 56 | 57, 57 |
 
-Movement stays at 60 or a few frames below it. The weak spot is the first moment of the list of items: its rows are drawn for the first time, and the JavaScript thread of the iPhone misses about 7 frames in that second. On 25 December, before the list had categories and sorting, it missed about 4. The averages of the other actions are within three frames of that day.
+Movement stays at 60 or a few frames below it. Two moments are lower, both on the JavaScript thread:
+
+- **The list of items opens.** Its rows are drawn for the first time. In that second the iPhone draws 52 or 53 frames, and Android 51 at its worst.
+- **A form is sent.** Both phones draw 55 to 57 frames in the worst second.
+
+On 25 December the iPhone drew 56 frames when the list opened, in a single run. What costs the other three is not known yet.
 
 The Mac did other work during the runs, so a quiet one may show slightly more. No real phone is measured yet.
 
