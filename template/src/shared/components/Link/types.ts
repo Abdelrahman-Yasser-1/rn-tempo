@@ -13,7 +13,7 @@ export type LinkProps = Readonly<{
   href?: string;
   /** `underline` (default) draws a line under the text; `plain` is colour only. */
   variant?: LinkVariant;
-  /** Color token; defaults to `primary`. */
+  /** Color token; defaults to `link`. */
   color?: keyof ColorTokens;
   /**
    * Render as nested text so the link can sit in the middle of a sentence. Inline links are as

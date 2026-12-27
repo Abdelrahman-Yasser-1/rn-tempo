@@ -19,9 +19,9 @@ type TabProps = Readonly<{
 
 function Tab({ item, variant, isSelected, testID, onPress, onLayout }: TabProps) {
   styles.useVariants({ variant, selected: isSelected });
-  let color: 'textSecondary' | 'primary' | 'onPrimaryContainer' = 'textSecondary';
+  let color: 'textSecondary' | 'link' | 'onPrimaryContainer' = 'textSecondary';
   if (isSelected) {
-    color = variant === 'pill' ? 'onPrimaryContainer' : 'primary';
+    color = variant === 'pill' ? 'onPrimaryContainer' : 'link';
   }
   const badgeText = item.badge === undefined ? undefined : String(item.badge);
 

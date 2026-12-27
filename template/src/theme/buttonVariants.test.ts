@@ -4,7 +4,7 @@ import {
   type ButtonVariant,
 } from './buttonVariants';
 import { contrast } from './testContrast';
-import { darkTheme, lightTheme } from './themes';
+import { appThemes } from './themes';
 
 const AA = 4.5;
 const VARIANTS: ButtonVariant[] = [
@@ -22,10 +22,7 @@ const VARIANTS: ButtonVariant[] = [
   'link',
 ];
 
-describe.each([
-  ['light', lightTheme],
-  ['dark', darkTheme],
-])('button variant contrast (%s)', (_name, theme) => {
+describe.each(Object.entries(appThemes))('AC-2: button variant contrast (%s)', (_name, theme) => {
   const variants = getButtonVariantColors(theme);
 
   // Transparent fills sit on the page; `outlineOnColor` is meant for a primary-coloured surface.
@@ -35,6 +32,10 @@ describe.each([
     }
     return variant === 'outlineOnColor' ? theme.colors.primary : theme.colors.background;
   };
+
+  test.each(['ghost', 'link'] as const)('%s has the colour of its palette', (variant) => {
+    expect(getButtonContentColor(theme, variant)).toBe(theme.colors.link);
+  });
 
   test.each(VARIANTS)('%s content meets AA on its background', (variant) => {
     const content = getButtonContentColor(theme, variant);

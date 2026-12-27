@@ -37,17 +37,16 @@ export function getButtonContentColor(theme: AppTheme, variant: ButtonVariant): 
     case 'outline':
     case 'subtle':
       return colors.textPrimary;
-    // Light: `primary` on the pressed `primaryContainer` is 4.2:1, so use the darker sa700.
+    // `link` is darker than `primary` in the light: it is text on a grey page.
     case 'ghost':
-      return isDark ? colors.primary : palette.sa[700];
+    case 'link':
+      return colors.link;
     case 'danger':
       return colors.onError;
     case 'dangerOutline':
     case 'dangerSubtle':
     case 'dangerGhost':
       return onErrorTint;
-    case 'link':
-      return colors.primary;
   }
 }
 
@@ -67,13 +66,12 @@ export function getButtonVariantColors(
 ): Record<ButtonVariant, ButtonVariantColors> {
   const { colors, palette } = theme;
   const isDark = theme.name === 'dark';
-  const pressedPrimary = isDark ? palette.sa[300] : palette.sa[700];
+  const pressedPrimary = colors.focus;
   const pressedError = isDark ? palette.error[300] : palette.error[700];
   // Dark tints use error900/950 so error300 text keeps 4.5:1 (error800 gave 4.46:1 at best).
   const dangerTint = isDark ? palette.error[900] : palette.error[50];
   const dangerPressedTint = isDark ? palette.error[950] : palette.error[100];
-  // Dark ghost pressed fill: sa900 keeps `primary` text at 4.8:1 where sa800 gave 3.8:1.
-  const ghostPressed = isDark ? palette.sa[900] : colors.primaryContainer;
+  const ghostPressed = isDark ? colors.surfaceVariant : colors.primaryContainer;
 
   const solid = (background: string, pressedBackground: string): ButtonVariantColors => ({
     background,

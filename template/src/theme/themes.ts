@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 
 import { palette } from './palette';
 import { fontPx } from './scaling';
+import { shapesFor } from './shapes';
 import {
   PALETTE_NAMES,
   paletteColors,
@@ -74,6 +75,7 @@ const createTheme = (name: ThemeMode, paletteName: PaletteName, colors: ColorTok
   palette,
   spacing,
   radii,
+  shapes: shapesFor(Platform.OS),
   typography: buildTypography(),
   shadows,
   zIndex,

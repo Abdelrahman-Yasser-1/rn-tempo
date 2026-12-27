@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { palette } from './palette';
-import { contrast } from './testContrast';
+import { contrast, luminance } from './testContrast';
 import { appThemes, darkTheme, lightTheme } from './themes';
 import type * as Themes from './themes';
 import { darkColors, lightColors, type ColorTokens } from './tokens';
@@ -18,6 +18,8 @@ const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens]
   ['textPrimary', 'surface'],
   ['textSecondary', 'background'],
   ['textSecondary', 'surface'],
+  ['link', 'background'],
+  ['link', 'surface'],
   ['onSuccess', 'success'],
   ['onWarning', 'warning'],
   ['onError', 'error'],
@@ -64,6 +66,10 @@ const UI_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][]
 ];
 
 describe.each(VARIANTS)('%s palette', (_name, colors) => {
+  test('AC-2: content is lighter than the page behind it', () => {
+    expect(luminance(colors.surface)).toBeGreaterThan(luminance(colors.background));
+  });
+
   test.each(TEXT_PAIRS)('%s on %s meets WCAG AA (4.5:1)', (foreground, background) => {
     expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(4.5);
   });
@@ -147,6 +153,7 @@ describe('token sources', () => {
           "error": "#F97066",
           "focus": "#88D8AD",
           "info": "#53B1FD",
+          "link": "#54C08A",
           "onBackground": "#FCFCFD",
           "onError": "#0D121C",
           "onInfo": "#0D121C",
@@ -173,13 +180,14 @@ describe('token sources', () => {
           "warning": "#FDB022",
         },
         "light": {
-          "background": "#FFFFFF",
+          "background": "#F3F4F6",
           "border": "#D2D6DB",
           "borderStrong": "#6C737F",
           "divider": "#E5E7EB",
           "error": "#D92D20",
           "focus": "#166A45",
           "info": "#1570EF",
+          "link": "#166A45",
           "onBackground": "#161616",
           "onError": "#FFFFFF",
           "onInfo": "#FFFFFF",
@@ -197,8 +205,8 @@ describe('token sources', () => {
           "skeletonBase": "#E5E7EB",
           "skeletonHighlight": "#F3F4F6",
           "success": "#067647",
-          "surface": "#F9FAFB",
-          "surfaceVariant": "#F3F4F6",
+          "surface": "#FFFFFF",
+          "surfaceVariant": "#E5E7EB",
           "textDisabled": "#9DA4AE",
           "textInverse": "#FFFFFF",
           "textPrimary": "#161616",

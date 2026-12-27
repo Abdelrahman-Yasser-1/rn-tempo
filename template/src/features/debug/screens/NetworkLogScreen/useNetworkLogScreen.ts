@@ -15,7 +15,7 @@ export function useNetworkLogScreen() {
     () => ({
       colors: {
         background: colors.background,
-        link: colors.primary,
+        link: colors.link,
         card: colors.surface,
         text: colors.textPrimary,
         statusGood: colors.success,
