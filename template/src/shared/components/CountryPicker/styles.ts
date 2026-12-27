@@ -19,7 +19,7 @@ export const styles = StyleSheet.create((theme) => ({
           borderWidth: 1,
           borderRadius: theme.radii.sm,
           borderColor: theme.colors.border,
-          backgroundColor: theme.colors.background,
+          backgroundColor: theme.colors.surface,
         },
       },
       open: {
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create((theme) => ({
       {
         compact: false,
         readOnly: true,
-        styles: { backgroundColor: theme.colors.surface, borderColor: theme.colors.divider },
+        styles: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
       },
     ],
   },

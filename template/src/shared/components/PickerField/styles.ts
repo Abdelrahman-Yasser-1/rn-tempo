@@ -16,7 +16,7 @@ export const styles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderRadius: theme.radii.sm,
     borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     variants: {
       open: {
         true: { borderColor: theme.colors.focus },
@@ -27,11 +27,11 @@ export const styles = StyleSheet.create((theme) => ({
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.surface, borderColor: theme.colors.divider },
+        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.surface, borderColor: theme.colors.divider },
+        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
         false: {},
       },
     },

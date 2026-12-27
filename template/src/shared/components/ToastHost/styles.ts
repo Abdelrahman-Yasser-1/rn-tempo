@@ -13,7 +13,7 @@ export const styles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderStartWidth: theme.spacing.xs,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     ...theme.shadows.lg,
     variants: {
       // The status colour bar at the start edge.

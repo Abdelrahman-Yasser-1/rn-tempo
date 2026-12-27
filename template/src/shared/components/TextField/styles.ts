@@ -16,7 +16,7 @@ export const styles = StyleSheet.create((theme, rt) => ({
     borderWidth: 1,
     borderRadius: theme.radii.sm,
     borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     variants: {
       multiline: {
         true: { alignItems: 'flex-start' },
@@ -31,11 +31,11 @@ export const styles = StyleSheet.create((theme, rt) => ({
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.surface, borderColor: theme.colors.divider },
+        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.surface, borderColor: theme.colors.divider },
+        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
         false: {},
       },
     },
