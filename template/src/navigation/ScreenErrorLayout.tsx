@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 
 import { ErrorBoundary } from '@shared/components';
 
-type ScreenErrorLayoutProps = Readonly<{
+export type ScreenErrorLayoutProps = Readonly<{
   route: Readonly<{ key: string; name: string }>;
   navigation: Readonly<{ canGoBack: () => boolean; goBack: () => void }>;
   children: ReactElement;
