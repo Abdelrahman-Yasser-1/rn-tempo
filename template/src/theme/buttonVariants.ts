@@ -92,7 +92,8 @@ export function getButtonVariantColors(
     primary: solid(colors.primary, pressedPrimary),
     neutral: solid(colors.textPrimary, colors.textSecondary),
     secondary: solid(colors.surfaceVariant, colors.border),
-    outline: bare(colors.surfaceVariant, colors.border),
+    // Filled, so that it stands out on the grey page.
+    outline: { ...bare(colors.surfaceVariant, colors.border), background: colors.surface },
     outlineOnColor: bare(pressedPrimary, colors.onPrimary),
     subtle: bare(colors.surfaceVariant),
     ghost: bare(ghostPressed),
