@@ -126,6 +126,8 @@ export { KeyValueRow } from './KeyValueRow';
 export type { KeyValueLayout, KeyValueRowProps } from './KeyValueRow';
 export { Link } from './Link';
 export type { LinkProps, LinkVariant } from './Link';
+export { ListGroup } from './ListGroup';
+export type { ListGroupProps } from './ListGroup';
 export { ListItem } from './ListItem';
 export type { ListItemProps } from './ListItem';
 export { ListItemContent } from './ListItemContent';

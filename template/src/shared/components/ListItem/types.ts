@@ -25,7 +25,7 @@ export type ListItemProps = Readonly<
     right?: ReactNode;
     /** Shows a trailing chevron that points to the end side in RTL too. Needs `onPress`. */
     showChevron?: boolean;
-    /** Draws a hairline under the row. */
+    /** Draws a hairline under the row. Not needed in a `ListGroup`, which separates its rows. */
     showDivider?: boolean;
   }
 >;

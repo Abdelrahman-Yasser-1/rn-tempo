@@ -4,6 +4,7 @@ import type { IconName } from '@assets/generated/icons.types';
 import type { AvatarProps } from '@shared/components/Avatar';
 import type { BadgeVariant } from '@shared/components/Badge';
 import type { ImageProps } from '@shared/components/Image';
+import type { TileTone } from '@theme/tileColors';
 
 /**
  * `default`: the text column beside the leading slot. `stacked`: the leading slot above the
@@ -12,7 +13,8 @@ import type { ImageProps } from '@shared/components/Image';
 export type ListItemLayout = 'default' | 'stacked' | 'inline';
 
 export type ListItemLeading =
-  | Readonly<{ type: 'icon'; name: IconName }>
+  /** With a `tone`, the icon is white on a small shape of that colour. */
+  | Readonly<{ type: 'icon'; name: IconName; tone?: TileTone }>
   | Readonly<{ type: 'avatar'; name?: string; source?: NonNullable<AvatarProps['source']> }>
   | Readonly<{ type: 'image'; source: ImageProps['source']; accessibilityLabel?: string }>;
 

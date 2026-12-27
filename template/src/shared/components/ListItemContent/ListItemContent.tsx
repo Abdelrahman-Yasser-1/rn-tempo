@@ -6,6 +6,7 @@ import { Icon } from '@shared/components/Icon';
 import { Image } from '@shared/components/Image';
 import { Switch } from '@shared/components/Switch';
 import { Text } from '@shared/components/Text';
+import { palette } from '@theme/palette';
 
 import { styles } from './styles';
 import type { ListItemContentProps, ListItemLeading, ListItemTrailing } from './types';
@@ -17,7 +18,13 @@ type SlotProps<TSlot> = Readonly<{ slot: TSlot; title: string; testID?: string }
 function Leading({ slot, testID }: SlotProps<ListItemLeading>) {
   switch (slot.type) {
     case 'icon':
-      return <Icon name={slot.name} testID={testID} color="primary" />;
+      return slot.tone === undefined ? (
+        <Icon name={slot.name} testID={testID} color="primary" />
+      ) : (
+        <View testID={testID} style={styles.tile(slot.tone)}>
+          <Icon name={slot.name} size="md" tint={palette.white} />
+        </View>
+      );
     case 'avatar':
       return <Avatar name={slot.name} source={slot.source} testID={testID} />;
     case 'image':
