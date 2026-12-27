@@ -3,6 +3,7 @@ import { useEffect, useMemo, type ComponentType } from 'react';
 import { StatusBar } from 'react-native';
 
 import { AppLock } from '@features/app-lock'; // @tempo-feature:app-lock
+import { ComponentListScreen, ComponentPreviewScreen } from '@features/component-preview'; // @tempo-feature:storybook
 import { DebugMenuScreen, NetworkLogScreen, useShakeToOpenDebugMenu } from '@features/debug';
 import { DynamicFormFlowScreen } from '@features/dynamic-forms'; // @tempo-feature:dynamic-forms
 import { WebViewScreen } from '@features/webview'; // @tempo-feature:webview
@@ -31,6 +32,8 @@ const Navigation = createRootNavigator({
   NotFound: NotFoundScreen,
   DebugMenu: DebugMenuScreen,
   NetworkLog: NetworkLogScreen,
+  ComponentList: ComponentListScreen, // @tempo-feature:storybook
+  ComponentPreview: ComponentPreviewScreen, // @tempo-feature:storybook
   WebView: WebViewScreen, // @tempo-feature:webview
   DynamicFormFlow: DynamicFormFlowScreen, // @tempo-feature:dynamic-forms
 });

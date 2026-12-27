@@ -257,10 +257,17 @@ export function DebugMenuScreen() {
       {/* @tempo-feature:dynamic-forms:end */}
       {/* @tempo-feature:storybook:start */}
 
-      <Section title={t('debug.storybook.title')}>
+      <Section title={t('debug.components.title')}>
         <Text color="textSecondary" variant="caption">
-          {t('debug.storybook.hint')}
+          {t('debug.components.hint')}
         </Text>
+        <View style={styles.buttons}>
+          <Action
+            label={t('debug.components.open')}
+            onPress={vm.onOpenComponents}
+            testID="debug.open-components"
+          />
+        </View>
       </Section>
       {/* @tempo-feature:storybook:end */}
 
