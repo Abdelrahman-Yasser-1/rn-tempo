@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
 import type { SettingsStackParamList } from '@navigation/types';
-import { Icon, ListItem } from '@shared/components';
+import { ListItem } from '@shared/components';
 
 /** Settings row that opens the questions and answers. */
 export function HelpRow() {
@@ -13,9 +13,8 @@ export function HelpRow() {
   return (
     <ListItem
       title={t('title')}
-      left={<Icon name="help" />}
+      leading={{ type: 'icon', name: 'help', tone: 'blue' }}
       showChevron
-      showDivider
       accessibilityRole="button"
       onPress={() => {
         navigation.navigate('Help');

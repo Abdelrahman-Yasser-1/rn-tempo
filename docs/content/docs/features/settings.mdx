@@ -26,7 +26,7 @@ The person's name, email and photo are on top and open the profile. The rows bel
 
 The page in the store comes from `storeUrls` of the [remote config](/docs/features/feature-flags#remote-config). While it is empty, the share and rate rows are hidden.
 
-To add a row, put a `ListItem` in the `SettingsGroup` it belongs to, in `SettingsScreen.tsx`.
+To add a row, put a `ListItem` in the `ListGroup` it belongs to, in `SettingsScreen.tsx`. Give it an icon with a colour: `leading={{ type: 'icon', name: 'globe', tone: 'blue' }}`. The group draws the corners and the lines, so a row that is hidden leaves no gap.
 
 Language, theme and text size are saved in MMKV. The three addresses are in the [env files](/docs/walkthrough/env-files), and a prod build needs your own.
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { isCrashReportingConfigured } from '@services/crash-reporting/crashReporting';
-import { Icon, ListItem } from '@shared/components';
+import { ListItem } from '@shared/components';
 
 import { useCrashReportsRow } from './useCrashReportsRow';
 
@@ -21,10 +21,9 @@ export function CrashReportsRow() {
     <ListItem
       title={t('crashReports.title')}
       subtitle={t('crashReports.description')}
-      left={<Icon name="alert-circle" />}
+      leading={{ type: 'icon', name: 'alert-circle', tone: 'orange' }}
       trailing={{ type: 'switch', value: vm.isShared, onValueChange: vm.onToggle }}
       accessibilityLabel={t('crashReports.title')}
-      showDivider
       testID="settings.crash-reports"
     />
   );

@@ -6,9 +6,8 @@ import { HelpRow } from '@features/help'; // @tempo-feature:help-center
 import { NotificationTopicsRow } from '@features/notifications'; // @tempo-feature:notification-center
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
-import { SettingsGroup } from '@features/settings/components/SettingsGroup';
 import { getNativeName } from '@services/i18n/languages';
-import { Dialog, Header, Icon, ListItem, Screen, UserCard } from '@shared/components';
+import { Dialog, Header, Icon, ListGroup, ListItem, Screen, UserCard } from '@shared/components';
 
 import { styles } from './styles';
 import { useSettingsScreen } from './useSettingsScreen';
@@ -33,7 +32,7 @@ export function SettingsScreen() {
       header={<Header title={t('title')} testID="settings.header" />}
       testID="settings-screen"
     >
-      <SettingsGroup>
+      <ListGroup>
         <View style={styles.person}>
           <UserCard
             name={vm.fullName}
@@ -44,8 +43,8 @@ export function SettingsScreen() {
             testID="settings.person"
           />
         </View>
-      </SettingsGroup>
-      <SettingsGroup title={t('groups.preferences')}>
+      </ListGroup>
+      <ListGroup title={t('groups.preferences')}>
         {/* @tempo-feature:push-notifications:start */}
         <NotificationsRow />
         {/* @tempo-feature:push-notifications:end */}
@@ -55,9 +54,8 @@ export function SettingsScreen() {
         <ListItem
           title={t('language.title')}
           subtitle={getNativeName(vm.language)}
-          left={<Icon name="globe" />}
+          leading={{ type: 'icon', name: 'globe', tone: 'blue' }}
           showChevron
-          showDivider
           accessibilityRole="button"
           onPress={vm.onLanguage}
           testID="settings.language"
@@ -65,9 +63,8 @@ export function SettingsScreen() {
         <ListItem
           title={t('theme.title')}
           subtitle={themeNames[vm.mode]}
-          left={<Icon name="moon" />}
+          leading={{ type: 'icon', name: 'moon', tone: 'purple' }}
           showChevron
-          showDivider
           accessibilityRole="button"
           onPress={vm.onTheme}
           testID="settings.theme"
@@ -76,9 +73,8 @@ export function SettingsScreen() {
         <ListItem
           title={t('appIcon.title')}
           subtitle={vm.appIconLabel}
-          left={<Icon name="apps" />}
+          leading={{ type: 'icon', name: 'apps', tone: 'orange' }}
           showChevron
-          showDivider
           accessibilityRole="button"
           onPress={vm.onAppIcon}
           testID="settings.app-icon"
@@ -87,53 +83,50 @@ export function SettingsScreen() {
         <ListItem
           title={t('textSize.title')}
           subtitle={textSizeNames[vm.fontScaleId]}
-          left={<Icon name="abc" />}
+          leading={{ type: 'icon', name: 'abc', tone: 'gray' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onTextSize}
           testID="settings.text-size"
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('groups.security')}>
+      </ListGroup>
+      <ListGroup title={t('groups.security')}>
         {/* @tempo-feature:app-lock:start */}
         <AppLockRow />
         {/* @tempo-feature:app-lock:end */}
         <CrashReportsRow />
         <ListItem
           title={t('changePassword.title', { ns: 'account' })}
-          left={<Icon name="lock" />}
+          leading={{ type: 'icon', name: 'lock', tone: 'green' }}
           showChevron
-          showDivider
           accessibilityRole="button"
           onPress={vm.onChangePassword}
           testID="settings.change-password"
         />
         <ListItem
           title={t('deleteAccount.title', { ns: 'account' })}
-          left={<Icon name="user-x" />}
+          leading={{ type: 'icon', name: 'user-x', tone: 'red' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onDeleteAccount}
           testID="settings.delete-account"
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('groups.help')}>
+      </ListGroup>
+      <ListGroup title={t('groups.help')}>
         {/* @tempo-feature:help-center:start */}
         <HelpRow />
         {/* @tempo-feature:help-center:end */}
         <ListItem
           {...vm.supportRow}
           title={t('support.title')}
-          left={<Icon name="mail" />}
-          showDivider
+          leading={{ type: 'icon', name: 'mail', tone: 'green' }}
           testID="settings.support"
         />
         {vm.hasStorePage ? (
           <>
             <ListItem
               title={t('share.title')}
-              left={<Icon name="share-2" />}
-              showDivider
+              leading={{ type: 'icon', name: 'share-2', tone: 'blue' }}
               accessibilityRole="button"
               onPress={vm.onShare}
               testID="settings.share"
@@ -141,8 +134,7 @@ export function SettingsScreen() {
             <ListItem
               title={t('store.title')}
               subtitle={t('store.subtitle')}
-              left={<Icon name="star" />}
-              showDivider
+              leading={{ type: 'icon', name: 'star', tone: 'orange' }}
               accessibilityRole="link"
               onPress={vm.onStore}
               testID="settings.store"
@@ -151,38 +143,36 @@ export function SettingsScreen() {
         ) : null}
         <ListItem
           title={t('legal.privacyPolicy', { ns: 'common' })}
-          left={<Icon name="shield-lock" />}
-          showDivider
+          leading={{ type: 'icon', name: 'shield-lock', tone: 'gray' }}
           accessibilityRole="link"
           onPress={vm.onPrivacyPolicy}
           testID="settings.privacy-policy"
         />
         <ListItem
           title={t('legal.terms', { ns: 'common' })}
-          left={<Icon name="file-text" />}
-          showDivider
+          leading={{ type: 'icon', name: 'file-text', tone: 'gray' }}
           accessibilityRole="link"
           onPress={vm.onTerms}
           testID="settings.terms"
         />
         <ListItem
           title={t('about.title')}
-          left={<Icon name="info" />}
+          leading={{ type: 'icon', name: 'info', tone: 'gray' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onAbout}
           testID="settings.about"
         />
-      </SettingsGroup>
-      <SettingsGroup>
+      </ListGroup>
+      <ListGroup>
         <ListItem
           title={t('logout.title')}
-          left={<Icon name="logout" color="error" />}
+          leading={{ type: 'icon', name: 'logout', tone: 'red' }}
           accessibilityRole="button"
           onPress={vm.onLogoutPress}
           testID="settings.logout"
         />
-      </SettingsGroup>
+      </ListGroup>
       <Dialog
         visible={vm.isLogoutVisible}
         title={t('logout.dialogTitle')}

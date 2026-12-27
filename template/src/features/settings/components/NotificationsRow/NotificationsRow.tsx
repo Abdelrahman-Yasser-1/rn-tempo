@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { isPushEnabled } from '@services/push/firebase';
-import { Icon, ListItem } from '@shared/components';
+import { ListItem } from '@shared/components';
 
 import { useNotificationsRow } from './useNotificationsRow';
 
@@ -25,10 +25,9 @@ export function NotificationsRow() {
     <ListItem
       title={t('notifications.title')}
       subtitle={t(SUBTITLE_KEYS[vm.status])}
-      left={<Icon name="bell" />}
+      leading={{ type: 'icon', name: 'bell', tone: 'red' }}
       trailing={{ type: 'switch', value: vm.isOn, onValueChange: vm.onToggle }}
       accessibilityLabel={t('notifications.title')}
-      showDivider
       testID="settings.notifications"
     />
   );
