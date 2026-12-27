@@ -3,15 +3,12 @@ import { StyleSheet } from 'react-native-unistyles';
 export const styles = StyleSheet.create((theme) => ({
   content: {
     flexGrow: 1,
-    gap: theme.spacing.md,
+    gap: theme.spacing.xl,
+    paddingBottom: theme.spacing.xl,
   },
   body: {
     alignItems: 'center',
     paddingHorizontal: theme.spacing.xl,
-    gap: theme.spacing.xl,
-  },
-  details: {
-    alignItems: 'center',
-    gap: theme.spacing.xs,
+    gap: theme.spacing.md,
   },
 }));
