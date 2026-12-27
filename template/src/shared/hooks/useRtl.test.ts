@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react-native';
+import { createElement, type ReactNode } from 'react';
 import { I18nManager } from 'react-native';
 
-import { useRtl } from './useRtl';
+import { RtlContext, useRtl } from './useRtl';
 
 describe('useRtl', () => {
   afterEach(() => {
@@ -19,4 +20,15 @@ describe('useRtl', () => {
     const { result } = await renderHook(() => useRtl());
     expect(result.current).toBe(true);
   });
+
+  it.each([true, false])(
+    'AC-3: follows a part of the screen with its own direction (%s)',
+    async (isRtl) => {
+      jest.replaceProperty(I18nManager, 'isRTL', !isRtl);
+      const wrapper = ({ children }: Readonly<{ children: ReactNode }>) =>
+        createElement(RtlContext, { value: isRtl }, children);
+      const { result } = await renderHook(() => useRtl(), { wrapper });
+      expect(result.current).toBe(isRtl);
+    },
+  );
 });

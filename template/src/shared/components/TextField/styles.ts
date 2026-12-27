@@ -1,9 +1,8 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
-import { inputAlignment } from '@theme/inputAlignment';
 
-export const styles = StyleSheet.create((theme, rt) => ({
+export const styles = StyleSheet.create((theme) => ({
   root: {
     gap: theme.spacing.xs,
   },
@@ -41,7 +40,6 @@ export const styles = StyleSheet.create((theme, rt) => ({
     },
   },
   input: {
-    ...inputAlignment(rt.rtl),
     flex: 1,
     paddingVertical: theme.spacing.sm,
     color: theme.colors.textPrimary,

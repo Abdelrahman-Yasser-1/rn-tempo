@@ -1,10 +1,16 @@
+import { createContext, use } from 'react';
 import { I18nManager } from 'react-native';
 
 /**
- * Whether the native layout direction is right-to-left. The direction only changes after an app
+ * The direction of a part of the screen that differs from the app, such as an Arabic example in the
+ * component preview. Without it, the direction of the app counts.
+ */
+export const RtlContext = createContext<boolean | undefined>(undefined);
+
+/**
+ * Whether the layout direction is right-to-left. The direction of the app only changes after a
  * restart, so a plain read is correct; no subscription is needed.
  */
-// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- public hook name from the UI kit contract
 export function useRtl(): boolean {
-  return I18nManager.isRTL;
+  return use(RtlContext) ?? I18nManager.isRTL;
 }

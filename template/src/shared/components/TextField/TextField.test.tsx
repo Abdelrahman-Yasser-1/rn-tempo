@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { KeyboardController } from 'react-native-keyboard-controller';
 
+import { RtlContext } from '@shared/hooks/useRtl';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { TextField } from './TextField';
@@ -178,5 +179,14 @@ describe('TextField', () => {
     expect(input).not.toHaveProp('submitBehavior', 'submit');
     await fireEvent(input, 'submitEditing');
     expect(KeyboardController.setFocusTo).not.toHaveBeenCalled();
+  });
+
+  it('AC-3: starts at the right in a part of the screen that is right-to-left', async () => {
+    await renderWithProviders(
+      <RtlContext value>
+        <TextField label="Name" value="Mona" onChangeText={jest.fn()} />
+      </RtlContext>,
+    );
+    expect(screen.getByLabelText('Name')).toHaveStyle({ textAlign: 'right' });
   });
 });

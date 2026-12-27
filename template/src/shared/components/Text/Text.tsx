@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text as RNText } from 'react-native';
 
+import { useRtl } from '@shared/hooks/useRtl';
+
 import { styles } from './styles';
 import type { TextProps } from './types';
 
@@ -20,6 +22,7 @@ export function Text({
   ...rest
 }: TextProps) {
   const { t } = useTranslation();
+  const isRtl = useRtl();
   styles.useVariants({ variant, align });
 
   return (
@@ -29,7 +32,12 @@ export function Text({
       }
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...rest}
-      style={[styles.text, styles.color(color), style]}
+      style={[
+        styles.text,
+        styles.color(color),
+        align === 'end' && styles.alignEnd(isRtl),
+        style,
+      ]}
     >
       {tx ? t(tx, txOptions) : children}
     </RNText>

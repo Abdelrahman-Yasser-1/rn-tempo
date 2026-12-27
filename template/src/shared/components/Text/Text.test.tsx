@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react-native';
 
+import { RtlContext } from '@shared/hooks/useRtl';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { Text } from './Text';
@@ -46,4 +47,19 @@ describe('Text', () => {
     await renderWithProviders(<Text tx="common.missingKeyForTest" />);
     expect(screen.getByText('common.missingKeyForTest')).toBeOnTheScreen();
   });
+
+  it.each([
+    [true, 'left'],
+    [false, 'right'],
+  ] as const)(
+    'AC-3: ends where its part of the screen ends (rtl: %s)',
+    async (isRtl, textAlign) => {
+      await renderWithProviders(
+        <RtlContext value={isRtl}>
+          <Text align="end">Total</Text>
+        </RtlContext>,
+      );
+      expect(screen.getByText('Total')).toHaveStyle({ textAlign });
+    },
+  );
 });

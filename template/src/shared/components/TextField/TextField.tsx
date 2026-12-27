@@ -9,7 +9,9 @@ import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
+import { useRtl } from '@shared/hooks/useRtl';
 import { useShake } from '@shared/hooks/useShake';
+import { inputAlignment } from '@theme/inputAlignment';
 
 import { styles } from './styles';
 import type { TextFieldProps } from './types';
@@ -106,6 +108,7 @@ export function TextField({
     onSubmitEditing: handleSubmitEditing,
     submitBehavior: keyBehavior,
   } = useTextField({ onFocus, onBlur, returnKeyType, onSubmitEditing, submitBehavior });
+  const isRtl = useRtl();
   const isInvalid = errorText !== undefined && errorText !== '';
   const shakeStyle = useShake(isInvalid);
   styles.useVariants({
@@ -160,6 +163,7 @@ export function TextField({
           secureTextEntry={isSecure && !isRevealed}
           style={[
             styles.input,
+            inputAlignment(isRtl),
             isMultiline && styles.multilineHeight(numberOfLines ?? DEFAULT_MULTILINE_LINES),
           ]}
           returnKeyType={returnKeyType}

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { withRoomBelow } from '@theme/roomBelow';
 import type { ColorTokens } from '@theme/tokens';
 
-export const styles = StyleSheet.create((theme, rt) => ({
+export const styles = StyleSheet.create((theme) => ({
   text: {
     // React Native hides what leaves the box. On Android that cuts the dots of a final ya, because
     // the font reaches lower than the line heights of the type scale.
@@ -23,12 +23,13 @@ export const styles = StyleSheet.create((theme, rt) => ({
         button: withRoomBelow(theme.typography.button),
       },
       align: {
-        // `auto` follows the writing direction; `end` needs the runtime RTL flag (no logical value exists).
+        // `auto` follows the writing direction. No value says `end`, see `alignEnd`.
         start: { textAlign: 'auto' },
         center: { textAlign: 'center' },
-        end: { textAlign: rt.rtl ? 'left' : 'right' },
+        end: {},
       },
     },
   },
+  alignEnd: (isRtl: boolean) => ({ textAlign: isRtl ? 'left' : 'right' }),
   color: (color: keyof ColorTokens) => ({ color: theme.colors[color] }),
 }));
