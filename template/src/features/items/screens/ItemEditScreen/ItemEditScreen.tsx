@@ -19,7 +19,7 @@ export function ItemEditScreen({ route }: ItemEditScreenProps) {
     // A failed refresh does not take the form away from somebody who is typing.
     body = <ItemEditForm item={vm.item} onDone={vm.onBack} />;
   } else if (vm.error !== null) {
-    body = <ErrorState error={vm.error} onRetry={vm.onRetry} testID="item-edit.error" />;
+    body = <ErrorState animated error={vm.error} onRetry={vm.onRetry} testID="item-edit.error" />;
   }
 
   return (

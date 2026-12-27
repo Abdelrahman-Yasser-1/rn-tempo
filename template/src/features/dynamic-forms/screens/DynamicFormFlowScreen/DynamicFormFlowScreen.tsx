@@ -34,6 +34,7 @@ export function DynamicFormFlowScreen({ route }: DynamicFormFlowScreenProps) {
         <FormFlow flow={vm.flow} onSubmit={vm.onSubmit} />
       ) : (
         <ErrorState
+          animated
           title={t('formBuilder.flow.header')}
           message={t('formBuilder.flow.unknown')}
           testID="dynamic-form-flow.unknown"

@@ -48,7 +48,9 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
 
   let body;
   if (vm.isError) {
-    body = <ErrorState error={vm.error} onRetry={vm.onRetry} testID="item-details.error" />;
+    body = (
+      <ErrorState animated error={vm.error} onRetry={vm.onRetry} testID="item-details.error" />
+    );
   } else {
     body = (
       <Appear

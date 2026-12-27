@@ -36,7 +36,7 @@ export function WhatsNewScreen() {
           keyExtractor={getAnnouncementKey}
           ListEmptyComponent={
             <EmptyState
-              icon="bell"
+              animation="empty"
               title={t('empty.title')}
               message={t('empty.message')}
               testID="whats-new.empty"

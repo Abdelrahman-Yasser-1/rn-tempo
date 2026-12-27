@@ -117,6 +117,7 @@ export function ItemsListScreen() {
           keyExtractor={getItemKey}
           ListEmptyComponent={
             <EmptyState
+              animation="search"
               title={t('list.emptyTitle')}
               message={t('list.emptyMessage')}
               testID="items-list.empty"

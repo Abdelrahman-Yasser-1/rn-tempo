@@ -38,7 +38,12 @@ export function NotificationSettingsScreen() {
     return vm.error === null ? (
       <ListShimmer testID="notification-settings.loading" />
     ) : (
-      <ErrorState error={vm.error} onRetry={vm.onRetry} testID="notification-settings.error" />
+      <ErrorState
+        animated
+        error={vm.error}
+        onRetry={vm.onRetry}
+        testID="notification-settings.error"
+      />
     );
   };
 
