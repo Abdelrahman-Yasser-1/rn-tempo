@@ -55,6 +55,7 @@ export function PaginatedList<TItem, TPage>({
       maintainVisibleContentPosition={KEEP_POSITION}
       // Above a search field, the first tap must open the row instead of only closing the keyboard.
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       contentContainerStyle={{ paddingBottom: insets.bottom }}
       testID={suffix('list')}
       ListEmptyComponent={
