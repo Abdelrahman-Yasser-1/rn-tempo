@@ -130,7 +130,6 @@ export function measure(): null {
   return null;
 }
 
- 
 export function useAnimatedReaction(): void {
   // Nothing runs under Jest, so there is nothing to react to.
 }
