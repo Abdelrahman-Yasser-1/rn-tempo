@@ -1,6 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
+import { RtlContext } from '@shared/hooks/useRtl';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { Select } from './Select';
@@ -200,5 +201,14 @@ describe('Select', () => {
     );
     const [sheet] = render.mock.contexts as { props: { accessible?: boolean } }[];
     expect(sheet?.props.accessible).toBe(false);
+  });
+
+  it('AC-3: searches from the right in a part of the screen that is right-to-left', async () => {
+    await renderWithProviders(
+      <RtlContext value>
+        <Select label="Plan" searchable options={OPTIONS} value={undefined} onChange={jest.fn()} />
+      </RtlContext>,
+    );
+    expect(screen.getByLabelText('Search options')).toHaveStyle({ textAlign: 'right' });
   });
 });

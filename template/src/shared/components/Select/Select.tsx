@@ -17,6 +17,8 @@ import { Icon } from '@shared/components/Icon';
 import { IconButton } from '@shared/components/IconButton';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
+import { useRtl } from '@shared/hooks/useRtl';
+import { inputAlignment } from '@theme/inputAlignment';
 
 import { styles } from './styles';
 import type { SelectOption, SelectProps } from './types';
@@ -68,6 +70,7 @@ type SelectSearchProps = Readonly<{
 
 function SelectSearch({ value, onChangeText, testID }: SelectSearchProps) {
   const { t } = useTranslation();
+  const isRtl = useRtl();
   const { theme } = useUnistyles();
 
   return (
@@ -84,7 +87,7 @@ function SelectSearch({ value, onChangeText, testID }: SelectSearchProps) {
         autoCorrect={false}
         returnKeyType="search"
         value={value}
-        style={styles.searchInput}
+        style={[styles.searchInput, inputAlignment(isRtl)]}
         onChangeText={onChangeText}
       />
     </Box>

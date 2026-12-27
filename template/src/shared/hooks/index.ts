@@ -21,7 +21,7 @@ export type { Press } from './usePressFeedback';
 export { usePrevious } from './usePrevious';
 export { useReducedMotion } from './useReducedMotion';
 export { useRefreshOnFocus } from './useRefreshOnFocus';
-export { useRtl } from './useRtl';
+export { RtlContext, useRtl } from './useRtl';
 export { useScrollToTop } from './useScrollToTop';
 export { useShake } from './useShake';
 export { useThrottle } from './useThrottle';
