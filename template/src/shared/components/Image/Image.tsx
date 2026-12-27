@@ -9,11 +9,14 @@ import { styles } from './styles';
 import type { ImageProps } from './types';
 import { useImage } from './useImage';
 
+/** A list opens with a dozen thumbnails, and an animation in each costs frames. */
+const SHIMMER_MIN_WIDTH = 96;
+
 // fast-image's ImageStyle extends RN's FlexStyle, which RN 0.88 no longer exports, so its type
 // rejects sizing keys at compile time. They are valid at runtime, hence the cast on the fill style.
 /**
- * Cached image (fast-image). A shimmering placeholder shows while it loads, and a fallback (an
- * icon by default, or the `fallback` node) replaces the image if loading fails.
+ * Cached image (fast-image). A placeholder shows while it loads, and shimmers unless the image is
+ * small. A fallback (an icon by default, or the `fallback` node) replaces it if loading fails.
  */
 export function Image({
   source,
@@ -28,6 +31,7 @@ export function Image({
 }: ImageProps) {
   const { isLoading, hasFailed, onLoad, onError } = useImage(source);
   const isLabelled = accessibilityLabel !== undefined;
+  const hasShimmer = isLoading && (width === undefined || width >= SHIMMER_MIN_WIDTH);
 
   return (
     <View
@@ -53,7 +57,7 @@ export function Image({
             onLoad={onLoad}
             onError={onError}
           />
-          {isLoading && (
+          {hasShimmer && (
             <View
               testID={testID ? `${testID}.loading` : undefined}
               accessibilityElementsHidden
