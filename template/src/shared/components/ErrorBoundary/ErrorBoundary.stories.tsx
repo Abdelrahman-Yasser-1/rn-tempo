@@ -20,4 +20,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A child throws while rendering, so the fallback shows. */
-export const Fallback: Story = {};
+/** The check of the website expects the error of a story with this tag. */
+export const Fallback: Story = { tags: ['throws'] };

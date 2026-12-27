@@ -91,6 +91,8 @@ jobs:
       - run: yarn install --immutable
       - name: Bundle dry run (iOS and Android)
         run: yarn verify:bundle
+      - name: Build the website of components and open every story
+        run: yarn storybook:web:build --quiet && yarn storybook:web:check
 
   # The API of `--with-backend`. The tests run twice: on the database inside the test process, which is what
   # developers use, and on a real PostgreSQL, where several connections really work at once.
