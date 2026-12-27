@@ -30,9 +30,16 @@ const SUNDAY_YEAR = 2023;
 
 /**
  * First day of the week per language (0 is Sunday, 6 is Saturday). Arabic and Saudi Arabia start
- * on Saturday; everything else, English included, on Sunday. Edit the map to change a locale.
+ * on Saturday, Spanish, German and French on Monday; everything else, English included, on Sunday.
+ * Edit the map to change a locale.
  */
-const FIRST_DAY_OF_WEEK: Readonly<Record<string, DayOfWeek>> = { ar: 6, en: 0 };
+const FIRST_DAY_OF_WEEK: Readonly<Record<string, DayOfWeek>> = {
+  ar: 6,
+  en: 0,
+  es: 1,
+  de: 1,
+  fr: 1,
+};
 const DEFAULT_FIRST_DAY: DayOfWeek = 0;
 
 // Building an Intl formatter is slow on Hermes and a month grid formats 42 labels, so reuse them.

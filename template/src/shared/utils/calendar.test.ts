@@ -251,8 +251,12 @@ describe('firstDayOfWeekFor', () => {
     expect(firstDayOfWeekFor('en-US')).toBe(0);
   });
 
+  it.each(['es', 'de', 'fr', 'de-AT'])('AC-14: starts %s on Monday', (locale) => {
+    expect(firstDayOfWeekFor(locale)).toBe(1);
+  });
+
   it('falls back to Sunday for other locales', () => {
-    expect(firstDayOfWeekFor('fr')).toBe(0);
+    expect(firstDayOfWeekFor('ja')).toBe(0);
     expect(firstDayOfWeekFor('')).toBe(0);
   });
 });
