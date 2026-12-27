@@ -17,6 +17,7 @@ export { usePermissions } from './usePermissions';
 export type { PermissionStatus } from './usePermissions';
 export { usePop } from './usePop';
 export { usePressFeedback } from './usePressFeedback';
+export type { Press } from './usePressFeedback';
 export { usePrevious } from './usePrevious';
 export { useReducedMotion } from './useReducedMotion';
 export { useRefreshOnFocus } from './useRefreshOnFocus';

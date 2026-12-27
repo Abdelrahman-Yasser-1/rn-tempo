@@ -1,7 +1,9 @@
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { ListItemContent } from '@shared/components/ListItemContent';
+import { Ripple } from '@shared/components/Ripple';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { usePressFeedback } from '@shared/hooks';
 
@@ -31,7 +33,8 @@ export function ListItem({
   testID,
   ...rest
 }: ListItemProps) {
-  const { animatedStyle, handlers } = usePressFeedback();
+  const { theme } = useUnistyles();
+  const { animatedStyle, handlers, press } = usePressFeedback();
   const state = { ...accessibilityState, disabled: isDisabled };
   styles.useVariants({ divider: shouldShowDivider });
 
@@ -68,7 +71,7 @@ export function ListItem({
       disabled={isDisabled}
       onPress={onPress}
       onPressIn={(event) => {
-        handlers.onPressIn();
+        handlers.onPressIn(event);
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
@@ -76,7 +79,9 @@ export function ListItem({
         onPressOut?.(event);
       }}
     >
-      <Animated.View style={[styles.root, animatedStyle]}>{content}</Animated.View>
+      <Animated.View style={[styles.root, animatedStyle]}>
+        <Ripple press={press} color={theme.colors.textPrimary} />
+        {content}</Animated.View>
     </Pressable>
   );
 }

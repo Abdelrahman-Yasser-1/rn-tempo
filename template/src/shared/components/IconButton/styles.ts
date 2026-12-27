@@ -11,6 +11,8 @@ export const styles = StyleSheet.create((theme) => {
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: StyleSheet.hairlineWidth,
+      // Cuts off the ripple.
+      overflow: 'hidden',
       borderRadius: theme.radii.full,
       variants: {
         variant: {

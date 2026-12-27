@@ -120,6 +120,21 @@ export function useReducedMotion(): boolean {
   return false;
 }
 
+/** Native measures and reactions of the UI thread do not exist under Jest. */
+// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- name mirrors the Reanimated export
+export function useAnimatedRef() {
+  return () => null;
+}
+
+export function measure(): null {
+  return null;
+}
+
+ 
+export function useAnimatedReaction(): void {
+  // Nothing runs under Jest, so there is nothing to react to.
+}
+
 /** Gesture Handler wraps its own components with this; returning the component is enough here. */
 export function createAnimatedComponent<T>(component: T): T {
   return component;

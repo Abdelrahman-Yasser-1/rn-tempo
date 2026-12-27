@@ -175,6 +175,8 @@ export { Radio } from './Radio';
 export type { RadioProps } from './Radio';
 export { RadioGroup, useRadioGroup } from './RadioGroup';
 export type { RadioGroupProps } from './RadioGroup';
+export { Ripple } from './Ripple';
+export type { RippleProps } from './Ripple';
 export { Row } from './Row';
 export { Screen } from './Screen';
 export type { ScreenPreset, ScreenProps, ScreenStatusBarStyle } from './Screen';

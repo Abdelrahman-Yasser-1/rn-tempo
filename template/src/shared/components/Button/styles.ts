@@ -21,6 +21,8 @@ export const styles = StyleSheet.create((theme) => {
       justifyContent: 'center',
       gap: theme.spacing.sm,
       borderWidth: StyleSheet.hairlineWidth,
+      // Cuts off the ripple.
+      overflow: 'hidden',
       borderRadius: theme.radii.sm,
       variants: {
         variant: {

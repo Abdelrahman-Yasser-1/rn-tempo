@@ -7,6 +7,8 @@
 export const MOTION_MS = {
   /** The answer to a finger: it must feel immediate. */
   press: 100,
+  /** A ripple on Android, from the finger to the corners. */
+  ripple: 300,
   /** One swing of a shake. */
   swing: 50,
   /** Everything else: a section, a selection, content that takes the place of its placeholder. */
