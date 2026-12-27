@@ -77,7 +77,7 @@ export function ItemsListScreen() {
         actions={vm.canCreate ? [sortAction, createAction] : [sortAction]}
         testID="items-list.header"
       />
-      <View style={styles.search}>
+      <View style={styles.search} testID="items-list.search">
         <TextField
           value={vm.search}
           onChangeText={vm.onSearchChange}
@@ -90,7 +90,7 @@ export function ItemsListScreen() {
         />
       </View>
       {vm.categories.length > 0 && (
-        <View style={styles.categories}>
+        <View style={styles.categories} testID="items-list.categories-row">
           <FilterBar
             filters={vm.categories.map((category) => ({
               key: category,
