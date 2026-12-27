@@ -15,7 +15,7 @@ Read, Grep, Glob and Bash (`yarn eslint --no-warn-ignored <files>`).
 
 ## Checklist
 
-From `ai/rules/a11y.md`: role, translated label, state, 44x44 target or `hitSlop`, no nested touchables, live region for errors, `start`/`end` layout, text scaling to 1.5x, token contrast in light and dark, reduced motion, `testID` convention, tests using `getByRole`.
+From `ai/rules/a11y.md`: role, translated label, state, 44x44 target (48x48 on Android) or `hitSlop`, no nested touchables, live region for errors, `start`/`end` layout, text scaling to 1.5x, token contrast in light and dark, reduced motion, `testID` convention, tests using `getByRole`.
 
 ## Output format
 

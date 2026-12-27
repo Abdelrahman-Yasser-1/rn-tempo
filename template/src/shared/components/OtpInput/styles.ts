@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
@@ -22,7 +21,8 @@ export const styles = StyleSheet.create((theme) => ({
     backgroundColor: 'transparent',
   },
   box: {
-    width: MIN_TOUCH_TARGET,
+    // Six of them fit on a phone of 360 points. One field lies over all, so none is a target.
+    width: theme.spacing.xxxl - theme.spacing.xs,
     // Minimum, not fixed: the digit grows with the text size and must not clip.
     minHeight: theme.spacing.xxxl + theme.spacing.xs,
     alignItems: 'center',

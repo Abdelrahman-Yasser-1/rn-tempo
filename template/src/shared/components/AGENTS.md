@@ -23,7 +23,7 @@ shared/components/
 
 - Props are `Readonly<Props>`; use `type`, never `interface`. Named exports, no default exports.
 - Style with Unistyles theme tokens only: no color literals, magic numbers or inline styles. Use `start`/`end`, not `left`/`right`.
-- Accessibility is part of the component: role, label, state, 44x44 touch target, a `testID` that follows the convention.
+- Accessibility is part of the component: role, label, state, 44x44 touch target (48x48 on Android), a `testID` that follows the convention.
 - A component has no knowledge of any feature, store or API; data comes in through props.
 - Every component ships a test (render, interaction, states, a11y role) and a story. Test with `getByRole`.
 - Check it on iOS and Android, light and dark, `en` and `ar` (RTL).
