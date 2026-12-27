@@ -16,6 +16,26 @@
       "save": "Guardar",
       "title": "URL base de la API (anulación)"
     },
+    "components": {
+      "empty": {
+        "message": "Prueba con otro nombre.",
+        "title": "No se encontró ningún componente"
+      },
+      "hint": "Cada componente con sus ejemplos, en todos los temas e idiomas.",
+      "language": "Idioma",
+      "note": "Los paneles conservan el idioma de la app, y las líneas de texto, su altura. Para ver el árabe tal como lo ve la gente, cambia el idioma de la app.",
+      "open": "Abrir componentes",
+      "search": "Buscar componentes",
+      "shared": "Compartidos",
+      "textSize": "Tamaño del texto",
+      "theme": "Tema",
+      "title": "Componentes",
+      "view": {
+        "languages": "Idiomas",
+        "one": "Uno",
+        "themes": "Temas"
+      }
+    },
     "crash": {
       "hint": "Envía un error de prueba a tu proveedor de informes de fallos. Las compilaciones de depuración nunca informan; usa una versión de staging.",
       "send": "Enviar error de prueba",
@@ -65,10 +85,6 @@
     },
     "shake": {
       "hint": "Agita el dispositivo para abrir este menú desde cualquier parte de la app."
-    },
-    "storybook": {
-      "hint": "Para abrir Storybook en lugar de la app, detén Metro, ejecuta `yarn storybook` y recarga.",
-      "title": "Storybook"
     },
     "title": "Menú de depuración"
   },
