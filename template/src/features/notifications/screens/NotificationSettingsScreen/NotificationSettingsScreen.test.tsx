@@ -44,7 +44,9 @@ describe('NotificationSettingsScreen', () => {
   test('AC-9: it says that messages about the account always arrive', async () => {
     serveSettings();
     await renderScreen();
-    expect(await screen.findByText(/Messages about your account always arrive\./)).toBeOnTheScreen();
+    expect(
+      await screen.findByText(/Messages about your account always arrive\./),
+    ).toBeOnTheScreen();
   });
 
   test('AC-9: a failed load shows no switch, and Retry loads it', async () => {
