@@ -3,12 +3,12 @@ import { StyleSheet } from 'react-native-unistyles';
 export const styles = StyleSheet.create((theme) => ({
   root: {
     overflow: 'hidden',
-    borderRadius: theme.radii.md,
+    borderRadius: theme.shapes.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'transparent',
     variants: {
       variant: {
-        elevated: { backgroundColor: theme.colors.surface, ...theme.shadows.md },
+        elevated: { backgroundColor: theme.colors.surface, ...theme.shadows.sm },
         outlined: { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
         filled: { backgroundColor: theme.colors.surfaceVariant },
       },

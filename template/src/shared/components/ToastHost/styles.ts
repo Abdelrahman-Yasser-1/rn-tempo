@@ -6,24 +6,14 @@ export const styles = StyleSheet.create((theme) => ({
   card: {
     alignSelf: 'stretch',
     marginHorizontal: theme.spacing.lg,
-    borderRadius: theme.radii.md,
+    borderRadius: theme.shapes.card,
     overflow: 'hidden',
   },
   solid: {
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
-    borderStartWidth: theme.spacing.xs,
     backgroundColor: theme.colors.surface,
     ...theme.shadows.lg,
-    variants: {
-      // The status colour bar at the start edge.
-      type: {
-        success: { borderStartColor: theme.colors.success },
-        error: { borderStartColor: theme.colors.error },
-        info: { borderStartColor: theme.colors.info },
-        warning: { borderStartColor: theme.colors.warning },
-      },
-    },
   },
   header: {
     flexDirection: 'row',
@@ -35,7 +25,8 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'flex-start',
     minHeight: MIN_TOUCH_TARGET,
     gap: theme.spacing.md,
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
   },
   body: {
     flex: 1,

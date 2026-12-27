@@ -8,7 +8,7 @@ export const styles = StyleSheet.create((theme) => ({
   },
   preview: {
     padding: theme.spacing.lg,
-    borderRadius: theme.radii.md,
+    borderRadius: theme.shapes.card,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
