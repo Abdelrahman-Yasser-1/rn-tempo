@@ -10,6 +10,7 @@ const ROLES: ShapeRole[] = [
   'row',
   'card',
   'media',
+  'tile',
   'sheet',
   'dialog',
 ];
@@ -25,6 +26,7 @@ describe('shapes', () => {
       row: 0,
       card: 26,
       media: 12,
+      tile: 8,
       sheet: 34,
       dialog: 34,
     });
@@ -40,6 +42,7 @@ describe('shapes', () => {
       row: 4,
       card: 16,
       media: 12,
+      tile: 9999,
       sheet: 28,
       dialog: 28,
     });

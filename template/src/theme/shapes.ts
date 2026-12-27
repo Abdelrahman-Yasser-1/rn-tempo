@@ -1,6 +1,16 @@
 /** What a corner belongs to. A style names the role; the platform decides how round it is. */
 export type ShapeRole =
-  'control' | 'field' | 'chip' | 'check' | 'group' | 'row' | 'card' | 'media' | 'sheet' | 'dialog';
+  | 'control'
+  | 'field'
+  | 'chip'
+  | 'check'
+  | 'group'
+  | 'row'
+  | 'card'
+  | 'media'
+  | 'tile'
+  | 'sheet'
+  | 'dialog';
 
 export type Shapes = Readonly<Record<ShapeRole, number>>;
 
@@ -16,6 +26,7 @@ const iosShapes: Shapes = {
   row: 0,
   card: 26,
   media: 12,
+  tile: 8,
   sheet: 34,
   dialog: 34,
 };
@@ -30,6 +41,7 @@ const androidShapes: Shapes = {
   row: 4,
   card: 16,
   media: 12,
+  tile: FULL,
   sheet: 28,
   dialog: 28,
 };
