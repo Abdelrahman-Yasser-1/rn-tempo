@@ -1,7 +1,9 @@
-import type { Insets } from 'react-native';
+import { Platform, type Insets } from 'react-native';
 
-/** Minimum touch target in points (WCAG / platform guidelines). */
-export const MIN_TOUCH_TARGET = 44;
+/** Smallest touch target in points: 44 for Apple, 48 for Material. */
+export const minTouchTargetFor = (platform: string): number => (platform === 'ios' ? 44 : 48);
+
+export const MIN_TOUCH_TARGET = minTouchTargetFor(Platform.OS);
 
 /** Height of a header with one line of text: a touch target with some air. */
 export const HEADER_MIN_HEIGHT = MIN_TOUCH_TARGET + 12;
