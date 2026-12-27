@@ -32,12 +32,7 @@ export function Text({
       }
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...rest}
-      style={[
-        styles.text,
-        styles.color(color),
-        align === 'end' && styles.alignEnd(isRtl),
-        style,
-      ]}
+      style={[styles.text, styles.color(color), align === 'end' && styles.alignEnd(isRtl), style]}
     >
       {tx ? t(tx, txOptions) : children}
     </RNText>
