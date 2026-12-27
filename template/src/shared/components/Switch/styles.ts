@@ -2,10 +2,15 @@ import { Platform } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import type { AppTheme } from '@theme/tokens';
 
 import { SWITCH_SIZE } from './useSwitch';
 
 const isIos = Platform.OS === 'ios';
+
+/** An iPhone's thumb is white in the dark too. */
+const iosThumb = ({ name, colors }: AppTheme) =>
+  name === 'dark' ? colors.textPrimary : colors.surface;
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
@@ -35,13 +40,15 @@ export const styles = StyleSheet.create((theme) => ({
       },
     },
   },
-  // Material draws a line around a switch that is off, an iPhone fills it.
+  // Material draws a line around a switch that is off, an iPhone fills it. In the dark that fill
+  // would be as light as the thumb.
   trackOff: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: theme.radii.full,
     borderWidth: 2,
     borderColor: theme.colors.borderStrong,
-    backgroundColor: isIos ? theme.colors.borderStrong : theme.colors.surfaceVariant,
+    backgroundColor:
+      isIos && theme.name === 'light' ? theme.colors.borderStrong : theme.colors.surfaceVariant,
   },
   trackOn: {
     ...StyleSheet.absoluteFillObject,
@@ -55,10 +62,10 @@ export const styles = StyleSheet.create((theme) => ({
     height: SWITCH_SIZE.thumbHeight,
     borderRadius: theme.radii.full,
     overflow: 'hidden',
-    backgroundColor: isIos ? theme.colors.surface : theme.colors.borderStrong,
+    backgroundColor: isIos ? iosThumb(theme) : theme.colors.borderStrong,
   },
   thumbOn: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: isIos ? iosThumb(theme) : theme.colors.surface,
   },
 }));
