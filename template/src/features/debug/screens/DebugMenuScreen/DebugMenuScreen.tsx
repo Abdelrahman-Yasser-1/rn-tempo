@@ -84,14 +84,12 @@ function Action({ label, onPress, testID, isSecondary = false }: Readonly<Action
 function FlagRow({ flag }: Readonly<{ flag: FlagKey }>) {
   const { isEnabled, onChange } = useDebugFlag(flag);
   return (
-    <View style={styles.row}>
-      <Switch
-        label={flag}
-        onValueChange={onChange}
-        testID={`debug-menu.flag.${flag}`}
-        value={isEnabled}
-      />
-    </View>
+    <Switch
+      label={flag}
+      onValueChange={onChange}
+      testID={`debug-menu.flag.${flag}`}
+      value={isEnabled}
+    />
   );
 }
 
