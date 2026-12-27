@@ -13,6 +13,7 @@ export function ProfileScreen() {
   return (
     <Screen
       preset="scroll"
+      largeTitle={t('title')}
       contentContainerStyle={styles.content}
       header={<Header title={t('title')} testID="profile.header" />}
       testID="profile-screen"

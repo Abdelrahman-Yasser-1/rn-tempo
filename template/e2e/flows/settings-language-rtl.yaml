@@ -32,7 +32,7 @@ tags:
 - tapOn:
     id: tabs.settings
 - assertVisible:
-    id: settings.header.title
+    id: settings-screen.title
     text: الإعدادات
 # And back. This needs a second restart, so the app has to know which way it is laid out.
 - tapOn:
