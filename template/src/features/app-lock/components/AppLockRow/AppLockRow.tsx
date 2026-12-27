@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppLockStore } from '@features/app-lock/store/appLock.store';
 import type { SettingsStackParamList } from '@navigation/types';
-import { Icon, ListItem } from '@shared/components';
+import { ListItem } from '@shared/components';
 
 /** Settings row that says whether the lock is on and opens its screen. */
 export function AppLockRow() {
@@ -16,9 +16,8 @@ export function AppLockRow() {
     <ListItem
       title={t('title')}
       subtitle={isOn ? t('on') : t('off')}
-      left={<Icon name="shield-lock" />}
+      leading={{ type: 'icon', name: 'shield-lock', tone: 'green' }}
       showChevron
-      showDivider
       accessibilityRole="button"
       onPress={() => {
         navigation.navigate('AppLock');
