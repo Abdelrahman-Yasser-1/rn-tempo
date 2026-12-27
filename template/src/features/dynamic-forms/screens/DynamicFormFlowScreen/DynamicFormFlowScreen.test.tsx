@@ -1,8 +1,11 @@
 import { screen, waitFor } from '@testing-library/react-native';
+// eslint-disable-next-line rn-tempo/restricted-syntax -- only React Native's own can flatten styles
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { getFlow } from '@features/dynamic-forms/utils/flows';
 import { FormFlow } from '@shared/components/DynamicForm';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { lightTheme } from '@theme/themes';
 
 import { DynamicFormFlowScreen } from './DynamicFormFlowScreen';
 
@@ -33,6 +36,20 @@ describe('DynamicFormFlowScreen', () => {
     expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'About you' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Full name')).toBeOnTheScreen();
+  });
+
+  it('AC-14: the fields keep clear of the edges of the screen', async () => {
+    await renderWithProviders(
+      <DynamicFormFlowScreen route={{ params: { flowId: 'demo-code' } }} />,
+    );
+
+    const paddings: unknown[] = [];
+    for (let node = screen.getByText('Step 1 of 5').parent; node; node = node.parent) {
+      const style = StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) as
+        ViewStyle | undefined;
+      paddings.push(style?.paddingHorizontal);
+    }
+    expect(paddings).toContain(lightTheme.spacing.lg);
   });
 
   it('AC-8: opens the JSON demo flow in Arabic', async () => {
