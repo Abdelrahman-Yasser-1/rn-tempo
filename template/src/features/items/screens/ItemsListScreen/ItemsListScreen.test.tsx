@@ -8,6 +8,7 @@ import { useNetworkStore } from '@services/network/network';
 import { actAsync } from '@test-utils/act';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { lightTheme } from '@theme/themes';
 
 import { ItemsListScreen } from './ItemsListScreen';
 
@@ -253,5 +254,21 @@ describe('ItemsListScreen', () => {
     await act(() => queryClient.invalidateQueries({ queryKey: itemKeys.categories() }));
 
     expect(screen.getByRole('button', { name: 'Toys' })).toBeOnTheScreen();
+  });
+
+  it('AC-7: has one side margin for the search, the chips, the count and the rows', async () => {
+    await renderItemsList();
+    await screen.findByLabelText('Product 1');
+    await settle();
+    const margin = lightTheme.spacing.lg;
+    /* eslint-disable rn-tempo/discouraged-syntax -- margins are of boxes without a role */
+    expect(screen.getByTestId('items-list.search')).toHaveStyle({ paddingHorizontal: margin });
+    expect(screen.getByTestId('items-list.categories-row')).toHaveStyle({ paddingStart: margin });
+    expect(screen.getByTestId('items-list.count')).toHaveStyle({ paddingHorizontal: margin });
+    // The outer box of a row is the target of the finger. The shape is inside it.
+    expect(screen.getByTestId('items-list.item-0').children[0]).toHaveStyle({
+      paddingHorizontal: margin,
+    });
+    /* eslint-enable rn-tempo/discouraged-syntax -- the rest has roles */
   });
 });

@@ -7,7 +7,7 @@ export const styles = StyleSheet.create((theme) => ({
   // The Header pads itself; everything below it gets the screen gutter.
   body: {
     flexGrow: 1,
-    paddingHorizontal: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
     gap: theme.spacing.lg,
   },
