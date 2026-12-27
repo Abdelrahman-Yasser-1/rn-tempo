@@ -41,11 +41,13 @@ These are the numbers of 27 December 2026, from release builds with the test bac
 | Open and close a sheet | 60, 60 | 60, 60 | 59, 57 | 60, 60 |
 | Send a form and show a toast | 60, 59 | 58, 52 | 58, 55 | 58, 55 |
 
-On average, movement stays at 60 or one or two frames below it. The goal is 57 frames in every single second, and these moments miss it:
+On average, movement stays at 60 or one or two frames below it. The goal is 57 frames in every single second, and only opening a sheet reaches it on both phones and both threads. The seconds below 57 are:
 
-- **The list of items opens.** Its rows are drawn for the first time, and the JavaScript thread falls to 52 to 56 frames in that second. The iPhone drew 52 or 53 the day before. The first opening after a start, with plain taps and no test tool, gave 55 on Android, so this one belongs to the app.
-- **A form is sent.** Both threads of the iPhone, and the JavaScript thread on Android, fall to 52 to 56 frames.
-- **The third run on Android** was lower than the other two in most rows. The Mac did other work during the runs, so a quiet one may show more.
+- **The list of items opens** ("Open a screen"): 52 to 56 on the JavaScript thread, because its rows are drawn for the first time. The iPhone drew 52 or 53 the day before. The first opening after a start, with plain taps and no test tool, gave 55 on Android, so this one belongs to the app.
+- **A form is sent:** 52 to 55 on the JavaScript thread of Android, and 55 or 56 on both threads of the iPhone.
+- **Tabs change:** 55 or 56 on the JavaScript thread of both phones.
+- **A list scrolls:** 56 on the UI thread of the iPhone, in one run of three.
+- **A row is swiped and a section opens:** 53 to 56 on Android, only in its third run, which was lower than the other two in most rows. The Mac did other work during the runs, so a quiet one may show more.
 
 No real phone is measured yet.
 
