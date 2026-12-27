@@ -22,6 +22,7 @@ export function OtpScreen({ route }: OtpScreenProps) {
     <AuthLayout
       headerTitle={t('header.otp')}
       onBack={vm.onBack}
+      placement="top"
       title={t('otp.title')}
       subtitle={t('otp.subtitle', { target: vm.maskedTarget })}
       testID="otp-screen"
