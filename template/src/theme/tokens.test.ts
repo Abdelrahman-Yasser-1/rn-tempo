@@ -112,7 +112,10 @@ describe('themes', () => {
     expect(lightTheme.typography.display.fontWeight).toBe('700');
 
     jest.isolateModules(() => {
-      jest.doMock('react-native', () => ({ Platform: { OS: 'android' } }));
+      jest.doMock('react-native', () => ({
+        I18nManager: { isRTL: false },
+        Platform: { OS: 'android' },
+      }));
       const { lightTheme: androidTheme } = jest.requireActual<typeof Themes>('./themes');
       for (const style of Object.values(androidTheme.typography)) {
         expect(style.fontWeight).toBe('400');
