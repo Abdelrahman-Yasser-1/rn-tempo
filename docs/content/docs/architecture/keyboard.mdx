@@ -11,10 +11,24 @@ The template uses [`react-native-keyboard-controller`](https://github.com/kirill
 
 | `preset`  | What renders                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------- |
-| `scroll`  | The library's `KeyboardAwareScrollView`, which scrolls the focused field into view (offset: `xl`). |
+| `scroll`  | The library's `KeyboardAwareScrollView`, which scrolls the focused field into view, with room for a button below it. |
 | `fixed`, `list` | The library's `KeyboardAvoidingView` with `behavior="padding"`.                                    |
 
 Without `keyboardAware`, `scroll` is a plain `ScrollView`. `ScreenLayout` and the auth feature's `AuthLayout` pass the prop through, so Login, Register, Item create and Edit profile need no change.
+
+## The button of a form
+
+People can send a form without closing the keyboard first. When the last field has the focus, `Screen` scrolls far enough to show the button that comes right after it. Put the button there, and nothing of any height between them.
+
+## Close the keyboard
+
+- On an iPhone, drag a scrolling screen down and the keyboard follows the finger. On Android, people use the back gesture.
+- A `PaginatedList` closes the keyboard as soon as somebody scrolls it, on both phones. The keyboard belongs to the search field above the list.
+- A tap on a button or a row works at once. It does not only close the keyboard.
+
+## Messages
+
+A message (`toast.show`) comes up above the open keyboard, and above the tab bar on the screens that have one. See `src/services/toast`.
 
 ## The Next key
 
