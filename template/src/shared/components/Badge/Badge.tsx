@@ -33,6 +33,8 @@ export function Badge({
   }
 
   const popStyle = usePop(count);
+  // A small counter sits on an icon, and would cover it if it grew with the text.
+  const isOnIcon = count !== undefined && size === 'sm';
 
   return (
     <Animated.View
@@ -46,6 +48,7 @@ export function Badge({
         variant="caption"
         color={CONTENT_COLOR[variant]}
         importantForAccessibility="no"
+        maxFontSizeMultiplier={isOnIcon ? 1 : undefined}
       >
         {content}
       </Text>
