@@ -43,6 +43,26 @@ describe('buildTypography', () => {
     }
   });
 
+  // Nine in ten Arabic texts of the app reach 0.93 above and 0.46 below the line, in font sizes.
+  test.each(FONT_SCALES)('AC-12: Arabic lines do not touch at scale %s', (scale) => {
+    const typography = buildTypography(scale, true);
+
+    for (const variant of VARIANTS) {
+      const { fontSize, lineHeight } = typography[variant];
+      expect(lineHeight / fontSize).toBeGreaterThanOrEqual(1.45);
+    }
+  });
+
+  test('AC-12: letters stay the same size, and other languages keep their lines', () => {
+    const arabic = buildTypography(1, true);
+    const other = buildTypography(1, false);
+
+    for (const variant of VARIANTS) {
+      expect(arabic[variant].fontSize).toBe(other[variant].fontSize);
+      expect(other[variant].lineHeight).toBe(fontPx(typeScale[variant].lineHeight));
+    }
+  });
+
   test('defaults to the default scale', () => {
     expect(buildTypography()).toEqual(buildTypography(DEFAULT_FONT_SCALE));
   });

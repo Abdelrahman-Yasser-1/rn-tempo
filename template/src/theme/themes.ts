@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { palette } from './palette';
 import { fontPx } from './scaling';
@@ -47,20 +47,29 @@ export const parseFontScale = (value: unknown): FontScale | undefined => {
   return FONT_SCALES.find((scale) => scale === candidate);
 };
 
+/** Arabic reaches higher and lower than Latin. In font sizes, measured on the texts of the app. */
+const ARABIC_LINE = 1.5;
+
 /**
  * The type scale for a user font scale: `fontPx(base)` (the device-width cap) times `userScale`.
  * The OS font scale is applied on top by React Native, capped by `maxFontSizeMultiplier` (1.5).
+ * Arabic gets higher lines. The app restarts when the direction changes, so a plain read is enough.
  */
 export const buildTypography = (
   userScale: number = DEFAULT_FONT_SCALE,
+  isArabic: boolean = I18nManager.isRTL,
 ): Record<TypographyVariant, TypographyStyle> =>
   Object.fromEntries(
     (Object.keys(typeScale) as TypographyVariant[]).map((variant) => {
-      const { fontSize, lineHeight, fontWeight } = typeScale[variant];
+      const { fontWeight, ...design } = typeScale[variant];
+      const fontSize = Math.round(fontPx(design.fontSize) * userScale);
+      const lineHeight = Math.round(fontPx(design.lineHeight) * userScale);
       const style: TypographyStyle = {
         fontFamily: fontFamilyFor(fontWeight),
-        fontSize: Math.round(fontPx(fontSize) * userScale),
-        lineHeight: Math.round(fontPx(lineHeight) * userScale),
+        fontSize,
+        lineHeight: isArabic
+          ? Math.max(lineHeight, Math.round(fontSize * ARABIC_LINE))
+          : lineHeight,
         fontWeight: Platform.OS === 'android' ? '400' : fontWeight,
         letterSpacing: 0,
       };
