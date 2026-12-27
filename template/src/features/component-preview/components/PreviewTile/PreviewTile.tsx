@@ -32,6 +32,11 @@ export function PreviewTile({
       {isPage ? <View style={styles.page}>{children}</View> : children}
     </ErrorBoundary>
   );
+  const title = caption !== undefined && (
+    <Text variant="caption" color="textSecondary">
+      {caption}
+    </Text>
+  );
   const tile = onOpen ? (
     <Pressable
       accessibilityRole="button"
@@ -40,9 +45,7 @@ export function PreviewTile({
       style={styles.tile(isRtl)}
       testID={testID}
     >
-      <Text variant="caption" color="textSecondary">
-        {caption}
-      </Text>
+      {title}
       <View
         pointerEvents="none"
         accessibilityElementsHidden
@@ -53,6 +56,7 @@ export function PreviewTile({
     </Pressable>
   ) : (
     <View style={styles.tile(isRtl)} testID={testID}>
+      {title}
       {example}
     </View>
   );
