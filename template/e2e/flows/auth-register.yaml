@@ -1,0 +1,45 @@
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || "com.rntempo.app.dev"}
+tags:
+  - AC-7 AC-9
+  - android
+---
+# Android only: iOS offers a password of its own in a sheet that Maestro cannot see.
+- runFlow: ../subflows/launch-clean.yaml
+- evalScript: ${output.username = 'person' + Date.now()}
+- tapOn:
+    id: login.register-link
+# The key of the keyboard goes to the next field, and sends the form from the last one.
+- tapOn:
+    id: register.first-name-input
+- inputText: New
+- pressKey: Enter
+- inputText: Person
+- pressKey: Enter
+- inputText: ${output.username}
+- pressKey: Enter
+- inputText: ${output.username}@example.com
+- pressKey: Enter
+- inputText: first-pass-1
+- pressKey: Enter
+- inputText: first-pass-1
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: otp-screen
+    timeout: 15000
+- inputText: '123456'
+- extendedWaitUntil:
+    visible:
+      id: login-screen
+    timeout: 15000
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      USERNAME: ${output.username}
+      PASSWORD: first-pass-1
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 15000
