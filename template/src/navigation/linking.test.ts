@@ -38,6 +38,10 @@ describe('isPublicPath', () => {
     ['', true],
     ['debug', true],
     ['debug/network', true],
+    // @tempo-feature:storybook:start
+    ['debug/components', true],
+    ['debug/components/preview', true],
+    // @tempo-feature:storybook:end
     ['settings', false],
     ['items/1', false],
     ['whats-new', false], // @tempo-feature:cms

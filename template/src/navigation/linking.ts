@@ -45,6 +45,10 @@ export const LINK_PATHS = {
   DeleteAccount: 'settings/delete-account',
   DebugMenu: 'debug',
   NetworkLog: 'debug/network',
+  // @tempo-feature:storybook:start
+  ComponentList: 'debug/components',
+  ComponentPreview: 'debug/components/preview',
+  // @tempo-feature:storybook:end
 } as const;
 
 const AUTH_PATHS = new Set<string>([
@@ -56,7 +60,14 @@ const AUTH_PATHS = new Set<string>([
 ]);
 
 /** Screens of non-prod builds. A production build does not have them. */
-const DEBUG_PATHS = new Set<string>([LINK_PATHS.DebugMenu, LINK_PATHS.NetworkLog]);
+const DEBUG_PATHS = new Set<string>([
+  LINK_PATHS.DebugMenu,
+  LINK_PATHS.NetworkLog,
+  // @tempo-feature:storybook:start
+  LINK_PATHS.ComponentList,
+  LINK_PATHS.ComponentPreview,
+  // @tempo-feature:storybook:end
+]);
 
 /** `tempo-dev://` plus `https://<host>` when a host is configured. */
 export const linkingPrefixes: string[] = [

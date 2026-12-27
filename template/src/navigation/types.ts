@@ -70,4 +70,9 @@ export type RootStackParamList = {
   // Non-prod only.
   DebugMenu: undefined;
   NetworkLog: undefined;
+  // @tempo-feature:storybook:start
+  ComponentList: undefined;
+  /** `path` is the key of a story file. */
+  ComponentPreview: { path: string };
+  // @tempo-feature:storybook:end
 };
