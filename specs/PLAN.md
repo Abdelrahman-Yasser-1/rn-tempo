@@ -456,7 +456,8 @@ src/
 export type ColorTokens = {
   primary: string; onPrimary: string; primaryContainer: string; onPrimaryContainer: string;
   secondary: string; onSecondary: string;
-  background: string; onBackground: string;
+  link: string; // the brand colour as text (amendment 68)
+  background: string; onBackground: string; // the page
   surface: string; onSurface: string; surfaceVariant: string; onSurfaceVariant: string;
   textPrimary: string; textSecondary: string; textDisabled: string; textInverse: string;
   border: string; divider: string; focus: string;
@@ -477,6 +478,7 @@ export type AppTheme = {
   colors: ColorTokens;
   spacing: typeof spacing;
   radii: typeof radii;
+  shapes: Record<ShapeRole, number>; // by platform (amendment 68)
   typography: Record<TypographyVariant, TypographyStyle>;
   shadows: Record<ShadowKey, { boxShadow: string }>; // RN 0.76+ boxShadow string
   zIndex: Record<ZIndexKey, number>;
@@ -2448,3 +2450,6 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Photo and items:** `PUT /auth/me/photo` takes a photo as base64 and removes the old file (ADR-036). `PUT` and `DELETE /products/:id` change and delete an item, and the list takes `sortBy`, `order` and `category`.
     - **C6:** the shared `Text` never cuts off what a letter draws outside its line. Arabic needs it on both platforms.
     - **Left open (2026-12-26):** two moments below 60 frames per second and a run on real phones. `tasks.md` names them.
+68. **WS19: a design that is native to each phone (owner, 2026-12-25).**
+    - `specs/ws19-design-refresh/spec.md` has the decisions, the values and the order.
+    - **C6:** `shapes` gives each corner a role, with its own values for each platform. `background` is the page and `surface` lies on it, in the light theme too. `link` is the brand colour as text. See ADR-037.

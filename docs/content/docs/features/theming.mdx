@@ -36,6 +36,35 @@ setPalette("ocean");
 
 `theme.name` is `'light'` or `'dark'`, and `theme.paletteName` is the palette.
 
+## The page and what lies on it
+
+- `background` is the page. `surface` is what lies on it: cards, rows, fields and sheets. In every variant `surface` is lighter than `background`, so a part can be seen without an outline.
+- `surfaceVariant` is for a part that stands back, such as the track of a segmented control.
+- `primary` fills buttons. For the brand colour as text use `link`, which can be read on both.
+
+## Corners
+
+Name what a corner belongs to, and the platform decides how round it is:
+
+```tsx
+card: { borderRadius: theme.shapes.card }
+```
+
+| Role | iPhone | Android |
+| --- | --- | --- |
+| `control`: buttons | full | full |
+| `field`: inputs and pickers | 14 | 12 |
+| `chip` | full | 8 |
+| `check`: checkboxes | 6 | 4 |
+| `group`: a grouped list | 26 | 16 |
+| `row`: between two rows of a group | 0 | 4 |
+| `card` | 26 | 16 |
+| `media`: small pictures | 12 | 12 |
+| `sheet` | 34 | 28 |
+| `dialog` | 34 | 28 |
+
+The numbers are in `src/theme/shapes.ts`. Use `theme.radii` only for something without a role. The reasons are in [ADR-037](/docs/adr/037-shape-roles).
+
 ## Control boundaries
 
 Use `borderStrong` when an outline or track identifies an enabled control: WCAG 2.2 SC 1.4.11 requires at least 3:1 contrast with adjacent colours, which the theme tests check against `background`, `surface` and `surfaceVariant`. Use `border` for decorative card edges and separators, which do not identify controls and can stay subtle.
