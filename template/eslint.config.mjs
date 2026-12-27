@@ -24,6 +24,7 @@ export default [
       'scripts/ai-log',
       // svgr output: default exports and JSX attribute strings, which our rules forbid.
       'src/assets/generated',
+      'storybook-static', // @tempo-feature:storybook
     ],
   },
   ...createConfig({
@@ -32,4 +33,23 @@ export default [
     stories: true, // @tempo-feature:storybook
     dependencies,
   }),
+  // @tempo-feature:storybook:start
+  {
+    // Storybook loads these files through their default export.
+    files: ['.storybook/*.{ts,tsx}'],
+    rules: { 'import-x/no-default-export': 'off' },
+  },
+  {
+    // Each file takes the place of a package in the browser, so its exports, names and imports are those of the package.
+    files: ['.storybook/stand-ins/**'],
+    rules: {
+      '@typescript-eslint/naming-convention': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      'import-x/no-default-export': 'off',
+      'react-native/no-color-literals': 'off',
+      'rn-tempo/restricted-syntax': 'off',
+      'sonarjs/no-internal-api-use': 'off',
+    },
+  },
+  // @tempo-feature:storybook:end
 ];
