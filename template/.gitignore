@@ -66,6 +66,9 @@ yarn-error.log
 # testing
 /coverage
 
+# The built website of components
+/storybook-static
+
 # Yarn
 .yarn/*
 !.yarn/patches

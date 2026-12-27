@@ -1,0 +1,31 @@
+/* The names and files of src/assets/fonts, which a phone gets from its native project. */
+@font-face {
+  font-family: 'IBMPlexSansArabic';
+  src: url('../src/assets/fonts/IBMPlexSansArabic.ttf');
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic-Medm';
+  src: url('../src/assets/fonts/IBMPlexSansArabic-Medm.ttf');
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic-SmBld';
+  src: url('../src/assets/fonts/IBMPlexSansArabic-SmBld.ttf');
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic-Bold';
+  src: url('../src/assets/fonts/IBMPlexSansArabic-Bold.ttf');
+}
+
+/* The background of the theme reaches every edge. */
+html,
+body,
+#storybook-root {
+  height: 100%;
+}
+#storybook-root {
+  display: flex;
+  flex-direction: column;
+}
+body.sb-show-main.sb-main-padded {
+  padding: 0;
+}
