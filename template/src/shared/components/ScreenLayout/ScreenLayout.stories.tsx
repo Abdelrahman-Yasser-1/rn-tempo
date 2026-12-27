@@ -9,6 +9,7 @@ import { ScreenLayout } from './ScreenLayout';
 const meta = {
   title: 'Layout/ScreenLayout',
   component: ScreenLayout,
+  parameters: { layout: 'fullscreen' },
   args: {
     header: { title: 'Settings', onBack: action('onBack') },
     scroll: true,

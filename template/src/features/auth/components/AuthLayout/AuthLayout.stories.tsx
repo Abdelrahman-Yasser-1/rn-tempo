@@ -8,6 +8,7 @@ import { AuthLayout } from './AuthLayout';
 const meta = {
   title: 'Auth/AuthLayout',
   component: AuthLayout,
+  parameters: { layout: 'fullscreen' },
   args: {
     title: 'Sign in',
     subtitle: 'Welcome back.',
