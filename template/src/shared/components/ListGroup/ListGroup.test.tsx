@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { ListGroupRow } from '@shared/components/ListGroupRow';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { ListGroup, useListGroup } from './ListGroup';
@@ -38,6 +39,18 @@ describe('ListGroup', () => {
       </>,
     );
     expect(screen.getByText('alone')).toBeOnTheScreen();
+    expect(screen.getByText('in a group')).toBeOnTheScreen();
+  });
+
+  it('shows a note below the rows', async () => {
+    await renderWithProviders(
+      <ListGroup note="You can change this later.">
+        <ListGroupRow>
+          <Row />
+        </ListGroupRow>
+      </ListGroup>,
+    );
+    expect(screen.getByText('You can change this later.')).toBeOnTheScreen();
     expect(screen.getByText('in a group')).toBeOnTheScreen();
   });
 });

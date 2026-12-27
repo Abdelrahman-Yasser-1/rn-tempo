@@ -17,7 +17,7 @@ export function useListGroup() {
  * Rows that belong together, under their name. One white shape with lines on an iPhone, single
  * rows close to each other on Android.
  */
-export function ListGroup({ title, children, testID }: ListGroupProps) {
+export function ListGroup({ title, note, children, testID }: ListGroupProps) {
   return (
     <View testID={testID} style={styles.root}>
       {title !== undefined && (
@@ -30,6 +30,11 @@ export function ListGroup({ title, children, testID }: ListGroupProps) {
           <ListGroupContext value={true}>{children}</ListGroupContext>
         </View>
       </View>
+      {note !== undefined && (
+        <Text variant="caption" color="textSecondary" style={styles.title}>
+          {note}
+        </Text>
+      )}
     </View>
   );
 }

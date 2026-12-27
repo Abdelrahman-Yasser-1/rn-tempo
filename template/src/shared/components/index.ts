@@ -128,6 +128,8 @@ export { Link } from './Link';
 export type { LinkProps, LinkVariant } from './Link';
 export { ListGroup } from './ListGroup';
 export type { ListGroupProps } from './ListGroup';
+export { ListGroupRow } from './ListGroupRow';
+export type { ListGroupRowProps } from './ListGroupRow';
 export { ListItem } from './ListItem';
 export type { ListItemProps } from './ListItem';
 export { ListItemContent } from './ListItemContent';

@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import {
   ErrorState,
   Header,
+  ListGroup,
+  ListGroupRow,
   ListShimmer,
   OfflineBanner,
   Screen,
   Switch,
-  Text,
 } from '@shared/components';
 
 import { styles } from './styles';
@@ -21,8 +21,8 @@ export function NotificationSettingsScreen() {
   const renderContent = () => {
     if (vm.settings !== undefined) {
       return (
-        <>
-          <View style={styles.topic}>
+        <ListGroup note={`${t('settings.newsHint')} ${t('settings.always')}`}>
+          <ListGroupRow>
             <Switch
               value={vm.settings.news}
               onValueChange={vm.onNews}
@@ -30,10 +30,8 @@ export function NotificationSettingsScreen() {
               accessibilityHint={t('settings.newsHint')}
               testID="notification-settings.news"
             />
-            <Text color="textSecondary">{t('settings.newsHint')}</Text>
-          </View>
-          <Text color="textSecondary">{t('settings.always')}</Text>
-        </>
+          </ListGroupRow>
+        </ListGroup>
       );
     }
     // Not a switch that is off: nobody knows yet what was chosen.

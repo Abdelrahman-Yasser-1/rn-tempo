@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { AppLockRow } from '@features/app-lock'; // @tempo-feature:app-lock
 import { HelpRow } from '@features/help'; // @tempo-feature:help-center
@@ -7,7 +6,16 @@ import { NotificationTopicsRow } from '@features/notifications'; // @tempo-featu
 import { CrashReportsRow } from '@features/settings/components/CrashReportsRow';
 import { NotificationsRow } from '@features/settings/components/NotificationsRow'; // @tempo-feature:push-notifications
 import { getNativeName } from '@services/i18n/languages';
-import { Dialog, Header, Icon, ListGroup, ListItem, Screen, UserCard } from '@shared/components';
+import {
+  Dialog,
+  Header,
+  Icon,
+  ListGroup,
+  ListGroupRow,
+  ListItem,
+  Screen,
+  UserCard,
+} from '@shared/components';
 
 import { styles } from './styles';
 import { useSettingsScreen } from './useSettingsScreen';
@@ -28,12 +36,13 @@ export function SettingsScreen() {
   return (
     <Screen
       preset="scroll"
+      largeTitle={t('title')}
       contentContainerStyle={styles.content}
       header={<Header title={t('title')} testID="settings.header" />}
       testID="settings-screen"
     >
       <ListGroup>
-        <View style={styles.person}>
+        <ListGroupRow>
           <UserCard
             name={vm.fullName}
             meta={vm.email ? [vm.email] : []}
@@ -42,7 +51,7 @@ export function SettingsScreen() {
             onPress={vm.onPerson}
             testID="settings.person"
           />
-        </View>
+        </ListGroupRow>
       </ListGroup>
       <ListGroup title={t('groups.preferences')}>
         {/* @tempo-feature:push-notifications:start */}
