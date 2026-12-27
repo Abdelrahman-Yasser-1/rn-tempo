@@ -77,6 +77,15 @@ describe('Image', () => {
     });
   });
 
+  it.each([
+    [48, false],
+    [96, true],
+  ])('AC-13: at %d points wide, shimmers while it loads: %s', async (width, isShimmering) => {
+    await renderWithProviders(<Image source={SOURCE} width={width} height={48} testID="pic" />);
+    expect(getHidden('pic.image')).toBeOnTheScreen();
+    expect(queryHidden('pic.loading') !== null).toBe(isShimmering);
+  });
+
   it('drops the placeholder and image once loading fails', async () => {
     await renderWithProviders(<Image source={SOURCE} testID="pic" accessibilityLabel="Broken" />);
     await failNativeLoad();
