@@ -1,8 +1,10 @@
 package com.rntempo.app
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.app.NotificationChannel // @tempo-feature:push-notifications
 import android.app.NotificationManager // @tempo-feature:push-notifications
+import android.content.SharedPreferences
 import android.os.Build // @tempo-feature:push-notifications
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
@@ -27,8 +29,20 @@ class MainApplication : Application(), ReactApplication {
     )
   }
 
+  // React Native saves the text direction in the background, and the restart after a change of
+  // language ends the process before that is done. The next start would then mirror the layout but
+  // not the arrows. This saves it at once: Android tells listeners before it pauses the screen, and
+  // the restart begins only after that. A field, because Android keeps listeners weakly.
+  @SuppressLint("ApplySharedPref")
+  private val saveTextDirection =
+    SharedPreferences.OnSharedPreferenceChangeListener { preferences, _ ->
+      preferences.edit().commit()
+    }
+
   override fun onCreate() {
     super.onCreate()
+    getSharedPreferences(TEXT_DIRECTION_FILE, MODE_PRIVATE)
+      .registerOnSharedPreferenceChangeListener(saveTextDirection)
     loadReactNative(this)
     createNotificationChannels() // @tempo-feature:push-notifications
   }
@@ -51,4 +65,9 @@ class MainApplication : Application(), ReactApplication {
     )
   }
   // @tempo-feature:push-notifications:end
+
+  private companion object {
+    // The file of React Native's I18nUtil.
+    const val TEXT_DIRECTION_FILE = "com.facebook.react.modules.i18nmanager.I18nUtil"
+  }
 }
