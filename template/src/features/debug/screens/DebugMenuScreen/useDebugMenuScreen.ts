@@ -96,6 +96,11 @@ export function useDebugMenuScreen() {
     onOpenNetworkLog: () => {
       navigation.navigate('NetworkLog');
     },
+    // @tempo-feature:storybook:start
+    onOpenComponents: () => {
+      navigation.navigate('ComponentList');
+    },
+    // @tempo-feature:storybook:end
     // @tempo-feature:dynamic-forms:start
     onOpenCodeForm: () => {
       navigation.navigate('DynamicFormFlow', { flowId: 'demo-code' });

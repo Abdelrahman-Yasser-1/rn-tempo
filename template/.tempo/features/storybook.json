@@ -2,12 +2,13 @@
   "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
   "name": "storybook",
   "title": "On-device Storybook",
-  "description": "Storybook for React Native with stories for every shared component; dev builds only.",
+  "description": "Storybook for React Native with stories for every shared component, and a preview of all components inside the app; dev builds only.",
   "defaultEnabled": true,
   "requires": [],
   "conflicts": [],
   "deleteGlobs": [
     ".rnstorybook/**",
+    "src/features/component-preview/**",
     "src/**/*.stories.tsx"
   ],
   "dependencies": [],
@@ -34,27 +35,27 @@
     {
       "file": "src/locales/en/app.json",
       "op": "remove",
-      "path": "/debug/storybook"
+      "path": "/debug/components"
     },
     {
       "file": "src/locales/ar/app.json",
       "op": "remove",
-      "path": "/debug/storybook"
+      "path": "/debug/components"
     },
     {
       "file": "src/locales/es/app.json",
       "op": "remove",
-      "path": "/debug/storybook"
+      "path": "/debug/components"
     },
     {
       "file": "src/locales/de/app.json",
       "op": "remove",
-      "path": "/debug/storybook"
+      "path": "/debug/components"
     },
     {
       "file": "src/locales/fr/app.json",
       "op": "remove",
-      "path": "/debug/storybook"
+      "path": "/debug/components"
     }
   ],
   "postRemove": [

@@ -114,6 +114,10 @@ const Navigation = createRootNavigator({
   NotFound: () => <Fixed label="NotFound" />,
   DebugMenu: () => <Fixed label="DebugMenu" />,
   NetworkLog: () => <Fixed label="NetworkLog" />,
+  // @tempo-feature:storybook:start
+  ComponentList: () => <Fixed label="ComponentList" />,
+  ComponentPreview: () => <Fixed label="ComponentPreview" />,
+  // @tempo-feature:storybook:end
   WebView: () => <Fixed label="WebView" />, // @tempo-feature:webview
   DynamicFormFlow: () => <Fixed label="DynamicFormFlow" />, // @tempo-feature:dynamic-forms
 });
@@ -180,6 +184,10 @@ describe('RootNavigator', () => {
     [`${SCHEME}items/42`, 'screen:ItemDetails'], // @tempo-feature:samples
     [`${SCHEME}whats-new`, 'screen:WhatsNew'], // @tempo-feature:cms
     [`${SCHEME}debug`, 'screen:DebugMenu'],
+    // @tempo-feature:storybook:start
+    [`${SCHEME}debug/components`, 'screen:ComponentList'],
+    [`${SCHEME}debug/components/preview?path=a`, 'screen:ComponentPreview'],
+    // @tempo-feature:storybook:end
     [`${SCHEME}definitely/not/a/route`, 'screen:NotFound'],
   ])('AC-9: signed in, %s opens %s', async (url, expected) => {
     useAuthStore.setState({ status: 'signedIn', user: createUser() });

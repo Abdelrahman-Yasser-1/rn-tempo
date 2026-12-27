@@ -9,7 +9,13 @@ import { fileURLToPath } from 'node:url';
 const PLATFORMS = ['ios', 'android'];
 
 /** Source paths that exist only behind a `__DEV__` guard and must never ship. */
-export const DEV_ONLY_SOURCES = ['src/features/debug/components/ApiSourceControls/'];
+export const DEV_ONLY_SOURCES = [
+  'src/features/debug/components/ApiSourceControls/',
+  'src/features/component-preview/utils/storyFiles.ts',
+  '.stories.tsx',
+  'node_modules/storybook/',
+  'node_modules/@storybook/',
+];
 
 /** Parses `--platform ios|android` and `--reset-cache`. Throws on anything else. */
 export function parseArgs(argv) {
