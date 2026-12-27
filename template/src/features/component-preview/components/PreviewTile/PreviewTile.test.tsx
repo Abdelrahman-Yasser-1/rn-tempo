@@ -73,6 +73,18 @@ describe('PreviewTile', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  it('AC-7: a tile with a caption and nothing to open can be used', async () => {
+    const onPress = jest.fn();
+    const { user } = await renderWithProviders(
+      <PreviewTile language="en" caption="ocean">
+        <Button title="Inside" onPress={onPress} />
+      </PreviewTile>,
+    );
+    expect(screen.getByText('ocean')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Inside' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it('AC-3: mirrors an Arabic example only', async () => {
     await renderTiles();
     expect(screen.getAllByText('mirrored', DRAWN)).toHaveLength(1);
