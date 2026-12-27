@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Badge } from '@shared/components/Badge';
 import { GlassSurface, useGlassSurface } from '@shared/components/GlassSurface';
@@ -8,6 +9,7 @@ import { Text } from '@shared/components/Text';
 
 import { styles } from './styles';
 import type { HeaderProps } from './types';
+import { useHeader } from './useHeader';
 
 const MAX_ACTIONS = 3;
 
@@ -26,6 +28,10 @@ export function Header({
 }: HeaderProps) {
   const { t } = useTranslation();
   const isGlass = useGlassSurface();
+  const { titleStyle, hasLargeTitle } = useHeader();
+  // Android has its titles at the start, an iPhone in the middle.
+  const isCentered = Platform.OS === 'ios';
+  const align = isCentered ? 'center' : 'start';
   // Glass needs content behind it, so the header itself is see-through there.
   const shownVariant = variant === 'default' && isGlass ? 'transparent' : variant;
   // `default` is Unistyles' fallback variant, selected by passing nothing.
@@ -35,26 +41,37 @@ export function Header({
 
   return (
     <View testID={testID} style={[styles.root, isGlass && styles.roundButtons]}>
-      <View style={styles.slot}>
-        {onBack !== undefined && (
-          <GlassSurface interactive style={styles.buttons} solidStyle={null}>
-            <IconButton
-              testID={testID ? `${testID}.back` : undefined}
-              icon="chevron-left"
-              variant={buttonVariant}
-              accessibilityLabel={backLabel ?? t('header.back')}
-              onPress={onBack}
-            />
-          </GlassSurface>
-        )}
-      </View>
-      <View style={styles.titles}>
+      {(isCentered || onBack !== undefined) && (
+        <View style={styles.slot}>
+          {onBack !== undefined && (
+            <GlassSurface interactive style={styles.buttons} solidStyle={null}>
+              <IconButton
+                testID={testID ? `${testID}.back` : undefined}
+                icon="chevron-left"
+                variant={buttonVariant}
+                accessibilityLabel={backLabel ?? t('header.back')}
+                onPress={onBack}
+              />
+            </GlassSurface>
+          )}
+        </View>
+      )}
+      {/* The large title says the same, and one title is enough for a screen reader. */}
+      <Animated.View
+        style={[
+          styles.titles,
+          !isCentered && onBack === undefined && styles.titlesAtEdge,
+          titleStyle,
+        ]}
+        accessibilityElementsHidden={hasLargeTitle}
+        importantForAccessibility={hasLargeTitle ? 'no-hide-descendants' : 'auto'}
+      >
         <Text
           testID={testID ? `${testID}.title` : undefined}
           style={styles.title}
           variant="title"
           color={isOnColor ? 'onPrimary' : 'textPrimary'}
-          align="center"
+          align={align}
           numberOfLines={1}
           accessibilityRole="header"
         >
@@ -66,13 +83,13 @@ export function Header({
             style={styles.title}
             variant="caption"
             color={isOnColor ? 'onPrimary' : 'textSecondary'}
-            align="center"
+            align={align}
             numberOfLines={1}
           >
             {subtitle}
           </Text>
         )}
-      </View>
+      </Animated.View>
       <View style={[styles.slot, styles.end]}>
         {actions.length > 0 && (
           <GlassSurface interactive style={styles.buttons} solidStyle={null}>

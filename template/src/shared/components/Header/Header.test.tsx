@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -15,7 +16,21 @@ function WithNavigationBack() {
   return <Header title="Details" onBack={navigation.goBack} />;
 }
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('Header', () => {
+  it.each([
+    ['ios', 'in the middle, between two equal sides', 3],
+    ['android', 'at the start, with nothing before it', 2],
+  ] as const)('has its title on %s %s', async (os, _place, parts) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await renderWithProviders(<Header title="Profile" testID="header" />);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the bar has no role of its own
+    expect(screen.getByTestId('header').children).toHaveLength(parts);
+  });
+
   it('exposes the title as a header', async () => {
     await renderWithProviders(<Header title="Profile" />);
     expect(screen.getByRole('header', { name: 'Profile' })).toBeOnTheScreen();

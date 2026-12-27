@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import type { Edge } from 'react-native-safe-area-context';
 
 import type { SpacingKey } from '@theme/tokens';
@@ -14,6 +15,11 @@ export type ScreenProps = Readonly<{
    * last row clear.
    */
   preset?: ScreenPreset;
+  /**
+   * Title of the first screen of a tab, large above scrolling content (`preset="scroll"`). The title
+   * of the `Header` shows once this one has gone under it.
+   */
+  largeTitle?: string;
   /** Stays in place above scrolling content, normally a `Header`. */
   header?: ReactNode;
   /** Safe-area edges to inset; defaults to top and bottom. */
@@ -29,4 +35,11 @@ export type ScreenProps = Readonly<{
   /** Screen root testID, `<screen-kebab>-screen` (C14). */
   testID?: string;
   children?: ReactNode;
+}>;
+
+/** What a `Header` needs to show its title once the large one is gone. */
+export type LargeTitle = Readonly<{
+  scrollY: SharedValue<number>;
+  /** Height of the large title. */
+  height: SharedValue<number>;
 }>;
