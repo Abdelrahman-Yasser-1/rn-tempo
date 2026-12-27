@@ -3,15 +3,15 @@
 Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull request from an up-to-date `main` (amendment 52). Docs, specs and `ai/rules` ship with the task (amendment 53). Tick a box in the commit that completes the task.
 
 ## Phase A: the theme (`ws19/a-theme`)
-- [ ] T19.A0 (AC-13) Find what costs the frames: the same flow on the same day, with and without the text change of WS18, and with fewer parts in the list.
+- [x] T19.A0 (AC-13) Find what costs the frames: the same flow on the same day, with and without the text change of WS18, and with fewer parts in the list. Found: the extra room for letters costs nothing (58 and 57 frames with it, 57 and 57 without). The opening of the list is T19.D3.
 - [x] T19.A1 (AC-1) `shapes` in the theme, by platform, with a test for both. ADR-037.
 - [x] T19.A2 (AC-2) Page and content colours, in the four palettes. Every contrast test runs for both platforms.
 - [x] T19.A3 (AC-12) Room for Arabic in every text style. The large titles of phase D use `display`, which is big enough already.
 
 ## Phase B: controls (`ws19/b-controls`)
-- [ ] T19.B1 (AC-3, AC-4) Buttons and icon buttons: shape, size, press.
-- [ ] T19.B2 (AC-3) Fields, selects, pickers, one-time code, checkbox.
-- [ ] T19.B3 (AC-3) Chips, filter bar, segmented control, switch.
+- [x] T19.B1 (AC-3, AC-4) Buttons and icon buttons: shape, size, press.
+- [x] T19.B2 (AC-3) Fields, selects, pickers, one-time code, checkbox.
+- [x] T19.B3 (AC-3) Chips, filter bar, segmented control, switch.
 
 ## Phase C: content (`ws19/c-content`)
 - [ ] T19.C1 (AC-5) `ListGroup`, and rows with an icon on a coloured shape. Settings, Help and Profile use it.
