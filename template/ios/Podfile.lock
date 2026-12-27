@@ -2812,7 +2812,7 @@ PODS:
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - TrustKit (3.0.7)
-  - Unistyles (3.6.0):
+  - Unistyles (3.9.1):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -3346,7 +3346,7 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   TrustKit: 1050f3ce0595f8ed775f1237b7f590e3a4f93e91
-  Unistyles: 10d7129d2de2cae63e9054b413437ed6ce292c9e
+  Unistyles: 4583be4d2d72b147a4408e719eeb0bb70fa3e783
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
 PODFILE CHECKSUM: 655489ac7ba27176e17003edc06cd99151113907
