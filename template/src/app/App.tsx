@@ -17,6 +17,7 @@ import { initFormDrafts } from './bootstrap/initFormDrafts'; // @tempo-feature:d
 import { useSecurityStore } from './bootstrap/securityStore';
 import { useBootstrap, type BootstrapState } from './bootstrap/useBootstrap';
 import { AppProviders } from './providers/AppProviders';
+import { StartAnimation } from './providers/StartAnimation';
 import { UpdateNotice } from './providers/UpdateNotice';
 import { ForceUpdateScreen } from './screens/ForceUpdateScreen';
 import { MaintenanceScreen } from './screens/MaintenanceScreen';
@@ -76,8 +77,7 @@ function BlockedScreen({ state, retry }: Readonly<{ state: BootstrapState; retry
   }
 }
 
-function AppContent() {
-  const bootstrap = useBootstrap();
+function AppContent({ bootstrap }: Readonly<{ bootstrap: ReturnType<typeof useBootstrap> }>) {
   const runtimeCompromise = useSecurityStore((state) => state.compromisedReasons);
   const navigationTheme = useNavigationTheme();
   const { theme } = useAppTheme();
@@ -100,7 +100,7 @@ function AppContent() {
 
   // #region startup-gate
   if (bootstrap.status === 'loading') {
-    // The native splash is still visible; nothing to draw yet.
+    // The start screen is still visible; nothing to draw yet.
     return null;
   }
   if (runtimeCompromise.length > 0) {
@@ -123,11 +123,22 @@ function AppContent() {
   // #endregion startup-gate
 }
 
+function StartingApp() {
+  const bootstrap = useBootstrap();
+
+  return (
+    <>
+      <AppContent bootstrap={bootstrap} />
+      <StartAnimation status={bootstrap.status} />
+    </>
+  );
+}
+
 /** Application root: providers, then startup gate, then navigation. */
 export function App() {
   return (
     <AppProviders>
-      <AppContent />
+      <StartingApp />
     </AppProviders>
   );
 }

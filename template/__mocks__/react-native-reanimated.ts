@@ -84,6 +84,10 @@ export function withSpring<T>(toValue: T): T {
 }
 
 /** The value after the last step. */
+export function withDelay<T>(_delayMs: number, animation: T): T {
+  return animation;
+}
+
 export function withSequence<T>(...steps: readonly T[]): T | undefined {
   return steps.at(-1);
 }
