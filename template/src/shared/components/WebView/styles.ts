@@ -9,7 +9,8 @@ export const styles = StyleSheet.create((theme) => ({
   },
   webView: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    // Like a browser, also in the dark: a page without a background expects white behind its text.
+    backgroundColor: theme.palette.white,
   },
   track: {
     height: BAR_HEIGHT,
