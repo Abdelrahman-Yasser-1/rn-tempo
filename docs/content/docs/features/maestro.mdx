@@ -10,7 +10,10 @@ The `maestro` module adds [Maestro](https://docs.maestro.dev) flows for the main
 | Flow | What it proves |
 | --- | --- |
 | `auth-login` | A wrong password shows an error, the right one opens Home, and the session survives a restart |
+| `auth-forgot-password` | The code of the mail leads to a new password, and saving it leads back to Login |
+| `auth-register` | The form makes an account that can sign in (Android: an iPhone offers a password of its own there, in a sheet that Maestro cannot see) |
 | `auth-logout` | Signing out returns to Login, and a restart does not bring the session back |
+| `account-password` | A new account signs in and changes its password: a wrong current one is refused, the new one opens the app |
 | `items-browse` | The list loads its next page, search finds an item, and its details open (`samples` module) |
 | `items-change` | The list is sorted, an item gets a new title, and deleting it asks first (`samples` module) |
 | `profile-edit` | An empty name is rejected, a valid one is saved and shown |
