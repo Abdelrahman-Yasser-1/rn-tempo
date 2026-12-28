@@ -1,7 +1,7 @@
 {
   "title": "Standards",
   "description": "Lint rules, naming, commits and the other conventions the template enforces.",
-  "icon": "ruler",
+  "icon": "Ruler",
   "pages": [
     "index",
     "verification",

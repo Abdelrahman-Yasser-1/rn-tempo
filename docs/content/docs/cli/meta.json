@@ -1,7 +1,7 @@
 {
   "title": "CLI",
   "description": "Reference for create-tempo-app and the tempo command.",
-  "icon": "terminal",
+  "icon": "Terminal",
   "pages": [
     "index",
     "create-tempo-app",

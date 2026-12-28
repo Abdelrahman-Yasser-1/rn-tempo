@@ -1,7 +1,7 @@
 {
   "title": "Guides",
   "description": "Step-by-step guides for everyday tasks: env vars, translations, icons and release testing.",
-  "icon": "list-checks",
+  "icon": "ListChecks",
   "pages": [
     "index",
     "add-env-var",
