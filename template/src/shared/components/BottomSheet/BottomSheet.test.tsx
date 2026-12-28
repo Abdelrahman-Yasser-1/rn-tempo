@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { BackHandler, Text } from 'react-native';
 
 import { Button } from '@shared/components/Button';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -117,6 +117,26 @@ describe('BottomSheet', () => {
 
     await rerender(<BottomSheet visible={false} onClose={jest.fn()} />);
     expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes on the back button of Android, and then leaves the button to the page', async () => {
+    const dismiss = jest.spyOn(BottomSheetModal.prototype, 'dismiss');
+    const remove = jest.fn();
+    const listen = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove });
+    const { rerender } = await renderWithProviders(
+      <BottomSheet visible={false} onClose={jest.fn()} />,
+    );
+    // The page has listeners of its own.
+    listen.mockClear();
+
+    await rerender(<BottomSheet visible onClose={jest.fn()} />);
+    expect(listen).toHaveBeenCalledTimes(1);
+    dismiss.mockClear();
+    expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+
+    await rerender(<BottomSheet visible={false} onClose={jest.fn()} />);
+    expect(remove).toHaveBeenCalledTimes(1);
   });
 
   it('has no header or close button without a title', async () => {

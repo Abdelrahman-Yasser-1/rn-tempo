@@ -1,7 +1,5 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { useState } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { action } from 'storybook/actions';
 
 import { Button } from '@shared/components/Button';
@@ -14,25 +12,23 @@ function Stateful(args: BottomSheetProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <GestureHandlerRootView>
-      <BottomSheetModalProvider>
-        <Button
-          title="Open sheet"
-          onPress={() => {
-            setIsVisible(true);
-          }}
-        />
-        <BottomSheet
-          {...args}
-          visible={isVisible}
-          onClose={() => {
-            setIsVisible(false);
-          }}
-        >
-          <Text color="textSecondary">Sheet content sized to fit.</Text>
-        </BottomSheet>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
+    <>
+      <Button
+        title="Open sheet"
+        onPress={() => {
+          setIsVisible(true);
+        }}
+      />
+      <BottomSheet
+        {...args}
+        visible={isVisible}
+        onClose={() => {
+          setIsVisible(false);
+        }}
+      >
+        <Text color="textSecondary">Sheet content sized to fit.</Text>
+      </BottomSheet>
+    </>
   );
 }
 
