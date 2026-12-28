@@ -85,6 +85,19 @@ describe('fetchTemplate', () => {
     expect(await pathExists(path.join(dest, 'projectStructure.cache.json'))).toBe(false);
   });
 
+  it('leaves out what a test run or a Storybook build wrote, but not a source folder of the same name', async () => {
+    const dest = path.join(dir, 'app');
+    const template = path.join(dir, 'template');
+    for (const file of ['package.json', 'coverage/lcov.info', 'storybook-static/index.html', 'src/features/coverage/index.ts']) {
+      await mkdir(path.dirname(path.join(template, file)), { recursive: true });
+      await writeFile(path.join(template, file), '{}');
+    }
+    await fetchTemplate({ template, cliVersion: '0.0.0', dest, cwd: dir });
+    expect(await pathExists(path.join(dest, 'coverage'))).toBe(false);
+    expect(await pathExists(path.join(dest, 'storybook-static'))).toBe(false);
+    expect(await pathExists(path.join(dest, 'src/features/coverage/index.ts'))).toBe(true);
+  });
+
   it('rejects a local folder that is not a template', async () => {
     await expect(fetchTemplate({ template: dir, cliVersion: '0.0.0', dest: path.join(dir, 'x'), cwd: dir })).rejects.toThrow(/not found/);
   });
