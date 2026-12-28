@@ -1,5 +1,5 @@
 ---
-'create-tempo-app': patch
+'@rn-tempo/create-app': patch
 ---
 
-`create-tempo-app --without <modules>` also works with prompts: the named modules start unticked.
+`@rn-tempo/create-app --without <modules>` also works with prompts: the named modules start unticked.

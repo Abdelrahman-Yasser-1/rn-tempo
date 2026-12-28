@@ -129,7 +129,7 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --immutable
-      # `create-tempo-app` is an exact-pinned devDependency of generated projects (WS14), so the CLI comes
+      # `@rn-tempo/create-app` is an exact-pinned devDependency of generated projects (WS14), so the CLI comes
       # from the lockfile. Findings are non-blocking; a run that produced no report (exec error) fails.
       - name: Run tempo doctor
         run: |

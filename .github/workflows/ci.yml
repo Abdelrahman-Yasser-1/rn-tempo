@@ -38,7 +38,7 @@ jobs:
       - name: Install the template
         working-directory: template
         run: yarn install --immutable
-      - run: yarn workspace create-tempo-app test:e2e
+      - run: yarn workspace @rn-tempo/create-app test:e2e
 
   template-js:
     name: Template (typecheck, tests)

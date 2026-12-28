@@ -177,7 +177,7 @@ export async function configureFetchedProject(options: CreateOptions, templateSo
   const cms = options.cms ?? 'builtin';
   const finalJson: TempoJson = {
     ...current,
-    createdWith: `create-tempo-app@${options.cliVersion}`,
+    createdWith: `@rn-tempo/create-app@${options.cliVersion}`,
     features,
     ai: { tools: aiToolsFor(features), logPrompts: options.logPrompts ?? 'full' },
     ...(options.backend ? { backend: true, cms } : {}),

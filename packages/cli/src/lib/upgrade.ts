@@ -138,7 +138,7 @@ export async function upgrade(options: UpgradeOptions): Promise<UpgradeResult> {
   if (!requested && !options.template) {
     const latest = await latestRelease(cwd);
     if (latest.exitCode !== 0 || !latest.stdout.trim())
-      throw new CliError('Could not resolve the latest create-tempo-app release from npm.', { code: 'UPGRADE_LATEST_FAILED' });
+      throw new CliError('Could not resolve the latest @rn-tempo/create-app release from npm.', { code: 'UPGRADE_LATEST_FAILED' });
     requested = latest.stdout.trim();
   }
   const tmp = await mkdtemp(path.join(tmpdir(), 'tempo-upgrade-'));

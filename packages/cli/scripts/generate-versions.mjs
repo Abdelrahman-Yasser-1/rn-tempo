@@ -1,5 +1,5 @@
 // Embeds the exact versions of the sibling workspace packages into src/generated/versions.ts, so
-// `create-tempo-app` can rewrite the template's `link:` dependencies to exact published versions.
+// `@rn-tempo/create-app` can rewrite the template's `link:` dependencies to exact published versions.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

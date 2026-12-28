@@ -149,7 +149,7 @@ describe('tempo upgrade', () => {
     expect(await readFile(path.join(project, 'shared.md'), 'utf8')).toBe('AcmeShop updated\n');
     expect(await readFile(path.join(project, 'src/assets/icons/new icon.png'))).toEqual(Buffer.from([0, 1, 255]));
     await expect(readFile(path.join(project, 'removed.md'))).rejects.toMatchObject({ code: 'ENOENT' });
-    expect(await readTempoJson(project)).toMatchObject({ templateVersion: '1.0.0', createdWith: 'create-tempo-app@0.0.0' });
+    expect(await readTempoJson(project)).toMatchObject({ templateVersion: '1.0.0', createdWith: '@rn-tempo/create-app@0.0.0' });
   });
 
   it.skipIf(process.platform === 'win32')('AC-1: preserves relative symlink targets across temporary template copies', async () => {

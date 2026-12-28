@@ -37,7 +37,7 @@ export async function rewriteWorkspaceLinks(
 }
 
 /** Name of this CLI on npm; generated projects depend on it so `yarn tempo` works. */
-export const CLI_PACKAGE = 'create-tempo-app';
+export const CLI_PACKAGE = '@rn-tempo/create-app';
 
 /**
  * Adds the CLI as an exact-pinned devDependency (no range) so `yarn tempo ...` resolves the same

@@ -12,7 +12,7 @@ The app does not notice the difference. It asks the server's API, and the API as
 You need Docker. For a new project, name Strapi when you create it:
 
 ```sh
-npx create-tempo-app@next Demo --with-backend --cms strapi
+npx @rn-tempo/create-app@beta Demo --with-backend --cms strapi
 cd Demo/server
 yarn setup                                # writes the secrets of both sides
 docker compose --profile dev up --build

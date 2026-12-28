@@ -18,7 +18,7 @@ const shared = {
   cwd: { type: 'string', description: 'Folder' },
 } as const;
 
-const create = defineCommand({ meta: { name: 'create-tempo-app', description: 'Create an app' }, args: { ...shared } });
+const create = defineCommand({ meta: { name: 'create-app', description: 'Create an app' }, args: { ...shared } });
 const wash = defineCommand({
   meta: { name: 'wash', description: 'Wash things' },
   args: {
@@ -60,7 +60,7 @@ describe('gen-docs rendering', () => {
 
   it('lists every command and the shared options on the index page', () => {
     const block = renderIndex(commands);
-    expect(block).toContain('| [`create-tempo-app`](/docs/cli/create-tempo-app) | Create an app |');
+    expect(block).toContain('| [`@rn-tempo/create-app`](/docs/cli/create-app) | Create an app |');
     expect(block).toContain('| [`tempo wash`](/docs/cli/wash) | Wash things |');
     expect(block).toContain('| `-y, --yes` | Skip prompts |');
   });
@@ -79,12 +79,12 @@ describe('gen-docs pages', () => {
   const after = `${END}\n\n## Notes\n\nBy hand.`;
   beforeEach(async () => {
     ({ dir, cleanup } = await makeTempDir('tempo-gen-docs'));
-    for (const name of ['index', 'create-tempo-app', 'wash', 'group']) await writeFile(page(name), `${before}\nold\n${after}`);
+    for (const name of ['index', 'create-app', 'wash', 'group']) await writeFile(page(name), `${before}\nold\n${after}`);
   });
   afterEach(async () => cleanup());
 
   it('replaces the block only, and a second run changes nothing', async () => {
-    expect(syncPages({ commands, docsDir: dir })).toEqual(['index.mdx', 'create-tempo-app.mdx', 'wash.mdx', 'group.mdx']);
+    expect(syncPages({ commands, docsDir: dir })).toEqual(['index.mdx', 'create-app.mdx', 'wash.mdx', 'group.mdx']);
     const text = await readFile(page('wash'), 'utf8');
     expect(text).toBe(`${before}\n${renderCommand(commands[1]!)}\n${after}`);
     expect(syncPages({ commands, docsDir: dir })).toEqual([]);
@@ -118,7 +118,7 @@ describe('gen-docs pages', () => {
   });
 });
 
-it('the committed CLI pages match the CLI source (fix: yarn workspace create-tempo-app docs:gen)', async () => {
+it('the committed CLI pages match the CLI source (fix: yarn workspace @rn-tempo/create-app docs:gen)', async () => {
   const { stdout } = await promisify(execFile)(process.execPath, [SCRIPT, '--check']);
   expect(stdout).toContain('CLI docs are up to date');
 });

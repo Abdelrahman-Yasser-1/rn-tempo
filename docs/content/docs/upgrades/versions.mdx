@@ -10,11 +10,11 @@ Four numbers look alike in this project. This page says what each one means, the
 | Number | Where | Meaning |
 | --- | --- | --- |
 | Template version | `templateVersion` in `.tempo.json` | The template release your project was made from, or last upgraded to. |
-| CLI version | `create-tempo-app` in `package.json` | The tool. Each CLI version downloads the template tag with the same number. |
+| CLI version | `@rn-tempo/create-app` in `package.json` | The tool. Each CLI version downloads the template tag with the same number. |
 | Config package versions | `@rn-tempo/*` in `package.json` | Shared ESLint, Prettier, TypeScript and commitlint settings. |
 | App version | `version` in `package.json` | Your app. It has nothing to do with the template. |
 
-The first three always have the same number, because they are released together. So `create-tempo-app` 1.2.0 downloads the template from the Git tag `v1.2.0`.
+The first three always have the same number, because they are released together. So `@rn-tempo/create-app` 1.2.0 downloads the template from the Git tag `v1.2.0`.
 
 ## Semver in one line each
 
@@ -45,7 +45,7 @@ It looks like this:
 Add the `stories` option to `createConfig`: shared components must ship a story only when it is on.
 ```
 
-A change in `template/` needs a changeset too. Pick `create-tempo-app` for it: a new CLI version is what brings a new template to people.
+A change in `template/` needs a changeset too. Pick `@rn-tempo/create-app` for it: a new CLI version is what brings a new template to people.
 
 ## Make a release
 
@@ -59,7 +59,7 @@ On a new branch from `main`, run:
 yarn version:packages
 ```
 
-It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a version that people should try before the real one, run `yarn changeset pre enter next` first. The version then ends in `-next.0`, and npm gets it under the tag `next`, which the commands in these docs use.
+It raises all versions, writes the changelogs, deletes the changesets and gives the template the same version. For a version that people should try before the real one, run `yarn changeset pre enter beta` first. The version then ends in `-beta.0`, and npm gets it under the tag `beta`, which the commands in these docs use.
 
 Open a pull request with the result and merge it.
 
@@ -72,12 +72,12 @@ yarn release
 git push --follow-tags
 ```
 
-`yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx create-tempo-app` cannot download the template.
+`yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx @rn-tempo/create-app` cannot download the template.
 
 ### 3. Check it
 
 ```bash
-npx create-tempo-app@latest Demo   # or @next for a version to try
+npx @rn-tempo/create-app@latest Demo   # or @beta for a version to try
 ```
 
 For the real version, run `yarn changeset pre exit`, then start again at step 1.

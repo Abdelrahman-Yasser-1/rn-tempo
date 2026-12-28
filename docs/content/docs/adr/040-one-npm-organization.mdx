@@ -1,0 +1,23 @@
+---
+title: "ADR-040: Every package is in one npm organization"
+description: "The CLI is @rn-tempo/create-app, next to the shared configs"
+---
+
+- **Status:** accepted · 2026-12-28
+- **Extends:** [ADR-007](/docs/adr/007-own-cli-feature-markers)
+
+## Context
+
+The shared configs were always `@rn-tempo/*`, but the CLI was to be `create-tempo-app`, outside the organization. The owner asked for all packages in the `rn-tempo` organization on npm. A name on npm is forever, and the name of the template may still change.
+
+## Decision
+
+- The CLI is `@rn-tempo/create-app`. `npx @rn-tempo/create-app Demo` makes a project, and so do `npm create @rn-tempo/app Demo` and `yarn create @rn-tempo/app Demo`. The command `tempo` keeps its name.
+- `createdWith` in `.tempo.json` starts with the new name. The schema still accepts the old one, because projects made from a clone have it.
+- New projects trust `@rn-tempo/*` in `.yarnrc.yml`. Yarn refuses packages that are younger than a day, so without this nobody could install a project on the day of a release.
+
+## Consequences
+
+- Only a member of the organization can publish a package with these names, so nobody can take one that we did not think of.
+- Older decisions and specs still say `create-tempo-app`.
+- A project made from a clone before this change has the old name in `package.json`. Make it again, or change the name in `scripts.tempo` and `devDependencies`.

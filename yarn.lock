@@ -2627,6 +2627,29 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@rn-tempo/create-app@workspace:packages/cli":
+  version: 0.0.0-use.local
+  resolution: "@rn-tempo/create-app@workspace:packages/cli"
+  dependencies:
+    "@clack/prompts": "npm:1.8.1"
+    "@rn-tempo/contracts": "workspace:*"
+    "@types/node": "npm:24.19.2"
+    ajv: "npm:8.20.0"
+    ajv-formats: "npm:3.0.1"
+    citty: "npm:0.2.2"
+    execa: "npm:10.2.1"
+    giget: "npm:3.3.1"
+    magicast: "npm:0.5.5"
+    tsdown: "npm:0.23.2"
+    typescript: "npm:6.0.3"
+    vite: "npm:8.3.7"
+    vitest: "npm:5.0.5"
+  bin:
+    create-app: dist/create.mjs
+    tempo: dist/tempo.mjs
+  languageName: unknown
+  linkType: soft
+
 "@rn-tempo/eslint-config@workspace:packages/eslint-config":
   version: 0.0.0-use.local
   resolution: "@rn-tempo/eslint-config@workspace:packages/eslint-config"
@@ -5069,29 +5092,6 @@ __metadata:
   checksum: 10c0/132d32863c0b3d9ace7010a10011e09089532b36e3b11e02004d671dcbd8b8f2f16293b82d510d9c15890f30358baf8722127c7b1c011449c90b6a178f9c6594
   languageName: node
   linkType: hard
-
-"create-tempo-app@workspace:packages/cli":
-  version: 0.0.0-use.local
-  resolution: "create-tempo-app@workspace:packages/cli"
-  dependencies:
-    "@clack/prompts": "npm:1.8.1"
-    "@rn-tempo/contracts": "workspace:*"
-    "@types/node": "npm:24.19.2"
-    ajv: "npm:8.20.0"
-    ajv-formats: "npm:3.0.1"
-    citty: "npm:0.2.2"
-    execa: "npm:10.2.1"
-    giget: "npm:3.3.1"
-    magicast: "npm:0.5.5"
-    tsdown: "npm:0.23.2"
-    typescript: "npm:6.0.3"
-    vite: "npm:8.3.7"
-    vitest: "npm:5.0.5"
-  bin:
-    create-tempo-app: dist/create.mjs
-    tempo: dist/tempo.mjs
-  languageName: unknown
-  linkType: soft
 
 "cross-spawn@npm:^7.0.6":
   version: 7.0.6

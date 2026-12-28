@@ -1,14 +1,17 @@
-# create-tempo-app
+# @rn-tempo/create-app
 
-The RN-TEMPO command line: `create-tempo-app` scaffolds a project from the template, and `tempo` manages it afterwards (generators, environments, icons, feature add/remove, cleanup and health checks).
+Makes a React Native app from the RN-TEMPO template: sign-in, navigation, theming, five languages with right-to-left, tests, and the modules that you choose. After that, `tempo` manages the project: it writes screens and components, and adds or removes environments and modules.
 
 ```sh
-npx create-tempo-app MyApp          # interactive
-npx create-tempo-app MyApp --yes    # defaults, no prompts
+npx @rn-tempo/create-app@beta MyApp          # asks you
+npx @rn-tempo/create-app@beta MyApp --yes    # the defaults, no questions
+cd MyApp
 yarn tempo --help
 ```
 
-Every command accepts `--yes` (defaults, no prompts), `--json` (one JSON result on stdout, logs on stderr; see the [CLI docs](../../docs/content/docs/cli/index.mdx)) and `--cwd <dir>`.
+You need Node 24 and what [React Native needs](https://reactnative.dev/docs/set-up-your-environment). It is a beta: things can still change before 1.0.0. Everything is in the [docs](https://rn-tempo-docs.vercel.app/docs/getting-started/create-project).
+
+Every command accepts `--yes` (defaults, no prompts), `--json` (one JSON result on stdout, logs on stderr; see the [CLI docs](https://rn-tempo-docs.vercel.app/docs/cli)) and `--cwd <dir>`.
 
 ## Modules
 

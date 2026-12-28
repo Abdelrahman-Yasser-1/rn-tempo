@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://unpkg.com/@rn-tempo/contracts/schemas/tempo.schema.json",
   "title": "RN-TEMPO project metadata (.tempo.json)",
-  "description": "Written by create-tempo-app; read by `tempo doctor`, `tempo upgrade`, `tempo env` and the AI scripts (contract C8).",
+  "description": "Written by @rn-tempo/create-app; read by `tempo doctor`, `tempo upgrade`, `tempo env` and the AI scripts (contract C8).",
   "type": "object",
   "additionalProperties": false,
   "required": ["templateVersion", "createdWith", "app", "envs", "features", "ai"],
   "properties": {
     "$schema": { "type": "string" },
     "templateVersion": { "$ref": "#/$defs/semver" },
-    "createdWith": { "type": "string", "pattern": "^create-tempo-app@" },
+    "createdWith": { "type": "string", "pattern": "^(@rn-tempo/create-app|create-tempo-app)@" },
     "app": {
       "type": "object",
       "additionalProperties": false,
@@ -52,11 +52,11 @@
     },
     "backend": {
       "type": "boolean",
-      "description": "The project has a server in `server/` (create-tempo-app --with-backend). `tempo upgrade` then updates it too."
+      "description": "The project has a server in `server/` (@rn-tempo/create-app --with-backend). `tempo upgrade` then updates it too."
     },
     "cms": {
       "enum": ["builtin", "strapi"],
-      "description": "Where the team writes content, in a project with a server (create-tempo-app --cms): in the portal, or in Strapi in `server/strapi/`. Missing means builtin."
+      "description": "Where the team writes content, in a project with a server (@rn-tempo/create-app --cms): in the portal, or in Strapi in `server/strapi/`. Missing means builtin."
     }
   },
   "$defs": {

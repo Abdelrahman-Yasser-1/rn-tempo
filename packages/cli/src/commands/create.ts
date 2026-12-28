@@ -49,7 +49,7 @@ async function promptFeatures(manifests: ManifestMap, defaults: readonly Feature
 }
 
 export default defineCommand({
-  meta: { name: 'create-tempo-app', version: CLI_VERSION, description: 'Create an RN-TEMPO app from the template' },
+  meta: { name: 'create-app', version: CLI_VERSION, description: 'Create an RN-TEMPO app from the template' },
   args: {
     ...commonArgs,
     name: { type: 'positional', description: 'App name in PascalCase, e.g. MyApp', required: false },
@@ -74,7 +74,7 @@ export default defineCommand({
       if (cms === 'strapi' && noServer) {
         throw new CliError('--cms strapi needs --with-backend: Strapi is a part of the server.', { code: 'CMS_NEEDS_BACKEND' });
       }
-      if (interactive) intro(`create-tempo-app v${CLI_VERSION}`);
+      if (interactive) intro(`@rn-tempo/create-app v${CLI_VERSION}`);
 
       let name = args.name;
       if (!name && interactive) {
@@ -86,7 +86,7 @@ export default defineCommand({
           }),
         );
       }
-      if (!name) throw new CliError('Missing app name. Usage: create-tempo-app <Name> [--yes]', { code: 'MISSING_NAME' });
+      if (!name) throw new CliError('Missing app name. Usage: @rn-tempo/create-app <Name> [--yes]', { code: 'MISSING_NAME' });
       if (!isValidAppName(name)) throw new CliError(`Invalid app name "${name}": use PascalCase letters and digits, e.g. MyApp`, { code: 'INVALID_NAME' });
 
       let displayName = args['display-name'] ?? defaultDisplayName(name);

@@ -6,7 +6,7 @@ describe('toNpm', () => {
     expect(toNpm('install')).toBe('npm install');
     expect(toNpm('add zod')).toBe('npm install zod');
     expect(toNpm('remove zod')).toBe('npm uninstall zod');
-    expect(toNpm('dlx create-tempo-app Demo')).toBe('npx create-tempo-app Demo');
+    expect(toNpm('dlx @rn-tempo/create-app Demo')).toBe('npx @rn-tempo/create-app Demo');
   });
 
   it('runs anything else as an npm script', () => {
