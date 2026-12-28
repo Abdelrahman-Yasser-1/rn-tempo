@@ -48,7 +48,7 @@ A release build has none of this. `yarn verify:bundle` fails if a story ever get
 
    <CommandTabs yarn="ios:dev" />
 
-The phone shows the list of stories instead of the app. The bar above each story switches light and dark, the palette, the text size, and English or Arabic. Arabic also mirrors the layout.
+The phone shows the list of stories instead of the app. The two rows above each story choose the view (one, all themes or all languages), the theme, the language and the text size. Swipe a row to see the rest of it. Arabic also mirrors the layout.
 
 To go back to the app, stop Metro and run `yarn start`.
 
@@ -98,7 +98,7 @@ The preview inside the app does not use Storybook. In a development build Metro 
 
 ## How to change it
 
-- **Add a control to the bar:** edit `StoryFrame` in `preview.tsx`.
+- **Add a control to the bar:** edit `StoryFrame` in `.rnstorybook/preview.tsx`.
 - **Look for stories in another folder:** edit `stories` in `main.ts`, then run `yarn storybook:generate`.
 - **Add an on-device add-on:** install it and add it to `deviceAddons` in `main.ts`.
 

@@ -13,7 +13,7 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T20.B4 (AC-10) The module `storybook` owns all of it. Docs page with pictures.
 
 ## Phase C: Storybook on the phone (`ws20/c-storybook`)
-- [ ] T20.C1 (AC-7) The three views and all five languages in the bar.
+- [x] T20.C1 (AC-7) The three views and all five languages in the bar.
 
 ## Phase D: the website (`ws20/d-web`)
 - [ ] T20.D1 (AC-8) The packages, in a commit of their own, and one command each to run and to build.
