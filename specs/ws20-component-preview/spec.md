@@ -48,6 +48,8 @@ Tried with development builds on an iPhone simulator and an Android emulator, no
 | Does a sheet have the theme of its example? | Yes in the view of one theme, because the whole page has it. A tile does not open sheets |
 | Is an Arabic tile mirrored? | Yes: the layout, the arrows and the text of fields. Not a sheet, and not the line height |
 
+All 125 components were then looked at in all themes on the iPhone. One was wrong: the background of `Screen` came from a view of another library, which a `ScopedTheme` does not reach. It now takes the colour from the theme itself.
+
 So the view of all themes needs Unistyles 3.9.1. That upgrade is a pull request of its own, and the owner decides about it. Without it the page has two views: one theme, and all languages.
 
 ## Out of scope
