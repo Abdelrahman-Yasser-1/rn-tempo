@@ -1,15 +1,44 @@
 ---
 title: Storybook
-description: Opens every shared component on its own, on a phone or simulator, without starting the app.
+description: Shows every component on its own, inside the app or in Storybook, in every theme and language.
 ---
 
 <FeatureBadge name="storybook" />
 
-Storybook shows your components one at a time, outside the app. Use it to build a component or to check it in every theme, text size and direction. Each example is called a **story**.
+This module shows your components one at a time, so you can build one or check it in every theme, text size and direction. Each example is called a **story**, and there are two ways to see it:
 
-It is on by default and uses `@storybook/react-native` 10.7.
+| Where | Best for |
+| --- | --- |
+| **Inside the app**, from the debug menu | A quick look at one component in all themes or all languages, while the app runs |
+| **Storybook**, in place of the app | Changing the props of a component by hand |
 
-## How to use it
+Both read the same `*.stories.tsx` files. The module is on by default and uses `@storybook/react-native` 10.7.
+
+## See the components inside the app
+
+Open the [debug menu](/docs/architecture/debug-menu) of a development build and choose **Open components**, or open the link `tempo-dev://debug/components`. The list has every component that has a story file. Search it by name, then open one.
+
+![The Button in all themes, one example in a dark theme, and one example in all languages](/images/component-preview.webp)
+
+The page of a component has its examples on top, and three views:
+
+| View | What it shows |
+| --- | --- |
+| **One** | One example in the theme and the language you choose. You can use it: type, press, open its sheet |
+| **Themes** | The same example in all eight themes |
+| **Languages** | The same example in all five languages. Arabic is mirrored |
+
+Tap a tile to open it in the view **One**. The text size works in all three views.
+
+Nothing here is saved. When you close the page, the app has your own theme and text size again.
+
+<Callout title="Arabic beside another language is close, not exact" type="info">
+  React Native has one direction for the whole app. The page mirrors an Arabic example by itself, but a sheet keeps the language and the direction of the app, and lines of text keep the height of its language. To see Arabic exactly as people do, change the language of the app.
+</Callout>
+
+A release build has none of this. `yarn verify:bundle` fails if a story ever gets into a release.
+
+## Use Storybook
 
 1. Stop Metro if it is running, then start it in Storybook mode:
 
@@ -44,11 +73,17 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 ```
 
-`title` is the place in the list, and `args` are the props you can change on the phone. Every shared component needs a story: ESLint reports a missing one.
+`title` is the place in the list of Storybook, and `args` are the props you can change on the phone. Every shared component needs a story: ESLint reports a missing one.
+
+For a component that fills the whole screen, add `parameters: { layout: 'fullscreen' }`. The page inside the app then gives it the height of a screen.
+
+The page inside the app reads `args`, `render` and that parameter only. A `play` function, a loader or a decorator of a story runs in Storybook, not there.
 
 ## How it works
 
 `metro.config.js` wraps the Metro config with `withStorybook`. When the environment variable `STORYBOOK_ENABLED` is `true`, Metro replaces the app's first file with Storybook's. When it is not, no Storybook code is in the bundle.
+
+The preview inside the app does not use Storybook. In a development build Metro collects the story files (`require.context` in `src/features/component-preview/utils/storyFiles.ts`), and a small reader draws them. A new story file shows up without a list to update.
 
 <Callout title="Use the command, not the env file" type="info">
   `yarn storybook` sets the variable for Metro. `STORYBOOK_ENABLED` in `.env.dev` does not start Storybook.
@@ -71,4 +106,4 @@ export const Playground: Story = {};
 
 <CommandTabs yarn="tempo feature remove storybook" npm="npx tempo feature remove storybook" />
 
-This deletes `.rnstorybook/`, every `*.stories.tsx` file, the packages, the two scripts and the env key, then runs `pod install`. ESLint stops asking for stories.
+This deletes `.rnstorybook/`, the component preview, every `*.stories.tsx` file, the packages, the two scripts and the env key, then runs `pod install`. ESLint stops asking for stories.

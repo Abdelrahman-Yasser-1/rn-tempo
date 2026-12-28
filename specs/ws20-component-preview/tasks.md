@@ -7,10 +7,10 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T20.A2 (AC-3) `useRtl` follows a part of the screen with its own direction. The text of fields and the text aligned to the end follow it too.
 
 ## Phase B: the screen in the app (`ws20/b-app`)
-- [ ] T20.B1 (AC-1) The reader of story files, the list by group and the search.
-- [ ] T20.B2 (AC-1, AC-6) Metro finds the story files in a development build without Storybook. A release has none of them, and `yarn verify:bundle` checks it.
-- [ ] T20.B3 (AC-2, AC-4, AC-5) The page of a component: one theme, all themes, all languages, the text size. A broken example shows its error in its tile.
-- [ ] T20.B4 (AC-10) The module `storybook` owns all of it. Docs page with pictures.
+- [x] T20.B1 (AC-1) The reader of story files, the list by group and the search.
+- [x] T20.B2 (AC-1, AC-6) Metro finds the story files in a development build without Storybook. A release has none of them, and `yarn verify:bundle` checks it.
+- [x] T20.B3 (AC-2, AC-4, AC-5) The page of a component: one theme, all themes, all languages, the text size. A broken example shows its error in its tile.
+- [x] T20.B4 (AC-10) The module `storybook` owns all of it. Docs page with pictures.
 
 ## Phase C: Storybook on the phone (`ws20/c-storybook`)
 - [ ] T20.C1 (AC-7) The three views and all five languages in the bar.
