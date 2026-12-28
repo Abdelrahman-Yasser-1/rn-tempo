@@ -1,6 +1,6 @@
 {
   "name": "@rn-tempo/eslint-config",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.0",
   "description": "Shared ESLint flat config for RN-TEMPO projects: TypeScript, React Native, quality rules and architecture boundaries.",
   "keywords": [
     "eslint",
