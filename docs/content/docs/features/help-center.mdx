@@ -44,13 +44,13 @@ It sends `POST /support/messages`:
 | Answer | What the person sees |
 | --- | --- |
 | 200 | A short confirmation, and the screen before |
-| 422 | The form says that something is wrong. It checks the same rules before it sends |
+| 400 | The form says that something is wrong. It checks the same rules before it sends |
 | 429 with `Retry-After` | In how many minutes to try again |
 | No connection | The form says so at once. The message never waits and goes out later |
 
 The text stays in the form whenever sending fails. Leaving with a text that was not sent asks first.
 
-The local backend checks a message like the server does and then forgets it. It takes five tries in an hour from one person.
+The local backend checks a message with the `request` rules of its route and then forgets it. Unlike the server, it takes a text of only spaces, which the form never sends. It takes five tries in an hour from one person.
 
 ## Change it
 
