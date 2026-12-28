@@ -1,18 +1,19 @@
 ---
 title: Storybook
-description: Shows every component on its own, inside the app or in Storybook, in every theme and language.
+description: Shows every component on its own, in every theme and language. Inside the app, in Storybook, or as a website.
 ---
 
 <FeatureBadge name="storybook" />
 
-This module shows your components one at a time, so you can build one or check it in every theme, text size and direction. Each example is called a **story**, and there are two ways to see it:
+This module shows your components one at a time, so you can build one or check it in every theme, text size and direction. Each example is called a **story**, and there are three ways to see it:
 
 | Where | Best for |
 | --- | --- |
 | **Inside the app**, from the debug menu | A quick look at one component in all themes or all languages, while the app runs |
-| **Storybook**, in place of the app | Changing the props of a component by hand |
+| **Storybook**, in place of the app | Changing the props of a component by hand on a phone |
+| **A website**, in a browser | Showing the components to people who have no phone build, such as designers |
 
-Both read the same `*.stories.tsx` files. The module is on by default and uses `@storybook/react-native` 10.7.
+All three read the same `*.stories.tsx` files. The module is on by default and uses `@storybook/react-native` 10.7.
 
 ## See the components inside the app
 
@@ -79,6 +80,31 @@ For a component that fills the whole screen, add `parameters: { layout: 'fullscr
 
 The page inside the app reads `args`, `render` and that parameter only. A `play` function, a loader or a decorator of a story runs in Storybook, not there.
 
+## Storybook as a website
+
+<CommandTabs yarn="storybook:web" />
+
+This opens the same stories in a browser, with no phone and no simulator. The bar on top has the same choices: view, theme, language and text size. Below a story you can change its props.
+
+To put it online, build it and upload the folder `storybook-static/` to any host for static files:
+
+```bash
+yarn storybook:web:build    # writes storybook-static/
+yarn storybook:web:check    # opens every story in Chrome and reports the ones with an error
+```
+
+The check needs Chrome on the computer. If it does not find it, set `CHROME_PATH`. Your CI does not run these two commands. Add them to a job if you publish the website.
+
+<Callout title="The website is close to the app, not the same" type="warn">
+  A browser draws text, shadows and lists in its own way. A map, a web page and the wheel for dates show a box with their name, and Liquid Glass is a plain surface. Check the final look on a phone.
+</Callout>
+
+The website never reads your `.env` files. It has made-up values of its own in `.storybook/stand-ins/config.ts`, so nothing of your files gets into it.
+
+**When a new package breaks the website:** the package needs a phone. Add a small file in `.storybook/stand-ins/` with the same exports, then one line for it in the list of `.storybook/main.ts`.
+
+**A story that has to fail**, such as the one of `ErrorBoundary`, gets `tags: ['throws']`. The check then expects its error.
+
 ## How it works
 
 `metro.config.js` wraps the Metro config with `withStorybook`. When the environment variable `STORYBOOK_ENABLED` is `true`, Metro replaces the app's first file with Storybook's. When it is not, no Storybook code is in the bundle.
@@ -98,7 +124,7 @@ The preview inside the app does not use Storybook. In a development build Metro 
 
 ## How to change it
 
-- **Add a control to the bar:** edit `StoryFrame` in `.rnstorybook/preview.tsx`.
+- **Add a control to the bar:** edit `StoryFrame` in `.rnstorybook/preview.tsx`, and `globalTypes` in `.storybook/preview.tsx` for the website.
 - **Look for stories in another folder:** edit `stories` in `main.ts`, then run `yarn storybook:generate`.
 - **Add an on-device add-on:** install it and add it to `deviceAddons` in `main.ts`.
 
@@ -106,4 +132,4 @@ The preview inside the app does not use Storybook. In a development build Metro 
 
 <CommandTabs yarn="tempo feature remove storybook" npm="npx tempo feature remove storybook" />
 
-This deletes `.rnstorybook/`, the component preview, every `*.stories.tsx` file, the packages, the two scripts and the env key, then runs `pod install`. ESLint stops asking for stories.
+This deletes `.rnstorybook/`, `.storybook/`, the component preview, every `*.stories.tsx` file, the packages, the scripts and the env key, then runs `pod install`. ESLint stops asking for stories.

@@ -52,8 +52,9 @@ To add an alias, add one line to `paths`, then restart Metro with an empty cache
 <AnnotatedCode file="template/eslint.config.mjs">
   <Note line={10}>Give each new runtime dependency an entry here.</Note>
   <Note line={14}>Folders ESLint skips: native projects, generated files and test flows.</Note>
-  <Note line={31}>Turns on the folder and import rules.</Note>
-  <Note line={32}>Asks for a Storybook story for every shared component.</Note>
+  <Note line={32}>Turns on the folder and import rules.</Note>
+  <Note line={33}>Asks for a Storybook story for every shared component.</Note>
+  <Note line={42}>Softer rules for the files that take the place of a phone package on the website of components.</Note>
 </AnnotatedCode>
 
 [Lint rules](/docs/standards/lint-rules) explains the rules, and [Boundaries](/docs/architecture/boundaries) shows which folder may import which.
@@ -69,7 +70,7 @@ To add an alias, add one line to `paths`, then restart Metro with an empty cache
 
 <AnnotatedCode file="template/knip.json">
   <Note line={3}>Knip starts from these files and follows every import. What it never reaches is reported as unused.</Note>
-  <Note line={12}>Packages used in a way Knip cannot see.</Note>
+  <Note line={13}>Packages used in a way Knip cannot see.</Note>
 </AnnotatedCode>
 
 If Knip reports something you do need, first check that it is really imported. Add it to an ignore list only when the use is invisible to Knip, such as a native-only package.
