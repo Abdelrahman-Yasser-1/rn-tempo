@@ -14,10 +14,9 @@ export function findCountry(iso2: string | undefined): Country | undefined {
 
 /** Countries sorted by their name in the given language. */
 export function sortCountries(countries: readonly Country[], language: string): Country[] {
-  const locale = language.startsWith('ar') ? 'ar' : 'en';
-  return [...countries].sort((a, b) =>
-    countryName(a, language).localeCompare(countryName(b, language), locale),
-  );
+  // One sorter for the whole list: on Android, `localeCompare` makes a new one for every two names.
+  const { compare } = new Intl.Collator(language.startsWith('ar') ? 'ar' : 'en');
+  return [...countries].sort((a, b) => compare(countryName(a, language), countryName(b, language)));
 }
 
 /**
