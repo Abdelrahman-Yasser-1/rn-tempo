@@ -1,6 +1,6 @@
 {
   "name": "@rn-tempo/create-app",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.0",
   "description": "Create RN-TEMPO React Native apps and manage them with the tempo CLI.",
   "keywords": [
     "react-native",

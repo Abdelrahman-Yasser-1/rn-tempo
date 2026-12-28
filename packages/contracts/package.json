@@ -1,6 +1,6 @@
 {
   "name": "@rn-tempo/contracts",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.0",
   "description": "Shared contracts for RN-TEMPO: JSON schemas (.tempo.json, feature manifests, AI session logs) and feature-marker syntax.",
   "keywords": [
     "react-native",

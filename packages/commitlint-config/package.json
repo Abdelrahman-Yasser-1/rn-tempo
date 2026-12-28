@@ -1,6 +1,6 @@
 {
   "name": "@rn-tempo/commitlint-config",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.0",
   "description": "Shared commitlint config for RN-TEMPO projects: Conventional Commits and required scopes.",
   "keywords": [
     "commitlint",
