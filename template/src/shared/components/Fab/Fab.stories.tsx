@@ -7,6 +7,8 @@ const meta = {
   title: 'Actions/Fab',
   component: Fab,
   args: { icon: 'plus', accessibilityLabel: 'Add item', onPress: action('onPress') },
+  // It sits in a corner of the screen.
+  parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof Fab>;
 
 export default meta;
