@@ -17,7 +17,13 @@ Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, pag
 
 ## First page
 
-`src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. After the first release on npm, replace the first steps with `npx create-tempo-app`.
+`src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. Its modules come from the real code (`src/lib/modules.ts` reads the markers in `template/src/navigation/stacks.ts`), so a change there changes the page. After the first release on npm, replace the first steps with `npx create-tempo-app`.
+
+## Motion
+
+`<Flow label="…" steps={[{ title, text }]} />` draws steps that happen one after the other. Use it where the order matters, with three to five steps and a few words each. The steps light up once, and all the words are always there.
+
+Everything that moves is in `src/app/global.css` and `src/components/home/use-motion.ts`. It moves once or when a person asks, and stands still for a person who chose less motion in the system.
 
 ## Deploy on Vercel
 
