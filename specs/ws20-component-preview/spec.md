@@ -63,7 +63,7 @@ Every component was opened in all themes on an iPhone simulator and an Android e
 | A shake on the page opened a second debug menu | The two pages count as part of the menu |
 | The icons and the year list logged an error, and the icons stopped the app for 7 to 16 seconds | The icons come 48 at a time. The year list says that it scrolls by itself |
 | A dark tile with a whole page made the status bar white on a light page | The status bar follows the page |
-| The back button of Android closed the page under an open sheet, in the whole app | An open sheet takes the button |
+| The back button of Android closed the page under an open sheet, in the whole app | Every sheet takes the button while it is open (`useSheetBackButton`) |
 | Android needed 0.7 to 0.8 seconds to sort the countries, for every phone field | One sorter for the list, not one for every two names |
 
 ## Out of scope

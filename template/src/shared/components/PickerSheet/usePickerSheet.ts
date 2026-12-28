@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { useLatest } from '@shared/hooks';
+import { useLatest, useSheetBackButton } from '@shared/hooks';
 
 import type { PickerSheetProps } from './types';
 
@@ -39,6 +39,8 @@ export function usePickerSheet({
       sheetRef.current?.dismiss();
     }
   }, [isVisible]);
+
+  useSheetBackButton(sheetRef, isVisible);
 
   const onDismissPress = useCallback(() => {
     sheetRef.current?.dismiss();
