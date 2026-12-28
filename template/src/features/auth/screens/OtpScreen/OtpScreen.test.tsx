@@ -2,10 +2,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
+import { forgotPassword } from '@features/auth/api/auth.api';
 import { toast } from '@services/toast/toast';
 import { actAsync } from '@test-utils/act';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { mockUser } from '@test-utils/seed';
 
 import { OtpScreen } from './OtpScreen';
 
@@ -23,7 +25,7 @@ beforeEach(() => {
   mockNavigation.reset.mockClear();
 });
 
-const TARGET = 'emily@example.test';
+const TARGET = mockUser.email;
 
 async function renderOtp(purpose: 'register' | 'reset-password' = 'reset-password') {
   const props = {
@@ -133,6 +135,7 @@ describe('OtpScreen', () => {
   });
 
   test('AC-10: a right reset code opens the new password screen', async () => {
+    await forgotPassword({ email: TARGET });
     await renderOtp('reset-password');
 
     await fireEvent.changeText(codeField(), '123456');

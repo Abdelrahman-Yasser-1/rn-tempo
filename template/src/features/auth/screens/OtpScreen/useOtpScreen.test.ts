@@ -1,11 +1,13 @@
 import { act, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
+import { forgotPassword } from '@features/auth/api/auth.api';
 import { OTP_RESEND_SECONDS } from '@features/auth/constants';
 import { toast } from '@services/toast/toast';
 import { actAsync } from '@test-utils/act';
 import { server } from '@test-utils/msw/server';
 import { renderHookWithProviders } from '@test-utils/renderWithProviders';
+import { mockUser } from '@test-utils/seed';
 
 import { useOtpScreen } from './useOtpScreen';
 
@@ -17,7 +19,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
 }));
 
-const TARGET = 'emily@example.test';
+const TARGET = mockUser.email;
 const LOGIN_RESET = { index: 0, routes: [{ name: 'Login' }] };
 
 const routeFor = (params: unknown) => ({ key: 'Otp', name: 'Otp', params }) as unknown as OtpRoute;
@@ -48,7 +50,7 @@ describe('useOtpScreen', () => {
     const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
 
     expect(result.current.isValid).toBe(true);
-    expect(result.current.maskedTarget).toBe('\u2066e****@example.test\u2069');
+    expect(result.current.maskedTarget).toBe('\u2066e************@x.dummyjson.com\u2069');
     expect(result.current.code).toBe('');
     expect(result.current.cooldownRemaining).toBe(OTP_RESEND_SECONDS);
     expect(result.current.isCooldownRunning).toBe(true);
@@ -92,6 +94,7 @@ describe('useOtpScreen', () => {
   });
 
   test('AC-10: a correct reset code leads to the new password, and leaves the input empty', async () => {
+    await forgotPassword({ email: TARGET });
     const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
     await actAsync(() => {
       result.current.onChangeCode('123456');

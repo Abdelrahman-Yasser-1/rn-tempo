@@ -2,9 +2,11 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
+import { forgotPassword } from '@features/auth/api/auth.api';
 import { toast } from '@services/toast/toast';
 import { server } from '@test-utils/msw/server';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { mockUser } from '@test-utils/seed';
 
 import { ResetPasswordScreen } from './ResetPasswordScreen';
 
@@ -37,7 +39,7 @@ async function renderResetPassword() {
     route: {
       key: 'ResetPassword',
       name: 'ResetPassword',
-      params: { email: 'emily@example.test', code: '123456' },
+      params: { email: mockUser.email, code: '123456' },
     },
   } as unknown as Props;
   const view = await renderWithProviders(<ResetPasswordScreen {...props} />);
@@ -59,6 +61,7 @@ describe('ResetPasswordScreen', () => {
   });
 
   test('AC-11: a new password goes back to Login', async () => {
+    await forgotPassword({ email: mockUser.email });
     const { user } = await renderResetPassword();
 
     await user.type(screen.getByLabelText('New password'), 'new-horse-22');

@@ -3,6 +3,7 @@
   "port": 8555,
   "https": true,
   "auth": {
+    "loginFailureStatus": 401,
     "seedUsers": [
       {
         "username": "emilys",
@@ -586,13 +587,11 @@
     },
     {
       "id": "auth.resetPassword",
-      "type": "static",
+      "type": "auth",
+      "action": "resetPassword",
       "method": "POST",
       "path": "/auth/reset-password",
-      "body": {
-        "success": true
-      },
-      "summary": "Set a new password with the code of the mail (stores nothing)",
+      "summary": "Set a new password with the code of the mail; every session ends",
       "tags": ["auth"],
       "wrap": "none"
     },
@@ -609,14 +608,12 @@
     },
     {
       "id": "auth.deleteAccount",
-      "type": "static",
+      "type": "auth",
+      "action": "deleteMe",
       "method": "POST",
       "path": "/auth/delete-account",
       "auth": "bearer",
-      "body": {
-        "success": true
-      },
-      "summary": "Delete the account (answers only, the account stays)",
+      "summary": "Delete the account and everything saved in it",
       "tags": ["auth"],
       "wrap": "none"
     },
@@ -980,10 +977,38 @@
     },
     {
       "id": "support.send",
-      "type": "handler",
+      "type": "static",
       "method": "POST",
       "path": "/support/messages",
-      "file": "handlers/support-message.js",
+      "request": {
+        "invalidRequests": "reject",
+        "bodyRequired": true,
+        "body": {
+          "type": "object",
+          "required": [
+            "topic",
+            "message"
+          ],
+          "properties": {
+            "topic": {
+              "enum": [
+                "account",
+                "bug",
+                "idea",
+                "other"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      },
+      "body": {
+        "success": true
+      },
       "auth": "bearer",
       "faults": {
         "rateLimit": {
