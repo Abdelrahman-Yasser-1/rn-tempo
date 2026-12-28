@@ -10,7 +10,7 @@ An opinionated, enforced and AI-ready baseline for React Native CLI apps. Every 
 | `packages/cli` | `create-tempo-app` and the `tempo` CLI (generators, envs, icons, doctor, upgrade) |
 | `packages/*-config` | Shared ESLint, Prettier, commitlint and TypeScript configs, published to npm |
 | `packages/contracts` | JSON schemas shared by the CLI, the template and CI |
-| `docs/` | Documentation site (Fumadocs) |
+| `docs/` | Documentation site (Fumadocs), live at <https://rn-tempo-docs.vercel.app> |
 | `specs/` | Specs and the implementation plan for building this repo |
 
 ## Getting started

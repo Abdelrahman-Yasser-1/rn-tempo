@@ -35,5 +35,5 @@ jobs:
       - run: yarn workspace docs lint
       - run: yarn workspace docs typecheck
       - run: yarn workspace docs test
-      # Deploys happen on Vercel (connected by the owner); CI only proves the site builds.
+      # Vercel deploys each push to main (see docs/README.md); CI only proves the site builds.
       - run: yarn workspace docs build

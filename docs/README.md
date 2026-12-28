@@ -17,12 +17,14 @@ Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, pag
 
 ## Deploy on Vercel
 
-The owner connects the Vercel project; nothing in this repo creates one.
+The site is at <https://rn-tempo-docs.vercel.app>. The Vercel project `rn-tempo-docs` follows this repo: every merge to `main` updates the site after a few minutes. Branches get no preview, which saves the limits of the free plan.
 
-- Root directory: `docs`
-- Install command: `yarn install --immutable` (run at the repo root)
-- Build command: `yarn workspace docs build`
-- Enable "Include source files outside of the Root Directory in the Build Step" (the default). `AnnotatedCode` reads real files from the repo (`template/`, `packages/`) at build time, and the build fails when a file or region is missing.
-- Optional env var: `NEXT_PUBLIC_SITE_URL` (the public URL, used for Open Graph images).
+The settings of the project:
+
+- Root directory: `docs`, with source files outside of it included. `AnnotatedCode` reads real files from the repo (`template/`, `packages/`) at build time, and the build fails when a file or region is missing.
+- Install command: `yarn install --immutable`. Build command: `yarn build`. Node 24.
+- `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel uses the Yarn version of `package.json`.
+
+To change the address, add the domain to the Vercel project and deploy again. The site takes its address from there (`src/lib/site-url.ts`). Set `NEXT_PUBLIC_SITE_URL` only when it runs somewhere else.
 
 CI (`.github/workflows/docs.yml`) builds the site on every PR that touches `docs/` or the code it quotes.
