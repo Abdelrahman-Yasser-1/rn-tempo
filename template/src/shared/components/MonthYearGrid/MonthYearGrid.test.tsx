@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react-native';
+import { ScrollView } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -12,6 +13,18 @@ describe('MonthYearGrid', () => {
     expect(screen.getAllByRole('button', { name: /^\w+ 2026$/ })).toHaveLength(12);
     expect(screen.getByRole('button', { name: 'November 2026' })).toBeSelected();
     expect(screen.getByRole('button', { name: 'March 2026' })).not.toBeSelected();
+  });
+
+  it('can be in a page that scrolls', async () => {
+    const complain = jest.spyOn(console, 'error').mockImplementation(jest.fn());
+    await renderWithProviders(
+      // The mock of ScrollView does not say that it scrolls, so the test does.
+      <ScrollView.Context value={{ horizontal: false }}>
+        <MonthYearGrid year={2026} month={10} onSelect={jest.fn()} />
+      </ScrollView.Context>,
+    );
+    expect(complain).not.toHaveBeenCalled();
+    complain.mockRestore();
   });
 
   it('reports the tapped month with the browsed year', async () => {
