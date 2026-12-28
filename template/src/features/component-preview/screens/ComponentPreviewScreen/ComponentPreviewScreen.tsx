@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+// eslint-disable-next-line rn-tempo/restricted-syntax -- a tile can hold a <Screen />, and the status bar belongs to the page
+import { ScrollView, StatusBar, View } from 'react-native';
 
 import { PreviewTile } from '@features/component-preview/components/PreviewTile';
 import {
@@ -45,6 +46,8 @@ export function ComponentPreviewScreen() {
     <SheetProvider>
       <Screen
         preset="scroll"
+        // An example can have a field, and it is often at the end of the page.
+        keyboardAware
         contentContainerStyle={styles.content}
         header={<Header title={vm.name} onBack={vm.onBack} testID="component-preview.header" />}
         testID="component-preview-screen"
@@ -135,6 +138,11 @@ export function ComponentPreviewScreen() {
                 <example.Component {...example.args} />
               </PreviewTile>
             ))}
+            {/* The last status bar wins, and a tile can have one. This one comes after every tile. */}
+            <StatusBar
+              key={`${example.id}-${vm.view}-${vm.theme}`}
+              barStyle={vm.isDark ? 'light-content' : 'dark-content'}
+            />
           </>
         )}
       </Screen>

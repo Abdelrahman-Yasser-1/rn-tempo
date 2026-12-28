@@ -1,10 +1,11 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import { StatusBar } from 'react-native';
 import type * as Unistyles from 'react-native-unistyles';
 
 import { i18n } from '@services/i18n/i18n';
-import { Text } from '@shared/components';
+import { Screen, Text } from '@shared/components';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 import { appThemes, buildTypography } from '@theme/index';
 
@@ -22,6 +23,9 @@ function mockRetry() {
 function mockNumber() {
   return <Text>42</Text>;
 }
+function mockPage() {
+  return <Screen />;
+}
 // Metro finds the story files, and Jest has no `require.context`.
 jest.mock('@features/component-preview/utils/storyFiles', () => ({
   STORY_PATHS: ['./shared/components/Demo/Demo.stories.tsx'],
@@ -29,6 +33,7 @@ jest.mock('@features/component-preview/utils/storyFiles', () => ({
     default: { title: 'Demo' },
     Usual: { render: mockRetry },
     WithNumber: { render: mockNumber },
+    WholePage: { render: mockPage },
   }),
 }));
 
@@ -77,6 +82,26 @@ describe('ComponentPreviewScreen', () => {
     for (const theme of Object.keys(appThemes)) {
       expect(drawnThemes).toHaveBeenCalledWith(theme);
     }
+  });
+
+  it('keeps the status bar of the page when an example has one of its own', async () => {
+    const push = jest.spyOn(StatusBar, 'pushStackEntry');
+    const unistylesTheme = jest.spyOn(unistyles, 'useUnistyles');
+    const { user } = await setUp();
+    await user.press(screen.getByRole('button', { name: 'Whole page' }));
+    // The last tile is a dark one.
+    unistylesTheme.mockReturnValue({
+      theme: appThemes.sunsetDark,
+    } as ReturnType<typeof unistyles.useUnistyles>);
+    await user.press(screen.getByText('Themes'));
+    expect(push).toHaveBeenCalledWith(expect.objectContaining({ barStyle: 'light-content' }));
+    expect(push).toHaveBeenLastCalledWith(expect.objectContaining({ barStyle: 'dark-content' }));
+  });
+
+  it('keeps the field of an example above the keyboard', async () => {
+    await setUp();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- a scroll view has no role
+    expect(screen.getByTestId('component-preview-screen.scroll')).toHaveProp('bottomOffset');
   });
 
   it('AC-2: shows the example in every language', async () => {

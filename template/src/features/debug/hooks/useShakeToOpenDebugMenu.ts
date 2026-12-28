@@ -4,7 +4,12 @@ import RNShake from 'react-native-shake';
 import { isProd } from '@config/env';
 import { navigationRef } from '@navigation/navigationRef';
 
-const DEBUG_ROUTES: ReadonlySet<string> = new Set(['DebugMenu', 'NetworkLog']);
+const DEBUG_ROUTES: ReadonlySet<string> = new Set([
+  'DebugMenu',
+  'NetworkLog',
+  'ComponentList',
+  'ComponentPreview',
+]);
 
 /** Opens the debug menu unless it is already showing; false when navigation is not ready. */
 export function openDebugMenu(): boolean {
