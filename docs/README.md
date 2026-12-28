@@ -15,6 +15,10 @@ yarn workspace docs test     # vitest
 
 Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, page order) and an `index.mdx`.
 
+## First page
+
+`src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. After the first release on npm, replace the first steps with `npx create-tempo-app`.
+
 ## Deploy on Vercel
 
 The site is at <https://rn-tempo-docs.vercel.app>. The Vercel project `rn-tempo-docs` follows this repo: every merge to `main` updates the site after a few minutes. Branches get no preview, which saves the limits of the free plan.
