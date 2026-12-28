@@ -2,6 +2,12 @@
   "name": "@rn-tempo/prettier-config",
   "version": "0.0.0",
   "description": "Shared Prettier config for RN-TEMPO projects.",
+  "keywords": [
+    "prettier",
+    "prettier-config"
+  ],
+  "homepage": "https://rn-tempo-docs.vercel.app",
+  "bugs": "https://github.com/Abdelrahman-Yasser-1/rn-tempo/issues",
   "license": "MIT",
   "type": "module",
   "main": "index.mjs",

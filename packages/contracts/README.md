@@ -1,10 +1,16 @@
 # @rn-tempo/contracts
 
-Shared contracts between the RN-TEMPO template, the `tempo` CLI and CI.
+The file formats of RN-TEMPO, a React Native template. The CLI and the template read them, so you rarely install this package yourself.
 
-- `schemas/feature-manifest.schema.json`: optional template modules (`.tempo/features/<name>.json`)
-- `schemas/tempo.schema.json`: project metadata (`.tempo.json`)
-- `schemas/ai-session.schema.json`: AI session log frontmatter (`.ai/sessions/*.md`)
-- `markers.mjs`: feature-marker syntax (`// @tempo-feature:<name>:start|end`), plus `scanMarkers`, `validateMarkers` and `stripFeature`
+- JSON schemas in `schemas/`, for `.tempo.json`, the manifest of a module and the log of an AI session.
+- Functions for the `@tempo-feature` markers, which say what code belongs to a module: `scanMarkers`, `validateMarkers`, `stripFeature`.
 
-Changing a contract affects every workstream. Changes need an ADR and the integrator's review.
+An editor checks `.tempo.json` when the file names its schema:
+
+```json
+{ "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/tempo.schema.json" }
+```
+
+## More
+
+[Docs](https://rn-tempo-docs.vercel.app/docs/cli/feature) · [Source and issues](https://github.com/Abdelrahman-Yasser-1/rn-tempo). It is a beta: things can still change before 1.0.0.

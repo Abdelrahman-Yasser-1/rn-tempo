@@ -2,6 +2,14 @@
   "name": "@rn-tempo/eslint-config",
   "version": "0.0.0",
   "description": "Shared ESLint flat config for RN-TEMPO projects: TypeScript, React Native, quality rules and architecture boundaries.",
+  "keywords": [
+    "eslint",
+    "eslintconfig",
+    "react-native",
+    "typescript"
+  ],
+  "homepage": "https://rn-tempo-docs.vercel.app",
+  "bugs": "https://github.com/Abdelrahman-Yasser-1/rn-tempo/issues",
   "license": "MIT",
   "type": "module",
   "main": "index.mjs",

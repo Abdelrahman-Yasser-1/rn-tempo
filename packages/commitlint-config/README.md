@@ -1,23 +1,20 @@
 # @rn-tempo/commitlint-config
 
-Shared [commitlint](https://commitlint.js.org) config for RN-TEMPO projects.
+The [commitlint](https://commitlint.js.org) rules of RN-TEMPO, a React Native template: Conventional Commits, always with a scope from a list.
 
-- Conventional Commits types: `feat fix docs style refactor perf test build ci chore revert`
-- A scope is required and must be in the shared list (see `index.mjs`) or added by the project
-- Backend scopes: `api`, `portal`, `backend` and `docker`
-- Header ≤ 100 characters
-- `AI-Assisted:`, `Spec:` and legacy `AI-Session:` trailers are accepted but not required or validated (AI session logs are local only and no longer committed)
-
-## Usage
+```sh
+yarn add --dev --exact @rn-tempo/commitlint-config@beta @commitlint/cli
+```
 
 ```js
 // commitlint.config.mjs
-export { default } from '@rn-tempo/commitlint-config';
-```
-
-Adding project feature scopes:
-
-```js
 import { createConfig } from '@rn-tempo/commitlint-config';
-export default createConfig({ extraScopes: ['wallet', 'cards'] });
+
+export default createConfig({ extraScopes: ['checkout'] });
 ```
+
+For the list without your own scopes: `export { default } from '@rn-tempo/commitlint-config';`
+
+## More
+
+[Docs](https://rn-tempo-docs.vercel.app/docs/standards) · [Source and issues](https://github.com/Abdelrahman-Yasser-1/rn-tempo). It is a beta: things can still change before 1.0.0.
