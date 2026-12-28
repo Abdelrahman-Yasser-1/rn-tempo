@@ -13,6 +13,16 @@ description: Create a new app from the template with create-tempo-app, or run th
 npx create-tempo-app@next Demo
 ```
 
+<Flow
+  label="What the CLI does"
+  steps={[
+    { title: 'Copy', text: 'The template, with your names in it.' },
+    { title: 'Take out', text: 'The modules that you did not choose.' },
+    { title: 'Install', text: 'The packages, the git hooks and the pods.' },
+    { title: 'Commit', text: 'A first commit, ready for your work.' },
+  ]}
+/>
+
 The CLI asks for the app name, bundle ID and which modules to keep (see the table below), then:
 
 1. copies the template and renames it (`TempoApp` to your app name, `com.rntempo.app` to your bundle ID);

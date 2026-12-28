@@ -61,3 +61,97 @@ html > body[data-scroll-locked] {
   margin-left: 1.5ch;
   color: var(--color-fd-primary);
 }
+
+/* Motion. It answers a person, or shows once what a choice does. All of it is off for a person who asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  #nd-page {
+    animation: arrive 260ms ease-out both;
+  }
+
+  .slant {
+    animation: slant 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* The next screenshot comes in along the slant of the logo, from the side where its language starts. */
+  .wipe-from-left {
+    animation: wipe-from-left 720ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  .wipe-from-right {
+    animation: wipe-from-right 720ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  .ripple {
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--color-fd-primary);
+    border-radius: 9999px;
+    animation: ripple 900ms ease-out both;
+  }
+
+  /* A large picture stands up as it comes into view. Without support for this it is simply there. */
+  @supports (animation-timeline: view()) {
+    .settle {
+      transform-origin: 50% 0;
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes slant {
+  from {
+    transform: skewX(0) scaleX(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes wipe-from-left {
+  from {
+    clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%);
+  }
+}
+
+@keyframes wipe-from-right {
+  from {
+    clip-path: polygon(140% 0, 140% 0, 100% 100%, 100% 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: perspective(1800px) rotateX(16deg) scale(0.93);
+  }
+
+  to {
+    transform: none;
+  }
+}

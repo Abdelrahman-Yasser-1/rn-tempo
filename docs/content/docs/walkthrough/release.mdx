@@ -9,6 +9,17 @@ You do not build releases on your own computer. GitHub Actions does it: a workfl
 
 ## From commit to store
 
+<Flow
+  label="From commit to store"
+  steps={[
+    { title: 'Merge', text: 'Your pull request goes into main.' },
+    { title: 'Release pull request', text: 'With the next version and the changelog.' },
+    { title: 'Tag', text: 'When someone merges it.' },
+    { title: 'Build', text: 'Both apps are built and signed.' },
+    { title: 'Upload', text: 'To TestFlight and Google Play.' },
+  ]}
+/>
+
 1. You merge a pull request into `main`.
 2. `release.yml` opens a release pull request with the next version and the changelog, or updates the open one.
 3. Someone merges the release pull request. This creates a tag, such as `v1.4.0`.
