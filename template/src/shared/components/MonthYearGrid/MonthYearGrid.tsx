@@ -1,4 +1,4 @@
-import { FlatList, Pressable } from 'react-native';
+import { FlatList, Pressable, ScrollView } from 'react-native';
 
 import { Box } from '@shared/components/Box';
 import { Text } from '@shared/components/Text';
@@ -86,32 +86,36 @@ export function MonthYearGrid({
           </Box>
         ))}
       </Box>
-      <FlatList
-        testID={suffix('years')}
-        style={styles.years}
-        data={vm.years}
-        extraData={vm.browsedYear}
-        keyExtractor={String}
-        getItemLayout={getYearLayout}
-        initialScrollIndex={vm.initialYearIndex}
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <Box style={styles.yearRow}>
-            <Cell
-              label={String(item)}
-              accessibilityLabel={String(item)}
-              isSelected={false}
-              isCurrent={item === vm.browsedYear}
-              isDisabled={vm.isYearDisabled(item)}
-              testID={suffix(`year.${String(item)}`)}
-              onPress={() => {
-                vm.onYearPress(item);
-              }}
-            />
-          </Box>
-        )}
-      />
+      {/* The list has a height of its own, so it still draws only the years in view inside a page that
+          scrolls. Without this, React Native reports an error there. */}
+      <ScrollView.Context value={null}>
+        <FlatList
+          testID={suffix('years')}
+          style={styles.years}
+          data={vm.years}
+          extraData={vm.browsedYear}
+          keyExtractor={String}
+          getItemLayout={getYearLayout}
+          initialScrollIndex={vm.initialYearIndex}
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <Box style={styles.yearRow}>
+              <Cell
+                label={String(item)}
+                accessibilityLabel={String(item)}
+                isSelected={false}
+                isCurrent={item === vm.browsedYear}
+                isDisabled={vm.isYearDisabled(item)}
+                testID={suffix(`year.${String(item)}`)}
+                onPress={() => {
+                  vm.onYearPress(item);
+                }}
+              />
+            </Box>
+          )}
+        />
+      </ScrollView.Context>
     </Box>
   );
 }
