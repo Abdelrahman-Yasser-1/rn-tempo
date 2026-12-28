@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export type BottomSheetProps = Readonly<{
   visible: boolean;
-  /** Called after the sheet is dismissed by a swipe, a backdrop press or the close button. */
+  /** Called after the sheet is dismissed by a swipe, a backdrop press, the close button or the back button of Android. */
   onClose: () => void;
   /** Renders a header with a close button. */
   title?: string;

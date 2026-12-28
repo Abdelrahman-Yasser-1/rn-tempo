@@ -81,7 +81,7 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `BottomSheet` | Themed bottom sheet (gorhom modal). Export `SheetProvider`: the app has one, and a modal page that opens sheets needs its own, or they open under it. |
+| `BottomSheet` | Themed bottom sheet (gorhom modal). Export `SheetProvider`: the app has one, and a modal page that opens sheets needs its own, or they open under it. The back button of Android closes the open sheet first, then the page. |
 | `Dialog` | Confirm/cancel prompt, e.g. before a destructive action or the RTL restart. |
 | `Modal` | Centered panel over a dimmed backdrop. |
 | `Tooltip` | Wraps a trigger and shows a short text bubble above or below it, with an arrow. |
