@@ -3,6 +3,8 @@ import { describeStoryFile, type StoryFileInfo } from './storyReader';
 export type StoryGroup = Readonly<{ group: string; files: readonly StoryFileInfo[] }>;
 
 const SHARED = 'shared';
+/** One sorter for every name: on Android, `localeCompare` makes a new one for every two names. */
+const { compare } = new Intl.Collator('en');
 
 /** The story files whose name or group has the query in it: the shared ones first, then by feature. */
 export function groupStoryFiles(paths: readonly string[], query: string): readonly StoryGroup[] {
@@ -16,12 +18,12 @@ export function groupStoryFiles(paths: readonly string[], query: string): readon
   return [...groups]
     .map(([group, files]) => ({
       group,
-      files: [...files].sort((a, b) => a.name.localeCompare(b.name)),
+      files: [...files].sort((a, b) => compare(a.name, b.name)),
     }))
     .sort((a, b) => {
       if (a.group === SHARED || b.group === SHARED) {
         return a.group === SHARED ? -1 : 1;
       }
-      return a.group.localeCompare(b.group);
+      return compare(a.group, b.group);
     });
 }

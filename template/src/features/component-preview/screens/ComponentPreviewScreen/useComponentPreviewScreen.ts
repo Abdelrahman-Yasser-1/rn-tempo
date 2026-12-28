@@ -81,6 +81,7 @@ export function useComponentPreviewScreen() {
       setView(next as PreviewView);
     },
     theme,
+    isDark: appThemes[theme].name === 'dark',
     themes: THEMES,
     onThemeChange: showTheme,
     language,

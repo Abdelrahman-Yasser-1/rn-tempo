@@ -52,6 +52,20 @@ All 125 components were then looked at in all themes on the iPhone. One was wron
 
 So the view of all themes needs Unistyles 3.9.1. The owner approved that upgrade on 2026-12-28, and it went in as a pull request of its own (#276) before the page.
 
+## What the check of the finished page found (2026-12-28)
+
+Every component was opened in all themes on an iPhone simulator and an Android emulator, and nothing crashed. These faults were found and fixed after the merge:
+
+| Fault | Fix |
+| --- | --- |
+| The example of `BottomSheet` opened inside its tile | The story no longer has a provider of its own |
+| The keyboard covered the field of an example | The page keeps the field above the keyboard |
+| A shake on the page opened a second debug menu | The two pages count as part of the menu |
+| The icons and the year list logged an error, and the icons stopped the app for 7 to 16 seconds | The icons come 48 at a time. The year list says that it scrolls by itself |
+| A dark tile with a whole page made the status bar white on a light page | The status bar follows the page |
+| The back button of Android closed the page under an open sheet, in the whole app | An open sheet takes the button |
+| Android needed 0.7 to 0.8 seconds to sort the countries, for every phone field | One sorter for the list, not one for every two names |
+
 ## Out of scope
 
 - Changing `args` with controls inside the app. Storybook has them.

@@ -38,12 +38,15 @@ describe('openDebugMenu', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it.each(['DebugMenu', 'NetworkLog'])('does nothing while %s is showing', (current) => {
-    const navigate = fakeRef({ isReady: true, current });
+  it.each(['DebugMenu', 'NetworkLog', 'ComponentList', 'ComponentPreview'])(
+    'does nothing while %s is showing',
+    (current) => {
+      const navigate = fakeRef({ isReady: true, current });
 
-    expect(openDebugMenu()).toBe(false);
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      expect(openDebugMenu()).toBe(false);
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('useShakeToOpenDebugMenu', () => {

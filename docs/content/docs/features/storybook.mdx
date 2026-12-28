@@ -78,6 +78,8 @@ export const Playground: Story = {};
 
 For a component that fills the whole screen, add `parameters: { layout: 'fullscreen' }`. The page inside the app then gives it the height of a screen.
 
+The page inside the app scrolls, and it has a `SheetProvider`. So a story needs no list that scrolls the same way, and no provider for its sheets.
+
 The page inside the app reads `args`, `render` and that parameter only. A `play` function, a loader or a decorator of a story runs in Storybook, not there.
 
 ## Storybook as a website
