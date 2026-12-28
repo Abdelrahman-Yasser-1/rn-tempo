@@ -8,7 +8,6 @@ const TITLE_END = 0.7;
 export const styles = StyleSheet.create((theme) => ({
   root: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
   flex: {
     flex: 1,

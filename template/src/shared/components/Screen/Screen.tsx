@@ -107,7 +107,12 @@ export function Screen({
     );
 
   return (
-    <SafeAreaView testID={testID} edges={edges} style={styles.root}>
+    <SafeAreaView
+      testID={testID}
+      edges={edges}
+      // This view is not one of Unistyles, so a `ScopedTheme` reaches it only through the hook.
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
+    >
       <StatusBar barStyle={barStyleFor(statusBarStyle, theme.name)} />
       {header !== undefined && (
         <View
