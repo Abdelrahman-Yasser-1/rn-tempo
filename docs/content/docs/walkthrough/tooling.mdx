@@ -40,10 +40,11 @@ To add an alias, add one line to `paths`, then restart Metro with an empty cache
 
 ## Metro
 
-<AnnotatedCode file="template/metro.config.js" highlight="20-30">
-  <Note line={23}>Read from your shell, not from the `.env` files. `yarn storybook` sets it.</Note>
-  <Note line={28}>Rozenite adds panels to React Native DevTools for queries, storage and network.</Note>
-  <Note line={29}>Off in production bundles.</Note>
+<AnnotatedCode file="template/metro.config.js" highlight="26-53">
+  <Note line={29}>Read from your shell, not from the `.env` files. `yarn storybook` sets it.</Note>
+  <Note line={34}>Lets the debug menu show the stories inside the app, in development builds.</Note>
+  <Note line={51}>Rozenite adds panels to React Native DevTools for queries, storage and network.</Note>
+  <Note line={52}>Off in production bundles.</Note>
 </AnnotatedCode>
 
 ## ESLint

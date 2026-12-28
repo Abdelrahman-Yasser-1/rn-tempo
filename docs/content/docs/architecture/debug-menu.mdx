@@ -3,14 +3,14 @@ title: Debug menu and network log
 description: The non-production debug menu, the shake gesture and the network log.
 ---
 
-The debug menu (`DebugMenu` route, deep link `debug`) exists only outside production. It shows the environment, picks the API source, overrides the API base URL and feature flags, shows the [frame rate](#frame-rate), clears data, and opens the network log.
+The debug menu (`DebugMenu` route, deep link `debug`) exists only outside production. It shows the environment, picks the API source, overrides the API base URL and feature flags, shows the [frame rate](#frame-rate), clears data, and opens the network log and the [preview of all components](/docs/features/storybook#see-the-components-inside-the-app).
 
 ## Open it
 
 - **Shake the device** anywhere in the app (`react-native-shake`). The hook skips the shake while the debug menu or network log is already showing, or before navigation is ready.
   - On the iOS Simulator use Device > Shake (the React Native dev menu also opens in debug builds; dismiss it).
   - Android emulators are unreliable: the detector counts about eight alternating acceleration peaks, which the extended controls (Virtual sensors) can only approximate, so the library itself advises real devices. On an emulator use the deep link below instead.
-- Deep link: `xcrun simctl openurl booted tempo-dev://debug` on iOS, `adb shell am start -a android.intent.action.VIEW -d tempo-dev://debug` on Android; `debug/network` opens the log. Both work before anyone has signed in, so a tester can change the API address first.
+- Deep link: `xcrun simctl openurl booted tempo-dev://debug` on iOS, `adb shell am start -a android.intent.action.VIEW -d tempo-dev://debug` on Android; `debug/network` opens the log, and `debug/components` the components. Both work before anyone has signed in, so a tester can change the API address first.
 
 The `isProd` checks are runtime guards: the code ships in production bundles but never subscribes to the sensor, registers the routes or starts the logger.
 
