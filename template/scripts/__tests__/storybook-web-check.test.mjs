@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -47,8 +48,18 @@ describe('fileFor', () => {
     assert.equal(fileFor(folder, '/iframe.html?id=a'), path.join(folder, 'iframe.html'));
   });
 
-  it('AC-9: serves nothing outside the folder', () => {
+  it('serves nothing outside the folder', () => {
     assert.equal(fileFor(folder, '/..%2f.env.dev'), undefined);
     assert.equal(fileFor(folder, '/..%2fsite-2/a'), undefined);
+  });
+});
+
+describe('the settings of the website', () => {
+  const read = (file) =>
+    readFileSync(path.join(import.meta.dirname, '../../.storybook', file), 'utf8');
+
+  it('AC-9: come from a file with fixed values, never from an env file', () => {
+    assert.match(read('main.ts'), /react-native-config\$\/, replacement: standIn\('config\.ts'\)/);
+    assert.doesNotMatch(read('stand-ins/config.ts'), /import |process\.|readFile/);
   });
 });
