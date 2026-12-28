@@ -16,6 +16,6 @@ Format: `- [ ] T<id> (AC…) <summary>`. Each phase is one branch and one pull r
 - [x] T20.C1 (AC-7) The three views and all five languages in the bar.
 
 ## Phase D: the website (`ws20/d-web`)
-- [ ] T20.D1 (AC-8) The packages, in a commit of their own, and one command each to run and to build.
-- [ ] T20.D2 (AC-8) What only a phone has shows a box with its name. Every example opens in a browser without an error, and a script checks it.
-- [ ] T20.D3 (AC-9, AC-10) No value of an env file that is not needed. The module owns the packages and the scripts. Docs page. Close the spec.
+- [x] T20.D1 (AC-8) The packages, in a commit of their own, and one command each to run and to build.
+- [x] T20.D2 (AC-8) What only a phone has shows a box with its name. Every example opens in a browser without an error, and a script checks it.
+- [x] T20.D3 (AC-9, AC-10) No value of an env file that is not needed. The module owns the packages and the scripts. Docs page. Close the spec.
