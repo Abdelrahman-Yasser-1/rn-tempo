@@ -2,6 +2,31 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* The colors of the app: its green, readable on a light and on a dark page. */
+:root:not(.dark) {
+  --color-fd-background: #ffffff;
+}
+
+:root {
+  --color-fd-primary: #1b8354;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #1b8354;
+}
+
+.dark {
+  --color-fd-primary: #54c08a;
+  --color-fd-primary-foreground: #092a1e;
+  --color-fd-ring: #54c08a;
+}
+
+/* A command of the first page: all of it is on a small screen, and beside the copy button. */
+.wrap-lines pre {
+  width: 100%;
+  padding-right: 2.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 html {
   scrollbar-gutter: stable;
 }
