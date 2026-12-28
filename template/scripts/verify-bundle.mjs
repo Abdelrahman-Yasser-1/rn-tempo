@@ -11,11 +11,15 @@ const PLATFORMS = ['ios', 'android'];
 /** Source paths that exist only behind a `__DEV__` guard and must never ship. */
 export const DEV_ONLY_SOURCES = [
   'src/features/debug/components/ApiSourceControls/',
+  // @tempo-feature:storybook:start
   'src/features/component-preview/utils/storyFiles.ts',
-  '.stories.tsx',
   'node_modules/storybook/',
   'node_modules/@storybook/',
+  // @tempo-feature:storybook:end
 ];
+
+/** The examples of components, wherever they are. */
+const STORY_FILE = '.stories.tsx';
 
 /** Parses `--platform ios|android` and `--reset-cache`. Throws on anything else. */
 export function parseArgs(argv) {
@@ -79,7 +83,9 @@ export function findDevOnlySources(sourceMap, devOnly = DEV_ONLY_SOURCES) {
   if (!sources.some((source) => source.endsWith('src/app/App.tsx'))) {
     throw new Error('src/app/App.tsx is not in the source map, so its sources cannot be checked.');
   }
-  return sources.filter((source) => devOnly.some((path) => source.includes(path)));
+  return sources.filter(
+    (source) => source.endsWith(STORY_FILE) || devOnly.some((path) => source.includes(path)),
+  );
 }
 
 /** Single spawn point; yarn is resolved from PATH on purpose. */
