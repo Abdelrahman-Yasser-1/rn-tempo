@@ -69,6 +69,11 @@ describe('findDevOnlySources', () => {
     assert.deepEqual(findDevOnlySources({ sections }), [leaked]);
   });
 
+  it('AC-6: finds the examples of components in any folder', () => {
+    const story = '/app/src/shared/components/Button/Button.stories.tsx';
+    assert.deepEqual(findDevOnlySources({ sources: ['/app/src/app/App.tsx', story] }), [story]);
+  });
+
   it('refuses a source map without the app in it', () => {
     assert.throws(() => findDevOnlySources({ sources: [] }), /App\.tsx is not in the source map/);
   });
