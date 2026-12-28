@@ -1,19 +1,17 @@
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
-import Image from 'next/image';
+import { ImageZoom, Lightbox } from 'fumadocs-ui/components/image-zoom';
 import Link from 'next/link';
 
+import { ModuleSwitches } from '@/components/home/ModuleSwitches';
 import { PhonePreview } from '@/components/home/PhonePreview';
 import { startSteps, whatIsBuilt } from '@/lib/home';
+import { settingsScreens } from '@/lib/modules';
 
 const themes = { light: 'github-light', dark: 'github-dark' };
 const wide = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 const heading = 'text-3xl font-semibold tracking-tight text-balance';
 const link =
   'font-medium underline underline-offset-4 decoration-fd-primary/50 hover:decoration-fd-primary';
-
-const marked = `// @tempo-feature:push-notifications:start
-registerPushBackgroundHandler();
-// @tempo-feature:push-notifications:end`;
 
 export default function HomePage() {
   return (
@@ -69,62 +67,48 @@ export default function HomePage() {
       </section>
 
       <section className="bg-[#f3fcf6] dark:bg-[#0c1a14]">
-        <div className={`${wide} grid items-center gap-x-16 gap-y-8 py-20 lg:grid-cols-2`}>
-          <div>
+        <div className={`${wide} py-20`}>
+          <div className="mb-10 max-w-[42rem]">
             <h2 className={heading}>Take out what you do not need</h2>
-            <p className="mt-4 max-w-[34rem]">
+            <p className="mt-4">
               Maps, push messages, the help center and more are modules. You choose them when you
               create the project. Later, one command removes a module with its files, its lines in
-              shared files, its packages and its settings.
-            </p>
-            <p className="mt-4">
+              shared files, its packages and its settings.{' '}
               <Link href="/docs/features" className={link}>
                 See every module
               </Link>
             </p>
           </div>
-          <div className="min-w-0">
-            <ServerCodeBlock
-              code="yarn tempo feature remove push-notifications"
-              lang="bash"
-              themes={themes}
-              codeblock={{ className: 'wrap-lines' }}
-            />
-            <p className="mt-6 text-base text-fd-muted-foreground">
-              Comments mark the lines that go with it:
-            </p>
-            <ServerCodeBlock
-              code={marked}
-              lang="ts"
-              themes={themes}
-              codeblock={{ className: 'wrap-lines' }}
-            />
-          </div>
+          <ModuleSwitches parts={settingsScreens()} file="src/navigation/stacks.ts" />
         </div>
       </section>
 
-      <section className={`${wide} grid items-center gap-x-16 gap-y-8 py-20 lg:grid-cols-[2fr_3fr]`}>
-        <div>
+      <section className={`${wide} py-20`}>
+        <div className="mb-10 max-w-[42rem]">
           <h2 className={heading}>Add a server when you need one</h2>
           <p className="mt-4">
             A project can come with its own API, a PostgreSQL database and a portal. In the portal
             your team looks after users, writes messages, and changes content and app settings
-            without a new version of the app.
-          </p>
-          <p className="mt-4">
+            without a new version of the app.{' '}
             <Link href="/docs/server" className={link}>
               How the server works
             </Link>
           </p>
         </div>
-        <Image
-          src="/images/portal-content.webp"
-          alt="The portal: an announcement with its text in five languages, and how it looks in the app"
-          width={1180}
-          height={1000}
-          unoptimized
-          className="h-auto w-full rounded-lg border"
-        />
+        <div className="settle">
+          <Lightbox>
+            {/* On a phone the picture keeps a size that can be read, and moves under the finger. */}
+            <div className="max-sm:overflow-x-auto max-sm:rounded-lg">
+              <ImageZoom
+                src="/images/portal-content.webp"
+                alt="The portal: an announcement with its text in five languages, and how it looks in the app"
+                width={2360}
+                height={2000}
+                className="h-auto w-[46rem] max-w-none rounded-lg border sm:w-full sm:rounded-2xl"
+              />
+            </div>
+          </Lightbox>
+        </div>
       </section>
 
       <section className="bg-[#f3fcf6] dark:bg-[#0c1a14]">
