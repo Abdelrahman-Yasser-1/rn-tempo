@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { BackHandler, Text } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -20,6 +20,18 @@ function dismissReportsOnDismiss() {
 describe('PickerSheet', () => {
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it('closes on the back button of Android', async () => {
+    const dismiss = jest.spyOn(BottomSheetModal.prototype, 'dismiss');
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    const { rerender } = await renderWithProviders(
+      <PickerSheet visible={false} title="Pick" onClose={jest.fn()} />,
+    );
+    await rerender(<PickerSheet visible title="Pick" onClose={jest.fn()} />);
+    dismiss.mockClear();
+    expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('presents when visible and renders the title and children', async () => {

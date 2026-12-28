@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { COUNTRIES, DEFAULT_COUNTRY_ISO2 } from '@shared/constants/countries';
 import type { Country } from '@shared/constants/countries';
-import { useDebounce } from '@shared/hooks';
+import { useDebounce, useSheetBackButton } from '@shared/hooks';
 import { countryName, filterCountries, findCountry, sortCountries } from '@shared/utils/countries';
 
 import type { CountryPickerProps } from './types';
@@ -31,6 +31,8 @@ export function useCountryPicker({
   const selected = findCountry(value) ?? findCountry(defaultCountry) ?? COUNTRIES[0];
 
   const getName = (country: Country) => countryName(country, language);
+
+  useSheetBackButton(sheetRef, isOpen);
 
   const onOpen = () => {
     setIsOpen(true);

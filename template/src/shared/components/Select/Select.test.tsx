@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
 
 import { RtlContext } from '@shared/hooks/useRtl';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -15,6 +16,18 @@ const OPTIONS = [
 describe('Select', () => {
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it('closes on the back button of Android', async () => {
+    const dismiss = jest.spyOn(BottomSheetModal.prototype, 'dismiss');
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    const { user } = await renderWithProviders(
+      <Select label="Plan" options={OPTIONS} value="b" onChange={jest.fn()} />,
+    );
+    await user.press(screen.getByRole('combobox', { name: 'Plan' }));
+    dismiss.mockClear();
+    expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('is a combobox named by its label, exposing the selected option', async () => {

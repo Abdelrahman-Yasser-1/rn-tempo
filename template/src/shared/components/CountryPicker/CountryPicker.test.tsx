@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -18,6 +19,18 @@ describe('CountryPicker', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.useRealTimers();
+  });
+
+  it('closes on the back button of Android', async () => {
+    const dismiss = jest.spyOn(BottomSheetModal.prototype, 'dismiss');
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    const { user } = await renderWithProviders(
+      <CountryPicker label="Country" onChange={jest.fn()} />,
+    );
+    await user.press(screen.getByRole('combobox', { name: 'Country' }));
+    dismiss.mockClear();
+    expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('shows the default country, Saudi Arabia, when no value is given', async () => {

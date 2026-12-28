@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useRef, useState } from 'react';
 
-import { useDebounce } from '@shared/hooks';
+import { useDebounce, useSheetBackButton } from '@shared/hooks';
 
 import type { SelectProps } from './types';
 
@@ -23,6 +23,8 @@ export function useSelect({
   const selected = options.find((option) => option.value === value);
   const visibleOptions =
     query === '' ? options : options.filter((option) => option.label.toLowerCase().includes(query));
+
+  useSheetBackButton(sheetRef, isOpen);
 
   const onOpen = () => {
     setIsOpen(true);

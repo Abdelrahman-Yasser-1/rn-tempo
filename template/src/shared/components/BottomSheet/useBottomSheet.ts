@@ -1,6 +1,8 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, type LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
+
+import { useSheetBackButton } from '@shared/hooks';
 
 import type { BottomSheetProps } from './types';
 
@@ -26,20 +28,7 @@ export function useBottomSheet({
     }
   }, [isVisible]);
 
-  // The back button of Android closes the open sheet, not the page behind it. The sheet listens only
-  // while it is open, so it is asked before the page.
-  useEffect(() => {
-    if (!isVisible) {
-      return;
-    }
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      sheetRef.current?.dismiss();
-      return true;
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, [isVisible]);
+  useSheetBackButton(sheetRef, isVisible);
 
   const onDismissPress = () => {
     sheetRef.current?.dismiss();

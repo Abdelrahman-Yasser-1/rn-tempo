@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -17,6 +18,18 @@ describe('MultiSelect', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.useRealTimers();
+  });
+
+  it('closes on the back button of Android', async () => {
+    const dismiss = jest.spyOn(BottomSheetModal.prototype, 'dismiss');
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    const { user } = await renderWithProviders(
+      <MultiSelect label="Tags" options={OPTIONS} value={['a']} onChange={jest.fn()} />,
+    );
+    await user.press(screen.getByRole('combobox', { name: 'Tags' }));
+    dismiss.mockClear();
+    expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('is a combobox listing the selected labels, with removable chips', async () => {

@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useRef, useState } from 'react';
 
-import { useDebounce } from '@shared/hooks';
+import { useDebounce, useSheetBackButton } from '@shared/hooks';
 
 import type { MultiSelectProps } from './types';
 
@@ -36,6 +36,8 @@ export function useMultiSelect({
   const isMaxReached = maxSelected !== undefined && selectedOptions.length >= maxSelected;
   const canSelectAll = maxSelected === undefined;
   const hasSelection = selectedOptions.length > 0;
+
+  useSheetBackButton(sheetRef, isOpen);
 
   const onOpen = () => {
     setIsOpen(true);
