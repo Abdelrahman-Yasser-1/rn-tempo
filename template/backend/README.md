@@ -26,7 +26,16 @@ It keeps what you do in `.data/`. Delete that folder to start again from the see
 
 `tempo feature remove cms` deletes only the app's code (`src/services/cms`, `src/features/whats-new`, the `whats-new` locale files and the `CMS_*` env keys). It never edits this folder: the `announcement` content type and its seeds stay in `backend.json`, because the backend is shared infrastructure that other features or your team may use. Delete the content type here yourself if you no longer want it.
 
-The same is true for `tempo feature remove help-center`: the `help_article` content type, the `support.send` endpoint and its handler stay. The app and the server call the type `help-article`. Mockrain allows no dash in a name, so here it has a `_`, and the app finds it under both names.
+The same is true for `tempo feature remove help-center`: the `help_article` content type, the `support.send` endpoint stay. The app and the server call the type `help-article`. Mockrain allows no dash in a name, so here it has a `_`, and the app finds it under both names.
+
+## Accounts
+
+These routes do what the server does, so what you see on a phone is real:
+
+- **Forgot password** gives a code, always `123456`. It works once and for ten minutes, sets the new password and ends every session.
+- **Delete account** checks the password and removes the person with everything they own. If you deleted Emily, delete `.data/` to get the account back.
+
+Two statuses differ from the server, and the app reads both: a name that is taken is 409 here and 422 there, and a wrong password while you are signed in is 400 here and 422 there.
 
 ## Notifications
 

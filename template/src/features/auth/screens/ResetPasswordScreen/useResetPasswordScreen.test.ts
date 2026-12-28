@@ -1,10 +1,12 @@
 import { act, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
+import { forgotPassword } from '@features/auth/api/auth.api';
 import { toast } from '@services/toast/toast';
 import { fillFields } from '@test-utils/form';
 import { server } from '@test-utils/msw/server';
 import { renderHookWithProviders } from '@test-utils/renderWithProviders';
+import { mockUser } from '@test-utils/seed';
 
 import { useResetPasswordScreen } from './useResetPasswordScreen';
 
@@ -16,7 +18,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
 }));
 
-const EMAIL = 'emily@example.test';
+const EMAIL = mockUser.email;
 const CHOSEN = 'new-horse-22';
 const route = {
   key: 'ResetPassword',
@@ -71,6 +73,7 @@ describe('useResetPasswordScreen', () => {
   });
 
   test('AC-11: a new password shows a toast and resets the stack to Login', async () => {
+    await forgotPassword({ email: EMAIL });
     await submitWith(CHOSEN);
 
     await waitFor(() => {

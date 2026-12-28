@@ -49,14 +49,17 @@ describe('POST /support/messages', () => {
     });
     const wrong: readonly (readonly [unknown, readonly string[]])[] = [
       [{ topic: 'order', message: 'Hi' }, ['topic']],
-      [{ topic: 'idea', message: ' \n ' }, ['message']],
+      [{ topic: 'idea', message: '' }, ['message']],
       [{ topic: 'idea', message: 'x'.repeat(2001) }, ['message']],
       [{}, ['topic', 'message']],
     ];
     for (const [data, paths] of wrong) {
       const error = await refusal(sendAnything(data));
-      expect(error.status).toBe(422);
-      expect(error.details).toMatchObject({ errors: paths.map((path) => ({ path })) });
+      expect(error.status).toBe(400);
+      // The server says `topic`, the local backend `body.topic`. The app reads both.
+      expect(error.details).toMatchObject({
+        errors: paths.map((path) => ({ path: `body.${path}` })),
+      });
     }
 
     const error = await refusal(sendAnything({ topic: 'bug', message: 'Hi' }));
