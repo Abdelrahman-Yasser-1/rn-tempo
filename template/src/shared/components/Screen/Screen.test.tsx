@@ -3,13 +3,28 @@
 
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import type * as Unistyles from 'react-native-unistyles';
 
 import { Header } from '@shared/components/Header';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { appThemes } from '@theme/index';
 
 import { Screen } from './Screen';
 
 describe('Screen', () => {
+  // The safe-area view belongs to another library, so Unistyles cannot give it the theme of a part.
+  it('takes its background from the theme of the part it is in', async () => {
+    const unistyles = jest.requireMock<typeof Unistyles>('react-native-unistyles');
+    const spy = jest.spyOn(unistyles, 'useUnistyles').mockReturnValue({
+      theme: appThemes.oceanDark,
+    } as ReturnType<typeof Unistyles.useUnistyles>);
+    await renderWithProviders(<Screen testID="screen" />);
+    expect(screen.getByTestId('screen')).toHaveStyle({
+      backgroundColor: appThemes.oceanDark.colors.background,
+    });
+    spy.mockRestore();
+  });
+
   it('renders its children inside a safe-area container', async () => {
     await renderWithProviders(
       <Screen testID="screen">
