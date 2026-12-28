@@ -127,7 +127,7 @@ const withAppProviders: Decorator = (story, { parameters }) => (
 
 const styles = StyleSheet.create((theme) => ({
   page: { flex: 1 },
-  bar: { flexGrow: 0 },
+  bar: { flexGrow: 0, flexShrink: 0 },
   tiles: { padding: theme.spacing.md, gap: theme.spacing.md },
 }));
 
