@@ -1,7 +1,7 @@
 {
   "title": "Backend",
   "description": "Mockrain for development and tests.",
-  "icon": "server",
+  "icon": "Server",
   "pages": [
     "index",
     "local-https",
