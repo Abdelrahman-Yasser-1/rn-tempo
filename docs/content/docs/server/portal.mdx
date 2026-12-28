@@ -36,6 +36,16 @@ Use `localhost`, not `127.0.0.1`: the API accepts changes from one address only.
 
 The menu shows only what a role may use. [Portal access](/docs/server/portal-access) has the table of roles.
 
+<Flow
+  label="How a change in the portal reaches a phone"
+  steps={[
+    { title: 'Change it', text: 'In App settings or Feature flags.' },
+    { title: 'Save', text: 'The API stores it, with who did it and when.' },
+    { title: 'The app starts', text: 'It asks the API for its settings.' },
+    { title: 'People see it', text: 'Without a new version of the app.' },
+  ]}
+/>
+
 Phones read the settings and flags when the app starts, so a change reaches people at their next start. The portal asks before it saves something that shuts people out: a higher oldest version, or maintenance.
 
 If two people change the settings at the same time, both changes stay. If both change the same value, the last one wins.

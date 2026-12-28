@@ -11,6 +11,17 @@ The flow works with or without AI. With AI, the commands below do the writing an
 
 The state is the `status` line at the top of `spec.md`.
 
+<Flow
+  label="The five states of a spec"
+  steps={[
+    { title: 'draft', text: 'You write what it must do.' },
+    { title: 'approved', text: 'A person agrees.' },
+    { title: 'in-progress', text: 'There is a plan, and code.' },
+    { title: 'implemented', text: 'Every task is done.' },
+    { title: 'verified', text: 'A test or a person confirmed it.' },
+  ]}
+/>
+
 | Status | Meaning | Who sets it |
 | --- | --- | --- |
 | `draft` | Being written. Open questions are fine. | The author, or `/spec` |

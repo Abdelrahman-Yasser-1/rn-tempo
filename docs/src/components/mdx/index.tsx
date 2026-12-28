@@ -6,6 +6,7 @@ import { Do, DoDont, Dont } from './DoDont';
 import { EnvMatrix } from './EnvMatrix';
 import { FeatureBadge } from './FeatureBadge';
 import { File, FileTree, Folder } from './FileTree';
+import { Flow } from './Flow';
 import { Mermaid } from './Mermaid';
 import { RuleCard } from './RuleCard';
 
@@ -23,6 +24,7 @@ export function getMDXComponents(components?: MDXComponents) {
     FileTree,
     Folder,
     File,
+    Flow,
     Mermaid,
     RuleCard,
     ...components,
