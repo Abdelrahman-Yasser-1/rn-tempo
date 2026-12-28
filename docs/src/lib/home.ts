@@ -1,5 +1,3 @@
-import { gitConfig } from './shared';
-
 /** The choices of the phone on the first page. Each combination is one real screenshot of the app. */
 export const screens = [
   { id: 'settings', label: 'Settings' },
@@ -135,16 +133,9 @@ export const whatIsBuilt: readonly Readonly<{ title: string; items: readonly Ite
   },
 ];
 
-/** Until the first release on npm, a project is made from a clone. See the page "Create a project". */
+/** From a name to the app on a phone. See the page "Create a project". */
 export const startSteps: readonly Readonly<{ title: string; command: string }>[] = [
-  {
-    title: 'Get the template.',
-    command: `git clone https://github.com/${gitConfig.user}/${gitConfig.repo}.git\ncd ${gitConfig.repo}\nyarn install`,
-  },
-  {
-    title: 'Make your project. It lands next to the template.',
-    command: 'yarn create:local Demo --bundle-id com.example.demo',
-  },
-  { title: 'Start its backend, and leave it running.', command: 'cd ../Demo\nyarn backend' },
+  { title: 'Make your project.', command: 'npx @rn-tempo/create-app@beta Demo' },
+  { title: 'Start its backend, and leave it running.', command: 'cd Demo\nyarn backend' },
   { title: 'In a second terminal, in the folder Demo, open the app.', command: 'yarn ios:dev' },
 ];

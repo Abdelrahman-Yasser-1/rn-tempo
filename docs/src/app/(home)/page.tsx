@@ -123,8 +123,8 @@ export default function HomePage() {
               first.
             </p>
             <p className="mt-4">
-              The template is not on npm yet, so you make a project from a copy of the repository.
-              You get the same project.
+              The template is a beta. The command asks for a name and for the parts you want, then
+              makes the project and installs it.
             </p>
           </div>
           <ol className="min-w-0 list-decimal space-y-5 pl-6 marker:text-fd-muted-foreground">
