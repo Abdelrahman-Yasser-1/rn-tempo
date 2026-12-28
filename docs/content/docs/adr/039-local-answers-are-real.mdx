@@ -1,0 +1,36 @@
+---
+title: "ADR-039: The local backend does what it answers"
+description: "No answer of the local backend pretends any more; Mockrain's own actions replace the hand-written ones"
+---
+
+- **Status:** accepted · 2026-12-28
+- **Extends:** [ADR-023](/docs/adr/023-mockrain-as-a-dependency) and [ADR-032](/docs/adr/032-local-backend-first)
+
+## Context
+
+Three routes of `backend/backend.json` were written by hand, because Mockrain could not do them yet:
+
+- **Set a new password with a code** and **delete the account** always answered `{"success": true}` and changed nothing. The app looked right on a phone while the old password still worked.
+- **Write to the team** was a script that copied the rules of the server. It refused a wrong field with 422. The server says 400.
+
+Mockrain has actions for the first two now, and rules for the fields of a request.
+
+## Decision
+
+- The routes use the actions `resetPassword` and `deleteMe`. The route for messages has `request` rules and no script.
+- A wrong username or password is 401, as on the server (`auth.loginFailureStatus`).
+- `invalidStatus` stays unset. It is one status for every wrong field, and the server has two: 400 for a wrong field, 422 for a name that is taken or a wrong password.
+- The end-to-end flow for a forgotten password makes its own account and signs in with the new password at the end.
+
+## Consequences
+
+- What works on a phone with the local backend works with the server too. A test that asks for a new password has to ask for the code first.
+- Deleting the account of `emilys` really removes it. Delete `backend/.data/` to get it back.
+- These differences stay, and the app reads both sides: a taken name is 409 here, a wrong password while signed in is 400 here, and field paths start with `body.`.
+- Mockrain leaves regular expressions out of its request rules, because a bad one can block it. So the local backend takes a message of only spaces. The form never sends one.
+- `handlers/stats-summary.js` stays as the example of a script.
+
+## Alternatives
+
+- **`invalidStatus: 422`:** makes the two business rules match, and every other wrong field differ. The content service of the app would no longer see that a language is unknown.
+- **Keep the script for messages:** it needs a second copy of the server's rules in JavaScript for one case that the app never sends.

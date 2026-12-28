@@ -21,7 +21,7 @@ The Settings tab has a row for each of the two. The code is in `src/features/acc
 A wrong password shows under its field and changes nothing.
 
 <Callout title="On the local backend" type="info">
-  The local backend really changes the password. It only answers the delete request, and the account is still there afterwards. To see an account go, use the [server](/docs/server).
+  The local backend really changes the password and really deletes the account. If you deleted `emilys`, stop `yarn backend`, delete `backend/.data/` and start it again.
 </Callout>
 
 Apple and Google both refuse an app that creates accounts and cannot delete them. Google also asks for a web page where people can do it. See [Before you publish](/docs/guides/before-you-publish).
