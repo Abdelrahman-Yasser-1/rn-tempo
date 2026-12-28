@@ -54,6 +54,14 @@ describe('filterCountries', () => {
 });
 
 describe('sortCountries', () => {
+  it('prepares the language once, not for every two names', () => {
+    // Hermes on Android builds a new sorter for each `localeCompare`: 0.8 s for this list.
+    const slow = jest.spyOn(String.prototype, 'localeCompare');
+    sortCountries(COUNTRIES, 'ar');
+    expect(slow).not.toHaveBeenCalled();
+    slow.mockRestore();
+  });
+
   it('sorts by the localized name without changing the input', () => {
     const sorted = sortCountries(COUNTRIES, 'en');
     expect(sorted[0]?.nameEn.localeCompare(sorted[1]?.nameEn ?? '', 'en')).toBeLessThanOrEqual(0);
