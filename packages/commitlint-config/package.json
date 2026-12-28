@@ -2,6 +2,13 @@
   "name": "@rn-tempo/commitlint-config",
   "version": "0.0.0",
   "description": "Shared commitlint config for RN-TEMPO projects: Conventional Commits and required scopes.",
+  "keywords": [
+    "commitlint",
+    "commitlint-config",
+    "conventional-commits"
+  ],
+  "homepage": "https://rn-tempo-docs.vercel.app",
+  "bugs": "https://github.com/Abdelrahman-Yasser-1/rn-tempo/issues",
   "license": "MIT",
   "type": "module",
   "main": "index.mjs",

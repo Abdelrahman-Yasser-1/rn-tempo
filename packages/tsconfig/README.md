@@ -1,18 +1,20 @@
 # @rn-tempo/tsconfig
 
-Shared TypeScript presets for RN-TEMPO projects.
+The TypeScript settings of RN-TEMPO, a React Native template.
 
-- `base.json`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`
-- `react-native.json`: extends `@react-native/typescript-config` plus `base.json`
-
-## Usage
-
-```jsonc
-// tsconfig.json
-{
-  "extends": "@rn-tempo/tsconfig/react-native.json",
-  "compilerOptions": { "paths": { "@app/*": ["./src/app/*"] } },
-}
+```sh
+yarn add --dev --exact @rn-tempo/tsconfig@beta @react-native/typescript-config typescript
 ```
 
-`paths` is resolved relative to the project's `tsconfig.json`, so each project keeps its own alias list.
+| File | What it is |
+| --- | --- |
+| `base.json` | Strict checks only: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch` |
+| `react-native.json` | The settings of React Native plus those checks |
+
+```json
+{ "extends": "@rn-tempo/tsconfig/react-native.json" }
+```
+
+## More
+
+[Docs](https://rn-tempo-docs.vercel.app/docs/standards) · [Source and issues](https://github.com/Abdelrahman-Yasser-1/rn-tempo). It is a beta: things can still change before 1.0.0.

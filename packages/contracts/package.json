@@ -2,6 +2,12 @@
   "name": "@rn-tempo/contracts",
   "version": "0.0.0",
   "description": "Shared contracts for RN-TEMPO: JSON schemas (.tempo.json, feature manifests, AI session logs) and feature-marker syntax.",
+  "keywords": [
+    "react-native",
+    "json-schema"
+  ],
+  "homepage": "https://rn-tempo-docs.vercel.app",
+  "bugs": "https://github.com/Abdelrahman-Yasser-1/rn-tempo/issues",
   "license": "MIT",
   "type": "module",
   "main": "index.mjs",
