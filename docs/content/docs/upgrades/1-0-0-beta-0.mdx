@@ -1,13 +1,17 @@
 ---
-title: Unreleased changes
-description: The current version, 0.0.0, and the changes waiting for the first release.
+title: 1.0.0-beta.0
+description: The first beta, 28 December 2026, and what to do if you have an older copy of the template.
 ---
 
-The current version is `0.0.0`. It means "not released": there is no earlier version to upgrade from, and nothing to install from npm.
+The first version on npm, to try before `1.0.0`. There is no earlier version to upgrade from.
 
-## Waiting changes
+```bash
+npx @rn-tempo/create-app@beta Demo
+```
 
-These come from the changesets in the repository. They will be in the first release.
+## What changed
+
+Compared with the copies of the repository that people used before it. The command was called `create-tempo-app` in those.
 
 | Package | Size | Change |
 | --- | --- | --- |
@@ -40,4 +44,4 @@ You made it from a copy of the repository, so check these by hand:
 - **Imports of `react-native-shake`:** allowed only in `src/features/debug/hooks`.
 - **`AI-Session` lines in commit messages:** stop adding them. The current trailers are in [Session logging](/docs/ai/session-logging#commit-trailers).
 
-When a version is released, it gets its own page here with the same three parts: what changed, what to do, and what can break.
+Every later version gets a page like this one: what changed, what to do, and what can break.

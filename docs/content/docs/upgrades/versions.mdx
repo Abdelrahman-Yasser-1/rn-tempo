@@ -74,6 +74,8 @@ git push --follow-tags
 
 `yarn release` builds the CLI, publishes the packages that npm does not have yet and creates the Git tags, among them `v<version>` for the template. Push the tags at once: until then, `npx @rn-tempo/create-app` cannot download the template.
 
+npm gives the tag `latest` to the very first version of a package too, so a beta can be `latest` while there is no real version. `tempo upgrade` reads `latest`. Move it by hand for each next beta: `npm dist-tag add @rn-tempo/create-app@<version> latest`.
+
 ### 3. Check it
 
 ```bash
@@ -84,4 +86,4 @@ For the real version, run `yarn changeset pre exit`, then start again at step 1.
 
 ## Where things stand
 
-Nothing is released yet. All packages and the template are at `0.0.0`, and there are no Git tags. The first release will be `1.0.0`.
+The first beta, `1.0.0-beta.0`, is on npm since 28 December 2026. All packages, the template and the Git tag have that number. The first real release will be `1.0.0`.
