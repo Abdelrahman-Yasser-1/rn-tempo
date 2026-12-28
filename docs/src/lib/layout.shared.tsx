@@ -4,14 +4,14 @@ import Image from 'next/image';
 import mark from '@/app/icon.svg';
 import { appName, gitConfig } from './shared';
 
-export function baseOptions(): BaseLayoutProps {
+export function baseOptions(title = appName): BaseLayoutProps {
   return {
     nav: {
       title: (
         <>
           {/* The name beside it says what the mark is, so it is decorative. */}
           <Image src={mark} alt="" width={24} height={24} unoptimized />
-          {appName}
+          {title}
         </>
       ),
     },

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { footer } from './footer';
 import { looks, phones, picture, screens, startSteps, whatIsBuilt } from './home';
 
 const at = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -16,8 +17,17 @@ describe('the first page', () => {
     const inPage = [...page.matchAll(/href="(\/docs[^"#]*)/g)].map((match) => match[1] ?? '');
     const inList = whatIsBuilt.flatMap((group) => group.items.map((item) => item.href));
 
+    const layout = readFileSync(at('src/app/(home)/layout.tsx'), 'utf8');
+    const inHeader = [...layout.matchAll(/url: '([^']+)'/g)].map((match) => match[1] ?? '');
+    const inFooter = footer
+      .flatMap((group) => group.items.map((item) => item.href))
+      .filter((href) => href.startsWith('/'));
+
     expect(inPage.length).toBeGreaterThan(3);
-    expect([...inPage, ...inList].filter((href) => !opensPage(href))).toEqual([]);
+    expect(inHeader.length).toBeGreaterThan(1);
+    expect(
+      [...inPage, ...inList, ...inHeader, ...inFooter].filter((href) => !opensPage(href)),
+    ).toEqual([]);
   });
 
   it('has a picture for every choice of screen, phone and look', () => {
