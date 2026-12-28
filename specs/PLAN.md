@@ -2459,3 +2459,7 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - `specs/ws20-component-preview/spec.md` has the decisions, the answers of the trial and the order.
     - **C12:** `debug/components` and `debug/components/preview` are new routes of the `Debug` group. A production build has neither.
     - **C7.1:** the module `storybook` also owns the preview inside the app and, later, the website.
+70. **All packages are in the `rn-tempo` organization, and the first release is a beta (owner, 2026-12-28).**
+    - The CLI is `@rn-tempo/create-app`, not `create-tempo-app`. Read the new name wherever this plan has the old one. The command `tempo` stays. See ADR-040.
+    - **C8 (`.tempo.json`):** `createdWith` starts with the new name; the schema accepts the old one too.
+    - The six packages come out together as `1.0.0-beta.0`, under the npm tag `beta`, with the Git tag `v1.0.0-beta.0` for the template.
