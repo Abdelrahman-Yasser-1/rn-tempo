@@ -50,7 +50,7 @@ Tried with development builds on an iPhone simulator and an Android emulator, no
 
 All 125 components were then looked at in all themes on the iPhone. One was wrong: the background of `Screen` came from a view of another library, which a `ScopedTheme` does not reach. It now takes the colour from the theme itself.
 
-So the view of all themes needs Unistyles 3.9.1. That upgrade is a pull request of its own, and the owner decides about it. Without it the page has two views: one theme, and all languages.
+So the view of all themes needs Unistyles 3.9.1. The owner approved that upgrade on 2026-12-28, and it went in as a pull request of its own (#276) before the page.
 
 ## Out of scope
 
