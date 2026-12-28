@@ -1,5 +1,12 @@
+import { createContext } from 'react';
+
 // The path goes around the alias that leads to this file.
+import { ScrollView as WebScrollView } from '../../node_modules/react-native-web/dist/index';
+
 export * from '../../node_modules/react-native-web/dist/index';
+
+/** On a phone, a list asks this context if it is in a page that scrolls. A browser does not have it. */
+export const ScrollView = Object.assign(WebScrollView as object, { Context: createContext(null) });
 
 const denied = () => Promise.resolve('denied');
 
