@@ -1,5 +1,5 @@
 ---
-status: approved
+status: implemented
 owner: implementer, reviewed by the integrator
 created: 2026-12-27
 plan: ../PLAN.md
