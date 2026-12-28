@@ -64,6 +64,8 @@ describe('tempo upgrade', () => {
     for (const name of ['package.json', '.tempo.json', '.tempo', '.env.example']) {
       await cp(path.join(TEMPLATE_DIR, name), path.join(base, name), { recursive: true });
     }
+    // The fixture has its own versions, so a release of the real template does not change these tests.
+    await writeTempoJson(base, { ...(await readTempoJson(base)), templateVersion: '0.0.0', createdWith: '@rn-tempo/create-app@0.0.0' });
     await file(base, 'shared.md', 'TempoApp original\n');
     await file(base, 'local.md', 'old\n');
     await file(base, 'removed.md', 'gone\n');

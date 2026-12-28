@@ -5,6 +5,7 @@ import { FEATURE_NAMES } from '@rn-tempo/contracts';
 import { execa } from 'execa';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { WORKSPACE_VERSIONS } from '../src/generated/versions.ts';
 import { aiToolsFor, createProject, defaultBundleId, defaultDisplayName, validateCreateInput, type CreateOptions } from '../src/lib/create.ts';
 import { pathExists, walkFiles } from '../src/lib/fs-utils.ts';
 import { defaultFeatures } from '../src/lib/manifest.ts';
@@ -89,7 +90,7 @@ describe('createProject (end to end, local template, no network, no install)', (
     expect(await pathExists(path.join(dir, 'ios/AcmeShop.xcodeproj'))).toBe(true);
     expect(await pathExists(path.join(dir, 'android/app/src/main/java/io/acme/shop/MainActivity.kt'))).toBe(true);
     const pkg = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
-    expect(pkg.devDependencies['@rn-tempo/tsconfig']).toBe('0.0.0');
+    expect(pkg.devDependencies['@rn-tempo/tsconfig']).toBe(WORKSPACE_VERSIONS['@rn-tempo/tsconfig']);
     expect(pkg.devDependencies['@rn-tempo/create-app']).toBe('0.0.0'); // exact pin, so `yarn tempo` works
     expect(calls).toEqual([]); // nothing to run: no env diff, no install
   });
