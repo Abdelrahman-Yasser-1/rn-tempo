@@ -12,7 +12,7 @@ This page is the reference. [Upgrade a project](/docs/upgrades/upgrade-a-project
 ## Usage
 
 {/* gen:start */}
-{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+{/* Generated from the CLI source by `yarn workspace @rn-tempo/create-app docs:gen`. Do not edit. */}
 
 ```sh
 tempo upgrade [options]
@@ -36,7 +36,7 @@ patch. Previewing works outside a Git repository.
 
 The base comes from the release tag for `templateVersion` in your project's
 `.tempo.json`. By default, the CLI looks up the target with
-`npm view create-tempo-app version`, the same lookup used by `tempo doctor`.
+`npm view @rn-tempo/create-app version`, the same lookup used by `tempo doctor`.
 Use `--to 1.2.0` to choose a release. Use `--template ../my-template` or a
 giget source to select a fork. Its `.tempo.json` supplies the target version.
 When you supply both flags, the source must declare the requested version.

@@ -42,11 +42,11 @@ describe('rewriteWorkspaceLinks', () => {
   });
 
   it('leaves the link to the CLI itself for addCliDevDependency to pin', async () => {
-    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ devDependencies: { 'create-tempo-app': 'link:../packages/cli' } }));
+    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ devDependencies: { '@rn-tempo/create-app': 'link:../packages/cli' } }));
     expect(await rewriteWorkspaceLinks(dir, {})).toEqual([]);
     expect(await addCliDevDependency(dir, '1.0.0')).toBe(true);
     const pkg = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
-    expect(pkg.devDependencies).toEqual({ 'create-tempo-app': '1.0.0' });
+    expect(pkg.devDependencies).toEqual({ '@rn-tempo/create-app': '1.0.0' });
   });
 
   it('fails for a linked package with no embedded version', async () => {

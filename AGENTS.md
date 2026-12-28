@@ -14,7 +14,7 @@ Guide for every contributor, human or AI agent, working on **this repo** (the te
 | `packages/commitlint-config` | Conventional Commits + scopes |
 | `packages/contracts` | JSON schemas (`.tempo.json`, feature manifests, AI session logs) + feature-marker utils |
 | `packages/{eslint-config,prettier-config,tsconfig}` | Shared configs (WS1) |
-| `packages/cli` | `create-tempo-app` / `tempo` (WS5, WS12) |
+| `packages/cli` | `@rn-tempo/create-app` / `tempo` (WS5, WS12) |
 | `docs/` | Fumadocs site (WS6, WS13), deployed on Vercel |
 | `specs/` | Plan, workstream specs, ADRs |
 | `.ai/sessions/` | Local AI session logs (gitignored, never committed) |

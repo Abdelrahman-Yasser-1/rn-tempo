@@ -40,5 +40,5 @@ pre-push:
     test:
       run: yarn jest --ci --changedSince=origin/main --passWithNoTests
     doctor:
-      # `create-tempo-app` is an exact-pinned devDependency; skip quietly when it is not installed.
+      # `@rn-tempo/create-app` is an exact-pinned devDependency; skip quietly when it is not installed.
       run: if [ -x node_modules/.bin/tempo ]; then yarn tempo doctor --ci; else echo 'tempo CLI not installed, skipping'; fi

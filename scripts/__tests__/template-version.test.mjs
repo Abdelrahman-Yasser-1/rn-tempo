@@ -14,7 +14,7 @@ function repoWith({ cli, template }) {
     writeFileSync(path.join(root, file), JSON.stringify(value));
   };
   write('packages/cli/package.json', { version: cli });
-  write('template/.tempo.json', { templateVersion: template, createdWith: `create-tempo-app@${template}`, features: [] });
+  write('template/.tempo.json', { templateVersion: template, createdWith: `@rn-tempo/create-app@${template}`, features: [] });
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   git('init', '-q');
   git('config', 'user.name', 'Test');
@@ -30,7 +30,7 @@ test('gives the template the version of the CLI and keeps the rest', () => {
   assert.equal(syncTemplate(root), '1.2.0');
   assert.deepEqual(JSON.parse(readFileSync(path.join(root, 'template/.tempo.json'), 'utf8')), {
     templateVersion: '1.2.0',
-    createdWith: 'create-tempo-app@1.2.0',
+    createdWith: '@rn-tempo/create-app@1.2.0',
     features: [],
   });
 });

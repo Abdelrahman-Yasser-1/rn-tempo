@@ -1,19 +1,19 @@
 ---
 title: CLI
-description: Create RN-TEMPO apps with create-tempo-app and manage them with the tempo command.
+description: Create RN-TEMPO apps with @rn-tempo/create-app and manage them with the tempo command.
 ---
 
-The `create-tempo-app` package has two commands.
+The `@rn-tempo/create-app` package has two commands.
 
-- `create-tempo-app` creates a new app from the template. It renames the app,
+- `@rn-tempo/create-app` creates a new app from the template. It renames the app,
   keeps the modules and environments you pick, installs dependencies and makes the
   first Git commit.
 - `tempo` manages a project after that. A new project lists the CLI as a dev
   dependency, so run it with `yarn tempo <command>`. Outside a project, use
-  `npx -p create-tempo-app tempo <command>`.
+  `npx -p @rn-tempo/create-app tempo <command>`.
 
 ```sh
-npx create-tempo-app MyApp
+npx @rn-tempo/create-app MyApp
 cd MyApp
 yarn tempo --help
 ```
@@ -25,11 +25,11 @@ yarn tempo --help
 ## Commands
 
 {/* gen:start */}
-{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}
+{/* Generated from the CLI source by `yarn workspace @rn-tempo/create-app docs:gen`. Do not edit. */}
 
 | Command | What it does |
 | --- | --- |
-| [`create-tempo-app`](/docs/cli/create-tempo-app) | Create an RN-TEMPO app from the template |
+| [`@rn-tempo/create-app`](/docs/cli/create-app) | Create an RN-TEMPO app from the template |
 | [`tempo ai`](/docs/cli/ai) | Manage project AI tool files and report AI-assisted commits |
 | [`tempo assets`](/docs/cli/assets) | Asset registry tools |
 | [`tempo clean`](/docs/cli/clean) | Delete build and tool caches (re-runs pod install when ios/build or ios/Pods is removed) |

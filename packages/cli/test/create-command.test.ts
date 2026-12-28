@@ -20,7 +20,7 @@ vi.mock('@clack/prompts', async (original) => ({
 }));
 vi.mock('../src/lib/create.ts', async (original) => ({ ...(await original<object>()), createProject: vi.fn() }));
 
-describe('create-tempo-app module options', () => {
+describe('@rn-tempo/create-app module options', () => {
   const stdin = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-// A release of the template is the Git tag `v<version>`, where <version> is that of `create-tempo-app`: the CLI
+// A release of the template is the Git tag `v<version>`, where <version> is that of `@rn-tempo/create-app`: the CLI
 // downloads the tag with its own number. Changesets knows only the packages, so this script does the rest.
 //   node scripts/template-version.mjs sync   writes the version to template/.tempo.json (yarn version:packages)
 //   node scripts/template-version.mjs tag    creates the Git tag on this machine (yarn release)
@@ -14,7 +14,7 @@ const cliVersion = (root) => readJson(path.join(root, 'packages/cli/package.json
 export function syncTemplate(root) {
   const version = cliVersion(root);
   const file = path.join(root, 'template/.tempo.json');
-  const next = { ...readJson(file), templateVersion: version, createdWith: `create-tempo-app@${version}` };
+  const next = { ...readJson(file), templateVersion: version, createdWith: `@rn-tempo/create-app@${version}` };
   writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
   return version;
 }

@@ -63,7 +63,7 @@ describe('createProject (end to end, local template, no network, no install)', (
     const dir = result.dir;
     const tempo = await readTempoJson(dir);
     expect(tempo.app).toEqual({ name: 'AcmeShop', displayName: 'Acme Shop', bundleId: 'io.acme.shop' });
-    expect(tempo.createdWith).toBe('create-tempo-app@0.0.0');
+    expect(tempo.createdWith).toBe('@rn-tempo/create-app@0.0.0');
     expect(tempo.features).not.toContain('dynamic-forms');
     expect(tempo.features).not.toContain('maps');
     expect(tempo.features).toEqual(expect.arrayContaining(['ssl-pinning', 'cms', 'file-picker']));
@@ -90,7 +90,7 @@ describe('createProject (end to end, local template, no network, no install)', (
     expect(await pathExists(path.join(dir, 'android/app/src/main/java/io/acme/shop/MainActivity.kt'))).toBe(true);
     const pkg = JSON.parse(await readFile(path.join(dir, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
     expect(pkg.devDependencies['@rn-tempo/tsconfig']).toBe('0.0.0');
-    expect(pkg.devDependencies['create-tempo-app']).toBe('0.0.0'); // exact pin, so `yarn tempo` works
+    expect(pkg.devDependencies['@rn-tempo/create-app']).toBe('0.0.0'); // exact pin, so `yarn tempo` works
     expect(calls).toEqual([]); // nothing to run: no env diff, no install
   });
 
@@ -113,7 +113,7 @@ describe('createProject (end to end, local template, no network, no install)', (
   it('pins the CLI version exactly as a devDependency of the new project', async () => {
     const result = await createProject(base({ cliVersion: '1.4.2' }));
     const pkg = JSON.parse(await readFile(path.join(result.dir, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
-    expect(pkg.devDependencies['create-tempo-app']).toBe('1.4.2');
+    expect(pkg.devDependencies['@rn-tempo/create-app']).toBe('1.4.2');
   });
 
   it('adds required features and reports them', async () => {

@@ -1,5 +1,5 @@
 ---
-'create-tempo-app': minor
+'@rn-tempo/create-app': minor
 '@rn-tempo/contracts': minor
 ---
 

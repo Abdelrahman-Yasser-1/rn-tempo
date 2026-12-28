@@ -1,7 +1,7 @@
 // Creates a project from this checkout and installs it, without npm: `yarn create:local Demo --features none`.
 // The project lands next to this repository, or in the folder given with --cwd.
 // The shared @rn-tempo/* packages and the CLI are packed into the project's .tempo/packages/, because a new
-// project normally installs them from npm. Every option of create-tempo-app works here too.
+// project normally installs them from npm. Every option of @rn-tempo/create-app works here too.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const PACKAGES = [
   '@rn-tempo/eslint-config',
   '@rn-tempo/prettier-config',
   '@rn-tempo/tsconfig',
-  'create-tempo-app',
+  '@rn-tempo/create-app',
 ];
 
 const tarball = (name) => `${PACKAGES_DIR}/${name.replace('@', '').replace('/', '-')}.tgz`;
@@ -42,7 +42,7 @@ function run(command, args, cwd) {
   }
 }
 
-/** Runs create-tempo-app without npm or git and returns the folder it made. */
+/** Runs @rn-tempo/create-app without npm or git and returns the folder it made. */
 function createProject(name, options) {
   const local = ['--template', path.join(REPO, 'template'), '--yes', '--json', '--skip-install', '--skip-git'];
   const cwd = options.some((option) => option.startsWith('--cwd')) ? [] : ['--cwd', path.dirname(REPO)];
@@ -59,7 +59,7 @@ function createProject(name, options) {
 
 function main([name, ...options]) {
   if (!name || name.startsWith('-')) {
-    console.error('Usage: yarn create:local <Name> [--cwd <folder>] [create-tempo-app options]');
+    console.error('Usage: yarn create:local <Name> [--cwd <folder>] [@rn-tempo/create-app options]');
     process.exit(1);
   }
   run('yarn', ['build:tools'], REPO);

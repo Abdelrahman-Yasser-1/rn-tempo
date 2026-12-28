@@ -15,21 +15,21 @@ These come from the changesets in the repository. They will be in the first rele
 | `@rn-tempo/eslint-config` | minor | `react-native-network-logger` and `react-native-shake` may be imported only where the `debug` feature uses them. |
 | `@rn-tempo/eslint-config` | minor | New `stories` option for `createConfig`. Shared components need a story only when it is on. |
 | `@rn-tempo/commitlint-config` | minor | The `ai-session-trailer` rule is gone, because session logs are no longer committed. |
-| `create-tempo-app`, `@rn-tempo/contracts` | minor | `--with-backend` adds [the server](/docs/server) to a new project, and `tempo upgrade` updates it. |
-| `create-tempo-app`, `@rn-tempo/contracts` | minor | `--cms strapi` adds [Strapi](/docs/server/strapi) to a project with a server. |
-| `create-tempo-app` | minor | `--features none` creates a project without optional modules. |
-| `create-tempo-app` | patch | `tempo rename` no longer breaks an app whose name and display name are the same word. |
-| `create-tempo-app` | patch | A renamed project opens its own links in the end-to-end tests. |
-| `create-tempo-app` | patch | A new project is formatted after the install, so `yarn verify` passes for a name of any length. |
-| `create-tempo-app` | patch | `tempo g feature` and `tempo g screen --register` put the import where the lint rule wants it. |
-| `create-tempo-app` | patch | Tests of the app no longer fail now and then because two of them want the same port. |
-| `create-tempo-app` | patch | A new project no longer gets the lint cache of a local template. |
-| `create-tempo-app` | patch | `tempo g feature` no longer lists `--feature`, which it always ignored. |
-| `create-tempo-app` | patch | `create-tempo-app --without <modules>` also works with prompts: the named modules start unticked. |
-| `create-tempo-app` | patch | `tempo g feature` keeps the files of an existing `specs/<feature>/`, also with `--force`. |
-| `create-tempo-app` | patch | `tempo env add` and `tempo env remove` update every list of environments. An app built for a custom environment no longer stops at startup. |
-| `create-tempo-app` | patch | `tempo env add` copies the scripts of an existing environment instead of writing an older version of them. `tempo env remove` deletes all of them. |
-| `create-tempo-app` | patch | `tempo upgrade --apply` applies the rest when you deleted a file that the release changed, and lists that file. |
+| `@rn-tempo/create-app`, `@rn-tempo/contracts` | minor | `--with-backend` adds [the server](/docs/server) to a new project, and `tempo upgrade` updates it. |
+| `@rn-tempo/create-app`, `@rn-tempo/contracts` | minor | `--cms strapi` adds [Strapi](/docs/server/strapi) to a project with a server. |
+| `@rn-tempo/create-app` | minor | `--features none` creates a project without optional modules. |
+| `@rn-tempo/create-app` | patch | `tempo rename` no longer breaks an app whose name and display name are the same word. |
+| `@rn-tempo/create-app` | patch | A renamed project opens its own links in the end-to-end tests. |
+| `@rn-tempo/create-app` | patch | A new project is formatted after the install, so `yarn verify` passes for a name of any length. |
+| `@rn-tempo/create-app` | patch | `tempo g feature` and `tempo g screen --register` put the import where the lint rule wants it. |
+| `@rn-tempo/create-app` | patch | Tests of the app no longer fail now and then because two of them want the same port. |
+| `@rn-tempo/create-app` | patch | A new project no longer gets the lint cache of a local template. |
+| `@rn-tempo/create-app` | patch | `tempo g feature` no longer lists `--feature`, which it always ignored. |
+| `@rn-tempo/create-app` | patch | `@rn-tempo/create-app --without <modules>` also works with prompts: the named modules start unticked. |
+| `@rn-tempo/create-app` | patch | `tempo g feature` keeps the files of an existing `specs/<feature>/`, also with `--force`. |
+| `@rn-tempo/create-app` | patch | `tempo env add` and `tempo env remove` update every list of environments. An app built for a custom environment no longer stops at startup. |
+| `@rn-tempo/create-app` | patch | `tempo env add` copies the scripts of an existing environment instead of writing an older version of them. `tempo env remove` deletes all of them. |
+| `@rn-tempo/create-app` | patch | `tempo upgrade --apply` applies the rest when you deleted a file that the release changed, and lists that file. |
 
 ## If you already have a project
 

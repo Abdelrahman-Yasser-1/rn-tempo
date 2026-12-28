@@ -1,6 +1,6 @@
 name: Template builds
 
-# Proves what ci.yml cannot: that projects made by create-tempo-app install, pass their own checks and build.
+# Proves what ci.yml cannot: that projects made by @rn-tempo/create-app install, pass their own checks and build.
 # The checks run when the template or the packages change. The native builds are slow, so on a pull request
 # they need the label `native`; they always run on main, weekly and on demand.
 on:

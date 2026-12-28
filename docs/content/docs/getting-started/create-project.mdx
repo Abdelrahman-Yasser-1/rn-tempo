@@ -1,16 +1,16 @@
 ---
 title: Create a project
-description: Create a new app from the template with create-tempo-app, or run the template directly.
+description: Create a new app from the template with @rn-tempo/create-app, or run the template directly.
 ---
 
 <Callout title="Not on npm yet" type="warn">
-  `npx create-tempo-app` works after the first release. Until then, [create the project from a clone](#before-the-first-release). You get the same project.
+  `npx @rn-tempo/create-app` works after the first release. Until then, [create the project from a clone](#before-the-first-release). You get the same project.
 </Callout>
 
 ## With the CLI
 
 ```bash
-npx create-tempo-app@next Demo
+npx @rn-tempo/create-app@beta Demo
 ```
 
 <Flow
@@ -62,7 +62,7 @@ yarn install
 yarn create:local Demo --bundle-id com.example.demo
 ```
 
-The project lands next to the repository. Add `--cwd <folder>` for another place, `--features none` for no optional modules, or any other [option of the CLI](/docs/cli/create-tempo-app).
+The project lands next to the repository. Add `--cwd <folder>` for another place, `--features none` for no optional modules, or any other [option of the CLI](/docs/cli/create-app).
 
 It works without npm because the shared packages and the CLI are packed into `.tempo/packages/` in your project. Commit that folder. After the first release, replace the `file:` versions in `package.json` with the published ones and delete it.
 

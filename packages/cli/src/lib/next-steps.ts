@@ -26,7 +26,7 @@ export type NextStepsOptions = Readonly<{
   server: 'none' | Cms;
 }>;
 
-/** What to type after `create-tempo-app`, one command per line, until the app is on the screen. */
+/** What to type after `@rn-tempo/create-app`, one command per line, until the app is on the screen. */
 export function nextSteps({ name, env, installed, server }: NextStepsOptions): string[] {
   const install: Step[] = [['yarn install'], ...(server === 'none' ? [] : [['yarn server install'] as const]), ['yarn format'], ['yarn pods', 'iOS only']];
   const steps: Step[] = [

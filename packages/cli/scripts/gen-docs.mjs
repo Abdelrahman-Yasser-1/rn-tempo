@@ -14,8 +14,8 @@ export const START = '{/* gen:start */}';
 export const END = '{/* gen:end */}';
 /** Options every command accepts. They are listed once, on the index page. */
 const SHARED = ['yes', 'json', 'cwd'];
-const CREATE = 'create-tempo-app';
-const NOTE = '{/* Generated from the CLI source by `yarn workspace create-tempo-app docs:gen`. Do not edit. */}';
+const CREATE = 'create-app';
+const NOTE = '{/* Generated from the CLI source by `yarn workspace @rn-tempo/create-app docs:gen`. Do not edit. */}';
 
 /** Escapes what MDX and Markdown tables would read as syntax. Inline code only needs its pipes escaped. */
 export function escapeCell(text) {
@@ -54,7 +54,7 @@ function renderUsage(program, command) {
   return parts;
 }
 
-const programOf = (command) => (command.meta.name === CREATE ? CREATE : `tempo ${command.meta.name}`);
+const programOf = (command) => (command.meta.name === CREATE ? `@rn-tempo/${CREATE}` : `tempo ${command.meta.name}`);
 
 /** The generated block of a command page: one table, or one section per subcommand. */
 export function renderCommand(command) {
@@ -154,7 +154,7 @@ async function main(argv) {
   const check = argv.includes('--check');
   const stale = syncPages({ commands: await loadCommands(), docsDir: DOCS_DIR, check });
   if (check && stale.length > 0) {
-    console.error(`Out of date: ${stale.join(', ')}. Run: yarn workspace create-tempo-app docs:gen`);
+    console.error(`Out of date: ${stale.join(', ')}. Run: yarn workspace @rn-tempo/create-app docs:gen`);
     process.exitCode = 1;
     return;
   }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/tempo.schema.json",
   "templateVersion": "0.0.0",
-  "createdWith": "create-tempo-app@0.0.0",
+  "createdWith": "@rn-tempo/create-app@0.0.0",
   "app": {
     "name": "TempoApp",
     "displayName": "Tempo",
