@@ -1,9 +1,8 @@
 {
-  "title": "Backend",
+  "title": "Local backend",
   "description": "Mockrain for development and tests.",
   "icon": "Server",
   "pages": [
-    "index",
     "local-https",
     "test-without-mocks"
   ]

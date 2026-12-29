@@ -3,19 +3,17 @@
   "description": "Reference for @rn-tempo/create-app and the tempo command.",
   "icon": "Terminal",
   "pages": [
-    "index",
     "create-app",
-    "generate",
-    "feature",
-    "env",
-    "rename",
+    "ai",
     "assets",
-    "icons",
     "clean",
     "doctor",
-    "ai",
+    "env",
+    "feature",
+    "generate",
+    "icons",
+    "rename",
     "spec",
-    "upgrade",
-    "..."
+    "upgrade"
   ]
 }

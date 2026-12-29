@@ -15,6 +15,12 @@ yarn workspace docs test     # vitest
 
 Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, page order) and an `index.mdx`.
 
+## Add a page
+
+Add the `.mdx` file and list its name without the extension in the folder’s `meta.json`, under the right label.
+The folder row opens `index.mdx`, so only the top level lists `index`.
+Run `yarn test` in `docs/`. The menu test fails if a page is missing or listed twice.
+
 ## First page
 
 `src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. Its modules come from the real code (`src/lib/modules.ts` reads the markers in `template/src/navigation/screensAboveTabs.ts`), so a change there changes the page. After the first release on npm, replace the first steps with `npx @rn-tempo/create-app`.

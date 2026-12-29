@@ -5,28 +5,54 @@ description: Why the template made the choices it did.
 
 Each record explains the context, the decision, its consequences and the alternatives we rejected.
 
+## Repository and tools
+
 | ADR | Decision |
 | --- | --- |
 | [001](001-monorepo-layout.mdx) | One monorepo; `template/` is standalone, not a workspace |
-| [002](002-zustand-tanstack-query.mdx) | Zustand for client state, TanStack Query for server state |
-| [003](003-unistyles.mdx) | Unistyles 3 for styling and theming |
 | [004](004-typescript-6.mdx) | TypeScript 6.0 until typescript-eslint supports 7 |
 | [005](005-eslint-10-flat-config.mdx) | ESLint 10 flat config, no `@react-native/eslint-config` |
 | [006](006-maestro.mdx) | Maestro for E2E |
 | [007](007-own-cli-feature-markers.mdx) | Own CLI with feature markers |
 | [008](008-ai-session-tracking.mdx) | AI session logs and commit trailers |
-| [009](009-static-navigation.mdx) | React Navigation static API |
-| [010](010-app-config-endpoint.mdx) | Remote config endpoint; Firebase as a recipe |
 | [011](011-yarn4.mdx) | Yarn 4, node-modules linker, 24h age gate, `link:` config packages |
-| [012](012-no-expo-modules.mdx) | No Expo modules |
 | [013](013-babel-7.mdx) | Babel 7 until the RN preset supports 8 |
+| [040](040-one-npm-organization.mdx) | Every package is in one npm organization |
+
+## App
+
+| ADR | Decision |
+| --- | --- |
+| [002](002-zustand-tanstack-query.mdx) | Zustand for client state, TanStack Query for server state |
+| [003](003-unistyles.mdx) | Unistyles 3 for styling and theming |
+| [009](009-static-navigation.mdx) | React Navigation static API |
+| [012](012-no-expo-modules.mdx) | No Expo modules |
 | [014](014-firebase-per-environment-and-crash-reporting.mdx) | Firebase per environment, switchable push, provider-neutral crash reporting |
 | [015](015-dynamic-forms.mdx) | Dynamic forms: a typed code config, an untrusted declarative JSON adapter, Zod |
 | [016](016-removable-app-icons.mdx) | Bundled launcher icon choices as a removable module |
+| [024](024-feature-based-structure.mdx) | Everything a user navigates to is a feature |
+| [035](035-app-lock.mdx) | The app lock is a door in front of the screens |
+| [036](036-profile-photo.mdx) | A profile photo is a small picture inside JSON |
+
+## Look
+
+| ADR | Decision |
+| --- | --- |
+| [033](033-system-tab-bar-and-glass.mdx) | The system's tab bar on iPhones, and one component for glass |
+| [037](037-shape-roles.mdx) | Corners have roles, and the page is grey |
+| [038](038-lottie-animations.mdx) | Lottie draws the animations, in the colours of the theme |
+| [041](041-ink-and-a-small-accent.mdx) | Buttons are black, the brand colour is an accent, and both phones have the same corners |
+| [042](042-ink-for-each-palette.mdx) | Each palette has its own ink, and three places have a gradient |
+| [044](044-screens-above-the-tabs.mdx) | Opened screens lie above the tabs |
+
+## Backend and content
+
+| ADR | Decision |
+| --- | --- |
+| [010](010-app-config-endpoint.mdx) | Remote config endpoint; Firebase as a recipe |
 | [017](017-optional-cms.mdx) | Opt-in CMS with a shared read client |
 | [018](018-mockyard.mdx) | Mockyard display branding and the standalone boundary (superseded by 023) |
 | [023](023-mockrain-as-a-dependency.mdx) | The local backend is Mockrain, an outside dependency (019 to 022 moved to its repository) |
-| [024](024-feature-based-structure.mdx) | Everything a user navigates to is a feature |
 | [025](025-server-api-versioning.mdx) | The version of the server's API is in the address |
 | [026](026-server-in-projects.mdx) | A project gets the server only when it asks for it |
 | [027](027-portal-access.mdx) | The portal has its own accounts, its own cookie and one address |
@@ -35,17 +61,8 @@ Each record explains the context, the decision, its consequences and the alterna
 | [030](030-cms-choice-in-tempo-json.mdx) | A project records which CMS it chose |
 | [031](031-passwords-and-accounts.mdx) | How passwords are reset and changed, and when sessions end |
 | [032](032-local-backend-first.mdx) | A new project talks to its own local backend |
-| [033](033-system-tab-bar-and-glass.mdx) | The system's tab bar on iPhones, and one component for glass |
 | [034](034-notifications.mdx) | A notification to everybody is one row, and people can write to the team |
-| [035](035-app-lock.mdx) | The app lock is a door in front of the screens |
-| [036](036-profile-photo.mdx) | A profile photo is a small picture inside JSON |
-| [037](037-shape-roles.mdx) | Corners have roles, and the page is grey |
-| [038](038-lottie-animations.mdx) | Lottie draws the animations, in the colours of the theme |
 | [039](039-local-answers-are-real.mdx) | The local backend does what it answers |
-| [040](040-one-npm-organization.mdx) | Every package is in one npm organization |
-| [041](041-ink-and-a-small-accent.mdx) | Buttons are black, the brand colour is an accent, and both phones have the same corners |
-| [042](042-ink-for-each-palette.mdx) | Each palette has its own ink, and three places have a gradient |
 | [043](043-themes-from-the-server.mdx) | The server may send themes, in the app configuration |
-| [044](044-screens-above-the-tabs.mdx) | Opened screens lie above the tabs |
 
-Format: Context, Decision, Consequences, Alternatives. New ADRs go in `docs/content/docs/adr/` and are added to its `meta.json`.
+Format: Context, Decision, Consequences, Alternatives. New ADRs go in `docs/content/docs/adr/`. Name them here and in its `meta.json`, below the right label.

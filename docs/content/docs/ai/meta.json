@@ -3,12 +3,10 @@
   "description": "Set up AI tools, the skills catalog and session logging.",
   "icon": "Bot",
   "pages": [
-    "index",
     "setup",
     "ai-folder",
     "catalog",
     "spec-flow",
-    "session-logging",
-    "..."
+    "session-logging"
   ]
 }

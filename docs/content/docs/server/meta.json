@@ -3,7 +3,6 @@
   "description": "A real API that you can deploy.",
   "icon": "Cloud",
   "pages": [
-    "index",
     "api",
     "portal",
     "portal-access",
