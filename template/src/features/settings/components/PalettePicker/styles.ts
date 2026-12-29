@@ -1,0 +1,72 @@
+import { StyleSheet } from 'react-native-unistyles';
+
+const HEIGHT = 118;
+/** Space between the card and the ring around the chosen one, and the ring itself. */
+const RING = 3;
+const CROP = 14;
+const CIRCLE = 20;
+
+export const styles = StyleSheet.create((theme) => ({
+  root: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: theme.spacing.md,
+    rowGap: theme.spacing.gutter,
+  },
+  option: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    gap: theme.spacing.sm,
+  },
+  ring: {
+    padding: RING,
+    borderWidth: RING,
+    borderRadius: theme.shapes.group + RING * 2,
+    variants: {
+      selected: {
+        true: { borderColor: theme.colors.primary },
+        false: { borderColor: 'transparent' },
+      },
+    },
+  },
+  preview: {
+    height: HEIGHT,
+    overflow: 'hidden',
+    borderRadius: theme.shapes.group,
+    backgroundColor: theme.colors.hero,
+  },
+  logo: {
+    position: 'absolute',
+    top: theme.spacing.xl,
+    end: -CROP,
+  },
+  name: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.sm,
+  },
+  label: {
+    flexShrink: 1,
+  },
+  circle: {
+    width: CIRCLE,
+    height: CIRCLE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderRadius: theme.radii.full,
+    variants: {
+      selected: {
+        true: { borderColor: theme.colors.primary },
+        false: { borderColor: theme.colors.borderStrong },
+      },
+    },
+  },
+  dot: {
+    width: CIRCLE / 2,
+    height: CIRCLE / 2,
+    borderRadius: theme.radii.full,
+    backgroundColor: theme.colors.primary,
+  },
+}));
