@@ -49,7 +49,7 @@ describe('DynamicFormFlowScreen', () => {
         ViewStyle | undefined;
       paddings.push(style?.paddingHorizontal);
     }
-    expect(paddings).toContain(lightTheme.spacing.lg);
+    expect(paddings).toContain(lightTheme.spacing.gutter);
   });
 
   it('AC-8: opens the JSON demo flow in Arabic', async () => {

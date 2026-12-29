@@ -7,7 +7,7 @@ export const styles = StyleSheet.create((theme) => ({
   },
   categories: {
     // Only at the start: the chips scroll out at the other edge of the screen.
-    paddingStart: theme.spacing.lg,
+    paddingStart: theme.spacing.gutter,
     paddingBottom: theme.spacing.md,
   },
   count: {
