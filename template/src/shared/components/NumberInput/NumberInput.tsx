@@ -9,6 +9,7 @@ import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { IconButton } from '@shared/components/IconButton';
 import { useShake } from '@shared/hooks/useShake';
+import { getSelectionColors } from '@theme/selectionColors';
 
 import { styles } from './styles';
 import type { NumberInputProps } from './types';
@@ -97,7 +98,7 @@ export function NumberInput({
           }}
           accessibilityActions={ADJUST_ACTIONS}
           accessibilityState={{ disabled: isDisabled }}
-          selectionColor={theme.colors.primary}
+          {...getSelectionColors(theme)}
           maxFontSizeMultiplier={1.5}
           keyboardType="number-pad"
           inputMode="numeric"

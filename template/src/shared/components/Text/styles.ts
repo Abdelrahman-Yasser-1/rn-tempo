@@ -16,6 +16,7 @@ export const styles = StyleSheet.create((theme) => ({
         h3: withRoomBelow(theme.typography.h3),
         title: withRoomBelow(theme.typography.title),
         body: withRoomBelow(theme.typography.body),
+        bodyMedium: withRoomBelow(theme.typography.bodyMedium),
         bodyStrong: withRoomBelow(theme.typography.bodyStrong),
         bodySmall: withRoomBelow(theme.typography.bodySmall),
         label: withRoomBelow(theme.typography.label),

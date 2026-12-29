@@ -23,6 +23,7 @@ import { IconButton } from '@shared/components/IconButton';
 import { styles as selectStyles } from '@shared/components/Select/styles';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
+import { getSelectionColors } from '@theme/selectionColors';
 // The sheet header, handle and search field look exactly like the Select sheet.
 
 import { styles } from './styles';
@@ -228,7 +229,7 @@ export function MultiSelect({
               accessibilityLabel={t('select.searchLabel')}
               placeholder={t('select.searchPlaceholder')}
               placeholderTextColor={theme.colors.textSecondary}
-              selectionColor={theme.colors.primary}
+              {...getSelectionColors(theme)}
               maxFontSizeMultiplier={1.5}
               autoCapitalize="none"
               autoCorrect={false}

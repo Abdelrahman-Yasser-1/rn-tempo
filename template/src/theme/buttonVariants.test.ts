@@ -25,17 +25,29 @@ const VARIANTS: ButtonVariant[] = [
 describe.each(Object.entries(appThemes))('AC-2: button variant contrast (%s)', (_name, theme) => {
   const variants = getButtonVariantColors(theme);
 
-  // Transparent fills sit on the page; `outlineOnColor` is meant for a primary-coloured surface.
+  // Transparent fills sit on the page; `outlineOnColor` is meant for a hero.
   const surface = (variant: ButtonVariant, fill: string): string => {
     if (fill !== 'transparent') {
       return fill;
     }
-    return variant === 'outlineOnColor' ? theme.colors.primary : theme.colors.background;
+    return variant === 'outlineOnColor' ? theme.colors.hero : theme.colors.background;
   };
 
-  test.each(['ghost', 'link'] as const)('%s has the colour of its palette', (variant) => {
-    expect(getButtonContentColor(theme, variant)).toBe(theme.colors.link);
+  test('only a link has the colour of the palette', () => {
+    const colored = VARIANTS.filter(
+      (variant) => getButtonContentColor(theme, variant) === theme.colors.link,
+    );
+    expect(colored).toEqual(['link']);
   });
+
+  test.each(VARIANTS.filter((variant) => variant !== 'link'))(
+    'AC-3: %s looks different while pressed',
+    (variant) => {
+      const { background, pressedBackground } = variants[variant];
+      const resting = surface(variant, background);
+      expect(contrast(resting, surface(variant, pressedBackground))).toBeGreaterThan(1.08);
+    },
+  );
 
   test.each(VARIANTS)('%s content meets AA on its background', (variant) => {
     const content = getButtonContentColor(theme, variant);

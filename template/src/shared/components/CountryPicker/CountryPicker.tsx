@@ -19,6 +19,7 @@ import { styles as selectStyles } from '@shared/components/Select/styles';
 import { Text } from '@shared/components/Text';
 import type { Country } from '@shared/constants/countries';
 import { HIT_SLOP } from '@shared/constants/touch';
+import { getSelectionColors } from '@theme/selectionColors';
 
 import { styles } from './styles';
 import type { CountryPickerProps } from './types';
@@ -171,7 +172,7 @@ export function CountryPicker({
             accessibilityLabel={t('countryPicker.searchLabel')}
             placeholder={t('countryPicker.searchPlaceholder')}
             placeholderTextColor={theme.colors.textSecondary}
-            selectionColor={theme.colors.primary}
+            {...getSelectionColors(theme)}
             maxFontSizeMultiplier={1.5}
             autoCapitalize="none"
             autoCorrect={false}

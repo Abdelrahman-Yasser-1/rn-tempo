@@ -11,6 +11,7 @@ const VARIANTS = [
   'h3',
   'title',
   'body',
+  'bodyMedium',
   'bodyStrong',
   'bodySmall',
   'label',

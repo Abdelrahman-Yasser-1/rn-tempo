@@ -24,7 +24,7 @@ export type HeaderProps = Readonly<{
   actions?: readonly HeaderAction[];
   /**
    * `default` sits on the screen background, `transparent` has no background (over media), and
-   * `onColor` is a primary-coloured bar with `onPrimary` content.
+   * `onColor` is a dark bar (`hero`) with `onHero` content.
    */
   variant?: HeaderVariant;
   testID?: string;

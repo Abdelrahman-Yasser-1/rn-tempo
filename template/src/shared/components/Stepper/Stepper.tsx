@@ -47,7 +47,7 @@ function StepItem({ step, index, status, isFirst, isLast, testID }: StepItemProp
           {status === 'done' ? (
             <Icon name="check" size="sm" color="onPrimary" />
           ) : (
-            <Text variant="caption" color={status === 'current' ? 'link' : 'textSecondary'}>
+            <Text variant="caption" color={status === 'current' ? 'textPrimary' : 'textSecondary'}>
               {String(index + 1)}
             </Text>
           )}

@@ -13,7 +13,7 @@ export const styles = StyleSheet.create((theme) => ({
       variant: {
         default: { backgroundColor: theme.colors.background },
         transparent: { backgroundColor: 'transparent' },
-        onColor: { backgroundColor: theme.colors.primary },
+        onColor: { backgroundColor: theme.colors.hero },
       },
     },
   },

@@ -5,7 +5,7 @@ import { palette } from './palette';
 import { contrast, luminance } from './testContrast';
 import { appThemes, darkTheme, lightTheme } from './themes';
 import type * as Themes from './themes';
-import { darkColors, lightColors, type ColorTokens } from './tokens';
+import { darkColors, lightColors, PALETTE_NAMES, paletteColors, type ColorTokens } from './tokens';
 
 const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][] = [
   ['onPrimary', 'primary'],
@@ -24,6 +24,10 @@ const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens]
   ['onWarning', 'warning'],
   ['onError', 'error'],
   ['onInfo', 'info'],
+  ['onHero', 'hero'],
+  ['textSecondary', 'surfaceVariant'],
+  ['error', 'background'],
+  ['error', 'surface'],
 ];
 
 // AC-T-3: every palette variant (default, ocean, forest and sunset, each light and dark).
@@ -53,6 +57,24 @@ describe('theme variants', () => {
   });
 });
 
+describe('palettes', () => {
+  test.each(['light', 'dark'] as const)('AC-1: differ in three colours only (%s)', (mode) => {
+    for (const name of PALETTE_NAMES) {
+      const changed = (Object.keys(lightColors) as (keyof ColorTokens)[]).filter(
+        (token) => paletteColors[name][mode][token] !== paletteColors.default[mode][token],
+      );
+      expect(new Set(changed)).toEqual(new Set(name === 'default' ? [] : BRAND_TOKENS));
+    }
+  });
+
+  test('AC-1: each one has an accent of its own', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const accents = PALETTE_NAMES.map((name) => paletteColors[name][mode].accent);
+      expect(new Set(accents).size).toBe(PALETTE_NAMES.length);
+    }
+  });
+});
+
 // Non-text UI (large text and graphics): 3:1.
 const UI_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][] = [
   // border is decorative. Enabled control boundaries use borderStrong.
@@ -63,7 +85,15 @@ const UI_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][]
   ['focus', 'surface'],
   ['primary', 'background'],
   ['primary', 'surface'],
+  ['primary', 'surfaceVariant'],
+  ['accent', 'background'],
+  ['accent', 'surface'],
+  ['accent', 'hero'],
+  ['spark', 'hero'],
 ];
+
+// What a palette may change. Everything else is the same in all of them.
+const BRAND_TOKENS: (keyof ColorTokens)[] = ['accent', 'link', 'spark'];
 
 describe.each(VARIANTS)('%s palette', (_name, colors) => {
   test('AC-2: content is lighter than the page behind it', () => {
@@ -80,9 +110,19 @@ describe.each(VARIANTS)('%s palette', (_name, colors) => {
 });
 
 describe('themes', () => {
-  test('use the DGA anchor colors', () => {
-    expect(lightTheme.colors.primary).toBe('#1B8354');
-    expect(darkTheme.colors.background).toBe('#0D121C');
+  test('AC-1: ink is the main colour and the brand is the accent', () => {
+    expect(lightTheme.colors).toMatchObject({
+      primary: '#151517',
+      accent: '#1B8354',
+      background: '#F4F4F5',
+      hero: '#151517',
+    });
+    expect(darkTheme.colors).toMatchObject({
+      primary: '#FFFFFF',
+      accent: '#54C08A',
+      background: '#0E0E10',
+      hero: '#26262B',
+    });
   });
 
   test('typography follows the type scale', () => {
@@ -104,12 +144,12 @@ describe('themes', () => {
     for (const style of Object.values(lightTheme.typography)) {
       expect(existsSync(path.join(fontDir, `${style.fontFamily}.ttf`))).toBe(true);
     }
-    expect(lightTheme.typography.display.fontFamily).toBe('IBMPlexSansArabic-Bold');
+    expect(lightTheme.typography.display.fontFamily).toBe('IBMPlexSansArabic-SmBld');
     expect(lightTheme.typography.body.fontFamily).toBe('IBMPlexSansArabic');
   });
 
   test('keeps the semantic weight on iOS but leaves the weight to the family on Android', () => {
-    expect(lightTheme.typography.display.fontWeight).toBe('700');
+    expect(lightTheme.typography.display.fontWeight).toBe('600');
 
     jest.isolateModules(() => {
       jest.doMock('react-native', () => ({
@@ -120,7 +160,7 @@ describe('themes', () => {
       for (const style of Object.values(androidTheme.typography)) {
         expect(style.fontWeight).toBe('400');
       }
-      expect(androidTheme.typography.display.fontFamily).toBe('IBMPlexSansArabic-Bold');
+      expect(androidTheme.typography.display.fontFamily).toBe('IBMPlexSansArabic-SmBld');
     });
     jest.dontMock('react-native');
   });
@@ -149,71 +189,79 @@ describe('token sources', () => {
     expect({ light: lightColors, dark: darkColors }).toMatchInlineSnapshot(`
       {
         "dark": {
-          "background": "#0D121C",
-          "border": "#384250",
-          "borderStrong": "#9DA4AE",
-          "divider": "#1F2A37",
+          "accent": "#54C08A",
+          "background": "#0E0E10",
+          "border": "#3A3A40",
+          "borderStrong": "#A9A9B2",
+          "divider": "#2B2B30",
           "error": "#F97066",
-          "focus": "#88D8AD",
+          "focus": "#FFFFFF",
+          "hero": "#26262B",
           "info": "#53B1FD",
           "link": "#54C08A",
-          "onBackground": "#FCFCFD",
-          "onError": "#0D121C",
-          "onInfo": "#0D121C",
-          "onPrimary": "#092A1E",
-          "onPrimaryContainer": "#DFF6E7",
-          "onSecondary": "#0D121C",
-          "onSuccess": "#0D121C",
-          "onSurface": "#FCFCFD",
-          "onSurfaceVariant": "#D2D6DB",
-          "onWarning": "#0D121C",
+          "onBackground": "#FFFFFF",
+          "onError": "#0E0E10",
+          "onHero": "#FFFFFF",
+          "onInfo": "#0E0E10",
+          "onPrimary": "#151517",
+          "onPrimaryContainer": "#FFFFFF",
+          "onSecondary": "#0E0E10",
+          "onSuccess": "#0E0E10",
+          "onSurface": "#FFFFFF",
+          "onSurfaceVariant": "#A9A9B2",
+          "onWarning": "#0E0E10",
           "overlay": "rgba(0, 0, 0, 0.6)",
-          "primary": "#54C08A",
-          "primaryContainer": "#14573A",
+          "primary": "#FFFFFF",
+          "primaryContainer": "#2B2B30",
           "secondary": "#A57BBA",
-          "skeletonBase": "#1F2A37",
-          "skeletonHighlight": "#384250",
+          "skeletonBase": "#2B2B30",
+          "skeletonHighlight": "#3A3A40",
+          "spark": "#F5BD02",
           "success": "#47CD89",
-          "surface": "#111927",
-          "surfaceVariant": "#1F2A37",
-          "textDisabled": "#4D5761",
-          "textInverse": "#161616",
-          "textPrimary": "#FCFCFD",
-          "textSecondary": "#9DA4AE",
+          "surface": "#1A1A1D",
+          "surfaceVariant": "#2B2B30",
+          "textDisabled": "#5F5F67",
+          "textInverse": "#151517",
+          "textPrimary": "#FFFFFF",
+          "textSecondary": "#A9A9B2",
           "warning": "#FDB022",
         },
         "light": {
-          "background": "#F3F4F6",
-          "border": "#D2D6DB",
-          "borderStrong": "#6C737F",
-          "divider": "#E5E7EB",
-          "error": "#D92D20",
-          "focus": "#166A45",
+          "accent": "#1B8354",
+          "background": "#F4F4F5",
+          "border": "#D9D9DE",
+          "borderStrong": "#74747D",
+          "divider": "#ECECEE",
+          "error": "#B42318",
+          "focus": "#151517",
+          "hero": "#151517",
           "info": "#1570EF",
           "link": "#166A45",
-          "onBackground": "#161616",
+          "onBackground": "#151517",
           "onError": "#FFFFFF",
+          "onHero": "#FFFFFF",
           "onInfo": "#FFFFFF",
           "onPrimary": "#FFFFFF",
-          "onPrimaryContainer": "#104631",
+          "onPrimaryContainer": "#151517",
           "onSecondary": "#FFFFFF",
           "onSuccess": "#FFFFFF",
-          "onSurface": "#161616",
-          "onSurfaceVariant": "#4D5761",
-          "onWarning": "#161616",
-          "overlay": "rgba(13, 18, 28, 0.5)",
-          "primary": "#1B8354",
-          "primaryContainer": "#DFF6E7",
+          "onSurface": "#151517",
+          "onSurfaceVariant": "#5F5F67",
+          "onWarning": "#151517",
+          "overlay": "rgba(14, 14, 16, 0.4)",
+          "primary": "#151517",
+          "primaryContainer": "#E9E9EC",
           "secondary": "#6D428F",
-          "skeletonBase": "#E5E7EB",
-          "skeletonHighlight": "#F3F4F6",
+          "skeletonBase": "#E9E9EC",
+          "skeletonHighlight": "#F4F4F5",
+          "spark": "#F5BD02",
           "success": "#067647",
           "surface": "#FFFFFF",
-          "surfaceVariant": "#E5E7EB",
-          "textDisabled": "#9DA4AE",
+          "surfaceVariant": "#E9E9EC",
+          "textDisabled": "#A9A9B2",
           "textInverse": "#FFFFFF",
-          "textPrimary": "#161616",
-          "textSecondary": "#384250",
+          "textPrimary": "#151517",
+          "textSecondary": "#5F5F67",
           "warning": "#DC6803",
         },
       }

@@ -21,9 +21,9 @@ export function Chip({
   styles.useVariants({
     selected: isSelected,
     disabled: isDisabled,
-    interactive: !isDisabled && Boolean(rest.onPress ?? rest.onLongPress),
+    interactive: Boolean(rest.onPress ?? rest.onLongPress),
   });
-  const contentColor = isSelected ? 'onPrimaryContainer' : 'onSurfaceVariant';
+  const contentColor = isSelected ? 'onPrimary' : 'textPrimary';
 
   return (
     <PressSurface

@@ -19,6 +19,7 @@ import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { useRtl } from '@shared/hooks/useRtl';
 import { inputAlignment } from '@theme/inputAlignment';
+import { getSelectionColors } from '@theme/selectionColors';
 
 import { styles } from './styles';
 import type { SelectOption, SelectProps } from './types';
@@ -81,7 +82,7 @@ function SelectSearch({ value, onChangeText, testID }: SelectSearchProps) {
         accessibilityLabel={t('select.searchLabel')}
         placeholder={t('select.searchPlaceholder')}
         placeholderTextColor={theme.colors.textSecondary}
-        selectionColor={theme.colors.primary}
+        {...getSelectionColors(theme)}
         maxFontSizeMultiplier={1.5}
         autoCapitalize="none"
         autoCorrect={false}
