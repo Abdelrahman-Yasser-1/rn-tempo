@@ -49,8 +49,7 @@ export function NotificationsScreen() {
           </Text>
           <Button
             title={t('list.readAll')}
-            variant="ghost"
-            size="sm"
+            variant="link"
             disabled={vm.unread === 0}
             onPress={vm.onReadAll}
             testID="notifications.read-all"

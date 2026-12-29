@@ -7,7 +7,7 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: theme.spacing.md,
-    paddingHorizontal: theme.spacing.gutter,
+    paddingHorizontal: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
   },
   body: {
