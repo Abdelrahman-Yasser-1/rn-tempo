@@ -2473,3 +2473,6 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **Requests:** changes run with `networkMode: 'always'`, so without a connection they fail at once.
     - **C6:** the palettes are `default`, `sapphire`, `amber` and `orchid`, each with its own ink. New colours: `heroFrom` and `heroTo`. See ADR-042.
     - **C13:** `GET /app-config` may have `themes`, for the optional module `remote-themes`. **C7:** that module is new and off by default. **C15:** `app.themes` keeps them, and `app.palette` may hold the id of one. See ADR-043.
+73. **WS23: screens over the tabs (owner, 2026-12-29).**
+    - `specs/ws23-screens-over-tabs/spec.md` has the decisions and the order.
+    - **C12:** names, parameters and paths stay. Only Home, Profile and Settings are inside the tabs. All other screens of a signed-in person are in the root stack. See ADR-044.
