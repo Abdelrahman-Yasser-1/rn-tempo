@@ -260,7 +260,7 @@ describe('ItemsListScreen', () => {
     await renderItemsList();
     await screen.findByLabelText('Product 1');
     await settle();
-    const margin = lightTheme.spacing.lg;
+    const margin = lightTheme.spacing.gutter;
     /* eslint-disable rn-tempo/discouraged-syntax -- margins are of boxes without a role */
     expect(screen.getByTestId('items-list.search')).toHaveStyle({ paddingHorizontal: margin });
     expect(screen.getByTestId('items-list.categories-row')).toHaveStyle({ paddingStart: margin });
