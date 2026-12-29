@@ -12,6 +12,7 @@ import { Text } from '@shared/components/Text';
 import { useRtl } from '@shared/hooks/useRtl';
 import { useShake } from '@shared/hooks/useShake';
 import { inputAlignment } from '@theme/inputAlignment';
+import { getSelectionColors } from '@theme/selectionColors';
 
 import { styles } from './styles';
 import type { TextFieldProps } from './types';
@@ -151,7 +152,7 @@ export function TextField({
           accessibilityLabel={accessibilityLabel ?? label}
           accessibilityState={state}
           placeholderTextColor={theme.colors.textSecondary}
-          selectionColor={theme.colors.primary}
+          {...getSelectionColors(theme)}
           maxFontSizeMultiplier={1.5}
           {...rest}
           ref={ref}

@@ -16,15 +16,17 @@ export const styles = StyleSheet.create((theme) => ({
     // Cuts off the ripple.
     overflow: 'hidden',
     borderRadius: theme.shapes.chip,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    borderColor: 'transparent',
+    // A chip that only tells something is grey. One that can be pressed is white, with a line that
+    // shows it on a sheet, which is white too.
+    backgroundColor: theme.colors.surfaceVariant,
     variants: {
-      interactive: { true: {}, false: {} },
+      interactive: {
+        true: { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+        false: {},
+      },
       selected: {
-        true: {
-          borderColor: theme.colors.primary,
-          backgroundColor: theme.colors.primaryContainer,
-        },
+        true: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primary },
         false: {},
       },
       disabled: {
@@ -32,8 +34,5 @@ export const styles = StyleSheet.create((theme) => ({
         false: {},
       },
     },
-    compoundVariants: [
-      { selected: false, interactive: true, styles: { borderColor: theme.colors.borderStrong } },
-    ],
   },
 }));

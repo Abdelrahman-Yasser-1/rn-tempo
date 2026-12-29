@@ -60,7 +60,7 @@ export function ThemeScreen() {
             label={paletteNames[name]}
             leading={
               <Box
-                style={styles.swatch(appThemes[themeKey(name, vm.themeMode)].colors.primary)}
+                style={styles.swatch(appThemes[themeKey(name, vm.themeMode)].colors.accent)}
                 testID={`theme.palette-swatch-${name}`}
               />
             }

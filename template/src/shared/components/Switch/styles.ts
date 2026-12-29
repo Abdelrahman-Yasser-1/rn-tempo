@@ -8,7 +8,7 @@ import { SWITCH_SIZE } from './useSwitch';
 
 const isIos = Platform.OS === 'ios';
 
-/** An iPhone's thumb is white in the dark too. */
+/** An iPhone's thumb is white in the dark too, until it lies on the white of a switch that is on. */
 const iosThumb = ({ name, colors }: AppTheme) =>
   name === 'dark' ? colors.textPrimary : colors.surface;
 
@@ -66,6 +66,6 @@ export const styles = StyleSheet.create((theme) => ({
   },
   thumbOn: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: isIos ? iosThumb(theme) : theme.colors.surface,
+    backgroundColor: theme.colors.onPrimary,
   },
 }));

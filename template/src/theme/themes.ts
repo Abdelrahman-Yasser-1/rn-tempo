@@ -2,7 +2,7 @@ import { I18nManager, Platform } from 'react-native';
 
 import { palette } from './palette';
 import { fontPx } from './scaling';
-import { shapesFor } from './shapes';
+import { shapes } from './shapes';
 import {
   PALETTE_NAMES,
   paletteColors,
@@ -50,10 +50,14 @@ export const parseFontScale = (value: unknown): FontScale | undefined => {
 /** Arabic reaches higher and lower than Latin. In font sizes, measured on the texts of the app. */
 const ARABIC_LINE = 1.5;
 
+/** Large titles are set a little tighter, as in the systems' own. In font sizes. */
+const TITLE_SPACING = -0.02;
+const TITLE_FROM = 24;
+
 /**
  * The type scale for a user font scale: `fontPx(base)` (the device-width cap) times `userScale`.
  * The OS font scale is applied on top by React Native, capped by `maxFontSizeMultiplier` (1.5).
- * Arabic gets higher lines. The app restarts when the direction changes, so a plain read is enough.
+ * Arabic gets higher lines, and no spacing, which would tear its joined letters apart. The app restarts when the direction changes, so a plain read is enough.
  */
 export const buildTypography = (
   userScale: number = DEFAULT_FONT_SCALE,
@@ -71,7 +75,7 @@ export const buildTypography = (
           ? Math.max(lineHeight, Math.round(fontSize * ARABIC_LINE))
           : lineHeight,
         fontWeight: Platform.OS === 'android' ? '400' : fontWeight,
-        letterSpacing: 0,
+        letterSpacing: !isArabic && design.fontSize >= TITLE_FROM ? fontSize * TITLE_SPACING : 0,
       };
       return [variant, style];
     }),
@@ -84,7 +88,7 @@ const createTheme = (name: ThemeMode, paletteName: PaletteName, colors: ColorTok
   palette,
   spacing,
   radii,
-  shapes: shapesFor(Platform.OS),
+  shapes,
   typography: buildTypography(),
   shadows,
   zIndex,

@@ -18,20 +18,22 @@ export const palette = {
     900: '#104631',
     950: '#092A1E',
   },
+  // Without any blue, so that every brand palette can share them. 1000 is the ink of the app.
   gray: {
-    25: '#FCFCFD',
-    50: '#F9FAFB',
-    100: '#F3F4F6',
-    200: '#E5E7EB',
-    300: '#D2D6DB',
-    400: '#9DA4AE',
-    500: '#6C737F',
-    600: '#4D5761',
-    700: '#384250',
-    800: '#1F2A37',
-    900: '#111927',
-    950: '#0D121C',
-    1000: '#161616',
+    25: '#FCFCFC',
+    50: '#F4F4F5',
+    100: '#ECECEE',
+    200: '#E9E9EC',
+    300: '#D9D9DE',
+    400: '#A9A9B2',
+    500: '#74747D',
+    600: '#5F5F67',
+    700: '#3A3A40',
+    800: '#2B2B30',
+    850: '#26262B',
+    900: '#1A1A1D',
+    950: '#0E0E10',
+    1000: '#151517',
   },
   gold: {
     50: '#FFFBEB',
@@ -88,9 +90,8 @@ export const palette = {
     700: '#067647',
     800: '#085D3A',
   },
-  // Brand palettes (WS16): `primary` carries the brand colour, `accent` feeds `secondary`, and
-  // `tint` is a lightly tinted neutral used for surfaces and dividers. Light variants use the 700
-  // stops for fills under white text; dark variants use 400 under near-black text.
+  // Brand palettes: `primary` carries the brand colour and `spark` is the second colour of the logo.
+  // The light half takes 700 for accents and 800 for text, the dark half takes 400 for both.
   brands: {
     ocean: {
       primary: {
@@ -106,15 +107,7 @@ export const palette = {
         900: '#0C4A6E',
         950: '#082F49',
       },
-      accent: { 400: '#2DD4BF', 700: '#0F766E' },
-      tint: {
-        50: '#F4F9FC',
-        100: '#E8F1F7',
-        200: '#D3E2EC',
-        800: '#1B2F40',
-        900: '#12222F',
-        950: '#0B1822',
-      },
+      spark: '#2DD4BF',
     },
     forest: {
       primary: {
@@ -130,15 +123,7 @@ export const palette = {
         900: '#14532D',
         950: '#052E16',
       },
-      accent: { 400: '#FACC15', 700: '#A16207' },
-      tint: {
-        50: '#F5F9F6',
-        100: '#E9F1EB',
-        200: '#D5E3D8',
-        800: '#22332A',
-        900: '#172419',
-        950: '#0E1810',
-      },
+      spark: '#FACC15',
     },
     sunset: {
       primary: {
@@ -154,15 +139,7 @@ export const palette = {
         900: '#7C2D12',
         950: '#431407',
       },
-      accent: { 400: '#FB7185', 700: '#BE123C' },
-      tint: {
-        50: '#FCF8F5',
-        100: '#F6EEE8',
-        200: '#EADDD2',
-        800: '#3A2A22',
-        900: '#2A1D17',
-        950: '#1B120E',
-      },
+      spark: '#FB7185',
     },
   },
   white: '#FFFFFF',

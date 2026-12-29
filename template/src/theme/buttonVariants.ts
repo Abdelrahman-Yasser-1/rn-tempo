@@ -1,5 +1,5 @@
 // Button and IconButton variant colours (WS9b PR D), shared by both components. Semantic tokens
-// first; `theme.palette` only where no semantic token exists (pressed fills, subtle danger fills).
+// first; `theme.palette` only where no semantic token exists (pressed fills, tints of danger).
 
 import type { AppTheme } from './tokens';
 
@@ -29,16 +29,16 @@ export function getButtonContentColor(theme: AppTheme, variant: ButtonVariant): 
   const onErrorTint = isDark ? palette.error[300] : palette.error[700];
   switch (variant) {
     case 'primary':
-    case 'outlineOnColor':
       return colors.onPrimary;
+    case 'outlineOnColor':
+      return colors.onHero;
     case 'neutral':
       return colors.textInverse;
     case 'secondary':
     case 'outline':
     case 'subtle':
-      return colors.textPrimary;
-    // `link` is darker than `primary` in the light: it is text on a grey page.
     case 'ghost':
+      return colors.textPrimary;
     case 'link':
       return colors.link;
     case 'danger':
@@ -66,12 +66,12 @@ export function getButtonVariantColors(
 ): Record<ButtonVariant, ButtonVariantColors> {
   const { colors, palette } = theme;
   const isDark = theme.name === 'dark';
-  const pressedPrimary = colors.focus;
-  const pressedError = isDark ? palette.error[300] : palette.error[700];
+  // Ink cannot get darker, so a pressed button gets a step closer to grey.
+  const pressedInk = isDark ? palette.gray[300] : palette.gray[700];
+  const pressedError = isDark ? palette.error[300] : palette.error[800];
   // Dark tints use error900/950 so error300 text keeps 4.5:1 (error800 gave 4.46:1 at best).
   const dangerTint = isDark ? palette.error[900] : palette.error[50];
   const dangerPressedTint = isDark ? palette.error[950] : palette.error[100];
-  const ghostPressed = isDark ? colors.surfaceVariant : colors.primaryContainer;
 
   const solid = (background: string, pressedBackground: string): ButtonVariantColors => ({
     background,
@@ -89,18 +89,19 @@ export function getButtonVariantColors(
   });
 
   return {
-    primary: solid(colors.primary, pressedPrimary),
-    neutral: solid(colors.textPrimary, colors.textSecondary),
+    primary: solid(colors.primary, pressedInk),
+    neutral: solid(colors.textPrimary, pressedInk),
     secondary: solid(colors.surfaceVariant, colors.border),
     // Filled, so that it stands out on the grey page.
-    outline: { ...bare(colors.surfaceVariant, colors.border), background: colors.surface },
-    outlineOnColor: bare(pressedPrimary, colors.onPrimary),
+    outline: { ...bare(colors.surfaceVariant, colors.divider), background: colors.surface },
+    outlineOnColor: bare(palette.gray[700], colors.onHero),
     subtle: bare(colors.surfaceVariant),
-    ghost: bare(ghostPressed),
+    ghost: bare(colors.surfaceVariant),
     danger: solid(colors.error, pressedError),
     dangerOutline: bare(dangerPressedTint, colors.error),
     dangerSubtle: solid(dangerTint, dangerPressedTint),
-    dangerGhost: bare(dangerTint),
+    // On the page the paler tint of the light theme cannot be seen.
+    dangerGhost: bare(isDark ? dangerTint : dangerPressedTint),
     link: bare(CLEAR),
   };
 }

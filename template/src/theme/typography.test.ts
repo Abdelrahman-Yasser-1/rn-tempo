@@ -63,6 +63,25 @@ describe('buildTypography', () => {
     }
   });
 
+  test('large Latin titles are set tighter, Arabic letters never', () => {
+    const latin = buildTypography(1, false);
+
+    expect(latin.display.letterSpacing).toBeLessThan(0);
+    expect(latin.h2.letterSpacing).toBeLessThan(0);
+    expect(latin.h3.letterSpacing).toBe(0);
+    expect(latin.body.letterSpacing).toBe(0);
+    // A gap would tear joined letters apart.
+    for (const { letterSpacing } of Object.values(buildTypography(1, true))) {
+      expect(letterSpacing).toBe(0);
+    }
+  });
+
+  test('the space between letters grows with the text', () => {
+    const { display } = buildTypography(1.3, false);
+
+    expect(display.letterSpacing).toBeCloseTo(display.fontSize * -0.02, 1);
+  });
+
   test('defaults to the default scale', () => {
     expect(buildTypography()).toEqual(buildTypography(DEFAULT_FONT_SCALE));
   });

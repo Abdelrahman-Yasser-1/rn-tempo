@@ -70,7 +70,7 @@ export function Header({
           testID={testID ? `${testID}.title` : undefined}
           style={styles.title}
           variant="title"
-          color={isOnColor ? 'onPrimary' : 'textPrimary'}
+          color={isOnColor ? 'onHero' : 'textPrimary'}
           align={align}
           numberOfLines={1}
           accessibilityRole="header"
@@ -82,7 +82,7 @@ export function Header({
             testID={testID ? `${testID}.subtitle` : undefined}
             style={styles.title}
             variant="caption"
-            color={isOnColor ? 'onPrimary' : 'textSecondary'}
+            color={isOnColor ? 'onHero' : 'textSecondary'}
             align={align}
             numberOfLines={1}
           >

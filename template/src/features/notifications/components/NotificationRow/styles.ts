@@ -24,7 +24,7 @@ export const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.radii.full,
     variants: {
       unread: {
-        true: { backgroundColor: theme.colors.primary },
+        true: { backgroundColor: theme.colors.accent },
         false: {},
       },
     },
