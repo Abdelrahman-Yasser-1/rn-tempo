@@ -50,9 +50,22 @@ describe('setUp and check', () => {
   });
 
   test('AC-1: a cancelled question leaves nothing behind', async () => {
-    jest.mocked(Keychain.getGenericPassword).mockRejectedValueOnce(new Error('cancelled'));
-    await expect(personCheck.setUp(prompt)).resolves.toBe('failed');
+    jest
+      .mocked(Keychain.getGenericPassword)
+      .mockRejectedValueOnce(
+        Object.assign(new Error('User canceled the operation.'), { code: '-128' }),
+      );
+    await expect(personCheck.setUp(prompt)).resolves.toBe('cancelled');
     await expect(personCheck.check(prompt)).resolves.toBe('missing');
+  });
+
+  test.each([
+    Object.assign(new Error('User canceled the operation.'), { code: '-128' }),
+    Object.assign(new Error('code: 10, msg: Cancelled'), { code: 'E_CRYPTO_FAILED' }),
+    Object.assign(new Error('code: 13, msg: Cancel'), { code: 'E_CRYPTO_FAILED' }),
+  ])('AC-2: distinguishes a native cancellation from a failure', async (error) => {
+    jest.mocked(Keychain.getGenericPassword).mockRejectedValueOnce(error);
+    await expect(personCheck.check(prompt)).resolves.toBe('cancelled');
   });
 
   test('AC-5: says when the entry is gone', async () => {

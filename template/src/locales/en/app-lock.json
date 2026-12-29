@@ -1,6 +1,7 @@
 {
   "cancel": "Cancel",
   "description": "Open the app with your face, your fingerprint or your phone's code. The app also shows nothing in the list of open apps.",
+  "failed": "Could not verify your identity. Try again.",
   "lockAfter": {
     "fifteenMinutes": "15 minutes away",
     "fiveMinutes": "5 minutes away",

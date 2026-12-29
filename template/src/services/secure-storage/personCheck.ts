@@ -7,7 +7,7 @@ import { KEYCHAIN_SERVICES } from '@services/storage/keys';
 export type PersonCheckPrompt = { title: string; cancel: string };
 
 /** `missing`: there is nothing to check with, because the phone has no screen lock or the entry is gone. */
-export type PersonCheckResult = 'passed' | 'failed' | 'missing';
+export type PersonCheckResult = 'passed' | 'cancelled' | 'failed' | 'missing';
 
 // The value is no secret. Only the phone's rule for reading it matters.
 const VALUE = 'present';
@@ -28,6 +28,17 @@ async function isAvailable(): Promise<boolean> {
   return hasCode || biometry !== null;
 }
 
+// react-native-keychain 10 forwards errSecUserCanceled on iOS and embeds the
+// BiometricPrompt user-cancel / negative-button codes in Android crypto errors.
+function isCancelled(error: unknown): boolean {
+  if (!(error instanceof Error && 'code' in error)) {
+    return false;
+  }
+  const isAndroidCancel =
+    error.code === 'E_CRYPTO_FAILED' && /^code: (?:10|13), msg:/.test(error.message);
+  return error.code === '-128' || isAndroidCancel;
+}
+
 /** Lets the phone ask who is there. Never throws. */
 async function check(prompt: PersonCheckPrompt): Promise<PersonCheckResult> {
   try {
@@ -37,7 +48,9 @@ async function check(prompt: PersonCheckPrompt): Promise<PersonCheckResult> {
     const entry = await Keychain.getGenericPassword(optionsFor(prompt));
     return entry === false ? 'missing' : 'passed';
   } catch (error) {
-    // A cancelled question lands here too, so this is not a warning.
+    if (isCancelled(error)) {
+      return 'cancelled';
+    }
     logger.debug('The person was not confirmed', error);
     return 'failed';
   }
@@ -62,6 +75,9 @@ async function setUp(prompt: PersonCheckPrompt): Promise<PersonCheckResult> {
       accessible: Keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
     });
   } catch (error) {
+    if (isCancelled(error)) {
+      return 'cancelled';
+    }
     logger.debug('The person check was not set up', error);
     return 'failed';
   }

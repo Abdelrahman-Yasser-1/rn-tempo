@@ -41,7 +41,10 @@ const TITLE = 'The app is locked';
 const MINUTE = 60_000;
 const prompt = { title: 'Unlock the app', cancel: 'Cancel' };
 const readEntry = jest.mocked(Keychain.getGenericPassword);
-const refuse = () => readEntry.mockRejectedValueOnce(new Error('cancelled'));
+const refuse = () =>
+  readEntry.mockRejectedValueOnce(
+    Object.assign(new Error('User canceled the operation.'), { code: '-128' }),
+  );
 
 /** The lock is on, and the app starts. */
 async function startLocked() {
@@ -83,6 +86,12 @@ describe('at start', () => {
     expect(useAppLockStore.getState()).toMatchObject({ isLocked: false, isAsking: false });
   });
 
+  test('AC-2: a failed check explains why the app stays locked', async () => {
+    readEntry.mockRejectedValueOnce(new Error('no match'));
+    await startLocked();
+    expect(await screen.findByText('Could not verify your identity. Try again.')).toBeOnTheScreen();
+  });
+
   test('AC-2: stays locked when the person cancels, and asks again with Unlock', async () => {
     refuse();
     const { user } = await startLocked();
@@ -91,6 +100,7 @@ describe('at start', () => {
       expect(useAppLockStore.getState().isAsking).toBe(false);
     });
     expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(screen.queryByText('Could not verify your identity. Try again.')).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Unlock' }));
     await waitFor(() => {
       expect(screen.queryByText(TITLE)).not.toBeOnTheScreen();

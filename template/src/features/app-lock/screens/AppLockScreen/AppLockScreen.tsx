@@ -44,6 +44,11 @@ export function AppLockScreen() {
           />
         </ListGroupRow>
       </ListGroup>
+      {vm.hasFailed && (
+        <View style={styles.message}>
+          <InlineMessage variant="warning" title={t('failed')} testID="app-lock.failed" />
+        </View>
+      )}
       {vm.hasNoScreenLock && (
         <View style={styles.message}>
           <InlineMessage variant="warning" title={t('noScreenLock')} testID="app-lock.message" />

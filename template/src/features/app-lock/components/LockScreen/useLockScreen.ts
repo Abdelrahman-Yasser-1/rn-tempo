@@ -9,12 +9,14 @@ export function useLockScreen(isPlain: boolean) {
   const askPerson = useAskPerson();
   const logout = useLogout();
   const askCount = useAppLockStore((state) => state.askCount);
+  const [hasFailed, setHasFailed] = useState(false);
   const [hasNoScreenLock, setHasNoScreenLock] = useState(false);
 
   const ask = useCallback(
     () =>
       askPerson('check').then((result) => {
         setHasNoScreenLock(result === 'missing');
+        setHasFailed(result === 'failed');
         if (result === 'passed') {
           useAppLockStore.getState().open();
         }
@@ -31,6 +33,7 @@ export function useLockScreen(isPlain: boolean) {
 
   return {
     hasNoScreenLock,
+    hasFailed,
     onUnlock: () => {
       void ask();
     },

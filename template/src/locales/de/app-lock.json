@@ -1,6 +1,7 @@
 {
   "cancel": "Abbrechen",
   "description": "Öffne die App mit deinem Gesicht, deinem Fingerabdruck oder dem Code deines Telefons. In der Liste der offenen Apps zeigt die App dann keine Inhalte.",
+  "failed": "Deine Identität konnte nicht bestätigt werden. Versuche es erneut.",
   "lockAfter": {
     "fifteenMinutes": "15 Minuten Abwesenheit",
     "fiveMinutes": "5 Minuten Abwesenheit",
