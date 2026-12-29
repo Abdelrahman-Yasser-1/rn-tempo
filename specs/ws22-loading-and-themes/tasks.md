@@ -16,7 +16,7 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T22.C1 The owner sees the three themes as a picture first.
 - [x] T22.C2 (AC-11, AC-12) Names and colours. ADR.
 - [x] T22.C4 (AC-17) Gradients (owner, 2026-12-29 13:49).
-- [ ] T22.C3 The launcher icons and the pictures of the docs.
+- [x] T22.C3 The launcher icons and the pictures of the docs.
 
 ## Phase D: themes from the server (`ws22/d-server-themes`)
 - [ ] T22.D1 (AC-13, AC-14) The shape, and reading it. ADR.
