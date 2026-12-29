@@ -50,6 +50,7 @@ A review of every query, change and picture found:
 - **AC-9** A picture shows that it loads, also on a coloured ground, and appears softly. With reduced motion it appears at once. Rows of a list stay at 60 frames.
 - **AC-10** A picture that failed shows that, in a size that fits, says so to a screen reader, and loads again when the connection is back. An empty address asks for nothing.
 - **AC-11** Each extra theme has its own ink, accent and dark card. The page and what lies on it stay the same in all of them. All pairs pass 4.5:1.
+- **AC-17** Gradients are in three places: the hero, the ground of a picture, and behind the floating tab bar. They mirror in Arabic, and text on them passes 4.5:1.
 - **AC-12** A stored name of an old theme becomes the default without an error.
 - **AC-13** A theme of the server changes a theme or adds one, in light and dark, with a name for each language.
 - **AC-14** A wrong theme is left out alone. It never costs the rest of the configuration.

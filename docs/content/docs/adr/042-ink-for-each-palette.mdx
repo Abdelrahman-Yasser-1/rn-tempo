@@ -1,0 +1,31 @@
+---
+title: "ADR-042: Each palette has its own ink, and three places have a gradient"
+description: Why buttons take the color of the palette, why the palettes have new names, and where a gradient is allowed.
+---
+
+- Status: accepted. Replaces "`primary` is the same in every palette" of [ADR-041](/docs/adr/041-ink-and-a-small-accent).
+- Date: 2026-12-29
+
+## Context
+
+A palette changed three small colors. Buttons, switches and the large card stayed black, so Ocean, Forest and Sunset looked almost like the default, and Forest was the same green. The owner asked for better colors, better names, and gradients where they suit the design, and approved a preview.
+
+## Decision
+
+- **The palettes are Sapphire, Amber and Orchid.** The default does not change.
+- **A palette has its own ink,** a very dark tone of its color. In the light theme it is `primary`, the main text and the ring of a field in use. In the dark theme those stay white, and the ink is what lies on a white button.
+- **A palette has its own `accent`, `link`, `spark`, `hero` and `primaryContainer`.** The page, the cards, the greys and the colors of success and failure are the same in all of them.
+- **A gradient needs a job.** There are three, in `src/theme/gradients.ts`: light on a hero, so the logo stands out; a soft light behind a picture; and rows that fade out behind the floating tab bar of Android. Buttons, pages, cards and text stay plain.
+- **`heroFrom` and `heroTo`** are the two corners of a hero. `hero` stays the plain color under the gradient, and for small things such as the tile of the logo.
+- **The launcher icons have the new names too.**
+
+## Consequences
+
+- An app that stored an old palette starts with the default.
+- **An app that is already in a store must keep the old launcher aliases of Android.** The phone remembers which one is on. If that one is gone after an update, the app has no icon on the launcher.
+- `backgroundImage` of React Native draws the gradients, so there is no new library.
+
+## Alternatives
+
+- **A colored page in each palette:** it looks dirty next to white cards, as ADR-041 found.
+- **Gradients on buttons:** they would compete with the one card that should stand out.
