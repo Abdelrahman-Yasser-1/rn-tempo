@@ -42,17 +42,15 @@ export function useHomeScreen() {
     },
     testID: 'home.open-profile',
   };
-  // The first one shows, so Home has a card in every project.
-  const cards: HeroCardProps[] = [];
   // @tempo-feature:samples:start
-  cards.push({
+  const itemsCard: HeroCardProps = {
     title: t('browseItemsHint'),
     action: t('browseItems'),
     onPress: () => {
       navigation.navigate('ItemsList');
     },
     testID: 'home.browse-items',
-  });
+  };
   // @tempo-feature:samples:end
 
   return {
@@ -60,6 +58,10 @@ export function useHomeScreen() {
     fullName: person === null ? undefined : `${person.firstName} ${person.lastName}`,
     avatar: person?.image ? { uri: person.image } : undefined,
     headerActions,
-    hero: cards[0] ?? profileCard,
+    // The last one shows. Without the sample items that is the profile, so Home always has a card.
+    hero: {
+      ...profileCard,
+      ...itemsCard, // @tempo-feature:samples
+    },
   };
 }

@@ -95,7 +95,7 @@ describe('useHomeScreen', () => {
     expect(mockRefreshOnFocus).toHaveBeenCalledWith(expect.any(Function));
   });
 
-  test('AC-9: its card has somewhere to go in every project', async () => {
+  test('AC-6: its card has somewhere to go in every project', async () => {
     const { result } = await renderHookWithProviders(() => useHomeScreen());
 
     result.current.hero.onPress();

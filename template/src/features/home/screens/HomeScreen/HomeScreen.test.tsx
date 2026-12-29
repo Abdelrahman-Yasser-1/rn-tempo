@@ -137,6 +137,14 @@ describe('HomeScreen', () => {
     });
   });
 
+  test('AC-5: shows the best rated items', async () => {
+    mockCurrentUser('Ada');
+    await renderWithProviders(<HomeStack />);
+
+    expect(await screen.findByRole('button', { name: 'Office chair, $140.00' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Best rated' })).toBeOnTheScreen();
+  });
+
   test('AC-4: Browse items opens ItemsList', async () => {
     mockCurrentUser('Ada');
     const { user } = await renderWithProviders(<HomeStack />);
