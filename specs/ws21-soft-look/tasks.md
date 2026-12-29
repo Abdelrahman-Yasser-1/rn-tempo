@@ -8,10 +8,10 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T21.A3 (AC-4) One set of corners, larger titles.
 
 ## Phase B: components (`ws21/b-components`)
-- [ ] T21.B1 (AC-3) Buttons, icon buttons, chips, fields and pickers in their new size.
-- [ ] T21.B2 Rows and groups without coloured squares, the same on both phones.
-- [ ] T21.B3 Headers with round buttons, sheets that float, dialogs, states.
-- [ ] T21.B4 (AC-5, AC-6) The floating tab bar of Android.
+- [x] T21.B1 (AC-3) Buttons, icon buttons, chips, fields and pickers in their new size.
+- [x] T21.B2 Rows and groups without coloured squares, the same on both phones.
+- [x] T21.B3 Headers with round buttons, sheets that float, dialogs, states.
+- [x] T21.B4 (AC-5, AC-6) The floating tab bar of Android.
 
 ## Phase C: the way in (`ws21/c-way-in`)
 - [ ] T21.C1 (AC-7, AC-8) The start screen, native and animated.

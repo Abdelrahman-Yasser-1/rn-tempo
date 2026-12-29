@@ -17,12 +17,15 @@ Style with `StyleSheet.create` from `react-native-unistyles` and theme tokens. N
 - Corners come from `theme.shapes` by role (`control field chip check group row card media tile hero sheet dialog`), the same on both platforms. Use `theme.radii` only when no role fits.
 - Themes: 4 palettes (`default`, `ocean`, `forest`, `sunset`) x light/dark. Only use semantic tokens so every variant works; read `theme.name` (`light`/`dark`) and `theme.paletteName` when you must branch. Mode and palette are chosen with `useAppTheme()` (`setMode`, `setPalette`).
 - Typography uses IBM Plex Sans Arabic via the `typography` variants (family per weight); never set `fontFamily` by hand.
-- Tokens come from `src/theme/tokens.ts`: `colors` (e.g. `primary`, `onPrimary`, `surface`, `textPrimary`, `border`, `error`), `spacing` (`none xxs xs sm md lg xl xxl xxxl` = 0, 2, 4, 8, 12, 16, 24, 32, 48), `radii` (`none sm md lg xl full`), `typography` variants (`display h1 h2 h3 title body bodyMedium bodyStrong bodySmall label caption button`), `shadows` (`boxShadow` strings), `zIndex`.
+- Tokens come from `src/theme/tokens.ts`: `colors` (e.g. `primary`, `onPrimary`, `surface`, `textPrimary`, `border`, `error`), `spacing` (`none xxs xs sm md lg gutter xl xxl xxxl` = 0, 2, 4, 8, 12, 16, 20, 24, 32, 48; `gutter` is the side margin of a screen), `radii` (`none sm md lg xl full`), `typography` variants (`display h1 h2 h3 title body bodyMedium bodyStrong bodySmall label caption button`), `shadows` (`boxShadow` strings), `zIndex`.
 - Scaling helpers in `@theme/scaling` (base design 390x844): `px`, `pxH` (clamped at 1.2), `fontPx` (clamped at 1.15), `pxM(size, factor = 0.5)`.
 - RTL-safe: use `start` / `end` (`marginStart`, `paddingEnd`, `start: 0`), never `left` / `right`.
 - Arabic reaches below its line: use the shared `Text`, never `overflow: 'hidden'` on a text. An input with styles of its own spreads `inputAlignment(rt.rtl)` from `@theme/inputAlignment`. Format prices with `formatCurrency`.
 - Variants for size and appearance use `variants` plus `styles.useVariants({...})`, called **before** reading `styles`; pass `{}` for defaults.
 - Text scaling is capped: the shared `Text` sets `maxFontSizeMultiplier = 1.5`. The user's text size (`useAppTheme().setFontScale`, 0.9 to 1.3, MMKV `app.font-scale`) is baked into `theme.typography`, so size and `lineHeight` already include it and the OS scale comes on top: use `minHeight`/`minWidth`, never a fixed `height`/`width`, around text, and read sizes from `theme.typography`, never a literal.
+- A new field takes its outline from `fieldFrame(theme)` in `src/theme/fieldFrame.ts`. A sheet with a list or a footer of its own uses `SheetModal` and `SheetHeader`; screens use `BottomSheet`.
+- Name `theme` inside every style that depends on it. A colour computed outside the style keeps its old value when the theme changes.
+- `insets.bottom` includes the tab bar on both platforms. Never add the height of the bar yourself.
 - Pass a screen's `Header` to `Screen` (`header={<Header ... />}`), not into its content. Use `preset="list"` around a `PaginatedList`.
 - Only what floats over content may be glass, and only through `GlassSurface`. Never animate the opacity of glass or of a view around it.
 - A plain `View` or `Box` with children whose opacity comes and goes (a disabled state) needs `collapsable={false}`. Without it Android moves the children to another parent at each change, and the app can crash when the screen closes at that moment. A `Pressable` is safe.
@@ -38,7 +41,7 @@ export const styles = StyleSheet.create((theme) => ({
   container: {
     backgroundColor: theme.colors.primary,
     borderRadius: theme.shapes.control,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     marginStart: theme.spacing.sm,
     variants: {
       size: {

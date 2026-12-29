@@ -15,7 +15,7 @@ Structure for screens and content.
 | --- | --- |
 | `Screen` | Screen container: safe-area insets, fixed or scrolling content, a header that stays in place, keyboard avoidance, status bar. Scrolling content passes under the tab bar, and its end can be scrolled clear of it. With `largeTitle`, the first screen of a tab has a large title that goes under the header while scrolling. |
 | `ScreenLayout` | Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for the primary actions. |
-| `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. The title is in the middle on an iPhone and at the start on Android. On a screen with a `largeTitle` it shows once that one has gone. The buttons are glass on iOS 26. |
+| `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. The title is in the middle. An action with something new behind it gets a dot. On a screen with a `largeTitle` it shows once that one has gone. The buttons are glass on iOS 26. |
 | `SectionHeader` | Heading of a screen section with an optional subtitle and an action link such as "See all". |
 | `Box` | Layout container whose spacing, background and radius props map to theme tokens. |
 | `Row` | Row: a Box with `flexDirection: row`; `align` and `justify` use friendly names. |
@@ -55,9 +55,9 @@ Structure for screens and content.
 | --- | --- |
 | `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. It belongs in a `<Screen preset="list">`. |
 | `Pagination` | Page picker with previous/next arrows (they mirror in Arabic) and ellipses over skipped pages. |
-| `ListGroup` | Rows that belong together, under their name: one white shape with lines on an iPhone, single rows close to each other on Android. A `note` explains them below. |
+| `ListGroup` | Rows that belong together, under their name: one white card without lines. A `note` explains them below. |
 | `ListGroupRow` | A row of a `ListGroup` for what is not a `ListItem`: a switch, a radio button, a person. |
-| `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`. |
+| `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`, red with `destructive`. |
 | `ListItemContent` | The inside of a list row: leading slot (icon, avatar or image), title with subtitle and meta in one of three layouts, and a trailing slot (chevron, switch, text or badge). |
 | `ListLoadingMore` | Footer of a paged list while the next page loads: a small spinner announced as a busy progress bar named "Loading more". |
 | `FilterBar` | Row of selectable filter chips with an optional filter button (and active-count badge) at the start. |
@@ -82,6 +82,8 @@ Structure for screens and content.
 | Component | What it is |
 | --- | --- |
 | `BottomSheet` | Themed bottom sheet (gorhom modal). Export `SheetProvider`: the app has one, and a modal page that opens sheets needs its own, or they open under it. The back button of Android closes the open sheet first, then the page. |
+| `SheetHeader` | Top of a sheet: its title and a round button that closes it. |
+| `SheetModal` | The frame of every sheet, away from the edges of the screen. For a sheet with a list or a footer of its own. |
 | `Dialog` | Confirm/cancel prompt, e.g. before a destructive action or the RTL restart. |
 | `Modal` | Centered panel over a dimmed backdrop. |
 | `Tooltip` | Wraps a trigger and shows a short text bubble above or below it, with an arrow. |
