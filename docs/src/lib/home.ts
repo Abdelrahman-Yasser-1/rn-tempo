@@ -1,8 +1,9 @@
 /** The choices of the phone on the first page. Each combination is one real screenshot of the app. */
 export const screens = [
+  { id: 'home', label: 'Home' },
+  { id: 'items', label: 'Items' },
   { id: 'settings', label: 'Settings' },
   { id: 'sign-in', label: 'Sign in' },
-  { id: 'help', label: 'Help' },
 ] as const;
 
 export const phones = [
