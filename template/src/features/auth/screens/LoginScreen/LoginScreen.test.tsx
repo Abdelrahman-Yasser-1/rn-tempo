@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { useAuthStore } from '@features/auth/store/auth.store';
@@ -138,4 +138,18 @@ describe('LoginScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Create account' }));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('Register');
   });
+});
+
+test('AC-1: two submits in one turn send one login', async () => {
+  const { user } = await renderLogin();
+  await user.type(screen.getByLabelText('Username'), MOCK_CREDENTIALS.username);
+  await user.type(screen.getByLabelText('Password'), MOCK_CREDENTIALS.password);
+  const button = screen.getByRole('button', { name: 'Sign in' });
+  await act(async () => {
+    await Promise.all([fireEvent.press(button), fireEvent.press(button)]);
+  });
+  await waitFor(() => {
+    expect(useAuthStore.getState().status).toBe('signedIn');
+  });
+  expect(requestedUrls.filter((url) => url.endsWith('/auth/login'))).toHaveLength(1);
 });

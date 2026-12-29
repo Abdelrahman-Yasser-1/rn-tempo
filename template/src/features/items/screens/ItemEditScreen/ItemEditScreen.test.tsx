@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
+import { useAuthStore } from '@features/auth';
 import { itemKeys } from '@features/items/api/keys';
 import { tokenStore } from '@services/secure-storage/tokenStore';
 import { toast } from '@services/toast/toast';
@@ -83,6 +84,25 @@ describe('ItemEditScreen', () => {
       title: 'Better product',
       description: 'Sweet strawberries, 500 g.',
     });
+  });
+
+  test('AC-9: a late edit cannot put a signed-out item back in the cache', async () => {
+    const { queryClient } = await renderEdit(5);
+    const title = await screen.findByDisplayValue('Pressed powder');
+    const item = queryClient.getQueryData<object>(itemKeys.detail(5));
+    server.use(
+      http.put('*/products/5', async () => {
+        await useAuthStore.getState().signOut();
+        queryClient.clear();
+        return HttpResponse.json({ ...item, title: 'Late' });
+      }),
+    );
+    await fireEvent.changeText(title, 'Late');
+    await save();
+    await waitFor(() => {
+      expect(mockGoBack).toHaveBeenCalled();
+    });
+    expect(queryClient.getQueryData(itemKeys.detail(5))).toBeUndefined();
   });
 
   test('AC-9: an unchanged form sends nothing and closes', async () => {

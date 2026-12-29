@@ -31,8 +31,8 @@ export function useOtpScreen(route: OtpRoute) {
   const [cooldown, setCooldown] = useState({ seconds: OTP_RESEND_SECONDS });
   const { remaining, isRunning, start, reset } = useCountdown(cooldown.seconds);
   const busyRef = useRef(false);
-  const verify = useVerifyOtpMutation();
-  const resend = useResendOtpMutation();
+  const verify = useVerifyOtpMutation(busyRef);
+  const resend = useResendOtpMutation(busyRef);
 
   useEffect(() => {
     if (!isValid) {
@@ -49,7 +49,6 @@ export function useOtpScreen(route: OtpRoute) {
     if (busyRef.current) {
       return;
     }
-    busyRef.current = true;
     resend.reset();
     setIsCodeRejected(false);
     verify.mutate(
@@ -70,9 +69,6 @@ export function useOtpScreen(route: OtpRoute) {
           toast.show({ type: 'success', title: t('otp.registeredTitle') });
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
-        onSettled: () => {
-          busyRef.current = false;
-        },
       },
     );
   };
@@ -81,15 +77,11 @@ export function useOtpScreen(route: OtpRoute) {
     if (busyRef.current) {
       return;
     }
-    busyRef.current = true;
     verify.reset();
     setIsCodeRejected(false);
     resend.mutate(
       { target, purpose },
       {
-        onSettled: () => {
-          busyRef.current = false;
-        },
         onSuccess: ({ retryAfterSec }) => {
           setCode('');
           setCooldown({ seconds: retryAfterSec });

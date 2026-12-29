@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { useCurrentUser } from '@features/auth';
@@ -24,19 +23,11 @@ export function useEditProfileScreen() {
     },
   });
 
-  const savingRef = useRef(false);
   const onSubmit = () => {
     const submit = handleSubmit((values) => {
-      if (savingRef.current) {
-        return;
-      }
-      savingRef.current = true;
       updateProfile.mutate(values, {
         onSuccess: () => {
           navigation.goBack();
-        },
-        onSettled: () => {
-          savingRef.current = false;
         },
       });
     });

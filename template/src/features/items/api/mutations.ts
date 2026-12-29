@@ -1,7 +1,9 @@
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { useAuthStore } from '@features/auth';
 import { getErrorMessageKey, normalizeError } from '@services/http/errors';
+import { useSingleMutation } from '@services/http/useSingleMutation';
 import { toast } from '@services/toast/toast';
 
 import { createItem, deleteItem, updateItem } from './items.api';
@@ -26,7 +28,10 @@ function useErrorToast() {
 function useChangeError() {
   const queryClient = useQueryClient();
   const showError = useErrorToast();
-  return (error: unknown) => {
+  return (error: unknown, _values: unknown, version: number | undefined) => {
+    if (version !== useAuthStore.getState().sessionVersion) {
+      return;
+    }
     showError(error);
     if (normalizeError(error).status === 404) {
       void refreshLists(queryClient);
@@ -38,9 +43,13 @@ export function useCreateItemMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation('items');
 
-  return useMutation({
+  return useSingleMutation({
+    onMutate: () => useAuthStore.getState().sessionVersion,
     mutationFn: createItem,
-    onSuccess: async () => {
+    onSuccess: async (_data, _values, version) => {
+      if (version !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       toast.show({ type: 'success', title: t('create.success') });
       await refreshLists(queryClient);
     },
@@ -53,9 +62,13 @@ export function useUpdateItemMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation('items');
 
-  return useMutation({
+  return useSingleMutation({
+    onMutate: () => useAuthStore.getState().sessionVersion,
     mutationFn: updateItem,
-    onSuccess: (item) => {
+    onSuccess: (item, _values, version) => {
+      if (version !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       queryClient.setQueryData(itemKeys.detail(item.id), item);
       toast.show({ type: 'success', title: t('edit.success') });
       void refreshLists(queryClient);
@@ -69,9 +82,13 @@ export function useDeleteItemMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation('items');
 
-  return useMutation({
+  return useSingleMutation({
+    onMutate: () => useAuthStore.getState().sessionVersion,
     mutationFn: deleteItem,
-    onSuccess: async (item) => {
+    onSuccess: async (item, _values, version) => {
+      if (version !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       toast.show({ type: 'success', title: t('delete.success') });
       void refreshLists(queryClient);
       await queryClient.invalidateQueries({
