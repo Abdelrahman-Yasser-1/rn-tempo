@@ -1,25 +1,44 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
+import { FieldPair } from '@features/items/components/FieldPair';
 import type { Item } from '@features/items/types';
-import { Button, FormNumberInput, FormTextField } from '@shared/components';
+import { Button, FormNumberInput, FormTextField, Screen } from '@shared/components';
 
 import { styles } from './styles';
 import { useItemEditForm } from './useItemEditForm';
 
 type ItemEditFormProps = Readonly<{
   item: Item;
+  header: ReactNode;
   /** Called after saving, and when there was nothing to save. */
   onDone: () => void;
 }>;
 
-/** Form with the values of an item. It starts with them once, so typing is never overwritten. */
-export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
+/** Screen with the values of an item and a button that saves them. The form starts with them once, so typing is never overwritten. */
+export function ItemEditForm({ item, header, onDone }: ItemEditFormProps) {
   const { t } = useTranslation('items');
   const vm = useItemEditForm(item, onDone);
 
   return (
-    <View style={styles.root}>
+    <Screen
+      preset="scroll"
+      keyboardAware
+      contentContainerStyle={styles.content}
+      header={header}
+      footer={{
+        main: (
+          <Button
+            title={t('edit.submit')}
+            fullWidth
+            loading={vm.isPending}
+            onPress={vm.onSubmit}
+            testID="item-edit.submit-button"
+          />
+        ),
+      }}
+      testID="item-edit-screen"
+    >
       <FormTextField
         control={vm.control}
         name="title"
@@ -27,13 +46,34 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
         returnKeyType="next"
         testID="item-edit.title-input"
       />
+      <FieldPair
+        first={
+          <FormTextField
+            control={vm.control}
+            name="price"
+            label={t('create.price')}
+            keyboardType="decimal-pad"
+            returnKeyType="next"
+            testID="item-edit.price-input"
+          />
+        }
+        second={
+          <FormNumberInput
+            control={vm.control}
+            name="stock"
+            label={t('edit.stock')}
+            min={0}
+            testID="item-edit.stock-input"
+          />
+        }
+      />
       <FormTextField
         control={vm.control}
-        name="price"
-        label={t('create.price')}
-        keyboardType="decimal-pad"
+        name="category"
+        label={t('create.category')}
+        autoCapitalize="none"
         returnKeyType="next"
-        testID="item-edit.price-input"
+        testID="item-edit.category-input"
       />
       <FormTextField
         control={vm.control}
@@ -42,28 +82,6 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
         multiline
         testID="item-edit.description-input"
       />
-      <FormTextField
-        control={vm.control}
-        name="category"
-        label={t('create.category')}
-        autoCapitalize="none"
-        returnKeyType="done"
-        testID="item-edit.category-input"
-      />
-      <FormNumberInput
-        control={vm.control}
-        name="stock"
-        label={t('edit.stock')}
-        min={0}
-        testID="item-edit.stock-input"
-      />
-      <Button
-        title={t('edit.submit')}
-        fullWidth
-        loading={vm.isPending}
-        onPress={vm.onSubmit}
-        testID="item-edit.submit-button"
-      />
-    </View>
+    </Screen>
   );
 }

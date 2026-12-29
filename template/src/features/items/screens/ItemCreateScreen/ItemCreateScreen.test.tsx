@@ -98,7 +98,7 @@ describe('ItemCreateScreen', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: itemKeys.lists() });
   });
 
-  test('the quantity stepper and the tag sheet feed the created item', async () => {
+  test('the quantity stepper and the tag chips feed the created item', async () => {
     const bodies = recordCreates();
     const { user } = await renderCreate();
 
@@ -107,7 +107,7 @@ describe('ItemCreateScreen', () => {
     await user.type(screen.getByLabelText('Description'), 'Warm light');
     await user.type(screen.getByLabelText('Category'), 'home');
     await user.press(screen.getByRole('button', { name: 'Increase' }));
-    await user.press(screen.getByRole('checkbox', { name: 'On sale' }));
+    await user.press(screen.getByRole('button', { name: 'On sale' }));
     await user.press(screen.getByRole('button', { name: 'Create item' }));
 
     await waitFor(() => {
@@ -138,7 +138,7 @@ describe('ItemCreateScreen', () => {
     expect(bodies).toEqual([expect.objectContaining({ quantity: 1 })]);
   });
 
-  test('the quantity and every chosen tag reach the request, in the order they were picked', async () => {
+  test('the quantity and every chosen tag reach the request, in the order they were picked, without one that was switched off again', async () => {
     const bodies = recordCreates();
     const { user } = await renderCreate();
 
@@ -148,8 +148,10 @@ describe('ItemCreateScreen', () => {
     await user.type(screen.getByLabelText('Category'), 'home');
     await user.press(screen.getByRole('button', { name: 'Increase' }));
     await user.press(screen.getByRole('button', { name: 'Increase' }));
-    await user.press(screen.getByRole('checkbox', { name: 'Eco-friendly' }));
-    await user.press(screen.getByRole('checkbox', { name: 'New' }));
+    await user.press(screen.getByRole('button', { name: 'Eco-friendly' }));
+    await user.press(screen.getByRole('button', { name: 'New' }));
+    await user.press(screen.getByRole('button', { name: 'Popular' }));
+    await user.press(screen.getByRole('button', { name: 'Popular' }));
     await user.press(screen.getByRole('button', { name: 'Create item' }));
 
     await waitFor(() => {

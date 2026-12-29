@@ -14,23 +14,24 @@ export function ItemEditScreen({ route }: ItemEditScreenProps) {
   const { t } = useTranslation('items');
   const vm = useItemEditScreen(route);
 
-  let body = <DetailsShimmer testID="item-edit.loading" />;
-  if (vm.item !== undefined) {
-    // A failed refresh does not take the form away from somebody who is typing.
-    body = <ItemEditForm item={vm.item} onDone={vm.onBack} />;
-  } else if (vm.error !== null) {
-    body = <ErrorState animated error={vm.error} onRetry={vm.onRetry} testID="item-edit.error" />;
-  }
+  const header = <Header title={t('edit.title')} onBack={vm.onBack} testID="item-edit.header" />;
 
+  // A failed refresh does not take the form away from somebody who is typing.
+  if (vm.item !== undefined) {
+    return <ItemEditForm item={vm.item} header={header} onDone={vm.onBack} />;
+  }
   return (
     <Screen
       preset="scroll"
-      keyboardAware
       contentContainerStyle={styles.content}
-      header={<Header title={t('edit.title')} onBack={vm.onBack} testID="item-edit.header" />}
+      header={header}
       testID="item-edit-screen"
     >
-      {body}
+      {vm.error === null ? (
+        <DetailsShimmer testID="item-edit.loading" />
+      ) : (
+        <ErrorState animated error={vm.error} onRetry={vm.onRetry} testID="item-edit.error" />
+      )}
     </Screen>
   );
 }
