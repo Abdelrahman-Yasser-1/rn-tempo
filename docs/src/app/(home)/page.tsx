@@ -79,7 +79,7 @@ export default function HomePage() {
               </Link>
             </p>
           </div>
-          <ModuleSwitches parts={settingsScreens()} file="src/navigation/stacks.ts" />
+          <ModuleSwitches parts={settingsScreens()} file="src/navigation/screensAboveTabs.ts" />
         </div>
       </section>
 
