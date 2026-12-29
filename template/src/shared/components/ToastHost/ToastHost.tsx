@@ -47,66 +47,72 @@ function ToastCard({ type, text1, text2, isVisible, onPress, props, hide }: Toas
   const actions = (props?.actions ?? []).slice(0, MAX_ACTIONS);
 
   return (
-    <GlassSurface
-      tint="surface"
-      isInPlace={isInPlace}
-      style={styles.card}
-      solidStyle={styles.solid}
-    >
-      <View style={styles.header}>
-        <Pressable
-          accessible
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          accessibilityLabel={text2 ? `${text1 ?? ''}. ${text2}` : text1}
-          testID={`toast.${type}`}
-          style={styles.content}
-          onPress={onPress}
-        >
-          <Icon name={ICON[type]} color={type} />
-          <View style={styles.body}>
-            {text1 !== undefined && (
-              <Text testID={`toast.${type}.title`} variant="bodyStrong">
-                {text1}
-              </Text>
-            )}
-            {text2 !== undefined && (
-              <Text testID={`toast.${type}.description`} variant="bodySmall" color="textSecondary">
-                {text2}
-              </Text>
-            )}
-          </View>
-        </Pressable>
-        {props?.isClosable === true && (
-          <IconButton
-            testID={`toast.${type}.close`}
-            icon="close"
-            size="sm"
-            accessibilityLabel={t('toast.close')}
-            onPress={() => {
-              hide();
-            }}
-          />
-        )}
-      </View>
-      {actions.length > 0 && (
-        <View style={styles.actions}>
-          {actions.map((action) => (
-            <Button
-              key={action.label}
-              testID={`toast.${type}.action.${action.label}`}
-              title={action.label}
-              variant="ghost"
+    <View testID={`toast.${type}.edge`} style={styles.edge}>
+      <GlassSurface
+        tint="surface"
+        isInPlace={isInPlace}
+        style={styles.card}
+        solidStyle={styles.solid}
+      >
+        <View style={styles.header}>
+          <Pressable
+            accessible
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={text2 ? `${text1 ?? ''}. ${text2}` : text1}
+            testID={`toast.${type}`}
+            style={styles.content}
+            onPress={onPress}
+          >
+            <Icon name={ICON[type]} color={type} />
+            <View style={styles.body}>
+              {text1 !== undefined && (
+                <Text testID={`toast.${type}.title`} variant="bodyStrong">
+                  {text1}
+                </Text>
+              )}
+              {text2 !== undefined && (
+                <Text
+                  testID={`toast.${type}.description`}
+                  variant="bodySmall"
+                  color="textSecondary"
+                >
+                  {text2}
+                </Text>
+              )}
+            </View>
+          </Pressable>
+          {props?.isClosable === true && (
+            <IconButton
+              testID={`toast.${type}.close`}
+              icon="close"
               size="sm"
+              accessibilityLabel={t('toast.close')}
               onPress={() => {
-                action.onPress();
                 hide();
               }}
             />
-          ))}
+          )}
         </View>
-      )}
-    </GlassSurface>
+        {actions.length > 0 && (
+          <View style={styles.actions}>
+            {actions.map((action) => (
+              <Button
+                key={action.label}
+                testID={`toast.${type}.action.${action.label}`}
+                title={action.label}
+                variant="ghost"
+                size="sm"
+                onPress={() => {
+                  action.onPress();
+                  hide();
+                }}
+              />
+            ))}
+          </View>
+        )}
+      </GlassSurface>
+    </View>
   );
 }
 
