@@ -142,6 +142,13 @@ export const palette = {
       spark: '#FB7185',
     },
   },
+  // Soft grounds for pictures: the first of a pair in the light, the second in the dark.
+  tints: {
+    rose: ['#F7E3E6', '#3B2429'],
+    violet: ['#E7E4F6', '#2A2742'],
+    green: ['#DFEDE4', '#1D3529'],
+    amber: ['#FBEBC8', '#3D3118'],
+  },
   white: '#FFFFFF',
   black: '#000000',
 } as const;
