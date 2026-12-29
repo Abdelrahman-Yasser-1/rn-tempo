@@ -2471,3 +2471,4 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - `specs/ws22-loading-and-themes/spec.md` has the decisions, the findings and the order.
     - **C4:** new component `LoadFailed`. `PaginatedList` keeps its rows when loading fails.
     - **Requests:** changes run with `networkMode: 'always'`, so without a connection they fail at once.
+    - **C6:** the palettes are `default`, `sapphire`, `amber` and `orchid`, each with its own ink. New colours: `heroFrom` and `heroTo`. See ADR-042.

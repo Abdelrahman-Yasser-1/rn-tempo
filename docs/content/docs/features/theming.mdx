@@ -1,16 +1,16 @@
 ---
 title: Theming
-description: Light, dark and system modes plus the Default, Ocean, Forest and Sunset palettes, and how to add your own.
+description: Light, dark and system modes plus the Default, Sapphire, Amber and Orchid palettes, and how to add your own.
 ---
 
 ## What it is
 
-The app has eight theme variants: four palettes (Default, Ocean, Forest and Sunset), each in light and dark. The user picks two independent things in **Settings > Theme**:
+The app has eight theme variants: four palettes (Default, Sapphire, Amber and Orchid), each in light and dark. The user picks two independent things in **Settings > Theme**:
 
 - **Mode**: System, Light or Dark. Stored in MMKV `app.theme`.
-- **Palette**: Default, Ocean, Forest or Sunset, shown as swatches. Stored in MMKV `app.palette`.
+- **Palette**: Default, Sapphire, Amber or Orchid, shown as swatches. Stored in MMKV `app.palette`.
 
-Light and Dark are the Default palette. A brand palette follows the mode, so Ocean with System mode is Ocean light in the day and Ocean dark at night.
+Light and Dark are the Default palette. A brand palette follows the mode, so Sapphire with System mode is Sapphire light in the day and Sapphire dark at night.
 
 The choice is applied before the first render and changes at runtime through `UnistylesRuntime`, without a remount.
 
@@ -31,7 +31,7 @@ Read or change the choice with `useAppTheme()` from `@theme/index`:
 
 ```tsx
 const { theme, mode, palette, setMode, setPalette } = useAppTheme();
-setPalette("ocean");
+setPalette("sapphire");
 ```
 
 `theme.name` is `'light'` or `'dark'`, and `theme.paletteName` is the palette.
@@ -40,18 +40,39 @@ setPalette("ocean");
 
 - `background` is the page. `surface` is what lies on it: cards, rows, fields and sheets. In every variant `surface` is lighter than `background`, so a part can be seen without an outline.
 - `surfaceVariant` is for a part that stands back, such as the track of a segmented control.
-- `primary` is ink: black in the light, white in the dark, the same in every palette. It fills buttons and whatever is chosen or on. What lies on it is `onPrimary`, never a fixed white.
+- `primary` is ink: in the light it is black, or the very dark tone of a palette, and in the dark it is white. It fills buttons and whatever is chosen or on. What lies on it is `onPrimary`, never a fixed white.
 - `hero` is a large dark card, dark in both themes, with `onHero` on it.
 
-## The brand is an accent
+## What a palette changes
 
-A palette changes three colours and nothing else:
+- `primary`, the main text and `focus`: the ink of the palette. In the dark they are white, and the ink is `onPrimary`.
+- `hero`, with `heroFrom` and `heroTo` for its gradient.
+- `primaryContainer`, a pale ground such as the one behind initials.
 
 - `accent`, for small things: the dot of an unread message, a drawing, the logo.
 - `link`, the same colour a little darker, for text.
 - `spark`, the second colour of the logo. It is decoration only, never text.
 
-The reasons are in [ADR-041](/docs/adr/041-ink-and-a-small-accent).
+The page, the cards, the greys and the colors of success and failure are the same in every palette. The reasons are in [ADR-041](/docs/adr/041-ink-and-a-small-accent) and [ADR-042](/docs/adr/042-ink-for-each-palette).
+
+## Gradients
+
+There are three, and each has a job. Buttons, pages, cards and text stay plain.
+
+| Function | Where |
+| --- | --- |
+| `heroGradient(theme, isRtl)` | A hero: light falls on the corner where the text starts |
+| `groundLight(center, edge)` | A soft light behind a picture |
+| `fadeInto(color)` | What scrolls behind something that floats fades into the page |
+
+```tsx
+root: (isRtl: boolean) => ({
+  backgroundColor: theme.colors.hero,
+  backgroundImage: heroGradient(theme, isRtl),
+}),
+```
+
+Keep the plain color under the gradient. They are in `src/theme/gradients.ts`.
 
 ## Corners
 
@@ -88,18 +109,18 @@ Before palettes, `app.theme` held `system`, `light` or `dark`. It still does, as
 
 ## How the variants are registered
 
-All eight are registered in Unistyles as `light`, `dark`, `oceanLight`, `oceanDark`, `forestLight`, `forestDark`, `sunsetLight` and `sunsetDark`. Unistyles' adaptive themes only switch between `light` and `dark`, so:
+All eight are registered in Unistyles as `light`, `dark`, `sapphireLight`, `sapphireDark`, `amberLight`, `amberDark`, `orchidLight` and `orchidDark`. Unistyles' adaptive themes only switch between `light` and `dark`, so:
 
 - System mode with the Default palette uses adaptive themes.
 - System mode with a brand palette turns adaptive themes off and follows the device scheme through `Appearance`, including when the device switches while the app is open.
 
 ## Add or change a palette
 
-1. Add the primitives under `palette.brands.<name>` in `src/theme/palette.ts`: a `primary` scale (50 to 950) and a `spark`.
-2. Add the name to `PALETTE_NAMES` and to `paletteColors` in `src/theme/tokens.ts`, built with the `brandColors` helper. It takes 700 and 800 of the scale for the light theme and 400 for the dark one.
+1. Add the primitives under `palette.brands.<name>` in `src/theme/palette.ts`: an `ink`, a `spark`, and the colors for light and dark. Copy the ones of `sapphire` and change them.
+2. Add the name to `PALETTE_NAMES` and to `paletteColors` in `src/theme/tokens.ts`, built with the `brandColors` helper.
 3. Add `<name>Light` and `<name>Dark` to `ThemeKey` in `src/theme/themes.ts`, and the `theme.palette.<name>` strings to the settings locale files.
 
-`tokens.test.ts` checks every variant against WCAG AA: 4.5:1 for text pairs such as `link` on `background`, and 3:1 for `accent` on the page, on content and on a hero. It also checks that the palettes differ in nothing else. A new palette fails the tests until its colours pass.
+`tokens.test.ts` checks every variant against WCAG AA: 4.5:1 for text pairs such as `link` on `background`, and 3:1 for `accent` on the page, on content and on a hero. It also checks that all palettes share the page and the cards. A new palette fails the tests until its colours pass.
 
 ## Storybook
 
