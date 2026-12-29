@@ -19,20 +19,11 @@ export const appIconService = {
       return 'default';
     }
     const name = await NativeAppIcon.getIcon();
-    if (name === null) {
-      return 'default';
-    }
-    if (name === nativeNames.sapphire) {
-      return 'sapphire';
-    }
-    if (name === nativeNames.amber) {
-      return 'amber';
-    }
-    if (name === nativeNames.orchid) {
-      return 'orchid';
-    }
-    // An icon that an older version of the app had.
-    return 'default';
+    const known = (['sapphire', 'amber', 'orchid'] as const).find(
+      (icon) => nativeNames[icon] === name,
+    );
+    // The primary icon has no name. Another name is an icon that an older version of the app had.
+    return known ?? 'default';
   },
 
   /** Apply a bundled alternate or restore the primary icon. */
