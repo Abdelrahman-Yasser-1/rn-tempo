@@ -17,6 +17,7 @@ tags:
 - scrollUntilVisible:
     element:
       id: settings.app-lock
+    centerElement: true
 - tapOn:
     id: settings.app-lock
 - tapOn:

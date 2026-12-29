@@ -21,12 +21,14 @@ tags:
 - scrollUntilVisible:
     element:
       id: debug-menu.frame-rate
+    centerElement: true
     timeout: 20000
 - tapOn:
     id: debug-menu.frame-rate
 - scrollUntilVisible:
     element:
       id: debug-menu.header.back
+    centerElement: true
     direction: UP
     timeout: 20000
 - tapOn:
@@ -173,6 +175,7 @@ tags:
 - scrollUntilVisible:
     element:
       id: item-create.category-input
+    centerElement: true
     timeout: 20000
 - tapOn:
     id: item-create.category-input
@@ -181,6 +184,7 @@ tags:
 - scrollUntilVisible:
     element:
       id: item-create.description-input
+    centerElement: true
     timeout: 20000
 - tapOn:
     id: item-create.description-input

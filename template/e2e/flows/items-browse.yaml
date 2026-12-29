@@ -20,6 +20,7 @@ tags:
 - scrollUntilVisible:
     element:
       id: items-list.item-21
+    centerElement: true
     timeout: 60000
 - tapOn:
     id: items-list.search-input
