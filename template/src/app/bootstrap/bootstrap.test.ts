@@ -44,6 +44,7 @@ describe('bootstrap step graph', () => {
       'auth',
       'app-lock', // @tempo-feature:app-lock
       'remote-config',
+      'remote-themes', // @tempo-feature:remote-themes
       'push', // @tempo-feature:push-notifications
       'notification-links', // @tempo-feature:notification-center
     ]);
@@ -65,6 +66,7 @@ describe('bootstrap step graph', () => {
       auth: 'fatal',
       'app-lock': 'fatal', // @tempo-feature:app-lock
       'remote-config': 'continue',
+      'remote-themes': 'continue', // @tempo-feature:remote-themes
       push: 'continue', // @tempo-feature:push-notifications
       'notification-links': 'continue', // @tempo-feature:notification-center
     });
@@ -87,6 +89,7 @@ describe('runBootstrap', () => {
       'initAppLock', // @tempo-feature:app-lock
       'initRemoteConfig',
       'evaluateGate',
+      'initTheme', // @tempo-feature:remote-themes
       'initPush', // @tempo-feature:push-notifications
       'initNotificationLinks', // @tempo-feature:notification-center
       'hideSplash',

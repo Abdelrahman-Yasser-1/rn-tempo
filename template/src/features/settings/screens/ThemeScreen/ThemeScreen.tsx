@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { PalettePicker } from '@features/settings/components/PalettePicker';
 import { THEME_OPTIONS } from '@features/settings/constants';
 import { Header, Screen, SegmentedControl, Text } from '@shared/components';
-import { PALETTE_NAMES } from '@theme/index';
+import type { ThemePalette } from '@theme/index';
+import { useRemoteThemeNames } from '@theme/index'; // @tempo-feature:remote-themes
 
 import { styles } from './styles';
 import { useThemeScreen } from './useThemeScreen';
@@ -12,13 +13,18 @@ import { useThemeScreen } from './useThemeScreen';
 export function ThemeScreen() {
   const { t } = useTranslation('settings');
   const vm = useThemeScreen();
+  // @tempo-feature:remote-themes:start
+  const { i18n } = useTranslation();
+  const remoteNames = useRemoteThemeNames(i18n.language);
+  // @tempo-feature:remote-themes:end
 
   const themeNames = { system: t('theme.system'), light: t('theme.light'), dark: t('theme.dark') };
-  const paletteNames = {
+  const paletteNames: Partial<Record<ThemePalette, string>> = {
     default: t('theme.palette.default'),
     sapphire: t('theme.palette.sapphire'),
     amber: t('theme.palette.amber'),
     orchid: t('theme.palette.orchid'),
+    ...remoteNames, // @tempo-feature:remote-themes
   };
 
   return (
@@ -47,7 +53,9 @@ export function ThemeScreen() {
         </Text>
         <PalettePicker
           label={t('theme.palette.title')}
-          options={PALETTE_NAMES.map((palette) => ({ palette, name: paletteNames[palette] }))}
+          options={(Object.entries(paletteNames) as [ThemePalette, string][]).map(
+            ([palette, name]) => ({ palette, name }),
+          )}
           value={vm.palette}
           mode={vm.themeMode}
           onChange={vm.onPaletteChange}

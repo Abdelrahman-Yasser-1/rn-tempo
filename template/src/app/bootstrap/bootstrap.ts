@@ -171,6 +171,19 @@ export function createBootstrapSteps(steps: BootstrapSteps): BootstrapStep<Block
         return gate === 'open' ? undefined : { blockReason: gate };
       },
     },
+    // @tempo-feature:remote-themes:start
+    // The answer may bring other themes. A step of its own, so a failure never costs the version gate.
+    {
+      id: 'remote-themes',
+      dependsOn: ['remote-config'],
+      onError: 'continue',
+      failureMessage: 'The themes of the server could not be shown',
+      run: () => {
+        steps.initTheme();
+        return Promise.resolve(undefined);
+      },
+    },
+    // @tempo-feature:remote-themes:end
     // @tempo-feature:push-notifications:start
     // After the session is known, and only when startup is not blocked. A failure never stops the app.
     {

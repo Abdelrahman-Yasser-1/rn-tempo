@@ -1,8 +1,10 @@
 import { renderHook, screen } from '@testing-library/react-native';
+import { userEvent } from '@testing-library/react-native'; // @tempo-feature:remote-themes
 import { UnistylesRuntime } from 'react-native-unistyles';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 import { configureThemePersistence, initTheme, useAppTheme } from '@theme/index';
+import { palette, showRemoteThemes } from '@theme/index'; // @tempo-feature:remote-themes
 
 import { ThemeScreen } from './ThemeScreen';
 
@@ -138,3 +140,21 @@ describe('ThemeScreen', () => {
     expect(screen.getByRole('radio', { name: 'Orchid' })).toBeChecked();
   });
 });
+// @tempo-feature:remote-themes:start
+
+test('AC-13: shows the themes of the server with the others, and chooses one', async () => {
+  showRemoteThemes([
+    { id: 'rose', name: { en: 'Rose' }, ...palette.brands.orchid },
+    { id: 'amber', name: { en: 'Honey' }, ...palette.brands.amber },
+  ]);
+  await renderTheme();
+
+  for (const name of ['Default', 'Sapphire', 'Honey', 'Orchid', 'Rose']) {
+    expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
+  }
+  expect(screen.queryByRole('radio', { name: 'Amber' })).toBeNull();
+
+  await userEvent.press(screen.getByRole('radio', { name: 'Rose' }));
+  expect(screen.getByRole('radio', { name: 'Rose', checked: true })).toBeOnTheScreen();
+});
+// @tempo-feature:remote-themes:end
