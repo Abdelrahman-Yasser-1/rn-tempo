@@ -1,15 +1,21 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import type { RefObject } from 'react';
 
 import { useAuthStore } from '@features/auth/store/auth.store';
+import { useSingleMutation } from '@services/http/useSingleMutation';
 
 import { forgotPassword, login, register, resendOtp, resetPassword, verifyOtp } from './auth.api';
 import { authKeys } from './keys';
 
 export function useLoginMutation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useSingleMutation({
     mutationFn: login,
-    onSuccess: async ({ accessToken, refreshToken, ...user }) => {
+    onMutate: () => useAuthStore.getState().sessionVersion,
+    onSuccess: async ({ accessToken, refreshToken, ...user }, _values, version) => {
+      if (version !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       // Seed the cache first: signing in switches the navigator to screens that read it.
       queryClient.setQueryData(authKeys.me(), user);
       await useAuthStore.getState().signIn({ accessToken, refreshToken }, user);
@@ -18,21 +24,21 @@ export function useLoginMutation() {
 }
 
 export function useRegisterMutation() {
-  return useMutation({ mutationFn: register });
+  return useSingleMutation({ mutationFn: register });
 }
 
 export function useForgotPasswordMutation() {
-  return useMutation({ mutationFn: forgotPassword });
+  return useSingleMutation({ mutationFn: forgotPassword });
 }
 
-export function useVerifyOtpMutation() {
-  return useMutation({ mutationFn: verifyOtp });
+export function useVerifyOtpMutation(lock: RefObject<boolean>) {
+  return useSingleMutation({ mutationFn: verifyOtp }, lock);
 }
 
-export function useResendOtpMutation() {
-  return useMutation({ mutationFn: resendOtp });
+export function useResendOtpMutation(lock: RefObject<boolean>) {
+  return useSingleMutation({ mutationFn: resendOtp }, lock);
 }
 
 export function useResetPasswordMutation() {
-  return useMutation({ mutationFn: resetPassword });
+  return useSingleMutation({ mutationFn: resetPassword });
 }

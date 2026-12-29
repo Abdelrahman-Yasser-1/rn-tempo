@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { authKeys, useAuthStore, type User } from '@features/auth';
 import { getErrorMessageKey } from '@services/http/errors';
+import { useSingleMutation } from '@services/http/useSingleMutation';
 import { toast } from '@services/toast/toast';
 
 import { updateProfile } from './profile.api';
@@ -16,7 +17,7 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
-  return useMutation<User, unknown, UpdateProfile, UpdateContext>({
+  return useSingleMutation<User, unknown, UpdateProfile, UpdateContext>({
     mutationFn: (values) => {
       const user = useAuthStore.getState().user;
       if (user === null) {
@@ -65,7 +66,7 @@ export function useSetPhotoMutation() {
   const queryClient = useQueryClient();
   const { t } = useTranslation('errors');
 
-  return useMutation({
+  return useSingleMutation({
     mutationFn: setPhoto,
     onMutate: () => ({ sessionVersion: useAuthStore.getState().sessionVersion }),
     onSuccess: (user, _values, context) => {
