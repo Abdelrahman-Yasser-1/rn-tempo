@@ -43,13 +43,12 @@ export function useMapPicker({ value, onChange, defaultCenter, mapRef }: UseMapP
   const coarse = usePermissions(PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION);
 
   useEffect(() => {
-    if (!isLocating) {
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      setIsLocating(false);
-      toast.error(t('mapPicker.notFound'));
-    }, LOCATE_TIMEOUT_MS);
+    const timer = isLocating
+      ? setTimeout(() => {
+          setIsLocating(false);
+          toast.error(t('mapPicker.notFound'));
+        }, LOCATE_TIMEOUT_MS)
+      : undefined;
     return () => {
       clearTimeout(timer);
     };
