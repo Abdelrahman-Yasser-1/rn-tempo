@@ -11,6 +11,8 @@ Every request goes through `request()` with a Zod schema; every query has a key 
 - A screen that stays mounted under another one in a stack passes `useFocusNotifyOnChangeProps()` (`@shared/hooks`) as the query's `notifyOnChangeProps`, so it does not re-render while out of focus (see `useItemQuery`).
 - A screen that has nothing to show without its query passes `getQueryError(query)` (`@services/http/queryError`) to `ErrorState`: without a connection a request waits instead of failing. It is `null` while there is data to show: never replace content with an error because a refresh failed. `PaginatedList` does it by itself. One block of a screen shows `LoadFailed`, also when it is an extra; do not hide it.
 - Mutations run with `networkMode: 'always'` (the default in `queryClient.ts`): without a connection they fail at once. Give each an `onError` or show its error in the form.
+- A form or a button that sends uses `useSingleMutation` (`@services/http/useSingleMutation`) instead of `useMutation`: a double tap, or the keyboard and the button together, sends once. A mutation that must be able to run several times at once (reading notifications) stays with `useMutation`.
+- An answer can come after signing out, or after another person signed in. A mutation that writes to a store or the cache takes `useAuthStore.getState().sessionVersion` in `onMutate`, and writes only if it is still the same.
 - `request<T>(config, schema: z.ZodType<T>): Promise<T>` (`@services/http/request`) validates the response with Zod. A parse failure becomes an `ApiError` with code `UNKNOWN`.
 - Errors are `ApiError { status?, code, message, details? }` with `code` one of `NETWORK | TIMEOUT | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | VALIDATION | SERVER | UNKNOWN`. Use `normalizeError(e)` and `getErrorMessageKey(err)` (maps to the `errors` i18n namespace) from `@services/http/errors`. Never show raw server messages. `ApiError.isOperational` (and `StorageError.isOperational`) is true for expected runtime failures (offline, timeout, 4xx, 5xx) and false for bugs such as a response that does not match its schema; log caught errors with `logError` (`@services/logger/logger`), which warns for operational errors and errors for bugs.
 - Feature API layout (`src/features/<name>/api/`): `<name>.api.ts` (request functions), `schemas.ts` (Zod schemas and inferred types), `keys.ts` (key factory), `queries.ts` (`useQuery` hooks), `mutations.ts` (`useMutation` hooks).
@@ -39,7 +41,7 @@ export function useItem(itemId: number) {
 // ✅ mutations.ts: invalidate the affected keys
 export function useCreateItem() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useSingleMutation({
     mutationFn: createItem,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: itemKeys.all }),
   });
