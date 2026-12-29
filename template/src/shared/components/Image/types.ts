@@ -14,6 +14,8 @@ export type ImageProps = Readonly<{
   /** Corner radius token. */
   radius?: RadiusKey;
   resizeMode?: ResizeMode;
+  /** For a cut-out picture on a ground of its own: no grey behind it, and no shimmer. */
+  transparent?: boolean;
   /** Replaces the default fallback shown when loading fails. */
   fallback?: ReactNode;
   style?: StyleProp<ImageStyle>;
