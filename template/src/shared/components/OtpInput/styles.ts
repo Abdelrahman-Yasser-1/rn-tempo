@@ -1,16 +1,19 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { FIELD_HEIGHT, fieldFrame } from '@theme/fieldFrame';
+
 export const styles = StyleSheet.create((theme) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: theme.spacing.md,
   },
   row: {
-    alignSelf: 'center',
+    alignSelf: 'stretch',
   },
   boxes: {
     // Digits read left to right in every locale.
     direction: 'ltr',
     flexDirection: 'row',
+    justifyContent: 'center',
     gap: theme.spacing.sm,
   },
   // Over the boxes and see-through. Not `opacity: 0`: iOS does not offer such a field its autofill.
@@ -20,37 +23,26 @@ export const styles = StyleSheet.create((theme) => ({
     backgroundColor: 'transparent',
   },
   box: {
-    // Six of them fit on a phone of 360 points. One field lies over all, so none is a target.
-    width: theme.spacing.xxxl - theme.spacing.xs,
-    // Minimum, not fixed: the digit grows with the text size and must not clip.
-    minHeight: theme.spacing.xxxl + theme.spacing.xs,
+    // They share the row. One field lies over all of them, so none is a target.
+    flex: 1,
+    maxWidth: FIELD_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    ...fieldFrame(theme).idle,
+    paddingHorizontal: theme.spacing.none,
     variants: {
       focused: {
-        true: { borderColor: theme.colors.focus },
+        true: { ...fieldFrame(theme).inUse, paddingHorizontal: theme.spacing.none },
         false: {},
       },
       invalid: {
-        true: { borderColor: theme.colors.error },
+        true: { ...fieldFrame(theme).invalid, paddingHorizontal: theme.spacing.none },
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.background },
+        true: fieldFrame(theme).inert,
         false: {},
       },
     },
-    compoundVariants: [
-      {
-        focused: false,
-        invalid: false,
-        disabled: false,
-        styles: { borderColor: theme.colors.borderStrong },
-      },
-    ],
   },
 }));

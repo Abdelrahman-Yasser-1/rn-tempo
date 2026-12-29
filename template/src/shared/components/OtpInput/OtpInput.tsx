@@ -106,7 +106,7 @@ function OtpBox({ digit, isCurrent, isDisabled, isInvalid, testID }: OtpBoxProps
 
   return (
     <View testID={testID} style={styles.box}>
-      <Text variant="h3" color={isDisabled ? 'textDisabled' : 'textPrimary'}>
+      <Text variant="h2" color={isDisabled ? 'textDisabled' : 'textPrimary'}>
         {digit}
       </Text>
     </View>

@@ -1,40 +1,35 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { fieldFrame, fieldGap } from '@theme/fieldFrame';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: fieldGap(theme),
   },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MIN_TOUCH_TARGET,
     gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.surface,
+    ...fieldFrame(theme).idle,
     variants: {
       multiline: {
         true: { alignItems: 'flex-start' },
         false: {},
       },
       focused: {
-        true: { borderColor: theme.colors.focus },
+        true: fieldFrame(theme).inUse,
         false: {},
       },
       invalid: {
-        true: { borderColor: theme.colors.error },
+        true: fieldFrame(theme).invalid,
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
     },
@@ -43,7 +38,7 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     paddingVertical: theme.spacing.sm,
     color: theme.colors.textPrimary,
-    fontFamily: theme.typography.body.fontFamily,
+    fontFamily: theme.typography.bodyMedium.fontFamily,
     fontSize: theme.typography.body.fontSize,
     variants: {
       multiline: {
