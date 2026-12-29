@@ -43,6 +43,7 @@ A review of every query, change and picture found:
 - **AC-2** A next page that fails, or waits for a connection, leaves the rows and shows "Try again" under them. The list does not ask again by itself.
 - **AC-3** A change without a connection fails at once and is never sent later by itself.
 - **AC-4** Nothing shimmers or spins forever: without a connection a screen says so.
+- **AC-18** The app starts without a connection. It uses the defaults of the configuration, and asks again when it can.
 - **AC-5** "Best rated" on Home says when it cannot load, and can try again.
 - **AC-6** What arrives late has its place from the start. The list of items does not jump.
 - **AC-7** A running search shows that it runs. Without a connection the rows of another search are not shown as its result.

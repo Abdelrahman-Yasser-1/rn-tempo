@@ -38,6 +38,12 @@ A step can also stop startup without throwing by returning a block: `security` r
 
 The splash screen is hidden at the end whatever the outcome.
 
+## Without a connection
+
+No step may wait for a connection. TanStack Query pauses a query while the phone is offline, so a step that uses one sets `networkMode: 'always'`. Without that the splash would stay until the phone is online.
+
+Offline, `auth` keeps a saved session, and `remote-config` uses the defaults and asks again when the connection is back. When the phone has a network but the server does not answer, `auth` and `remote-config` each wait up to `API_TIMEOUT_MS` (15 seconds).
+
 ## Order
 
 The runner sorts steps so each one comes after its dependencies. When several steps are ready, the one declared first runs first, so the order is the same on every launch. Steps run one at a time; nothing runs in parallel.
