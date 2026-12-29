@@ -3,22 +3,23 @@
   "description": "A guided tour of the template's files, in the order to read them.",
   "icon": "Footprints",
   "pages": [
-    "index",
+    "---The project---",
     "scripts",
     "tooling",
     "git-hooks",
     "env-files",
     "android",
     "ios",
+    "---The app---",
     "app-start",
     "http-and-tokens",
     "security",
     "i18n",
     "theme",
     "navigation",
+    "---Checks and release---",
     "tests",
     "release",
-    "ai-session-logs",
-    "..."
+    "ai-session-logs"
   ]
 }

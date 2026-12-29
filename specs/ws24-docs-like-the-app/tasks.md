@@ -1,7 +1,7 @@
 # WS24 tasks
 
 ## Phase A: the side bar (`ws24/a-side-bar`)
-- [ ] T24.A1 (AC-1, AC-2) The groups in `meta.json`, the tests, `docs/README.md`.
+- [x] T24.A1 (AC-1, AC-2) The groups in `meta.json`, the tests, `docs/README.md`.
 
 ## Phase B: the look (`ws24/b-look`)
 - [ ] T24.B1 (AC-3, AC-4) Colours, corners and the sheet.

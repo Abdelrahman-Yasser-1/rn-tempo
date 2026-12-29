@@ -2,19 +2,24 @@
   "title": "RN Tempo",
   "pages": [
     "index",
+    "---Start here---",
     "getting-started",
-    "guides",
-    "architecture",
     "walkthrough",
+    "---Build your app---",
+    "guides",
     "features",
-    "standards",
-    "ai",
     "recipes",
+    "---How it works---",
+    "architecture",
+    "standards",
+    "adr",
+    "---Backend---",
     "backend",
     "server",
+    "---Tools---",
     "cli",
-    "upgrades",
-    "adr",
-    "project-docs"
+    "ai",
+    "project-docs",
+    "upgrades"
   ]
 }

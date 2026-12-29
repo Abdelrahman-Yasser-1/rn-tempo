@@ -3,10 +3,8 @@
   "description": "What changed in each template version and how to upgrade.",
   "icon": "CircleArrowUp",
   "pages": [
-    "index",
     "upgrade-a-project",
     "versions",
-    "1-0-0-beta-0",
-    "..."
+    "1-0-0-beta-0"
   ]
 }

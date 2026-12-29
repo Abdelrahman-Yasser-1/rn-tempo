@@ -3,12 +3,10 @@
   "description": "Lint rules, naming, commits and the other conventions the template enforces.",
   "icon": "Ruler",
   "pages": [
-    "index",
     "verification",
     "rule-examples",
     "lint-rules",
     "eslint-rules",
-    "logical-properties",
-    "..."
+    "logical-properties"
   ]
 }

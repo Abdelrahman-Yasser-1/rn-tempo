@@ -3,10 +3,8 @@
   "description": "How to write PROJECT.md, ADRs and specs in your own project.",
   "icon": "FileText",
   "pages": [
-    "index",
     "project-md",
     "adr",
-    "spec",
-    "..."
+    "spec"
   ]
 }

@@ -3,7 +3,31 @@
   "description": "Things deliberately left out of the template, with the code to add them.",
   "icon": "ChefHat",
   "pages": [
-    "index",
-    "..."
+    "---On the phone---",
+    "biometrics",
+    "haptics",
+    "permissions",
+    "push-with-notifee",
+    "universal-links",
+    "in-app-purchases",
+    "screenshot-prevention",
+    "---Data---",
+    "offline-sync",
+    "websockets",
+    "openapi-codegen",
+    "redux-toolkit",
+    "---Look and language---",
+    "custom-fonts",
+    "hijri-calendar",
+    "i18n-selector-keys",
+    "---Services---",
+    "analytics",
+    "sentry",
+    "firebase-remote-config",
+    "cms-providers",
+    "---Release---",
+    "ota-updates",
+    "codemagic-bitrise",
+    "deploy-server"
   ]
 }
