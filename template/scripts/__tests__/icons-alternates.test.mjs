@@ -13,7 +13,7 @@ import { generateIcons } from '../native/icons.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sources = path.join(root, 'src/assets/icons-source');
-const names = ['forest', 'ocean', 'sunset'];
+const names = ['amber', 'orchid', 'sapphire'];
 
 async function hashes(dir) {
   const files = await readdir(dir, { recursive: true, withFileTypes: true });

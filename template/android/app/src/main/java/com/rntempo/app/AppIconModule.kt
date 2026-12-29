@@ -21,7 +21,7 @@ class AppIconModule(private val context: ReactApplicationContext) :
 
   private val application = context.applicationContext as Application
   private val preferences = context.getSharedPreferences("app-icon", Context.MODE_PRIVATE)
-  private val aliases = listOf("Default", "Ocean", "Forest", "Sunset").associateWith {
+  private val aliases = listOf("Default", "Sapphire", "Amber", "Orchid").associateWith {
     ComponentName(context.packageName, "${context.packageName}.Launcher$it")
   }
 

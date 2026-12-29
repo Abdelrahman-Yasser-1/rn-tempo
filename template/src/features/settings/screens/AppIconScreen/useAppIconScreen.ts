@@ -8,7 +8,12 @@ import type { SettingsStackParamList } from '@navigation/types';
 import { appIconService, type AppIconName } from '@services/app-icon';
 import { toast } from '@services/toast/toast';
 
-const options = ['default', 'ocean', 'forest', 'sunset'] as const satisfies readonly AppIconName[];
+const options = [
+  'default',
+  'sapphire',
+  'amber',
+  'orchid',
+] as const satisfies readonly AppIconName[];
 
 export function useAppIconScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList, 'AppIcon'>>();

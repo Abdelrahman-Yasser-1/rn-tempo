@@ -41,7 +41,7 @@ const onOpen = jest.fn();
 const renderTiles = async () =>
   renderWithProviders(
     <>
-      <PreviewTile theme="oceanDark" language="ar" caption="oceanDark" onOpen={onOpen}>
+      <PreviewTile theme="sapphireDark" language="ar" caption="sapphireDark" onOpen={onOpen}>
         <Example />
       </PreviewTile>
       <PreviewTile language="de">
@@ -53,7 +53,7 @@ const renderTiles = async () =>
 describe('PreviewTile', () => {
   it('AC-2: draws each example in its own theme and language', async () => {
     await renderTiles();
-    expect(themeSpy).toHaveBeenCalledWith('oceanDark');
+    expect(themeSpy).toHaveBeenCalledWith('sapphireDark');
     // A tile without a theme has the one of the app.
     expect(themeSpy).not.toHaveBeenCalledWith('light');
     expect(screen.getByText('إعادة المحاولة', DRAWN)).toBeOnTheScreen();
@@ -63,12 +63,12 @@ describe('PreviewTile', () => {
   it('AC-2: a tile with a caption opens, and its example cannot be used', async () => {
     const onPress = jest.fn();
     const { user } = await renderWithProviders(
-      <PreviewTile language="en" caption="ocean" onOpen={onOpen}>
+      <PreviewTile language="en" caption="sapphire" onOpen={onOpen}>
         <Button title="Inside" onPress={onPress} />
       </PreviewTile>,
     );
     expect(screen.queryByRole('button', { name: 'Inside' })).not.toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'ocean' }));
+    await user.press(screen.getByRole('button', { name: 'sapphire' }));
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -76,11 +76,11 @@ describe('PreviewTile', () => {
   it('AC-7: a tile with a caption and nothing to open can be used', async () => {
     const onPress = jest.fn();
     const { user } = await renderWithProviders(
-      <PreviewTile language="en" caption="ocean">
+      <PreviewTile language="en" caption="sapphire">
         <Button title="Inside" onPress={onPress} />
       </PreviewTile>,
     );
-    expect(screen.getByText('ocean')).toBeOnTheScreen();
+    expect(screen.getByText('sapphire')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Inside' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

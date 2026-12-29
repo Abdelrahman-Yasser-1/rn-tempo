@@ -7,13 +7,13 @@
     "version": "Version"
   },
   "appIcon": {
+    "amber": "Bernstein",
     "androidNote": "Das Symbol wird eventuell erst nach einigen Sekunden aktualisiert. Verknüpfungen auf dem Startbildschirm können dabei verloren gehen.",
     "changeError": "Das App-Symbol konnte nicht geändert werden.",
     "default": "Standard",
-    "forest": "Wald",
-    "ocean": "Ozean",
+    "orchid": "Orchidee",
     "readError": "Das aktuelle Symbol konnte nicht geladen werden.",
-    "sunset": "Sonnenuntergang",
+    "sapphire": "Saphir",
     "title": "App-Symbol",
     "unsupported": "Dieses Gerät unterstützt das Ändern des App-Symbols nicht."
   },
@@ -68,10 +68,10 @@
     "light": "Hell",
     "mode": "Modus",
     "palette": {
+      "amber": "Bernstein",
       "default": "Standard",
-      "forest": "Wald",
-      "ocean": "Ozean",
-      "sunset": "Sonnenuntergang",
+      "orchid": "Orchidee",
+      "sapphire": "Saphir",
       "title": "Farbpalette"
     },
     "system": "System",

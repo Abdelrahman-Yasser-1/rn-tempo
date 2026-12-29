@@ -7,13 +7,13 @@
     "version": "Version"
   },
   "appIcon": {
+    "amber": "Amber",
     "androidNote": "The icon may take a few seconds to update. Home screen shortcuts may be removed.",
     "changeError": "Couldn’t change the app icon.",
     "default": "Default",
-    "forest": "Forest",
-    "ocean": "Ocean",
+    "orchid": "Orchid",
     "readError": "Couldn’t read the current icon.",
-    "sunset": "Sunset",
+    "sapphire": "Sapphire",
     "title": "App icon",
     "unsupported": "This device doesn’t support changing the app icon."
   },
@@ -68,10 +68,10 @@
     "light": "Light",
     "mode": "Mode",
     "palette": {
+      "amber": "Amber",
       "default": "Default",
-      "forest": "Forest",
-      "ocean": "Ocean",
-      "sunset": "Sunset",
+      "orchid": "Orchid",
+      "sapphire": "Sapphire",
       "title": "Palette"
     },
     "system": "System",

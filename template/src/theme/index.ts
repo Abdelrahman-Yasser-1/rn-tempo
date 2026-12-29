@@ -1,4 +1,5 @@
 export { breakpoints } from './breakpoints';
+export { fadeInto, groundLight, heroGradient } from './gradients';
 export { palette, type Palette } from './palette';
 export { fontPx, px, pxH, pxM } from './scaling';
 export {

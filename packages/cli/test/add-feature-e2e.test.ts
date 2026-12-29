@@ -79,8 +79,8 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     const removed = [
       /AppIconModule|AppIconPackage|AppIconScreen|useCurrentAppIcon|AlternateIcons/,
       /src\/services\/app-icon\/|icons-source\/(?:alternates|previews)\//,
-      /icons-source\/svg\/(?:forest|ocean|sunset)\.svg|icons-alternates\.test\.mjs/,
-      /ic_launcher_(?:ocean|forest|sunset)|-(?:Ocean|Forest|Sunset)\.appiconset/,
+      /icons-source\/svg\/(?:amber|sapphire|orchid)\.svg|icons-alternates\.test\.mjs/,
+      /ic_launcher_(?:sapphire|amber|orchid)|-(?:Sapphire|Amber|Orchid)\.appiconset/,
     ];
     expect(files.filter((file) => removed.some((pattern) => pattern.test(file)))).toEqual([]);
     expect(files).toContain('src/assets/icons-source/svg/default.svg');

@@ -1,6 +1,11 @@
 import NativeAppIcon from './NativeAppIcon';
 
-const nativeNames = { default: null, ocean: 'Ocean', forest: 'Forest', sunset: 'Sunset' } as const;
+const nativeNames = {
+  default: null,
+  sapphire: 'Sapphire',
+  amber: 'Amber',
+  orchid: 'Orchid',
+} as const;
 
 export type AppIconName = keyof typeof nativeNames;
 
@@ -17,16 +22,17 @@ export const appIconService = {
     if (name === null) {
       return 'default';
     }
-    if (name === nativeNames.ocean) {
-      return 'ocean';
+    if (name === nativeNames.sapphire) {
+      return 'sapphire';
     }
-    if (name === nativeNames.forest) {
-      return 'forest';
+    if (name === nativeNames.amber) {
+      return 'amber';
     }
-    if (name === nativeNames.sunset) {
-      return 'sunset';
+    if (name === nativeNames.orchid) {
+      return 'orchid';
     }
-    throw new Error('Unknown native app icon');
+    // An icon that an older version of the app had.
+    return 'default';
   },
 
   /** Apply a bundled alternate or restore the primary icon. */

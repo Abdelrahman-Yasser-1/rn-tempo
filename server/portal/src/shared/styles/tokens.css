@@ -8,6 +8,8 @@
   --spark: #f5bd02;
   --link: #166a45;
   --hero: #151517;
+  --hero-from: #2c4438;
+  --hero-to: #131315;
   --on-hero: #ffffff;
   --secondary: #6d428f;
   --on-secondary: #ffffff;
@@ -64,6 +66,8 @@
     --spark: #f5bd02;
     --link: #54c08a;
     --hero: #26262b;
+    --hero-from: #34493f;
+    --hero-to: #1e1e22;
     --on-hero: #ffffff;
     --secondary: #a57bba;
     --on-secondary: #0e0e10;

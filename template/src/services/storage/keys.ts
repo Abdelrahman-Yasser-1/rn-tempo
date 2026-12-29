@@ -4,7 +4,7 @@ import { APP_BUNDLE_ID } from '@config/constants';
 export const STORAGE_KEYS = {
   /** Theme mode: `system`, `light` or `dark`. */
   theme: 'app.theme',
-  /** Brand palette: `default`, `ocean`, `forest` or `sunset`. */
+  /** Brand palette: `default`, `sapphire`, `amber` or `orchid`. */
   palette: 'app.palette',
   /** Text size multiplier: `0.9`, `1`, `1.15` or `1.3`; absent means `1`. */
   fontScale: 'app.font-scale',

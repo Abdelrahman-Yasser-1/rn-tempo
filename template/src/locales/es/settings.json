@@ -7,13 +7,13 @@
     "version": "Versión"
   },
   "appIcon": {
+    "amber": "Ámbar",
     "androidNote": "El icono puede tardar unos segundos en actualizarse. Es posible que se eliminen los accesos directos de la pantalla de inicio.",
     "changeError": "No se pudo cambiar el icono de la aplicación.",
     "default": "Predeterminado",
-    "forest": "Bosque",
-    "ocean": "Océano",
+    "orchid": "Orquídea",
     "readError": "No se pudo cargar el icono actual.",
-    "sunset": "Atardecer",
+    "sapphire": "Zafiro",
     "title": "Icono de la aplicación",
     "unsupported": "Este dispositivo no permite cambiar el icono de la aplicación."
   },
@@ -68,10 +68,10 @@
     "light": "Claro",
     "mode": "Modo",
     "palette": {
+      "amber": "Ámbar",
       "default": "Predeterminada",
-      "forest": "Bosque",
-      "ocean": "Océano",
-      "sunset": "Atardecer",
+      "orchid": "Orquídea",
+      "sapphire": "Zafiro",
       "title": "Paleta"
     },
     "system": "Sistema",

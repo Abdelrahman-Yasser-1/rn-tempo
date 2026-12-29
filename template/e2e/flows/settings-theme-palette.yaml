@@ -21,11 +21,11 @@ tags:
     env:
       ID: theme.option.dark
 - tapOn:
-    id: theme.palette-ocean
+    id: theme.palette-sapphire
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: theme.palette-ocean
+      ID: theme.palette-sapphire
 # Nothing, such as an error message, covers the header.
 - tapOn:
     id: theme.header.back
@@ -49,4 +49,4 @@ tags:
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: theme.palette-ocean
+      ID: theme.palette-sapphire

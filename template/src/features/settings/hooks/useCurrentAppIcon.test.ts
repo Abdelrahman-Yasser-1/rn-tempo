@@ -19,16 +19,16 @@ afterEach(() => {
 });
 
 it('AC-I-2: reads the native icon on each focus', async () => {
-  const read = jest.spyOn(appIconService, 'getIcon').mockResolvedValue('forest');
+  const read = jest.spyOn(appIconService, 'getIcon').mockResolvedValue('amber');
   const { result } = await renderHookWithProviders(useCurrentAppIcon);
   await actAsync(mockFocus);
   await waitFor(() => {
-    expect(result.current.value).toBe('forest');
+    expect(result.current.value).toBe('amber');
   });
-  read.mockResolvedValue('sunset');
+  read.mockResolvedValue('orchid');
   await actAsync(mockFocus);
   await waitFor(() => {
-    expect(result.current.value).toBe('sunset');
+    expect(result.current.value).toBe('orchid');
   });
 });
 

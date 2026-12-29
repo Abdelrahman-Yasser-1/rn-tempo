@@ -26,9 +26,9 @@ export function useCurrentAppIcon() {
   });
   const names = {
     default: t('appIcon.default'),
-    ocean: t('appIcon.ocean'),
-    forest: t('appIcon.forest'),
-    sunset: t('appIcon.sunset'),
+    sapphire: t('appIcon.sapphire'),
+    amber: t('appIcon.amber'),
+    orchid: t('appIcon.orchid'),
   };
   return { value: isSupported ? data : 'default', names, isSupported, isPending, refresh } as const;
 }

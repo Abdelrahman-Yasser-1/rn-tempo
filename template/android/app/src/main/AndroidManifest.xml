@@ -105,10 +105,10 @@
       </activity-alias>
 
       <activity-alias
-        android:name="${applicationId}.LauncherOcean"
+        android:name="${applicationId}.LauncherSapphire"
         android:targetActivity=".MainActivity"
-        android:icon="@mipmap/ic_launcher_ocean"
-        android:roundIcon="@mipmap/ic_launcher_ocean_round"
+        android:icon="@mipmap/ic_launcher_sapphire"
+        android:roundIcon="@mipmap/ic_launcher_sapphire_round"
         android:enabled="false"
         android:exported="true">
         <intent-filter>
@@ -118,10 +118,10 @@
       </activity-alias>
 
       <activity-alias
-        android:name="${applicationId}.LauncherForest"
+        android:name="${applicationId}.LauncherAmber"
         android:targetActivity=".MainActivity"
-        android:icon="@mipmap/ic_launcher_forest"
-        android:roundIcon="@mipmap/ic_launcher_forest_round"
+        android:icon="@mipmap/ic_launcher_amber"
+        android:roundIcon="@mipmap/ic_launcher_amber_round"
         android:enabled="false"
         android:exported="true">
         <intent-filter>
@@ -131,10 +131,10 @@
       </activity-alias>
 
       <activity-alias
-        android:name="${applicationId}.LauncherSunset"
+        android:name="${applicationId}.LauncherOrchid"
         android:targetActivity=".MainActivity"
-        android:icon="@mipmap/ic_launcher_sunset"
-        android:roundIcon="@mipmap/ic_launcher_sunset_round"
+        android:icon="@mipmap/ic_launcher_orchid"
+        android:roundIcon="@mipmap/ic_launcher_orchid_round"
         android:enabled="false"
         android:exported="true">
         <intent-filter>

@@ -1,19 +1,25 @@
 import { darkTheme, lightTheme } from '@theme/themes';
 
-import { categoryLabel, categoryTint } from './categories';
+import { categoryLabel, categoryGround } from './categories';
 
-describe('categoryTint', () => {
+describe('categoryGround', () => {
   test('gives each known category its own ground, another one in the dark', () => {
     const known = ['beauty', 'furniture', 'groceries', 'kitchen'];
     const grounds = [lightTheme, darkTheme].flatMap((theme) =>
-      known.map((category) => categoryTint(theme, category)),
+      known.map((category) => categoryGround(theme, category).backgroundColor),
     );
 
     expect(new Set(grounds).size).toBe(8);
   });
 
+  test('AC-17: has a soft light in the middle', () => {
+    expect(categoryGround(lightTheme, 'beauty').backgroundImage).toContain('radial-gradient');
+  });
+
   test.each(['toys', '', 'constructor'])('falls back to grey for "%s"', (category) => {
-    expect(categoryTint(lightTheme, category)).toBe(lightTheme.colors.surfaceVariant);
+    expect(categoryGround(lightTheme, category)).toEqual({
+      backgroundColor: lightTheme.colors.surfaceVariant,
+    });
   });
 });
 

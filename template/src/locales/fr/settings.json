@@ -7,13 +7,13 @@
     "version": "Version"
   },
   "appIcon": {
+    "amber": "Ambre",
     "androidNote": "L’icône peut mettre quelques secondes à changer. Les raccourcis de l’écran d’accueil peuvent disparaître.",
     "changeError": "Impossible de changer l’icône de l’application.",
     "default": "Par défaut",
-    "forest": "Forêt",
-    "ocean": "Océan",
+    "orchid": "Orchidée",
     "readError": "Impossible de charger l’icône actuelle.",
-    "sunset": "Coucher de soleil",
+    "sapphire": "Saphir",
     "title": "Icône de l’application",
     "unsupported": "Cet appareil ne permet pas de changer l’icône de l’application."
   },
@@ -68,10 +68,10 @@
     "light": "Clair",
     "mode": "Mode",
     "palette": {
+      "amber": "Ambre",
       "default": "Par défaut",
-      "forest": "Forêt",
-      "ocean": "Océan",
-      "sunset": "Coucher de soleil",
+      "orchid": "Orchidée",
+      "sapphire": "Saphir",
       "title": "Palette"
     },
     "system": "Système",

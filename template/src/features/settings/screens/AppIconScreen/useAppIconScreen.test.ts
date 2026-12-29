@@ -12,22 +12,22 @@ afterEach(() => {
 });
 
 it('AC-I-1: ignores repeated and unknown selections and reports a failed switch', async () => {
-  jest.spyOn(appIconService, 'getIcon').mockResolvedValue('forest');
+  jest.spyOn(appIconService, 'getIcon').mockResolvedValue('amber');
   const write = jest.spyOn(appIconService, 'setIcon').mockRejectedValue(new Error('change failed'));
   const error = jest.spyOn(toast, 'error').mockImplementation(jest.fn());
   const { result } = await renderHookWithProviders(useAppIconScreen);
   await waitFor(() => {
-    expect(result.current.value).toBe('forest');
+    expect(result.current.value).toBe('amber');
   });
   await actAsync(() => {
-    result.current.onChange('forest');
+    result.current.onChange('amber');
     result.current.onChange('unknown');
-    result.current.onChange('ocean');
-    result.current.onChange('sunset');
+    result.current.onChange('sapphire');
+    result.current.onChange('orchid');
   });
   expect(write).toHaveBeenCalledTimes(1);
-  expect(write).toHaveBeenCalledWith('ocean');
+  expect(write).toHaveBeenCalledWith('sapphire');
   expect(error).toHaveBeenCalledWith('Couldn’t change the app icon.');
   expect(result.current.disabled).toBe(false);
-  expect(result.current.value).toBe('forest');
+  expect(result.current.value).toBe('amber');
 });
