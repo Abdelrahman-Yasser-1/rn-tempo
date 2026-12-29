@@ -162,3 +162,13 @@ export const palette = {
 } as const;
 
 export type Palette = typeof palette;
+
+type BrandHalf = { accent: string; container: string; heroFrom: string; heroTo: string };
+
+/** What a palette brings. Everything else is the same in all of them. */
+export type Brand = {
+  ink: string;
+  spark: string;
+  light: BrandHalf & { link: string };
+  dark: BrandHalf & { hero: string };
+};

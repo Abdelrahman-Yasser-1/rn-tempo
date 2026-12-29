@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { contrast, luminance } from './contrast';
 import { palette } from './palette';
-import { contrast, luminance } from './testContrast';
-import { appThemes, darkTheme, lightTheme } from './themes';
+import { appThemes, darkTheme, lightTheme, THEME_KEYS } from './themes';
 import type * as Themes from './themes';
 import {
   darkColors,
@@ -40,9 +40,7 @@ const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens]
 ];
 
 // AC-T-3: every palette variant (default, sapphire, amber and orchid, each light and dark).
-const VARIANTS = Object.entries(appThemes).map(
-  ([key, theme]) => [key, theme.colors] as [string, ColorTokens],
-);
+const VARIANTS = THEME_KEYS.map((key) => [key, appThemes[key].colors] as [string, ColorTokens]);
 
 describe('theme variants', () => {
   test('cover default plus three brand palettes in both modes', () => {

@@ -6,6 +6,7 @@ import { shapes } from './shapes';
 import {
   PALETTE_NAMES,
   paletteColors,
+  REGISTERED_PALETTES,
   radii,
   shadows,
   spacing,
@@ -108,9 +109,15 @@ export const themeKey = (paletteName: PaletteName, mode: ThemeMode): ThemeKey =>
   return mode === 'light' ? `${paletteName}Light` : `${paletteName}Dark`;
 };
 
-/** Every theme variant (default light/dark plus three brand palettes x two modes), by Unistyles name. */
+/** The themes of the app itself: each palette in light and dark. */
+export const THEME_KEYS: readonly ThemeKey[] = PALETTE_NAMES.flatMap((paletteName) => [
+  themeKey(paletteName, 'light'),
+  themeKey(paletteName, 'dark'),
+]);
+
+/** Every registered theme, by Unistyles name. */
 export const appThemes: Record<ThemeKey, AppTheme> = Object.fromEntries(
-  PALETTE_NAMES.flatMap((paletteName) =>
+  REGISTERED_PALETTES.flatMap((paletteName) =>
     (['light', 'dark'] as const).map((mode) => [
       themeKey(paletteName, mode),
       createTheme(mode, paletteName, paletteColors[paletteName][mode]),

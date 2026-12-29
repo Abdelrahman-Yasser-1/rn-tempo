@@ -8,11 +8,10 @@ import { PreviewTile } from '@features/component-preview';
 import { i18n } from '@services/i18n/i18n';
 import { getNativeName, SUPPORTED_LANGUAGES, type Language } from '@services/i18n/languages';
 import { Box, Chip, Row } from '@shared/components';
-import { appThemes, FONT_SCALES, PALETTE_NAMES, useAppTheme, type ThemeKey } from '@theme/index';
+import { FONT_SCALES, PALETTE_NAMES, THEME_KEYS, useAppTheme } from '@theme/index';
 
 const VIEWS = ['one', 'themes', 'languages'] as const;
 type StoryView = (typeof VIEWS)[number];
-const THEMES = Object.keys(appThemes) as ThemeKey[];
 
 type StoryFrameProps = Readonly<{ Story: ComponentType; isPage: boolean }>;
 
@@ -33,7 +32,7 @@ function StoryFrame({ Story, isPage }: StoryFrameProps) {
 
   const tiles = {
     one: [{ key: 'one', theme: undefined, language, caption: undefined }],
-    themes: THEMES.map((name) => ({ key: name, theme: name, language, caption: name })),
+    themes: THEME_KEYS.map((name) => ({ key: name, theme: name, language, caption: name })),
     languages: SUPPORTED_LANGUAGES.map((code) => ({
       key: code,
       theme: undefined,

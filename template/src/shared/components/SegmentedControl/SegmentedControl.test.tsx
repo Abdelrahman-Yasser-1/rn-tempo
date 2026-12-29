@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
-import { contrast } from '@theme/testContrast';
+import { contrast } from '@theme/contrast';
 import { darkColors, lightColors } from '@theme/tokens';
 
 import { SegmentedControl } from './SegmentedControl';
