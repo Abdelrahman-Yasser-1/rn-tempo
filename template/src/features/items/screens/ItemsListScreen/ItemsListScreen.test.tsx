@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
@@ -144,6 +145,49 @@ describe('ItemsListScreen', () => {
     });
     await settle();
     expect(pagesAt(20)).toHaveLength(0);
+  });
+
+  test('AC-6: keeps a place for the categories until they arrive', async () => {
+    const { promise: gate, resolve: release } = Promise.withResolvers<undefined>();
+    server.use(
+      http.get('*/products/category-list', async () => {
+        await gate;
+      }),
+    );
+    await renderItemsList();
+    await screen.findByText('Red lipstick');
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the shimmer is decorative
+    expect(screen.getByTestId('items-list.categories-loading')).toBeOnTheScreen();
+
+    release(undefined);
+    expect(await screen.findByRole('button', { name: 'Kitchen' })).toBeOnTheScreen();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the shimmer is decorative
+    expect(screen.queryByTestId('items-list.categories-loading')).not.toBeOnTheScreen();
+  });
+
+  test('AC-7: shows that a search is running, and not the old rows without a connection', async () => {
+    const { promise: gate, resolve: release } = Promise.withResolvers<undefined>();
+    server.use(
+      http.get('*/products/search', async () => {
+        await gate;
+      }),
+    );
+    const { user } = await renderItemsList();
+    await screen.findByText('Red lipstick');
+    await user.type(screen.getByLabelText('Search items'), 'chair');
+    expect(await screen.findByLabelText('Loading')).toBeOnTheScreen();
+    release(undefined);
+    await waitFor(() => {
+      expect(screen.queryByLabelText('Loading')).not.toBeOnTheScreen();
+    });
+    expect(screen.queryByText('Red lipstick')).not.toBeOnTheScreen();
+
+    onlineManager.setOnline(false);
+    await user.type(screen.getByLabelText('Search items'), ' red');
+    expect(await screen.findByText('No internet connection')).toBeOnTheScreen();
+    expect(screen.queryByText(/^\d+ items?$/)).not.toBeOnTheScreen();
+    onlineManager.setOnline(true);
+    await settle();
   });
 
   test('AC-3: a search with no matches shows the empty state', async () => {

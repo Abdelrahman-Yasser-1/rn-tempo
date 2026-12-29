@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
@@ -38,11 +39,27 @@ describe('BestRatedItems', () => {
     expect(mockNavigate).toHaveBeenCalledWith('ItemDetails', { itemId: 7 });
   });
 
-  test.each([
-    ['cannot load', () => HttpResponse.json({}, { status: 500 })],
-    ['has nothing', () => page([])],
-  ])('leaves no gap when it %s', async (_when, answer) => {
-    server.use(http.get('*/products', answer));
+  test('AC-5: says that it could not load, and tries again', async () => {
+    server.use(http.get('*/products', () => HttpResponse.json({}, { status: 500 })));
+    const { user } = await renderWithProviders(<BestRatedItems />);
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+
+    server.use(http.get('*/products', () => page([createItem({ title: 'Office chair' })])));
+    await user.press(retry);
+
+    expect(await screen.findByRole('button', { name: /Office chair/ })).toBeOnTheScreen();
+  });
+
+  test('AC-5: does not wait forever without a connection', async () => {
+    onlineManager.setOnline(false);
+    await renderWithProviders(<BestRatedItems />);
+
+    expect(await screen.findByText('No internet connection')).toBeOnTheScreen();
+    onlineManager.setOnline(true);
+  });
+
+  test('leaves no gap when it has nothing', async () => {
+    server.use(http.get('*/products', () => page([])));
     await renderWithProviders(<BestRatedItems />);
 
     await waitFor(() => {

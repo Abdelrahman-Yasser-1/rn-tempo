@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useBestRatedItemsQuery } from '@features/items/api/queries';
 import type { HomeStackParamList } from '@navigation/types';
+import { getQueryError } from '@services/http/queryError';
 import { useLanguage } from '@services/i18n/useLanguage';
 import { useFocusNotifyOnChangeProps } from '@shared/hooks';
 
@@ -12,12 +13,16 @@ export function useBestRatedItems() {
   const { language } = useLanguage();
   // Home stays mounted under the other screens of its stack.
   const notifyOnChangeProps = useFocusNotifyOnChangeProps();
-  const { data, isError } = useBestRatedItemsQuery({ notifyOnChangeProps });
+  const { data, error, fetchStatus, refetch } = useBestRatedItemsQuery({ notifyOnChangeProps });
 
   return {
     language,
     items: data,
-    isGone: data === undefined ? isError : data.length === 0,
+    error: getQueryError({ data, error, fetchStatus }),
+    isEmpty: data?.length === 0,
+    onRetry: () => {
+      void refetch();
+    },
     onItemPress: (itemId: number) => {
       navigation.navigate('ItemDetails', { itemId });
     },
