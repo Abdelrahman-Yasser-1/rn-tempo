@@ -12,7 +12,14 @@ const SELECTED_COLOR = 'onPrimary';
 const IDLE_COLOR = 'textPrimary';
 
 /** Two to four equal-width segments with an animated selection thumb (a content switcher). */
-export function SegmentedControl({ items, value, onChange, testID }: SegmentedControlProps) {
+export function SegmentedControl({
+  items,
+  value,
+  onChange,
+  choice: isChoice = false,
+  accessibilityLabel,
+  testID,
+}: SegmentedControlProps) {
   const { segments, thumbStyle, onLayout } = useSegmentedControl({
     items,
     value,
@@ -20,7 +27,13 @@ export function SegmentedControl({ items, value, onChange, testID }: SegmentedCo
   });
 
   return (
-    <View accessibilityRole="tablist" testID={testID} style={styles.track} onLayout={onLayout}>
+    <View
+      accessibilityRole={isChoice ? 'radiogroup' : 'tablist'}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      style={styles.track}
+      onLayout={onLayout}
+    >
       <Animated.View
         pointerEvents="none"
         testID={testID ? `${testID}.thumb` : undefined}
@@ -32,9 +45,10 @@ export function SegmentedControl({ items, value, onChange, testID }: SegmentedCo
         return (
           <Pressable
             key={item.key}
-            accessibilityRole="tab"
+            accessibilityRole={isChoice ? 'radio' : 'tab'}
             accessibilityLabel={item.label}
-            accessibilityState={{ selected: isSelected }}
+            // iOS says that a radio button is chosen only when it is selected, Android when it is checked.
+            accessibilityState={{ selected: isSelected, ...(isChoice && { checked: isSelected }) }}
             testID={testID ? `${testID}.${item.key}` : undefined}
             style={styles.segment}
             onPress={() => {
@@ -42,7 +56,7 @@ export function SegmentedControl({ items, value, onChange, testID }: SegmentedCo
             }}
           >
             {item.icon !== undefined && <Icon name={item.icon} size="md" color={color} />}
-            <Text variant="label" color={color} numberOfLines={1}>
+            <Text variant="bodyStrong" color={color} numberOfLines={1}>
               {item.label}
             </Text>
           </Pressable>
