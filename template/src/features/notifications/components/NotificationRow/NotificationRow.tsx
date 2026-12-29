@@ -81,14 +81,18 @@ export const NotificationRow = memo(function NotificationRow({
         }}
         style={styles.root}
       >
-        <View style={styles.dot} />
-        <View style={styles.texts}>
-          <Text variant={isRead ? 'body' : 'bodyStrong'}>{title}</Text>
-          <Text color="textSecondary">{body}</Text>
-          <Text variant="caption" color="textSecondary">
-            {time}
+        <View style={styles.headline}>
+          <Text variant={isRead ? 'bodyMedium' : 'bodyStrong'} style={styles.title}>
+            {title}
           </Text>
+          {!isRead && <View style={styles.dot} />}
         </View>
+        <Text variant="bodySmall" color="textSecondary">
+          {body}
+        </Text>
+        <Text variant="caption" color="textSecondary">
+          {time}
+        </Text>
       </Pressable>
     </SwipeAway>
   );

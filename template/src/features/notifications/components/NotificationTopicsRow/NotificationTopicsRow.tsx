@@ -16,8 +16,7 @@ export function NotificationTopicsRow() {
   return (
     <ListItem
       title={t('settings.title')}
-      subtitle={t('settings.subtitle')}
-      leading={{ type: 'icon', name: 'bell-cog' }}
+      leading={{ type: 'icon', name: 'bell' }}
       showChevron
       accessibilityRole="button"
       onPress={() => {

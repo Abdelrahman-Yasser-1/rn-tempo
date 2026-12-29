@@ -91,7 +91,7 @@ export function SwipeAway({ children, itemKey, onSwipedAway, testID }: SwipeAway
   const behindStyle = useAnimatedStyle(() => ({ opacity: translateX.value === 0 ? 0 : 1 }));
 
   return (
-    <View testID={testID}>
+    <View testID={testID} style={styles.root}>
       <Animated.View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -103,7 +103,7 @@ export function SwipeAway({ children, itemKey, onSwipedAway, testID }: SwipeAway
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View
-          style={[styles.content, contentStyle]}
+          style={contentStyle}
           testID={testID === undefined ? undefined : `${testID}.content`}
         >
           {children}
