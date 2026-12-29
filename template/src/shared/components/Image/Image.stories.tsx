@@ -34,6 +34,21 @@ export const BrokenSource: Story = {
   args: { source: { uri: 'https://invalid.example/missing.png' }, accessibilityLabel: 'Missing' },
 };
 
+/** Tap it to load it again. */
+export const Retryable: Story = {
+  args: { ...BrokenSource.args, retryable: true },
+};
+
+/** A cut-out picture on a colour: a drawing waits in its place. */
+export const OnAGround: Story = {
+  args: {
+    source: { uri: 'https://httpbin.org/delay/8' },
+    accessibilityLabel: 'Chair',
+    transparent: true,
+    resizeMode: 'contain',
+  },
+};
+
 export const CustomFallback: Story = {
   args: {
     source: { uri: 'https://invalid.example/missing.png' },

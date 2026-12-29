@@ -1,9 +1,20 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { useNetworkStore } from '@services/network/network';
+import { useReducedMotion } from '@shared/hooks/useReducedMotion';
+import { actAsync } from '@test-utils/act';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { Image } from './Image';
+
+jest.mock('@shared/hooks/useReducedMotion');
+const mockReducedMotion = jest.mocked(useReducedMotion);
+
+beforeEach(() => {
+  mockReducedMotion.mockReturnValue(false);
+  useNetworkStore.setState({ isConnected: true, isInternetReachable: true });
+});
 
 const SOURCE = { uri: 'https://example.com/photo.png' };
 
@@ -22,15 +33,61 @@ const queryHidden = (id: string) => screen.queryByTestId(id, { includeHiddenElem
 /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
 
 describe('Image', () => {
-  it('has no shimmer over a transparent picture, which stands on a color of its own', async () => {
-    const draw = (isTransparent: boolean) => (
-      <Image source={SOURCE} transparent={isTransparent} testID="pic" />
-    );
-    const { rerender } = await renderWithProviders(draw(true));
+  it('AC-9: shows a drawing on the color of its ground while a transparent picture loads', async () => {
+    await renderWithProviders(<Image source={SOURCE} transparent width={48} testID="pic" />);
+    expect(getHidden('pic.waiting')).toBeOnTheScreen();
     expect(queryHidden('pic.loading')).not.toBeOnTheScreen();
 
-    await rerender(draw(false));
-    expect(getHidden('pic.loading')).toBeOnTheScreen();
+    await fireEvent(getHidden('pic.image'), 'fastImageLoad');
+    expect(queryHidden('pic.waiting')).not.toBeOnTheScreen();
+  });
+
+  it.each([
+    [false, 'fade'],
+    [true, 'none'],
+  ])('AC-9: with reduced motion %s, a picture appears with: %s', async (isReduced, transition) => {
+    mockReducedMotion.mockReturnValue(isReduced);
+    await renderWithProviders(<Image source={SOURCE} testID="pic" />);
+    expect(getHidden('pic.image')).toHaveProp('transition', transition);
+  });
+
+  it('AC-10: asks for nothing when there is no address', async () => {
+    await renderWithProviders(<Image source={{ uri: '' }} testID="pic" />);
+    expect(getHidden('pic.fallback')).toBeOnTheScreen();
+    expect(queryHidden('pic.image')).not.toBeOnTheScreen();
+  });
+
+  it('AC-10: tells a screen reader that a picture is missing', async () => {
+    await renderWithProviders(<Image source={SOURCE} testID="pic" accessibilityLabel="Chair" />);
+    await failNativeLoad();
+    expect(screen.getByRole('image', { name: 'Chair, picture not available' })).toBeOnTheScreen();
+  });
+
+  it('AC-10: loads a failed picture again when the connection is back', async () => {
+    await renderWithProviders(<Image source={SOURCE} testID="pic" />);
+    await failNativeLoad();
+    expect(queryHidden('pic.image')).not.toBeOnTheScreen();
+
+    await actAsync(() => {
+      useNetworkStore.setState({ isConnected: false });
+    });
+    expect(queryHidden('pic.image')).not.toBeOnTheScreen();
+    await actAsync(() => {
+      useNetworkStore.setState({ isConnected: true });
+    });
+    expect(getHidden('pic.image')).toBeOnTheScreen();
+  });
+
+  it('AC-10: lets a person load a failed picture again, when asked to', async () => {
+    const { user } = await renderWithProviders(
+      <Image source={SOURCE} retryable testID="pic" accessibilityLabel="Chair" />,
+    );
+    await failNativeLoad();
+    await user.press(
+      screen.getByRole('button', { name: 'Chair, picture not available. Load it again' }),
+    );
+    expect(getHidden('pic.image')).toBeOnTheScreen();
+    expect(screen.getByRole('image', { name: 'Chair' })).toBeOnTheScreen();
   });
 
   it('is an informative image when given an accessibilityLabel', async () => {
@@ -62,7 +119,7 @@ describe('Image', () => {
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- fallback wrapper has no role
     const fallback = await screen.findByTestId('pic.fallback', { includeHiddenElements: true });
     expect(fallback).toBeOnTheScreen();
-    expect(screen.getByRole('image', { name: 'Broken' })).toBeOnTheScreen();
+    expect(screen.getByRole('image', { name: /^Broken/ })).toBeOnTheScreen();
   });
 
   it('renders a custom fallback when provided', async () => {
