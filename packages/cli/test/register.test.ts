@@ -54,6 +54,31 @@ describe('registerRoute', () => {
     expect(stacks.indexOf("import { BalanceScreen }")).toBeLessThan(stacks.indexOf("import { LINK_PATHS }"));
   });
 
+  describe('in a project whose opened screens lie above the tabs', () => {
+    const ABOVE = 'src/navigation/screensAboveTabs.ts';
+    beforeEach(async () => {
+      await writeFile(path.join(dir, ABOVE), await readFile(path.join(FIXTURES_DIR, 'navigation/screensAboveTabs.ts'), 'utf8'));
+    });
+
+    it('adds the screen there, so that it opens without the tab bar', async () => {
+      const stacksBefore = await read(STACKS);
+      const result = await registerRoute(options());
+
+      expect(result.updated).toEqual([TYPES, ABOVE, LINKING]);
+      expect(result.notes).toEqual([]);
+      const above = await read(ABOVE);
+      const fromHome = above.slice(above.indexOf('function createHomeScreens'), above.indexOf('function createSettingsScreens'));
+      expect(fromHome).toContain('      Balance: { screen: BalanceScreen, linking: LINK_PATHS.Balance },\n');
+      expect(above).toContain("import { BalanceScreen } from '@features/wallet';");
+      expect(await read(STACKS)).toBe(stacksBefore);
+    });
+
+    it('still finds the stacks that have no such list', async () => {
+      const result = await registerRoute(options({ stack: 'Profile' }));
+      expect(result.updated).toEqual([TYPES, STACKS, LINKING]);
+    });
+  });
+
   it('adds a kebab-case deep link path for the route to LINK_PATHS', async () => {
     await registerRoute(options({ routeName: 'BalanceDetails', component: 'BalanceDetailsScreen', linkPath: 'balance-details' }));
     const linking = await read(LINKING);
