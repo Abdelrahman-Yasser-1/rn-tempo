@@ -22,6 +22,17 @@ export function DeleteAccountScreen() {
           testID="delete-account.header"
         />
       }
+      footer={{
+        main: (
+          <Button
+            variant="danger"
+            title={t('deleteAccount.submit')}
+            fullWidth
+            onPress={vm.onSubmit}
+            testID="delete-account.submit-button"
+          />
+        ),
+      }}
       testID="delete-account-screen"
     >
       <View style={styles.body}>
@@ -38,13 +49,6 @@ export function DeleteAccountScreen() {
           testID="delete-account.password-input"
         />
         <FormError message={vm.errorMessage} testID="delete-account.error" />
-        <Button
-          variant="danger"
-          title={t('deleteAccount.submit')}
-          fullWidth
-          onPress={vm.onSubmit}
-          testID="delete-account.submit-button"
-        />
       </View>
       <Dialog
         visible={vm.isAsking}

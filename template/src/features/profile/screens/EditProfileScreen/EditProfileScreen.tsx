@@ -17,6 +17,17 @@ export function EditProfileScreen() {
       keyboardAware
       contentContainerStyle={styles.content}
       header={<Header title={t('editTitle')} onBack={vm.onBack} testID="edit-profile.header" />}
+      footer={{
+        main: (
+          <Button
+            title={t('save')}
+            fullWidth
+            loading={vm.isPending}
+            onPress={vm.onSubmit}
+            testID="edit-profile.save-button"
+          />
+        ),
+      }}
       testID="edit-profile-screen"
     >
       <View style={styles.body}>
@@ -50,13 +61,6 @@ export function EditProfileScreen() {
           returnKeyType="done"
           onSubmitEditing={vm.onSubmit}
           testID="edit-profile.email-input"
-        />
-        <Button
-          title={t('save')}
-          fullWidth
-          loading={vm.isPending}
-          onPress={vm.onSubmit}
-          testID="edit-profile.save-button"
         />
       </View>
     </Screen>
