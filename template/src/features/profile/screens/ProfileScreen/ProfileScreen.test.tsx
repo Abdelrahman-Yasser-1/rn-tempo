@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, userEvent } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { useAuthStore } from '@features/auth';
@@ -69,5 +70,37 @@ describe('ProfileScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Edit profile' }));
 
     expect(mockNavigation.navigate).toHaveBeenCalledWith('EditProfile');
+  });
+
+  test('AC-2: says that nobody can be loaded without a connection, and loads by itself later', async () => {
+    const user = createUser({ firstName: 'Ada', lastName: 'Lovelace' });
+    useAuthStore.setState({ status: 'signedIn', user: null });
+    server.use(http.get('*/auth/me', () => HttpResponse.json(user)));
+    onlineManager.setOnline(false);
+    try {
+      await renderProfile();
+
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Edit profile' })).not.toBeOnTheScreen();
+    } finally {
+      await act(() => {
+        onlineManager.setOnline(true);
+      });
+    }
+
+    expect(await screen.findByText('Ada Lovelace')).toBeOnTheScreen();
+  });
+
+  test('AC-2: a failure without a stored user can be tried again', async () => {
+    const user = createUser({ firstName: 'Ada', lastName: 'Lovelace' });
+    useAuthStore.setState({ status: 'signedIn', user: null });
+    server.use(http.get('*/auth/me', () => HttpResponse.json({}, { status: 404 })));
+    await renderProfile();
+    await screen.findByRole('button', { name: 'Try again' });
+
+    server.use(http.get('*/auth/me', () => HttpResponse.json(user)));
+    await userEvent.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('Ada Lovelace')).toBeOnTheScreen();
   });
 });
