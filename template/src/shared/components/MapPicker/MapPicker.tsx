@@ -84,6 +84,9 @@ export function MapPicker({
                 provider={isAndroid ? PROVIDER_GOOGLE : undefined}
                 initialRegion={vm.initialRegion}
                 userInterfaceStyle={theme.name}
+                loadingEnabled
+                loadingBackgroundColor={theme.colors.surfaceVariant}
+                loadingIndicatorColor={theme.colors.primary}
                 showsUserLocation={vm.isShowingUser}
                 showsMyLocationButton={false}
                 toolbarEnabled={false}

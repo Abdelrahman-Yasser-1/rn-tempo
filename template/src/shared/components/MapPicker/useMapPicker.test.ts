@@ -5,7 +5,7 @@ import { initI18nInstance } from '@services/i18n/i18n';
 import { openSettings } from '@services/linking/linking';
 import { toast } from '@services/toast/toast';
 
-import { DEFAULT_CENTER, useMapPicker } from './useMapPicker';
+import { DEFAULT_CENTER, LOCATE_TIMEOUT_MS, useMapPicker } from './useMapPicker';
 
 jest.mock('@services/linking/linking', () => ({
   openSettings: jest.fn(() => Promise.resolve(true)),
@@ -112,6 +112,24 @@ describe('useMapPicker', () => {
       result.current.onOpen();
     });
     expect(result.current.initialRegion.latitude).toBe(latitude);
+  });
+
+  it('AC-8: stops looking for the user after a while, and says so', async () => {
+    jest.useFakeTimers();
+    const show = jest.spyOn(toast, 'error').mockImplementation(jest.fn());
+    const { result } = await setup();
+    await act(async () => {
+      await result.current.onUseMyLocation();
+    });
+    expect(result.current.isLocating).toBe(true);
+    await act(() => {
+      jest.advanceTimersByTime(LOCATE_TIMEOUT_MS);
+    });
+    expect(result.current.isLocating).toBe(false);
+    expect(show).toHaveBeenCalledWith(
+      'Your location was not found. Move the map to choose a place.',
+    );
+    jest.useRealTimers();
   });
 
   it('opens on Riyadh by default', () => {
