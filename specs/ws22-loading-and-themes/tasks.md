@@ -28,3 +28,10 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T22.E2 A reply that comes after signing out changes nothing.
 - [x] T22.E3 (AC-18) Start without a connection.
 - [x] T22.E4 The theme cards in Arabic, and the size of the last one.
+
+## Phase F: answers in the wrong order (`ws22/f-races`)
+- [x] T22.F1 An answer that belongs to an old session is dropped.
+- [x] T22.F2 A form sends once.
+- [x] T22.F3 (AC-2) Lists: a refresh and the next page at the same time.
+- [x] T22.F4 The switch for news, the app lock and the card of the person in Settings.
+- [x] T22.F5 (AC-14) The server refuses a theme that cannot be read.
