@@ -1,18 +1,12 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetFooter,
-  BottomSheetModal,
-  BottomSheetScrollView,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps, BottomSheetFooterProps } from '@gorhom/bottom-sheet';
+import { BottomSheetFooter, BottomSheetScrollView, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Box } from '@shared/components/Box';
 import { Button } from '@shared/components/Button';
-import { IconButton } from '@shared/components/IconButton';
-import { Text } from '@shared/components/Text';
+import { SheetHeader } from '@shared/components/SheetHeader';
+import { SheetModal } from '@shared/components/SheetModal';
 
 import { styles } from './styles';
 import type { PickerSheetProps } from './types';
@@ -43,18 +37,6 @@ export function PickerSheet({
   });
   const hasFooter = onConfirm !== undefined;
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        accessibilityLabel={t('sheet.close')}
-      />
-    ),
-    [t],
-  );
-
   // Memoized with stable deps only: gorhom remounts the footer whenever this function changes.
   const cancelTitle = t('dialog.cancel');
   const confirmTitle = t('dialog.confirm');
@@ -68,7 +50,7 @@ export function PickerSheet({
             <Button
               testID={cancelTestID}
               title={cancelTitle}
-              variant="ghost"
+              variant="secondary"
               fullWidth
               onPress={onDismissPress}
             />
@@ -96,32 +78,15 @@ export function PickerSheet({
     ],
   );
 
-  const header = (
-    <Box style={styles.header}>
-      <Text variant="title" accessibilityRole="header">
-        {title}
-      </Text>
-      <IconButton
-        testID={testID ? `${testID}.close` : undefined}
-        icon="close"
-        size="sm"
-        accessibilityLabel={t('sheet.close')}
-        onPress={onDismissPress}
-      />
-    </Box>
-  );
+  const header = <SheetHeader testID={testID} title={title} onClose={onDismissPress} />;
   const contentStyle = [styles.content, hasFooter && styles.contentWithFooter];
 
   return (
-    <BottomSheetModal
+    <SheetModal
       ref={sheetRef}
       snapPoints={points}
       enableDynamicSizing={points === undefined}
       enableContentPanningGesture={false}
-      accessible={false}
-      backdropComponent={renderBackdrop}
-      backgroundStyle={styles.background}
-      handleIndicatorStyle={styles.handle}
       footerComponent={hasFooter ? renderFooter : undefined}
       onDismiss={onClose}
     >
@@ -138,6 +103,6 @@ export function PickerSheet({
           <Box style={contentStyle}>{children}</Box>
         </BottomSheetView>
       )}
-    </BottomSheetModal>
+    </SheetModal>
   );
 }

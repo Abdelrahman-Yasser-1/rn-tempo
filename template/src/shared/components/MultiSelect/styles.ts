@@ -1,34 +1,32 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { FIELD_HEIGHT, fieldFrame, fieldGap } from '@theme/fieldFrame';
+import { sheetPadding } from '@theme/sheetSpace';
 
 export const styles = StyleSheet.create((theme, rt) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: fieldGap(theme),
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.surface,
+    ...fieldFrame(theme).idle,
     variants: {
       open: {
-        true: { borderColor: theme.colors.focus },
+        true: fieldFrame(theme).inUse,
         false: {},
       },
       invalid: {
-        true: { borderColor: theme.colors.error },
+        true: fieldFrame(theme).invalid,
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
     },
@@ -41,7 +39,6 @@ export const styles = StyleSheet.create((theme, rt) => ({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: theme.spacing.xs,
-    paddingStart: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
   },
   trigger: (hasChips: boolean) => ({
@@ -52,8 +49,7 @@ export const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: hasChips ? 'flex-end' : 'space-between',
     gap: theme.spacing.sm,
     minWidth: MIN_TOUCH_TARGET,
-    paddingStart: hasChips ? theme.spacing.xs : theme.spacing.md,
-    paddingEnd: theme.spacing.md,
+    paddingStart: hasChips ? theme.spacing.xs : theme.spacing.none,
     paddingVertical: theme.spacing.xs,
   }),
   summary: {
@@ -63,13 +59,13 @@ export const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.md,
   },
   list: {
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: theme.spacing.lg,
   },
   option: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.xl,
   },
   description: {
     paddingStart: theme.spacing.xl + theme.spacing.md,
@@ -78,13 +74,11 @@ export const styles = StyleSheet.create((theme, rt) => ({
   footer: {
     backgroundColor: theme.colors.surface,
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.md,
-    paddingBottom: theme.spacing.md + rt.insets.bottom,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.divider,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.lg + sheetPadding(rt.insets.bottom),
   },
   // Room under the last option for the footer that floats over the sheet.
   footerSpace: {
-    height: MIN_TOUCH_TARGET + theme.spacing.xl + rt.insets.bottom,
+    height: FIELD_HEIGHT + theme.spacing.xl + sheetPadding(rt.insets.bottom),
   },
 }));

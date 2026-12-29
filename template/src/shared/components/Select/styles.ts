@@ -1,37 +1,34 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { FIELD_HEIGHT, fieldFrame, fieldGap } from '@theme/fieldFrame';
+import { sheetPadding } from '@theme/sheetSpace';
 
-export const styles = StyleSheet.create((theme) => ({
+export const styles = StyleSheet.create((theme, rt) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: fieldGap(theme),
   },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: MIN_TOUCH_TARGET,
     gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.surface,
+    ...fieldFrame(theme).idle,
     variants: {
       open: {
-        true: { borderColor: theme.colors.focus },
+        true: fieldFrame(theme).inUse,
         false: {},
       },
       invalid: {
-        true: { borderColor: theme.colors.error },
+        true: fieldFrame(theme).invalid,
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
       disabled: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
     },
@@ -39,22 +36,10 @@ export const styles = StyleSheet.create((theme) => ({
   triggerText: {
     flex: 1,
   },
-  sheetBackground: {
-    backgroundColor: theme.colors.surface,
-  },
-  sheetHandle: {
-    backgroundColor: theme.colors.border,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg,
-    paddingBottom: theme.spacing.sm,
-  },
   sheetContent: {
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: theme.spacing.lg + sheetPadding(rt.insets.bottom),
   },
+  // Grey, because the sheet is as white as a field.
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,11 +47,9 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.sm,
     marginHorizontal: theme.spacing.lg,
     marginBottom: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.surface,
+    paddingHorizontal: theme.spacing.lg,
+    borderRadius: theme.shapes.control,
+    backgroundColor: theme.colors.surfaceVariant,
   },
   searchInput: {
     flex: 1,
@@ -79,9 +62,11 @@ export const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: FIELD_HEIGHT,
     gap: theme.spacing.md,
-    paddingHorizontal: theme.spacing.lg,
+    marginHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.shapes.field,
     variants: {
       selected: {
         true: { backgroundColor: theme.colors.primaryContainer },

@@ -1,10 +1,4 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetFlatList,
-  BottomSheetModal,
-  BottomSheetTextInput,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import { BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
@@ -14,7 +8,8 @@ import { EmptyState } from '@shared/components/EmptyState';
 import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { Icon } from '@shared/components/Icon';
-import { IconButton } from '@shared/components/IconButton';
+import { SheetHeader } from '@shared/components/SheetHeader';
+import { SheetModal } from '@shared/components/SheetModal';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { useRtl } from '@shared/hooks/useRtl';
@@ -27,10 +22,6 @@ import { useSelect } from './useSelect';
 
 const SNAP_POINTS = ['50%'];
 const SEARCHABLE_SNAP_POINTS = ['70%'];
-
-function renderBackdrop(props: BottomSheetBackdropProps) {
-  return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} />;
-}
 
 type SelectItemProps = Readonly<{
   option: SelectOption;
@@ -171,31 +162,21 @@ export function Select({
           message={message}
         />
       )}
-      <BottomSheetModal
+      <SheetModal
         ref={sheetRef}
         snapPoints={isSearchable ? SEARCHABLE_SNAP_POINTS : SNAP_POINTS}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
         enableDynamicSizing={false}
-        accessible={false}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={styles.sheetBackground}
-        handleIndicatorStyle={styles.sheetHandle}
         onDismiss={vm.onDismiss}
       >
-        <Box style={styles.sheetHeader}>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          <IconButton
-            testID={testID ? `${testID}.close` : undefined}
-            icon="close"
-            size="sm"
-            accessibilityLabel={t('select.close')}
-            onPress={vm.onClose}
-          />
-        </Box>
+        <SheetHeader
+          testID={testID}
+          title={title}
+          closeLabel={t('select.close')}
+          onClose={vm.onClose}
+        />
         {isSearchable && (
           <SelectSearch
             testID={testID ? `${testID}.search` : undefined}
@@ -224,7 +205,7 @@ export function Select({
             />
           )}
         />
-      </BottomSheetModal>
+      </SheetModal>
     </Box>
   );
 }
