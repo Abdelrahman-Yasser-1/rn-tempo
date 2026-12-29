@@ -23,8 +23,8 @@ export async function renderSources(inputDir = path.join(sourceDir, 'svg'), outp
       throw new Error(`${file} needs a background rect with id="background"`);
     }
     const outputs = { flat: 'app-icon.png', layer: 'app-icon-foreground.png' };
-    const name = path.basename(file, '.svg');
     // @tempo-feature:app-icons:start
+    const name = path.basename(file, '.svg');
     if (name !== 'default') {
       outputs.flat = `alternates/${name}.png`;
       outputs.layer = `alternates/foreground/${name}.png`;
