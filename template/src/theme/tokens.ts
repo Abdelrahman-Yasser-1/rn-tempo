@@ -1,6 +1,6 @@
 // Design token contract (C6). Shapes are fixed; color values are built from `palette`.
 
-import { palette } from './palette';
+import { palette, type Brand } from './palette';
 import type { Shapes } from './shapes';
 
 export type ColorTokens = {
@@ -105,7 +105,18 @@ export type ZIndexKey = 'base' | 'dropdown' | 'sticky' | 'modal' | 'toast';
 
 export type ThemeMode = 'light' | 'dark';
 export const PALETTE_NAMES = ['default', 'sapphire', 'amber', 'orchid'] as const;
-export type PaletteName = (typeof PALETTE_NAMES)[number];
+// @tempo-feature:remote-themes:start
+/** Places for palettes that only the server knows. Unistyles cannot register a theme later. */
+export const SPARE_PALETTES = ['extra1', 'extra2', 'extra3'] as const;
+// @tempo-feature:remote-themes:end
+export type PaletteName =
+  | (typeof SPARE_PALETTES)[number] // @tempo-feature:remote-themes
+  | (typeof PALETTE_NAMES)[number];
+/** Every palette that Unistyles knows, also those that nobody can choose yet. */
+export const REGISTERED_PALETTES: readonly PaletteName[] = [
+  ...PALETTE_NAMES,
+  ...SPARE_PALETTES, // @tempo-feature:remote-themes
+];
 
 export type AppTheme = {
   /** The light or dark half of the theme; each palette has both. */
@@ -217,12 +228,8 @@ export const darkColors: ColorTokens = {
   skeletonHighlight: palette.gray[700],
 };
 
-type BrandName = Exclude<PaletteName, 'default'>;
-
 /** A brand palette: the colours above with its own ink, accent and hero. The page stays neutral. */
-const brandColors = (name: BrandName): Record<ThemeMode, ColorTokens> => {
-  const { ink, spark, light, dark } = palette.brands[name];
-  return {
+export const brandColors = ({ ink, spark, light, dark }: Brand): Record<ThemeMode, ColorTokens> => ({
     light: {
       ...lightColors,
       primary: ink,
@@ -251,15 +258,20 @@ const brandColors = (name: BrandName): Record<ThemeMode, ColorTokens> => {
       heroTo: dark.heroTo,
       textInverse: ink,
     },
-  };
-};
+  });
 
 /** Colour tokens of every palette, light and dark. `default` is the Saudi (DGA) palette. */
 export const paletteColors: Record<PaletteName, Record<ThemeMode, ColorTokens>> = {
   default: { light: lightColors, dark: darkColors },
-  sapphire: brandColors('sapphire'),
-  amber: brandColors('amber'),
-  orchid: brandColors('orchid'),
+  sapphire: brandColors(palette.brands.sapphire),
+  amber: brandColors(palette.brands.amber),
+  orchid: brandColors(palette.brands.orchid),
+  // @tempo-feature:remote-themes:start
+  // The server fills them. Until then nobody can choose them.
+  extra1: { light: lightColors, dark: darkColors },
+  extra2: { light: lightColors, dark: darkColors },
+  extra3: { light: lightColors, dark: darkColors },
+  // @tempo-feature:remote-themes:end
 };
 
 /** Raw type scale (design px). `fontSize`/`lineHeight` are run through `fontPx` in themes.ts. */

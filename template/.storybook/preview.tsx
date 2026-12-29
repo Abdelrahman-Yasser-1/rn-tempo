@@ -12,15 +12,13 @@ import { getNativeName, SUPPORTED_LANGUAGES, type Language } from '@services/i18
 import { initStorage } from '@services/storage/storage';
 import { Box, SheetProvider } from '@shared/components';
 import {
-  appThemes,
+  THEME_KEYS,
   FONT_SCALES,
   previewFontScale,
   previewTheme,
   type FontScale,
   type ThemeKey,
 } from '@theme/index';
-
-const THEMES = Object.keys(appThemes) as ThemeKey[];
 
 type StoryView = 'one' | 'themes' | 'languages';
 type Choices = Readonly<{
@@ -42,7 +40,7 @@ function StoryFrame({ Story, isPage, view, theme, language, textSize }: StoryFra
 
   const tiles = {
     one: [{ key: 'one', theme: undefined, language, caption: undefined }],
-    themes: THEMES.map((name) => ({ key: name, theme: name, language, caption: name })),
+    themes: THEME_KEYS.map((name) => ({ key: name, theme: name, language, caption: name })),
     languages: SUPPORTED_LANGUAGES.map((code) => ({
       key: code,
       theme: undefined,
@@ -105,7 +103,9 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    theme: { toolbar: { title: 'Theme', icon: 'paintbrush', items: THEMES, dynamicTitle: true } },
+    theme: {
+      toolbar: { title: 'Theme', icon: 'paintbrush', items: [...THEME_KEYS], dynamicTitle: true },
+    },
     language: {
       toolbar: {
         title: 'Language',

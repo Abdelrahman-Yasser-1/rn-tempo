@@ -1,5 +1,5 @@
+import { contrast } from './contrast';
 import { getStatusTint, type StatusTone } from './statusTints';
-import { contrast } from './testContrast';
 import { appThemes } from './themes';
 
 const TONES: StatusTone[] = ['success', 'warning', 'error', 'info'];

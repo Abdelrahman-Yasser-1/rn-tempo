@@ -18,6 +18,7 @@ import {
   FONT_SCALES,
   previewFontScale,
   previewTheme,
+  THEME_KEYS,
   themeKey,
   useAppTheme,
   type FontScale,
@@ -25,8 +26,6 @@ import {
 } from '@theme/index';
 
 export type PreviewView = 'one' | 'themes' | 'languages';
-
-const THEMES = Object.keys(appThemes) as ThemeKey[];
 
 /** Logic of the page of one component: which example, in which themes and languages. */
 export function useComponentPreviewScreen() {
@@ -57,7 +56,7 @@ export function useComponentPreviewScreen() {
   // Only the view of all themes needs a theme for each tile.
   const tiles = {
     one: [{ key: 'one', theme: undefined, language, caption: undefined }],
-    themes: THEMES.map((name) => ({ key: name, theme: name, language, caption: name })),
+    themes: THEME_KEYS.map((name) => ({ key: name, theme: name, language, caption: name })),
     languages: SUPPORTED_LANGUAGES.map((code) => ({
       key: code,
       theme: undefined,
@@ -82,7 +81,7 @@ export function useComponentPreviewScreen() {
     },
     theme,
     isDark: appThemes[theme].name === 'dark',
-    themes: THEMES,
+    themes: THEME_KEYS,
     onThemeChange: showTheme,
     language,
     languages: SUPPORTED_LANGUAGES.map((code) => ({ code, label: getNativeName(code) })),

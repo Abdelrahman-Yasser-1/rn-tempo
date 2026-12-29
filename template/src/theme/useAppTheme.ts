@@ -11,7 +11,7 @@ import {
   type FontScale,
   type ThemeKey,
 } from './themes';
-import { PALETTE_NAMES, type PaletteName, type ThemeMode } from './tokens';
+import { REGISTERED_PALETTES, type PaletteName, type ThemeMode } from './tokens';
 
 /** What the user picked for light/dark: a fixed mode, or follow the device. */
 export type ThemeModePreference = ThemeMode | 'system';
@@ -25,7 +25,7 @@ const isMode = (candidate: unknown): candidate is ThemeModePreference =>
   MODES.some((mode) => mode === candidate);
 
 const isPalette = (candidate: unknown): candidate is ThemePalette =>
-  PALETTE_NAMES.some((name) => name === candidate);
+  REGISTERED_PALETTES.some((name) => name === candidate);
 
 const toThemeMode = (scheme: ColorSchemeName | null): ThemeMode =>
   scheme === 'dark' ? 'dark' : 'light';

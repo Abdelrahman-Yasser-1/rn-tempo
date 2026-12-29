@@ -1,5 +1,5 @@
+import { contrast } from './contrast';
 import { fieldFrame } from './fieldFrame';
-import { contrast } from './testContrast';
 import { appThemes } from './themes';
 
 describe.each(Object.entries(appThemes))('fieldFrame (%s)', (_name, theme) => {

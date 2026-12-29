@@ -1,5 +1,5 @@
+import { contrast } from './contrast';
 import { getSelectionColors } from './selectionColors';
-import { contrast } from './testContrast';
 import { appThemes } from './themes';
 
 describe.each(Object.entries(appThemes))('AC-3: marked text in a field (%s)', (_name, theme) => {

@@ -7,7 +7,7 @@ import {
   getButtonVariantColors,
   type ButtonVariant,
 } from './buttonVariants';
-import { contrast } from './testContrast';
+import { contrast } from './contrast';
 import { appThemes } from './themes';
 
 const AA = 4.5;

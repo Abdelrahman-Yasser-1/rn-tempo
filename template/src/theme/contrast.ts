@@ -1,4 +1,4 @@
-// Test-only WCAG 2.x contrast helper shared by the theme tests.
+// How readable one colour is on another (WCAG 2.x).
 
 const channel = (hex: string, offset: number): number => {
   const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;

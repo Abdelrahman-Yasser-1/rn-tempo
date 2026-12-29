@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { StyleSheet, UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 
-import { appThemes, darkTheme, lightTheme } from '@theme/index';
+import { darkTheme, lightTheme, THEME_KEYS } from '@theme/index';
 import { useAppTheme } from '@theme/useAppTheme';
 
 // Smoke test for the real wiring of react-native-unistyles with the app themes, run through the
@@ -51,8 +51,8 @@ describe('integration: react-native-unistyles', () => {
     expect(setTheme).toHaveBeenLastCalledWith('sapphireLight');
   });
 
-  test('every theme variant is registered under its Unistyles name', () => {
-    expect(Object.keys(appThemes)).toEqual([
+  test('every theme of the app has its Unistyles name', () => {
+    expect(THEME_KEYS).toEqual([
       'light',
       'dark',
       'sapphireLight',

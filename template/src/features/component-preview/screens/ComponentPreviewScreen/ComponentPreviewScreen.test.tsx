@@ -7,7 +7,7 @@ import type * as Unistyles from 'react-native-unistyles';
 import { i18n } from '@services/i18n/i18n';
 import { Screen, Text } from '@shared/components';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
-import { appThemes, buildTypography } from '@theme/index';
+import { appThemes, buildTypography, THEME_KEYS } from '@theme/index';
 
 import { ComponentPreviewScreen } from './ComponentPreviewScreen';
 
@@ -79,7 +79,7 @@ describe('ComponentPreviewScreen', () => {
     drawnThemes.mockClear();
     await user.press(screen.getByText('Themes'));
     expect(screen.getAllByText('Try again', DRAWN)).toHaveLength(8);
-    for (const theme of Object.keys(appThemes)) {
+    for (const theme of THEME_KEYS) {
       expect(drawnThemes).toHaveBeenCalledWith(theme);
     }
   });

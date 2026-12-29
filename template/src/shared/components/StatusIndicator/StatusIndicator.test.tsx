@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
-import { contrast } from '@theme/testContrast';
+import { contrast } from '@theme/contrast';
 import { darkTheme, lightTheme } from '@theme/themes';
 
 import { StatusIndicator } from './StatusIndicator';

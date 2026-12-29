@@ -1,6 +1,6 @@
 export { breakpoints } from './breakpoints';
 export { fadeInto, groundLight, heroGradient } from './gradients';
-export { palette, type Palette } from './palette';
+export { palette, type Brand, type Palette } from './palette';
 export { fontPx, px, pxH, pxM } from './scaling';
 export {
   appThemes,
@@ -10,11 +10,21 @@ export {
   FONT_SCALES,
   lightTheme,
   parseFontScale,
+  THEME_KEYS,
   themeKey,
   type FontScale,
   type ThemeKey,
 } from './themes';
 export { PALETTE_NAMES } from './tokens';
+// @tempo-feature:remote-themes:start
+export {
+  idOfPalette,
+  paletteOfId,
+  showRemoteThemes,
+  useRemoteThemeNames,
+  type RemoteTheme,
+} from './remoteThemes';
+// @tempo-feature:remote-themes:end
 export type {
   AppTheme,
   PaletteName,
