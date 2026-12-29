@@ -1,7 +1,9 @@
 import { Linking } from 'react-native';
 
 import { ENV } from '@config/env';
+import { i18n } from '@services/i18n/i18n';
 import { logger } from '@services/logger/logger';
+import { toast } from '@services/toast/toast';
 
 const MAX_LINK_LENGTH = 200;
 /** Path segments of letters, digits, `-` and `_`. So no scheme, host, query or `..`. */
@@ -30,6 +32,7 @@ export async function openLinkPath(path: string): Promise<void> {
   try {
     await Linking.openURL(`${ENV.DEEP_LINK_SCHEME}://${path}`);
   } catch (error) {
+    toast.show({ type: 'error', title: i18n.t('linking.openFailed', { ns: 'app' }) });
     // Not the error itself: its message repeats the url.
     logger.warn(
       'Notifications: could not open a link',
