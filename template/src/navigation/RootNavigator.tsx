@@ -8,6 +8,7 @@ import { createAuthNavigator } from './AuthNavigator';
 import { LINK_PATHS } from './linking';
 import { createMainTabs } from './MainTabs';
 import { RootScreenLayout } from './RootScreenLayout';
+import { createHomeScreens, createProfileScreens, createSettingsScreens } from './screensAboveTabs';
 import type { RootStackParamList } from './types';
 import { useIsSignedIn, useIsSignedOut } from './useIsSignedIn';
 
@@ -60,6 +61,10 @@ export function createRootNavigator(screens: Readonly<AppScreens>) {
         if: useIsSignedIn,
         screens: { Main: createMainTabs() },
       },
+      // Above the tabs, so without the tab bar.
+      FromHome: { if: useIsSignedIn, ...createHomeScreens() },
+      FromProfile: { if: useIsSignedIn, ...createProfileScreens() },
+      FromSettings: { if: useIsSignedIn, ...createSettingsScreens() },
       Status: {
         screens: {
           ForceUpdate: screens.ForceUpdate,

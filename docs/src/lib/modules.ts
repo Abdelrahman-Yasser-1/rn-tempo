@@ -33,16 +33,16 @@ export function splitModules(code: string): CodePart[] {
   return parts;
 }
 
-const FILE = 'template/src/navigation/stacks.ts';
+const FILE = 'template/src/navigation/screensAboveTabs.ts';
 
 /** The screens behind Settings, read from the template when the site is built, so the first page cannot be out of date. */
 export function settingsScreens(): CodePart[] {
   const code = readRepoCode(FILE, undefined, getRepoRoot());
   const screens =
-    /function createSettingsStack\(\) \{[\s\S]*?\n {4}screens: \{\n([\s\S]*?)\n {4}\},\n/.exec(
+    /function createSettingsScreens\(\) \{[\s\S]*?\n {4}screens: \{\n([\s\S]*?)\n {4}\},\n/.exec(
       code,
     )?.[1];
   if (screens === undefined)
-    throw new Error(`The screens of createSettingsStack are not in ${FILE}.`);
+    throw new Error(`The screens of createSettingsScreens are not in ${FILE}.`);
   return splitModules(screens.replace(/^ {6}/gm, ''));
 }

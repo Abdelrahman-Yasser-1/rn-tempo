@@ -1,7 +1,10 @@
+import { getStateFromPath } from '@react-navigation/native';
 import { Linking } from 'react-native';
 
 import { ENV, isProd } from '@config/env';
 import { useAuthStore } from '@features/auth';
+
+import type { MainTabsParamList } from './types';
 
 /** Deep link paths of contract C12. Leaf screens reference these from their static `linking`. */
 export const LINK_PATHS = {
@@ -75,17 +78,18 @@ export const linkingPrefixes: string[] = [
   ...(ENV.DEEP_LINK_HOST === '' ? [] : [`https://${ENV.DEEP_LINK_HOST}`]),
 ];
 
-/** Strips a known prefix and the query string; returns the bare path (`settings/theme`). */
-export function toPath(url: string): string | null {
-  const prefix = linkingPrefixes.find((candidate) => url.startsWith(candidate));
-  if (prefix === undefined) {
-    return null;
-  }
-  const [withoutQuery = ''] = url.slice(prefix.length).split(/[?#]/);
+function barePath(path: string): string {
+  const [withoutQuery = ''] = path.split(/[?#]/);
   return withoutQuery
     .split('/')
     .filter((segment) => segment !== '')
     .join('/');
+}
+
+/** Strips a known prefix and the query string; returns the bare path (`settings/theme`). */
+export function toPath(url: string): string | null {
+  const prefix = linkingPrefixes.find((candidate) => url.startsWith(candidate));
+  return prefix === undefined ? null : barePath(url.slice(prefix.length));
 }
 
 /** Whether a bare path (`items/5`) matches one of the deep link paths above. */
@@ -164,10 +168,45 @@ export function startPendingLinkResume(): () => void {
   };
 }
 
+type LinkState = ReturnType<typeof getStateFromPath>;
+
+const TAB_BY_FOLDER = new Map<string, keyof MainTabsParamList>([
+  ['profile', 'ProfileTab'],
+  ['settings', 'SettingsTab'],
+]);
+
+/** The tab below a screen that a link opened: the first part of its path names it. */
+function tabOf(path: string): keyof MainTabsParamList {
+  const [first = ''] = path.split('/');
+  return TAB_BY_FOLDER.get(first) ?? 'HomeTab';
+}
+
+// #region link-state
+/**
+ * The screens that a link opens. A screen above the tabs gets its tab below it, so that Back has
+ * somewhere to go when the link started the app. In a running app React Navigation takes only the
+ * top one and opens it above what is there.
+ */
+function getLinkState(...[path, options]: Parameters<typeof getStateFromPath>): LinkState {
+  // Without the first screen of `config`, or it would lie below the sign-in screens too.
+  const state = getStateFromPath(path, options && { ...options, initialRouteName: undefined });
+  const [opened, ...others] = state?.routes ?? [];
+  const bare = barePath(path);
+  const isAboveTabs = isKnownLinkPath(bare) && !isPublicPath(bare) && opened?.name !== 'Main';
+  if (opened === undefined || others.length > 0 || !isAboveTabs) {
+    return state;
+  }
+  const main = { name: 'Main', state: { routes: [{ name: tabOf(bare) }] } };
+  return { index: 1, routes: [main, opened] };
+}
+// #endregion link-state
+
 /** Linking options for the static `Navigation` component (paths come from each screen's `linking`). */
 export const linking = {
   enabled: true,
   prefixes: linkingPrefixes,
+  config: { initialRouteName: 'Main' },
+  getStateFromPath: getLinkState,
   async getInitialURL(): Promise<string | null> {
     return interceptLink(await Linking.getInitialURL());
   },
