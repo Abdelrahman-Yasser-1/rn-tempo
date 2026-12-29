@@ -108,8 +108,8 @@ export const useChangesStore = create<Changes & ChangesActions>()((set, get) => 
 }));
 
 // Nothing of one person may reach the next one, so this does not depend on a screen or a start step.
-useAuthStore.subscribe(({ status }) => {
-  if (status === 'signedIn') {
+useAuthStore.subscribe(({ status, sessionVersion }, previous) => {
+  if (status === 'signedIn' && sessionVersion === previous.sessionVersion) {
     return;
   }
   const { waitingId, reset } = useChangesStore.getState();

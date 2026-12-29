@@ -103,6 +103,29 @@ describe('reading one', () => {
     });
   });
 
+  test('AC-3: a refusal from a previous session cannot undo the next user’s read', async () => {
+    serveNotifications(createNotifications(3));
+    const { result } = await renderEverything();
+    const release = holdAnswer('post', '/:id/read', {}, 500);
+    try {
+      await actAsync(() => {
+        result.current.read.mutate(2);
+      });
+      await waitFor(() => {
+        expect(result.current.read.isPending).toBe(true);
+      });
+      await useAuthStore.getState().signOut();
+      useChangesStore.getState().markRead(2);
+      release();
+      await waitFor(() => {
+        expect(result.current.read.isError).toBe(true);
+      });
+      expect(useChangesStore.getState().readIds.has(2)).toBe(true);
+    } finally {
+      release();
+    }
+  });
+
   test('AC-3: goes back when the server refuses, without a message', async () => {
     serveNotifications(createNotifications(3));
     const { result, unreadIds } = await renderEverything();
@@ -281,5 +304,130 @@ describe('the switch for news', () => {
       expect(result.current.settings.data).toEqual({ news: true });
     });
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
+  });
+
+  test('AC-9: an earlier refusal cannot undo a third choice', async () => {
+    server.use(
+      http.get(`${ENV.API_BASE_URL}/notifications/settings`, () =>
+        HttpResponse.json({ news: true }),
+      ),
+    );
+    const { result, queryClient } = await renderHookWithProviders(useSettings, {
+      authenticated: true,
+    });
+    await waitFor(() => {
+      expect(result.current.settings.data).toEqual({ news: true });
+    });
+    const first = holdAnswer('put', '/settings', {}, 500);
+    await actAsync(() => {
+      result.current.save.mutate({ news: false });
+    });
+    await waitFor(() => {
+      expect(result.current.settings.data).toEqual({ news: false });
+    });
+    const later = holdAnswer('put', '/settings', { news: false });
+    try {
+      await actAsync(() => {
+        result.current.save.mutate({ news: true });
+      });
+      await waitFor(() => {
+        expect(result.current.settings.data).toEqual({ news: true });
+      });
+      await actAsync(() => {
+        result.current.save.mutate({ news: false });
+      });
+      await waitFor(() => {
+        expect(result.current.settings.data).toEqual({ news: false });
+      });
+      first();
+      await waitFor(() => {
+        expect(showToast).toHaveBeenCalled();
+      });
+      expect(queryClient.getQueryData(['notifications', 'settings'])).toEqual({ news: false });
+    } finally {
+      first();
+      later();
+    }
+  });
+
+  test('AC-9: two refusals restore the last saved choice', async () => {
+    server.use(
+      http.get(`${ENV.API_BASE_URL}/notifications/settings`, () =>
+        HttpResponse.json({ news: true }),
+      ),
+    );
+    const { result, queryClient } = await renderHookWithProviders(useSettings, {
+      authenticated: true,
+    });
+    await waitFor(() => {
+      expect(result.current.settings.data).toEqual({ news: true });
+    });
+    const first = holdAnswer('put', '/settings', {}, 500);
+    await actAsync(() => {
+      result.current.save.mutate({ news: false });
+    });
+    await waitFor(() => {
+      expect(result.current.settings.data).toEqual({ news: false });
+    });
+    const second = holdAnswer('put', '/settings', {}, 500);
+    try {
+      await actAsync(() => {
+        result.current.save.mutate({ news: true });
+      });
+      await waitFor(() => {
+        expect(result.current.settings.data).toEqual({ news: true });
+      });
+      first();
+      await waitFor(() => {
+        expect(showToast).toHaveBeenCalled();
+      });
+      expect(queryClient.getQueryData(['notifications', 'settings'])).toEqual({ news: true });
+      second();
+      await waitFor(() => {
+        expect(result.current.save.isError).toBe(true);
+      });
+      expect(queryClient.getQueryData(['notifications', 'settings'])).toEqual({ news: true });
+    } finally {
+      first();
+      second();
+    }
+  });
+
+  test('AC-9: sign-out during cancellation cannot put settings back', async () => {
+    server.use(
+      http.get(`${ENV.API_BASE_URL}/notifications/settings`, () =>
+        HttpResponse.json({ news: true }),
+      ),
+    );
+    const { result, queryClient } = await renderHookWithProviders(useSettings, {
+      authenticated: true,
+    });
+    await waitFor(() => {
+      expect(result.current.settings.isSuccess).toBe(true);
+    });
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    const cancel = jest.spyOn(queryClient, 'cancelQueries').mockReturnValueOnce(promise);
+    try {
+      await actAsync(() => {
+        result.current.save.mutate({ news: false });
+      });
+      await waitFor(() => {
+        expect(cancel).toHaveBeenCalled();
+      });
+      await useAuthStore.getState().signOut();
+      queryClient.clear();
+      const write = jest.spyOn(queryClient, 'setQueryData');
+      await actAsync(() => {
+        resolve(undefined);
+      });
+      await waitFor(() => {
+        expect(result.current.save.isPending).toBe(false);
+      });
+      // Not the value itself: the hook is still mounted here and asks the server again.
+      expect(write).not.toHaveBeenCalled();
+    } finally {
+      resolve(undefined);
+      cancel.mockRestore();
+    }
   });
 });

@@ -25,7 +25,7 @@ function useNotificationRows(language: string) {
     useShallow(({ readIds, readUpTo, hiddenIds }) => ({ readIds, readUpTo, hiddenIds })),
   );
   const query = useNotificationsInfiniteQuery(language);
-  const { data, hasNextPage, isFetching, isError, fetchNextPage, refetch } = query;
+  const { data, hasNextPage, fetchStatus, isError, fetchNextPage, refetch } = query;
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Stable while nothing changed, so the rows on the screen do not render again.
@@ -36,17 +36,18 @@ function useNotificationRows(language: string) {
   const rows = useMemo(() => data?.pages.flatMap(getItems) ?? [], [data, getItems]);
 
   // Removing rows makes the list too short to scroll, and then it would never ask for more.
-  const shouldLoadMore = rows.length < MIN_ROWS_LEFT && hasNextPage && !isFetching && !isError;
+  const shouldLoadMore =
+    rows.length < MIN_ROWS_LEFT && hasNextPage && fetchStatus === 'idle' && !isError;
   useEffect(() => {
     if (shouldLoadMore) {
-      void fetchNextPage();
+      void fetchNextPage({ cancelRefetch: false });
     }
   }, [shouldLoadMore, fetchNextPage]);
 
   return {
     rows,
     getItems,
-    isLoadingMore: hasNextPage && !isError,
+    isLoadingMore: hasNextPage && fetchStatus !== 'paused' && !isError,
     listQuery: {
       data,
       error: query.error,
