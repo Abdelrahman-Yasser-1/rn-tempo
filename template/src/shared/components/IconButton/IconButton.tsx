@@ -10,7 +10,7 @@ import { getButtonContentColor } from '@theme/buttonVariants';
 import { styles } from './styles';
 import type { IconButtonProps } from './types';
 
-const ICON_SIZE: Record<ButtonSize, number> = { sm: 16, md: 20, lg: 24 };
+const ICON_SIZE: Record<ButtonSize, number> = { sm: 18, md: 22, lg: 24 };
 
 /** Round icon-only button. `accessibilityLabel` is mandatory since there is no visible text. */
 export function IconButton({

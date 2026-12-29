@@ -105,3 +105,19 @@ export function getButtonVariantColors(
     link: bare(CLEAR),
   };
 }
+
+type VariantColor = keyof ButtonVariantColors;
+
+/**
+ * One style for each variant, from the named colours. Call it inside the style that uses it, with
+ * `theme`: Unistyles repaints only the styles in which it finds the theme.
+ */
+export function buttonVariantStyles<TStyle>(
+  theme: AppTheme,
+  toStyle: (colors: Record<VariantColor, string>) => TStyle,
+): Record<ButtonVariant, TStyle> {
+  const variants = getButtonVariantColors(theme);
+  return Object.fromEntries(
+    Object.entries(variants).map(([variant, colors]) => [variant, toStyle(colors)]),
+  ) as Record<ButtonVariant, TStyle>;
+}

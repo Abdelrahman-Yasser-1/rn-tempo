@@ -5,8 +5,8 @@ export const styles = StyleSheet.create((theme) => ({
     alignSelf: 'flex-start',
   },
   root: {
-    // The visible chip is smaller than the touch target; hitSlop makes up the difference.
-    minHeight: theme.spacing.xxl,
+    // With the slop it is a touch target on both platforms.
+    minHeight: theme.spacing.xxxl - theme.spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
