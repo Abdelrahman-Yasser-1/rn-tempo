@@ -4,7 +4,7 @@ import type { AppTheme } from '@theme/tokens';
 /** The categories of the sample catalog that have a colour of their own. */
 const TINTS = new Map<string, keyof Palette['tints']>([
   ['beauty', 'rose'],
-  ['fragrances', 'violet'],
+  ['kitchen', 'violet'],
   ['furniture', 'green'],
   ['groceries', 'amber'],
 ]);
