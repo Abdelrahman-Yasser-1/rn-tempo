@@ -53,6 +53,8 @@ Colors are `#RRGGBB`. The page, the cards, the greys, and the colors of success 
 
 With the [server of the template](/docs/server), an admin with `config:write` replaces the list with `PUT /admin/themes`. Send up to eight unique ids. Send `{ "themes": [] }` to clear the list. Each save records the old and new lists in the audit log. The portal has no page for it yet.
 
+The server checks both modes before saving. If a color pair fails, the whole list is refused with HTTP 400. The error names the theme, the mode and the two colors, for example `rose: light: link cannot be read on background`. Fix the colors and send the list again. Older saved lists can still be read and replaced.
+
 The app examines the first eight entries. If a custom server repeats an id, the last structurally valid copy takes the first copy's place. The app checks contrast in light and dark, including pressed button labels, dial codes on selected rows and the logo spark at both ends of the gradient.
 
 ## When a theme shows

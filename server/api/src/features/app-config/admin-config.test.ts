@@ -72,20 +72,37 @@ it.each([[{ 'no spaces': true }], [{ ok: 'yes' }], [{ '': true }]])(
   },
 );
 
-const gradient = {
-  accent: '#ABC123',
-  container: '#001122',
-  heroFrom: '#123456',
-  heroTo: '#abcdef',
-};
 const theme = {
   id: 'sea',
   name: { en: 'Sea', ar: 'بحر' },
-  ink: '#001133',
-  spark: '#bbCCdd',
-  light: { ...gradient, link: '#112233' },
-  dark: { ...gradient, hero: '#223344' },
+  ink: '#33193F',
+  spark: '#F5B5CB',
+  light: {
+    accent: '#A955C4',
+    link: '#7D3892',
+    container: '#F2E6F5',
+    heroFrom: '#6B3585',
+    heroTo: '#26112F',
+  },
+  dark: {
+    accent: '#D9A2EA',
+    container: '#432C4F',
+    hero: '#46265A',
+    heroFrom: '#744292',
+    heroTo: '#341B44',
+  },
 };
+
+it('AC-14: rejects a whole list with a pale link', async () => {
+  const before = await whatTheAppReads();
+  const pale = { ...theme, id: 'rose', light: { ...theme.light, link: '#f0e0f0' } };
+  const reply = await save('/themes', { themes: [theme, pale] });
+  expect(reply.status).toBe(400);
+  expect(reply.body.errors).toContainEqual(
+    expect.objectContaining({ message: 'rose: light: link cannot be read on background' }),
+  );
+  expect(await whatTheAppReads()).toEqual(before);
+});
 
 it('AC-13: keeps themes, flags and settings across separate saves', async () => {
   const flags = { newHome: true };

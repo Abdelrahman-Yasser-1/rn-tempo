@@ -25,6 +25,7 @@ type Shown = Readonly<{ palette: PaletteName; theme: RemoteTheme }>;
 const useShownStore = create<{ shown: readonly Shown[] }>(() => ({ shown: [] }));
 
 /** Text needs 4.5:1, a drawing 3:1. `tokens.test.ts` asks the same of the palettes of the app. */
+// Mirror these checks in server/api/src/contract/admin/theme-contrast.ts.
 const PAIRS: readonly (readonly [keyof ColorTokens, keyof ColorTokens, number])[] = [
   ['onPrimary', 'primary', 4.5],
   ['onPrimaryContainer', 'primaryContainer', 4.5],
