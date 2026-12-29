@@ -37,8 +37,9 @@ export function getButtonContentColor(theme: AppTheme, variant: ButtonVariant): 
     case 'secondary':
     case 'outline':
     case 'subtle':
-    case 'ghost':
       return colors.textPrimary;
+    case 'ghost':
+      return colors.textSecondary;
     case 'link':
       return colors.link;
     case 'danger':
