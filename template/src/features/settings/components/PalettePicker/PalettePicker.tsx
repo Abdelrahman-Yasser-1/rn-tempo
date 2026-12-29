@@ -100,6 +100,8 @@ export function PalettePicker({
           </ScopedTheme>
         </Option>
       ))}
+      {/* A last card without a neighbour keeps the size of the others. */}
+      {options.length % 2 === 1 && <View style={styles.option} />}
     </View>
   );
 }
