@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ENV } from '@config/env';
 import { request } from '@services/http/request';
 import { logger } from '@services/logger/logger';
+import { keepRemoteThemes } from '@services/remote-themes'; // @tempo-feature:remote-themes
 
 import { AppConfigSchema, DEFAULT_APP_CONFIG, type AppConfig } from './appConfig';
 
@@ -12,7 +13,10 @@ const APP_CONFIG_STALE_TIME_MS = 10 * 60_000;
 /** Fetches the remote config; on any failure returns the defaults so startup is never blocked. */
 export async function fetchAppConfig(): Promise<AppConfig> {
   try {
-    return await request({ url: ENV.APP_CONFIG_PATH }, AppConfigSchema);
+    const config = await request({ url: ENV.APP_CONFIG_PATH }, AppConfigSchema);
+    // Only a real answer may take a theme away, never the defaults below.
+    keepRemoteThemes(config.themes); // @tempo-feature:remote-themes
+    return config;
   } catch (error) {
     logger.warn('App config unavailable, using defaults', error);
     return DEFAULT_APP_CONFIG;

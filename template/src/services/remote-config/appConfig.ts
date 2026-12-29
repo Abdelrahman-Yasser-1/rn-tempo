@@ -17,6 +17,10 @@ export const AppConfigSchema = z.object({
   // rejecting them would lose the version gate and maintenance in every older app.
   flags: z.object(FLAGS_SHAPE),
   storeUrls: PlatformValues,
+  // @tempo-feature:remote-themes:start
+  // `@services/remote-themes` reads it: a wrong theme must not cost the rest of the configuration.
+  themes: z.unknown().optional(),
+  // @tempo-feature:remote-themes:end
 });
 
 export type AppConfig = z.infer<typeof AppConfigSchema>;

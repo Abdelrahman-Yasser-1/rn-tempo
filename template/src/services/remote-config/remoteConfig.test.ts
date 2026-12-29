@@ -6,6 +6,7 @@ import { createElement, type ReactNode } from 'react';
 import { ENV } from '@config/env';
 import { initI18nInstance } from '@services/i18n/i18n';
 import { initStorage } from '@services/storage/storage';
+import { storage } from '@services/storage/storage'; // @tempo-feature:remote-themes
 import { server } from '@test-utils/msw/server';
 import { createTestQueryClient } from '@test-utils/renderWithProviders';
 
@@ -27,6 +28,25 @@ beforeAll(async () => {
 });
 
 describe('fetchAppConfig', () => {
+  // @tempo-feature:remote-themes:start
+  test('AC-14: a wrong theme does not cost the rest of the configuration', async () => {
+    server.use(http.get(url, () => HttpResponse.json({ ...remote, themes: 'wrong' })));
+
+    await expect(fetchAppConfig()).resolves.toMatchObject(remote);
+  });
+
+  test('AC-15: only an answer of the server takes the kept themes away', async () => {
+    storage.setString('app.themes', '[]');
+    server.use(http.get(url, () => HttpResponse.error()));
+    await fetchAppConfig();
+    expect(storage.getString('app.themes')).toBe('[]');
+
+    server.use(http.get(url, () => HttpResponse.json(remote)));
+    await fetchAppConfig();
+    expect(storage.getString('app.themes')).toBeUndefined();
+  });
+  // @tempo-feature:remote-themes:end
+
   test('returns the parsed remote config', async () => {
     server.use(http.get(url, () => HttpResponse.json(remote)));
 

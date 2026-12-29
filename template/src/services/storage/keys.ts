@@ -4,8 +4,12 @@ import { APP_BUNDLE_ID } from '@config/constants';
 export const STORAGE_KEYS = {
   /** Theme mode: `system`, `light` or `dark`. */
   theme: 'app.theme',
-  /** Brand palette: `default`, `sapphire`, `amber` or `orchid`. */
+  /** Brand palette: `default`, `sapphire`, `amber`, `orchid`, or the id of a theme of the server. */
   palette: 'app.palette',
+  // @tempo-feature:remote-themes:start
+  /** The themes that the server sent last, as JSON; absent means only those of the app. */
+  themes: 'app.themes',
+  // @tempo-feature:remote-themes:end
   /** Text size multiplier: `0.9`, `1`, `1.15` or `1.3`; absent means `1`. */
   fontScale: 'app.font-scale',
   language: 'app.language',
