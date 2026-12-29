@@ -8,20 +8,6 @@ import sharp from 'sharp';
 
 const sourceDir = fileURLToPath(new URL('../../src/assets/icons-source/', import.meta.url));
 
-/** Side of the logo, and its corners: the system rounds an app icon, but not a picture. */
-const LOGO = { size: 480, radius: 108 };
-
-/** The icon as a picture with round corners, for the start screen and inside the app. */
-async function writeLogo(svg, file) {
-  const { size, radius } = LOGO;
-  const shape = `<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}"/></svg>`;
-  await sharp(Buffer.from(svg))
-    .resize(size, size)
-    .composite([{ input: Buffer.from(shape), blend: 'dest-in' }])
-    .png()
-    .toFile(file);
-}
-
 export async function renderSources(inputDir = path.join(sourceDir, 'svg'), outputDir = sourceDir) {
   await mkdir(outputDir, { recursive: true });
   // @tempo-feature:app-icons:start
@@ -56,9 +42,6 @@ export async function renderSources(inputDir = path.join(sourceDir, 'svg'), outp
       .png()
       .toFile(path.join(previews, name + '.png'));
     // @tempo-feature:app-icons:end
-    if (name === 'default') {
-      await writeLogo(svg, path.join(outputDir, 'splash-logo.png'));
-    }
     // Inset the mark into the adaptive canvas so the lower ribbon clears the stem.
     const mark = await sharp(Buffer.from(foreground)).resize(360, 360).png().toBuffer();
     await sharp(mark)

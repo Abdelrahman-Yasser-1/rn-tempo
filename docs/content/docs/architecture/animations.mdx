@@ -50,10 +50,10 @@ Use only shapes, paths, trim paths and movement. Effects, expressions and text d
 
 ## The start
 
-The native start screen cannot move, because the app is not running yet. `StartAnimation` lies over the app with the same colour and the same logo, and takes over without a change that anyone can see. When the app is ready, the logo takes one beat and the curtain opens, in less than a second. Touches already reach the app below.
+The native start screen cannot move, because the app is not running yet. `StartAnimation` lies over the app with the same colour and the same logo, and takes over without a change that anyone can see. Both are light or dark as the phone is. When the app is ready, the logo takes one beat and the curtain opens, in less than a second. Touches already reach the app below.
 
 It plays only when the app starts. With reduced motion, or when a screen stops the app (an update, maintenance), it fades at once.
 
-**With your own logo:** follow [Add an app icon](/docs/guides/add-icon), then change `splash.json` so that its first picture is your logo, half as wide as the file. To start without an animation, delete `StartAnimation` from `src/app/App.tsx`.
+**With your own logo:** follow [Add an app icon](/docs/guides/add-icon), then change `splash.json` so that its first picture is your logo. The file is 240 points wide and the logo of the start screen 116, so the drawing keeps that size and lies in the middle. To start without an animation, delete `StartAnimation` from `src/app/App.tsx`.
 
 [ADR-038](/docs/adr/038-lottie-animations) has the reasons.

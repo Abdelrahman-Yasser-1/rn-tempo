@@ -10,7 +10,7 @@ import { useLottieAnimation } from './useLottieAnimation';
  * it, so the text beside it has to say the same. With reduced motion it is a still picture.
  */
 export function LottieAnimation({ size, testID, ...animation }: LottieAnimationProps) {
-  const playback = useLottieAnimation(animation);
+  const { viewRef, ...playback } = useLottieAnimation(animation);
 
   return (
     <View
@@ -18,7 +18,7 @@ export function LottieAnimation({ size, testID, ...animation }: LottieAnimationP
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
     >
-      <LottieView {...playback} style={styles.frame(size)} testID={testID} />
+      <LottieView ref={viewRef} {...playback} style={styles.frame(size)} testID={testID} />
     </View>
   );
 }

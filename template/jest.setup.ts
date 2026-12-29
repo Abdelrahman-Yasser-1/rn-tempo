@@ -1,7 +1,15 @@
 import 'react-native-gesture-handler/jestSetup';
 
 import { cleanup } from '@testing-library/react-native';
-import type { Component, ComponentType, Fragment, ReactNode, createElement } from 'react';
+import type {
+  Component,
+  ComponentType,
+  Fragment,
+  ReactNode,
+  Ref,
+  createElement,
+  useImperativeHandle,
+} from 'react';
 
 import { queryClient } from '@services/http/queryClient';
 import { server } from '@test-utils/msw/server';
@@ -100,8 +108,17 @@ jest.mock('react-native-ssl-public-key-pinning', () => ({
 // Lottie draws natively. The mock is a View that receives every prop, so tests see how it plays.
 jest.mock('lottie-react-native', () => {
   const { View } = jest.requireActual<{ View: ComponentType<object> }>('react-native');
-  const { createElement: h } = jest.requireActual<{ createElement: typeof createElement }>('react');
-  return { __esModule: true, default: (props: object) => h(View, props) };
+  const react = jest.requireActual<{
+    createElement: typeof createElement;
+    useImperativeHandle: typeof useImperativeHandle;
+  }>('react');
+  const play = jest.fn();
+  function LottieView({ ref, ...props }: { ref?: Ref<object> }) {
+    react.useImperativeHandle(ref, () => ({ play }));
+    return react.createElement(View, props);
+  }
+  // `play` of every animation, for tests.
+  return { __esModule: true, default: LottieView, play };
 });
 jest.mock('react-native-bootsplash', () => ({
   __esModule: true,

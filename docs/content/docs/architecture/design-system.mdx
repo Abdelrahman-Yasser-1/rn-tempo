@@ -55,11 +55,12 @@ Every screen works in light and dark, in four palettes, and mirrored for Arabic.
 | The frame of a sheet | `src/shared/components/SheetModal` | [Shared components](/docs/architecture/components) |
 | The tab bar of Android | `src/navigation/FloatingTabBar.tsx` | |
 | Where there is glass | `src/shared/components/GlassSurface` | [Liquid Glass](/docs/architecture/liquid-glass) |
+| The logo inside the app | `src/shared/components/Logo/constants.ts` | [Add an app icon](/docs/guides/add-icon) |
 | A component | `src/shared/components` | [Shared components](/docs/architecture/components) |
 
 ## Known limits
 
-- The start screen is light in dark mode too.
+- The start screen is light or dark as the phone is, not as the app is set. The system shows it before the app can say anything. When the two differ, the start fades from one to the other.
 - Italic text in `Markdown` is upright on the iPhone: the font has no italic.
 - When only the app is dark and the phone is light, the keyboard of Android stays light. The app cannot change that.
 - The labels of the tab bar on the iPhone keep their size when a person chooses larger text. The bar of the system has a fixed height.
