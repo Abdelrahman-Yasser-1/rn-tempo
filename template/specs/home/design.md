@@ -4,11 +4,11 @@ Spec: [`spec.md`](spec.md)
 
 ## Screens & navigation
 
-`Home` is the root of the Home tab stack (`HomeStackParamList`). Browse items navigates to `ItemsList` (samples module only). Deep link path from `LINK_PATHS.Home`.
+`Home` is the root of the Home tab stack (`HomeStackParamList`). At the top are the photo, the greeting and the bell. They scroll away with the page. Below is one large dark card with one button: Browse items navigates to `ItemsList` (samples module only), and without that module the button opens the profile. Then come the news (cms module) and `BestRatedItems` of the items feature (samples module). Deep link path from `LINK_PATHS.Home`.
 
 ## Data/API
 
-Reuses `useMeQuery()` from `@features/auth` (`GET /auth/me`, key `authKeys.me()`). No new endpoints.
+Reuses `useMeQuery()` from `@features/auth` (`GET /auth/me`, key `authKeys.me()`). No new endpoints. The best rated items load inside `BestRatedItems`.
 
 ## State
 
@@ -20,11 +20,11 @@ None.
 
 ## i18n namespaces
 
-`home` namespace: `title`, `greeting` (`{{name}}`), `greetingFallback`, `browseItems`, `browseItemsHint`.
+`home` namespace: `greeting` (`{{name}}`), `greetingFallback`, `browseItems`, `browseItemsHint`, `openProfile`, `profileHint`.
 
 ## a11y
 
-Header and greeting use the header role; the Browse items card is a labelled button; the offline banner is announced.
+The greeting and the text of the card use the header role; the photo is hidden, because the greeting says the name; the offline banner is announced.
 
 ## Analytics
 

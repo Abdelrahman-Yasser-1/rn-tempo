@@ -22,10 +22,12 @@ Signed-in users need a landing screen that confirms who they are, surfaces conne
 - **AC-2** Given the device is offline, when Home is shown, then the offline banner is visible.
 - **AC-3** Given Home regains focus, when it was focused before, then the current user is refetched.
 - **AC-4** Given the samples module, when the user taps Browse items, then ItemsList opens.
+- **AC-5** Given the samples module, when Home opens, then it shows the four best rated items, and a tap opens one. When they cannot load, that part is left out.
+- **AC-6** Given a project without the samples module, then the card invites to the profile, so Home is never empty.
 
 ## Out of scope
 
-- Dashboards or widgets beyond the greeting.
+- Dashboards.
 
 ## Open questions
 
