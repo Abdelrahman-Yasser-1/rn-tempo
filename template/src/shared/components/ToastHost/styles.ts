@@ -3,17 +3,21 @@ import { StyleSheet } from 'react-native-unistyles';
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 
 export const styles = StyleSheet.create((theme) => ({
-  card: {
+  // Around the glass too: it is almost white, and so are the cards below it.
+  edge: {
     alignSelf: 'stretch',
     marginHorizontal: theme.spacing.gutter,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+    borderRadius: theme.shapes.card,
+    ...theme.shadows.lg,
+  },
+  card: {
     borderRadius: theme.shapes.card,
     overflow: 'hidden',
   },
   solid: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-    ...theme.shadows.lg,
   },
   header: {
     flexDirection: 'row',

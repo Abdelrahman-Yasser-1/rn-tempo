@@ -1,9 +1,24 @@
 import { act, screen } from '@testing-library/react-native';
+import type { ComponentType } from 'react';
+import type { ViewProps } from 'react-native';
 
 import { toast } from '@services/toast/toast';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { shadows } from '@theme/tokens';
 
 import { ToastHost } from './ToastHost';
+
+const mockGlass = { isSupported: false };
+
+jest.mock('@callstack/liquid-glass', () => {
+  const { View } = jest.requireActual<{ View: ComponentType<ViewProps> }>('react-native');
+  return {
+    get isLiquidGlassSupported() {
+      return mockGlass.isSupported;
+    },
+    LiquidGlassView: (props: ViewProps) => <View accessibilityHint="glass" {...props} />,
+  };
+});
 
 /** Shows toasts inside an async act so the host flushes its state before assertions. */
 async function showToast(show: () => void): Promise<void> {
@@ -123,5 +138,17 @@ describe('ToastHost', () => {
     });
     await screen.findByRole('alert', { name: 'Not closable' });
     expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toBeOnTheScreen();
+  });
+
+  it.each([true, false])('stands out from a card below it, with glass: %s', async (isSupported) => {
+    mockGlass.isSupported = isSupported;
+    await renderWithProviders(<ToastHost />);
+    await showToast(() => {
+      toast.show({ title: 'Removed', isFixed: true });
+    });
+    await screen.findByRole('alert', { name: 'Removed' });
+    expect(screen.queryAllByHintText('glass')).toHaveLength(isSupported ? 1 : 0);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the edge has no role or text of its own
+    expect(screen.getByTestId('toast.info.edge')).toHaveStyle(shadows.lg);
   });
 });
