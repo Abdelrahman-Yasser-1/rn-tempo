@@ -8,7 +8,7 @@ export const styles = StyleSheet.create((theme) => ({
     borderColor: 'transparent',
     variants: {
       variant: {
-        elevated: { backgroundColor: theme.colors.surface, ...theme.shadows.sm },
+        elevated: { backgroundColor: theme.colors.surface },
         outlined: { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
         filled: { backgroundColor: theme.colors.surfaceVariant },
       },

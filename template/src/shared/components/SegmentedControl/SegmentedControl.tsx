@@ -8,8 +8,8 @@ import { SEGMENT_INSET, styles } from './styles';
 import type { SegmentedControlProps } from './types';
 import { useSegmentedControl } from './useSegmentedControl';
 
-const SELECTED_COLOR = 'textPrimary';
-const IDLE_COLOR = 'textSecondary';
+const SELECTED_COLOR = 'onPrimary';
+const IDLE_COLOR = 'textPrimary';
 
 /** Two to four equal-width segments with an animated selection thumb (a content switcher). */
 export function SegmentedControl({ items, value, onChange, testID }: SegmentedControlProps) {
