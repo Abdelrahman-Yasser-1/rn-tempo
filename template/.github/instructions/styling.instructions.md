@@ -26,8 +26,8 @@ Style with `StyleSheet.create` from `react-native-unistyles` and theme tokens. N
 - Text scaling is capped: the shared `Text` sets `maxFontSizeMultiplier = 1.5`. The user's text size (`useAppTheme().setFontScale`, 0.9 to 1.3, MMKV `app.font-scale`) is baked into `theme.typography`, so size and `lineHeight` already include it and the OS scale comes on top: use `minHeight`/`minWidth`, never a fixed `height`/`width`, around text, and read sizes from `theme.typography`, never a literal.
 - A new field takes its outline from `fieldFrame(theme)` in `src/theme/fieldFrame.ts`. A sheet with a list or a footer of its own uses `SheetModal` and `SheetHeader`; screens use `BottomSheet`.
 - Name `theme` inside every style that depends on it. A colour computed outside the style keeps its old value when the theme changes.
-- `insets.bottom` includes the tab bar on both platforms. Never add the height of the bar yourself.
-- Pass a screen's `Header` to `Screen` (`header={<Header ... />}`), not into its content. Use `preset="list"` around a `PaginatedList`.
+- `insets.bottom` includes the tab bar where there is one (Home, Profile, Settings). Never add the height of the bar yourself.
+- Pass a screen's `Header` to `Screen` (`header={<Header ... />}`), not into its content. Use `preset="list"` around a `PaginatedList`. Pages and rows show no scroll bar; long lists keep theirs.
 - Only what floats over content may be glass, and only through `GlassSurface`. Never animate the opacity of glass or of a view around it.
 - A plain `View` or `Box` with children whose opacity comes and goes (a disabled state) needs `collapsable={false}`. Without it Android moves the children to another parent at each change, and the app can crash when the screen closes at that moment. A `Pressable` is safe.
 - Motion: durations and springs come from `@shared/constants/motion`. Use `useEntrance`, `useShake`, `usePop` or `<Appear />` before writing an animation. Animate only `transform` and `opacity`, never a size. With Reduce Motion the state changes and nothing moves; test that. No `entering`/`exiting` on list rows.
