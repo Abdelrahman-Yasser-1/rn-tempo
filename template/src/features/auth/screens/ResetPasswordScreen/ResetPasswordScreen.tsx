@@ -17,10 +17,29 @@ export function ResetPasswordScreen({ route }: ResetPasswordScreenProps) {
 
   return (
     <AuthLayout
-      headerTitle={t('header.resetPassword')}
       onBack={vm.onBack}
       title={t('resetPassword.title')}
       subtitle={t('resetPassword.subtitle')}
+      action={
+        <Button
+          title={t('resetPassword.submit')}
+          fullWidth
+          loading={vm.isPending}
+          onPress={vm.onSubmit}
+          testID="reset-password.submit-button"
+        />
+      }
+      moreActions={
+        vm.isCodeExpired ? (
+          <Button
+            variant="secondary"
+            fullWidth
+            title={t('resetPassword.newCode')}
+            onPress={vm.onNewCode}
+            testID="reset-password.new-code-button"
+          />
+        ) : null
+      }
       testID="reset-password-screen"
     >
       <FormTextField
@@ -43,22 +62,6 @@ export function ResetPasswordScreen({ route }: ResetPasswordScreenProps) {
         testID="reset-password.confirm-password-input"
       />
       <FormError message={vm.errorMessage} testID="reset-password.error" />
-      <Button
-        title={t('resetPassword.submit')}
-        fullWidth
-        loading={vm.isPending}
-        onPress={vm.onSubmit}
-        testID="reset-password.submit-button"
-      />
-      {vm.isCodeExpired ? (
-        <Button
-          variant="ghost"
-          fullWidth
-          title={t('resetPassword.newCode')}
-          onPress={vm.onNewCode}
-          testID="reset-password.new-code-button"
-        />
-      ) : null}
     </AuthLayout>
   );
 }

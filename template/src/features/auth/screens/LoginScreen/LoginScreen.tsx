@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { AuthLayout } from '@features/auth/components/AuthLayout';
-import { Button, FormError, FormTextField } from '@shared/components';
+import { Button, FormError, FormTextField, Link } from '@shared/components';
 
 import { styles } from './styles';
 import { useLoginScreen } from './useLoginScreen';
@@ -15,25 +15,23 @@ export function LoginScreen() {
     <AuthLayout
       title={t('login.title')}
       subtitle={t('login.subtitle')}
-      footer={
-        <>
-          <View style={styles.links}>
-            <Button
-              variant="ghost"
-              fullWidth
-              title={t('login.forgotPassword')}
-              onPress={vm.onForgotPassword}
-              testID="login.forgot-password-link"
-            />
-            <Button
-              variant="ghost"
-              fullWidth
-              title={t('login.createAccount')}
-              onPress={vm.onRegister}
-              testID="login.register-link"
-            />
-          </View>
-        </>
+      action={
+        <Button
+          title={t('login.submit')}
+          fullWidth
+          loading={vm.isPending}
+          onPress={vm.onSubmit}
+          testID="login.submit-button"
+        />
+      }
+      moreActions={
+        <Button
+          variant="secondary"
+          fullWidth
+          title={t('login.createAccount')}
+          onPress={vm.onRegister}
+          testID="login.register-link"
+        />
       }
       testID="login-screen"
     >
@@ -57,14 +55,17 @@ export function LoginScreen() {
         onSubmitEditing={vm.onSubmit}
         testID="login.password-input"
       />
+      <View style={styles.forgot}>
+        <Link
+          variant="plain"
+          color="textSecondary"
+          onPress={vm.onForgotPassword}
+          testID="login.forgot-password-link"
+        >
+          {t('login.forgotPassword')}
+        </Link>
+      </View>
       <FormError message={vm.errorMessage} testID="login.error" />
-      <Button
-        title={t('login.submit')}
-        fullWidth
-        loading={vm.isPending}
-        onPress={vm.onSubmit}
-        testID="login.submit-button"
-      />
     </AuthLayout>
   );
 }

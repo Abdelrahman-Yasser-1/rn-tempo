@@ -20,9 +20,7 @@ export function OtpScreen({ route }: OtpScreenProps) {
 
   return (
     <AuthLayout
-      headerTitle={t('header.otp')}
       onBack={vm.onBack}
-      placement="top"
       title={t('otp.title')}
       subtitle={t('otp.subtitle', { target: vm.maskedTarget })}
       testID="otp-screen"
@@ -38,8 +36,8 @@ export function OtpScreen({ route }: OtpScreenProps) {
         testID="otp.input"
       />
       <Button
-        variant="ghost"
-        fullWidth
+        variant="secondary"
+        size="sm"
         title={
           vm.isCooldownRunning
             ? t('otp.resendIn', { seconds: vm.cooldownRemaining })
