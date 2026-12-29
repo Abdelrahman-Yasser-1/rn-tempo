@@ -28,7 +28,6 @@ tags:
 - scrollUntilVisible:
     element:
       id: debug-menu.header.back
-    centerElement: true
     direction: UP
     timeout: 20000
 - tapOn:
@@ -84,6 +83,11 @@ tags:
           visible:
             id: notifications.item-36
           timeout: 5000
+      # On a slow phone the next tap would find the Undo that is still fading out.
+      - extendedWaitUntil:
+          notVisible:
+            text: Undo
+          timeout: 5000
 - runFlow:
     file: ../subflows/measure-stop.yaml
     env:
@@ -101,6 +105,8 @@ tags:
     visible:
       id: help.articles.app-language
     timeout: 15000
+# A row under the tab bar is visible too, but a tap on it would hit the bar.
+- scroll
 - runFlow: ../subflows/measure-start.yaml
 - repeat:
     times: 4
