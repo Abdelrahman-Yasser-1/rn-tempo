@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Platform, type ImageRequireSource } from 'react-native';
 
 import { Header, Image, Radio, RadioGroup, Screen, Text } from '@shared/components';
-import { spacing } from '@theme/tokens';
 
 import { styles } from './styles';
 import { useAppIconScreen } from './useAppIconScreen';
@@ -15,6 +14,8 @@ const previews = {
   sunset: require('@assets/icons-source/previews/sunset.png') as ImageRequireSource,
 };
 /* eslint-enable @typescript-eslint/no-require-imports -- end of bundled PNG imports */
+
+const PREVIEW = 40;
 
 export function AppIconScreen() {
   const { t } = useTranslation('settings');
@@ -44,9 +45,9 @@ export function AppIconScreen() {
                 leading={
                   <Image
                     source={previews[name]}
-                    width={spacing.xxl}
-                    height={spacing.xxl}
-                    radius="sm"
+                    width={PREVIEW}
+                    height={PREVIEW}
+                    radius="md"
                     testID={`app-icon.preview-${name}`}
                   />
                 }

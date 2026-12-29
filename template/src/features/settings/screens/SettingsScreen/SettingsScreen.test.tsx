@@ -106,9 +106,7 @@ describe('SettingsScreen', () => {
 
   test('AC-9: the row for the topics opens their screen, with a name of its own', async () => {
     const { user } = await renderSettings();
-    await user.press(
-      await screen.findByRole('button', { name: 'Notification topics, Choose what you get' }),
-    );
+    await user.press(await screen.findByRole('button', { name: 'Notification topics' }));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('NotificationSettings');
   });
   // @tempo-feature:notification-center:end
