@@ -17,12 +17,12 @@ type ChoiceProps<Id extends string> = Readonly<{
 function Choice<Id extends string>({ title, options, value, onChange }: ChoiceProps<Id>) {
   return (
     <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <legend className="float-left w-16 text-[#b8eacb]">{title}</legend>
-      <div className="flex rounded-full bg-[#104631] p-1">
+      <legend className="float-left w-16 text-(--on-hero)">{title}</legend>
+      <div className="flex rounded-full bg-(--hero-from) p-1">
         {options.map((option) => (
           <label
             key={option.id}
-            className="relative cursor-pointer rounded-full px-4 py-1.5 font-medium text-[#f3fcf6] transition-colors has-checked:bg-[#f5bd02] has-checked:text-[#092a1e] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#f3fcf6]"
+            className="relative cursor-pointer rounded-full px-4 py-1.5 font-medium text-(--on-hero) transition-colors has-checked:bg-(--spark) has-checked:text-(--hero-to) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--on-hero)"
           >
             <input
               type="radio"
@@ -141,7 +141,7 @@ export function PhonePreview() {
               setChosen(null);
               setStep(0);
             }}
-            className="mt-1 justify-self-start rounded-full py-1.5 font-medium text-[#b8eacb] underline decoration-[#54c08a] underline-offset-4 hover:text-[#f3fcf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3fcf6]"
+            className="mt-1 justify-self-start rounded-full py-1.5 font-medium text-(--on-hero) underline decoration-(--spark) underline-offset-4 hover:text-(--on-hero) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--on-hero)"
           >
             {playing ? 'Stop' : 'Show me around'}
           </button>
@@ -154,7 +154,7 @@ export function PhonePreview() {
         {/* The slant of the logo, behind the phone. */}
         <div
           aria-hidden
-          className="slant absolute -inset-x-6 inset-y-10 -skew-x-[21deg] bg-[#104631] sm:-inset-x-20"
+          className="slant absolute -inset-x-6 inset-y-10 -skew-x-[21deg] bg-(--accent)/40 sm:-inset-x-20"
         />
         {before !== null && (
           <Image
