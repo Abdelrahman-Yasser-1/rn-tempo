@@ -110,6 +110,8 @@ export { GlassSurface, useGlassSurface } from './GlassSurface';
 export type { GlassSurfaceProps } from './GlassSurface';
 export { Header } from './Header';
 export type { HeaderAction, HeaderProps, HeaderVariant } from './Header';
+export { HeaderButton } from './HeaderButton';
+export type { HeaderButtonProps } from './HeaderButton';
 export { Icon } from './Icon';
 export type { IconName, IconProps } from './Icon';
 export { IconButton } from './IconButton';
