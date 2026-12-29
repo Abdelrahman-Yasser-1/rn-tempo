@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { useAuthStore } from '@features/auth';
 import { useChangesStore } from '@features/notifications/store/changes.store';
 import type { NotificationSettings, UnreadCount } from '@features/notifications/types';
 import { getErrorMessageKey, normalizeError } from '@services/http/errors';
@@ -14,6 +15,7 @@ import {
   saveNotificationSettings,
 } from './notifications.api';
 
+const session = () => useAuthStore.getState().sessionVersion;
 const changes = () => useChangesStore.getState();
 
 /** Changes the cached number. Without one (nobody is signed in any more) it stays empty. */
@@ -24,15 +26,19 @@ function setUnread(queryClient: QueryClient, update: (unread: number) => number)
 }
 
 /** Takes a row out of the cached number, once. Returns whether it was still in there. */
-async function takeFromUnread(queryClient: QueryClient, id: number): Promise<boolean> {
+async function takeFromUnread(queryClient: QueryClient, id: number) {
+  const version = session();
   // An answer that is on its way could still count the row.
   await queryClient.cancelQueries({ queryKey: notificationKeys.unreadCount() });
+  if (version !== session()) {
+    throw new Error('Notification session ended');
+  }
   const wasCounted = changes().uncountedIds.has(id);
   if (wasCounted) {
     setUnread(queryClient, (unread) => unread - 1);
     changes().setCounted(id);
   }
-  return wasCounted;
+  return { version, wasCounted };
 }
 
 /** Asks for the true number after the last change that is running. */
@@ -62,7 +68,10 @@ export function useReadNotificationMutation() {
       changes().markRead(id);
       return takeFromUnread(queryClient, id);
     },
-    onError: (error, id, wasCounted) => {
+    onError: (error, id, context) => {
+      if (context?.version !== session()) {
+        return;
+      }
       if (!changes().readIds.has(id)) {
         // Somebody signed out in the meantime.
         return;
@@ -72,10 +81,11 @@ export function useReadNotificationMutation() {
         changes().hide(id);
       } else {
         changes().markUnread(id);
-        setUnread(queryClient, (unread) => (wasCounted === true ? unread + 1 : unread));
+        setUnread(queryClient, (unread) => (context.wasCounted ? unread + 1 : unread));
       }
     },
-    onSettled: () => refreshUnread(queryClient),
+    onSettled: (_data, _error, _vars, context) =>
+      context?.version === session() ? refreshUnread(queryClient) : undefined,
   });
 }
 
@@ -88,22 +98,27 @@ export function useReadAllNotificationsMutation() {
     mutationKey: notificationKeys.all,
     mutationFn: readAllNotifications,
     onMutate: async (newestId: number) => {
+      const version = session();
       const { readUpTo } = changes();
       changes().setReadUpTo(newestId);
       await queryClient.cancelQueries({ queryKey: notificationKeys.unreadCount() });
+      if (version !== session()) {
+        throw new Error('Notification session ended');
+      }
       const count = queryClient.getQueryData<UnreadCount>(notificationKeys.unreadCount());
       setUnread(queryClient, () => 0);
-      return { readUpTo, unread: count?.unread };
+      return { version, readUpTo, unread: count?.unread };
     },
     onError: (error, newestId, context) => {
-      if (changes().readUpTo === newestId) {
-        changes().setReadUpTo(context?.readUpTo ?? 0);
+      if (context?.version === session() && changes().readUpTo === newestId) {
+        changes().setReadUpTo(context.readUpTo);
         // Without a connection it cannot be asked again.
-        setUnread(queryClient, (unread) => context?.unread ?? unread);
+        setUnread(queryClient, (unread) => context.unread ?? unread);
         showError(error);
       }
     },
-    onSettled: () => refreshUnread(queryClient),
+    onSettled: (_data, _error, _vars, context) =>
+      context?.version === session() ? refreshUnread(queryClient) : undefined,
   });
 }
 
@@ -124,43 +139,88 @@ export function useRemoveNotificationMutation() {
       }
     },
     onMutate: (id) => takeFromUnread(queryClient, id),
-    onError: (error, id, wasCounted) => {
+    onError: (error, id, context) => {
+      if (context?.version !== session()) {
+        return;
+      }
       if (changes().hiddenIds.has(id)) {
         changes().restore(id);
-        setUnread(queryClient, (unread) => (wasCounted === true ? unread + 1 : unread));
+        setUnread(queryClient, (unread) => (context.wasCounted ? unread + 1 : unread));
         showError(error);
       }
     },
-    onSettled: () => refreshUnread(queryClient),
+    onSettled: (_data, _error, _vars, context) =>
+      context?.version === session() ? refreshUnread(queryClient) : undefined,
   });
 }
+
+// A queued choice must roll back to the last confirmed value, not an earlier optimistic one.
+type PendingSettings = {
+  version: number;
+  saved: NotificationSettings | undefined;
+  latest: number;
+};
+const pendingSettings = new WeakMap<QueryClient, PendingSettings>();
 
 /** Saves the switch for news. The list and the number follow, because news is in neither while it is off. */
 export function useSaveNotificationSettingsMutation() {
   const queryClient = useQueryClient();
   const showError = useErrorToast();
   const queryKey = notificationKeys.settings();
+  const version = useAuthStore((state) => state.sessionVersion);
 
   return useMutation({
     mutationKey: notificationKeys.settings(),
     // One after the other, so the last choice wins.
-    scope: { id: 'notification-settings' },
-    mutationFn: saveNotificationSettings,
+    scope: { id: 'notification-settings-' + String(version) },
+    mutationFn: (settings: NotificationSettings) => {
+      if (version !== session()) {
+        throw new Error('Notification session ended');
+      }
+      return saveNotificationSettings(settings);
+    },
     onMutate: async (settings) => {
+      let pending = pendingSettings.get(queryClient);
+      if (pending?.version !== version) {
+        pending = {
+          version,
+          saved: queryClient.getQueryData<NotificationSettings>(queryKey),
+          latest: 0,
+        };
+        pendingSettings.set(queryClient, pending);
+      }
+      const choice = ++pending.latest;
       await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<NotificationSettings>(queryKey);
-      queryClient.setQueryData<NotificationSettings>(queryKey, settings);
-      return { previous };
+      if (version !== session()) {
+        throw new Error('Notification session ended');
+      }
+      if (choice === pending.latest) {
+        queryClient.setQueryData<NotificationSettings>(queryKey, settings);
+      }
+      return { pending, choice };
+    },
+    onSuccess: (saved, _settings, context) => {
+      if (context.pending.version === session()) {
+        context.pending.saved = saved;
+      }
     },
     onError: (error, _settings, context) => {
-      queryClient.setQueryData<NotificationSettings>(queryKey, (current) =>
-        current === undefined ? undefined : context?.previous,
-      );
+      if (context?.pending.version !== session()) {
+        return;
+      }
+      if (context.choice === context.pending.latest) {
+        queryClient.setQueryData<NotificationSettings>(queryKey, (current) =>
+          current === undefined ? undefined : context.pending.saved,
+        );
+      }
       showError(error);
     },
-    onSettled: () =>
-      queryClient.isMutating({ mutationKey: queryKey }) === 1
-        ? queryClient.invalidateQueries({ queryKey: notificationKeys.all })
-        : undefined,
+    onSettled: (_data, _error, _settings, context) => {
+      if (context?.pending.version !== session() || context.choice !== context.pending.latest) {
+        return;
+      }
+      pendingSettings.delete(queryClient);
+      return queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    },
   });
 }
