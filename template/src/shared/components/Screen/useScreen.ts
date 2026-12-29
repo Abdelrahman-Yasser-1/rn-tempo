@@ -35,15 +35,31 @@ type Params = Readonly<{
   hasHeader: boolean;
   hasFooter: boolean;
   isUnderHeader: boolean;
+  hasLargeTitle: boolean;
   safeAreaEdges: readonly Edge[];
 }>;
+
+/** What is at the very top of a page under a floating header. */
+function getStart(isUnderHeader: boolean, hasLargeTitle: boolean): 'picture' | 'title' | 'bar' {
+  if (isUnderHeader) {
+    return 'picture';
+  }
+  return hasLargeTitle ? 'title' : 'bar';
+}
 
 /**
  * Who keeps the content clear of the edges. The screen itself insets what does not scroll.
  * Scrolling content gets the bottom inset inside, so it passes under a tab bar and still ends
  * above it. With Liquid Glass the header floats over scrolling content, which then starts below it.
  */
-export function useScreen({ preset, hasHeader, hasFooter, isUnderHeader, safeAreaEdges }: Params) {
+export function useScreen({
+  preset,
+  hasHeader,
+  hasFooter,
+  isUnderHeader,
+  hasLargeTitle,
+  safeAreaEdges,
+}: Params) {
   const safeArea = useSafeAreaInsets();
   const isGlass = useGlassSurface();
   const [headerHeight, setHeaderHeight] = useState(HEADER_MIN_HEIGHT);
@@ -66,17 +82,27 @@ export function useScreen({ preset, hasHeader, hasFooter, isUnderHeader, safeAre
   }));
 
   const isScrolling = preset === 'scroll';
-  const isHeaderFloating = hasHeader && isScrolling && (isGlass || isUnderHeader);
+  const isHeaderFloating = hasHeader && isScrolling && (isGlass || isUnderHeader || hasLargeTitle);
   const safeTop = safeAreaEdges.includes('top') ? safeArea.top : 0;
-  const top = isHeaderFloating && !isUnderHeader ? safeTop + headerHeight : 0;
+  const floatingTop = {
+    picture: 0,
+    // The bar is empty until the title has gone, so the title takes its place.
+    title: safeTop,
+    bar: safeTop + headerHeight,
+  };
+  const start = getStart(isUnderHeader, hasLargeTitle);
+  const top = isHeaderFloating ? floatingTop[start] : 0;
   const bottom = safeAreaEdges.includes('bottom') ? safeArea.bottom : 0;
 
+  const hasGroundAtOnce = start === 'bar';
   const groundEnd = safeTop + headerHeight;
-  const headerGroundStyle = useAnimatedStyle(() => ({
-    opacity: isUnderHeader
-      ? interpolate(scrollY.value, [0, groundEnd], [0, 1], Extrapolation.CLAMP)
-      : 1,
-  }));
+  const headerGroundStyle = useAnimatedStyle(() => {
+    if (hasGroundAtOnce) {
+      return { opacity: 1 };
+    }
+    const range = hasLargeTitle ? largeTitleRange(titleHeight.value) : [0, groundEnd];
+    return { opacity: interpolate(scrollY.value, range, [0, 1], Extrapolation.CLAMP) };
+  });
 
   return {
     headerGroundStyle,

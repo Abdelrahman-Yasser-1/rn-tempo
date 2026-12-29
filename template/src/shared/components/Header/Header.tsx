@@ -28,8 +28,10 @@ export function Header({
   const { t } = useTranslation();
   const isGlass = useGlassSurface();
   const { titleStyle, hasLargeTitle } = useHeader();
-  // Glass needs content behind it, so the header itself is see-through there.
-  const shownVariant = variant === 'default' && isGlass ? 'transparent' : variant;
+  // Glass needs content behind it, so the header itself is see-through there. A large title
+  // starts where the bar is.
+  const shownVariant =
+    variant === 'default' && (isGlass || hasLargeTitle) ? 'transparent' : variant;
   // `default` is Unistyles' fallback variant, selected by passing nothing.
   styles.useVariants({ variant: shownVariant === 'default' ? undefined : shownVariant });
   const isOnColor = variant === 'onColor';

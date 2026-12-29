@@ -27,11 +27,13 @@ const setup = ({
   preset = 'scroll',
   hasFooter = false,
   isUnderHeader = false,
+  hasLargeTitle = false,
 }: Readonly<{
   isGlass?: boolean;
   preset?: ScreenPreset;
   hasFooter?: boolean;
   isUnderHeader?: boolean;
+  hasLargeTitle?: boolean;
 }>) => {
   jest.mocked(useGlassSurface).mockReturnValue(isGlass);
   return renderHook(
@@ -41,6 +43,7 @@ const setup = ({
         hasHeader: true,
         hasFooter,
         isUnderHeader,
+        hasLargeTitle,
         safeAreaEdges: ['top', 'bottom'],
       }),
     { wrapper: Phone },
@@ -48,6 +51,15 @@ const setup = ({
 };
 
 describe('useScreen', () => {
+  it.each([true, false])(
+    'AC-6: starts a large title where the bar is, glass: %s',
+    async (isGlass) => {
+      const { result } = await setup({ isGlass, hasLargeTitle: true });
+      expect(result.current.isHeaderFloating).toBe(true);
+      expect(result.current.insets.top).toBe(result.current.insets.safeTop);
+    },
+  );
+
   it.each([true, false])('lets a picture start behind the header, glass: %s', async (isGlass) => {
     const { result } = await setup({ isGlass, isUnderHeader: true });
     expect(result.current.edges).toEqual([]);

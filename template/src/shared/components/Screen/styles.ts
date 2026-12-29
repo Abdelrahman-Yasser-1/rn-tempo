@@ -24,7 +24,7 @@ export const styles = StyleSheet.create((theme) => ({
     marginTop: theme.spacing.md,
   },
   largeTitle: {
-    paddingHorizontal: theme.spacing.gutter,
+    paddingHorizontal: theme.spacing.xl,
   },
   floatingHeader: (safeTop: number) => ({
     position: 'absolute',
