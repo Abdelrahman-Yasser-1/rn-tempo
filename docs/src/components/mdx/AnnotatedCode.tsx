@@ -72,7 +72,7 @@ export async function AnnotatedCode({ file, region, highlight, title, children }
       {notes.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-3 p-0 text-sm">
           {notes.map((note) => (
-            <li key={`${note.line}`} className="rounded-lg border bg-fd-card p-3">
+            <li key={`${note.line}`} className="rounded-[20px] bg-fd-card p-3">
               <span className="mb-1 block text-xs font-semibold text-fd-muted-foreground">
                 Line {note.line}
               </span>

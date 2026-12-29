@@ -10,7 +10,7 @@ export function FeatureBadge({ name, removable = true }: FeatureBadgeProps) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border bg-fd-card px-2.5 py-0.5 text-xs">
       <code>{name}</code>
-      <span className={removable ? 'text-green-700 dark:text-green-300' : 'text-fd-muted-foreground'}>
+      <span className={removable ? 'text-(--link)' : 'text-fd-muted-foreground'}>
         {removable ? 'removable module' : 'core, not removable'}
       </span>
     </span>
