@@ -26,6 +26,16 @@ describe('queryClient', () => {
     expect(shouldRetry(0, clientError)).toBe(false);
   });
 
+  test('AC-3: a change without a connection fails at once instead of waiting for one', async () => {
+    onlineManager.setOnline(false);
+    const mutationFn = jest.fn().mockRejectedValue(new ApiError({ code: 'NETWORK', message: '' }));
+    const mutation = queryClient.getMutationCache().build(queryClient, { mutationFn });
+
+    await expect(mutation.execute(undefined)).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(mutationFn).toHaveBeenCalledTimes(1);
+    onlineManager.setOnline(true);
+  });
+
   test('AC-4: onlineManager follows NetInfo connectivity events', () => {
     const listener = jest.mocked(NetInfo.addEventListener).mock.calls[0]?.[0];
 

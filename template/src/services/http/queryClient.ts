@@ -20,6 +20,9 @@ export const queryClient = new QueryClient({
       retry: shouldRetry,
       refetchOnReconnect: true,
     },
+    // Without a connection a change would wait: the button spins, and the change happens later, when
+    // nobody expects it. This way it fails at once and the screen can say why.
+    mutations: { networkMode: 'always' },
   },
 });
 
