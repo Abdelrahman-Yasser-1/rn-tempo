@@ -5,7 +5,7 @@ import { getRepoRoot } from '@/lib/regions';
 export function EnvMatrix() {
   const { envs, rows } = buildMatrix(readTempoJson(getRepoRoot()));
   return (
-    <div className="my-4 overflow-x-auto">
+    <div tabIndex={0} className="my-4 overflow-x-auto">
       <table>
         <thead>
           <tr>

@@ -24,10 +24,23 @@ export function Mermaid({ chart }: MermaidProps) {
     void (async () => {
       try {
         const { default: mermaid } = await import('mermaid');
+        const theme = getComputedStyle(document.documentElement);
+        const color = (role: string) => theme.getPropertyValue(`--${role}`).trim();
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: dark ? 'dark' : 'default',
+          theme: 'base',
+          themeVariables: {
+            darkMode: dark,
+            background: color('surface-variant'),
+            primaryColor: color('surface'),
+            primaryTextColor: color('ink'),
+            primaryBorderColor: color('border'),
+            lineColor: color('text-secondary'),
+            edgeLabelBackground: color('surface'),
+            clusterBkg: color('page'),
+            clusterBorder: color('border'),
+          },
         });
         const result = await mermaid.render(`mermaid-${id}`, chart);
         if (!cancelled) {
@@ -44,11 +57,11 @@ export function Mermaid({ chart }: MermaidProps) {
   }, [chart, dark, id]);
 
   if (error) {
-    return <pre className="my-4 text-sm text-red-600">Mermaid error: {error}</pre>;
+    return <pre className="my-4 text-sm text-(--error)">Mermaid error: {error}</pre>;
   }
   return (
     <div
-      className="my-4 flex justify-center overflow-x-auto"
+      className="my-4 flex justify-center rounded-[20px] bg-fd-card p-4"
       role="img"
       aria-label="Diagram"
       dangerouslySetInnerHTML={{ __html: svg }}

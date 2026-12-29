@@ -2,21 +2,73 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* The colors of the app: its green, readable on a light and on a dark page. */
-:root:not(.dark) {
-  --color-fd-background: #ffffff;
-}
-
 :root {
-  --color-fd-primary: #1b8354;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-ring: #1b8354;
+  --page: #f4f4f5;
+  --surface: #ffffff;
+  --surface-variant: #e9e9ec;
+  --ink: #151517;
+  --on-ink: #ffffff;
+  --text-secondary: #5f5f67;
+  --border: #d9d9de;
+  --link: #166a45;
+  --accent: #1b8354;
+  --spark: #f5bd02;
+  --hero-from: #2c4438;
+  --hero-to: #131315;
+  --on-hero: #ffffff;
+  --error: #b42318;
+
+  /* Code has the colours of the other palettes of the app. */
+  --code-string: #244cab;
+  --code-constant: #8a4b10;
+  --code-call: #7d3892;
+
+  --color-fd-background: var(--page);
+  --color-fd-foreground: var(--ink);
+  --color-fd-primary: var(--ink);
+  --color-fd-primary-foreground: var(--on-ink);
+  --color-fd-card: var(--surface-variant);
+  --color-fd-card-foreground: var(--ink);
+  --color-fd-popover: var(--surface);
+  --color-fd-popover-foreground: var(--ink);
+  --color-fd-secondary: var(--surface-variant);
+  --color-fd-secondary-foreground: var(--ink);
+  --color-fd-muted: var(--surface-variant);
+  --color-fd-muted-foreground: var(--text-secondary);
+  --color-fd-accent: var(--surface-variant);
+  --color-fd-accent-foreground: var(--ink);
+  --color-fd-border: var(--border);
+  --color-fd-ring: var(--link);
+  --color-fd-error: var(--error);
+  --color-fd-info: var(--accent);
+  --color-fd-success: var(--accent);
+  --color-fd-warning: var(--spark);
 }
 
-.dark {
-  --color-fd-primary: #54c08a;
-  --color-fd-primary-foreground: #092a1e;
-  --color-fd-ring: #54c08a;
+:root.dark {
+  --page: #0e0e10;
+  --surface: #1a1a1d;
+  --surface-variant: #2b2b30;
+  --ink: #ffffff;
+  --on-ink: #151517;
+  --text-secondary: #a9a9b2;
+  --border: #3a3a40;
+  --link: #54c08a;
+  --accent: #54c08a;
+  --spark: #f5bd02;
+  --hero-from: #34493f;
+  --hero-to: #1e1e22;
+  --on-hero: #ffffff;
+  --error: #f97066;
+  --code-string: #8fb2ff;
+  --code-constant: #f0b060;
+  --code-call: #d9a2ea;
+}
+
+.hero {
+  color: var(--on-hero);
+  background: var(--hero-to) linear-gradient(135deg, var(--hero-from), var(--hero-to) 78%);
+  border-radius: 32px;
 }
 
 /* A command of the first page: all of it is on a small screen, and beside the copy button. */
@@ -49,17 +101,17 @@ html > body[data-scroll-locked] {
   margin-right: 1.5ch;
   text-align: right;
   color: var(--color-fd-muted-foreground);
-  opacity: 0.6;
 }
 
 .annotated-code code .annotated-hl {
-  background-color: color-mix(in srgb, var(--color-fd-primary) 14%, transparent);
+  background-color: var(--surface);
+  box-shadow: inset 3px 0 var(--accent);
 }
 
 .annotated-code code .annotated-note::after {
   content: '\2190';
   margin-left: 1.5ch;
-  color: var(--color-fd-primary);
+  color: var(--accent);
 }
 
 /* Motion. It answers a person, or shows once what a choice does. All of it is off for a person who asked for less motion. */
@@ -84,7 +136,7 @@ html > body[data-scroll-locked] {
   .ripple {
     position: absolute;
     inset: -2px;
-    border: 2px solid var(--color-fd-primary);
+    border: 2px solid var(--accent);
     border-radius: 9999px;
     animation: ripple 900ms ease-out both;
   }
@@ -153,5 +205,314 @@ html > body[data-scroll-locked] {
 
   to {
     transform: none;
+  }
+}
+
+/* Fumadocs uses the same tree inside its desktop rail and mobile drawer. */
+:is(#nd-sidebar, #nd-sidebar-mobile) {
+  background: var(--page);
+  border: none;
+  --color-fd-muted: var(--surface-variant);
+  --color-fd-secondary: var(--surface-variant);
+  --color-fd-muted-foreground: var(--text-secondary);
+}
+
+/* Folder triggers carry the chevron and page links carry data-active. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(a[data-active], button:has(> [data-icon])) {
+  min-height: 38px;
+  border-radius: 9999px;
+  color: var(--ink);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+  --color-fd-muted-foreground: var(--on-ink);
+}
+
+/* The pages inside a folder are quieter than the folders. */
+:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] a[data-active='false']:not(:hover) {
+  color: var(--text-secondary);
+}
+
+/* Fumadocs draws the nested guide and active stripe with pseudo-elements. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(div[data-state], a[data-active])::before {
+  content: none;
+}
+
+/* SidebarSeparator renders a paragraph. */
+:is(#nd-sidebar, #nd-sidebar-mobile) p {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  text-transform: none;
+}
+
+/* The theme switch shares a tray with repository links. */
+#nd-sidebar div:has(> [data-theme-toggle]) {
+  border: none;
+  background: transparent;
+}
+
+[data-theme-toggle] {
+  background: var(--surface-variant);
+  border: none;
+  border-radius: 9999px;
+  padding: 3px;
+}
+
+/* ThemeSwitch marks the current icon with the accent utility. */
+[data-theme-toggle] > .bg-fd-accent {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 50%;
+}
+
+[data-search-full] {
+  background: var(--surface);
+  border: none;
+  border-radius: 20px;
+  padding: 9px 14px;
+}
+
+/* The search results list identifies the search dialog, including its empty state. */
+[role='dialog']:has(#fd-search-list) {
+  background: var(--surface);
+  border: none;
+  border-radius: 32px;
+}
+
+/* SearchDialog draws highlights with its local primary colour. */
+#fd-search-list {
+  --color-fd-primary: var(--link);
+}
+
+/* The only field of the window always has the focus, and the cursor shows it. */
+[role='dialog']:has(#fd-search-list) input:focus-visible {
+  outline: none;
+}
+
+#fd-search-list [aria-selected='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+  --color-fd-muted-foreground: var(--on-ink);
+  --color-fd-primary: var(--on-ink);
+  --color-fd-primary-foreground: var(--ink);
+}
+
+#nd-toc,
+[data-toc-popover] {
+  --color-fd-primary: var(--link);
+}
+
+/* Hide the inactive SVG track behind the green position mark. */
+#nd-toc .stroke-fd-foreground\/10 {
+  stroke: transparent;
+}
+
+#nd-page {
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  [data-layout-main] {
+    padding: 1rem;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #nd-page {
+    border-radius: 32px;
+    padding-inline: clamp(24px, 3vw, 48px);
+    padding-bottom: 40px;
+  }
+}
+
+.page-actions button {
+  border-radius: 9999px;
+  border: none;
+  background: var(--surface-variant);
+  color: var(--ink);
+  padding-inline: 16px;
+  min-height: 36px;
+}
+
+.page-actions button:first-child {
+  background: var(--ink);
+  color: var(--on-ink);
+  --color-fd-muted-foreground: var(--on-ink);
+}
+
+.page-actions button:hover {
+  text-decoration: underline;
+}
+
+/* Heading anchors inherit the title colour. */
+#nd-page .prose a:not([data-card]),
+#nd-page .prose a:not([data-card]) code {
+  color: var(--link);
+}
+
+#nd-page .breadcrumbs {
+  --color-fd-primary: var(--link);
+}
+
+/* Fumadocs wraps tables for scrolling, callouts set a local icon colour,
+   and both variants of Tabs put a tablist inside the frame. */
+figure:has(pre),
+#nd-page
+  :is(
+    div:has(> table),
+    [style*='--callout-color'],
+    div:has(> [role='tablist']),
+    [role='tabpanel'],
+    .not-prose.bg-fd-card
+  ) {
+  border: none;
+  border-radius: 20px;
+  background: var(--surface-variant);
+  box-shadow: none;
+}
+
+#nd-page table {
+  overflow-wrap: normal;
+  min-width: 100%;
+}
+
+#nd-page table :is(th, td) {
+  background: transparent;
+  padding: 10px 14px;
+  border: none;
+  text-align: left;
+  vertical-align: top;
+}
+
+#nd-page table tr {
+  border: none;
+}
+
+#nd-page table tbody tr :is(th, td) {
+  border-top: 1px solid var(--border);
+}
+
+#nd-page table :is(th, td):last-child {
+  min-width: 12rem;
+}
+
+#nd-page [role='tab'] {
+  --color-fd-primary: var(--link);
+}
+
+/* Use AA-safe theme colours for Shiki spans, including comments and punctuation. */
+figure pre,
+figure pre code,
+figure pre span {
+  color: var(--ink) !important;
+  opacity: 1;
+}
+
+/* The colours of GitHub Light say what a word is, in the light and in the dark. */
+figure pre span[style*='#D73A49' i],
+figure pre span[style*='#22863A' i] {
+  color: var(--link) !important;
+}
+
+figure pre span[style*='#6F42C1' i] {
+  color: var(--code-call) !important;
+}
+
+figure pre span[style*='#032F62' i] {
+  color: var(--code-string) !important;
+}
+
+figure pre span:is([style*='#005CC5' i], [style*='#E36209' i]) {
+  color: var(--code-constant) !important;
+}
+
+#nd-page img {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+figure pre span[style*='#6A737D' i],
+figure.shiki[data-line-numbers] .line::after {
+  color: var(--text-secondary) !important;
+}
+
+/* Heading copy controls are normally revealed on pointer hover. */
+#nd-page button:focus-visible {
+  opacity: 1;
+}
+
+/* Cards sets data-card=true, while heading anchors use an empty attribute. */
+#nd-page div:has(> [data-card='true']) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--surface-variant);
+  border-radius: 28px;
+}
+
+#nd-page [data-card='true'] {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 16px 48px 16px 20px;
+}
+
+#nd-page [data-card='true'] + [data-card='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 20px;
+  border-top: 1px solid var(--border);
+}
+
+#nd-page a[data-card='true']::after {
+  content: '›';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  color: var(--link);
+}
+
+#nd-page a[data-card='true']:hover {
+  color: var(--link);
+}
+
+/* FooterItem renders each previous or next link directly in the footer. */
+.page-footer > a {
+  border: none;
+  border-radius: 20px;
+  background: var(--surface-variant);
+  color: var(--link);
+}
+
+:focus-visible:not(.sr-only) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.hero :focus-visible:not(.sr-only) {
+  outline-color: var(--on-hero);
+}
+
+@media print {
+  :root.dark {
+    --ink: black;
+    --on-ink: white;
+    --text-secondary: black;
+    --link: black;
+    --page: white;
+    --surface: white;
+    --surface-variant: white;
+  }
+
+  #nd-page {
+    padding: 0;
+    color: black;
+    background: white;
   }
 }

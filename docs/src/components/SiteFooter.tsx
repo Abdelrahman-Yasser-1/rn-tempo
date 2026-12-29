@@ -7,7 +7,7 @@ import { product } from '@/lib/shared';
 
 export function SiteFooter() {
   return (
-    <footer className="border-t text-[15px]">
+    <footer className="text-[15px]">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_3fr]">
         <div>
           <p className="flex items-center gap-2.5 text-lg font-semibold">
@@ -28,7 +28,7 @@ export function SiteFooter() {
                   <li key={text}>
                     <Link
                       href={href}
-                      className="text-fd-muted-foreground underline-offset-4 hover:text-fd-foreground hover:underline"
+                      className="text-(--link) underline-offset-4 hover:underline"
                     >
                       {text}
                     </Link>
