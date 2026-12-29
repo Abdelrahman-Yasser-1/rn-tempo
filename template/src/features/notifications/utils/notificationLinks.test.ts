@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
 import { ENV } from '@config/env';
+import { toast } from '@services/toast/toast';
 
 import { getLinkPath, openLinkPath, setNotificationPathCheck } from './notificationLinks';
 
@@ -26,9 +27,11 @@ describe('links of notifications', () => {
     },
   );
 
-  test('AC-3: opens through the deep links of the app, and a failure does not throw', async () => {
+  test('AC-4: opens through the deep links of the app, and a failure does not throw', async () => {
+    const show = jest.spyOn(toast, 'show').mockImplementation(jest.fn());
     const openURL = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no'));
     await openLinkPath('profile');
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
     expect(openURL).toHaveBeenCalledWith(`${ENV.DEEP_LINK_SCHEME}://profile`);
   });
 });
