@@ -19,6 +19,14 @@ export function OnboardingScreen() {
 
   return (
     <Screen testID="onboarding-screen">
+      <View style={styles.top}>
+        <Button
+          variant="ghost"
+          title={t('onboarding.skip')}
+          onPress={vm.onSkip}
+          testID="onboarding.skip-button"
+        />
+      </View>
       <FlatList
         ref={listRef}
         style={styles.list}
@@ -40,19 +48,12 @@ export function OnboardingScreen() {
       />
       <View style={styles.footer}>
         <PageDots pages={PAGES} activeIndex={vm.activeIndex} testID="onboarding.dot" />
-        <View style={styles.actions}>
-          <Button
-            variant="ghost"
-            title={t('onboarding.skip')}
-            onPress={vm.onSkip}
-            testID="onboarding.skip-button"
-          />
-          <Button
-            title={vm.isLast ? t('onboarding.getStarted') : t('onboarding.next')}
-            onPress={vm.onNext}
-            testID="onboarding.next-button"
-          />
-        </View>
+        <Button
+          fullWidth
+          title={vm.isLast ? t('onboarding.getStarted') : t('onboarding.next')}
+          onPress={vm.onNext}
+          testID="onboarding.next-button"
+        />
       </View>
     </Screen>
   );

@@ -18,6 +18,9 @@ export const MOTION_MS = {
 /** For what may overshoot a little: a tick, a counter. */
 export const POP_SPRING = { damping: 12, stiffness: 260, mass: 0.6 } as const;
 
+/** For large things that open out: a hand of cards. */
+export const OPEN_SPRING = { damping: 14, stiffness: 120, mass: 0.9 } as const;
+
 /** How far things move, in points, and how small a pop starts. */
 export const MOTION_OFFSET = { entrance: 16, section: 8, shake: 6 } as const;
 export const POP_SCALE = 0.7;
