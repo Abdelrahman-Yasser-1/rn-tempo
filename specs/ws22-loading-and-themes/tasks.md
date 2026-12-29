@@ -22,3 +22,9 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T22.D1 (AC-13, AC-14) The shape, and reading it. ADR.
 - [x] T22.D2 (AC-15) Kept for the next start.
 - [x] T22.D3 (AC-16) A module that can be left out.
+
+## Phase E: failures that say nothing (`ws22/e-failures`)
+- [x] T22.E1 One-time code, profile and message links: keep what a person typed, and say what went wrong.
+- [x] T22.E2 A reply that comes after signing out changes nothing.
+- [x] T22.E3 (AC-18) Start without a connection.
+- [x] T22.E4 The theme cards in Arabic, and the size of the last one.
