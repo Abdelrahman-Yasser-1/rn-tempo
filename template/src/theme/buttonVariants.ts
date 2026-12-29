@@ -8,6 +8,7 @@ export type ButtonVariant =
   | 'neutral'
   | 'secondary'
   | 'outline'
+  | 'onColor'
   | 'outlineOnColor'
   | 'subtle'
   | 'ghost'
@@ -30,6 +31,8 @@ export function getButtonContentColor(theme: AppTheme, variant: ButtonVariant): 
   switch (variant) {
     case 'primary':
       return colors.onPrimary;
+    case 'onColor':
+      return colors.hero;
     case 'outlineOnColor':
       return colors.onHero;
     case 'neutral':
@@ -95,6 +98,8 @@ export function getButtonVariantColors(
     secondary: solid(colors.surfaceVariant, colors.border),
     // Filled, so that it stands out on the grey page.
     outline: { ...bare(colors.surfaceVariant, colors.divider), background: colors.surface },
+    // White on a hero, which is dark in both themes.
+    onColor: solid(colors.onHero, palette.gray[300]),
     outlineOnColor: bare(palette.gray[700], colors.onHero),
     subtle: bare(colors.surfaceVariant),
     ghost: bare(colors.surfaceVariant),

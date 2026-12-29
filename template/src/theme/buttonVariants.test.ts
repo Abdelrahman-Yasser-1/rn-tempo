@@ -16,6 +16,7 @@ const VARIANTS: ButtonVariant[] = [
   'neutral',
   'secondary',
   'outline',
+  'onColor',
   'outlineOnColor',
   'subtle',
   'ghost',
