@@ -23,9 +23,9 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T21.D2 The list of items, sorting, an item, its form.
 
 ## Phase E: the rest (`ws21/e-rest`)
-- [ ] T21.E1 Notifications, what's new, profile.
-- [ ] T21.E2 Settings and everything below it, help, contact, about.
-- [ ] T21.E3 Offline, maintenance, update, security and start errors.
+- [x] T21.E1 Notifications, what's new, profile.
+- [x] T21.E2 Settings and everything below it, help, contact, about.
+- [x] T21.E3 Offline, maintenance, update, security and start errors.
 
 ## Phase F: proof (`ws21/f-proof`)
 - [ ] T21.F1 (AC-10, AC-11, AC-12) The tour of every screen, the flows, the modules.
