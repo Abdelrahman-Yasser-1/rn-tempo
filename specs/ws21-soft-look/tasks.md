@@ -19,8 +19,8 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T21.C3 Signing in, creating an account, codes, passwords, the lock.
 
 ## Phase D: content (`ws21/d-content`)
-- [ ] T21.D1 (AC-9) Home.
-- [ ] T21.D2 The list of items, sorting, an item, its form.
+- [x] T21.D1 (AC-9) Home.
+- [x] T21.D2 The list of items, sorting, an item, its form.
 
 ## Phase E: the rest (`ws21/e-rest`)
 - [ ] T21.E1 Notifications, what's new, profile.
