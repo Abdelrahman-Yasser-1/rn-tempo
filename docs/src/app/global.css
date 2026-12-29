@@ -108,6 +108,12 @@ html > body[data-scroll-locked] {
   box-shadow: inset 3px 0 var(--accent);
 }
 
+/* The number stays in view when a long line hides the arrow at its end. */
+.annotated-code code .annotated-note::before {
+  font-weight: 700;
+  color: var(--link);
+}
+
 .annotated-code code .annotated-note::after {
   content: '\2190';
   margin-left: 1.5ch;
