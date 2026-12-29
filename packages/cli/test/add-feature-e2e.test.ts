@@ -172,7 +172,7 @@ describe.skipIf(process.env.TEMPO_E2E !== '1')('tempo feature add (real template
     expect(await readAll(dir)).toEqual(baseline);
   });
 
-  it.each(['app-icons', 'app-lock', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'notification-center', 'help-center', 'ai-vendored-skills'] as const)(
+  it.each(['app-icons', 'app-lock', 'samples', 'storybook', 'ssl-pinning', 'dynamic-forms', 'webview', 'file-picker', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'cms', 'notification-center', 'help-center', 'remote-themes', 'ai-vendored-skills'] as const)(
     'creating without %s and adding it back matches a project created with it',
     async (feature) => {
       const dropped = [feature, ...(DEPENDENTS[feature] ?? [])];
