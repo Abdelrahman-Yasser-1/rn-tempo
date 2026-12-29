@@ -106,6 +106,10 @@
   "header": {
     "back": "Atrás"
   },
+  "image": {
+    "failed": "{{label}}, imagen no disponible",
+    "retry": "Cargarla de nuevo"
+  },
   "inlineMessage": {
     "close": "Descartar mensaje"
   },

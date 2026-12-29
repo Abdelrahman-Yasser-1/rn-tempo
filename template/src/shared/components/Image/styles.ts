@@ -28,6 +28,24 @@ export const styles = StyleSheet.create((theme) => ({
     start: 0,
     end: 0,
   },
+  /** In the middle, on the ground that is there. */
+  middle: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retry: {
+    position: 'absolute',
+    bottom: theme.spacing.md,
+    end: theme.spacing.md,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radii.full,
+    backgroundColor: theme.colors.surface,
+  },
   fallback: {
     position: 'absolute',
     top: 0,

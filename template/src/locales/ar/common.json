@@ -106,6 +106,10 @@
   "header": {
     "back": "رجوع"
   },
+  "image": {
+    "failed": "{{label}}، الصورة غير متاحة",
+    "retry": "تحميلها مرة أخرى"
+  },
   "inlineMessage": {
     "close": "إغلاق الرسالة"
   },

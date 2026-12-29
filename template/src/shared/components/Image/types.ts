@@ -14,10 +14,15 @@ export type ImageProps = Readonly<{
   /** Corner radius token. */
   radius?: RadiusKey;
   resizeMode?: ResizeMode;
-  /** For a cut-out picture on a ground of its own: no grey behind it, and no shimmer. */
+  /** For a cut-out picture on a ground of its own: no grey behind it, and a drawing while it loads. */
   transparent?: boolean;
   /** Replaces the default fallback shown when loading fails. */
   fallback?: ReactNode;
+  /**
+   * A failed picture becomes a button that loads it again. Only where the picture is the content, and
+   * never inside something that is pressed itself. It needs an `accessibilityLabel`.
+   */
+  retryable?: boolean;
   style?: StyleProp<ImageStyle>;
   testID?: string;
 }>;

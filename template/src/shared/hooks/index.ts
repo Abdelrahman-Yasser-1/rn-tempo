@@ -1,6 +1,7 @@
 // Barrel (contract C4).
 export { useAppState } from './useAppState';
 export { useBackHandler } from './useBackHandler';
+export { useBreathe } from './useBreathe';
 export { useCountdown } from './useCountdown';
 export { useDebounce } from './useDebounce';
 export { useDebouncedCallback } from './useDebouncedCallback';
