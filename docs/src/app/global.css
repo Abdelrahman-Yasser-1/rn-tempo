@@ -220,7 +220,8 @@ html > body[data-scroll-locked] {
 /* Folder triggers carry the chevron and page links carry data-active. */
 :is(#nd-sidebar, #nd-sidebar-mobile) :is(a[data-active], button:has(> [data-icon])) {
   min-height: 38px;
-  border-radius: 9999px;
+  /* Half of a row: round ends, and a row of three lines keeps its corners. */
+  border-radius: 19px;
   color: var(--ink);
 }
 
@@ -231,7 +232,9 @@ html > body[data-scroll-locked] {
 }
 
 /* The pages inside a folder are quieter than the folders. */
-:is(#nd-sidebar, #nd-sidebar-mobile) div[data-state] a[data-active='false']:not(:hover) {
+:is(#nd-sidebar, #nd-sidebar-mobile)
+  div[data-state]
+  a[data-active='false']:not(:hover, :has([data-icon])) {
   color: var(--text-secondary);
 }
 
