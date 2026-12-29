@@ -116,6 +116,16 @@ describe('Screen', () => {
     expect(screen.getByTestId('screen.scroll')).toHaveProp('bottomOffset', 12 + 44 + 24);
   });
 
+  it('AC-8: keeps room for an error below the field, above the button that stays', async () => {
+    await renderWithProviders(
+      <Screen preset="scroll" keyboardAware footer={{ main: <Text>Sign in</Text> }} testID="screen">
+        <Text>Form</Text>
+      </Screen>,
+    );
+    expect(screen.getByText('Sign in')).toBeOnTheScreen();
+    expect(screen.getByTestId('screen.scroll')).toHaveProp('bottomOffset', 48);
+  });
+
   describe('with a large title', () => {
     const page = () => (
       <Screen

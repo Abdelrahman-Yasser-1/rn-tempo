@@ -15,6 +15,7 @@ Structure for screens and content.
 | --- | --- |
 | `Screen` | Screen container: safe-area insets, fixed or scrolling content, a header that stays in place, keyboard avoidance, status bar. Scrolling content passes under the tab bar, and its end can be scrolled clear of it. With `largeTitle`, the first screen of a tab has a large title that goes under the header while scrolling. |
 | `ScreenLayout` | Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for the primary actions. |
+| `ScreenFooter` | The buttons at the bottom of a `Screen`, which draws it for its `footer`. The main one moves above the keyboard. |
 | `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. The title is in the middle. An action with something new behind it gets a dot. On a screen with a `largeTitle` it shows once that one has gone. The buttons are glass on iOS 26. |
 | `SectionHeader` | Heading of a screen section with an optional subtitle and an action link such as "See all". |
 | `Box` | Layout container whose spacing, background and radius props map to theme tokens. |
@@ -95,6 +96,7 @@ Structure for screens and content.
 | Component | What it is |
 | --- | --- |
 | `Loader` | Activity indicator with an optional caption, announced as a busy progress bar. `indicator="brand"` shows the bars of the logo in place of the spinner. |
+| `Logo` | The logo of the app, alone or on a dark tile. |
 | `LottieAnimation` | One of the [animations](/docs/architecture/animations) of the app, in the colours of the theme. A still picture with reduced motion. |
 | `Appear` | Shows a placeholder until the content is ready, then lets the content come in. |
 | `Ripple` | Answer of Material to a finger, first inside a pressable shape: a circle that grows from the place that was touched. Nothing on an iPhone. |

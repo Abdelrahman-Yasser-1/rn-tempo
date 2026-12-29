@@ -145,6 +145,8 @@ export { ListShimmer } from './ListShimmer';
 export type { ListShimmerProps } from './ListShimmer';
 export { Loader } from './Loader';
 export type { LoaderIndicator, LoaderProps, LoaderSize, LoaderVariant } from './Loader';
+export { Logo } from './Logo';
+export type { LogoProps } from './Logo';
 export { LottieAnimation } from './LottieAnimation';
 export type { LottieAnimationProps } from './LottieAnimation';
 export { MapPicker } from './MapPicker'; // @tempo-feature:maps
@@ -188,6 +190,8 @@ export type { RippleProps } from './Ripple';
 export { Row } from './Row';
 export { Screen } from './Screen';
 export type { ScreenPreset, ScreenProps, ScreenStatusBarStyle } from './Screen';
+export { ScreenFooter } from './ScreenFooter';
+export type { ScreenFooterProps, ScreenFooterSize } from './ScreenFooter';
 export { ScreenLayout } from './ScreenLayout';
 export type { ScreenLayoutProps } from './ScreenLayout';
 export { ScreenShimmer } from './ScreenShimmer';
