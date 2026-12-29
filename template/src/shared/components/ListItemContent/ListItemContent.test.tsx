@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
+import { lightColors } from '@theme/tokens';
 
 import { ListItemContent } from './ListItemContent';
 
@@ -114,5 +115,18 @@ describe('ListItemContent', () => {
     expect(screen.getByText('custom right')).toBeOnTheScreen();
     expect(screen.queryByRole('image', { name: 'Ada Lovelace' })).not.toBeOnTheScreen();
     expect(screen.queryByText('typed')).not.toBeOnTheScreen();
+  });
+
+  it('AC-3: is red, with its icon, when it cannot be undone', async () => {
+    await renderWithProviders(
+      <ListItemContent
+        destructive
+        title="Title"
+        leading={{ type: 'icon', name: 'trash' }}
+        partsTestID="row"
+      />,
+    );
+    expect(screen.getByText('Title')).toHaveStyle({ color: lightColors.error });
+    expect(getHidden('row.leading')).toHaveProp('color', lightColors.error);
   });
 });

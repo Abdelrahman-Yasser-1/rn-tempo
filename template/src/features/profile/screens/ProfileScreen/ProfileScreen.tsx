@@ -34,12 +34,12 @@ export function ProfileScreen() {
         <ListItem
           title={t('email')}
           subtitle={user?.email}
-          leading={{ type: 'icon', name: 'mail', tone: 'blue' }}
+          leading={{ type: 'icon', name: 'mail' }}
           testID="profile.email"
         />
         <ListItem
           title={t('edit')}
-          leading={{ type: 'icon', name: 'user', tone: 'green' }}
+          leading={{ type: 'icon', name: 'user' }}
           showChevron
           accessibilityRole="button"
           onPress={onEdit}

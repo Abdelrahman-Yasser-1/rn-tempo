@@ -44,19 +44,21 @@ export function Radio({
         group?.onChange(value);
       }}
     >
-      {/* Always a view of its own: fading it must not move what is inside to another parent. */}
-      <Box collapsable={false} style={styles.outer}>
-        {isSelected && <Box style={styles.dot} />}
-      </Box>
       {leading}
       {label !== undefined && (
         <Text
           testID={testID ? `${testID}.label` : undefined}
+          variant={isSelected ? 'bodyMedium' : 'body'}
           color={isDisabled ? 'textDisabled' : 'textPrimary'}
+          style={styles.label}
         >
           {label}
         </Text>
       )}
+      {/* Always a view of its own: fading it must not move what is inside to another parent. */}
+      <Box collapsable={false} style={styles.outer}>
+        {isSelected && <Box style={styles.dot} />}
+      </Box>
     </Pressable>
   );
 }

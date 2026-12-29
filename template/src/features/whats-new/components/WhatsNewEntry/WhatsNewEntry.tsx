@@ -14,7 +14,7 @@ export function WhatsNewEntry() {
       <ListItem
         title={t('entry.title')}
         subtitle={t('entry.hint')}
-        leading={{ type: 'icon', name: 'speakerphone', tone: 'orange' }}
+        leading={{ type: 'icon', name: 'speakerphone' }}
         showChevron
         accessibilityLabel={t('entry.title')}
         onPress={vm.onPress}

@@ -23,9 +23,11 @@ export type ListItemProps = Readonly<
     left?: ReactNode;
     /** Trailing content (a Badge, a Switch, text). Replaces the chevron and overrides `trailing`. */
     right?: ReactNode;
+    /** In red, for what cannot be undone. */
+    destructive?: boolean;
     /** Shows a trailing chevron that points to the end side in RTL too. Needs `onPress`. */
     showChevron?: boolean;
-    /** Draws a hairline under the row. Not needed in a `ListGroup`, which separates its rows. */
+    /** Draws a hairline under the row. A `ListGroup` has none. */
     showDivider?: boolean;
   }
 >;

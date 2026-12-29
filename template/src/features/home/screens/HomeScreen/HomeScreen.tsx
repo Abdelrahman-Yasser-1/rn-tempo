@@ -26,7 +26,7 @@ export function HomeScreen() {
         <ListItem
           title={t('browseItems')}
           subtitle={t('browseItemsHint')}
-          leading={{ type: 'icon', name: 'package', tone: 'green' }}
+          leading={{ type: 'icon', name: 'package' }}
           showChevron
           accessibilityLabel={t('browseItems')}
           onPress={vm.onBrowseItems}

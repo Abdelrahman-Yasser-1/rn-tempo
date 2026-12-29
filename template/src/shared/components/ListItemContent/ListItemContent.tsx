@@ -6,24 +6,30 @@ import { Icon } from '@shared/components/Icon';
 import { Image } from '@shared/components/Image';
 import { Switch } from '@shared/components/Switch';
 import { Text } from '@shared/components/Text';
-import { palette } from '@theme/palette';
+import { ROW_ICON } from '@shared/constants/icon';
 
 import { styles } from './styles';
 import type { ListItemContentProps, ListItemLeading, ListItemTrailing } from './types';
 
-const MEDIA_SIZE = 48;
+const MEDIA_SIZE = 56;
+const CHEVRON = 18;
 
 type SlotProps<TSlot> = Readonly<{ slot: TSlot; title: string; testID?: string }>;
 
-function Leading({ slot, testID }: SlotProps<ListItemLeading>) {
+function Leading({
+  slot,
+  isDestructive,
+  testID,
+}: SlotProps<ListItemLeading> & Readonly<{ isDestructive: boolean }>) {
   switch (slot.type) {
     case 'icon':
-      return slot.tone === undefined ? (
-        <Icon name={slot.name} testID={testID} color="primary" />
-      ) : (
-        <View testID={testID} style={styles.tile(slot.tone)}>
-          <Icon name={slot.name} size="md" tint={palette.white} />
-        </View>
+      return (
+        <Icon
+          name={slot.name}
+          size={ROW_ICON}
+          color={isDestructive ? 'error' : 'textPrimary'}
+          testID={testID}
+        />
       );
     case 'avatar':
       return <Avatar name={slot.name} source={slot.source} testID={testID} />;
@@ -35,7 +41,7 @@ function Leading({ slot, testID }: SlotProps<ListItemLeading>) {
           accessibilityLabel={slot.accessibilityLabel}
           width={MEDIA_SIZE}
           height={MEDIA_SIZE}
-          radius="md"
+          radius="lg"
         />
       );
   }
@@ -44,7 +50,7 @@ function Leading({ slot, testID }: SlotProps<ListItemLeading>) {
 function Trailing({ slot, title, testID }: SlotProps<ListItemTrailing>) {
   switch (slot.type) {
     case 'chevron':
-      return <Icon name="chevron-right" size="md" color="textSecondary" testID={testID} />;
+      return <Icon name="chevron-right" size={CHEVRON} color="textSecondary" testID={testID} />;
     case 'switch':
       return (
         <Switch
@@ -81,6 +87,7 @@ export function ListItemContent({
   trailing,
   left,
   right,
+  destructive: isDestructive = false,
   testID,
   partsTestID = testID,
 }: ListItemContentProps) {
@@ -99,11 +106,21 @@ export function ListItemContent({
     <View testID={testID} style={styles.root}>
       {left ??
         (leading !== undefined && (
-          <Leading slot={leading} title={title} testID={suffix('leading')} />
+          <Leading
+            slot={leading}
+            title={title}
+            isDestructive={isDestructive}
+            testID={suffix('leading')}
+          />
         ))}
       <View style={styles.body}>
         <View style={isInline ? styles.headline : undefined}>
-          <Text testID={suffix('title')} variant="body" style={styles.title}>
+          <Text
+            testID={suffix('title')}
+            variant="bodyMedium"
+            color={isDestructive ? 'error' : 'textPrimary'}
+            style={styles.title}
+          >
             {title}
           </Text>
           {isInline && metaNode}

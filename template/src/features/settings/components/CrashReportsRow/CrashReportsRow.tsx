@@ -21,7 +21,7 @@ export function CrashReportsRow() {
     <ListItem
       title={t('crashReports.title')}
       subtitle={t('crashReports.description')}
-      leading={{ type: 'icon', name: 'alert-circle', tone: 'orange' }}
+      leading={{ type: 'icon', name: 'alert-circle' }}
       trailing={{ type: 'switch', value: vm.isShared, onValueChange: vm.onToggle }}
       accessibilityLabel={t('crashReports.title')}
       testID="settings.crash-reports"
