@@ -7,6 +7,6 @@ export const styles = StyleSheet.create((theme) => ({
   },
   // The groups bring their own space at the sides.
   search: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
   },
 }));

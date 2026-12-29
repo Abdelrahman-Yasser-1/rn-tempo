@@ -10,7 +10,7 @@ export const styles = StyleSheet.create((theme) => ({
   },
   // A group of rows has its own margin.
   texts: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     gap: theme.spacing.md,
   },
 }));

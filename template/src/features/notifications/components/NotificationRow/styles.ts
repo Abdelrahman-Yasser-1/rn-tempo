@@ -6,7 +6,7 @@ export const styles = StyleSheet.create((theme) => ({
   root: {
     flexDirection: 'row',
     gap: theme.spacing.md,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     paddingVertical: theme.spacing.lg,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.border,

@@ -8,7 +8,7 @@ export const styles = StyleSheet.create((theme) => ({
   },
   body: {
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     gap: theme.spacing.md,
   },
 }));

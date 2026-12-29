@@ -15,7 +15,7 @@ export const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[padding],
   }),
   footer: {
-    padding: theme.spacing.lg,
+    padding: theme.spacing.gutter,
     gap: theme.spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.divider,
