@@ -94,14 +94,14 @@ describe('useHomeScreen', () => {
 
     expect(mockRefreshOnFocus).toHaveBeenCalledWith(expect.any(Function));
   });
-  // @tempo-feature:samples:start
 
-  test('onBrowseItems opens the items list', async () => {
+  test('AC-9: its card has somewhere to go in every project', async () => {
     const { result } = await renderHookWithProviders(() => useHomeScreen());
 
-    result.current.onBrowseItems();
+    result.current.hero.onPress();
 
-    expect(mockNavigation.navigate).toHaveBeenCalledWith('ItemsList');
+    const targets = ['ProfileTab'];
+    targets.unshift('ItemsList'); // @tempo-feature:samples
+    expect(mockNavigation.navigate).toHaveBeenCalledWith(targets[0]);
   });
-  // @tempo-feature:samples:end
 });

@@ -64,7 +64,7 @@ describe('missing keys in development', () => {
   });
 
   test('AC-N-6: a key that exists logs nothing', () => {
-    translate('title', { ns: 'home' });
+    translate('greetingFallback', { ns: 'home' });
 
     expect(entries).toEqual([]);
   });
