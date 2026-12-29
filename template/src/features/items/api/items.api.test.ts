@@ -41,12 +41,12 @@ describe('fetchItems', () => {
   });
 
   test('AC-4: a non-empty search text switches to /products/search with the trimmed q', async () => {
-    const page = await fetchItems({ q: '  Product 1 ', skip: 0 });
+    const page = await fetchItems({ q: '  Red lipstick ', skip: 0 });
 
     expect(requested).toEqual([
-      `/products/search?q=Product+1&limit=${String(ITEMS_PAGE_SIZE)}&skip=0`,
+      `/products/search?q=Red+lipstick&limit=${String(ITEMS_PAGE_SIZE)}&skip=0`,
     ]);
-    expect(page.products.every((item) => item.title.includes('Product 1'))).toBe(true);
+    expect(page.products.every((item) => item.title.includes('Red lipstick'))).toBe(true);
   });
 
   test('AC-8: a category and a way to sort go along, also with a search', async () => {

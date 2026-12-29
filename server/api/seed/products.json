@@ -1,0 +1,1002 @@
+[
+  {
+    "id": 1,
+    "title": "Red lipstick",
+    "description": "A creamy lipstick that keeps its colour all day.",
+    "price": 6,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp",
+    "rating": 3.1,
+    "stock": 11
+  },
+  {
+    "id": 2,
+    "title": "Fresh perfume",
+    "description": "A clean and light scent for every day.",
+    "price": 64,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp",
+    "rating": 4.8,
+    "stock": 12
+  },
+  {
+    "id": 3,
+    "title": "Office chair",
+    "description": "A chair with a soft seat that turns.",
+    "price": 140,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp",
+    "rating": 4.9,
+    "stock": 13
+  },
+  {
+    "id": 4,
+    "title": "Strawberries",
+    "description": "Sweet strawberries, 500 g.",
+    "price": 4,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/strawberry/thumbnail.webp",
+    "rating": 4.6,
+    "stock": 14
+  },
+  {
+    "id": 5,
+    "title": "Pressed powder",
+    "description": "A light powder with a soft, matt finish.",
+    "price": 18,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+    "rating": 4.7,
+    "stock": 15
+  },
+  {
+    "id": 6,
+    "title": "Mango perfume",
+    "description": "A sunny scent of mango and jasmine.",
+    "price": 48,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp",
+    "rating": 3.6,
+    "stock": 16
+  },
+  {
+    "id": 7,
+    "title": "Wide sofa",
+    "description": "A sofa for three, with a washable cover.",
+    "price": 899,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
+    "rating": 3.7,
+    "stock": 17
+  },
+  {
+    "id": 8,
+    "title": "Apples",
+    "description": "Crisp apples, 1 kg.",
+    "price": 3,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/apple/thumbnail.webp",
+    "rating": 3.8,
+    "stock": 18
+  },
+  {
+    "id": 9,
+    "title": "Lash mascara",
+    "description": "A mascara for long and full lashes.",
+    "price": 12,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+    "rating": 3.9,
+    "stock": 19
+  },
+  {
+    "id": 10,
+    "title": "Flower perfume",
+    "description": "White flowers, soft and modern.",
+    "price": 52,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp",
+    "rating": 4,
+    "stock": 20
+  },
+  {
+    "id": 11,
+    "title": "Bedside table",
+    "description": "A small table with a drawer, in dark wood.",
+    "price": 96,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp",
+    "rating": 4.1,
+    "stock": 21
+  },
+  {
+    "id": 12,
+    "title": "Lemons",
+    "description": "Juicy lemons, 500 g.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/lemon/thumbnail.webp",
+    "rating": 4.2,
+    "stock": 22
+  },
+  {
+    "id": 13,
+    "title": "Red nail polish",
+    "description": "A glossy red that dries in a minute.",
+    "price": 9,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp",
+    "rating": 4.3,
+    "stock": 23
+  },
+  {
+    "id": 14,
+    "title": "Night perfume",
+    "description": "A deep scent of rose and sandalwood for the evening.",
+    "price": 72,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp",
+    "rating": 4.4,
+    "stock": 24
+  },
+  {
+    "id": 15,
+    "title": "Double bed",
+    "description": "A bed with a high, padded headboard.",
+    "price": 649,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 25
+  },
+  {
+    "id": 16,
+    "title": "Honey",
+    "description": "Honey from wild flowers, 250 g.",
+    "price": 7,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/honey-jar/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 26
+  },
+  {
+    "id": 17,
+    "title": "Eyeshadow palette",
+    "description": "Warm and cool shades, with a mirror in the lid.",
+    "price": 24,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 27
+  },
+  {
+    "id": 18,
+    "title": "Garden perfume",
+    "description": "Rose and jasmine in a tall bottle.",
+    "price": 58,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 28
+  },
+  {
+    "id": 19,
+    "title": "Washstand",
+    "description": "A wooden washstand with a round mirror.",
+    "price": 219,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 29
+  },
+  {
+    "id": 20,
+    "title": "Kiwis",
+    "description": "Ripe kiwis, 6 pieces.",
+    "price": 3,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/kiwi/thumbnail.webp",
+    "rating": 3,
+    "stock": 30
+  },
+  {
+    "id": 21,
+    "title": "Red lipstick 2",
+    "description": "A creamy lipstick that keeps its colour all day.",
+    "price": 7,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp",
+    "rating": 3.1,
+    "stock": 31
+  },
+  {
+    "id": 22,
+    "title": "Fresh perfume 2",
+    "description": "A clean and light scent for every day.",
+    "price": 65,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp",
+    "rating": 3.2,
+    "stock": 32
+  },
+  {
+    "id": 23,
+    "title": "Office chair 2",
+    "description": "A chair with a soft seat that turns.",
+    "price": 141,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp",
+    "rating": 3.3,
+    "stock": 33
+  },
+  {
+    "id": 24,
+    "title": "Milk",
+    "description": "Fresh milk, 1 l.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/milk/thumbnail.webp",
+    "rating": 3.4,
+    "stock": 34
+  },
+  {
+    "id": 25,
+    "title": "Pressed powder 2",
+    "description": "A light powder with a soft, matt finish.",
+    "price": 19,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+    "rating": 3.5,
+    "stock": 35
+  },
+  {
+    "id": 26,
+    "title": "Mango perfume 2",
+    "description": "A sunny scent of mango and jasmine.",
+    "price": 49,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp",
+    "rating": 3.6,
+    "stock": 36
+  },
+  {
+    "id": 27,
+    "title": "Wide sofa 2",
+    "description": "A sofa for three, with a washable cover.",
+    "price": 900,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
+    "rating": 3.7,
+    "stock": 37
+  },
+  {
+    "id": 28,
+    "title": "Eggs",
+    "description": "Eggs from free hens, 12 pieces.",
+    "price": 4,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/eggs/thumbnail.webp",
+    "rating": 3.8,
+    "stock": 38
+  },
+  {
+    "id": 29,
+    "title": "Lash mascara 2",
+    "description": "A mascara for long and full lashes.",
+    "price": 13,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+    "rating": 3.9,
+    "stock": 39
+  },
+  {
+    "id": 30,
+    "title": "Flower perfume 2",
+    "description": "White flowers, soft and modern.",
+    "price": 53,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp",
+    "rating": 4,
+    "stock": 40
+  },
+  {
+    "id": 31,
+    "title": "Bedside table 2",
+    "description": "A small table with a drawer, in dark wood.",
+    "price": 97,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp",
+    "rating": 4.1,
+    "stock": 41
+  },
+  {
+    "id": 32,
+    "title": "Rice",
+    "description": "Long grain rice, 1 kg.",
+    "price": 3,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/rice/thumbnail.webp",
+    "rating": 4.2,
+    "stock": 42
+  },
+  {
+    "id": 33,
+    "title": "Red nail polish 2",
+    "description": "A glossy red that dries in a minute.",
+    "price": 10,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp",
+    "rating": 4.3,
+    "stock": 43
+  },
+  {
+    "id": 34,
+    "title": "Night perfume 2",
+    "description": "A deep scent of rose and sandalwood for the evening.",
+    "price": 73,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp",
+    "rating": 4.4,
+    "stock": 44
+  },
+  {
+    "id": 35,
+    "title": "Double bed 2",
+    "description": "A bed with a high, padded headboard.",
+    "price": 650,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 45
+  },
+  {
+    "id": 36,
+    "title": "Green peppers",
+    "description": "Mild green peppers, 3 pieces.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/green-bell-pepper/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 46
+  },
+  {
+    "id": 37,
+    "title": "Eyeshadow palette 2",
+    "description": "Warm and cool shades, with a mirror in the lid.",
+    "price": 25,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 47
+  },
+  {
+    "id": 38,
+    "title": "Garden perfume 2",
+    "description": "Rose and jasmine in a tall bottle.",
+    "price": 59,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 48
+  },
+  {
+    "id": 39,
+    "title": "Washstand 2",
+    "description": "A wooden washstand with a round mirror.",
+    "price": 220,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 49
+  },
+  {
+    "id": 40,
+    "title": "Cucumbers",
+    "description": "Fresh cucumbers, 2 pieces.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/cucumber/thumbnail.webp",
+    "rating": 3,
+    "stock": 50
+  },
+  {
+    "id": 41,
+    "title": "Red lipstick 3",
+    "description": "A creamy lipstick that keeps its colour all day.",
+    "price": 8,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp",
+    "rating": 3.1,
+    "stock": 51
+  },
+  {
+    "id": 42,
+    "title": "Fresh perfume 3",
+    "description": "A clean and light scent for every day.",
+    "price": 66,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp",
+    "rating": 3.2,
+    "stock": 52
+  },
+  {
+    "id": 43,
+    "title": "Office chair 3",
+    "description": "A chair with a soft seat that turns.",
+    "price": 142,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp",
+    "rating": 3.3,
+    "stock": 53
+  },
+  {
+    "id": 44,
+    "title": "Potatoes",
+    "description": "Potatoes for every kitchen, 2 kg.",
+    "price": 5,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/potatoes/thumbnail.webp",
+    "rating": 3.4,
+    "stock": 54
+  },
+  {
+    "id": 45,
+    "title": "Pressed powder 3",
+    "description": "A light powder with a soft, matt finish.",
+    "price": 20,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+    "rating": 3.5,
+    "stock": 55
+  },
+  {
+    "id": 46,
+    "title": "Mango perfume 3",
+    "description": "A sunny scent of mango and jasmine.",
+    "price": 50,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp",
+    "rating": 3.6,
+    "stock": 56
+  },
+  {
+    "id": 47,
+    "title": "Wide sofa 3",
+    "description": "A sofa for three, with a washable cover.",
+    "price": 901,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
+    "rating": 3.7,
+    "stock": 57
+  },
+  {
+    "id": 48,
+    "title": "Red onions",
+    "description": "Mild red onions, 1 kg.",
+    "price": 3,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/red-onions/thumbnail.webp",
+    "rating": 3.8,
+    "stock": 58
+  },
+  {
+    "id": 49,
+    "title": "Lash mascara 3",
+    "description": "A mascara for long and full lashes.",
+    "price": 14,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+    "rating": 3.9,
+    "stock": 59
+  },
+  {
+    "id": 50,
+    "title": "Flower perfume 3",
+    "description": "White flowers, soft and modern.",
+    "price": 54,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp",
+    "rating": 4,
+    "stock": 10
+  },
+  {
+    "id": 51,
+    "title": "Bedside table 3",
+    "description": "A small table with a drawer, in dark wood.",
+    "price": 98,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp",
+    "rating": 4.1,
+    "stock": 11
+  },
+  {
+    "id": 52,
+    "title": "Ice cream",
+    "description": "Vanilla ice cream, 500 ml.",
+    "price": 5,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/ice-cream/thumbnail.webp",
+    "rating": 4.2,
+    "stock": 12
+  },
+  {
+    "id": 53,
+    "title": "Red nail polish 3",
+    "description": "A glossy red that dries in a minute.",
+    "price": 11,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp",
+    "rating": 4.3,
+    "stock": 13
+  },
+  {
+    "id": 54,
+    "title": "Night perfume 3",
+    "description": "A deep scent of rose and sandalwood for the evening.",
+    "price": 74,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp",
+    "rating": 4.4,
+    "stock": 14
+  },
+  {
+    "id": 55,
+    "title": "Double bed 3",
+    "description": "A bed with a high, padded headboard.",
+    "price": 651,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 15
+  },
+  {
+    "id": 56,
+    "title": "Orange juice",
+    "description": "Pressed oranges, 1 l.",
+    "price": 4,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/juice/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 16
+  },
+  {
+    "id": 57,
+    "title": "Eyeshadow palette 3",
+    "description": "Warm and cool shades, with a mirror in the lid.",
+    "price": 26,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 17
+  },
+  {
+    "id": 58,
+    "title": "Garden perfume 3",
+    "description": "Rose and jasmine in a tall bottle.",
+    "price": 60,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 18
+  },
+  {
+    "id": 59,
+    "title": "Washstand 3",
+    "description": "A wooden washstand with a round mirror.",
+    "price": 221,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 19
+  },
+  {
+    "id": 60,
+    "title": "Cooking oil",
+    "description": "Light oil for frying, 750 ml.",
+    "price": 7,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/cooking-oil/thumbnail.webp",
+    "rating": 3,
+    "stock": 20
+  },
+  {
+    "id": 61,
+    "title": "Red lipstick 4",
+    "description": "A creamy lipstick that keeps its colour all day.",
+    "price": 9,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp",
+    "rating": 3.1,
+    "stock": 21
+  },
+  {
+    "id": 62,
+    "title": "Fresh perfume 4",
+    "description": "A clean and light scent for every day.",
+    "price": 67,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp",
+    "rating": 3.2,
+    "stock": 22
+  },
+  {
+    "id": 63,
+    "title": "Office chair 4",
+    "description": "A chair with a soft seat that turns.",
+    "price": 143,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp",
+    "rating": 3.3,
+    "stock": 23
+  },
+  {
+    "id": 64,
+    "title": "Mulberries",
+    "description": "Dark mulberries, 250 g.",
+    "price": 4,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/mulberry/thumbnail.webp",
+    "rating": 3.4,
+    "stock": 24
+  },
+  {
+    "id": 65,
+    "title": "Pressed powder 4",
+    "description": "A light powder with a soft, matt finish.",
+    "price": 21,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+    "rating": 3.5,
+    "stock": 25
+  },
+  {
+    "id": 66,
+    "title": "Mango perfume 4",
+    "description": "A sunny scent of mango and jasmine.",
+    "price": 51,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp",
+    "rating": 3.6,
+    "stock": 26
+  },
+  {
+    "id": 67,
+    "title": "Wide sofa 4",
+    "description": "A sofa for three, with a washable cover.",
+    "price": 902,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
+    "rating": 3.7,
+    "stock": 27
+  },
+  {
+    "id": 68,
+    "title": "Chili peppers",
+    "description": "Hot green peppers, 100 g.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/green-chili-pepper/thumbnail.webp",
+    "rating": 3.8,
+    "stock": 28
+  },
+  {
+    "id": 69,
+    "title": "Lash mascara 4",
+    "description": "A mascara for long and full lashes.",
+    "price": 15,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+    "rating": 3.9,
+    "stock": 29
+  },
+  {
+    "id": 70,
+    "title": "Flower perfume 4",
+    "description": "White flowers, soft and modern.",
+    "price": 55,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp",
+    "rating": 4,
+    "stock": 30
+  },
+  {
+    "id": 71,
+    "title": "Bedside table 4",
+    "description": "A small table with a drawer, in dark wood.",
+    "price": 99,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp",
+    "rating": 4.1,
+    "stock": 31
+  },
+  {
+    "id": 72,
+    "title": "Coffee",
+    "description": "Instant coffee, 200 g.",
+    "price": 8,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/thumbnail.webp",
+    "rating": 4.2,
+    "stock": 32
+  },
+  {
+    "id": 73,
+    "title": "Red nail polish 4",
+    "description": "A glossy red that dries in a minute.",
+    "price": 12,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp",
+    "rating": 4.3,
+    "stock": 33
+  },
+  {
+    "id": 74,
+    "title": "Night perfume 4",
+    "description": "A deep scent of rose and sandalwood for the evening.",
+    "price": 75,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp",
+    "rating": 4.4,
+    "stock": 34
+  },
+  {
+    "id": 75,
+    "title": "Double bed 4",
+    "description": "A bed with a high, padded headboard.",
+    "price": 652,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 35
+  },
+  {
+    "id": 76,
+    "title": "Water",
+    "description": "Still water, 1.5 l.",
+    "price": 1,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/water/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 36
+  },
+  {
+    "id": 77,
+    "title": "Eyeshadow palette 4",
+    "description": "Warm and cool shades, with a mirror in the lid.",
+    "price": 27,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 37
+  },
+  {
+    "id": 78,
+    "title": "Garden perfume 4",
+    "description": "Rose and jasmine in a tall bottle.",
+    "price": 61,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 38
+  },
+  {
+    "id": 79,
+    "title": "Washstand 4",
+    "description": "A wooden washstand with a round mirror.",
+    "price": 222,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 39
+  },
+  {
+    "id": 80,
+    "title": "Fish steak",
+    "description": "Fresh fish, 300 g.",
+    "price": 9,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/fish-steak/thumbnail.webp",
+    "rating": 3,
+    "stock": 40
+  },
+  {
+    "id": 81,
+    "title": "Red lipstick 5",
+    "description": "A creamy lipstick that keeps its colour all day.",
+    "price": 10,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp",
+    "rating": 3.1,
+    "stock": 41
+  },
+  {
+    "id": 82,
+    "title": "Fresh perfume 5",
+    "description": "A clean and light scent for every day.",
+    "price": 68,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp",
+    "rating": 3.2,
+    "stock": 42
+  },
+  {
+    "id": 83,
+    "title": "Office chair 5",
+    "description": "A chair with a soft seat that turns.",
+    "price": 144,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp",
+    "rating": 3.3,
+    "stock": 43
+  },
+  {
+    "id": 84,
+    "title": "Beef steak",
+    "description": "Beef for the pan, 300 g.",
+    "price": 12,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/beef-steak/thumbnail.webp",
+    "rating": 3.4,
+    "stock": 44
+  },
+  {
+    "id": 85,
+    "title": "Pressed powder 5",
+    "description": "A light powder with a soft, matt finish.",
+    "price": 22,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+    "rating": 3.5,
+    "stock": 45
+  },
+  {
+    "id": 86,
+    "title": "Mango perfume 5",
+    "description": "A sunny scent of mango and jasmine.",
+    "price": 52,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp",
+    "rating": 3.6,
+    "stock": 46
+  },
+  {
+    "id": 87,
+    "title": "Wide sofa 5",
+    "description": "A sofa for three, with a washable cover.",
+    "price": 903,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
+    "rating": 3.7,
+    "stock": 47
+  },
+  {
+    "id": 88,
+    "title": "Chicken",
+    "description": "Chicken for the oven, 500 g.",
+    "price": 8,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/chicken-meat/thumbnail.webp",
+    "rating": 3.8,
+    "stock": 48
+  },
+  {
+    "id": 89,
+    "title": "Lash mascara 5",
+    "description": "A mascara for long and full lashes.",
+    "price": 16,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+    "rating": 3.9,
+    "stock": 49
+  },
+  {
+    "id": 90,
+    "title": "Flower perfume 5",
+    "description": "White flowers, soft and modern.",
+    "price": 56,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp",
+    "rating": 4,
+    "stock": 50
+  },
+  {
+    "id": 91,
+    "title": "Bedside table 5",
+    "description": "A small table with a drawer, in dark wood.",
+    "price": 100,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp",
+    "rating": 4.1,
+    "stock": 51
+  },
+  {
+    "id": 92,
+    "title": "Tissues",
+    "description": "A box of 100 soft tissues.",
+    "price": 2,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/tissue-paper-box/thumbnail.webp",
+    "rating": 4.2,
+    "stock": 52
+  },
+  {
+    "id": 93,
+    "title": "Red nail polish 5",
+    "description": "A glossy red that dries in a minute.",
+    "price": 13,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp",
+    "rating": 4.3,
+    "stock": 53
+  },
+  {
+    "id": 94,
+    "title": "Night perfume 5",
+    "description": "A deep scent of rose and sandalwood for the evening.",
+    "price": 76,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp",
+    "rating": 4.4,
+    "stock": 54
+  },
+  {
+    "id": 95,
+    "title": "Double bed 5",
+    "description": "A bed with a high, padded headboard.",
+    "price": 653,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 55
+  },
+  {
+    "id": 96,
+    "title": "Dog food",
+    "description": "Dry food for dogs, 2 kg.",
+    "price": 15,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/dog-food/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 56
+  },
+  {
+    "id": 97,
+    "title": "Eyeshadow palette 5",
+    "description": "Warm and cool shades, with a mirror in the lid.",
+    "price": 28,
+    "category": "beauty",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 57
+  },
+  {
+    "id": 98,
+    "title": "Garden perfume 5",
+    "description": "Rose and jasmine in a tall bottle.",
+    "price": 62,
+    "category": "fragrances",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 58
+  },
+  {
+    "id": 99,
+    "title": "Washstand 5",
+    "description": "A wooden washstand with a round mirror.",
+    "price": 223,
+    "category": "furniture",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/furniture/wooden-bathroom-sink-with-mirror/thumbnail.webp",
+    "rating": 4.5,
+    "stock": 59
+  },
+  {
+    "id": 100,
+    "title": "Cat food",
+    "description": "Dry food for cats, 1 kg.",
+    "price": 9,
+    "category": "groceries",
+    "thumbnail": "https://cdn.dummyjson.com/product-images/groceries/cat-food/thumbnail.webp",
+    "rating": 3,
+    "stock": 10
+  }
+]
