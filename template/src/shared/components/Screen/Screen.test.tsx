@@ -96,6 +96,15 @@ describe('Screen', () => {
     expect(screen.queryByTestId('screen.header-ground')).not.toBeOnTheScreen();
   });
 
+  it.each([false, true])('shows no scroll bar on a page (keyboard aware: %s)', async (isAware) => {
+    await renderWithProviders(
+      <Screen preset="scroll" keyboardAware={isAware} testID="screen">
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(screen.getByTestId('screen.scroll')).toHaveProp('showsVerticalScrollIndicator', false);
+  });
+
   it('renders a keyboard-aware scroll screen', async () => {
     await renderWithProviders(
       <Screen preset="scroll" keyboardAware testID="screen">

@@ -62,7 +62,7 @@ export function Screen({
     hasLargeTitle: largeTitle !== undefined,
     safeAreaEdges,
   });
-  const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } = vm;
+  const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets } = vm;
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   const outerContent = styles.scrollOuter(insets);
@@ -108,7 +108,7 @@ export function Screen({
             : nextField(theme) + vm.footer.size.main
         }
         extraKeyboardSpace={-vm.footer.size.below}
-        scrollIndicatorInsets={indicatorInsets}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={outerContent}
       >
         {innerContent}
@@ -119,7 +119,7 @@ export function Screen({
         onScroll={vm.onScroll}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        scrollIndicatorInsets={indicatorInsets}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={outerContent}
       >
         {innerContent}

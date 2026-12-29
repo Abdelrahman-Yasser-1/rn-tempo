@@ -115,6 +115,5 @@ describe('useScreen', () => {
       } as LayoutChangeEvent);
     });
     expect(result.current.insets.top).toBe(TOP + 90);
-    expect(result.current.indicatorInsets.top).toBe(90);
   });
 });

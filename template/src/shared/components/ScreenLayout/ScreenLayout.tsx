@@ -27,6 +27,7 @@ export function ScreenLayout({
 
   const content = isScrollable ? (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scrollContent(padding)}
     >
