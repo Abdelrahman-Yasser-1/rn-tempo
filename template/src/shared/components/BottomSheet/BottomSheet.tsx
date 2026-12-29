@@ -25,10 +25,12 @@ export function BottomSheet({
   children,
   testID,
 }: BottomSheetProps) {
-  const { sheetRef, points, footerHeight, onFooterLayout, onDismissPress } = useBottomSheet({
-    visible: isVisible,
-    snapPoints,
-  });
+  const { sheetRef, points, footerHeight, onFooterLayout, onDismiss, onDismissPress } =
+    useBottomSheet({
+      visible: isVisible,
+      onClose,
+      snapPoints,
+    });
 
   // gorhom pins the footer to the sheet's bottom edge while the content scrolls. It re-mounts when
   // `footer` changes identity, which is cheap for a row of buttons.
@@ -54,7 +56,7 @@ export function BottomSheet({
       snapPoints={points}
       enableDynamicSizing={points === undefined}
       footerComponent={footer === undefined ? undefined : renderFooter}
-      onDismiss={onClose}
+      onDismiss={onDismiss}
     >
       <BottomSheetView testID={testID}>
         {title !== undefined && (

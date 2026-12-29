@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
-import { useLatest, useSheetBackButton } from '@shared/hooks';
+import { useLatest, useSheetBackButton, useSheetVisibility } from '@shared/hooks';
 
 import type { PickerSheetProps } from './types';
 
@@ -14,10 +14,11 @@ const SCROLLABLE_SNAP_POINTS = ['60%'];
  */
 export function usePickerSheet({
   visible: isVisible,
+  onClose,
   onConfirm,
   snapPoints,
   scrollable: isScrollable = false,
-}: Pick<PickerSheetProps, 'visible' | 'onConfirm' | 'snapPoints' | 'scrollable'>) {
+}: Pick<PickerSheetProps, 'visible' | 'onClose' | 'onConfirm' | 'snapPoints' | 'scrollable'>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const latestConfirm = useLatest(onConfirm);
   const points = useMemo(() => {
@@ -27,18 +28,7 @@ export function usePickerSheet({
     return isScrollable ? SCROLLABLE_SNAP_POINTS : undefined;
   }, [snapPoints, isScrollable]);
 
-  // Dismissing a modal that was never presented leaves gorhom in its DISMISSING state, and the
-  // next present() then never shows the sheet. So only dismiss after a present.
-  const wasPresentedRef = useRef(false);
-  useEffect(() => {
-    if (isVisible) {
-      wasPresentedRef.current = true;
-      sheetRef.current?.present();
-    } else if (wasPresentedRef.current) {
-      wasPresentedRef.current = false;
-      sheetRef.current?.dismiss();
-    }
-  }, [isVisible]);
+  const onDismiss = useSheetVisibility(sheetRef, isVisible, onClose);
 
   useSheetBackButton(sheetRef, isVisible);
 
@@ -51,5 +41,5 @@ export function usePickerSheet({
     sheetRef.current?.dismiss();
   }, [latestConfirm]);
 
-  return { sheetRef, points, onDismissPress, onConfirmPress };
+  return { sheetRef, points, onDismiss, onDismissPress, onConfirmPress };
 }
