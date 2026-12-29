@@ -15,7 +15,7 @@ import { useButton } from './useButton';
 
 const ICON_SIZE: Record<ButtonSize, number> = { sm: 16, md: 20, lg: 24 };
 const LABEL_VARIANT: Record<ButtonSize, TypographyVariant> = {
-  sm: 'label',
+  sm: 'bodyStrong',
   md: 'button',
   lg: 'button',
 };

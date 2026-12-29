@@ -31,7 +31,7 @@ export const styles = StyleSheet.create((theme) => ({
         sm: {
           minHeight: MIN_TOUCH_TARGET,
           paddingVertical: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.lg,
+          paddingHorizontal: theme.spacing.gutter,
         },
         md: {
           minHeight: FIELD_HEIGHT,

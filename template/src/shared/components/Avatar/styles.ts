@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-const SIZES = { sm: 32, md: 40, lg: 56, xl: 80 } as const;
+const SIZES = { sm: 32, md: 48, lg: 56, xl: 112 } as const;
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
