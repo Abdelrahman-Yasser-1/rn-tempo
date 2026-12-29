@@ -15,11 +15,11 @@ tags:
 - tapOn:
     id: settings.theme
 - tapOn:
-    id: theme.option-dark
+    id: theme.option.dark
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: theme.option-dark
+      ID: theme.option.dark
 - tapOn:
     id: theme.palette-ocean
 - runFlow:
@@ -45,7 +45,7 @@ tags:
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: theme.option-dark
+      ID: theme.option.dark
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
