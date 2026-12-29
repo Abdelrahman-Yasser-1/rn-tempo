@@ -63,6 +63,7 @@ export function ItemDetailsScreen({ route }: ItemDetailsScreenProps) {
                 <ItemPicture
                   item={data}
                   size={PICTURE}
+                  retryable
                   accessibilityLabel={data.title}
                   testID="item-details.image"
                 />
