@@ -49,6 +49,7 @@ export function Screen({
   largeTitle,
   header,
   footer,
+  underHeader: isUnderHeader = false,
   testID,
   children,
 }: ScreenProps) {
@@ -57,6 +58,7 @@ export function Screen({
     preset,
     hasHeader: header !== undefined,
     hasFooter: footer !== undefined,
+    isUnderHeader,
     safeAreaEdges,
   });
   const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } = vm;
@@ -79,7 +81,7 @@ export function Screen({
     <View
       style={[
         styles.scrollContent(padding),
-        header !== undefined && styles.belowHeader,
+        header !== undefined && !isUnderHeader && styles.belowHeader,
         contentContainerStyle,
       ]}
     >
@@ -144,8 +146,15 @@ export function Screen({
       {header !== undefined && (
         <View
           pointerEvents="box-none"
-          style={isHeaderFloating ? styles.floatingHeader(insets.safeTop, headerHeight) : undefined}
+          style={isHeaderFloating ? styles.floatingHeader(insets.safeTop) : undefined}
         >
+          {isHeaderFloating && (
+            <Animated.View
+              testID={suffix('header-ground')}
+              pointerEvents="none"
+              style={[styles.headerGround(insets.safeTop, headerHeight), vm.headerGroundStyle]}
+            />
+          )}
           <View onLayout={onHeaderLayout}>
             <LargeTitleContext value={largeTitle === undefined ? null : vm.largeTitle}>
               {header}

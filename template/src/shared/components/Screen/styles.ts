@@ -26,14 +26,21 @@ export const styles = StyleSheet.create((theme) => ({
   largeTitle: {
     paddingHorizontal: theme.spacing.gutter,
   },
-  // Content fades out before it reaches the title, which stays readable while things pass.
-  floatingHeader: (safeTop: number, headerHeight: number) => ({
+  floatingHeader: (safeTop: number) => ({
     position: 'absolute',
     top: 0,
     start: 0,
     end: 0,
     zIndex: theme.zIndex.sticky,
     paddingTop: safeTop,
+  }),
+  // Content fades out before it reaches the title, which stays readable while things pass.
+  headerGround: (safeTop: number, headerHeight: number) => ({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
     backgroundImage: `linear-gradient(to bottom, ${theme.colors.background} ${String(safeTop + headerHeight * TITLE_END)}px, ${theme.colors.background}00 100%)`,
   }),
   scrollContent: (padding: SpacingKey) => ({

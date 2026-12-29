@@ -76,6 +76,26 @@ describe('Screen', () => {
     },
   );
 
+  it('starts a picture at the very top, and gives the header its ground when the page scrolls', async () => {
+    const draw = (isUnderHeader: boolean) => (
+      <Screen
+        preset="scroll"
+        underHeader={isUnderHeader}
+        header={<Header variant="transparent" onBack={jest.fn()} />}
+        testID="screen"
+      />
+    );
+    const { rerender } = await renderWithProviders(draw(true));
+    expect(screen.getByTestId('screen')).toHaveProp(
+      'edges',
+      expect.objectContaining({ top: 'off' }),
+    );
+    expect(screen.getByTestId('screen.header-ground')).toHaveStyle({ opacity: 0 });
+
+    await rerender(draw(false));
+    expect(screen.queryByTestId('screen.header-ground')).not.toBeOnTheScreen();
+  });
+
   it('renders a keyboard-aware scroll screen', async () => {
     await renderWithProviders(
       <Screen preset="scroll" keyboardAware testID="screen">
