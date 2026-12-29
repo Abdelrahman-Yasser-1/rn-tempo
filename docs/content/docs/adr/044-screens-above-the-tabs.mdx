@@ -1,0 +1,30 @@
+---
+title: "ADR-044: Opened screens lie above the tabs"
+description: Why only Home, Profile and Settings show the tab bar, and why the other screens are in the root stack.
+---
+
+- Status: accepted. Changes contract C12: the names and parameters of the routes stay, their place changes.
+- Date: 2026-12-29
+
+## Context
+
+Each tab had a stack with all its screens, so the tab bar was on every one of them. It took room from forms and lists, and on Android it floated over the button at the bottom. The owner wants the bar on the pages of the tabs only.
+
+## Decision
+
+- **`stacks.ts` holds the pages of the tabs:** Home, Profile and Settings.
+- **All other screens are in `screensAboveTabs.ts`,** in the root stack, above the tabs. Their groups exist only with a session, so nothing stays open after signing out.
+- **The lists of routes keep their names.** `HomeStackParamList` holds Home and what opens from it. Features and the CLI use these lists, and `navigate('Theme')` works as before: React Navigation looks for a name in the navigators around it.
+- **A link that starts the app gets a tab below its screen.** The first part of the path names the tab.
+- **Messages ask whether the tabs are covered.** The bar is still there below an opened screen, so its height alone would lift a message for no reason.
+
+## Consequences
+
+- A tab no longer remembers an opened screen: a person closes it before choosing another tab.
+- A screen can keep the bar. Move its entry back to `stacks.ts`.
+- `tempo g screen --register` looks for `create<Stack>Screens` first and then for `create<Stack>Stack`, so it still works in projects from before this change.
+
+## Alternatives
+
+- **Hide the bar with an option of the tabs, by the name of the open screen.** Fewer lines, but the bar jumps away during the movement, the space below the page changes at the same time, and the bar of iPhones and the bar of Android each need their own way.
+- **One stack for all, without tabs in it.** Then each tab loses its place when another one is chosen.
