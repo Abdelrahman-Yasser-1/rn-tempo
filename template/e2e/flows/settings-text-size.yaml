@@ -32,3 +32,4 @@ env:
 - scrollUntilVisible:
     element:
       id: settings.logout
+    centerElement: true
