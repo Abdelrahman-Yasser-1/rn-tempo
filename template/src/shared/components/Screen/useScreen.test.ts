@@ -26,15 +26,35 @@ const setup = ({
   isGlass = false,
   preset = 'scroll',
   hasFooter = false,
-}: Readonly<{ isGlass?: boolean; preset?: ScreenPreset; hasFooter?: boolean }>) => {
+  isUnderHeader = false,
+}: Readonly<{
+  isGlass?: boolean;
+  preset?: ScreenPreset;
+  hasFooter?: boolean;
+  isUnderHeader?: boolean;
+}>) => {
   jest.mocked(useGlassSurface).mockReturnValue(isGlass);
   return renderHook(
-    () => useScreen({ preset, hasHeader: true, hasFooter, safeAreaEdges: ['top', 'bottom'] }),
+    () =>
+      useScreen({
+        preset,
+        hasHeader: true,
+        hasFooter,
+        isUnderHeader,
+        safeAreaEdges: ['top', 'bottom'],
+      }),
     { wrapper: Phone },
   );
 };
 
 describe('useScreen', () => {
+  it.each([true, false])('lets a picture start behind the header, glass: %s', async (isGlass) => {
+    const { result } = await setup({ isGlass, isUnderHeader: true });
+    expect(result.current.edges).toEqual([]);
+    expect(result.current.isHeaderFloating).toBe(true);
+    expect(result.current.insets.top).toBe(0);
+  });
+
   it('AC-G-5: lets scrolling content pass under the tab bar and end above it', async () => {
     const { result } = await setup({});
     expect(result.current.edges).toEqual(['top']);

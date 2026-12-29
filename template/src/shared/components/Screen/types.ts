@@ -27,6 +27,11 @@ export type ScreenProps = Readonly<{
    * the keyboard and `more` goes behind it.
    */
   footer?: Readonly<{ main: ReactNode; more?: ReactNode }>;
+  /**
+   * Scrolling content starts at the very top, behind the header and the status bar, for a picture.
+   * The header needs `variant="transparent"`. A ground fades in behind it when the page scrolls.
+   */
+  underHeader?: boolean;
   /** Safe-area edges to inset; defaults to top and bottom. */
   safeAreaEdges?: readonly Edge[];
   /** Keeps the focused field above the keyboard: a keyboard-aware scroll view, or a padded view. */

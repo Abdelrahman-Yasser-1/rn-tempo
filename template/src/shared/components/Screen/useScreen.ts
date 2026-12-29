@@ -34,6 +34,7 @@ type Params = Readonly<{
   preset: ScreenPreset;
   hasHeader: boolean;
   hasFooter: boolean;
+  isUnderHeader: boolean;
   safeAreaEdges: readonly Edge[];
 }>;
 
@@ -42,7 +43,7 @@ type Params = Readonly<{
  * Scrolling content gets the bottom inset inside, so it passes under a tab bar and still ends
  * above it. With Liquid Glass the header floats over scrolling content, which then starts below it.
  */
-export function useScreen({ preset, hasHeader, hasFooter, safeAreaEdges }: Params) {
+export function useScreen({ preset, hasHeader, hasFooter, isUnderHeader, safeAreaEdges }: Params) {
   const safeArea = useSafeAreaInsets();
   const isGlass = useGlassSurface();
   const [headerHeight, setHeaderHeight] = useState(HEADER_MIN_HEIGHT);
@@ -65,12 +66,20 @@ export function useScreen({ preset, hasHeader, hasFooter, safeAreaEdges }: Param
   }));
 
   const isScrolling = preset === 'scroll';
-  const isHeaderFloating = hasHeader && isScrolling && isGlass;
+  const isHeaderFloating = hasHeader && isScrolling && (isGlass || isUnderHeader);
   const safeTop = safeAreaEdges.includes('top') ? safeArea.top : 0;
-  const top = isHeaderFloating ? safeTop + headerHeight : 0;
+  const top = isHeaderFloating && !isUnderHeader ? safeTop + headerHeight : 0;
   const bottom = safeAreaEdges.includes('bottom') ? safeArea.bottom : 0;
 
+  const groundEnd = safeTop + headerHeight;
+  const headerGroundStyle = useAnimatedStyle(() => ({
+    opacity: isUnderHeader
+      ? interpolate(scrollY.value, [0, groundEnd], [0, 1], Extrapolation.CLAMP)
+      : 1,
+  }));
+
   return {
+    headerGroundStyle,
     largeTitle,
     largeTitleStyle,
     onScroll,
