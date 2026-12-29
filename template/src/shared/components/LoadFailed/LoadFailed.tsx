@@ -21,13 +21,16 @@ export function LoadFailed({ error, title, onRetry, testID }: LoadFailedProps) {
       <Text variant="bodySmall" color="textSecondary" align="center">
         {isOffline ? t('errorState.offlineTitle') : (title ?? t('loadFailed.title'))}
       </Text>
-      <Button
-        size="sm"
-        variant="secondary"
-        title={t('errorState.retry')}
-        onPress={onRetry}
-        testID={testID ? `${testID}.retry` : undefined}
-      />
+      {/* A button of its own width goes to the start of its parent. */}
+      <View>
+        <Button
+          size="sm"
+          variant="secondary"
+          title={t('errorState.retry')}
+          onPress={onRetry}
+          testID={testID ? `${testID}.retry` : undefined}
+        />
+      </View>
     </View>
   );
 }
