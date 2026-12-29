@@ -1,4 +1,4 @@
-import type { InfiniteData } from '@tanstack/react-query';
+import { onlineManager, type InfiniteData } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 
 import type { PaginatedQuery } from './types';
@@ -98,4 +98,43 @@ describe('usePaginatedList', () => {
     const { result } = await renderHook(() => usePaginatedList({ query: makeQuery(), getItems }));
     expect(result.current.isRefreshing).toBe(false);
   });
+});
+
+test('AC-2: paging cannot cancel a refresh or restart a paused fetch', async () => {
+  const fetchNextPage = jest.fn();
+  const { result, rerender } = await renderHook(
+    ({ query }: { query: PaginatedQuery<Page> }) => usePaginatedList({ query, getItems }),
+    {
+      initialProps: {
+        query: makeQuery({ fetchNextPage, isRefetching: true, fetchStatus: 'fetching' }),
+      },
+    },
+  );
+  result.current.onEndReached();
+  expect(fetchNextPage).not.toHaveBeenCalled();
+  try {
+    onlineManager.setOnline(false);
+    await rerender({ query: makeQuery({ fetchNextPage, fetchStatus: 'paused' }) });
+    result.current.onNextPage();
+    expect(fetchNextPage).not.toHaveBeenCalled();
+    expect(result.current.items).toEqual(['a', 'b', 'c']);
+    expect(result.current.nextPageError).toBeInstanceOf(Error);
+    expect(result.current.isRefreshing).toBe(false);
+  } finally {
+    onlineManager.setOnline(true);
+  }
+});
+
+test('AC-2: the end of a list without a connection still asks, so the row can say it', async () => {
+  const fetchNextPage = jest.fn();
+  const { result } = await renderHook(() =>
+    usePaginatedList({ query: makeQuery({ fetchNextPage, fetchStatus: 'idle' }), getItems }),
+  );
+  onlineManager.setOnline(false);
+  try {
+    result.current.onEndReached();
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+  } finally {
+    onlineManager.setOnline(true);
+  }
 });

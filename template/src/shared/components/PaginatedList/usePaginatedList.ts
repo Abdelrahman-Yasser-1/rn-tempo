@@ -46,7 +46,10 @@ export function usePaginatedList<TItem, TPage>({
   const nextPageError = getNextPageError({ hasNextPage, fetchStatus, isFetchNextPageError, error });
 
   const onNextPage = () => {
-    void fetchNextPage();
+    // Without a connection the query waits, and the row says so (`nextPageError`).
+    if (fetchStatus === 'idle') {
+      void fetchNextPage({ cancelRefetch: false });
+    }
   };
 
   const onEndReached = () => {
@@ -65,6 +68,7 @@ export function usePaginatedList<TItem, TPage>({
       toast.error(t('errorState.offlineTitle'), t('errorState.offlineMessage'));
       return;
     }
+    // A pull supersedes paging. A later end event must not cancel the pull.
     const result = await refetch();
     if (result.isError) {
       toast.error(
@@ -77,7 +81,8 @@ export function usePaginatedList<TItem, TPage>({
   return {
     items,
     // A refetch that is neither paging nor a search switching placeholder data is a pull to refresh.
-    isRefreshing: isRefetching && !isFetchingNextPage && !isPlaceholderData,
+    isRefreshing:
+      fetchStatus !== 'paused' && isRefetching && !isFetchingNextPage && !isPlaceholderData,
     nextPageError,
     onNextPage,
     onEndReached,
