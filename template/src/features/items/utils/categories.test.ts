@@ -4,7 +4,7 @@ import { categoryLabel, categoryTint } from './categories';
 
 describe('categoryTint', () => {
   test('gives each known category its own ground, another one in the dark', () => {
-    const known = ['beauty', 'fragrances', 'furniture', 'groceries'];
+    const known = ['beauty', 'furniture', 'groceries', 'kitchen'];
     const grounds = [lightTheme, darkTheme].flatMap((theme) =>
       known.map((category) => categoryTint(theme, category)),
     );

@@ -73,9 +73,9 @@ describe('fetchItems', () => {
 test('AC-8: the categories come from the server, each once', async () => {
   await expect(fetchItemCategories()).resolves.toEqual([
     'beauty',
-    'fragrances',
     'furniture',
     'groceries',
+    'kitchen',
   ]);
 });
 

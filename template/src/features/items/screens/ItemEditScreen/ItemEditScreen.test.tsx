@@ -113,7 +113,7 @@ describe('ItemEditScreen', () => {
     server.use(http.put('*/products/:id', () => HttpResponse.json({}, { status: 404 })));
     const { queryClient } = await renderEdit(6);
     queryClient.setQueryData(itemKeys.list({ q: '' }), {});
-    await fireEvent.changeText(await screen.findByDisplayValue('Mango perfume'), 'Other');
+    await fireEvent.changeText(await screen.findByDisplayValue('Chopping board'), 'Other');
 
     await save();
 
