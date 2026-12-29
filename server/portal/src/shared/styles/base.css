@@ -7,9 +7,9 @@
 @import './tokens.css';
 
 :root {
-  /* The column with the menu: the darkest green of the app. */
-  --rail: var(--on-primary-container);
-  --on-rail: var(--primary-container);
+  /* The column with the menu: the dark card of the app. */
+  --rail: var(--hero);
+  --on-rail: var(--on-hero);
   color-scheme: light dark;
   font:
     400 1rem/1.5 'IBM Plex Sans Arabic',
