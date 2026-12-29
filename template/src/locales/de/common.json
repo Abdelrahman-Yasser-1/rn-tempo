@@ -119,9 +119,13 @@
   "loader": {
     "label": "Wird geladen"
   },
+  "loadFailed": {
+    "title": "Laden fehlgeschlagen"
+  },
   "mapPicker": {
     "coordinates": "{{latitude}}, {{longitude}}",
     "mapLabel": "Karte",
+    "notFound": "Dein Standort wurde nicht gefunden. Verschiebe die Karte, um einen Ort zu wählen.",
     "openSettings": "Einstellungen öffnen",
     "permissionDenied": "Erlaube den Standortzugriff in den Einstellungen, um zu deinem Standort zu springen.",
     "placeholder": "Ort auswählen",
@@ -155,7 +159,8 @@
     "label": "Code mit {{total}} Ziffern"
   },
   "paginatedList": {
-    "emptyTitle": "Nichts anzuzeigen"
+    "emptyTitle": "Nichts anzuzeigen",
+    "refreshFailed": "Aktualisieren fehlgeschlagen"
   },
   "pagination": {
     "next": "Nächste Seite",

@@ -141,6 +141,8 @@ export type {
   ListItemLeading,
   ListItemTrailing,
 } from './ListItemContent';
+export { LoadFailed } from './LoadFailed';
+export type { LoadFailedProps } from './LoadFailed';
 export { ListLoadingMore } from './ListLoadingMore';
 export type { ListLoadingMoreProps } from './ListLoadingMore';
 export { ListShimmer } from './ListShimmer';

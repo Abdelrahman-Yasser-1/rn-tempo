@@ -1,5 +1,5 @@
 import type { InfiniteData } from '@tanstack/react-query';
-import { renderHook } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
 import type { PaginatedQuery } from './types';
 import { usePaginatedList } from './usePaginatedList';
@@ -21,6 +21,7 @@ function makeQuery(overrides: Partial<PaginatedQuery<Page>> = {}): PaginatedQuer
     isRefetching: false,
     isPlaceholderData: false,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     hasNextPage: true,
     fetchNextPage: jest.fn(),
     refetch: jest.fn(),
@@ -58,11 +59,11 @@ describe('usePaginatedList', () => {
   });
 
   it('refetches on refresh', async () => {
-    const refetch = jest.fn();
+    const refetch = jest.fn().mockResolvedValue({ isError: false });
     const { result } = await renderHook(() =>
       usePaginatedList({ query: makeQuery({ refetch }), getItems }),
     );
-    result.current.onRefresh();
+    await act(result.current.onRefresh);
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 

@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +8,7 @@ import { EmptyState } from '@shared/components/EmptyState';
 import { ErrorState } from '@shared/components/ErrorState';
 import { ListLoadingMore } from '@shared/components/ListLoadingMore';
 import { ListShimmer } from '@shared/components/ListShimmer';
+import { LoadFailed } from '@shared/components/LoadFailed';
 
 import type { PaginatedListProps } from './types';
 import { usePaginatedList } from './usePaginatedList';
@@ -19,7 +21,7 @@ const KEEP_POSITION = { autoscrollToTopThreshold: 20 };
 
 /**
  * FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an
- * error state with retry, an empty state, a footer spinner while the next page loads, paging at
+ * error state with retry, an empty state, a footer while the next page loads or fails, paging at
  * the end of the list and pull-to-refresh. Rows pass under the tab bar, and the last one ends above
  * it, so it belongs in a `<Screen preset="list">`.
  */
@@ -34,15 +36,25 @@ export function PaginatedList<TItem, TPage>({
 }: PaginatedListProps<TItem, TPage>) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { items, isRefreshing, onEndReached, onRefresh } = usePaginatedList({ query, getItems });
+  const { items, isRefreshing, nextPageError, onNextPage, onEndReached, onRefresh, onRetry } =
+    usePaginatedList({ query, getItems });
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
   const error = getQueryError(query);
   if (error !== null) {
-    return <ErrorState animated error={error} onRetry={onRefresh} testID={suffix('error')} />;
+    return <ErrorState animated error={error} onRetry={onRetry} testID={suffix('error')} />;
   }
   if (query.isPending) {
     return loadingComponent ?? <ListShimmer testID={suffix('loading')} />;
+  }
+
+  let footer: ReactElement | null = null;
+  if (query.isFetchingNextPage) {
+    footer = <ListLoadingMore testID={suffix('loading-more')} />;
+  } else if (nextPageError !== null) {
+    footer = (
+      <LoadFailed error={nextPageError} onRetry={onNextPage} testID={suffix('load-failed')} />
+    );
   }
 
   return (
@@ -53,7 +65,9 @@ export function PaginatedList<TItem, TPage>({
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       refreshing={isRefreshing}
-      onRefresh={onRefresh}
+      onRefresh={() => {
+        void onRefresh();
+      }}
       maintainVisibleContentPosition={KEEP_POSITION}
       // Above a search field, the first tap must open the row instead of only closing the keyboard.
       keyboardShouldPersistTaps="handled"
@@ -69,9 +83,7 @@ export function PaginatedList<TItem, TPage>({
           />
         )
       }
-      ListFooterComponent={
-        query.isFetchingNextPage ? <ListLoadingMore testID={suffix('loading-more')} /> : null
-      }
+      ListFooterComponent={footer}
     />
   );
 }

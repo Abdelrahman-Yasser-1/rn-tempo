@@ -119,9 +119,13 @@
   "loader": {
     "label": "Chargement"
   },
+  "loadFailed": {
+    "title": "Chargement impossible"
+  },
   "mapPicker": {
     "coordinates": "{{latitude}}, {{longitude}}",
     "mapLabel": "Carte",
+    "notFound": "Votre position est introuvable. Déplacez la carte pour choisir un lieu.",
     "openSettings": "Ouvrir les réglages",
     "permissionDenied": "Autorisez l'accès à la position dans les Réglages pour aller là où vous êtes.",
     "placeholder": "Choisissez un lieu",
@@ -155,7 +159,8 @@
     "label": "Code à {{total}} chiffres"
   },
   "paginatedList": {
-    "emptyTitle": "Rien à afficher"
+    "emptyTitle": "Rien à afficher",
+    "refreshFailed": "Actualisation impossible"
   },
   "pagination": {
     "next": "Page suivante",
