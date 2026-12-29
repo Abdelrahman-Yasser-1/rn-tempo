@@ -7,6 +7,8 @@ import { tokenStore, type AuthTokens } from '@services/secure-storage/tokenStore
 export type AuthStatus = 'unknown' | 'signedIn' | 'signedOut';
 
 export type AuthState = {
+  /** Changes at sign-out so late writes cannot populate a later session. */
+  sessionVersion: number;
   status: AuthStatus;
   user: User | null;
   /** Deep link opened while signed out; resumed after login (contract C12). */
@@ -20,6 +22,7 @@ export type AuthState = {
 // Deliberately not persisted: status is derived at bootstrap from the keychain token + /auth/me,
 // and tokens live only in the token store (never in Zustand or MMKV).
 export const useAuthStore = create<AuthState>()((set) => ({
+  sessionVersion: 0,
   status: 'unknown',
   user: null,
   pendingLink: null,
@@ -31,7 +34,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   signOut: async () => {
     // State first so navigation leaves protected screens immediately, then wipe secrets and caches.
-    set({ status: 'signedOut', user: null, pendingLink: null });
+    set(({ sessionVersion }) => ({
+      sessionVersion: sessionVersion + 1,
+      status: 'signedOut',
+      user: null,
+      pendingLink: null,
+    }));
     queryClient.clear();
     await tokenStore.clear();
   },

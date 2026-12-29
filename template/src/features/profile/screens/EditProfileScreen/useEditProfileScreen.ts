@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { useCurrentUser } from '@features/auth';
@@ -23,13 +24,23 @@ export function useEditProfileScreen() {
     },
   });
 
-  const submit = handleSubmit((values) => {
-    // The cache updates optimistically, so go back right away; a failure rolls it back with a toast.
-    updateProfile.mutate(values);
-    navigation.goBack();
-  });
-
+  const savingRef = useRef(false);
   const onSubmit = () => {
+    const submit = handleSubmit((values) => {
+      if (savingRef.current) {
+        return;
+      }
+      savingRef.current = true;
+      updateProfile.mutate(values, {
+        onSuccess: () => {
+          navigation.goBack();
+        },
+        onSettled: () => {
+          savingRef.current = false;
+        },
+      });
+    });
+
     void submit();
   };
 
