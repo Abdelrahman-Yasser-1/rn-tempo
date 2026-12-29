@@ -1,0 +1,31 @@
+---
+title: "ADR-041: Buttons are black, and the brand colour is an accent"
+description: Why primary is ink in every palette, and why both phones have the same corners.
+---
+
+- Status: accepted. Replaces the corners of each platform in [ADR-037](/docs/adr/037-shape-roles).
+- Date: 2026-12-29
+
+## Context
+
+Green was the colour of every button, switch, link, icon and chosen thing. With so much of it, nothing stood out, and rows with coloured squares made it worse. The owner asked for a simpler and smoother look, chose it from a preview, and wants it on both phones.
+
+## Decision
+
+- **`primary` is ink:** black in the light theme, white in the dark one, the same in every palette. Parts that already used `primary` follow.
+- **`accent` is the colour of the brand,** for small things: a dot for something unread, a drawing, the logo. `link` stays the brand colour as text. `spark` is the second colour of the logo.
+- **`hero` is a dark card with white text (`onHero`)** in both themes. A card in `primary` would be a white slab in the dark.
+- **The greys have no blue in them,** and all palettes share them. A palette is now three colours.
+- **One set of corners for both phones.** The roles of `theme.shapes` stay, and there is a new one, `hero`.
+- **The outline of a field is decoration.** The field is seen by its fill, and its label is always there. WCAG asks for 3:1 only where the outline is needed to find the control. Checkboxes, radio buttons and switches keep theirs.
+
+## Consequences
+
+- A part of your own that used `primary` to show the brand needs `accent`.
+- In the dark, `primary` is white. Whatever lies on it must use `onPrimary`, never a fixed white.
+- An Android phone no longer has the corners of Material 3. The ripple, the date picker and other parts of the system stay.
+
+## Alternatives
+
+- **Keep `primary` green and add a token for black buttons:** every component would have to choose between the two, and new ones would choose wrong.
+- **A grey with a tint in each palette:** the pages of ocean, forest and sunset looked dirty next to white cards.
