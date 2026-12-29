@@ -5,9 +5,10 @@ import {
 import { CommonActions } from '@react-navigation/native';
 import { use } from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { TabBarItem } from './TabBarItem';
+import { TAB_RESIZE, TabBarItem } from './TabBarItem';
 
 /** Between the bar and the edge of the screen, or the buttons of the system. */
 const EDGE = 24;
@@ -54,7 +55,7 @@ export function FloatingTabBar({
         reportHeight?.(nativeEvent.layout.height);
       }}
     >
-      <View accessibilityRole="tablist" style={styles.bar}>
+      <Animated.View layout={TAB_RESIZE} accessibilityRole="tablist" style={styles.bar}>
         {state.routes.map((route, index) => {
           const isFocused = index === state.index;
           const options = descriptors[route.key]?.options;
@@ -71,7 +72,7 @@ export function FloatingTabBar({
             />
           );
         })}
-      </View>
+      </Animated.View>
     </View>
   );
 }
