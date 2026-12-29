@@ -135,7 +135,7 @@ describe('useOtpScreen', () => {
     expect(mockNavigation.reset).not.toHaveBeenCalled();
   });
 
-  test('a request failure maps to the generic message and clears the code', async () => {
+  test('AC-3: a request failure keeps the code for retry', async () => {
     server.use(
       http.post('*/auth/otp/verify', () => HttpResponse.json({ message: 'boom' }, { status: 500 })),
     );
@@ -154,7 +154,7 @@ describe('useOtpScreen', () => {
         'Something went wrong on our side. Please try again later.',
       );
     });
-    expect(result.current.code).toBe('');
+    expect(result.current.code).toBe('123456');
   });
 
   test('resend restarts the cooldown with the server value and clears a rejected code', async () => {
@@ -200,4 +200,48 @@ describe('useOtpScreen', () => {
 
     expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
   });
+});
+
+test('AC-3: a successful resend clears an earlier verification failure', async () => {
+  server.use(
+    http.post('*/auth/otp/verify', () => HttpResponse.error()),
+    http.post('*/auth/otp/resend', () => HttpResponse.json({ success: true, retryAfterSec: 5 })),
+  );
+  const { result } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
+  await actAsync(() => {
+    result.current.onComplete('123456');
+  });
+  await waitFor(() => {
+    expect(result.current.errorMessage).toBeDefined();
+  });
+  await actAsync(() => {
+    result.current.onResend();
+  });
+  await waitFor(() => {
+    expect(result.current.cooldownRemaining).toBeLessThanOrEqual(5);
+  });
+  expect(result.current.errorMessage).toBeUndefined();
+});
+
+test('AC-3: two completions and a resend together only verify once', async () => {
+  const requests: string[] = [];
+  server.use(
+    http.post('*/auth/otp/:action', ({ params }) => {
+      requests.push(String(params.action));
+      return HttpResponse.json({ success: false, retryAfterSec: 5 });
+    }),
+  );
+  const { result, queryClient } = await renderHookWithProviders(() => useOtpScreen(validRoute()));
+  await actAsync(() => {
+    result.current.onComplete('123456');
+    result.current.onComplete('123456');
+    result.current.onResend();
+  });
+  await waitFor(() => {
+    expect(requests.length).toBeGreaterThan(0);
+  });
+  await waitFor(() => {
+    expect(queryClient.isMutating()).toBe(0);
+  });
+  expect(requests).toEqual(['verify']);
 });

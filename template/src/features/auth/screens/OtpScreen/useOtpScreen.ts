@@ -1,6 +1,6 @@
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useResendOtpMutation, useVerifyOtpMutation } from '@features/auth/api/mutations';
@@ -30,6 +30,7 @@ export function useOtpScreen(route: OtpRoute) {
   // A fresh object per (re)start, so the effect below also re-runs when the length is unchanged.
   const [cooldown, setCooldown] = useState({ seconds: OTP_RESEND_SECONDS });
   const { remaining, isRunning, start, reset } = useCountdown(cooldown.seconds);
+  const busyRef = useRef(false);
   const verify = useVerifyOtpMutation();
   const resend = useResendOtpMutation();
 
@@ -45,6 +46,11 @@ export function useOtpScreen(route: OtpRoute) {
   }, [cooldown, reset, start]);
 
   const onComplete = (value: string) => {
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    resend.reset();
     setIsCodeRejected(false);
     verify.mutate(
       { target, code: value, purpose },
@@ -64,19 +70,27 @@ export function useOtpScreen(route: OtpRoute) {
           toast.show({ type: 'success', title: t('otp.registeredTitle') });
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
-        onError: () => {
-          setCode('');
+        onSettled: () => {
+          busyRef.current = false;
         },
       },
     );
   };
 
   const onResend = () => {
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    verify.reset();
+    setIsCodeRejected(false);
     resend.mutate(
       { target, purpose },
       {
+        onSettled: () => {
+          busyRef.current = false;
+        },
         onSuccess: ({ retryAfterSec }) => {
-          setIsCodeRejected(false);
           setCode('');
           setCooldown({ seconds: retryAfterSec });
         },
@@ -103,7 +117,18 @@ export function useOtpScreen(route: OtpRoute) {
     isResending: resend.isPending,
     isCooldownRunning: isRunning,
     cooldownRemaining: remaining,
-    onChangeCode: setCode,
+    onChangeCode: (value: string) => {
+      setIsCodeRejected(false);
+      if (verify.isError) {
+        verify.reset();
+      }
+      setCode(value);
+    },
+    onRetry: verify.isError
+      ? () => {
+          onComplete(code);
+        }
+      : undefined,
     onComplete,
     onResend,
     onBack: navigation.goBack,

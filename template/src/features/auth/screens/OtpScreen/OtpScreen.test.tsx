@@ -173,3 +173,29 @@ describe('OtpScreen', () => {
     expect(screen.queryByText('Enter the code')).not.toBeOnTheScreen();
   });
 });
+
+test('AC-4: verification shows progress and a failed request can retry the entered code', async () => {
+  let release: () => void = jest.fn();
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.post('*/auth/otp/verify', async () => {
+      await gate;
+      return HttpResponse.error();
+    }),
+  );
+  await renderOtp('register');
+  await fireEvent.changeText(codeField(), '123456');
+  try {
+    expect(await screen.findByRole('progressbar')).toBeOnTheScreen();
+  } finally {
+    release();
+  }
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  server.use(http.post('*/auth/otp/verify', () => HttpResponse.json({ success: true })));
+  await fireEvent.press(retry);
+  await waitFor(() => {
+    expect(mockNavigation.reset).toHaveBeenCalled();
+  });
+});
