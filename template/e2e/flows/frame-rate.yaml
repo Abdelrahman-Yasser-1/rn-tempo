@@ -142,36 +142,27 @@ tags:
     env:
       ACTION: Scroll a list
 
-- tapOn:
-    id: items-list.create-button
-- extendedWaitUntil:
-    visible:
-      id: item-create-screen
-    timeout: 5000
-- scrollUntilVisible:
-    element:
-      id: item-create.tags-select
-    timeout: 20000
 - runFlow: ../subflows/measure-start.yaml
 - repeat:
     times: 3
     commands:
       - tapOn:
-          id: item-create.tags-select
+          id: items-list.sort-button
           waitToSettleTimeoutMs: 50
       - tapOn:
-          id: item-create.tags-select.close
+          id: items-list.sort-sheet.close
           waitToSettleTimeoutMs: 50
 - runFlow:
     file: ../subflows/measure-stop.yaml
     env:
       ACTION: Open and close a sheet
 
-- scrollUntilVisible:
-    element:
-      id: item-create.title-input
-    direction: UP
-    timeout: 20000
+- tapOn:
+    id: items-list.create-button
+- extendedWaitUntil:
+    visible:
+      id: item-create-screen
+    timeout: 5000
 - tapOn:
     id: item-create.title-input
 - inputText: Frame rate
@@ -181,39 +172,24 @@ tags:
 - runFlow: ../subflows/hide-keyboard.yaml
 - scrollUntilVisible:
     element:
-      id: item-create.description-input
-    timeout: 20000
-- tapOn:
-    id: item-create.description-input
-- inputText: Made by the frame rate flow
-- runFlow: ../subflows/hide-keyboard.yaml
-- scrollUntilVisible:
-    element:
       id: item-create.category-input
     timeout: 20000
 - tapOn:
     id: item-create.category-input
 - inputText: tests
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - runFlow: ../subflows/hide-keyboard.yaml
-      - scrollUntilVisible:
-          element:
-            id: item-create.submit-button
-          timeout: 20000
-      - runFlow: ../subflows/measure-start.yaml
-      - tapOn:
-          id: item-create.submit-button
-          waitToSettleTimeoutMs: 50
-# On iOS the keyboard covers the button, and its Done key sends the form.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - runFlow: ../subflows/measure-start.yaml
-      - pressKey: Enter
+- runFlow: ../subflows/hide-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      id: item-create.description-input
+    timeout: 20000
+- tapOn:
+    id: item-create.description-input
+- inputText: Made by the frame rate flow
+# The button stays above the keyboard.
+- runFlow: ../subflows/measure-start.yaml
+- tapOn:
+    id: item-create.submit-button
+    waitToSettleTimeoutMs: 50
 - extendedWaitUntil:
     visible:
       id: toast.success

@@ -46,9 +46,7 @@ tags:
     id: item-edit.title-input
 - eraseText: 60
 - inputText: Green kettle
-# On the iPhone the keyboard stays open over the button, and Maestro calls that visible.
-- runFlow: ../subflows/hide-keyboard.yaml
-- scroll
+# The button stays above the keyboard.
 - tapOn:
     id: item-edit.submit-button
 - extendedWaitUntil:

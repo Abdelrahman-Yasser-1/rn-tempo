@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { FieldPair } from '@features/items/components/FieldPair';
+import { TagsField } from '@features/items/components/TagsField';
 import { ATTACHMENT_MAX_MB } from '@features/items/constants'; // @tempo-feature:file-picker
 import {
   Button,
@@ -12,7 +14,6 @@ import {
   // @tempo-feature:maps:start
   FormMapPicker,
   // @tempo-feature:maps:end
-  FormMultiSelect,
   FormNumberInput,
   FormTextField,
   FormTimeSlot,
@@ -33,6 +34,21 @@ export function ItemCreateScreen() {
       keyboardAware
       contentContainerStyle={styles.content}
       header={<Header title={t('create.title')} onBack={vm.onBack} testID="item-create.header" />}
+      footer={
+        vm.isEnabled
+          ? {
+              main: (
+                <Button
+                  title={t('create.submit')}
+                  fullWidth
+                  loading={vm.isPending}
+                  onPress={vm.onSubmit}
+                  testID="item-create.submit-button"
+                />
+              ),
+            }
+          : undefined
+      }
       testID="item-create-screen"
     >
       <View style={styles.body}>
@@ -45,13 +61,34 @@ export function ItemCreateScreen() {
               returnKeyType="next"
               testID="item-create.title-input"
             />
+            <FieldPair
+              first={
+                <FormTextField
+                  control={vm.control}
+                  name="price"
+                  label={t('create.price')}
+                  keyboardType="decimal-pad"
+                  returnKeyType="next"
+                  testID="item-create.price-input"
+                />
+              }
+              second={
+                <FormNumberInput
+                  control={vm.control}
+                  name="quantity"
+                  label={t('create.quantity')}
+                  min={1}
+                  testID="item-create.quantity-input"
+                />
+              }
+            />
             <FormTextField
               control={vm.control}
-              name="price"
-              label={t('create.price')}
-              keyboardType="decimal-pad"
+              name="category"
+              label={t('create.category')}
+              autoCapitalize="none"
               returnKeyType="next"
-              testID="item-create.price-input"
+              testID="item-create.category-input"
             />
             <FormTextField
               control={vm.control}
@@ -60,30 +97,7 @@ export function ItemCreateScreen() {
               multiline
               testID="item-create.description-input"
             />
-            <FormTextField
-              control={vm.control}
-              name="category"
-              label={t('create.category')}
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={vm.onSubmit}
-              testID="item-create.category-input"
-            />
-            <FormNumberInput
-              control={vm.control}
-              name="quantity"
-              label={t('create.quantity')}
-              min={1}
-              testID="item-create.quantity-input"
-            />
-            <FormMultiSelect
-              control={vm.control}
-              name="tags"
-              label={t('create.tags')}
-              subLabel={t('create.optional')}
-              options={vm.tagOptions}
-              testID="item-create.tags-select"
-            />
+            <TagsField control={vm.control} options={vm.tagOptions} testID="item-create.tags" />
             <FormDatePicker
               control={vm.control}
               name="availableFrom"
@@ -119,13 +133,6 @@ export function ItemCreateScreen() {
               testID="item-create.pickup-location"
             />
             {/* @tempo-feature:maps:end */}
-            <Button
-              title={t('create.submit')}
-              fullWidth
-              loading={vm.isPending}
-              onPress={vm.onSubmit}
-              testID="item-create.submit-button"
-            />
           </>
         ) : (
           <EmptyState
