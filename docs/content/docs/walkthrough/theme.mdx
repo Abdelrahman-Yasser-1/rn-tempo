@@ -20,8 +20,8 @@ A theme is one object with every visual value of the app: colors, spacing, corne
 A token is a name for a value. It says what a color is for, not what it looks like:
 
 1. `palette.ts` has `sa[600]`, a green.
-2. `tokens.ts` says that `primary` is `sa[600]` in light mode and `sa[400]` in dark mode.
-3. Your component uses `theme.colors.primary` and is right in both.
+2. `tokens.ts` says that `accent` is `sa[600]` in light mode and `sa[400]` in dark mode.
+3. Your component uses `theme.colors.accent` and is right in both.
 
 <DoDont>
   <Dont reason="Stays the same in dark mode and in the other palettes.">

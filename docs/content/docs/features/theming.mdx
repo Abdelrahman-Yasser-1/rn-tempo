@@ -40,35 +40,47 @@ setPalette("ocean");
 
 - `background` is the page. `surface` is what lies on it: cards, rows, fields and sheets. In every variant `surface` is lighter than `background`, so a part can be seen without an outline.
 - `surfaceVariant` is for a part that stands back, such as the track of a segmented control.
-- `primary` fills buttons. For the brand colour as text use `link`, which can be read on both.
+- `primary` is ink: black in the light, white in the dark, the same in every palette. It fills buttons and whatever is chosen or on. What lies on it is `onPrimary`, never a fixed white.
+- `hero` is a large dark card, dark in both themes, with `onHero` on it.
+
+## The brand is an accent
+
+A palette changes three colours and nothing else:
+
+- `accent`, for small things: the dot of an unread message, a drawing, the logo.
+- `link`, the same colour a little darker, for text.
+- `spark`, the second colour of the logo. It is decoration only, never text.
+
+The reasons are in [ADR-041](/docs/adr/041-ink-and-a-small-accent).
 
 ## Corners
 
-Name what a corner belongs to, and the platform decides how round it is:
+Name what a corner belongs to. Both phones get the same one:
 
 ```tsx
 card: { borderRadius: theme.shapes.card }
 ```
 
-| Role | iPhone | Android |
-| --- | --- | --- |
-| `control`: buttons | full | full |
-| `field`: inputs and pickers | 14 | 12 |
-| `chip` | full | 8 |
-| `check`: checkboxes | 6 | 4 |
-| `group`: a grouped list | 26 | 16 |
-| `row`: between two rows of a group | 0 | 4 |
-| `card` | 26 | 16 |
-| `media`: small pictures | 12 | 12 |
-| `tile`: the colored icon of a row | 8 | full |
-| `sheet` | 34 | 28 |
-| `dialog` | 34 | 28 |
+| Role | Corner |
+| --- | --- |
+| `control`: buttons | full |
+| `chip` | full |
+| `field`: inputs and pickers | 20 |
+| `check`: checkboxes | 8 |
+| `group`: a grouped list | 28 |
+| `row`: between two rows of a group | 0 |
+| `card` | 28 |
+| `media`: pictures in rows and cards | 20 |
+| `tile`: the square behind a logo or a large icon | 24 |
+| `hero`: the large card of Home | 32 |
+| `sheet` | 38 |
+| `dialog` | 32 |
 
-The numbers are in `src/theme/shapes.ts`. Use `theme.radii` only for something without a role. The reasons are in [ADR-037](/docs/adr/037-shape-roles).
+A picture lies 8 from the edge of its card, so 20 inside 28 keeps the two corners parallel. The numbers are in `src/theme/shapes.ts`. Use `theme.radii` only for something without a role.
 
 ## Control boundaries
 
-Use `borderStrong` when an outline or track identifies an enabled control: WCAG 2.2 SC 1.4.11 requires at least 3:1 contrast with adjacent colours, which the theme tests check against `background`, `surface` and `surfaceVariant`. Use `border` for decorative card edges and separators, which do not identify controls and can stay subtle.
+Use `borderStrong` when an outline or track identifies an enabled control: WCAG 2.2 SC 1.4.11 requires at least 3:1 contrast with adjacent colours, which the theme tests check against `background`, `surface` and `surfaceVariant`. Use `border` for decorative edges and separators. That includes the line around a field: the field is seen by its fill and its label, and gets a ring in `focus` while it is in use.
 
 ## Old stored values
 
@@ -83,11 +95,11 @@ All eight are registered in Unistyles as `light`, `dark`, `oceanLight`, `oceanDa
 
 ## Add or change a palette
 
-1. Add the primitives under `palette.brands.<name>` in `src/theme/palette.ts`: a `primary` scale (50 to 950), an `accent` (400 and 700) and a `tint` neutral (50, 100, 200, 800, 900, 950).
-2. Add the name to `PALETTE_NAMES` and to `paletteColors` in `src/theme/tokens.ts`, built with the `brandLight` and `brandDark` helpers.
+1. Add the primitives under `palette.brands.<name>` in `src/theme/palette.ts`: a `primary` scale (50 to 950) and a `spark`.
+2. Add the name to `PALETTE_NAMES` and to `paletteColors` in `src/theme/tokens.ts`, built with the `brandColors` helper. It takes 700 and 800 of the scale for the light theme and 400 for the dark one.
 3. Add `<name>Light` and `<name>Dark` to `ThemeKey` in `src/theme/themes.ts`, and the `theme.palette.<name>` strings to the settings locale files.
 
-`tokens.test.ts` checks every variant against WCAG AA: 4.5:1 for text pairs such as `onPrimary` on `primary`, and 3:1 for the focus colour and the primary colour on the background and surface. A new palette fails the tests until its colours pass.
+`tokens.test.ts` checks every variant against WCAG AA: 4.5:1 for text pairs such as `link` on `background`, and 3:1 for `accent` on the page, on content and on a hero. It also checks that the palettes differ in nothing else. A new palette fails the tests until its colours pass.
 
 ## Storybook
 

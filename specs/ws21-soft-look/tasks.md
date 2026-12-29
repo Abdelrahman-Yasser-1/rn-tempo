@@ -2,10 +2,10 @@
 
 One branch and one PR for each phase (amendment 52). The docs of a phase ship with it (amendment 53).
 
-## Phase A: theme (`ws21/a-soft-look`)
-- [ ] T21.A1 (AC-1, AC-2) Greys without blue, ink as `primary`, `accent`, `spark`, `hero`. ADR-041.
-- [ ] T21.A2 (AC-2, AC-3) Buttons, and every part that would lose its state in black and white.
-- [ ] T21.A3 (AC-4) One set of corners, larger titles.
+## Phase A: theme (`ws21/a-theme`)
+- [x] T21.A1 (AC-1, AC-2) Greys without blue, ink as `primary`, `accent`, `spark`, `hero`. ADR-041.
+- [x] T21.A2 (AC-2, AC-3) Buttons, and every part that would lose its state in black and white.
+- [x] T21.A3 (AC-4) One set of corners, larger titles.
 
 ## Phase B: components (`ws21/b-components`)
 - [ ] T21.B1 (AC-3) Buttons, icon buttons, chips, fields and pickers in their new size.
