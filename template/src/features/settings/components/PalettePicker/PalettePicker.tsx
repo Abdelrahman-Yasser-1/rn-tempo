@@ -27,7 +27,7 @@ function Preview() {
 
   return (
     <View style={styles.preview(isRtl)}>
-      <View style={styles.logo}>
+      <View style={styles.logo(isRtl)}>
         <Logo width={LOGO} color="accent" />
       </View>
     </View>
