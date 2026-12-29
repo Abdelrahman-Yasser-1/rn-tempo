@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthLayout } from '@features/auth/components/AuthLayout';
 import { OTP_LENGTH } from '@features/auth/constants';
 import type { AuthStackParamList } from '@navigation/types';
-import { Button, OtpInput } from '@shared/components';
+import { Button, Loader, OtpInput } from '@shared/components';
 
 import { useOtpScreen } from './useOtpScreen';
 
@@ -31,10 +31,18 @@ export function OtpScreen({ route }: OtpScreenProps) {
         onComplete={vm.onComplete}
         length={OTP_LENGTH}
         autoFocus
-        disabled={vm.isVerifying}
+        disabled={vm.isVerifying || vm.isResending}
         errorText={vm.errorMessage}
         testID="otp.input"
       />
+      {vm.isVerifying && <Loader size="sm" />}
+      {vm.onRetry && (
+        <Button
+          title={t('errorState.retry', { ns: 'common' })}
+          onPress={vm.onRetry}
+          testID="otp.retry-button"
+        />
+      )}
       <Button
         variant="secondary"
         size="sm"
@@ -43,7 +51,7 @@ export function OtpScreen({ route }: OtpScreenProps) {
             ? t('otp.resendIn', { seconds: vm.cooldownRemaining })
             : t('otp.resend')
         }
-        disabled={vm.isCooldownRunning}
+        disabled={vm.isCooldownRunning || vm.isVerifying}
         loading={vm.isResending}
         onPress={vm.onResend}
         testID="otp.resend-button"

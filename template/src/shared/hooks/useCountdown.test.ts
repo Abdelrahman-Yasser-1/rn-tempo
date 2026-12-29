@@ -22,6 +22,15 @@ describe('useCountdown', () => {
     jest.useRealTimers();
   });
 
+  it('AC-4: time spent suspended counts towards the resend delay', async () => {
+    const { result } = await renderHook(() => useCountdown(60));
+    await actAsync(() => {
+      result.current.start();
+    });
+    jest.setSystemTime(Date.now() + 60000);
+    await tick(1);
+    expect(result.current.remaining).toBe(0);
+  });
   it('starts idle at the full duration', async () => {
     const { result } = await renderHook(() => useCountdown(3));
     expect(result.current.remaining).toBe(3);

@@ -39,6 +39,8 @@ Screens never navigate to Home after sign-in. They change the status, and the ro
 | One-time code | `Otp` | `POST /auth/otp/verify`, `POST /auth/otp/resend` |
 | New password | `ResetPassword` | `POST /auth/reset-password` |
 
+While the app checks a code, it shows progress and pauses resend. If the request fails, tap **Try again** to send the same code. If the code is wrong, enter a new one. The resend timer counts time in the background.
+
 After sign-up, a right code leads back to Login. After "Forgot password", it leads to the screen for the new password.
 
 - **Tokens** are saved in the Keychain or Keystore by `tokenStore` (`src/services/secure-storage`). They are never in the store or in MMKV.
