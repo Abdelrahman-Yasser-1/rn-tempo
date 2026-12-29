@@ -11,6 +11,14 @@ export const styles = StyleSheet.create((theme) => ({
     paddingStart: theme.spacing.gutter,
     paddingBottom: theme.spacing.md,
   },
+  // As high as the row of chips, so the list below stays where it is.
+  waiting: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    height: theme.spacing.xxxl + theme.spacing.xs,
+    paddingVertical: theme.spacing.xs,
+    overflow: 'hidden',
+  },
   // In line with the text inside the field above.
   count: {
     paddingHorizontal: theme.spacing.xl,

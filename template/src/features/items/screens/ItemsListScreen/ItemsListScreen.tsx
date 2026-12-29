@@ -7,12 +7,15 @@ import { ITEM_SORTS } from '@features/items/constants';
 import type { Item, ItemsPage } from '@features/items/types';
 import { categoryLabel } from '@features/items/utils/categories';
 import {
+  Bone,
   EmptyState,
   FilterBar,
   Header,
   Icon,
+  Loader,
   PaginatedList,
   Screen,
+  Skeleton,
   Text,
   TextField,
 } from '@shared/components';
@@ -22,6 +25,9 @@ import { styles } from './styles';
 import { useItemsListScreen } from './useItemsListScreen';
 
 const getItems = (page: ItemsPage) => page.products;
+/** Widths of the chips that are still to come. */
+const WAITING_CHIPS = [88, 104, 112, 96];
+
 const getItemKey = (item: Item) => String(item.id);
 
 export function ItemsListScreen() {
@@ -65,13 +71,26 @@ export function ItemsListScreen() {
           onChangeText={vm.onSearchChange}
           placeholder={t('list.searchPlaceholder')}
           accessibilityLabel={t('list.searchLabel')}
-          left={<Icon name="search" color="textSecondary" />}
+          left={
+            vm.isSearching ? <Loader size="sm" /> : <Icon name="search" color="textSecondary" />
+          }
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
           testID="items-list.search-input"
         />
       </View>
+      {vm.areCategoriesLoading && (
+        <View style={styles.categories}>
+          <Skeleton testID="items-list.categories-loading">
+            <View style={styles.waiting}>
+              {WAITING_CHIPS.map((width) => (
+                <Bone key={width} width={width} height="100%" radius="full" />
+              ))}
+            </View>
+          </Skeleton>
+        </View>
+      )}
       {vm.categories.length > 0 && (
         <View style={styles.categories} testID="items-list.categories-row">
           <FilterBar
