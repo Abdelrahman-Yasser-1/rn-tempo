@@ -23,6 +23,14 @@ yarn install
 
 See `specs/PLAN.md` for the full plan and `AGENTS.md` for contributor and AI-agent rules.
 
+## Contributors
+
+- [Abdelrahman Yasser](https://github.com/Abdelrahman-Yasser-1), owner
+- [Claude](https://github.com/claude), AI agent by Anthropic
+- [Codex](https://github.com/codex), AI agent by OpenAI
+
+Commits name the agents that worked on them as co-authors.
+
 ## License
 
 MIT
