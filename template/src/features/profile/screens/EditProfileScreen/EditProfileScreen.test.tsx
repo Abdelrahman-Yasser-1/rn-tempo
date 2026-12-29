@@ -139,7 +139,7 @@ describe('EditProfileScreen', () => {
     });
   });
 
-  test('AC-3: a failed save rolls the cache and user back and shows an error toast', async () => {
+  test('AC-4: a failed save rolls the cache and user back and shows an error toast', async () => {
     server.use(
       http.put('*/users/:id', () => HttpResponse.json({ message: 'boom' }, { status: 500 })),
     );
