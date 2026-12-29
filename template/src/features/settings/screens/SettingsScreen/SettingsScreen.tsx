@@ -12,6 +12,7 @@ import {
   Icon,
   ListGroup,
   ListGroupRow,
+  LoadFailed,
   ListItem,
   Screen,
   UserCard,
@@ -41,18 +42,22 @@ export function SettingsScreen() {
       header={<Header title={t('title')} testID="settings.header" />}
       testID="settings-screen"
     >
-      <ListGroup>
-        <ListGroupRow>
-          <UserCard
-            name={vm.fullName}
-            meta={vm.email ? [vm.email] : []}
-            avatarSource={vm.avatar}
-            trailing={<Icon name="chevron-right" size={18} color="textSecondary" />}
-            onPress={vm.onPerson}
-            testID="settings.person"
-          />
-        </ListGroupRow>
-      </ListGroup>
+      {vm.userError ? (
+        <LoadFailed error={vm.userError} onRetry={vm.onRetryUser} />
+      ) : (
+        <ListGroup>
+          <ListGroupRow>
+            <UserCard
+              name={vm.fullName}
+              meta={vm.email ? [vm.email] : []}
+              avatarSource={vm.avatar}
+              trailing={<Icon name="chevron-right" size={18} color="textSecondary" />}
+              onPress={vm.onPerson}
+              testID="settings.person"
+            />
+          </ListGroupRow>
+        </ListGroup>
+      )}
       <ListGroup title={t('groups.preferences')}>
         {/* @tempo-feature:push-notifications:start */}
         <NotificationsRow />

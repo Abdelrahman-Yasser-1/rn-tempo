@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import { Linking, Share } from 'react-native';
@@ -216,4 +217,15 @@ describe('SettingsScreen', () => {
     });
     expect(useAuthStore.getState().user).toBeNull();
   });
+});
+
+test('AC-4: offers a retry when the user is missing offline', async () => {
+  useAuthStore.setState({ status: 'signedIn', user: null });
+  try {
+    onlineManager.setOnline(false);
+    await renderWithProviders(<SettingsScreen />);
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+  } finally {
+    onlineManager.setOnline(true);
+  }
 });
