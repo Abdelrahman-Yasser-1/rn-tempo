@@ -64,7 +64,7 @@ export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
   const isHeaderFloating = hasHeader && isScrolling && isGlass;
   const safeTop = safeAreaEdges.includes('top') ? safeArea.top : 0;
   const top = isHeaderFloating ? safeTop + headerHeight : 0;
-  const bottom = isScrolling && safeAreaEdges.includes('bottom') ? safeArea.bottom : 0;
+  const bottom = safeAreaEdges.includes('bottom') ? safeArea.bottom : 0;
 
   return {
     largeTitle,
@@ -79,9 +79,11 @@ export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
       setHeaderHeight(nativeEvent.layout.height);
     },
     edges: safeAreaEdges.filter(
-      (edge) => !(edge === 'bottom' && preset !== 'fixed') && !(edge === 'top' && isHeaderFloating),
+      (edge) => edge !== 'bottom' && !(edge === 'top' && isHeaderFloating),
     ),
-    insets: { top, bottom, safeTop },
+    insets: { top, bottom: isScrolling ? bottom : 0, safeTop },
+    // From JS, because the native view knows nothing about the floating tab bar of Android.
+    fixedBottom: preset === 'fixed' ? bottom : 0,
     // iOS adds the safe area to the indicator by itself, but knows nothing about our header.
     indicatorInsets: { top: isHeaderFloating ? headerHeight : 0 },
   };

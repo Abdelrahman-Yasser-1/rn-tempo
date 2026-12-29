@@ -38,17 +38,20 @@ describe('useScreen', () => {
     const { result } = await setup({});
     expect(result.current.edges).toEqual(['top']);
     expect(result.current.insets.bottom).toBe(BOTTOM);
+    expect(result.current.fixedBottom).toBe(0);
   });
 
   it('AC-G-5: leaves the end of a list to the list', async () => {
     const { result } = await setup({ preset: 'list' });
     expect(result.current.edges).toEqual(['top']);
     expect(result.current.insets.bottom).toBe(0);
+    expect(result.current.fixedBottom).toBe(0);
   });
 
   it('insets a fixed screen on every edge it asks for', async () => {
     const { result } = await setup({ preset: 'fixed', isGlass: true });
-    expect(result.current.edges).toEqual(['top', 'bottom']);
+    expect(result.current.edges).toEqual(['top']);
+    expect(result.current.fixedBottom).toBe(BOTTOM);
     expect(result.current.isHeaderFloating).toBe(false);
   });
 

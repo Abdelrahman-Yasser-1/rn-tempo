@@ -2,10 +2,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { i18n } from '@services/i18n/i18n';
 
-import { ITEM_PADDING, MaterialTabBar } from './MaterialTabBar';
+import { FloatingTabBar } from './FloatingTabBar';
 import { createHomeStack, createProfileStack, createSettingsStack } from './stacks';
-import { PILL, TabIcon } from './TabIcon';
-import { TabLabel } from './TabLabel';
+import { TabIcon } from './TabIcon';
 import { TabSafeArea } from './TabSafeArea';
 
 /**
@@ -14,17 +13,8 @@ import { TabSafeArea } from './TabSafeArea';
  */
 export function createMainTabs() {
   return createBottomTabNavigator({
-    tabBar: (props) => <MaterialTabBar {...props} />,
-    screenOptions: {
-      headerShown: false,
-      // Beside the icon, where the library puts it on wide screens, there is no room for the pill.
-      tabBarLabelPosition: 'below-icon',
-      tabBarIconStyle: { width: PILL.width, height: PILL.height },
-      tabBarItemStyle: { paddingVertical: ITEM_PADDING },
-      tabBarLabel: ({ focused: isFocused, children }) => (
-        <TabLabel isFocused={isFocused}>{children}</TabLabel>
-      ),
-    },
+    tabBar: (props) => <FloatingTabBar {...props} />,
+    screenOptions: { headerShown: false },
     screenLayout: ({ children }) => <TabSafeArea>{children}</TabSafeArea>,
     screens: {
       HomeTab: {
@@ -32,7 +22,9 @@ export function createMainTabs() {
         options: () => ({
           title: i18n.t('tabs.home', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.home',
-          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="home" isFocused={isFocused} />,
+          tabBarIcon: ({ focused: isFocused, size }) => (
+            <TabIcon name="home" isFocused={isFocused} size={size} />
+          ),
         }),
       },
       ProfileTab: {
@@ -40,7 +32,9 @@ export function createMainTabs() {
         options: () => ({
           title: i18n.t('tabs.profile', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.profile',
-          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="user" isFocused={isFocused} />,
+          tabBarIcon: ({ focused: isFocused, size }) => (
+            <TabIcon name="user" isFocused={isFocused} size={size} />
+          ),
         }),
       },
       SettingsTab: {
@@ -48,7 +42,9 @@ export function createMainTabs() {
         options: () => ({
           title: i18n.t('tabs.settings', { ns: 'app' }),
           tabBarButtonTestID: 'tabs.settings',
-          tabBarIcon: ({ focused: isFocused }) => <TabIcon name="settings" isFocused={isFocused} />,
+          tabBarIcon: ({ focused: isFocused, size }) => (
+            <TabIcon name="settings" isFocused={isFocused} size={size} />
+          ),
         }),
       },
     },

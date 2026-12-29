@@ -111,7 +111,10 @@ export function Screen({
       testID={testID}
       edges={edges}
       // This view is not one of Unistyles, so a `ScopedTheme` reaches it only through the hook.
-      style={[styles.root, { backgroundColor: theme.colors.background }]}
+      style={[
+        styles.root,
+        { backgroundColor: theme.colors.background, paddingBottom: vm.fixedBottom },
+      ]}
     >
       <StatusBar barStyle={barStyleFor(statusBarStyle, theme.name)} />
       {header !== undefined && (

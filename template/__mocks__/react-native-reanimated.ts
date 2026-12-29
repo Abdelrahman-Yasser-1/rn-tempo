@@ -69,6 +69,11 @@ export function useFrameCallback(callback: (frame: FrameInfo) => void, shouldSta
   return frameCallback;
 }
 
+/** Views come, go and change size at once, so the builders of those animations do nothing. */
+const animationBuilder = { duration: () => animationBuilder };
+export const FadeIn = animationBuilder;
+export const LinearTransition = animationBuilder;
+
 /** Ends at once: the callback runs before the value is set. */
 export function withTiming<T>(
   toValue: T,
