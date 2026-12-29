@@ -160,6 +160,11 @@ tags:
       - tapOn:
           id: items-list.sort-sheet.close
           waitToSettleTimeoutMs: 50
+      # The dark page behind the sheet takes the taps until it is gone.
+      - extendedWaitUntil:
+          notVisible:
+            id: items-list.sort-sheet
+          timeout: 5000
 - runFlow:
     file: ../subflows/measure-stop.yaml
     env:
