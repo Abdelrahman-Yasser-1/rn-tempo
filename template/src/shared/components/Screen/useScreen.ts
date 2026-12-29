@@ -130,7 +130,5 @@ export function useScreen({
     },
     // From JS, because the native view knows nothing about the floating tab bar of Android.
     fixedBottom: preset === 'fixed' ? bottom : 0,
-    // iOS adds the safe area to the indicator by itself, but knows nothing about our header.
-    indicatorInsets: { top: isHeaderFloating ? headerHeight : 0 },
   };
 }
