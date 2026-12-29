@@ -49,14 +49,14 @@ function useNotificationRows(language: string) {
     isLoadingMore: hasNextPage && !isError,
     listQuery: {
       data,
-      // A list that is on the screen stays there when loading it again fails.
-      error: data === undefined ? query.error : null,
+      error: query.error,
       fetchStatus: query.fetchStatus,
       isPending: query.isPending,
       // Only for a pull: the list also loads again by itself, and that needs no spinner.
       isRefetching: isRefreshing,
       isPlaceholderData: query.isPlaceholderData,
       isFetchingNextPage: query.isFetchingNextPage,
+      isFetchNextPageError: query.isFetchNextPageError,
       hasNextPage,
       fetchNextPage,
       refetch: async () => {

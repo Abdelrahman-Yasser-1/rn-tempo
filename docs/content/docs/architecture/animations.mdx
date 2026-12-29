@@ -23,7 +23,7 @@ An empty screen names its animation, and a failed one picks `error` or `offline`
 <ErrorState animated error={getQueryError(query)} onRetry={query.refetch} />
 ```
 
-Without a connection a request waits instead of failing, and the screen would look as if it loads forever. `getQueryError` (`@services/http/queryError`) turns that into the error `offline` belongs to. `PaginatedList` does it by itself.
+Without a connection a request waits instead of failing, and the screen would look as if it loads forever. `getQueryError` (`@services/http/queryError`) turns that into the error `offline` belongs to. When there is something to show it returns `null`, so a failed refresh takes nothing away. `PaginatedList` does it by itself.
 
 Without `animation` or `animated` they show an icon. Keep the icon in a small sheet, and where the app itself may be broken.
 

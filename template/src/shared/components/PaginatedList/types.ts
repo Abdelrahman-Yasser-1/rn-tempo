@@ -12,6 +12,7 @@ export type PaginatedQuery<TPage> = Pick<
   | 'isRefetching'
   | 'isPlaceholderData'
   | 'isFetchingNextPage'
+  | 'isFetchNextPageError'
   | 'hasNextPage'
   | 'fetchNextPage'
   | 'refetch'
@@ -28,6 +29,6 @@ export type PaginatedListProps<TItem, TPage> = Readonly<{
   ListEmptyComponent?: ReactElement;
   /** Shown while the first page loads; defaults to a ListShimmer. */
   loadingComponent?: ReactElement;
-  /** Parts: `${testID}.loading`, `.error`, `.empty`, `.loading-more` and `.list`. */
+  /** Parts: `${testID}.loading`, `.error`, `.empty`, `.loading-more`, `.load-failed` and `.list`. */
   testID?: string;
 }>;

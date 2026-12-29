@@ -1,12 +1,20 @@
-import type { InfiniteData } from '@tanstack/react-query';
+import { onlineManager, type InfiniteData } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { toast } from '@services/toast/toast';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { PaginatedList } from './PaginatedList';
 import type { PaginatedQuery } from './types';
+
+const showError = jest.spyOn(toast, 'error').mockImplementation();
+
+afterEach(() => {
+  showError.mockClear();
+  onlineManager.setOnline(true);
+});
 
 type Page = Readonly<{ rows: readonly string[] }>;
 
@@ -23,9 +31,10 @@ function makeQuery(overrides: Partial<PaginatedQuery<Page>> = {}): PaginatedQuer
     isRefetching: false,
     isPlaceholderData: false,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     hasNextPage: true,
     fetchNextPage: jest.fn(),
-    refetch: jest.fn(),
+    refetch: jest.fn().mockResolvedValue({ isError: false }),
     ...overrides,
   };
 }
@@ -102,8 +111,10 @@ describe('PaginatedList', () => {
   });
 
   it('shows the error state and retries through refetch', async () => {
-    const refetch = jest.fn();
-    const { user } = await renderList(makeQuery({ error: new Error('boom'), refetch }));
+    const refetch = jest.fn().mockResolvedValue({ isError: true });
+    const { user } = await renderList(
+      makeQuery({ data: undefined, error: new Error('boom'), refetch }),
+    );
     await user.press(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
@@ -136,10 +147,53 @@ describe('PaginatedList', () => {
     expect(screen.getByText('Custom loading')).toBeOnTheScreen();
   });
 
-  it('shows the error state instead of the list and keeps loaded pages out of it', async () => {
+  it('AC-1: keeps the rows when loading them again fails', async () => {
     await renderList(makeQuery({ error: new Error('boom') }));
-    expect(screen.getByText('Something went wrong')).toBeOnTheScreen();
-    expect(screen.queryByText('Alpha')).not.toBeOnTheScreen();
+    expect(screen.getByText('Alpha')).toBeOnTheScreen();
+    expect(screen.queryByText('Something went wrong')).not.toBeOnTheScreen();
+  });
+
+  it('AC-1: says so when a pull to refresh fails', async () => {
+    const refetch = jest.fn().mockResolvedValue({ isError: true, error: new Error('boom') });
+    await renderList(makeQuery({ refetch }));
+    await fireEvent(screen.getByText('Alpha'), 'refresh');
+    await settle();
+    expect(showError).toHaveBeenCalledWith('Could not refresh', expect.anything());
+  });
+
+  it('AC-1: says that there is no connection when somebody pulls to refresh offline', async () => {
+    onlineManager.setOnline(false);
+    const refetch = jest.fn();
+    await renderList(makeQuery({ refetch }));
+    await fireEvent(screen.getByText('Alpha'), 'refresh');
+    expect(showError).toHaveBeenCalledWith('No internet connection', expect.anything());
+    expect(refetch).not.toHaveBeenCalled();
+  });
+
+  it('AC-2: offers to try again under the rows when the next page fails', async () => {
+    const fetchNextPage = jest.fn();
+    const { user } = await renderList(
+      makeQuery({ error: new Error('boom'), isFetchNextPageError: true, fetchNextPage }),
+    );
+    expect(screen.getByText('Alpha')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { isFetchNextPageError: true, error: new Error('boom') },
+    { fetchStatus: 'paused' as const },
+  ])('AC-2: does not ask again by itself for a page that did not come (%j)', async (state) => {
+    const fetchNextPage = jest.fn();
+    await renderList(makeQuery({ ...state, fetchNextPage }));
+    await fireEvent(screen.getByText('Alpha'), 'endReached');
+    expect(fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('AC-2: says that the next page waits for a connection', async () => {
+    await renderList(makeQuery({ fetchStatus: 'paused' }));
+    expect(screen.getByText('No internet connection')).toBeOnTheScreen();
+    expect(screen.getByText('Alpha')).toBeOnTheScreen();
   });
 
   it('shows a custom empty component instead of the default', async () => {
@@ -185,10 +239,12 @@ describe('PaginatedList', () => {
   });
 
   it('refetches on pull to refresh', async () => {
-    const refetch = jest.fn();
+    const refetch = jest.fn().mockResolvedValue({ isError: false });
     await renderList(makeQuery({ refetch }));
     await fireEvent(screen.getByText('Alpha'), 'refresh');
+    await settle();
     expect(refetch).toHaveBeenCalledTimes(1);
+    expect(showError).not.toHaveBeenCalled();
   });
 
   it('shows the footer loader only while the next page is loading', async () => {

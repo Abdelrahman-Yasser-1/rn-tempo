@@ -119,9 +119,13 @@
   "loader": {
     "label": "Cargando"
   },
+  "loadFailed": {
+    "title": "No se pudo cargar"
+  },
   "mapPicker": {
     "coordinates": "{{latitude}}, {{longitude}}",
     "mapLabel": "Mapa",
+    "notFound": "No se encontró tu ubicación. Mueve el mapa para elegir un lugar.",
     "openSettings": "Abrir ajustes",
     "permissionDenied": "Permite el acceso a la ubicación en Ajustes para ir a donde estás.",
     "placeholder": "Elige una ubicación",
@@ -155,7 +159,8 @@
     "label": "Código de {{total}} dígitos"
   },
   "paginatedList": {
-    "emptyTitle": "Nada que mostrar"
+    "emptyTitle": "Nada que mostrar",
+    "refreshFailed": "No se pudo actualizar"
   },
   "pagination": {
     "next": "Página siguiente",

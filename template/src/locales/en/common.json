@@ -119,9 +119,13 @@
   "loader": {
     "label": "Loading"
   },
+  "loadFailed": {
+    "title": "Could not load"
+  },
   "mapPicker": {
     "coordinates": "{{latitude}}, {{longitude}}",
     "mapLabel": "Map",
+    "notFound": "Your location was not found. Move the map to choose a place.",
     "openSettings": "Open settings",
     "permissionDenied": "Allow location access in Settings to jump to where you are.",
     "placeholder": "Choose a location",
@@ -155,7 +159,8 @@
     "label": "Code with {{total}} digits"
   },
   "paginatedList": {
-    "emptyTitle": "Nothing to show"
+    "emptyTitle": "Nothing to show",
+    "refreshFailed": "Could not refresh"
   },
   "pagination": {
     "next": "Next page",

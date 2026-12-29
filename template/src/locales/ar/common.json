@@ -119,9 +119,13 @@
   "loader": {
     "label": "جارٍ التحميل"
   },
+  "loadFailed": {
+    "title": "تعذّر التحميل"
+  },
   "mapPicker": {
     "coordinates": "{{latitude}}، {{longitude}}",
     "mapLabel": "الخريطة",
+    "notFound": "تعذّر العثور على موقعك. حرّك الخريطة لاختيار مكان.",
     "openSettings": "فتح الإعدادات",
     "permissionDenied": "اسمح بالوصول إلى الموقع من الإعدادات للانتقال إلى موقعك.",
     "placeholder": "اختر موقعًا",
@@ -155,7 +159,8 @@
     "label": "رمز من {{total}} أرقام"
   },
   "paginatedList": {
-    "emptyTitle": "لا يوجد شيء لعرضه"
+    "emptyTitle": "لا يوجد شيء لعرضه",
+    "refreshFailed": "تعذّر التحديث"
   },
   "pagination": {
     "next": "الصفحة التالية",

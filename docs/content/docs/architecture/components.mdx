@@ -55,12 +55,13 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, also when it waits for a connection, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. It belongs in a `<Screen preset="list">`. |
+| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, also when it waits for a connection, an empty state, paging at the end of the list and pull-to-refresh. The footer shows that the next page loads, or that it failed. Rows that are on the screen stay there when a refresh fails. It belongs in a `<Screen preset="list">`. |
 | `Pagination` | Page picker with previous/next arrows (they mirror in Arabic) and ellipses over skipped pages. |
 | `ListGroup` | Rows that belong together, under their name: one white card without lines. A `note` explains them below. |
 | `ListGroupRow` | A row of a `ListGroup` for what is not a `ListItem`: a switch, a radio button, a person. |
 | `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`, red with `destructive`. `value` is a short answer at its end, such as the language in use. |
 | `ListItemContent` | The inside of a list row: leading slot (icon, avatar or image), title with subtitle and meta in one of three layouts, and a trailing slot (chevron, switch, text or badge). |
+| `LoadFailed` | One part of a screen that could not load: a short text and "Try again". For the end of a list or a block between others; a whole screen uses `ErrorState`. |
 | `ListLoadingMore` | Footer of a paged list while the next page loads: a small spinner announced as a busy progress bar named "Loading more". |
 | `FilterBar` | Row of selectable filter chips with an optional filter button (and active-count badge) at the start. |
 | `KeyValueRow` | One label/value pair, side by side or stacked. |
