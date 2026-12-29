@@ -43,7 +43,7 @@ The app reads `themes` from the answer of [`GET /app-config`](/docs/features/fea
 ```
 
 - **`id`** decides what happens. `default`, `sapphire`, `amber` and `orchid` change that theme and its name. Any other id adds a theme.
-- **`name`** needs `en`. The app shows it in every language that has no name of its own.
+- **`name`** needs `en`. The app uses English for missing translations. Use two lowercase letters per language and 1–40 characters per name after trimming. Arabic text works directly. Leave out bidirectional control marks and zero-width spaces.
 - **`ink`** is the color of the buttons and the main text in the light theme.
 - **`spark`** is a small light color that lies on the large card.
 - **`accent`, `link` and `container`** are for the active parts, text that can be tapped, and quiet backgrounds.
@@ -51,7 +51,9 @@ The app reads `themes` from the answer of [`GET /app-config`](/docs/features/fea
 
 Colors are `#RRGGBB`. The page, the cards, the greys, and the colors of success and failure stay as they are.
 
-With the [server of the template](/docs/server), an admin replaces the list with `PUT /admin/themes` and the body `{ "themes": [] }`. The portal has no page for it yet.
+With the [server of the template](/docs/server), an admin with `config:write` replaces the list with `PUT /admin/themes`. Send up to eight unique ids. Send `{ "themes": [] }` to clear the list. Each save records the old and new lists in the audit log. The portal has no page for it yet.
+
+The app examines the first eight entries. If a custom server repeats an id, the last structurally valid copy takes the first copy's place. The app checks contrast in light and dark, including pressed button labels, dial codes on selected rows and the logo spark at both ends of the gradient.
 
 ## When a theme shows
 
@@ -61,10 +63,10 @@ The app keeps the last answer on the phone and shows it at every start, also wit
 | --- | --- |
 | No connection, or the server fails | Keeps the themes it has |
 | The server sends no themes any more | Goes back to its own |
-| The chosen theme is gone | Shows the default |
+| The chosen theme is gone | Shows the default and restores the choice if it returns before you pick another |
 | One theme has a mistake | Leaves out that one, and logs why |
 | A text could not be read on its background | Leaves out that theme, and logs which colors |
-| More than three new themes | Shows the first three |
+| More than three new themes | Shows the first three that pass validation |
 
 A mistake in a theme never costs the rest of the answer, such as the flags and the version check.
 

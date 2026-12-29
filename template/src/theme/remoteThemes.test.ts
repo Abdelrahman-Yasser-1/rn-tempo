@@ -105,3 +105,26 @@ test('AC-15: a theme that is gone has its own colours again, and no palette', as
   expect(await names('en')).toEqual({});
   expect(paletteOfId('rose')).toBeUndefined();
 });
+
+test('AC-14: protects the selected country dial code', () => {
+  const good = theme('rose');
+  for (const mode of ['light', 'dark'] as const) {
+    const container = mode === 'light' ? '#aaaabb' : '#666666';
+    expect(showRemoteThemes([{ ...good, [mode]: { ...good[mode], container } }])).toEqual([
+      expect.stringContaining(mode + ': textSecondary cannot be read on primaryContainer'),
+    ]);
+  }
+});
+test('AC-14: checks the spark against the gradient end', () => {
+  const good = theme('rose');
+  expect(
+    showRemoteThemes([{ ...good, spark: '#999999', dark: { ...good.dark, heroTo: '#555555' } }]),
+  ).toEqual([expect.stringContaining('spark cannot be read on heroTo')]);
+});
+
+test('AC-14: dark onColor text stays readable while pressed', () => {
+  const good = theme('rose');
+  expect(
+    showRemoteThemes([{ ...good, dark: { ...good.dark, hero: '#666666', accent: '#ffffff' } }]),
+  ).toEqual([expect.stringContaining('dark: hero cannot be read on a pressed button')]);
+});

@@ -57,6 +57,8 @@ A review of every query, change and picture found:
 - **AC-15** Themes of the server work at the next start without a connection and without a flash. Only an answer of the server takes one away. Who had chosen it gets the default.
 - **AC-16** Without the module, or when the server sends no themes, nothing changes.
 
+For AC-13 to AC-16, `PUT /admin/themes` requires `config:write`, replaces up to eight unique entries atomically and records the change in the audit log. The app examines the first eight entries, with the last structurally valid occurrence of each id winning. Names require English, have 1–40 characters after trimming and exclude bidirectional controls and zero-width spaces. The app checks both modes, including selected country dial codes, pressed button labels and the logo spark at both gradient stops. The saved id survives a fallback to default, so it works again if the theme returns before another selection.
+
 ## Contracts
 
 - **C6** (phase C): the names of the palettes, and `primary`, `hero` and their pairs differ for each palette. An ADR says why.

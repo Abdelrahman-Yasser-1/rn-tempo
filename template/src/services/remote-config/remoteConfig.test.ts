@@ -29,6 +29,11 @@ beforeAll(async () => {
 
 describe('fetchAppConfig', () => {
   // @tempo-feature:remote-themes:start
+  test('AC-16: the schema without the module drops themes and keeps the gate and flags', () => {
+    const older = AppConfigSchema.omit({ themes: true });
+    expect(older.parse({ ...remote, themes: [{ id: 'rose' }] })).toEqual(remote);
+  });
+
   test('AC-14: a wrong theme does not cost the rest of the configuration', async () => {
     server.use(http.get(url, () => HttpResponse.json({ ...remote, themes: 'wrong' })));
 

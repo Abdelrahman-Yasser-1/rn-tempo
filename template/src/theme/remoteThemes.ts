@@ -2,7 +2,7 @@ import { UnistylesRuntime } from 'react-native-unistyles';
 import { create } from 'zustand';
 
 import { contrast } from './contrast';
-import type { Brand } from './palette';
+import { palette as primitives, type Brand } from './palette';
 import { themeKey } from './themes';
 import {
   brandColors,
@@ -28,6 +28,8 @@ const useShownStore = create<{ shown: readonly Shown[] }>(() => ({ shown: [] }))
 const PAIRS: readonly (readonly [keyof ColorTokens, keyof ColorTokens, number])[] = [
   ['onPrimary', 'primary', 4.5],
   ['onPrimaryContainer', 'primaryContainer', 4.5],
+  ['textSecondary', 'primaryContainer', 4.5],
+  ['textPrimary', 'border', 4.5],
   ['textPrimary', 'background', 4.5],
   ['textPrimary', 'surface', 4.5],
   ['textPrimary', 'surfaceVariant', 4.5],
@@ -44,15 +46,21 @@ const PAIRS: readonly (readonly [keyof ColorTokens, keyof ColorTokens, number])[
   ['accent', 'hero', 3],
   ['accent', 'heroTo', 3],
   ['spark', 'hero', 3],
+  ['spark', 'heroFrom', 3],
+  ['spark', 'heroTo', 3],
 ];
 
 const unreadable = (brand: Brand): string[] => {
   const colors = brandColors(brand);
-  return (['light', 'dark'] as const).flatMap((mode) =>
-    PAIRS.filter(
+  // The pressed onColor button uses gray[300] in both modes (buttonVariants.ts).
+  return (['light', 'dark'] as const).flatMap((mode) => [
+    ...(contrast(colors[mode].hero, primitives.gray[300]) < 4.5
+      ? [`${mode}: hero cannot be read on a pressed button`]
+      : []),
+    ...PAIRS.filter(
       ([front, back, least]) => contrast(colors[mode][front], colors[mode][back]) < least,
     ).map(([front, back]) => `${mode}: ${front} cannot be read on ${back}`),
-  );
+  ]);
 };
 
 /** Gives a palette other colours, or its own again. The rest of the theme stays, such as the text size. */

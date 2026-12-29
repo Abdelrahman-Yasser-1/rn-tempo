@@ -25,6 +25,9 @@ The owner wants to change the themes of an app, or add one, without a release. I
 - `app.palette` stores the id of a theme and not its place, because the place can change.
 - The start has one more step, `remote-themes`, after the configuration. A failure in it does not stop the app.
 - An older version of the app ignores `themes`.
+- The admin endpoint accepts up to eight unique ids. The app checks only the first eight entries to bound startup validation and logging. A repeated id keeps its first position and last structurally valid value.
+- Reject bidirectional controls and zero-width spaces on admin writes and when the app reads a theme. The server can still read and repair older records so a bad label cannot block flags or version checks.
+- The app checks contrast in both modes, including the dial code on selected rows, pressed buttons and the logo spark at both gradient stops. A missing choice uses the default without erasing the saved id.
 
 ## Alternatives
 
