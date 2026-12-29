@@ -37,7 +37,7 @@ describe('loadManifests', () => {
     const defaults = defaultFeatures(loaded);
     expect(defaults).toEqual(expect.arrayContaining(['app-icons', 'app-lock', 'notification-center', 'help-center', 'samples', 'cms', 'file-picker']));
     // Only for some apps, or useless without an account at another company.
-    for (const optional of ['dynamic-forms', 'webview', 'maps', 'firebase-core', 'push-notifications', 'crashlytics']) expect(defaults).not.toContain(optional);
+    for (const optional of ['dynamic-forms', 'webview', 'maps', 'firebase-core', 'push-notifications', 'crashlytics', 'remote-themes']) expect(defaults).not.toContain(optional);
   });
 
   it('describes cms as a module that owns its code, locales and env keys', async () => {

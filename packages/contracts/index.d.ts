@@ -20,7 +20,8 @@ export type FeatureName =
   | 'app-lock'
   | 'notification-center'
   | 'help-center'
-  | 'cms';
+  | 'cms'
+  | 'remote-themes';
 
 export declare const FEATURE_NAMES: readonly FeatureName[];
 

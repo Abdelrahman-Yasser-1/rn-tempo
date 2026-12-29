@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/@rn-tempo/contracts/schemas/feature-manifest.schema.json",
+  "name": "remote-themes",
+  "title": "Themes from the server",
+  "description": "Let the app configuration change the color themes, or add up to three.",
+  "defaultEnabled": false,
+  "requires": [],
+  "conflicts": [],
+  "deleteGlobs": [
+    "src/services/remote-themes/**",
+    "src/theme/remoteThemes{,.test}.ts",
+    "src/app/bootstrap/remoteThemes{,.test}.ts"
+  ],
+  "dependencies": [],
+  "devDependencies": [],
+  "envKeys": [],
+  "jsonPatches": [],
+  "postRemove": [],
+  "docs": "/docs/features/remote-themes"
+}
