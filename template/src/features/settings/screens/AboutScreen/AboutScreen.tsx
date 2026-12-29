@@ -25,23 +25,19 @@ export function AboutScreen() {
       <ListGroup>
         <ListItem
           title={t('about.version')}
-          subtitle={APP_VERSION}
+          value={APP_VERSION}
           onPress={vm.onVersionPress}
           testID="about.version"
         />
-        <ListItem
-          title={t('about.environment')}
-          subtitle={ENV.APP_ENV}
-          testID="about.environment"
-        />
+        <ListItem title={t('about.environment')} value={ENV.APP_ENV} testID="about.environment" />
         <ListItem
           title={t('about.reactNative')}
-          subtitle={REACT_NATIVE_VERSION}
+          value={REACT_NATIVE_VERSION}
           testID="about.react-native"
         />
         <ListItem
           title={t('about.os')}
-          subtitle={`${Platform.OS} ${String(Platform.Version)}`}
+          value={`${Platform.OS} ${String(Platform.Version)}`}
           testID="about.os"
         />
       </ListGroup>

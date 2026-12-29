@@ -47,7 +47,7 @@ export function SettingsScreen() {
             name={vm.fullName}
             meta={vm.email ? [vm.email] : []}
             avatarSource={vm.avatar}
-            trailing={<Icon name="chevron-right" color="textSecondary" />}
+            trailing={<Icon name="chevron-right" size={18} color="textSecondary" />}
             onPress={vm.onPerson}
             testID="settings.person"
           />
@@ -62,7 +62,7 @@ export function SettingsScreen() {
         {/* @tempo-feature:notification-center:end */}
         <ListItem
           title={t('language.title')}
-          subtitle={getNativeName(vm.language)}
+          value={getNativeName(vm.language)}
           leading={{ type: 'icon', name: 'globe' }}
           showChevron
           accessibilityRole="button"
@@ -71,7 +71,7 @@ export function SettingsScreen() {
         />
         <ListItem
           title={t('theme.title')}
-          subtitle={themeNames[vm.mode]}
+          value={themeNames[vm.mode]}
           leading={{ type: 'icon', name: 'moon' }}
           showChevron
           accessibilityRole="button"
@@ -81,7 +81,7 @@ export function SettingsScreen() {
         {/* @tempo-feature:app-icons:start */}
         <ListItem
           title={t('appIcon.title')}
-          subtitle={vm.appIconLabel}
+          value={vm.appIconLabel}
           leading={{ type: 'icon', name: 'apps' }}
           showChevron
           accessibilityRole="button"
@@ -91,7 +91,7 @@ export function SettingsScreen() {
         {/* @tempo-feature:app-icons:end */}
         <ListItem
           title={t('textSize.title')}
-          subtitle={textSizeNames[vm.fontScaleId]}
+          value={textSizeNames[vm.fontScaleId]}
           leading={{ type: 'icon', name: 'abc' }}
           showChevron
           accessibilityRole="button"
@@ -116,6 +116,7 @@ export function SettingsScreen() {
           title={t('deleteAccount.title', { ns: 'account' })}
           leading={{ type: 'icon', name: 'user-x' }}
           showChevron
+          destructive
           accessibilityRole="button"
           onPress={vm.onDeleteAccount}
           testID="settings.delete-account"
