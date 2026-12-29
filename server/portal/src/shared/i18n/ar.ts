@@ -318,6 +318,7 @@ export const ar: Texts<typeof en> = {
       notification: { send: 'أرسل إشعارًا', 'take-back': 'سحب إشعارًا' },
       support: { close: 'حدد رسالة كمنتهية', reopen: 'أعاد فتح رسالة' },
       config: { update: 'غيّر إعدادات التطبيق' },
+      themes: { update: 'غيّر سمات التطبيق' },
       flags: { update: 'غيّر مفاتيح الميزات' },
       admin: {
         'sign-in': 'سجّل الدخول',

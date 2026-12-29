@@ -319,6 +319,7 @@ export const en = {
       notification: { send: 'Sent a notification', 'take-back': 'Took a notification back' },
       support: { close: 'Marked a message as done', reopen: 'Opened a message again' },
       config: { update: 'Changed the app settings' },
+      themes: { update: 'Changed the app themes' },
       flags: { update: 'Changed feature flags' },
       admin: {
         'sign-in': 'Signed in',
