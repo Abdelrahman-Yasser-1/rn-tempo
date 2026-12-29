@@ -45,7 +45,7 @@ export function Modal({
           style={styles.panel}
         >
           {title !== undefined && (
-            <Text variant="title" accessibilityRole="header">
+            <Text variant="h3" accessibilityRole="header">
               {title}
             </Text>
           )}

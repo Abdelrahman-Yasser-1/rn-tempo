@@ -9,7 +9,7 @@ export const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     padding: SEGMENT_INSET,
     borderRadius: theme.shapes.control,
-    backgroundColor: theme.colors.surfaceVariant,
+    backgroundColor: theme.colors.surface,
   },
   thumb: {
     position: 'absolute',
@@ -17,8 +17,7 @@ export const styles = StyleSheet.create((theme) => ({
     bottom: SEGMENT_INSET,
     start: SEGMENT_INSET,
     borderRadius: theme.shapes.control,
-    backgroundColor: theme.colors.surface,
-    boxShadow: theme.shadows.sm.boxShadow,
+    backgroundColor: theme.colors.primary,
   },
   segment: {
     flex: 1,
