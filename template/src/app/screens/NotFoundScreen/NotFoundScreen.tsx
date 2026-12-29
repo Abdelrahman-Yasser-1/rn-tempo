@@ -11,6 +11,7 @@ export function NotFoundScreen() {
 
   return (
     <MessageScreen
+      icon="search"
       message={t('notFound.message')}
       testID="not-found-screen"
       title={t('notFound.title')}

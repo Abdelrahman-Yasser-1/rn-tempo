@@ -12,6 +12,7 @@ export function StartupErrorScreen({ onRetry }: Readonly<Props>) {
 
   return (
     <MessageScreen
+      icon="alert-circle"
       message={t('startupError.message')}
       testID="startup-error-screen"
       title={t('startupError.title')}

@@ -24,7 +24,12 @@ export function SecurityErrorScreen({ reasons = [] }: Readonly<Props>) {
   const message = details === '' ? t('security.message') : `${t('security.message')}\n\n${details}`;
 
   return (
-    <MessageScreen message={message} testID="security-error-screen" title={t('security.title')}>
+    <MessageScreen
+      icon="shield-lock"
+      message={message}
+      testID="security-error-screen"
+      title={t('security.title')}
+    >
       {Platform.OS === 'android' && (
         <MessageButton
           label={t('security.closeButton')}

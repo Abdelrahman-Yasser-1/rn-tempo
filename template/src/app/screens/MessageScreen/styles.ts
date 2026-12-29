@@ -6,10 +6,10 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.spacing.xl,
-    gap: theme.spacing.lg,
+    gap: theme.spacing.sm,
   },
   actions: {
-    alignSelf: 'stretch',
+    alignItems: 'center',
     gap: theme.spacing.md,
     marginTop: theme.spacing.lg,
   },

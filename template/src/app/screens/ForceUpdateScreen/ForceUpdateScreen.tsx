@@ -9,6 +9,7 @@ export function ForceUpdateScreen() {
 
   return (
     <MessageScreen
+      icon="circle-arrow-up-filled"
       message={t('forceUpdate.message')}
       testID="force-update-screen"
       title={t('forceUpdate.title')}

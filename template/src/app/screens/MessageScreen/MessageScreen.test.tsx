@@ -8,7 +8,12 @@ describe('MessageScreen', () => {
   test('renders the title, message and a pressable action', async () => {
     const onPress = jest.fn();
     const { user } = await renderWithProviders(
-      <MessageScreen message="Something happened" testID="demo-screen" title="Heads up">
+      <MessageScreen
+        icon="alert-circle"
+        message="Something happened"
+        testID="demo-screen"
+        title="Heads up"
+      >
         <MessageButton label="Do it" onPress={onPress} testID="demo.action" />
       </MessageScreen>,
     );
@@ -20,7 +25,9 @@ describe('MessageScreen', () => {
   });
 
   test('renders no buttons without actions', async () => {
-    await renderWithProviders(<MessageScreen message="m" testID="demo-screen" title="t" />);
+    await renderWithProviders(
+      <MessageScreen icon="alert-circle" message="m" testID="demo-screen" title="t" />,
+    );
 
     expect(screen.queryByRole('button')).not.toBeOnTheScreen();
   });
