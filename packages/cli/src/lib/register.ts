@@ -5,7 +5,7 @@ import { pathExists } from './fs-utils.ts';
 
 export type RegisterOptions = {
   projectDir: string;
-  /** Stack name, e.g. `Home` (maps to `HomeStackParamList` and `createHomeStack`). */
+  /** Stack name, e.g. `Home` (maps to `HomeStackParamList` and `createHomeScreens`). */
   stack: string;
   /** Route name, e.g. `Balance`. */
   routeName: string;
@@ -151,13 +151,20 @@ function screenEntry(block: Block, routeName: string, component: string, withLin
   return `${routeName}: {\n${inner}screen: ${component},\n${inner}linking: LINK_PATHS.${routeName},\n${block.indent}  },`;
 }
 
+/**
+ * Where a screen can go, the best place first: the list of screens above the tabs, which have no
+ * tab bar, or else the navigator itself (`Auth`, and projects from before that list existed).
+ */
+const PLACES = ['Screens', 'Stack|Navigator'] as const;
+
 function addScreenToNavigator(
   text: string,
   options: RegisterOptions,
+  place: (typeof PLACES)[number],
   withLinking: boolean,
 ): { text: string; changed: boolean } | null {
   const { stack, routeName, component, importFrom } = options;
-  const fn = new RegExp(`function create${stack}(?:Stack|Navigator)\\s*\\([^)]*\\)[^{]*\\{`);
+  const fn = new RegExp(`function create${stack}(?:${place})\\s*\\([^)]*\\)[^{]*\\{`);
   const fnMatch = fn.exec(text);
   if (!fnMatch) return null;
   const rest = text.slice(fnMatch.index);
@@ -240,10 +247,11 @@ export async function registerRoute(options: RegisterOptions): Promise<RegisterR
     }
   }
 
-  for (const name of await navigatorFiles(projectDir)) {
+  const files = await navigatorFiles(projectDir);
+  for (const { place, name } of PLACES.flatMap((place) => files.map((name) => ({ place, name })))) {
     const rel = `${NAVIGATION_DIR}/${name}`;
     const file = path.join(projectDir, rel);
-    const result = addScreenToNavigator(await readFile(file, 'utf8'), options, linked);
+    const result = addScreenToNavigator(await readFile(file, 'utf8'), options, place, linked);
     if (result === null) continue;
     if (result.changed) {
       await save(rel, result.text);
