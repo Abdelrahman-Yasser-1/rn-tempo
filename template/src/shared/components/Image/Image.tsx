@@ -25,13 +25,16 @@ export function Image({
   height,
   radius,
   resizeMode = 'cover',
+  transparent: isTransparent = false,
   fallback,
   style,
   testID,
 }: ImageProps) {
   const { isLoading, hasFailed, onLoad, onError } = useImage(source);
   const isLabelled = accessibilityLabel !== undefined;
-  const hasShimmer = isLoading && (width === undefined || width >= SHIMMER_MIN_WIDTH);
+  const hasShimmer =
+    isLoading && !isTransparent && (width === undefined || width >= SHIMMER_MIN_WIDTH);
+  styles.useVariants({ transparent: isTransparent });
 
   return (
     <View

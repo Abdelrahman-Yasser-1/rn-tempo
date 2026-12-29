@@ -10,7 +10,12 @@ export const styles = StyleSheet.create((theme) => ({
     height: frame.height,
     borderRadius: frame.radius ? theme.radii[frame.radius] : undefined,
     overflow: 'hidden' as const,
-    backgroundColor: theme.colors.surfaceVariant,
+    variants: {
+      transparent: {
+        true: {},
+        false: { backgroundColor: theme.colors.surfaceVariant },
+      },
+    },
   }),
   image: {
     width: '100%' as const,
@@ -31,6 +36,11 @@ export const styles = StyleSheet.create((theme) => ({
     end: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surfaceVariant,
+    variants: {
+      transparent: {
+        true: {},
+        false: { backgroundColor: theme.colors.surfaceVariant },
+      },
+    },
   },
 }));

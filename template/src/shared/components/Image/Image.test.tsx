@@ -22,6 +22,17 @@ const queryHidden = (id: string) => screen.queryByTestId(id, { includeHiddenElem
 /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
 
 describe('Image', () => {
+  it('has no shimmer over a transparent picture, which stands on a color of its own', async () => {
+    const draw = (isTransparent: boolean) => (
+      <Image source={SOURCE} transparent={isTransparent} testID="pic" />
+    );
+    const { rerender } = await renderWithProviders(draw(true));
+    expect(queryHidden('pic.loading')).not.toBeOnTheScreen();
+
+    await rerender(draw(false));
+    expect(getHidden('pic.loading')).toBeOnTheScreen();
+  });
+
   it('is an informative image when given an accessibilityLabel', async () => {
     await renderWithProviders(<Image source={SOURCE} accessibilityLabel="Sunset" />);
     expect(screen.getByRole('image', { name: 'Sunset' })).toBeOnTheScreen();
