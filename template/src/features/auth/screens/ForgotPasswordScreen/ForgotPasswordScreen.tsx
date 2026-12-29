@@ -11,10 +11,18 @@ export function ForgotPasswordScreen() {
 
   return (
     <AuthLayout
-      headerTitle={t('header.forgotPassword')}
       onBack={vm.onBack}
       title={t('forgotPassword.title')}
       subtitle={t('forgotPassword.subtitle')}
+      action={
+        <Button
+          title={t('forgotPassword.submit')}
+          fullWidth
+          loading={vm.isPending}
+          onPress={vm.onSubmit}
+          testID="forgot-password.submit-button"
+        />
+      }
       testID="forgot-password-screen"
     >
       <FormTextField
@@ -30,13 +38,6 @@ export function ForgotPasswordScreen() {
         testID="forgot-password.email-input"
       />
       <FormError message={vm.errorMessage} testID="forgot-password.error" />
-      <Button
-        title={t('forgotPassword.submit')}
-        fullWidth
-        loading={vm.isPending}
-        onPress={vm.onSubmit}
-        testID="forgot-password.submit-button"
-      />
     </AuthLayout>
   );
 }

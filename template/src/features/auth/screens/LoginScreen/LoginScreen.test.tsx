@@ -132,7 +132,7 @@ describe('LoginScreen', () => {
   test('the forgot-password and create-account links navigate', async () => {
     const { user } = await renderLogin();
 
-    await user.press(screen.getByRole('button', { name: 'Forgot password?' }));
+    await user.press(screen.getByRole('link', { name: 'Forgot password?' }));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ForgotPassword');
 
     await user.press(screen.getByRole('button', { name: 'Create account' }));

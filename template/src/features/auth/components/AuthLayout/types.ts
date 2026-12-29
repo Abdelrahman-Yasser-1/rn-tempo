@@ -1,20 +1,16 @@
 import type { ReactNode } from 'react';
 
 export type AuthLayoutProps = Readonly<{
-  /** Shows a Header above the title with this text (the back button needs `onBack`). */
-  headerTitle?: string;
-  /** Back button of the Header; screens that are the stack root leave it out. */
+  /** Shows a back button. The first page of the stack leaves it out and gets the logo instead. */
   onBack?: () => void;
-  /** Logo or illustration shown above the title. */
-  logo?: ReactNode;
   title: string;
   subtitle?: string;
-  /** Form fields and buttons; stacked with the layout's gap. */
+  /** Form fields and hints; stacked with the layout's gap. */
   children?: ReactNode;
-  /** Secondary links or hints under the content. */
-  footer?: ReactNode;
-  /** Where the content stands. `top` is for a page whose keyboard is always open. */
-  placement?: 'center' | 'top';
+  /** The main button. It stays at the bottom, and above the keyboard while that is open. */
+  action?: ReactNode;
+  /** Buttons below the main one. The keyboard covers them. */
+  moreActions?: ReactNode;
   /** Screen root testID, `<screen-kebab>-screen` (C14); the header gets `<screen-kebab>.header`. */
   testID?: string;
 }>;

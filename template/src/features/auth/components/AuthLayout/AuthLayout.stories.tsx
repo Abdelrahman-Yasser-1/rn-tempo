@@ -12,12 +12,9 @@ const meta = {
   args: {
     title: 'Sign in',
     subtitle: 'Welcome back.',
-    children: (
-      <>
-        <TextField label="Username" value="" onChangeText={action('onChangeText')} />
-        <Button title="Sign in" fullWidth onPress={action('onPress')} />
-      </>
-    ),
+    children: <TextField label="Username" value="" onChangeText={action('onChangeText')} />,
+    action: <Button title="Sign in" fullWidth onPress={action('onPress')} />,
+    moreActions: <Button title="Create account" variant="secondary" fullWidth />,
   },
 } satisfies Meta<typeof AuthLayout>;
 
@@ -26,6 +23,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const WithHeader: Story = {
-  args: { headerTitle: 'Create account', onBack: action('onBack') },
+export const WithBackButton: Story = {
+  args: { title: 'Create account', onBack: action('onBack'), moreActions: undefined },
 };

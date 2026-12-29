@@ -14,24 +14,17 @@ export function RegisterScreen() {
 
   return (
     <AuthLayout
-      headerTitle={t('header.register')}
       onBack={vm.onBack}
       title={t('register.title')}
       subtitle={t('register.subtitle')}
-      footer={
-        <View style={styles.legal}>
-          <Text variant="bodySmall" color="textSecondary">
-            {t('register.legalNote')}
-          </Text>
-          <View style={styles.links}>
-            <Link href={ENV.TERMS_URL} testID="register.terms">
-              {t('legal.terms', { ns: 'common' })}
-            </Link>
-            <Link href={ENV.PRIVACY_POLICY_URL} testID="register.privacy-policy">
-              {t('legal.privacyPolicy', { ns: 'common' })}
-            </Link>
-          </View>
-        </View>
+      action={
+        <Button
+          title={t('register.submit')}
+          fullWidth
+          loading={vm.isPending}
+          onPress={vm.onSubmit}
+          testID="register.submit-button"
+        />
       }
       testID="register-screen"
     >
@@ -92,13 +85,19 @@ export function RegisterScreen() {
         testID="register.confirm-password-input"
       />
       <FormError message={vm.errorMessage} testID="register.error" />
-      <Button
-        title={t('register.submit')}
-        fullWidth
-        loading={vm.isPending}
-        onPress={vm.onSubmit}
-        testID="register.submit-button"
-      />
+      <View style={styles.legal}>
+        <Text variant="bodySmall" color="textSecondary">
+          {t('register.legalNote')}
+        </Text>
+        <View style={styles.links}>
+          <Link href={ENV.TERMS_URL} testID="register.terms">
+            {t('legal.terms', { ns: 'common' })}
+          </Link>
+          <Link href={ENV.PRIVACY_POLICY_URL} testID="register.privacy-policy">
+            {t('legal.privacyPolicy', { ns: 'common' })}
+          </Link>
+        </View>
+      </View>
     </AuthLayout>
   );
 }

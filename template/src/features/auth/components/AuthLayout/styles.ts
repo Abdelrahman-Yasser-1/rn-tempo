@@ -2,14 +2,20 @@ import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
   content: {
-    flexGrow: 1,
-    justifyContent: 'center',
     gap: theme.spacing.lg,
   },
-  top: {
-    justifyContent: 'flex-start',
+  // Where a page has a back button, the header takes most of this room.
+  first: {
+    paddingTop: theme.spacing.xxxl,
   },
-  logo: {
-    alignItems: 'center',
+  next: {
+    paddingTop: theme.spacing.lg,
+  },
+  titles: {
+    gap: theme.spacing.xs,
+    marginBottom: theme.spacing.md,
+  },
+  belowLogo: {
+    marginTop: theme.spacing.md,
   },
 }));

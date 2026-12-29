@@ -1,48 +1,47 @@
 import { View } from 'react-native';
 
-import { Header, Screen, Text } from '@shared/components';
+import { Header, Logo, Screen, Text } from '@shared/components';
 
 import { styles } from './styles';
 import type { AuthLayoutProps } from './types';
 
+const LOGO_SIZE = 76;
+
 /**
- * Shell of the sign-in family of screens: a keyboard-aware scrolling Screen with an optional
- * Header and logo, then the title and subtitle, the form content and a footer.
+ * Shell of the sign-in family of screens: the logo or a back button, a large title, the fields, and
+ * the buttons at the bottom, where a thumb reaches them. The main one stays above the keyboard.
  */
 export function AuthLayout({
-  headerTitle,
   onBack,
-  logo,
   title,
   subtitle,
   children,
-  footer,
-  placement = 'center',
+  action,
+  moreActions,
   testID,
 }: AuthLayoutProps) {
   const headerTestID = testID?.replace(/-screen$/, '.header');
-  const hasHeader = headerTitle !== undefined || onBack !== undefined;
 
   return (
     <Screen
       preset="scroll"
       keyboardAware
       padding="xl"
-      contentContainerStyle={[styles.content, placement === 'top' && styles.top]}
-      header={
-        hasHeader ? <Header title={headerTitle} onBack={onBack} testID={headerTestID} /> : undefined
-      }
+      contentContainerStyle={[styles.content, onBack === undefined ? styles.first : styles.next]}
+      header={onBack === undefined ? undefined : <Header onBack={onBack} testID={headerTestID} />}
+      footer={action === undefined ? undefined : { main: action, more: moreActions }}
       testID={testID}
     >
-      {logo !== undefined && <View style={styles.logo}>{logo}</View>}
-      <View>
-        <Text variant="h1" accessibilityRole="header">
+      {onBack === undefined && (
+        <Logo tile width={LOGO_SIZE} testID={testID?.replace(/-screen$/, '.logo')} />
+      )}
+      <View style={[styles.titles, onBack === undefined && styles.belowLogo]}>
+        <Text variant="display" accessibilityRole="header">
           {title}
         </Text>
         {subtitle !== undefined && subtitle !== '' && <Text color="textSecondary">{subtitle}</Text>}
       </View>
       {children}
-      {footer}
     </Screen>
   );
 }
