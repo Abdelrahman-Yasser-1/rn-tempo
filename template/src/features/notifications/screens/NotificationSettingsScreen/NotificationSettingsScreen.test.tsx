@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import { ENV } from '@config/env';
@@ -26,7 +27,25 @@ function serveSettings() {
 const renderScreen = () =>
   renderWithProviders(<NotificationSettingsScreen />, { authenticated: true });
 
+afterEach(async () => {
+  await act(() => {
+    onlineManager.setOnline(true);
+  });
+});
+
 describe('NotificationSettingsScreen', () => {
+  test('AC-9: says that there is no connection, and loads when it is back', async () => {
+    onlineManager.setOnline(false);
+    serveSettings();
+    await renderScreen();
+    expect(await screen.findByRole('header', { name: 'No internet connection' })).toBeOnTheScreen();
+
+    await act(() => {
+      onlineManager.setOnline(true);
+    });
+    expect(await screen.findByRole('switch', { name: 'News' })).toBeOnTheScreen();
+  });
+
   test('AC-9: the switch for news is saved', async () => {
     const saved = serveSettings();
     const { user } = await renderScreen();
@@ -56,7 +75,7 @@ describe('NotificationSettingsScreen', () => {
     expect(screen.queryByRole('switch')).not.toBeOnTheScreen();
 
     serveSettings();
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('switch', { name: 'News' })).toBeOnTheScreen();
   });

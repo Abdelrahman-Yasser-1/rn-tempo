@@ -205,7 +205,7 @@ describe('NotificationsScreen', () => {
 
     server.resetHandlers();
     serveNotifications([createNotification({ title: 'Here again' })]);
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await row(/Here again/)).toBeOnTheScreen();
   });

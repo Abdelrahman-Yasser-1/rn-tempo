@@ -35,7 +35,9 @@
     "tryAgain": "Try again"
   },
   "errorState": {
-    "retry": "Retry",
+    "offlineMessage": "Check your network and try again.",
+    "offlineTitle": "No internet connection",
+    "retry": "Try again",
     "title": "Something went wrong"
   },
   "field": {

@@ -172,7 +172,7 @@ describe('WhatsNewScreen', () => {
     const { user } = await renderWithProviders(<WhatsNewScreen />);
 
     expect(await screen.findByText('Something went wrong')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('header', { name: 'Welcome to Tempo' })).toBeOnTheScreen();
   });

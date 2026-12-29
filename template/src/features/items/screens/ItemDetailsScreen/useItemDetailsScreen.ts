@@ -6,6 +6,7 @@ import { useItemQuery } from '@features/items/api/queries';
 import { PRODUCT_PAGE_URL } from '@features/items/constants'; // @tempo-feature:webview
 import { navigationRef } from '@navigation/navigationRef'; // @tempo-feature:webview
 import type { HomeStackParamList } from '@navigation/types';
+import { getQueryError } from '@services/http/queryError';
 import { useLanguage } from '@services/i18n/useLanguage';
 import { useDisclosure, useFocusNotifyOnChangeProps } from '@shared/hooks';
 
@@ -15,10 +16,16 @@ export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemD
   const { itemId } = route.params;
   const { language } = useLanguage();
   const notifyOnChangeProps = useFocusNotifyOnChangeProps();
-  const { data, error, isError, refetch } = useItemQuery(itemId, {
+  const {
+    data,
+    error: queryError,
+    fetchStatus,
+    refetch,
+  } = useItemQuery(itemId, {
     notifyOnChangeProps,
   });
 
+  const error = getQueryError({ data, error: queryError, fetchStatus });
   const { mutate: deleteItem, isPending: isDeleting } = useDeleteItemMutation();
   const deleteDialog = useDisclosure();
 
@@ -49,7 +56,7 @@ export function useItemDetailsScreen(route: RouteProp<HomeStackParamList, 'ItemD
     language,
     data,
     error,
-    isError,
+    isError: error !== null,
     isDeleting,
     isDeleteVisible: deleteDialog.isOpen,
     onEdit,

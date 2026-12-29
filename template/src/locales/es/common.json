@@ -35,6 +35,8 @@
     "tryAgain": "Intentar de nuevo"
   },
   "errorState": {
+    "offlineMessage": "Comprueba tu red e inténtalo de nuevo.",
+    "offlineTitle": "Sin conexión a internet",
     "retry": "Reintentar",
     "title": "Algo salió mal"
   },

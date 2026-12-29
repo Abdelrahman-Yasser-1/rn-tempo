@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getQueryError } from '@services/http/queryError';
 import { EmptyState } from '@shared/components/EmptyState';
 import { ErrorState } from '@shared/components/ErrorState';
 import { ListLoadingMore } from '@shared/components/ListLoadingMore';
@@ -36,11 +37,12 @@ export function PaginatedList<TItem, TPage>({
   const { items, isRefreshing, onEndReached, onRefresh } = usePaginatedList({ query, getItems });
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
+  const error = getQueryError(query);
+  if (error !== null) {
+    return <ErrorState animated error={error} onRetry={onRefresh} testID={suffix('error')} />;
+  }
   if (query.isPending) {
     return loadingComponent ?? <ListShimmer testID={suffix('loading')} />;
-  }
-  if (query.isError) {
-    return <ErrorState animated error={query.error} onRetry={onRefresh} testID={suffix('error')} />;
   }
 
   return (

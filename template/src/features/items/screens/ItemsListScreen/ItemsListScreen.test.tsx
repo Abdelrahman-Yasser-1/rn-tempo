@@ -168,7 +168,7 @@ describe('ItemsListScreen', () => {
     expect(await screen.findByText('Something went wrong')).toBeOnTheScreen();
 
     isFailing = false;
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
     await settle();

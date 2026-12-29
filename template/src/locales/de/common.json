@@ -35,6 +35,8 @@
     "tryAgain": "Erneut versuchen"
   },
   "errorState": {
+    "offlineMessage": "Prüfe dein Netzwerk und versuche es erneut.",
+    "offlineTitle": "Keine Internetverbindung",
     "retry": "Erneut versuchen",
     "title": "Etwas ist schiefgelaufen"
   },

@@ -18,8 +18,8 @@ function makeQuery(overrides: Partial<PaginatedQuery<Page>> = {}): PaginatedQuer
   return {
     data,
     error: null,
+    fetchStatus: 'idle',
     isPending: false,
-    isError: false,
     isRefetching: false,
     isPlaceholderData: false,
     isFetchingNextPage: false,
@@ -54,6 +54,15 @@ async function renderList(query: PaginatedQuery<Page>) {
 }
 
 describe('PaginatedList', () => {
+  it('says that there is no connection when the first page waits for one', async () => {
+    const query = makeQuery({ data: undefined, isPending: true, fetchStatus: 'paused' });
+    const { user } = await renderList(query);
+
+    expect(screen.getByRole('header', { name: 'No internet connection' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(query.refetch).toHaveBeenCalledTimes(1);
+  });
+
   it('AC-H-6: shows a row that arrives above the first one to a person at the top', async () => {
     await renderList(makeQuery());
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- a scroll view has no role to find
@@ -94,10 +103,8 @@ describe('PaginatedList', () => {
 
   it('shows the error state and retries through refetch', async () => {
     const refetch = jest.fn();
-    const { user } = await renderList(
-      makeQuery({ isError: true, error: new Error('boom'), refetch }),
-    );
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    const { user } = await renderList(makeQuery({ error: new Error('boom'), refetch }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
@@ -112,7 +119,7 @@ describe('PaginatedList', () => {
     expect(screen.getByTestId('list.loading', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByTestId('list.list')).not.toBeOnTheScreen();
     /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
-    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeOnTheScreen();
   });
 
   it('shows the loadingComponent instead of the shimmer when given', async () => {
@@ -130,7 +137,7 @@ describe('PaginatedList', () => {
   });
 
   it('shows the error state instead of the list and keeps loaded pages out of it', async () => {
-    await renderList(makeQuery({ isError: true, error: new Error('boom') }));
+    await renderList(makeQuery({ error: new Error('boom') }));
     expect(screen.getByText('Something went wrong')).toBeOnTheScreen();
     expect(screen.queryByText('Alpha')).not.toBeOnTheScreen();
   });

@@ -7,8 +7,8 @@ export type PaginatedQuery<TPage> = Pick<
   UseInfiniteQueryResult<InfiniteData<TPage>>,
   | 'data'
   | 'error'
+  | 'fetchStatus'
   | 'isPending'
-  | 'isError'
   | 'isRefetching'
   | 'isPlaceholderData'
   | 'isFetchingNextPage'
