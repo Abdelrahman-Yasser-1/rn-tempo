@@ -163,7 +163,8 @@ describe('HomeScreen', () => {
     const { rows } = serveNotifications(createNotifications(120));
     const { user } = await renderWithProviders(<HomeStack />);
     const bell = await screen.findByRole('button', { name: 'Notifications, 120 unread' });
-    expect(screen.getByText('99+', { includeHiddenElements: true })).toBeOnTheScreen();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the mark says nothing by itself
+    expect(screen.getByTestId('home.notifications.dot')).toBeOnTheScreen();
 
     await user.press(bell);
     const leave = await screen.findByRole('button', { name: 'Leave the stub' });
@@ -175,11 +176,12 @@ describe('HomeScreen', () => {
     ).toBeOnTheScreen();
   });
 
-  test('AC-7: with nothing unread the bell has no number', async () => {
+  test('AC-7: with nothing unread the bell has no mark', async () => {
     serveNotifications([]);
     await renderWithProviders(<HomeStack />);
     expect(await screen.findByRole('button', { name: 'Notifications' })).toBeOnTheScreen();
-    expect(screen.queryByText('0', { includeHiddenElements: true })).not.toBeOnTheScreen();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the mark says nothing by itself
+    expect(screen.queryByTestId('home.notifications.dot')).not.toBeOnTheScreen();
   });
   // @tempo-feature:notification-center:end
 });

@@ -1,6 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
 import { screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
@@ -16,19 +15,14 @@ function WithNavigationBack() {
   return <Header title="Details" onBack={navigation.goBack} />;
 }
 
-afterEach(() => {
-  jest.restoreAllMocks();
-});
-
 describe('Header', () => {
-  it.each([
-    ['ios', 'in the middle, between two equal sides', 3],
-    ['android', 'at the start, with nothing before it', 2],
-  ] as const)('has its title on %s %s', async (os, _place, parts) => {
-    jest.replaceProperty(Platform, 'OS', os);
-    await renderWithProviders(<Header title="Profile" testID="header" />);
-    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the bar has no role of its own
-    expect(screen.getByTestId('header').children).toHaveLength(parts);
+  it('AC-4: has its title in the middle, with or without a button beside it', async () => {
+    await renderWithProviders(<Header title="Profile" onBack={jest.fn()} testID="header" />);
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the sides have no role of their own
+    const [start, , end] = screen.getByTestId('header').children;
+    // Both sides grow alike, so what is between them is in the middle.
+    expect(start).toHaveStyle({ flexGrow: 1, flexBasis: 0 });
+    expect(end).toHaveStyle({ flexGrow: 1, flexBasis: 0 });
   });
 
   it('exposes the title as a header', async () => {
@@ -65,7 +59,7 @@ describe('Header', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a number on an action, and keeps the name of the action for a screen reader', async () => {
+  it('AC-7: marks an action that has something new, and leaves the number to its name', async () => {
     const onOpen = jest.fn();
     const action = { icon: 'bell', onPress: onOpen, testID: 'bell' } as const;
     const { rerender, user } = await renderWithProviders(
@@ -74,15 +68,16 @@ describe('Header', () => {
         actions={[{ ...action, accessibilityLabel: 'Inbox, 120', count: 120 }]}
       />,
     );
-    expect(screen.getByText('99+', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.queryByText('99+')).not.toBeOnTheScreen();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the mark says nothing by itself
+    expect(screen.getByTestId('bell.dot')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Inbox, 120' }));
     expect(onOpen).toHaveBeenCalledTimes(1);
 
     await rerender(
       <Header title="Home" actions={[{ ...action, accessibilityLabel: 'Inbox', count: 0 }]} />,
     );
-    expect(screen.queryByText('0', { includeHiddenElements: true })).not.toBeOnTheScreen();
+    // eslint-disable-next-line rn-tempo/discouraged-syntax -- the mark says nothing by itself
+    expect(screen.queryByTestId('bell.dot')).not.toBeOnTheScreen();
   });
 
   it('shows the subtitle under the title', async () => {
