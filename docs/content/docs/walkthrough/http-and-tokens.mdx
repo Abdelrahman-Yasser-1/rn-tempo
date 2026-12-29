@@ -67,7 +67,11 @@ Never put a token in a Zustand store, in `@services/storage` or in a log.
 
 ## Caching and retries
 
-`queryClient.ts` sets the defaults for all server data: it is fresh for 30 seconds and leaves the cache 5 minutes after the last screen stops using it. Network errors, timeouts and server errors are tried two more times. Other errors, such as `404`, are not. Set a different value in the hook of one query when it needs one, and leave the defaults alone.
+`queryClient.ts` sets the defaults for all server data: it is fresh for 30 seconds and leaves the cache 5 minutes after the last screen stops using it. Network errors, timeouts and server errors are tried two more times. Other errors, such as `404`, are not.
+
+A query without a connection waits and continues later. A change (`useMutation`) does not wait: it fails at once, so a form can say why, and nothing is sent later that nobody expects. To let a chosen change wait, see [Offline data and queued changes](/docs/recipes/offline-sync).
+
+Set a different value in the hook of one query when it needs one, and leave the defaults alone.
 
 ## When you change these files
 

@@ -29,7 +29,8 @@ export function createTestQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
-      mutations: { retry: false, gcTime: Infinity },
+      // As in the app: a change without a connection fails instead of waiting.
+      mutations: { retry: false, gcTime: Infinity, networkMode: 'always' },
     },
   });
 }

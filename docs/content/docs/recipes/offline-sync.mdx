@@ -11,9 +11,9 @@ Versions: `@tanstack/react-query-persist-client` and `@tanstack/query-async-stor
 
 ## What the template does today
 
-TanStack Query keeps server data in memory. While the app runs, it already pauses requests when the device is offline and continues when it is back. After a restart the memory is empty, and paused changes are lost.
+TanStack Query keeps server data in memory. While the app runs, a query waits when the device is offline and continues when it is back. After a restart the memory is empty. A change does not wait: without a connection it fails at once, and the screen says so.
 
-This recipe saves chosen queries and paused changes in the encrypted MMKV storage.
+This recipe saves chosen queries, and lets chosen changes wait. Both are saved in the encrypted MMKV storage.
 
 | You get | You do not get |
 | --- | --- |
@@ -135,6 +135,8 @@ export function registerOfflineItems(): void {
   persistQueries(itemKeys.all);
   queryClient.setMutationDefaults(itemKeys.create(), {
     mutationFn: createItem,
+    // Wait for a connection. By default a change of this app fails at once instead.
+    networkMode: 'online',
     // One at a time, in the order the user made them.
     scope: { id: 'items' },
     // Weak Wi-Fi counts as online, so try again when the server cannot be reached.
