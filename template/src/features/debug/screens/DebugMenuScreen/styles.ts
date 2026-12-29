@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
-  content: { padding: theme.spacing.lg, gap: theme.spacing.xl },
+  content: { padding: theme.spacing.gutter, gap: theme.spacing.xl },
   section: {
     gap: theme.spacing.sm,
-    padding: theme.spacing.lg,
+    padding: theme.spacing.gutter,
     borderRadius: theme.shapes.group,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,

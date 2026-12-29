@@ -6,6 +6,6 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing.xl,
   },
   message: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
   },
 }));

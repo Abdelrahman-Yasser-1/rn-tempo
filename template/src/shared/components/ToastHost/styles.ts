@@ -5,7 +5,7 @@ import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 export const styles = StyleSheet.create((theme) => ({
   card: {
     alignSelf: 'stretch',
-    marginHorizontal: theme.spacing.lg,
+    marginHorizontal: theme.spacing.gutter,
     borderRadius: theme.shapes.card,
     overflow: 'hidden',
   },

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
   search: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     paddingBottom: theme.spacing.md,
   },
   categories: {
@@ -11,7 +11,7 @@ export const styles = StyleSheet.create((theme) => ({
     paddingBottom: theme.spacing.md,
   },
   count: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
     paddingBottom: theme.spacing.sm,
   },
   body: {
