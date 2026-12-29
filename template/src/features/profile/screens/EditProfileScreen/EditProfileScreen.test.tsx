@@ -166,12 +166,23 @@ describe('EditProfileScreen', () => {
 
   test('AC-2: opened by a link without a stored user, it loads the user and then fills the form', async () => {
     useAuthStore.setState({ status: 'signedIn', user: null });
-    server.use(http.get('*/auth/me', () => HttpResponse.json(ORIGINAL)));
+    // The server answers only after the loader was seen, however slow the computer is.
+    let answer: (() => void) | undefined;
+    const loaderSeen = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      http.get('*/auth/me', async () => {
+        await loaderSeen;
+        return HttpResponse.json(ORIGINAL);
+      }),
+    );
 
     await renderEditProfile();
 
     expect(screen.getByRole('progressbar')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeOnTheScreen();
+    answer?.();
     expect(await screen.findByDisplayValue('Lovelace')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
   });
