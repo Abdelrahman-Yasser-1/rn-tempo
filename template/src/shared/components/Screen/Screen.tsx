@@ -59,6 +59,7 @@ export function Screen({
     hasHeader: header !== undefined,
     hasFooter: footer !== undefined,
     isUnderHeader,
+    hasLargeTitle: largeTitle !== undefined,
     safeAreaEdges,
   });
   const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } = vm;
@@ -69,7 +70,7 @@ export function Screen({
     <Animated.View style={[styles.largeTitle, vm.largeTitleStyle]}>
       <Text
         testID={suffix('title')}
-        variant="h1"
+        variant="display"
         accessibilityRole="header"
         onLayout={vm.onLargeTitleLayout}
       >
