@@ -47,6 +47,17 @@ export function ContactScreen() {
       keyboardAware
       contentContainerStyle={styles.content}
       header={<Header title={t('contact.title')} onBack={vm.onBack} testID="contact.header" />}
+      footer={{
+        main: (
+          <Button
+            title={t('contact.send')}
+            fullWidth
+            loading={vm.isPending}
+            onPress={vm.onSubmit}
+            testID="contact.send-button"
+          />
+        ),
+      }}
       testID="contact-screen"
     >
       <View style={styles.body}>
@@ -82,13 +93,6 @@ export function ContactScreen() {
           testID="contact.message-input"
         />
         <FormError message={vm.errorMessage} testID="contact.error" />
-        <Button
-          title={t('contact.send')}
-          fullWidth
-          loading={vm.isPending}
-          onPress={vm.onSubmit}
-          testID="contact.send-button"
-        />
       </View>
       <Dialog
         visible={vm.isLeaveVisible}

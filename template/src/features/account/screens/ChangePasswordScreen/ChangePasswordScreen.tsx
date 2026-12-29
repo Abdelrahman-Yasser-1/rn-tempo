@@ -22,6 +22,17 @@ export function ChangePasswordScreen() {
           testID="change-password.header"
         />
       }
+      footer={{
+        main: (
+          <Button
+            title={t('changePassword.submit')}
+            fullWidth
+            loading={vm.isPending}
+            onPress={vm.onSubmit}
+            testID="change-password.submit-button"
+          />
+        ),
+      }}
       testID="change-password-screen"
     >
       <View style={styles.body}>
@@ -55,13 +66,6 @@ export function ChangePasswordScreen() {
           testID="change-password.confirm-password-input"
         />
         <FormError message={vm.errorMessage} testID="change-password.error" />
-        <Button
-          title={t('changePassword.submit')}
-          fullWidth
-          loading={vm.isPending}
-          onPress={vm.onSubmit}
-          testID="change-password.submit-button"
-        />
       </View>
     </Screen>
   );

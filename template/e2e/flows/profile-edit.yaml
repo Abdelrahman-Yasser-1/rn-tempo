@@ -23,12 +23,7 @@ tags:
 - tapOn:
     id: edit-profile.last-name-input
 - eraseText
-# iOS keeps the keyboard open; the form scrolls its button above it.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
+# The button stays above the keyboard.
 - tapOn:
     id: edit-profile.save-button
 - assertVisible:
@@ -37,12 +32,6 @@ tags:
 - tapOn:
     id: edit-profile.last-name-input
 - inputText: Tester
-# iOS keeps the keyboard open; the form scrolls its button above it.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - tapOn:
     id: edit-profile.save-button
 - extendedWaitUntil:

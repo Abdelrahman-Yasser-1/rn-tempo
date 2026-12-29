@@ -10,6 +10,7 @@ import {
   EmptyState,
   ErrorState,
   Header,
+  Icon,
   ListShimmer,
   Markdown,
   Screen,
@@ -59,6 +60,7 @@ export function HelpScreen() {
         onChangeText={vm.onSearchChange}
         placeholder={t('search.label')}
         accessibilityLabel={t('search.label')}
+        left={<Icon name="search" color="textSecondary" />}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"

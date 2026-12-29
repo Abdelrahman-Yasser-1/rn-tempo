@@ -15,6 +15,7 @@ env:
 - scrollUntilVisible:
     element:
       id: settings.help
+    centerElement: true
 - tapOn:
     id: settings.help
 - extendedWaitUntil:
@@ -24,7 +25,7 @@ env:
 - tapOn:
     id: help.search-input
 - inputText: language
-- hideKeyboard
+- pressKey: Enter
 - tapOn:
     id: help.articles.app-language
 - assertVisible: '.*one of the five languages.*'
@@ -32,7 +33,7 @@ env:
     id: help.search-input
 - eraseText
 - inputText: zebra
-- hideKeyboard
+- pressKey: Enter
 - assertVisible:
     id: help.not-found
 - tapOn: Contact support
@@ -45,15 +46,7 @@ env:
 - tapOn:
     id: contact.header.back
 - tapOn: Keep writing
-# The open keyboard of iOS covers the button, and Maestro does not know that.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - scroll
-- scrollUntilVisible:
-    element:
-      id: contact.send-button
+# The button stays above the keyboard.
 - tapOn:
     id: contact.send-button
 - extendedWaitUntil:
