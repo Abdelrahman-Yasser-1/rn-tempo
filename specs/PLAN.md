@@ -2463,3 +2463,7 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - The CLI is `@rn-tempo/create-app`, not `create-tempo-app`. Read the new name wherever this plan has the old one. The command `tempo` stays. See ADR-040.
     - **C8 (`.tempo.json`):** `createdWith` starts with the new name; the schema accepts the old one too.
     - The six packages come out together as `1.0.0-beta.0`, under the npm tag `beta`, with the Git tag `v1.0.0-beta.0` for the template.
+71. **WS21: a soft and simple look (owner, 2026-12-29).** It replaces "native to each phone" of amendment 68 for corners, coloured icons and the tab bar of Android.
+    - `specs/ws21-soft-look/spec.md` has the decisions, the values and the order. The owner approved a preview of 23 screens.
+    - **C6:** `primary` is ink in every palette. New colours: `accent`, `spark`, `hero` and `onHero`. New role in `shapes`: `hero`. Both platforms have the same corners. See ADR-041.
+    - **C4:** `ListItem` loses `tone`.
