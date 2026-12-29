@@ -154,7 +154,7 @@ export function PhonePreview() {
         {/* The slant of the logo, behind the phone. */}
         <div
           aria-hidden
-          className="slant absolute -inset-x-6 inset-y-10 -skew-x-[21deg] bg-(--accent)/40 sm:-inset-x-20"
+          className="slant absolute -inset-x-6 inset-y-10 -skew-x-[21deg] bg-(--accent)/40 dark:bg-(--accent)/20 sm:-inset-x-20"
         />
         {before !== null && (
           <Image
