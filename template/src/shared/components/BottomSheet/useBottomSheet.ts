@@ -1,32 +1,22 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
-import { useSheetBackButton } from '@shared/hooks';
+import { useSheetBackButton, useSheetVisibility } from '@shared/hooks';
 
 import type { BottomSheetProps } from './types';
 
 /** Presents or dismisses the modal as `visible` changes and exposes a stable snap point list and the pinned footer's height. */
 export function useBottomSheet({
   visible: isVisible,
+  onClose,
   snapPoints,
-}: Pick<BottomSheetProps, 'visible' | 'snapPoints'>) {
+}: Pick<BottomSheetProps, 'visible' | 'onClose' | 'snapPoints'>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const points = useMemo(() => (snapPoints ? [...snapPoints] : undefined), [snapPoints]);
 
-  // Dismissing a modal that was never presented leaves gorhom in its DISMISSING state, and the
-  // next present() then never shows the sheet. So only dismiss after a present.
-  const wasPresentedRef = useRef(false);
-  useEffect(() => {
-    if (isVisible) {
-      wasPresentedRef.current = true;
-      sheetRef.current?.present();
-    } else if (wasPresentedRef.current) {
-      wasPresentedRef.current = false;
-      sheetRef.current?.dismiss();
-    }
-  }, [isVisible]);
+  const onDismiss = useSheetVisibility(sheetRef, isVisible, onClose);
 
   useSheetBackButton(sheetRef, isVisible);
 
@@ -39,5 +29,5 @@ export function useBottomSheet({
     setFooterHeight(event.nativeEvent.layout.height);
   }, []);
 
-  return { sheetRef, points, footerHeight, onFooterLayout, onDismissPress };
+  return { sheetRef, points, footerHeight, onFooterLayout, onDismiss, onDismissPress };
 }

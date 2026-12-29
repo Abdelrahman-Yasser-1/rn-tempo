@@ -26,5 +26,6 @@ export { RtlContext, useRtl } from './useRtl';
 export { useScrollToTop } from './useScrollToTop';
 export { useShake } from './useShake';
 export { useSheetBackButton } from './useSheetBackButton';
+export { useSheetVisibility } from './useSheetVisibility';
 export { useThrottle } from './useThrottle';
 export { useToggle } from './useToggle';

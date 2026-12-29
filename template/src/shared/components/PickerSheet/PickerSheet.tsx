@@ -29,8 +29,9 @@ export function PickerSheet({
   testID,
 }: PickerSheetProps) {
   const { t } = useTranslation();
-  const { sheetRef, points, onDismissPress, onConfirmPress } = usePickerSheet({
+  const { sheetRef, points, onDismiss, onDismissPress, onConfirmPress } = usePickerSheet({
     visible: isVisible,
+    onClose,
     onConfirm,
     snapPoints,
     scrollable: isScrollable,
@@ -88,7 +89,7 @@ export function PickerSheet({
       enableDynamicSizing={points === undefined}
       enableContentPanningGesture={false}
       footerComponent={hasFooter ? renderFooter : undefined}
-      onDismiss={onClose}
+      onDismiss={onDismiss}
     >
       {isScrollable ? (
         <>

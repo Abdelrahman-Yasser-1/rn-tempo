@@ -1,11 +1,36 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { BackHandler, Text } from 'react-native';
 
 import { Button } from '@shared/components/Button';
 import { renderWithProviders } from '@test-utils/renderWithProviders';
 
 import { BottomSheet } from './BottomSheet';
+
+type ModalInstance = { props: { onDismiss?: () => void } };
+
+/** A page with a sheet: it learns that the sheet is closed from `onClose`. */
+function Page() {
+  const [isVisible, setIsVisible] = useState(false);
+  return (
+    <>
+      <Button
+        title="Open"
+        onPress={() => {
+          setIsVisible(true);
+        }}
+      />
+      <BottomSheet
+        visible={isVisible}
+        title="Filters"
+        onClose={() => {
+          setIsVisible(false);
+        }}
+      />
+    </>
+  );
+}
 
 // The gorhom mock renders content unconditionally, so visibility is checked through the ref calls.
 describe('BottomSheet', () => {
@@ -54,6 +79,22 @@ describe('BottomSheet', () => {
     dismiss.mockClear();
     await user.press(screen.getByRole('button', { name: 'Close' }));
     expect(dismiss).toHaveBeenCalled();
+  });
+
+  it('does not dismiss a sheet again that a person closed, so it opens the next time', async () => {
+    // A second dismiss() leaves gorhom waiting for an animation of a sheet that is gone.
+    const present = jest.spyOn(BottomSheetModal.prototype, 'present');
+    const dismiss = jest
+      .spyOn(BottomSheetModal.prototype, 'dismiss')
+      .mockImplementation(function report(this: ModalInstance) {
+        this.props.onDismiss?.();
+      });
+    const { user } = await renderWithProviders(<Page />);
+    await user.press(screen.getByRole('button', { name: 'Open' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole('button', { name: 'Open' }));
+    expect(present).toHaveBeenCalledTimes(2);
   });
 
   it('renders a footer after the content', async () => {

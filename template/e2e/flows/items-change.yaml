@@ -16,6 +16,15 @@ tags:
     visible:
       id: items-list.item-0
     timeout: 15000
+# A sheet that was closed with its own button opens again.
+- tapOn:
+    id: items-list.sort-button
+- tapOn:
+    id: items-list.sort-sheet.close
+- extendedWaitUntil:
+    notVisible:
+      id: items-list.sort-sheet
+    timeout: 5000
 # The cheapest item first.
 - tapOn:
     id: items-list.sort-button

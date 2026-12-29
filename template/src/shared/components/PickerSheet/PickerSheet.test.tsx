@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { BackHandler, Text } from 'react-native';
 
 import { renderWithProviders } from '@test-utils/renderWithProviders';
@@ -17,6 +18,20 @@ function dismissReportsOnDismiss() {
   });
 }
 
+/** A page with a sheet: it learns that the sheet is closed from `onClose`. */
+function Page() {
+  const [isVisible, setIsVisible] = useState(true);
+  return (
+    <PickerSheet
+      visible={isVisible}
+      title="Pick"
+      onClose={() => {
+        setIsVisible(false);
+      }}
+    />
+  );
+}
+
 describe('PickerSheet', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -31,6 +46,13 @@ describe('PickerSheet', () => {
     await rerender(<PickerSheet visible title="Pick" onClose={jest.fn()} />);
     dismiss.mockClear();
     expect(listen.mock.lastCall?.[1]({} as never)).toBe(true);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not dismiss a sheet again that a person closed, so it opens the next time', async () => {
+    const dismiss = dismissReportsOnDismiss();
+    const { user } = await renderWithProviders(<Page />);
+    await user.press(screen.getByRole('button', { name: 'Close' }));
     expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
