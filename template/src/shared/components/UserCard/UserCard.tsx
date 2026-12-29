@@ -24,11 +24,11 @@ export function UserCard({
         <Avatar testID={suffix('avatar')} name={name} source={avatarSource} size="lg" />
       </View>
       <View style={styles.texts}>
-        <Text testID={suffix('name')} variant="bodyStrong" numberOfLines={1}>
+        <Text testID={suffix('name')} variant="title" numberOfLines={1}>
           {name}
         </Text>
         {meta.map((line) => (
-          <Text key={line} variant="caption" color="textSecondary" numberOfLines={1}>
+          <Text key={line} variant="bodySmall" color="textSecondary" numberOfLines={1}>
             {line}
           </Text>
         ))}

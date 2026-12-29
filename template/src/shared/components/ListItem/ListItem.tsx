@@ -15,6 +15,7 @@ export function ListItem({
   title,
   subtitle,
   meta,
+  value,
   layout,
   leading,
   trailing,
@@ -39,6 +40,7 @@ export function ListItem({
       title={title}
       subtitle={subtitle}
       meta={meta}
+      value={value}
       layout={layout}
       leading={leading}
       trailing={trailing ?? (shouldShowChevron && onPress !== undefined ? CHEVRON : undefined)}
@@ -60,7 +62,7 @@ export function ListItem({
   return (
     <PressSurface
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}, ${subtitle}` : title)}
+      accessibilityLabel={accessibilityLabel ?? [title, subtitle, value].filter(Boolean).join(', ')}
       accessibilityState={state}
       hitSlop={HIT_SLOP}
       {...rest}
