@@ -22,6 +22,11 @@ export type ScreenProps = Readonly<{
   largeTitle?: string;
   /** Stays in place above scrolling content, normally a `Header`. */
   header?: ReactNode;
+  /**
+   * Buttons that stay at the bottom of scrolling content. With `keyboardAware`, `main` moves above
+   * the keyboard and `more` goes behind it.
+   */
+  footer?: Readonly<{ main: ReactNode; more?: ReactNode }>;
   /** Safe-area edges to inset; defaults to top and bottom. */
   safeAreaEdges?: readonly Edge[];
   /** Keeps the focused field above the keyboard: a keyboard-aware scroll view, or a padded view. */

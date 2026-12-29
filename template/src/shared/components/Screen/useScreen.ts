@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { useGlassSurface } from '@shared/components/GlassSurface';
+import type { ScreenFooterSize } from '@shared/components/ScreenFooter';
 import { HEADER_MIN_HEIGHT } from '@shared/constants/touch';
 
 import type { LargeTitle, ScreenPreset } from './types';
@@ -32,6 +33,7 @@ export function largeTitleRange(height: number): [number, number] {
 type Params = Readonly<{
   preset: ScreenPreset;
   hasHeader: boolean;
+  hasFooter: boolean;
   safeAreaEdges: readonly Edge[];
 }>;
 
@@ -40,10 +42,12 @@ type Params = Readonly<{
  * Scrolling content gets the bottom inset inside, so it passes under a tab bar and still ends
  * above it. With Liquid Glass the header floats over scrolling content, which then starts below it.
  */
-export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
+export function useScreen({ preset, hasHeader, hasFooter, safeAreaEdges }: Params) {
   const safeArea = useSafeAreaInsets();
   const isGlass = useGlassSurface();
   const [headerHeight, setHeaderHeight] = useState(HEADER_MIN_HEIGHT);
+
+  const [footerSize, setFooterSize] = useState<ScreenFooterSize>({ main: 0, below: 0 });
 
   const scrollY = useSharedValue(0);
   const titleHeight = useSharedValue(0);
@@ -81,7 +85,14 @@ export function useScreen({ preset, hasHeader, safeAreaEdges }: Params) {
     edges: safeAreaEdges.filter(
       (edge) => edge !== 'bottom' && !(edge === 'top' && isHeaderFloating),
     ),
-    insets: { top, bottom: isScrolling ? bottom : 0, safeTop },
+    insets: { top, bottom: isScrolling && !hasFooter ? bottom : 0, safeTop },
+    footer: {
+      size: footerSize,
+      insetBottom: bottom,
+      onSizeChange: (size: Partial<ScreenFooterSize>) => {
+        setFooterSize((current) => ({ ...current, ...size }));
+      },
+    },
     // From JS, because the native view knows nothing about the floating tab bar of Android.
     fixedBottom: preset === 'fixed' ? bottom : 0,
     // iOS adds the safe area to the indicator by itself, but knows nothing about our header.

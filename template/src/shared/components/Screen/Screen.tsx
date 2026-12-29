@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { ScreenFooter } from '@shared/components/ScreenFooter';
 import { Text } from '@shared/components/Text';
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
 
@@ -36,11 +37,17 @@ export function Screen({
   contentContainerStyle,
   largeTitle,
   header,
+  footer,
   testID,
   children,
 }: ScreenProps) {
   const { theme } = useUnistyles();
-  const vm = useScreen({ preset, hasHeader: header !== undefined, safeAreaEdges });
+  const vm = useScreen({
+    preset,
+    hasHeader: header !== undefined,
+    hasFooter: footer !== undefined,
+    safeAreaEdges,
+  });
   const { edges, isHeaderFloating, headerHeight, onHeaderLayout, insets, indicatorInsets } = vm;
   const suffix = (part: string) => (testID ? `${testID}.${part}` : undefined);
 
@@ -79,8 +86,14 @@ export function Screen({
         testID={suffix('scroll')}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        // Below the last field is the button of the form, which should not hide behind the keyboard.
-        bottomOffset={theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl}
+        // Counted from the line of text in use. What follows its field, an error or the button of
+        // the form, should stay in sight.
+        bottomOffset={
+          footer === undefined
+            ? theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl
+            : theme.spacing.xxxl + vm.footer.size.main
+        }
+        extraKeyboardSpace={-vm.footer.size.below}
         scrollIndicatorInsets={indicatorInsets}
         contentContainerStyle={outerContent}
       >
@@ -139,6 +152,16 @@ export function Screen({
         </KeyboardAvoidingView>
       ) : (
         body
+      )}
+      {footer !== undefined && (
+        <ScreenFooter
+          {...vm.footer}
+          more={footer.more}
+          padding={padding === 'none' ? 'gutter' : padding}
+          testID={suffix('footer')}
+        >
+          {footer.main}
+        </ScreenFooter>
       )}
     </SafeAreaView>
   );

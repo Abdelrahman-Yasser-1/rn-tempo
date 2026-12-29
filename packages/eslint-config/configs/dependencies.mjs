@@ -141,8 +141,8 @@ export const DEPENDENCY_POLICY = {
     "Use <LottieAnimation name=... /> from @shared/components; it follows the theme and reduced motion.",
   ),
   "react-native-svg": owned(
-    ["src/shared/components/Icon/**", "src/assets/generated/**"],
-    "Draw icons with <Icon name=... /> from @shared/components.",
+    ["src/shared/components/{Icon,Logo}/**", "src/assets/generated/**"],
+    "Draw icons with <Icon name=... /> and the logo with <Logo /> from @shared/components.",
   ),
   "@d11/react-native-fast-image": owned(
     ["src/shared/components/{Image,Avatar,UserCard}/**"],
@@ -171,7 +171,7 @@ export const DEPENDENCY_POLICY = {
   "react-native-keyboard-controller": owned(
     [
       "src/app/providers/**",
-      "src/shared/components/Screen/**",
+      "src/shared/components/{Screen,ScreenFooter}/**",
       "src/shared/components/TextField/**",
     ],
     "Keyboard handling belongs to <Screen />, <TextField /> and the app providers.",

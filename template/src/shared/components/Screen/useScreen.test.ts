@@ -25,10 +25,11 @@ function Phone({ children }: Readonly<{ children: ReactNode }>) {
 const setup = ({
   isGlass = false,
   preset = 'scroll',
-}: Readonly<{ isGlass?: boolean; preset?: ScreenPreset }>) => {
+  hasFooter = false,
+}: Readonly<{ isGlass?: boolean; preset?: ScreenPreset; hasFooter?: boolean }>) => {
   jest.mocked(useGlassSurface).mockReturnValue(isGlass);
   return renderHook(
-    () => useScreen({ preset, hasHeader: true, safeAreaEdges: ['top', 'bottom'] }),
+    () => useScreen({ preset, hasHeader: true, hasFooter, safeAreaEdges: ['top', 'bottom'] }),
     { wrapper: Phone },
   );
 };
@@ -39,6 +40,12 @@ describe('useScreen', () => {
     expect(result.current.edges).toEqual(['top']);
     expect(result.current.insets.bottom).toBe(BOTTOM);
     expect(result.current.fixedBottom).toBe(0);
+  });
+
+  it('AC-8: leaves the bottom of the screen to the buttons that stay there', async () => {
+    const { result } = await setup({ hasFooter: true });
+    expect(result.current.insets.bottom).toBe(0);
+    expect(result.current.footer.insetBottom).toBe(BOTTOM);
   });
 
   it('AC-G-5: leaves the end of a list to the list', async () => {

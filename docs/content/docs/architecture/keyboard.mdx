@@ -14,11 +14,26 @@ The template uses [`react-native-keyboard-controller`](https://github.com/kirill
 | `scroll`  | The library's `KeyboardAwareScrollView`, which scrolls the focused field into view, with room for a button below it. |
 | `fixed`, `list` | The library's `KeyboardAvoidingView` with `behavior="padding"`.                                    |
 
-Without `keyboardAware`, `scroll` is a plain `ScrollView`. `ScreenLayout` and the auth feature's `AuthLayout` pass the prop through, so Login, Register, Item create and Edit profile need no change.
+Without `keyboardAware`, `scroll` is a plain `ScrollView`. `ScreenLayout` passes the prop through.
 
 ## The button of a form
 
 People can send a form without closing the keyboard first. When the last field has the focus, `Screen` scrolls far enough to show the button that comes right after it. Put the button there, and nothing of any height between them.
+
+To keep the button at the bottom of the screen instead, give it to `Screen` as `footer`:
+
+```tsx
+<Screen
+  preset="scroll"
+  keyboardAware
+  footer={{
+    main: <Button fullWidth title={t('login.submit')} onPress={vm.onSubmit} />,
+    more: <Button fullWidth variant="secondary" title={t('login.createAccount')} />,
+  }}
+>
+```
+
+`main` moves above the keyboard when it opens. `more` stays behind it, so a small phone keeps room for the fields. The sign-in screens get this from `AuthLayout`.
 
 ## Close the keyboard
 
