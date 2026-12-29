@@ -28,5 +28,5 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T21.E3 Offline, maintenance, update, security and start errors.
 
 ## Phase F: proof (`ws21/f-proof`)
-- [ ] T21.F1 (AC-10, AC-11, AC-12) The tour of every screen, the flows, the modules.
+- [x] T21.F1 (AC-10, AC-11, AC-12) The tour of every screen, the flows, the modules.
 - [x] T21.F2 The pictures of the docs.
