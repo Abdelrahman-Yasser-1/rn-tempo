@@ -8,7 +8,8 @@ import { useAuthStore } from '@features/auth';
 import { initI18nInstance } from '@services/i18n/i18n';
 import { createUser } from '@test-utils/factories/user';
 
-import { linking, startPendingLinkResume } from './linking';
+import { linking, resumePendingLink, startPendingLinkResume } from './linking';
+import { navigationRef } from './navigationRef';
 import { createRootNavigator } from './RootNavigator';
 
 // The scheme is renamed per project, so tests read it from the env instead of hard-coding it.
@@ -196,5 +197,91 @@ describe('RootNavigator', () => {
     await render(<Navigation linking={linking} />);
 
     expect(await screen.findByText(expected)).toBeOnTheScreen();
+  });
+});
+
+/** The screens on top of each other, the lowest first. A tab is named by its page. */
+function openScreens(): string[] {
+  const routes = navigationRef.getRootState()?.routes ?? [];
+  return routes.map(({ name, state }) => {
+    if (name !== 'Main') {
+      return name;
+    }
+    const tabs = state?.routes ?? [];
+    return `Main:${tabs[state?.index ?? 0]?.name ?? ''}`;
+  });
+}
+
+describe('screens over the tabs', () => {
+  const open = async (url: string | null) => {
+    initialUrl.mockResolvedValue(url === null ? null : `${SCHEME}${url}`);
+    await render(<Navigation linking={linking} ref={navigationRef} />);
+  };
+
+  beforeEach(() => {
+    useAuthStore.setState({ status: 'signedIn', user: createUser() });
+  });
+
+  test.each([
+    ['settings/theme', 'screen:Theme', ['Main:SettingsTab', 'Theme']],
+    ['profile/edit', 'screen:EditProfile', ['Main:ProfileTab', 'EditProfile']],
+    ['items/42', 'screen:ItemDetails', ['Main:HomeTab', 'ItemDetails']], // @tempo-feature:samples
+    ['settings', 'screen:Settings', ['Main:SettingsTab']],
+    ['debug', 'screen:DebugMenu', ['DebugMenu']],
+    ['no/such/page', 'screen:NotFound', ['NotFound']],
+  ])('AC-3: a link to %s that starts the app has its tab below it', async (url, text, expected) => {
+    await open(url);
+
+    expect(await screen.findByText(text)).toBeOnTheScreen();
+    expect(openScreens()).toEqual(expected);
+  });
+
+  test('AC-2: going back shows the tab again', async () => {
+    await open('settings/theme');
+    await screen.findByText('screen:Theme');
+
+    await act(() => {
+      navigationRef.goBack();
+    });
+
+    expect(openScreens()).toEqual(['Main:SettingsTab']);
+  });
+
+  test('AC-3: a link into the running app opens above what is on the screen', async () => {
+    await open(null);
+    await screen.findByText('screen:Home');
+
+    useAuthStore.setState({ pendingLink: `${SCHEME}settings/theme` });
+    await act(() => {
+      resumePendingLink();
+    });
+
+    expect(await screen.findByText('screen:Theme')).toBeOnTheScreen();
+    expect(openScreens()).toEqual(['Main:HomeTab', 'Theme']);
+  });
+
+  test('AC-3: a link to a tab closes what is above the tabs', async () => {
+    await open('profile/edit');
+    await screen.findByText('screen:EditProfile');
+
+    useAuthStore.setState({ pendingLink: `${SCHEME}settings` });
+    await act(() => {
+      resumePendingLink();
+    });
+
+    expect(await screen.findByText('screen:Settings')).toBeOnTheScreen();
+    expect(openScreens()).toEqual(['Main:SettingsTab']);
+  });
+
+  test('AC-4: no opened screen stays after signing out', async () => {
+    await open('settings/change-password');
+    await screen.findByText('screen:ChangePassword');
+
+    await act(() => {
+      useAuthStore.setState({ status: 'signedOut', user: null });
+    });
+
+    expect(await screen.findByText('screen:Login')).toBeOnTheScreen();
+    expect(openScreens()).toEqual(['Auth']);
   });
 });

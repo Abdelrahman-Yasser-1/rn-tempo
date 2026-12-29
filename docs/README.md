@@ -17,7 +17,7 @@ Content lives in `docs/content/docs`. Every folder has a `meta.json` (title, pag
 
 ## First page
 
-`src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. Its modules come from the real code (`src/lib/modules.ts` reads the markers in `template/src/navigation/stacks.ts`), so a change there changes the page. After the first release on npm, replace the first steps with `npx @rn-tempo/create-app`.
+`src/app/(home)/page.tsx`. Its lists and commands are in `src/lib/home.ts`, and a test checks each link, each command and each picture. The phone shows screenshots from `public/images/home/<screen>-<phone>-<look>.webp`, 640 px wide. Take them again when these screens change. Its modules come from the real code (`src/lib/modules.ts` reads the markers in `template/src/navigation/screensAboveTabs.ts`), so a change there changes the page. After the first release on npm, replace the first steps with `npx @rn-tempo/create-app`.
 
 ## Motion
 

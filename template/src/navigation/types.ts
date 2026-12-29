@@ -9,6 +9,8 @@ export type AuthStackParamList = {
   ResetPassword: { email: string; code: string };
 };
 
+// The three lists below hold the page of a tab and the screens that open from it. Only the page is
+// inside the tabs; the others are above them, in the root stack (ADR-044).
 export type HomeStackParamList = {
   Home: undefined;
   // @tempo-feature:samples:start
@@ -59,7 +61,11 @@ export type MainTabsParamList = {
   SettingsTab: undefined;
 };
 
-export type RootStackParamList = {
+type ScreensAboveTabs = Omit<HomeStackParamList, 'Home'> &
+  Omit<ProfileStackParamList, 'Profile'> &
+  Omit<SettingsStackParamList, 'Settings'>;
+
+export type RootStackParamList = ScreensAboveTabs & {
   Auth: undefined;
   Main: undefined;
   ForceUpdate: undefined;
