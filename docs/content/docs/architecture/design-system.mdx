@@ -22,16 +22,15 @@ The app looks like it belongs on each phone. The screens, the words and the colo
 | Buttons in a header | Glass circles on iOS 26 | Plain icons |
 | Icons of the settings | Rounded squares | Circles |
 | Rows of a group | They touch, with a thin line between them | They stand slightly apart |
-| Corners | Rounder | A little less round |
 | A finger on a button | It fades and gets a little smaller | A ripple starts under the finger |
 
-A component does not ask which phone it is on for any of this. It names the role, for example `theme.shapes.card`, and the theme or a shared component knows the rest.
+A component does not ask which phone it is on for any of this. A shared component knows it.
 
 ## The rules
 
 1. **The page is grey, and what lies on it is white.** `background` is the page, `surface` is a card, a row or a field. That difference replaces outlines and shadows.
-2. **One green for one thing.** `primary` fills the main button of a screen. Links and small icons use `link`, which can be read on both surfaces.
-3. **Corners have a job.** Take them from `theme.shapes`, not from a number.
+2. **Black for what you press, color for what is special.** `primary` is ink and fills the main button of a screen. The brand color is an accent: `accent` for a dot or a drawing, `link` for text. When everything is green, nothing is.
+3. **Corners have a job.** Take them from `theme.shapes`, not from a number. Both phones have the same ones.
 4. **Space comes in steps.** 2, 4, 8, 12, 16, 24, 32 and 48, as `theme.spacing.xxs` to `xxxl`.
 5. **Text has a style, not a size.** Use the `variant` of `Text`. It follows the size that the person chose, and Arabic gets higher lines.
 6. **Glass only floats.** Bars and round buttons over the content can be glass. Cards, forms and sheets never are.
