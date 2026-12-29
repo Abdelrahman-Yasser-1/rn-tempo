@@ -13,7 +13,7 @@ const ICON_SIZE = 23;
 const MAX_FONT_SCALE = 1.2;
 
 // Both leave the movement out when the phone is set to reduce motion.
-const RESIZE = LinearTransition.duration(MOTION_MS.base);
+export const TAB_RESIZE = LinearTransition.duration(MOTION_MS.base);
 const APPEAR = FadeIn.duration(MOTION_MS.base);
 
 type TabBarItemProps = Readonly<{
@@ -29,7 +29,7 @@ export function TabBarItem({ label, icon, isFocused, onPress, testID }: TabBarIt
   styles.useVariants({ focused: isFocused });
 
   return (
-    <Animated.View layout={RESIZE} style={styles.capsule}>
+    <Animated.View layout={TAB_RESIZE} style={styles.capsule}>
       <Pressable
         testID={testID}
         accessibilityRole="tab"
