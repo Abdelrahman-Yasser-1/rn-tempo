@@ -214,6 +214,7 @@ export { Slider } from './Slider';
 export type { SliderProps } from './Slider';
 export { Spacer } from './Spacer';
 export type { SpacerProps } from './Spacer';
+export { StateTile } from './StateTile';
 export { StatusIndicator } from './StatusIndicator';
 export type {
   StatusIndicatorProps,

@@ -29,4 +29,4 @@ export const POP_SCALE = 0.7;
 export const START_MOTION = { beatMs: 600, leaveMs: 200, logoScale: 1.2 } as const;
 
 /** Width and height of the animation above the title of an empty or failed screen. */
-export const STATE_ANIMATION_SIZE = 140;
+export const STATE_ANIMATION_SIZE = 108;

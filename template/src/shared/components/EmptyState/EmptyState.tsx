@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import { Button } from '@shared/components/Button';
 import { Icon } from '@shared/components/Icon';
 import { LottieAnimation } from '@shared/components/LottieAnimation';
+import { StateTile } from '@shared/components/StateTile';
 import { Text } from '@shared/components/Text';
+import { STATE_ICON_SIZE } from '@shared/constants/icon';
 import { STATE_ANIMATION_SIZE } from '@shared/constants/motion';
 
 import { styles } from './styles';
@@ -22,7 +24,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   const art =
     animation === undefined ? (
-      <Icon name={icon} size={48} color="textSecondary" />
+      <Icon name={icon} size={STATE_ICON_SIZE} color="textPrimary" />
     ) : (
       <LottieAnimation
         name={animation}
@@ -33,8 +35,8 @@ export function EmptyState({
 
   return (
     <View testID={testID} style={styles.root}>
-      {illustration ?? art}
-      <Text testID={testID ? `${testID}.title` : undefined} variant="title" align="center">
+      {illustration ?? <StateTile>{art}</StateTile>}
+      <Text testID={testID ? `${testID}.title` : undefined} variant="h2" align="center">
         {title}
       </Text>
       {message !== undefined && (
