@@ -1,6 +1,7 @@
 {
   "cancel": "Cancelar",
   "description": "Abre la app con tu cara, tu huella o el código del teléfono. Además, la app no muestra nada en la lista de apps abiertas.",
+  "failed": "No se pudo verificar tu identidad. Inténtalo de nuevo.",
   "lockAfter": {
     "fifteenMinutes": "15 minutos fuera",
     "fiveMinutes": "5 minutos fuera",

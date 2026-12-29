@@ -1,6 +1,7 @@
 {
   "cancel": "Annuler",
   "description": "Ouvrez l’app avec votre visage, votre empreinte ou le code du téléphone. L’app ne montre alors rien dans la liste des apps ouvertes.",
+  "failed": "Impossible de vérifier votre identité. Réessayez.",
   "lockAfter": {
     "fifteenMinutes": "15 minutes d’absence",
     "fiveMinutes": "5 minutes d’absence",

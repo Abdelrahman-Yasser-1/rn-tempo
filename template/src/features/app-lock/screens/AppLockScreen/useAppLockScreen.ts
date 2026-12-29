@@ -13,11 +13,13 @@ export function useAppLockScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList, 'AppLock'>>();
   const askPerson = useAskPerson();
   const { lockAfter, turnOn, turnOff, setLockAfter, isAsking } = useAppLockStore();
+  const [hasFailed, setHasFailed] = useState(false);
   const [hasNoScreenLock, setHasNoScreenLock] = useState(false);
 
   const toggle = async (shouldBeOn: boolean) => {
     const result = await askPerson(shouldBeOn ? 'setUp' : 'check');
     setHasNoScreenLock(result === 'missing');
+    setHasFailed(result === 'failed');
     if (result !== 'passed') {
       return;
     }
@@ -40,6 +42,7 @@ export function useAppLockScreen() {
     isOn: lockAfter !== null,
     isAsking,
     hasNoScreenLock,
+    hasFailed,
     lockAfter: String(lockAfter),
     options: LOCK_AFTER_OPTIONS,
     onToggle: (shouldBeOn: boolean) => {

@@ -31,6 +31,11 @@ export function LockScreen({ plain: isPlain = false }: LockScreenProps) {
         <Text variant="title" align="center" accessibilityRole="header">
           {t('locked.title')}
         </Text>
+        {vm.hasFailed && (
+          <Text align="center" color="textSecondary" accessibilityLiveRegion="polite">
+            {t('failed')}
+          </Text>
+        )}
         {vm.hasNoScreenLock && (
           <Text align="center" color="textSecondary" accessibilityLiveRegion="polite">
             {t('locked.noScreenLock')}
