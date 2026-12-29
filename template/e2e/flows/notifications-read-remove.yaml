@@ -22,7 +22,7 @@ env:
       id: theme-screen
     timeout: 15000
 - tapOn:
-    id: tabs.home
+    id: theme.header.back
 - extendedWaitUntil:
     visible:
       id: notifications.item-36

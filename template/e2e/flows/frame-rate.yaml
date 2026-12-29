@@ -105,8 +105,6 @@ tags:
     visible:
       id: help.articles.app-language
     timeout: 15000
-# A row under the tab bar is visible too, but a tap on it would hit the bar.
-- scroll
 - runFlow: ../subflows/measure-start.yaml
 - repeat:
     times: 4
@@ -119,7 +117,7 @@ tags:
     env:
       ACTION: Open and close a section
 - tapOn:
-    id: tabs.home
+    id: help.header.back
 # @tempo-feature:help-center:end
 
 # @tempo-feature:samples:start
