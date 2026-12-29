@@ -10,6 +10,23 @@ export type AuthTokens = z.infer<typeof TokensSchema>;
 // Keychain is the durable copy; this memory copy lets the axios interceptor read synchronously.
 // Tokens never touch MMKV or Zustand.
 let cache: AuthTokens | null = null;
+let sessionVersion = 0;
+
+// A password change or refresh rotates tokens within the same session.
+/**
+ *
+ */
+function beginSession(): number {
+  sessionVersion += 1;
+  return sessionVersion;
+}
+
+/**
+ *
+ */
+function getSessionVersion(): number {
+  return sessionVersion;
+}
 
 /** Loads tokens from the keychain into memory. Call once during bootstrap. */
 async function hydrate(): Promise<AuthTokens | null> {
@@ -52,9 +69,19 @@ function hasTokens(): boolean {
 
 /** Forgets tokens in memory and removes them from the keychain. */
 async function clear(): Promise<void> {
+  beginSession();
   cache = null;
   await Keychain.resetGenericPassword({ service: KEYCHAIN_SERVICES.authTokens });
 }
 
 /** Keychain-backed token store with a synchronous in-memory cache. */
-export const tokenStore = { hydrate, setTokens, getAccessToken, getRefreshToken, hasTokens, clear };
+export const tokenStore = {
+  beginSession,
+  getSessionVersion,
+  hydrate,
+  setTokens,
+  getAccessToken,
+  getRefreshToken,
+  hasTokens,
+  clear,
+};

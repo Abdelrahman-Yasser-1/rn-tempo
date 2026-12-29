@@ -97,6 +97,11 @@ export function decorateRequest(config: InternalAxiosRequestConfig): InternalAxi
   // @tempo-feature:ssl-pinning:start
   assertPinningReady();
   // @tempo-feature:ssl-pinning:end
+  const sessionVersion = tokenStore.getSessionVersion();
+  if (config.sessionVersion !== undefined && config.sessionVersion !== sessionVersion) {
+    throw new ApiError({ code: 'UNAUTHORIZED', message: 'Session changed' });
+  }
+  config.sessionVersion = sessionVersion;
   config.baseURL = resolveBaseUrl();
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) {
@@ -114,6 +119,7 @@ declare module 'axios' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- required by axios typing contract
   interface InternalAxiosRequestConfig {
     isRetry?: boolean;
+    sessionVersion?: number;
   }
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- required by axios typing contract
   interface AxiosRequestConfig {
@@ -181,7 +187,11 @@ async function performRefresh(): Promise<RefreshOutcome> {
   if (!refreshToken) {
     return { kind: 'expired' };
   }
+  const version = tokenStore.getSessionVersion();
   const answer = await requestRefresh(refreshToken);
+  if (version !== tokenStore.getSessionVersion()) {
+    return { kind: 'signedOut' };
+  }
   const current = tokenStore.getRefreshToken();
   if (current !== refreshToken) {
     return { kind: current === null ? 'signedOut' : 'ok' };
@@ -200,14 +210,20 @@ async function performRefresh(): Promise<RefreshOutcome> {
   return { kind: 'ok' };
 }
 
-let refreshInFlight: Promise<RefreshOutcome> | undefined;
+let refreshInFlight: { version: number; promise: Promise<RefreshOutcome> } | undefined;
 
 // Single-flight: concurrent 401s all await the same refresh and share its outcome.
 function refreshAccessToken(): Promise<RefreshOutcome> {
-  refreshInFlight ??= performRefresh().finally(() => {
-    refreshInFlight = undefined;
-  });
-  return refreshInFlight;
+  const version = tokenStore.getSessionVersion();
+  if (refreshInFlight?.version !== version) {
+    const promise = performRefresh().finally(() => {
+      if (refreshInFlight?.version === version) {
+        refreshInFlight = undefined;
+      }
+    });
+    refreshInFlight = { version, promise };
+  }
+  return refreshInFlight.promise;
 }
 
 const BEARER_PREFIX = 'Bearer ';
@@ -227,6 +243,9 @@ async function handleUnauthorized(error: unknown): Promise<never> {
     // The request was anonymous (e.g. wrong password on login): nothing to refresh.
     throw error;
   }
+  if (config.sessionVersion !== tokenStore.getSessionVersion()) {
+    throw error;
+  }
   if (config.isRetry) {
     // The fresh token was rejected too: the session is gone.
     unauthorizedHandler?.();
@@ -238,6 +257,9 @@ async function handleUnauthorized(error: unknown): Promise<never> {
   // Another request may already have refreshed while this one was in flight.
   if (currentToken === null || currentToken === sentToken) {
     const outcome = await refreshAccessToken();
+    if (config.sessionVersion !== tokenStore.getSessionVersion()) {
+      throw error;
+    }
     if (outcome.kind === 'expired') {
       unauthorizedHandler?.();
       throw error;

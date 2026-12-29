@@ -226,6 +226,20 @@ describe('httpClient token refresh', () => {
         : HttpResponse.json({ message: 'bad refresh token' }, { status });
     });
 
+  test('a refresh cannot replay the previous person’s request as the next person', async () => {
+    const calls: string[] = [];
+    server.use(
+      protectedHandler(calls),
+      refreshDuring(async () => {
+        await tokenStore.clear();
+        await tokenStore.setTokens({ accessToken: 'new', refreshToken: 'ref-new' });
+      }),
+    );
+    await expect(httpClient.get('/secure')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(calls).toHaveLength(1);
+    expect(unauthorized).not.toHaveBeenCalled();
+  });
+
   test('signing out during a refresh does not bring the tokens back', async () => {
     const calls: string[] = [];
     server.use(
