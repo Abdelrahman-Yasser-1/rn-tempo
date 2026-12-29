@@ -17,15 +17,18 @@ Green was the colour of every button, switch, link, icon and chosen thing. With 
 - **`hero` is a dark card with white text (`onHero`)** in both themes. A card in `primary` would be a white slab in the dark.
 - **The greys have no blue in them,** and all palettes share them. A palette is now three colours.
 - **One set of corners for both phones.** The roles of `theme.shapes` stay, and there is a new one, `hero`.
+- **A page has a margin of 20,** `theme.spacing.gutter`, a new step between `lg` and `xl`.
+- **Android has a tab bar of its own:** a white capsule that floats, because the bar of Material has no place in this look. An iPhone keeps the bar of the system.
 - **The outline of a field is decoration.** The field is seen by its fill, and its label is always there. WCAG asks for 3:1 only where the outline is needed to find the control. Checkboxes, radio buttons and switches keep theirs.
 
 ## Consequences
 
 - A part of your own that used `primary` to show the brand needs `accent`.
 - In the dark, `primary` is white. Whatever lies on it must use `onPrimary`, never a fixed white.
-- An Android phone no longer has the corners of Material 3. The ripple, the date picker and other parts of the system stay.
+- An Android phone no longer has the corners of Material 3. Nor does it have the tab bar of Material. The ripple, the date picker and other parts of the system stay.
 
 ## Alternatives
 
+- **The same floating bar on an iPhone:** it would give up Liquid Glass and what the system adds to its own bar.
 - **Keep `primary` green and add a token for black buttons:** every component would have to choose between the two, and new ones would choose wrong.
 - **A grey with a tint in each palette:** the pages of ocean, forest and sunset looked dirty next to white cards.
