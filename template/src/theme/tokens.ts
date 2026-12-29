@@ -229,36 +229,41 @@ export const darkColors: ColorTokens = {
 };
 
 /** A brand palette: the colours above with its own ink, accent and hero. The page stays neutral. */
-export const brandColors = ({ ink, spark, light, dark }: Brand): Record<ThemeMode, ColorTokens> => ({
-    light: {
-      ...lightColors,
-      primary: ink,
-      primaryContainer: light.container,
-      onPrimaryContainer: ink,
-      accent: light.accent,
-      spark,
-      link: light.link,
-      hero: ink,
-      heroFrom: light.heroFrom,
-      heroTo: light.heroTo,
-      onBackground: ink,
-      onSurface: ink,
-      textPrimary: ink,
-      focus: ink,
-    },
-    dark: {
-      ...darkColors,
-      onPrimary: ink,
-      primaryContainer: dark.container,
-      accent: dark.accent,
-      spark,
-      link: dark.accent,
-      hero: dark.hero,
-      heroFrom: dark.heroFrom,
-      heroTo: dark.heroTo,
-      textInverse: ink,
-    },
-  });
+export const brandColors = ({
+  ink,
+  spark,
+  light,
+  dark,
+}: Brand): Record<ThemeMode, ColorTokens> => ({
+  light: {
+    ...lightColors,
+    primary: ink,
+    primaryContainer: light.container,
+    onPrimaryContainer: ink,
+    accent: light.accent,
+    spark,
+    link: light.link,
+    hero: ink,
+    heroFrom: light.heroFrom,
+    heroTo: light.heroTo,
+    onBackground: ink,
+    onSurface: ink,
+    textPrimary: ink,
+    focus: ink,
+  },
+  dark: {
+    ...darkColors,
+    onPrimary: ink,
+    primaryContainer: dark.container,
+    accent: dark.accent,
+    spark,
+    link: dark.accent,
+    hero: dark.hero,
+    heroFrom: dark.heroFrom,
+    heroTo: dark.heroTo,
+    textInverse: ink,
+  },
+});
 
 /** Colour tokens of every palette, light and dark. `default` is the Saudi (DGA) palette. */
 export const paletteColors: Record<PaletteName, Record<ThemeMode, ColorTokens>> = {
