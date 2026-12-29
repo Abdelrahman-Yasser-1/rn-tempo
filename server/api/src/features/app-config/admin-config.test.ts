@@ -116,3 +116,51 @@ it('AC-13: names the repeated theme id', async () => {
   expect(reply.status).toBe(400);
   expect(reply.body).toMatchObject({ errors: [{ message: 'Duplicate theme id: sea' }] });
 });
+
+it('AC-14: refuses invisible or reordered labels', async () => {
+  for (const en of ['\u200f', '\u202eSea']) {
+    expect((await save('/themes', { themes: [{ ...theme, name: { en } }] })).status).toBe(400);
+  }
+});
+
+it('AC-13: only writers replace themes and concurrent saves have a continuous audit history', async () => {
+  const owner = (await enter(api, 'owner')).cookie;
+  const viewer = (await enter(api, 'viewer')).cookie;
+  const other = { ...theme, id: 'constructor' };
+  await save('/themes', { themes: [] });
+  expect((await call(api, 'put', '/themes', viewer).send({ themes: [theme] })).status).toBe(403);
+  const replies = await Promise.all([
+    save('/themes', { themes: [theme] }),
+    call(api, 'put', '/themes', owner).send({ themes: [other] }),
+  ]);
+  expect(replies.map((reply) => reply.status)).toEqual([200, 200]);
+  const last = (await whatTheAppReads()).themes;
+  const first = (last as { id: string }[])[0]?.id === theme.id ? [other] : [theme];
+  const audit = await call(api, 'get', '/audit', owner);
+  const { items } = audit.body as { items: unknown[] };
+  expect(items).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        action: 'themes.update',
+        target: 'app-config',
+        changes: { themes: { from: [], to: first } },
+      }),
+      expect.objectContaining({
+        action: 'themes.update',
+        target: 'app-config',
+        changes: { themes: { from: first, to: last } },
+      }),
+    ]),
+  );
+});
+
+it('AC-14: an old saved direction mark cannot block config reads or repairs', async () => {
+  const data = {
+    ...settings,
+    flags: { enabled: true },
+    themes: [{ ...theme, name: { en: '\u200f' } }],
+  };
+  await api.db.orm.public.AppConfig.where({ id: 1 }).updateAll({ data });
+  expect(await whatTheAppReads()).toMatchObject({ ...settings, flags: data.flags });
+  expect((await save('/themes', { themes: [] })).status).toBe(200);
+});
