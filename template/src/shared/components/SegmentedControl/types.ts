@@ -12,6 +12,10 @@ export type SegmentedControlProps = Readonly<{
   /** Key of the selected segment. */
   value: string;
   onChange: (key: string) => void;
+  /** The segments are answers to a question and not views of the page: radio buttons for a screen reader. */
+  choice?: boolean;
+  /** Name of the question for a screen reader. */
+  accessibilityLabel?: string;
   /** Applied to the track; segments add `.${key}`. */
   testID?: string;
 }>;

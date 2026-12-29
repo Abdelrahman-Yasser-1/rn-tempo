@@ -20,6 +20,23 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('tab', { name: 'Day' })).not.toBeSelected();
   });
 
+  it('is a question with radio buttons when its segments are answers', async () => {
+    await renderWithProviders(
+      <SegmentedControl
+        choice
+        accessibilityLabel="Period"
+        items={ITEMS}
+        value="week"
+        onChange={jest.fn()}
+      />,
+    );
+    expect(screen.getByLabelText('Period')).toBeOnTheScreen();
+    // iOS reads "selected" and Android "checked".
+    expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Week' })).toBeSelected();
+    expect(screen.getByRole('radio', { name: 'Day' })).not.toBeChecked();
+  });
+
   it('calls onChange with the pressed segment key', async () => {
     const onChange = jest.fn();
     const { user } = await renderWithProviders(
