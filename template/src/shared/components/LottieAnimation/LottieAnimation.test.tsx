@@ -8,6 +8,8 @@ import { darkColors, lightColors } from '@theme/tokens';
 
 import { LottieAnimation } from './LottieAnimation';
 
+const { play } = jest.requireMock<{ play: jest.Mock }>('lottie-react-native');
+
 type Paint = { nm: string; c: { k: number[] } };
 
 const isPaint = (node: object): node is Paint =>
@@ -28,6 +30,7 @@ const view = () => screen.getByTestId('art', { includeHiddenElements: true }); /
 
 describe('LottieAnimation', () => {
   afterEach(() => {
+    play.mockClear();
     jest.restoreAllMocks();
   });
 
@@ -44,6 +47,16 @@ describe('LottieAnimation', () => {
     expect(view()).toHaveProp('loop', true);
   });
 
+  it('AC-8: waits on its first picture, then starts', async () => {
+    const { rerender } = await renderWithProviders(
+      <LottieAnimation name="splash" size={240} waiting testID="art" />,
+    );
+    expect(view()).toHaveProp('autoPlay', false);
+    expect(play).not.toHaveBeenCalled();
+    await rerender(<LottieAnimation name="splash" size={240} testID="art" />);
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
   it('AC-18: shows its last picture, and does not move, with reduced motion', async () => {
     jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
     await renderWithProviders(<LottieAnimation name="empty" size={120} loop testID="art" />);
@@ -52,10 +65,9 @@ describe('LottieAnimation', () => {
     expect(view()).toHaveProp('progress', 1);
   });
 
-  it.each(Object.entries(ANIMATIONS))('AC-17: %s has only known colours', (name, file) => {
+  it.each(Object.entries(ANIMATIONS))('AC-17: %s has only known colours', (_name, file) => {
     const names = paints(file).map(({ nm }) => nm);
-    const isKnown = (nm: string) =>
-      name === 'splash' ? /^brand[A-Z]/.test(nm) : Object.keys(lightColors).includes(nm);
+    const isKnown = (nm: string) => Object.keys(lightColors).includes(nm);
     expect(names).not.toHaveLength(0);
     expect(names.filter((nm) => !isKnown(nm))).toEqual([]);
   });

@@ -56,6 +56,7 @@
     "fonts:link": "bundle exec ruby scripts/native/link-fonts.rb",
     "icons:render": "node scripts/native/icons-render.mjs",
     "icons": "node scripts/native/icons.mjs",
+    "icons:start": "node scripts/native/start-screen.mjs",
     "assets": "node scripts/assets.mjs",
     "assets:check": "node scripts/assets.mjs --check",
     "backend": "mockrain serve backend --http",

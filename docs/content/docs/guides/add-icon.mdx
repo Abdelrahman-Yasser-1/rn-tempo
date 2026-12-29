@@ -52,19 +52,16 @@ adaptive background and draws the mark on a separate transparent layer.
    and `alternates/foreground/<name>.png`.
 2. Run `yarn icons` to regenerate the native resources. Dev and staging get their
    DEV and STG ribbons. Production keeps the plain artwork.
+3. Put the mark alone, without its background, into `icons-source/start/light.svg` and
+   `dark.svg`, then run `yarn icons:start`. It draws the start screens of both phones. The
+   first is for a light page, the second for a dark one.
+4. Copy the paths into `src/shared/components/Logo/constants.ts`. `Logo` draws them on the
+   sign-in, lock and onboarding screens. A test compares them with `default.svg`.
+5. Change `src/assets/animations/splash.json`, so that the first picture is the new mark.
+   See [Animations](/docs/architecture/animations#the-start).
 
-3. Draw the start screen again, from the logo that step 1 rendered with round corners.
-   The lock screen shows the same picture. Commit your own changes first:
-
-   ```bash
-   yarn react-native-bootsplash generate src/assets/icons-source/splash-logo.png \
-     --platforms android,ios --background F3F4F6 --logo-width 120
-   git checkout -- ios/TempoApp/Info.plist android/app/src/main/AndroidManifest.xml \
-     android/app/src/main/res/values/styles.xml
-   ```
-
-   The generator writes these three files again without their comments, and `tempo` needs
-   the markers in them. Nothing else in them changes.
+The start screens are part of the native app, so build it again to see them. Android keeps
+the old one in memory for a while: uninstall the app if it does not change.
 
 On iOS, append the capitalized alternate name to the primary set for the environment.
 For Ocean, the resulting names are `AppIcon-Ocean`, `AppIcon-Dev-Ocean`, and
