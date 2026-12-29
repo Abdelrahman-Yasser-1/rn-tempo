@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { GlassSurface, useGlassSurface } from '@shared/components/GlassSurface';
-import { IconButton } from '@shared/components/IconButton';
+import { useGlassSurface } from '@shared/components/GlassSurface';
+import { HeaderButton } from '@shared/components/HeaderButton';
 import { Text } from '@shared/components/Text';
 
 import { styles } from './styles';
@@ -33,8 +33,6 @@ export function Header({
   // `default` is Unistyles' fallback variant, selected by passing nothing.
   styles.useVariants({ variant: shownVariant === 'default' ? undefined : shownVariant });
   const isOnColor = variant === 'onColor';
-  const buttonVariant = isOnColor ? 'outlineOnColor' : 'ghost';
-  const solid = isOnColor ? null : styles.solid;
 
   const shownActions = actions.slice(0, MAX_ACTIONS);
 
@@ -42,15 +40,13 @@ export function Header({
     <View testID={testID} style={styles.root}>
       <View style={styles.slot(onBack === undefined ? 0 : 1)}>
         {onBack !== undefined && (
-          <GlassSurface interactive style={styles.button} solidStyle={solid}>
-            <IconButton
-              testID={testID ? `${testID}.back` : undefined}
-              icon="chevron-left"
-              variant={buttonVariant}
-              accessibilityLabel={backLabel ?? t('header.back')}
-              onPress={onBack}
-            />
-          </GlassSurface>
+          <HeaderButton
+            testID={testID ? `${testID}.back` : undefined}
+            icon="chevron-left"
+            onColor={isOnColor}
+            accessibilityLabel={backLabel ?? t('header.back')}
+            onPress={onBack}
+          />
         )}
       </View>
       {/* The large title says the same, and one title is enough for a screen reader. */}
@@ -59,17 +55,19 @@ export function Header({
         accessibilityElementsHidden={hasLargeTitle}
         importantForAccessibility={hasLargeTitle ? 'no-hide-descendants' : 'auto'}
       >
-        <Text
-          testID={testID ? `${testID}.title` : undefined}
-          style={styles.title}
-          variant="title"
-          color={isOnColor ? 'onHero' : 'textPrimary'}
-          align="center"
-          numberOfLines={1}
-          accessibilityRole="header"
-        >
-          {title}
-        </Text>
+        {title !== undefined && (
+          <Text
+            testID={testID ? `${testID}.title` : undefined}
+            style={styles.title}
+            variant="title"
+            color={isOnColor ? 'onHero' : 'textPrimary'}
+            align="center"
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
+            {title}
+          </Text>
+        )}
         {subtitle !== undefined && subtitle !== '' && (
           <Text
             testID={testID ? `${testID}.subtitle` : undefined}
@@ -86,27 +84,11 @@ export function Header({
       <View style={[styles.slot(shownActions.length), styles.end]}>
         {shownActions.map((action) => (
           // The label can change with the number, and a new key would mount the button again.
-          <GlassSurface
+          <HeaderButton
             key={action.testID ?? action.accessibilityLabel}
-            interactive
-            style={styles.button}
-            solidStyle={solid}
-          >
-            <IconButton
-              testID={action.testID}
-              icon={action.icon}
-              variant={buttonVariant}
-              accessibilityLabel={action.accessibilityLabel}
-              onPress={action.onPress}
-            />
-            {action.count !== undefined && action.count > 0 && (
-              <View
-                testID={action.testID ? `${action.testID}.dot` : undefined}
-                style={styles.dot}
-                pointerEvents="none"
-              />
-            )}
-          </GlassSurface>
+            {...action}
+            onColor={isOnColor}
+          />
         ))}
       </View>
     </View>

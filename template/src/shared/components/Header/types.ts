@@ -1,16 +1,9 @@
-import type { IconName } from '@assets/generated/icons.types';
+import type { HeaderButtonProps } from '@shared/components/HeaderButton';
 
 export type HeaderVariant = 'default' | 'transparent' | 'onColor';
 
-export type HeaderAction = Readonly<{
-  icon: IconName;
-  /** Required: an icon alone has no accessible name. */
-  accessibilityLabel: string;
-  onPress: () => void;
-  /** How many new things wait behind it: above 0 it gets a dot. Say the number in `accessibilityLabel`. */
-  count?: number;
-  testID?: string;
-}>;
+/** A round button at the end of the header. */
+export type HeaderAction = Omit<HeaderButtonProps, 'onColor'>;
 
 export type HeaderProps = Readonly<{
   title?: string;
