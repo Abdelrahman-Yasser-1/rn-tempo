@@ -20,8 +20,10 @@ An empty screen names its animation, and a failed one picks `error` or `offline`
 
 ```tsx
 <EmptyState animation="search" title={t('list.emptyTitle')} />
-<ErrorState animated error={query.error} onRetry={query.refetch} />
+<ErrorState animated error={getQueryError(query)} onRetry={query.refetch} />
 ```
+
+Without a connection a request waits instead of failing, and the screen would look as if it loads forever. `getQueryError` (`@services/http/queryError`) turns that into the error `offline` belongs to. `PaginatedList` does it by itself.
 
 Without `animation` or `animated` they show an icon. Keep the icon in a small sheet, and where the app itself may be broken.
 

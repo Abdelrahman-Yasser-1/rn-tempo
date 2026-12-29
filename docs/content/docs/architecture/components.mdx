@@ -13,7 +13,7 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `Screen` | Screen container: safe-area insets, fixed or scrolling content, a header that stays in place, keyboard avoidance, status bar. Scrolling content passes under the tab bar, and its end can be scrolled clear of it. With `largeTitle`, the first screen of a tab has a large title that goes under the header while scrolling. With `underHeader`, a picture starts at the very top of the phone, behind a transparent header. |
+| `Screen` | Screen container: safe-area insets, fixed or scrolling content, a header that stays in place, keyboard avoidance, status bar. Scrolling content passes under the tab bar, and its end can be scrolled clear of it. With `largeTitle`, the first screen of a tab has a large title at the very top, that goes under the header while scrolling. With `underHeader`, a picture starts at the very top of the phone, behind a transparent header. |
 | `ScreenLayout` | Standard screen shell: an optional Header, scrolling or fixed content and a sticky footer for the primary actions. |
 | `ScreenFooter` | The buttons at the bottom of a `Screen`, which draws it for its `footer`. The main one moves above the keyboard. |
 | `Header` | Screen header: optional back button (its chevron mirrors in RTL), a title with an optional subtitle and up to three trailing icon actions. The title is in the middle. An action with something new behind it gets a dot. On a screen with a `largeTitle` it shows once that one has gone. The buttons are glass on iOS 26. |
@@ -55,11 +55,11 @@ Structure for screens and content.
 
 | Component | What it is |
 | --- | --- |
-| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. It belongs in a `<Screen preset="list">`. |
+| `PaginatedList` | FlashList over the pages of a TanStack `useInfiniteQuery`: a shimmer for the first load, an error state with retry, also when it waits for a connection, an empty state, a footer spinner while the next page loads, paging at the end of the list and pull-to-refresh. It belongs in a `<Screen preset="list">`. |
 | `Pagination` | Page picker with previous/next arrows (they mirror in Arabic) and ellipses over skipped pages. |
 | `ListGroup` | Rows that belong together, under their name: one white card without lines. A `note` explains them below. |
 | `ListGroupRow` | A row of a `ListGroup` for what is not a `ListItem`: a switch, a radio button, a person. |
-| `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`, red with `destructive`. |
+| `ListItem` | Row with a title, optional subtitle and leading/trailing content; pressable with `onPress`, red with `destructive`. `value` is a short answer at its end, such as the language in use. |
 | `ListItemContent` | The inside of a list row: leading slot (icon, avatar or image), title with subtitle and meta in one of three layouts, and a trailing slot (chevron, switch, text or badge). |
 | `ListLoadingMore` | Footer of a paged list while the next page loads: a small spinner announced as a busy progress bar named "Loading more". |
 | `FilterBar` | Row of selectable filter chips with an optional filter button (and active-count badge) at the start. |
@@ -73,7 +73,7 @@ Structure for screens and content.
 | Component | What it is |
 | --- | --- |
 | `Tabs` | Row of tabs (`underline` or `pill`) that scrolls when it overflows and reads right to left in Arabic. |
-| `SegmentedControl` | Two to four equal-width segments with an animated selection thumb (a content switcher). |
+| `SegmentedControl` | Two to four equal-width segments with an animated selection thumb (a content switcher). With `choice` its segments are the answers to a question, and a screen reader reads them as radio buttons. |
 | `Accordion` | Group of `AccordionItem`s that keeps one open at a time, or several with `allowMultiple`. |
 | `AccordionItem` | Collapsible section: a header button with a rotating chevron over its content, which slides in. |
 | `Stepper` | Progress through a multi-step flow. |
@@ -108,7 +108,8 @@ Structure for screens and content.
 | `DetailsShimmer` | Placeholder for a details screen: an image block, a title, body lines and an action. |
 | `ScreenShimmer` | Whole-screen placeholder for screens that fit neither `ListShimmer` nor `DetailsShimmer`. |
 | `EmptyState` | Placeholder for lists and screens with nothing to show, with an optional action. `animation` plays `search` or `empty` in place of the icon. |
-| `ErrorState` | Error placeholder: translated message from an `ApiError` plus an optional Retry button. With `animated` it plays an animation in place of the icon. |
+| `StateTile` | The white tile with the picture of an empty, failed or blocking screen. |
+| `ErrorState` | Error placeholder: translated message from an `ApiError` plus an optional "Try again" button. Without a connection it says so. With `animated` it plays an animation in place of the icon. |
 | `ErrorBoundary` | Catches a render error below it, reports it and shows a retry screen. See [Error boundary](/docs/architecture/error-boundary). |
 | `InlineMessage` | Tinted banner with a status icon, title, optional description, action link and dismiss. |
 | `OfflineBanner` | Slim banner shown while the device is offline (reads the network store); renders nothing online. |
