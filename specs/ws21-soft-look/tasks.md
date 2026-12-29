@@ -14,9 +14,9 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T21.B4 (AC-5, AC-6) The floating tab bar of Android.
 
 ## Phase C: the way in (`ws21/c-way-in`)
-- [ ] T21.C1 (AC-7, AC-8) The start screen, native and animated.
-- [ ] T21.C2 Onboarding.
-- [ ] T21.C3 Signing in, creating an account, codes, passwords, the lock.
+- [x] T21.C1 (AC-7, AC-8) The start screen, native and animated.
+- [x] T21.C2 Onboarding.
+- [x] T21.C3 Signing in, creating an account, codes, passwords, the lock.
 
 ## Phase D: content (`ws21/d-content`)
 - [ ] T21.D1 (AC-9) Home.
