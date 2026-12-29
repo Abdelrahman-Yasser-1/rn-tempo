@@ -38,11 +38,12 @@ export const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.hero,
     backgroundImage: heroGradient(theme, isRtl),
   }),
-  logo: {
-    position: 'absolute',
+  logo: (isRtl: boolean) => ({
+    position: 'absolute' as const,
     top: theme.spacing.xl,
-    end: -CROP,
-  },
+    // The card cuts the bar of the letter, and never the spark, which is on the left in every language.
+    end: isRtl ? theme.spacing.md : -CROP,
+  }),
   name: {
     flexDirection: 'row',
     alignItems: 'center',
