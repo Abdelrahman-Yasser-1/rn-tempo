@@ -37,6 +37,7 @@ export const AUDIT_ACTIONS = [
   'support.reopen',
   'config.update',
   'flags.update',
+  'themes.update',
   'admin.sign-in',
   'admin.lock',
   'admin.update',

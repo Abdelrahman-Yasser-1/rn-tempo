@@ -71,3 +71,48 @@ it.each([[{ 'no spaces': true }], [{ ok: 'yes' }], [{ '': true }]])(
     expect((await save('/flags', { flags })).status).toBe(400);
   },
 );
+
+const gradient = {
+  accent: '#ABC123',
+  container: '#001122',
+  heroFrom: '#123456',
+  heroTo: '#abcdef',
+};
+const theme = {
+  id: 'sea',
+  name: { en: 'Sea', ar: 'بحر' },
+  ink: '#001133',
+  spark: '#bbCCdd',
+  light: { ...gradient, link: '#112233' },
+  dark: { ...gradient, hero: '#223344' },
+};
+
+it('AC-13: keeps themes, flags and settings across separate saves', async () => {
+  const flags = { newHome: true };
+  await save('/flags', { flags });
+  await save('/app-config', settings);
+  const themes = [theme];
+  const reply = await save('/themes', { themes });
+  expect(reply.status).toBe(200);
+  expect(await whatTheAppReads()).toEqual({ ...settings, flags, themes });
+
+  const changed = { ...settings, maintenance: { enabled: false } };
+  await save('/app-config', changed);
+  expect(await whatTheAppReads()).toEqual({ ...changed, flags, themes });
+  await save('/themes', { themes: [] });
+  expect(await whatTheAppReads()).toEqual({ ...changed, flags, themes: [] });
+});
+
+it.each([
+  ['a bad color', [{ ...theme, ink: 'blue' }]],
+  ['a missing English name', [{ ...theme, name: { ar: 'بحر' } }]],
+  ['nine themes', Array.from({ length: 9 }, (_, i) => ({ ...theme, id: `sea-${i}` }))],
+] as const)('AC-13: refuses %s', async (_case, themes) => {
+  expect((await save('/themes', { themes })).status).toBe(400);
+});
+
+it('AC-13: names the repeated theme id', async () => {
+  const reply = await save('/themes', { themes: [theme, theme] });
+  expect(reply.status).toBe(400);
+  expect(reply.body).toMatchObject({ errors: [{ message: 'Duplicate theme id: sea' }] });
+});

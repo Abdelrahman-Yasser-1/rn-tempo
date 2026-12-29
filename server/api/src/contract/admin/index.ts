@@ -7,7 +7,7 @@ import {
   removeInvite,
   updateAdmin,
 } from './admins.ts';
-import { readAppConfig, updateAppConfig, updateFlags } from './app-config.ts';
+import { readAppConfig, updateAppConfig, updateFlags, updateThemes } from './app-config.ts';
 import {
   addContentType,
   listContentTypes,
@@ -68,6 +68,7 @@ export const adminEndpoints: readonly Endpoint[] = [
   readAppConfig,
   updateAppConfig,
   updateFlags,
+  updateThemes,
   listEntries,
   readEntry,
   listVersions,

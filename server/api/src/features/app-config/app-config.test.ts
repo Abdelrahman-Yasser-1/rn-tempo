@@ -15,6 +15,7 @@ it('blocks nobody before somebody has set it', async () => {
   const reply = await get();
   expect(reply.status).toBe(200);
   expect(reply.body).toEqual(DEFAULT_APP_CONFIG);
+  expect(reply.body).not.toHaveProperty('themes');
 });
 
 it('returns what is stored', async () => {
