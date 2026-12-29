@@ -16,7 +16,7 @@ export function AppLockRow() {
     <ListItem
       title={t('title')}
       subtitle={isOn ? t('on') : t('off')}
-      leading={{ type: 'icon', name: 'shield-lock', tone: 'green' }}
+      leading={{ type: 'icon', name: 'shield-lock' }}
       showChevron
       accessibilityRole="button"
       onPress={() => {

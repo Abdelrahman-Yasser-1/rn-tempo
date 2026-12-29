@@ -1,35 +1,45 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { ROW_HEIGHT } from '@shared/constants/touch';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: ROW_HEIGHT,
     gap: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    borderRadius: theme.shapes.field,
+    variants: {
+      selected: {
+        true: { backgroundColor: theme.colors.background },
+        false: {},
+      },
+    },
+  },
+  label: {
+    flex: 1,
   },
   outer: {
     alignItems: 'center',
     justifyContent: 'center',
+    // At the end, also when there is no label.
+    marginStart: 'auto',
     width: theme.spacing.xl,
     height: theme.spacing.xl,
     borderWidth: 2,
     borderRadius: theme.radii.full,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderStrong,
     variants: {
       selected: {
         true: { borderColor: theme.colors.primary },
         false: {},
       },
       disabled: {
-        true: { opacity: 0.5 },
+        true: { borderColor: theme.colors.border, opacity: 0.5 },
         false: {},
       },
     },
-    compoundVariants: [
-      { selected: false, disabled: false, styles: { borderColor: theme.colors.borderStrong } },
-    ],
   },
   dot: {
     width: theme.spacing.md,

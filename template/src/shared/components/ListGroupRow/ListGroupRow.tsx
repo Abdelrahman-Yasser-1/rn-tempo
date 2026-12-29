@@ -1,4 +1,4 @@
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { styles } from './styles';
 import type { ListGroupRowProps } from './types';
@@ -7,7 +7,6 @@ import type { ListGroupRowProps } from './types';
 export function ListGroupRow({ children, testID }: ListGroupRowProps) {
   return (
     <View testID={testID} style={styles.root}>
-      {Platform.OS === 'ios' && <View style={styles.line} />}
       {children}
     </View>
   );

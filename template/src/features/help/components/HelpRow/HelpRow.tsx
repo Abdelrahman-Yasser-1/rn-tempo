@@ -13,7 +13,7 @@ export function HelpRow() {
   return (
     <ListItem
       title={t('title')}
-      leading={{ type: 'icon', name: 'help', tone: 'blue' }}
+      leading={{ type: 'icon', name: 'help' }}
       showChevron
       accessibilityRole="button"
       onPress={() => {

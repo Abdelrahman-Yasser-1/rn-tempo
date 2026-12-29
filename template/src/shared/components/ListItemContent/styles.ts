@@ -1,8 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { TILE_SIZE } from '@shared/constants/icon';
-import { TILE_COLORS, type TileTone } from '@theme/tileColors';
-
 export const styles = StyleSheet.create((theme) => ({
   root: {
     gap: theme.spacing.md,
@@ -14,17 +11,8 @@ export const styles = StyleSheet.create((theme) => ({
       },
     },
   },
-  tile: (tone: TileTone) => ({
-    width: TILE_SIZE,
-    height: TILE_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.shapes.tile,
-    backgroundColor: TILE_COLORS[tone],
-  }),
   // The text column; in the stacked layout it spans the width under the leading slot.
   body: {
-    gap: theme.spacing.xxs,
     variants: {
       layout: {
         default: { flex: 1 },

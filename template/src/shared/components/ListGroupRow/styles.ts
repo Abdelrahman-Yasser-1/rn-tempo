@@ -1,18 +1,12 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { ROW_HEIGHT } from '@shared/constants/touch';
+
 export const styles = StyleSheet.create((theme) => ({
   root: {
+    minHeight: ROW_HEIGHT,
+    justifyContent: 'center',
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.xs,
-    borderRadius: theme.shapes.row,
-    backgroundColor: theme.colors.surface,
-  },
-  line: {
-    position: 'absolute',
-    top: 0,
-    start: theme.spacing.lg,
-    end: 0,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: theme.colors.divider,
   },
 }));

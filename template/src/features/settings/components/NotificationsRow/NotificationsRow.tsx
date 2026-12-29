@@ -25,7 +25,7 @@ export function NotificationsRow() {
     <ListItem
       title={t('notifications.title')}
       subtitle={t(SUBTITLE_KEYS[vm.status])}
-      leading={{ type: 'icon', name: 'bell', tone: 'red' }}
+      leading={{ type: 'icon', name: 'bell' }}
       trailing={{ type: 'switch', value: vm.isOn, onValueChange: vm.onToggle }}
       accessibilityLabel={t('notifications.title')}
       testID="settings.notifications"

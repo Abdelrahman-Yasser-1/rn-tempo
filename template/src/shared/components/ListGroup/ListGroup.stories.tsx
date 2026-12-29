@@ -11,9 +11,9 @@ const meta = {
     title: 'Preferences',
     children: (
       <>
-        <ListItem title="Language" leading={{ type: 'icon', name: 'globe', tone: 'blue' }} />
-        <ListItem title="Theme" leading={{ type: 'icon', name: 'moon', tone: 'purple' }} />
-        <ListItem title="Text size" leading={{ type: 'icon', name: 'abc', tone: 'orange' }} />
+        <ListItem title="Language" leading={{ type: 'icon', name: 'globe' }} />
+        <ListItem title="Theme" leading={{ type: 'icon', name: 'moon' }} />
+        <ListItem title="Text size" leading={{ type: 'icon', name: 'abc' }} />
       </>
     ),
   },

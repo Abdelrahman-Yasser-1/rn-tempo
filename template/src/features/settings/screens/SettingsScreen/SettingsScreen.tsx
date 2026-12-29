@@ -63,7 +63,7 @@ export function SettingsScreen() {
         <ListItem
           title={t('language.title')}
           subtitle={getNativeName(vm.language)}
-          leading={{ type: 'icon', name: 'globe', tone: 'blue' }}
+          leading={{ type: 'icon', name: 'globe' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onLanguage}
@@ -72,7 +72,7 @@ export function SettingsScreen() {
         <ListItem
           title={t('theme.title')}
           subtitle={themeNames[vm.mode]}
-          leading={{ type: 'icon', name: 'moon', tone: 'purple' }}
+          leading={{ type: 'icon', name: 'moon' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onTheme}
@@ -82,7 +82,7 @@ export function SettingsScreen() {
         <ListItem
           title={t('appIcon.title')}
           subtitle={vm.appIconLabel}
-          leading={{ type: 'icon', name: 'apps', tone: 'orange' }}
+          leading={{ type: 'icon', name: 'apps' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onAppIcon}
@@ -92,7 +92,7 @@ export function SettingsScreen() {
         <ListItem
           title={t('textSize.title')}
           subtitle={textSizeNames[vm.fontScaleId]}
-          leading={{ type: 'icon', name: 'abc', tone: 'gray' }}
+          leading={{ type: 'icon', name: 'abc' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onTextSize}
@@ -106,7 +106,7 @@ export function SettingsScreen() {
         <CrashReportsRow />
         <ListItem
           title={t('changePassword.title', { ns: 'account' })}
-          leading={{ type: 'icon', name: 'lock', tone: 'green' }}
+          leading={{ type: 'icon', name: 'lock' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onChangePassword}
@@ -114,7 +114,7 @@ export function SettingsScreen() {
         />
         <ListItem
           title={t('deleteAccount.title', { ns: 'account' })}
-          leading={{ type: 'icon', name: 'user-x', tone: 'red' }}
+          leading={{ type: 'icon', name: 'user-x' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onDeleteAccount}
@@ -128,14 +128,14 @@ export function SettingsScreen() {
         <ListItem
           {...vm.supportRow}
           title={t('support.title')}
-          leading={{ type: 'icon', name: 'mail', tone: 'green' }}
+          leading={{ type: 'icon', name: 'mail' }}
           testID="settings.support"
         />
         {vm.hasStorePage ? (
           <>
             <ListItem
               title={t('share.title')}
-              leading={{ type: 'icon', name: 'share-2', tone: 'blue' }}
+              leading={{ type: 'icon', name: 'share-2' }}
               accessibilityRole="button"
               onPress={vm.onShare}
               testID="settings.share"
@@ -143,7 +143,7 @@ export function SettingsScreen() {
             <ListItem
               title={t('store.title')}
               subtitle={t('store.subtitle')}
-              leading={{ type: 'icon', name: 'star', tone: 'orange' }}
+              leading={{ type: 'icon', name: 'star' }}
               accessibilityRole="link"
               onPress={vm.onStore}
               testID="settings.store"
@@ -152,21 +152,21 @@ export function SettingsScreen() {
         ) : null}
         <ListItem
           title={t('legal.privacyPolicy', { ns: 'common' })}
-          leading={{ type: 'icon', name: 'shield-lock', tone: 'gray' }}
+          leading={{ type: 'icon', name: 'shield-lock' }}
           accessibilityRole="link"
           onPress={vm.onPrivacyPolicy}
           testID="settings.privacy-policy"
         />
         <ListItem
           title={t('legal.terms', { ns: 'common' })}
-          leading={{ type: 'icon', name: 'file-text', tone: 'gray' }}
+          leading={{ type: 'icon', name: 'file-text' }}
           accessibilityRole="link"
           onPress={vm.onTerms}
           testID="settings.terms"
         />
         <ListItem
           title={t('about.title')}
-          leading={{ type: 'icon', name: 'info', tone: 'gray' }}
+          leading={{ type: 'icon', name: 'info' }}
           showChevron
           accessibilityRole="button"
           onPress={vm.onAbout}
@@ -176,7 +176,7 @@ export function SettingsScreen() {
       <ListGroup>
         <ListItem
           title={t('logout.title')}
-          leading={{ type: 'icon', name: 'logout', tone: 'red' }}
+          leading={{ type: 'icon', name: 'logout' }}
           accessibilityRole="button"
           onPress={vm.onLogoutPress}
           testID="settings.logout"

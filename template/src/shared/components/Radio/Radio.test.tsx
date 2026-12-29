@@ -12,7 +12,7 @@ describe('Radio', () => {
         <Radio value="a" label="Option A" />
       </RadioGroup>,
     );
-    const [ring] = screen.getByRole('radio', { name: 'Option A' }).children;
+    const ring = screen.getByRole('radio', { name: 'Option A' }).children.at(-1);
     expect(ring).toHaveProp('collapsable', false);
   });
 

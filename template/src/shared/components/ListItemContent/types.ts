@@ -4,7 +4,6 @@ import type { IconName } from '@assets/generated/icons.types';
 import type { AvatarProps } from '@shared/components/Avatar';
 import type { BadgeVariant } from '@shared/components/Badge';
 import type { ImageProps } from '@shared/components/Image';
-import type { TileTone } from '@theme/tileColors';
 
 /**
  * `default`: the text column beside the leading slot. `stacked`: the leading slot above the
@@ -13,8 +12,7 @@ import type { TileTone } from '@theme/tileColors';
 export type ListItemLayout = 'default' | 'stacked' | 'inline';
 
 export type ListItemLeading =
-  /** With a `tone`, the icon is white on a small shape of that colour. */
-  | Readonly<{ type: 'icon'; name: IconName; tone?: TileTone }>
+  | Readonly<{ type: 'icon'; name: IconName }>
   | Readonly<{ type: 'avatar'; name?: string; source?: NonNullable<AvatarProps['source']> }>
   | Readonly<{ type: 'image'; source: ImageProps['source']; accessibilityLabel?: string }>;
 
@@ -41,6 +39,8 @@ export type ListItemContentProps = Readonly<{
   left?: ReactNode;
   /** Custom trailing node; takes precedence over `trailing`. */
   right?: ReactNode;
+  /** In red, for what cannot be undone. */
+  destructive?: boolean;
   testID?: string;
   /** Prefix of the part ids (`.title`, `.subtitle`, ...); defaults to `testID`. */
   partsTestID?: string;
