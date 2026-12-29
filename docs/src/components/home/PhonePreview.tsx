@@ -49,12 +49,12 @@ type View = Readonly<{ screen: ScreenId; phone: PhoneId; look: LookId }>;
 
 /** What the phone shows by itself, once. Each step changes one choice, so a reader sees what that choice does. */
 const round: readonly View[] = [
-  { screen: 'settings', phone: 'ios', look: 'light' },
-  { screen: 'settings', phone: 'ios', look: 'dark' },
-  { screen: 'settings', phone: 'ios', look: 'arabic' },
-  { screen: 'settings', phone: 'android', look: 'arabic' },
-  { screen: 'help', phone: 'android', look: 'arabic' },
-  { screen: 'help', phone: 'android', look: 'light' },
+  { screen: 'home', phone: 'ios', look: 'light' },
+  { screen: 'home', phone: 'ios', look: 'dark' },
+  { screen: 'home', phone: 'ios', look: 'arabic' },
+  { screen: 'home', phone: 'android', look: 'arabic' },
+  { screen: 'items', phone: 'android', look: 'arabic' },
+  { screen: 'items', phone: 'android', look: 'light' },
 ];
 const STEP_MS = 2400;
 
