@@ -59,8 +59,8 @@ describe('ItemDetailsScreen', () => {
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- decorative shimmer: testID is the only handle
     expect(screen.getByTestId('item-details.loading')).toBeOnTheScreen();
 
-    expect(await screen.findByText('Product 1')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Product 1')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Red lipstick')).toBeOnTheScreen();
     expect(screen.getByText('$6.00')).toBeOnTheScreen();
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- decorative shimmer: testID is the only handle
     expect(screen.queryByTestId('item-details.loading')).not.toBeOnTheScreen();
@@ -69,11 +69,11 @@ describe('ItemDetailsScreen', () => {
   test('AC-7: shows the category, rating, stock and description of the item', async () => {
     await renderDetails(1);
 
-    expect(await screen.findByText('Product 1')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
     for (const text of ['Category', 'beauty', 'Rating', '3.1 / 5', 'In stock', '11']) {
       expect(screen.getByText(text)).toBeOnTheScreen();
     }
-    expect(screen.getByText('Description of product 1')).toBeOnTheScreen();
+    expect(screen.getByText('A creamy lipstick that keeps its colour all day.')).toBeOnTheScreen();
   });
 
   test('a missing item shows the error state, and Retry asks again', async () => {
@@ -116,7 +116,7 @@ describe('ItemDetailsScreen', () => {
     const { user, queryClient } = await renderDetails(8);
     queryClient.setQueryData(itemKeys.list({ q: '' }), {});
     await user.press(await screen.findByRole('button', { name: 'Delete item' }));
-    expect(screen.getByText('“Product 8” will be gone for everybody.')).toBeOnTheScreen();
+    expect(screen.getByText('“Apples” will be gone for everybody.')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Delete' }));
 
@@ -161,7 +161,7 @@ describe('ItemDetailsScreen', () => {
     expect(mockRootNavigate).toHaveBeenCalledTimes(1);
     expect(mockRootNavigate).toHaveBeenCalledWith('WebView', {
       url: 'https://dummyjson.com/docs/products',
-      title: 'Product 1',
+      title: 'Red lipstick',
     });
   });
   // @tempo-feature:webview:end

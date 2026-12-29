@@ -93,7 +93,7 @@ describe('useItemDetailsScreen', () => {
 
     expect(mockRootNavigate).toHaveBeenCalledWith('WebView', {
       url: 'https://dummyjson.com/docs/products',
-      title: 'Product 4',
+      title: 'Strawberries',
     });
   });
   // @tempo-feature:webview:end

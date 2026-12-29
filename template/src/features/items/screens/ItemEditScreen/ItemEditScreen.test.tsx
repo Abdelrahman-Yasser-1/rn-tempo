@@ -49,9 +49,9 @@ const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save chan
 describe('ItemEditScreen', () => {
   test('AC-9: only what changed is sent, and the details show the answer', async () => {
     const { queryClient } = await renderEdit(4);
-    expect(await screen.findByDisplayValue('Product 4')).toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('Strawberries')).toBeOnTheScreen();
 
-    await fireEvent.changeText(screen.getByDisplayValue('Product 4'), ' Better product ');
+    await fireEvent.changeText(screen.getByDisplayValue('Strawberries'), ' Better product ');
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     await save();
 
@@ -63,13 +63,13 @@ describe('ItemEditScreen', () => {
     ]);
     expect(queryClient.getQueryData(itemKeys.detail(4))).toMatchObject({
       title: 'Better product',
-      description: 'Description of product 4',
+      description: 'Sweet strawberries, 500 g.',
     });
   });
 
   test('AC-9: an unchanged form sends nothing and closes', async () => {
     await renderEdit(5);
-    expect(await screen.findByDisplayValue('Product 5')).toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('Pressed powder')).toBeOnTheScreen();
 
     await save();
 
@@ -95,7 +95,7 @@ describe('ItemEditScreen', () => {
     server.use(http.put('*/products/:id', () => HttpResponse.json({}, { status: 404 })));
     const { queryClient } = await renderEdit(6);
     queryClient.setQueryData(itemKeys.list({ q: '' }), {});
-    await fireEvent.changeText(await screen.findByDisplayValue('Product 6'), 'Other');
+    await fireEvent.changeText(await screen.findByDisplayValue('Mango perfume'), 'Other');
 
     await save();
 
@@ -120,6 +120,6 @@ describe('ItemEditScreen', () => {
     isFailing = false;
     await fireEvent.press(retry);
 
-    expect(await screen.findByDisplayValue('Product 7')).toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('Wide sofa')).toBeOnTheScreen();
   });
 });

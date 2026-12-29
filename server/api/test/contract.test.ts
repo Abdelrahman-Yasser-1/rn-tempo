@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
@@ -195,7 +196,7 @@ const cases: Record<string, Case> = {
     parse: parser(items, 'ItemsPageSchema', 'products'),
   },
   'products.search': {
-    path: '/products/search?q=product&limit=20&skip=0',
+    path: '/products/search?q=lipstick&limit=20&skip=0',
     parse: parser(items, 'ItemsPageSchema', 'products'),
   },
   'products.get': { path: '/products/1', parse: parser(items, 'ItemSchema') },
@@ -230,6 +231,17 @@ beforeAll(async () => {
   await seedDemo(api.db, 'dev');
 });
 afterAll(() => api.stop());
+
+const appProducts = path.join(appSource, '../backend/seed/products.json');
+
+it.runIf(existsSync(appProducts))(
+  'has the same products as the local backend of the app',
+  async () => {
+    const own = new URL('../seed/products.json', import.meta.url);
+
+    expect(await readFile(own, 'utf8')).toBe(await readFile(appProducts, 'utf8'));
+  },
+);
 
 it('AC-B-2: has a case for every endpoint', () => {
   expect(Object.keys(cases).sort()).toEqual(endpoints.map(({ id }) => id).sort());

@@ -9,14 +9,27 @@ import { hashPassword } from '../src/shared/secrets.ts';
 import type { Database } from '../src/shared/database.ts';
 import type { Env } from '../src/shared/env.ts';
 
-const CATEGORIES = ['beauty', 'fragrances', 'furniture', 'groceries', 'lighting'];
-const PRODUCTS = 100;
-
 const contentSchema = z.array(
   z.object({ type: z.string(), slug: z.string(), values: valuesSchema }),
 );
 
+const productsSchema = z.array(
+  z.object({
+    title: z.string(),
+    description: z.string(),
+    price: z.number(),
+    category: z.string(),
+    thumbnail: z.string(),
+    rating: z.number(),
+    stock: z.number(),
+  }),
+);
+
 type Entry = z.infer<typeof contentSchema>[number];
+
+async function readSeed(name: string): Promise<unknown> {
+  return JSON.parse(await readFile(new URL(`../seed/${name}`, import.meta.url), 'utf8'));
+}
 
 /** The same steps as in the portal, so that a demo entry is like any other. */
 function addPublished(db: Database, { type, slug, values }: Entry): Promise<void> {
@@ -58,20 +71,11 @@ export async function seedDemo(db: Database, appEnv: Env['APP_ENV']): Promise<vo
   }
 
   if (!(await Product.first())) {
-    const rows = Array.from({ length: PRODUCTS }, (_, index) => ({
-      title: `Product ${index + 1}`,
-      description: `Description of product ${index + 1}`,
-      price: 6 + index,
-      category: CATEGORIES[index % CATEGORIES.length] ?? 'other',
-      thumbnail: `https://dummyjson.com/image/200x200?text=Product%20${index + 1}`,
-      rating: 3 + (index % 20) / 10,
-      stock: 11 + index,
-    }));
+    const rows = productsSchema.parse(await readSeed('products.json'));
     await Product.createAll(rows);
   }
 
-  const file = new URL('../seed/content.json', import.meta.url);
-  for (const entry of contentSchema.parse(JSON.parse(await readFile(file, 'utf8')))) {
+  for (const entry of contentSchema.parse(await readSeed('content.json'))) {
     if (!(await ContentEntry.first({ type: entry.type, slug: entry.slug }))) {
       await addPublished(db, entry);
     }

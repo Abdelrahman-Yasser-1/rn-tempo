@@ -57,7 +57,7 @@ async function settle() {
 
 /** Fires the list's `onEndReached` through the first rendered row (RNTL bubbles to the list). */
 async function reachEnd() {
-  await fireEvent(screen.getByLabelText('Product 1'), 'endReached');
+  await fireEvent(screen.getByLabelText('Red lipstick'), 'endReached');
 }
 
 beforeEach(() => {
@@ -75,7 +75,7 @@ describe('ItemsListScreen', () => {
   test('shows the first page of items with their formatted prices', async () => {
     await renderItemsList();
 
-    expect(await screen.findByText('Product 1')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
     expect(screen.getByText('$6.00')).toBeOnTheScreen();
     expect(pagesAt(0)).toHaveLength(1);
     expect(requested).toContain(`/products?limit=${String(ITEMS_PAGE_SIZE)}&skip=0`);
@@ -103,30 +103,30 @@ describe('ItemsListScreen', () => {
       screen.getByTestId('items-list.loading', { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
-    expect(screen.queryByText('Product 1')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Red lipstick')).not.toBeOnTheScreen();
 
     release(undefined);
-    expect(await screen.findByText('Product 1')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
     // eslint-disable-next-line rn-tempo/discouraged-syntax -- the shimmer is decorative and has no role
     expect(screen.queryByTestId('items-list.loading')).not.toBeOnTheScreen();
   });
 
   test('pressing an item opens its details', async () => {
     const { user } = await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
 
-    await user.press(screen.getByLabelText('Product 1'));
+    await user.press(screen.getByLabelText('Red lipstick'));
 
     expect(mockNavigation.navigate).toHaveBeenCalledWith('ItemDetails', { itemId: 1 });
   });
 
   test('AC-1: reaching the end of the list loads the next page of 20', async () => {
     await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
 
     await reachEnd();
 
-    expect(await screen.findByText('Product 21')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick 2')).toBeOnTheScreen();
     await settle();
     expect(pagesAt(20)).toHaveLength(1);
     expect(requested).toContain(`/products?limit=${String(ITEMS_PAGE_SIZE)}&skip=20`);
@@ -134,10 +134,10 @@ describe('ItemsListScreen', () => {
 
   test('AC-2: pull to refresh reloads from the first page', async () => {
     await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
     expect(pagesAt(0)).toHaveLength(1);
 
-    await fireEvent(screen.getByLabelText('Product 1'), 'refresh');
+    await fireEvent(screen.getByLabelText('Red lipstick'), 'refresh');
 
     await waitFor(() => {
       expect(pagesAt(0)).toHaveLength(2);
@@ -148,7 +148,7 @@ describe('ItemsListScreen', () => {
 
   test('AC-3: a search with no matches shows the empty state', async () => {
     const { user } = await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
 
     await user.type(screen.getByLabelText('Search items'), 'zzz-no-match');
 
@@ -170,7 +170,7 @@ describe('ItemsListScreen', () => {
     isFailing = false;
     await user.press(screen.getByRole('button', { name: 'Retry' }));
 
-    expect(await screen.findByText('Product 1')).toBeOnTheScreen();
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
     await settle();
   });
 
@@ -184,7 +184,7 @@ describe('ItemsListScreen', () => {
       await actAsync(() => {
         jest.advanceTimersByTime(100);
       });
-      await fireEvent.changeText(input, 'Product 1');
+      await fireEvent.changeText(input, 'Red lipstick');
 
       await actAsync(() => {
         jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
@@ -196,7 +196,7 @@ describe('ItemsListScreen', () => {
       });
       // The request leaves on the next tick; slow CI runners need the wait.
       await waitFor(() => {
-        expect(searches()).toEqual(['/products/search?q=Product+1&limit=20&skip=0']);
+        expect(searches()).toEqual(['/products/search?q=Red+lipstick&limit=20&skip=0']);
       });
     } finally {
       jest.useRealTimers();
@@ -215,7 +215,7 @@ describe('ItemsListScreen', () => {
     setFlagOverride('itemsCreateEnabled', false);
 
     await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
 
     expect(screen.queryByRole('button', { name: 'Create item' })).not.toBeOnTheScreen();
   });
@@ -233,7 +233,7 @@ describe('ItemsListScreen', () => {
 
   test('AC-8: a way to sort loads the list again and closes the sheet', async () => {
     const { user } = await renderItemsList();
-    await screen.findByText('Product 1');
+    await screen.findByText('Red lipstick');
     await user.press(screen.getByRole('button', { name: 'Sort: Standard order' }));
 
     await user.press(await screen.findByRole('radio', { name: 'Price, high to low' }));
@@ -258,7 +258,7 @@ describe('ItemsListScreen', () => {
 
   it('AC-7: has one side margin for the search, the chips, the count and the rows', async () => {
     await renderItemsList();
-    await screen.findByLabelText('Product 1');
+    await screen.findByLabelText('Red lipstick');
     await settle();
     const margin = lightTheme.spacing.gutter;
     /* eslint-disable rn-tempo/discouraged-syntax -- margins are of boxes without a role */
