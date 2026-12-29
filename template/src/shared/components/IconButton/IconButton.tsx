@@ -28,9 +28,9 @@ export function IconButton({
   const state = { ...accessibilityState, disabled: isInactive, busy: isLoading };
   styles.useVariants({ variant, size });
 
-  const contentColor = isDisabled
-    ? theme.colors.textDisabled
-    : getButtonContentColor(theme, variant);
+  // Only a bare text is grey: a lone icon in grey looks switched off.
+  const activeColor = getButtonContentColor(theme, variant === 'ghost' ? 'subtle' : variant);
+  const contentColor = isDisabled ? theme.colors.textDisabled : activeColor;
 
   return (
     <PressSurface
