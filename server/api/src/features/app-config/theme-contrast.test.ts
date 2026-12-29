@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
-import { ThemeSchema } from '../app-config.ts';
-import { updateThemes } from './app-config.ts';
+import { ThemeSchema } from '../../contract/app-config.ts';
+import { updateThemes } from '../../contract/admin/app-config.ts';
 
 // Same orchid and changes as template/src/theme/remoteThemes.test.ts.
 const theme = {
@@ -45,7 +45,7 @@ it.each([
     { dark: { ...theme.dark, hero: '#666666', accent: '#ffffff' } },
     'dark: hero cannot be read on a pressed button',
   ],
-] as const)('AC-14: refuses unreadable colours %j', async (change, reason) => {
+] as const)('AC-14: refuses unreadable colours %j', (change, reason) => {
   const bad = { ...theme, id: 'rose', ...change };
   const result = body.safeParse({ themes: [theme, bad] });
   expect(result.success).toBe(false);

@@ -98,9 +98,11 @@ it('AC-14: rejects a whole list with a pale link', async () => {
   const pale = { ...theme, id: 'rose', light: { ...theme.light, link: '#f0e0f0' } };
   const reply = await save('/themes', { themes: [theme, pale] });
   expect(reply.status).toBe(400);
-  expect(reply.body.errors).toContainEqual(
-    expect.objectContaining({ message: 'rose: light: link cannot be read on background' }),
-  );
+  expect(reply.body).toMatchObject({
+    errors: expect.arrayContaining([
+      expect.objectContaining({ message: 'rose: light: link cannot be read on background' }),
+    ]) as unknown,
+  });
   expect(await whatTheAppReads()).toEqual(before);
 });
 
