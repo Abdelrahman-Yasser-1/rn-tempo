@@ -19,7 +19,7 @@ tags:
       id: home-screen
     timeout: 15000
 - assertVisible:
-    id: home-screen.title
+    id: home.greeting
     text: Hello, Emily
 # The session survives a restart.
 - stopApp
