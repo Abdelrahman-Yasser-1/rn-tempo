@@ -7,7 +7,7 @@ import { tokenStore, type AuthTokens } from '@services/secure-storage/tokenStore
 export type AuthStatus = 'unknown' | 'signedIn' | 'signedOut';
 
 export type AuthState = {
-  /** Changes at sign-out so late writes cannot populate a later session. */
+  /** Changes at sign-in and sign-out so late writes cannot populate a later session. */
   sessionVersion: number;
   status: AuthStatus;
   user: User | null;
@@ -21,27 +21,35 @@ export type AuthState = {
 
 // Deliberately not persisted: status is derived at bootstrap from the keychain token + /auth/me,
 // and tokens live only in the token store (never in Zustand or MMKV).
-export const useAuthStore = create<AuthState>()((set) => ({
+export const useAuthStore = create<AuthState>()((set, get) => ({
   sessionVersion: 0,
   status: 'unknown',
   user: null,
   pendingLink: null,
 
   signIn: async (tokens, user) => {
+    if (get().status === 'signedIn') {
+      queryClient.clear();
+    }
+    const sessionVersion = tokenStore.beginSession();
+    set({ sessionVersion });
     await tokenStore.setTokens(tokens);
-    set({ status: 'signedIn', user });
+    if (sessionVersion === tokenStore.getSessionVersion()) {
+      set({ status: 'signedIn', user });
+    }
   },
 
   signOut: async () => {
     // State first so navigation leaves protected screens immediately, then wipe secrets and caches.
-    set(({ sessionVersion }) => ({
-      sessionVersion: sessionVersion + 1,
+    const clearing = tokenStore.clear();
+    set({
+      sessionVersion: tokenStore.getSessionVersion(),
       status: 'signedOut',
       user: null,
       pendingLink: null,
-    }));
+    });
     queryClient.clear();
-    await tokenStore.clear();
+    await clearing;
   },
 
   setUser: (user) => {

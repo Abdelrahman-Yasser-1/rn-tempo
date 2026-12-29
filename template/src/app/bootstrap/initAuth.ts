@@ -13,7 +13,7 @@ import { storage } from '@services/storage/storage';
  * no user yet, so being offline at launch does not log anyone out; screens refetch the user.
  */
 export async function initAuth(): Promise<void> {
-  const { signIn, signOut } = useAuthStore.getState();
+  const { signIn, signOut, sessionVersion } = useAuthStore.getState();
   try {
     // iOS keeps Keychain items after an uninstall while MMKV is wiped, so a missing marker means a
     // fresh install: drop any stale tokens before they can sign the previous user in.
@@ -27,6 +27,9 @@ export async function initAuth(): Promise<void> {
     logger.warn('Could not read tokens from the keychain', error);
   }
 
+  if (sessionVersion !== useAuthStore.getState().sessionVersion) {
+    return;
+  }
   const accessToken = tokenStore.getAccessToken();
   const refreshToken = tokenStore.getRefreshToken();
   if (accessToken === null || refreshToken === null) {
@@ -36,6 +39,9 @@ export async function initAuth(): Promise<void> {
 
   try {
     const user = await request({ url: '/auth/me' }, UserSchema);
+    if (sessionVersion !== useAuthStore.getState().sessionVersion) {
+      return;
+    }
     // Tokens may have been refreshed during the call; read them again.
     await signIn(
       {
@@ -45,6 +51,9 @@ export async function initAuth(): Promise<void> {
       user,
     );
   } catch (error) {
+    if (sessionVersion !== useAuthStore.getState().sessionVersion) {
+      return;
+    }
     const { code } = normalizeError(error);
     if (code === 'UNAUTHORIZED' || code === 'FORBIDDEN') {
       await signOut();

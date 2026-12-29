@@ -1,3 +1,5 @@
+import * as Keychain from 'react-native-keychain';
+
 import { UserSchema, type User } from '@features/auth/types';
 import { queryClient } from '@services/http/queryClient';
 import { tokenStore } from '@services/secure-storage/tokenStore';
@@ -78,4 +80,26 @@ describe('auth store', () => {
     expect(JSON.stringify(useAuthStore.getState())).not.toContain('"a"');
     expect(Object.keys(useAuthStore.getState())).not.toContain('accessToken');
   });
+});
+
+test('AC-5: signing out while sign-in persists cannot restore the user', async () => {
+  const signingIn = useAuthStore.getState().signIn(tokens, user);
+  await useAuthStore.getState().signOut();
+  await signingIn;
+  expect(useAuthStore.getState().user).toBeNull();
+  expect(useAuthStore.getState().status).toBe('signedOut');
+});
+
+test('AC-5: the last sign-in wins even when the first finishes late', async () => {
+  const { promise, resolve } = Promise.withResolvers<boolean>();
+  jest.mocked(Keychain.setGenericPassword).mockImplementationOnce(async () => {
+    await promise;
+    return false;
+  });
+  const first = useAuthStore.getState().signIn(tokens, user);
+  const next = { ...user, id: 2 };
+  await useAuthStore.getState().signIn(tokens, next);
+  resolve(true);
+  await first;
+  expect(useAuthStore.getState().user).toEqual(next);
 });
