@@ -19,6 +19,6 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T22.C3 The launcher icons and the pictures of the docs.
 
 ## Phase D: themes from the server (`ws22/d-server-themes`)
-- [ ] T22.D1 (AC-13, AC-14) The shape, and reading it. ADR.
-- [ ] T22.D2 (AC-15) Kept for the next start.
-- [ ] T22.D3 (AC-16) A module that can be left out.
+- [x] T22.D1 (AC-13, AC-14) The shape, and reading it. ADR.
+- [x] T22.D2 (AC-15) Kept for the next start.
+- [x] T22.D3 (AC-16) A module that can be left out.
