@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { FIELD_HEIGHT, fieldFrame } from '@theme/fieldFrame';
+import { FIELD_HEIGHT, fieldFrame, UNSEEN_TEXT } from '@theme/fieldFrame';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
@@ -19,7 +19,7 @@ export const styles = StyleSheet.create((theme) => ({
   // Over the boxes and see-through. Not `opacity: 0`: iOS does not offer such a field its autofill.
   input: {
     ...StyleSheet.absoluteFillObject,
-    color: 'transparent',
+    color: UNSEEN_TEXT,
     backgroundColor: 'transparent',
   },
   box: {

@@ -33,3 +33,9 @@ export const fieldFrame = ({ colors, shapes, spacing }: AppTheme) => {
 
 /** What stands between a label, its field and the message below. */
 export const fieldGap = ({ spacing }: AppTheme): number => spacing.xs + spacing.xxs;
+
+/**
+ * For the text of a field that something else draws. Not `transparent`: that is 0, which React
+ * Native on Android takes for no colour at all, and then the text is black.
+ */
+export const UNSEEN_TEXT = 'rgba(0, 0, 0, 0.01)';

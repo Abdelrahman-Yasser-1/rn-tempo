@@ -82,4 +82,10 @@ describe('OtpInput', () => {
     expect(screen.getByRole('alert', { name: 'Enter the 6-digit code.' })).toBeOnTheScreen();
     expect(field()).toHaveProp('editable', false);
   });
+
+  it('hides the text of the field with a colour that Android does not take for none', async () => {
+    await renderWithProviders(<OtpInput value="48" onChangeText={jest.fn()} />);
+    // `transparent` is 0, which is also how React Native stores a missing colour there.
+    expect(screen.getByLabelText(/code/i)).toHaveStyle({ color: 'rgba(0, 0, 0, 0.01)' });
+  });
 });
