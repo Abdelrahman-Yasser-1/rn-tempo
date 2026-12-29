@@ -111,3 +111,22 @@ describe('ProfilePhoto', () => {
     expect(bodies).toEqual([]);
   });
 });
+
+test('AC-3: a photo reply after sign-out cannot put the user back', async () => {
+  const { user, queryClient } = await renderPhoto(PHOTO);
+  server.use(
+    http.put('*/auth/me/photo', async () => {
+      await useAuthStore.getState().signOut();
+      return HttpResponse.json(WITHOUT);
+    }),
+  );
+  await user.press(screen.getByRole('button', { name: 'Remove photo' }));
+  await waitFor(() => {
+    expect(useAuthStore.getState().status).toBe('signedOut');
+  });
+  await waitFor(() => {
+    expect(queryClient.isMutating()).toBe(0);
+  });
+  expect(useAuthStore.getState().user).toBeNull();
+  expect(queryClient.getQueryData(authKeys.me())).toBeUndefined();
+});

@@ -9,7 +9,7 @@ import { updateProfile } from './profile.api';
 import { setPhoto } from './profile.api'; // @tempo-feature:file-picker
 import type { UpdateProfile } from './schemas';
 
-type UpdateContext = Readonly<{ previous: User | undefined }>;
+type UpdateContext = Readonly<{ sessionVersion: number; previous: User | undefined }>;
 
 /** Edits the signed-in user's profile with an optimistic cache update and rollback on failure. */
 export function useUpdateProfileMutation() {
@@ -25,23 +25,33 @@ export function useUpdateProfileMutation() {
       return updateProfile(user.id, values);
     },
     onMutate: async (values) => {
+      const { sessionVersion } = useAuthStore.getState();
       await queryClient.cancelQueries({ queryKey: authKeys.me() });
+      if (sessionVersion !== useAuthStore.getState().sessionVersion) {
+        throw new Error('Profile session ended');
+      }
       const previous =
         queryClient.getQueryData<User>(authKeys.me()) ?? useAuthStore.getState().user ?? undefined;
       queryClient.setQueryData<User>(authKeys.me(), (old) => (old ? { ...old, ...values } : old));
       if (previous) {
         useAuthStore.getState().setUser({ ...previous, ...values });
       }
-      return { previous };
+      return { previous, sessionVersion };
     },
     onError: (error, _values, context) => {
-      if (context?.previous) {
+      if (context?.sessionVersion !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
+      if (context.previous) {
         queryClient.setQueryData(authKeys.me(), context.previous);
         useAuthStore.getState().setUser(context.previous);
       }
       toast.show({ type: 'error', title: t(getErrorMessageKey(error), { ns: 'errors' }) });
     },
-    onSuccess: (user) => {
+    onSuccess: (user, _values, context) => {
+      if (context.sessionVersion !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       queryClient.setQueryData(authKeys.me(), user);
       useAuthStore.getState().setUser(user);
     },
@@ -57,11 +67,18 @@ export function useSetPhotoMutation() {
 
   return useMutation({
     mutationFn: setPhoto,
-    onSuccess: (user) => {
+    onMutate: () => ({ sessionVersion: useAuthStore.getState().sessionVersion }),
+    onSuccess: (user, _values, context) => {
+      if (context.sessionVersion !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       queryClient.setQueryData(authKeys.me(), user);
       useAuthStore.getState().setUser(user);
     },
-    onError: (error) => {
+    onError: (error, _values, context) => {
+      if (context?.sessionVersion !== useAuthStore.getState().sessionVersion) {
+        return;
+      }
       toast.show({ type: 'error', title: t(getErrorMessageKey(error)) });
     },
   });

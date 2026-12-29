@@ -1,7 +1,7 @@
 import { act, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
-import { useAuthStore } from '@features/auth';
+import { authKeys, useAuthStore } from '@features/auth';
 import { toast } from '@services/toast/toast';
 import { createUser } from '@test-utils/factories/user';
 import { fillFields } from '@test-utils/form';
@@ -74,13 +74,15 @@ describe('useEditProfileScreen', () => {
     });
   });
 
-  test('a valid edit saves and goes back right away', async () => {
+  test('a valid edit saves and goes back on success', async () => {
     const { result } = await renderHookWithProviders(() => useEditProfileScreen());
     await fillFields(result.current.control, { firstName: 'Augusta' });
 
     await submit(result);
 
-    expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    });
     await waitFor(() => {
       expect(bodies).toEqual([expect.objectContaining({ firstName: 'Augusta' })]);
     });
@@ -113,4 +115,43 @@ describe('useEditProfileScreen', () => {
 
     expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
   });
+});
+
+test.each([200, 500])(
+  'AC-3: a late profile response (%i) cannot restore a signed-out user',
+  async (status) => {
+    const { result, queryClient } = await renderHookWithProviders(() => useEditProfileScreen());
+    server.use(
+      http.put('*/users/:id', async () => {
+        await useAuthStore.getState().signOut();
+        queryClient.clear();
+        return HttpResponse.json(ORIGINAL, { status });
+      }),
+    );
+    await submit(result);
+    await waitFor(() => {
+      expect(useAuthStore.getState().status).toBe('signedOut');
+    });
+    await waitFor(() => {
+      expect(result.current.isPending).toBe(false);
+    });
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(queryClient.getQueryData(authKeys.me())).toBeUndefined();
+  },
+);
+
+test('AC-3: submitting from keyboard and Save together sends one edit', async () => {
+  const { result } = await renderHookWithProviders(() => useEditProfileScreen());
+  await act(() => {
+    result.current.onSubmit();
+    result.current.onSubmit();
+    return Promise.resolve();
+  });
+  await waitFor(() => {
+    expect(bodies.length).toBeGreaterThan(0);
+  });
+  await waitFor(() => {
+    expect(result.current.isPending).toBe(false);
+  });
+  expect(bodies).toHaveLength(1);
 });

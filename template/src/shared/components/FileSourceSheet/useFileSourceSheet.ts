@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { availableSources } from '@services/files/fileRules';
@@ -25,6 +25,13 @@ export function useFileSourceSheet({
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isPicking, setIsPicking] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const pendingRef = useRef<FileSource | undefined>(undefined);
   // The picker resolves long after the render that started it; read the newest handler.
   const latestOnPicked = useLatest(onPicked);
@@ -58,11 +65,13 @@ export function useFileSourceSheet({
         source === 'files'
           ? await pickDocument({ accept, multiple: isMultiple })
           : await pickImage({ source, multiple: isMultiple, limit, maxSide });
-      if (files.length > 0) {
+      if (mountedRef.current && files.length > 0) {
         latestOnPicked.current(files);
       }
     } catch (error) {
-      showError(error);
+      if (mountedRef.current) {
+        showError(error);
+      }
     } finally {
       setIsPicking(false);
     }

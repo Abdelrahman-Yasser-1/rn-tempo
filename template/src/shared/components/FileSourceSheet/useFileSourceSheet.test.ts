@@ -245,3 +245,23 @@ describe('useFileSourceSheet', () => {
     expect(toast.show).not.toHaveBeenCalled();
   });
 });
+
+it('AC-3: a pick finishing after leaving cannot start an upload', async () => {
+  let finish: (files: PickedFile[]) => void = jest.fn();
+  mockedImage.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const onPicked = jest.fn();
+  const { result, unmount } = await renderHook(() => useFileSourceSheet({ onPicked }));
+  await act(() => {
+    result.current.onSelect('library');
+    result.current.onClose();
+  });
+  await unmount();
+  await act(() => {
+    finish([file]);
+  });
+  expect(onPicked).not.toHaveBeenCalled();
+});

@@ -19,11 +19,11 @@ The user belongs to the [auth](/docs/features/auth) feature. Profile reads it wi
 Saving is an **optimistic update**: the screen shows the new values before the server answers.
 
 1. The user taps Save. The form is checked with `UpdateProfileSchema`.
-2. The cached user and the auth store get the new values, and the screen goes back.
+2. The cached user and the auth store get the new values, and Save shows progress.
 3. `PUT /users/:id` is sent.
-4. If it fails, the old values return and an error toast shows.
+4. On success the screen goes back. On failure the cache and store return to the old values. The form keeps what you typed and a toast explains the error.
 
-`useUpdateProfileMutation` in `api/mutations.ts` does steps 2 to 4. It is a good example to copy for your own optimistic updates.
+`useUpdateProfileMutation` in `api/mutations.ts` updates the store and cache. After sign-out, late replies from profile and photo requests cannot put the user back.
 
 ## The photo
 
