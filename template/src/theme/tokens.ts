@@ -49,7 +49,8 @@ export type ColorTokens = {
   skeletonHighlight: string;
 };
 
-export type SpacingKey = 'none' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
+export type SpacingKey =
+  'none' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'gutter' | 'xl' | 'xxl' | 'xxxl';
 export const spacing: Record<SpacingKey, number> = {
   none: 0,
   xxs: 2,
@@ -57,6 +58,8 @@ export const spacing: Record<SpacingKey, number> = {
   sm: 8,
   md: 12,
   lg: 16,
+  /** From the edge of the screen to the content, and inside a field. */
+  gutter: 20,
   xl: 24,
   xxl: 32,
   xxxl: 48,
