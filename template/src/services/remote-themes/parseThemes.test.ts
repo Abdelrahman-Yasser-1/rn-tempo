@@ -68,3 +68,27 @@ test('the last of two themes with one id counts', () => {
 
   expect(parseThemes([rose, later])).toEqual([later]);
 });
+
+test('AC-14: rejects malformed fields without hiding a valid constructor id', () => {
+  const valid = { ...rose, id: 'constructor' };
+  const wrong = [
+    { id: '__proto__' },
+    { id: 2 },
+    { name: [] },
+    { name: { en: false } },
+    { dark: null },
+    { light: 42 },
+    { spark: {} },
+    ...['#fff', '#FFFFFFFF', 'rgb()', '#１２３４５６', 'x'.repeat(10000)].map((ink) => ({ ink })),
+    ...['\u200f', '\u202eRose', 'x'.repeat(10000)].map((en) => ({ name: { en } })),
+  ];
+  for (const fields of wrong) {
+    expect(parseThemes([{ ...rose, ...fields }, valid])).toEqual([valid]);
+  }
+  expect(warn).toHaveBeenCalledTimes(wrong.length);
+});
+
+test('AC-14: bounds work and warnings to the eight server entries and one overflow warning', () => {
+  expect(parseThemes([rose, ...Array.from({ length: 10000 }, () => null)])).toEqual([rose]);
+  expect(warn).toHaveBeenCalledTimes(8);
+});
