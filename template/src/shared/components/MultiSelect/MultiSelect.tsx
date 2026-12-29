@@ -1,11 +1,5 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetFlatList,
-  BottomSheetFooter,
-  BottomSheetModal,
-  BottomSheetTextInput,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps, BottomSheetFooterProps } from '@gorhom/bottom-sheet';
+import { BottomSheetFlatList, BottomSheetFooter, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
@@ -19,8 +13,9 @@ import { EmptyState } from '@shared/components/EmptyState';
 import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { Icon } from '@shared/components/Icon';
-import { IconButton } from '@shared/components/IconButton';
 import { styles as selectStyles } from '@shared/components/Select/styles';
+import { SheetHeader } from '@shared/components/SheetHeader';
+import { SheetModal } from '@shared/components/SheetModal';
 import { Text } from '@shared/components/Text';
 import { HIT_SLOP } from '@shared/constants/touch';
 import { getSelectionColors } from '@theme/selectionColors';
@@ -30,12 +25,10 @@ import { styles } from './styles';
 import type { MultiSelectOption, MultiSelectProps } from './types';
 import { useMultiSelect } from './useMultiSelect';
 
+/** The padding of the field answers a finger too. */
+const FIELD_SLOP = { ...HIT_SLOP, left: 20, right: 20 };
 const SNAP_POINTS = ['60%'];
 const SEARCHABLE_SNAP_POINTS = ['80%'];
-
-function renderBackdrop(props: BottomSheetBackdropProps) {
-  return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} />;
-}
 
 type OptionRowProps = Readonly<{
   option: MultiSelectOption;
@@ -171,7 +164,7 @@ export function MultiSelect({
           accessibilityLabel={label}
           accessibilityValue={{ text: summary }}
           accessibilityState={{ expanded: vm.isOpen, disabled: isDisabled }}
-          hitSlop={HIT_SLOP}
+          hitSlop={isShowingChips ? HIT_SLOP : FIELD_SLOP}
           testID={testID}
           disabled={isDisabled}
           style={styles.trigger(isShowingChips)}
@@ -195,32 +188,22 @@ export function MultiSelect({
       {message !== undefined && message !== '' && (
         <FieldMessage testID={suffix(messageKind)} variant={messageKind} message={message} />
       )}
-      <BottomSheetModal
+      <SheetModal
         ref={sheetRef}
         snapPoints={isSearchable ? SEARCHABLE_SNAP_POINTS : SNAP_POINTS}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
         enableDynamicSizing={false}
-        accessible={false}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={selectStyles.sheetBackground}
-        handleIndicatorStyle={selectStyles.sheetHandle}
         footerComponent={renderFooter}
         onDismiss={vm.onDismiss}
       >
-        <Box style={selectStyles.sheetHeader}>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          <IconButton
-            testID={suffix('close')}
-            icon="close"
-            size="sm"
-            accessibilityLabel={t('select.close')}
-            onPress={onClose}
-          />
-        </Box>
+        <SheetHeader
+          testID={testID}
+          title={title}
+          closeLabel={t('select.close')}
+          onClose={onClose}
+        />
         {isSearchable && (
           <Box style={selectStyles.search}>
             <Icon name="search" size="md" color="textSecondary" />
@@ -290,7 +273,7 @@ export function MultiSelect({
             );
           }}
         />
-      </BottomSheetModal>
+      </SheetModal>
     </Box>
   );
 }

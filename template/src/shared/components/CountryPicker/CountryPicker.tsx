@@ -1,10 +1,4 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetFlatList,
-  BottomSheetModal,
-  BottomSheetTextInput,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import { BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
@@ -14,8 +8,9 @@ import { EmptyState } from '@shared/components/EmptyState';
 import { FieldLabel } from '@shared/components/FieldLabel';
 import { FieldMessage } from '@shared/components/FieldMessage';
 import { Icon } from '@shared/components/Icon';
-import { IconButton } from '@shared/components/IconButton';
 import { styles as selectStyles } from '@shared/components/Select/styles';
+import { SheetHeader } from '@shared/components/SheetHeader';
+import { SheetModal } from '@shared/components/SheetModal';
 import { Text } from '@shared/components/Text';
 import type { Country } from '@shared/constants/countries';
 import { HIT_SLOP } from '@shared/constants/touch';
@@ -28,10 +23,6 @@ import { useCountryPicker } from './useCountryPicker';
 const SNAP_POINTS = ['80%'];
 // U+200E (left-to-right mark) keeps "+966" from rendering as "966+" in a right-to-left paragraph.
 const LRM = '‎';
-
-function renderBackdrop(props: BottomSheetBackdropProps) {
-  return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} />;
-}
 
 type CountryRowProps = Readonly<{
   country: Country;
@@ -140,31 +131,21 @@ export function CountryPicker({
       {message !== undefined && message !== '' && (
         <FieldMessage testID={suffix(messageKind)} variant={messageKind} message={message} />
       )}
-      <BottomSheetModal
+      <SheetModal
         ref={sheetRef}
         snapPoints={SNAP_POINTS}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
         enableDynamicSizing={false}
-        accessible={false}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={selectStyles.sheetBackground}
-        handleIndicatorStyle={selectStyles.sheetHandle}
         onDismiss={vm.onDismiss}
       >
-        <Box style={selectStyles.sheetHeader}>
-          <Text variant="title" accessibilityRole="header">
-            {label ?? t('countryPicker.title')}
-          </Text>
-          <IconButton
-            testID={suffix('close')}
-            icon="close"
-            size="sm"
-            accessibilityLabel={t('countryPicker.close')}
-            onPress={vm.onClose}
-          />
-        </Box>
+        <SheetHeader
+          testID={testID}
+          title={label ?? t('countryPicker.title')}
+          closeLabel={t('countryPicker.close')}
+          onClose={vm.onClose}
+        />
         <Box style={selectStyles.search}>
           <Icon name="search" size="md" color="textSecondary" />
           <BottomSheetTextInput
@@ -205,7 +186,7 @@ export function CountryPicker({
             />
           )}
         />
-      </BottomSheetModal>
+      </SheetModal>
     </Box>
   );
 }

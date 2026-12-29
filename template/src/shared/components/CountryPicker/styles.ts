@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { FIELD_HEIGHT, fieldFrame, fieldGap } from '@theme/fieldFrame';
+import { sheetPadding } from '@theme/sheetSpace';
 
-export const styles = StyleSheet.create((theme) => ({
+export const styles = StyleSheet.create((theme, rt) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: fieldGap(theme),
   },
   trigger: {
     flexDirection: 'row',
@@ -15,12 +17,7 @@ export const styles = StyleSheet.create((theme) => ({
     variants: {
       compact: {
         true: { paddingHorizontal: theme.spacing.xs, gap: theme.spacing.xs },
-        false: {
-          borderWidth: 1,
-          borderRadius: theme.shapes.field,
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
-        },
+        false: fieldFrame(theme).idle,
       },
       open: {
         true: {},
@@ -40,14 +37,9 @@ export const styles = StyleSheet.create((theme) => ({
       },
     },
     compoundVariants: [
-      { compact: false, disabled: false, styles: { borderColor: theme.colors.borderStrong } },
-      { compact: false, open: true, styles: { borderColor: theme.colors.focus } },
-      { compact: false, invalid: true, styles: { borderColor: theme.colors.error } },
-      {
-        compact: false,
-        readOnly: true,
-        styles: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
-      },
+      { compact: false, open: true, styles: fieldFrame(theme).inUse },
+      { compact: false, invalid: true, styles: fieldFrame(theme).invalid },
+      { compact: false, readOnly: true, styles: fieldFrame(theme).inert },
     ],
   },
   name: {
@@ -63,9 +55,11 @@ export const styles = StyleSheet.create((theme) => ({
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: FIELD_HEIGHT,
     gap: theme.spacing.md,
-    paddingHorizontal: theme.spacing.lg,
+    marginHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.shapes.field,
     variants: {
       selected: {
         true: { backgroundColor: theme.colors.primaryContainer },
@@ -74,6 +68,6 @@ export const styles = StyleSheet.create((theme) => ({
     },
   },
   list: {
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: theme.spacing.lg + sheetPadding(rt.insets.bottom),
   },
 }));

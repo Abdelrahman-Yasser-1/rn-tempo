@@ -1,16 +1,10 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetFooter,
-  BottomSheetModal,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps, BottomSheetFooterProps } from '@gorhom/bottom-sheet';
+import { BottomSheetFooter, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Box } from '@shared/components/Box';
-import { IconButton } from '@shared/components/IconButton';
-import { Text } from '@shared/components/Text';
+import { SheetHeader } from '@shared/components/SheetHeader';
+import { SheetModal } from '@shared/components/SheetModal';
 
 import { styles } from './styles';
 import type { BottomSheetProps } from './types';
@@ -31,23 +25,10 @@ export function BottomSheet({
   children,
   testID,
 }: BottomSheetProps) {
-  const { t } = useTranslation();
   const { sheetRef, points, footerHeight, onFooterLayout, onDismissPress } = useBottomSheet({
     visible: isVisible,
     snapPoints,
   });
-
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        accessibilityLabel={t('sheet.close')}
-      />
-    ),
-    [t],
-  );
 
   // gorhom pins the footer to the sheet's bottom edge while the content scrolls. It re-mounts when
   // `footer` changes identity, which is cheap for a row of buttons.
@@ -68,31 +49,16 @@ export function BottomSheet({
   );
 
   return (
-    <BottomSheetModal
+    <SheetModal
       ref={sheetRef}
       snapPoints={points}
       enableDynamicSizing={points === undefined}
-      accessible={false}
-      backdropComponent={renderBackdrop}
-      backgroundStyle={styles.background}
-      handleIndicatorStyle={styles.handle}
       footerComponent={footer === undefined ? undefined : renderFooter}
       onDismiss={onClose}
     >
       <BottomSheetView testID={testID}>
         {title !== undefined && (
-          <Box style={styles.header}>
-            <Text variant="title" accessibilityRole="header">
-              {title}
-            </Text>
-            <IconButton
-              testID={testID ? `${testID}.close` : undefined}
-              icon="close"
-              size="sm"
-              accessibilityLabel={t('sheet.close')}
-              onPress={onDismissPress}
-            />
-          </Box>
+          <SheetHeader testID={testID} title={title} onClose={onDismissPress} />
         )}
         {/* The footer floats over the sheet, so the content reserves its height at the bottom. */}
         <Box
@@ -102,6 +68,6 @@ export function BottomSheet({
           {children}
         </Box>
       </BottomSheetView>
-    </BottomSheetModal>
+    </SheetModal>
   );
 }
