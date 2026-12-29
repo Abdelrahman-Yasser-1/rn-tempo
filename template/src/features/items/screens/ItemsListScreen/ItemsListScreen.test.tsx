@@ -266,8 +266,12 @@ describe('ItemsListScreen', () => {
     expect(screen.getByTestId('items-list.categories-row')).toHaveStyle({ paddingStart: margin });
     expect(screen.getByTestId('items-list.count')).toHaveStyle({ paddingHorizontal: margin });
     // The outer box of a row is the target of the finger. The shape is inside it.
+    const ofRow = lightTheme.spacing.lg;
     expect(screen.getByTestId('items-list.item-0').children[0]).toHaveStyle({
-      paddingHorizontal: margin,
+      paddingHorizontal: ofRow,
+    });
+    expect(screen.getByTestId('items-list.body')).toHaveStyle({
+      paddingHorizontal: margin - ofRow,
     });
     /* eslint-enable rn-tempo/discouraged-syntax -- the rest has roles */
   });

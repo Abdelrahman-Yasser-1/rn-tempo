@@ -14,7 +14,9 @@ export const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing.gutter,
     paddingBottom: theme.spacing.sm,
   },
+  // A row has 16 of its own. Together that is the margin of the page.
   body: {
     flex: 1,
+    paddingHorizontal: theme.spacing.gutter - theme.spacing.lg,
   },
 }));

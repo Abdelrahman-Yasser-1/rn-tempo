@@ -107,7 +107,7 @@ export function ItemsListScreen() {
           {t('list.count', { count: vm.total })}
         </Text>
       )}
-      <View style={styles.body}>
+      <View style={styles.body} testID="items-list.body">
         <PaginatedList
           // Another category or order starts at the top again.
           key={`${vm.category ?? ''}-${vm.sort}`}
