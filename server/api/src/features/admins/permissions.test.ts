@@ -158,6 +158,11 @@ const rules: Readonly<Record<string, Rule>> = {
     path: () => '/flags',
     body: () => ({ flags: { newHome: true } }),
   },
+  'portalThemes.update': {
+    roles: ['owner', 'admin'],
+    path: () => '/themes',
+    body: () => ({ themes: [] }),
+  },
   'portalContent.list': { roles: READERS, path: () => '/content' },
   'portalContent.get': { roles: READERS, path: async () => `/content/${await entryId()}` },
   'portalContent.versions': {
@@ -252,6 +257,7 @@ it('AC-B-11: tells an editor nothing about the input or the row', async () => {
     ['patch', '/users/not-a-number'],
     ['put', '/app-config'],
     ['put', '/flags'],
+    ['put', '/themes'],
     ['patch', '/admins/999999'],
   ] as const) {
     const reply = await call(api, method, path, cookie).send({ wrong: true });

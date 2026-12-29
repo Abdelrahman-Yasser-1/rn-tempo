@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { defineEndpoint } from '../endpoint.ts';
-import { AppConfigSchema } from '../app-config.ts';
+import { AppConfigSchema, ThemeSchema } from '../app-config.ts';
 
 const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 
@@ -73,6 +73,35 @@ export const updateFlags = defineEndpoint({
     flags: z
       .record(flagNameInput, z.boolean())
       .refine((flags) => Object.keys(flags).length <= 200, 'has more than 200 flags'),
+  }),
+  status: 200,
+  response: AppConfigSchema,
+});
+
+export const updateThemes = defineEndpoint({
+  id: 'portalThemes.update',
+  method: 'put',
+  path: '/admin/themes',
+  summary: 'Replace the themes the server sends to the app',
+  tag: 'portal config',
+  access: { permission: 'config:write' },
+  body: z.object({
+    themes: z
+      .array(ThemeSchema)
+      .max(8)
+      .superRefine((themes, context) => {
+        const seen = new Set<string>();
+        for (const [index, { id }] of themes.entries()) {
+          if (seen.has(id)) {
+            context.addIssue({
+              code: 'custom',
+              path: [index, 'id'],
+              message: 'Duplicate theme id: ' + id,
+            });
+          }
+          seen.add(id);
+        }
+      }),
   }),
   status: 200,
   response: AppConfigSchema,
