@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
@@ -51,7 +52,24 @@ beforeEach(async () => {
   useNetworkStore.setState({ isConnected: true, isInternetReachable: true });
 });
 
+afterEach(async () => {
+  await act(() => {
+    onlineManager.setOnline(true);
+  });
+});
+
 describe('ItemDetailsScreen', () => {
+  test('AC-7: says that there is no connection, and loads when it is back', async () => {
+    onlineManager.setOnline(false);
+    await renderDetails(1);
+    expect(await screen.findByRole('header', { name: 'No internet connection' })).toBeOnTheScreen();
+
+    await act(() => {
+      onlineManager.setOnline(true);
+    });
+    expect(await screen.findByText('Red lipstick')).toBeOnTheScreen();
+  });
+
   test('AC-7: shows a shimmer, then the title, image and formatted price', async () => {
     await renderDetails(1);
 
@@ -99,7 +117,7 @@ describe('ItemDetailsScreen', () => {
     expect(await screen.findByText('Something went wrong')).toBeOnTheScreen();
 
     isMissing = false;
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Found it')).toBeOnTheScreen();
   });

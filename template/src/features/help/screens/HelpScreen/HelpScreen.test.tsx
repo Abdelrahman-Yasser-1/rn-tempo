@@ -138,7 +138,7 @@ describe('HelpScreen', () => {
   test('AC-4: an error can be tried again', async () => {
     server.use(http.get(LIST_URL, () => HttpResponse.json({}, { status: 500 })));
     const { user } = await renderWithProviders(<HelpScreen />);
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
 
     server.resetHandlers();
     await user.press(retry);
@@ -159,7 +159,7 @@ describe('HelpScreen', () => {
       }),
     );
     const { user } = await renderWithProviders(<HelpScreen />);
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
     expect(screen.queryByRole('button', { name: 'First?' })).toBeNull();
 
     isBroken = false;

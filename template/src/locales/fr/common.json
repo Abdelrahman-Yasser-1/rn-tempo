@@ -35,6 +35,8 @@
     "tryAgain": "Réessayer"
   },
   "errorState": {
+    "offlineMessage": "Vérifiez votre réseau et réessayez.",
+    "offlineTitle": "Aucune connexion internet",
     "retry": "Réessayer",
     "title": "Une erreur s'est produite"
   },

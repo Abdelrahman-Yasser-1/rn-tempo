@@ -16,8 +16,8 @@ function makeQuery(overrides: Partial<PaginatedQuery<Page>> = {}): PaginatedQuer
   return {
     data,
     error: null,
+    fetchStatus: 'idle',
     isPending: false,
-    isError: false,
     isRefetching: false,
     isPlaceholderData: false,
     isFetchingNextPage: false,

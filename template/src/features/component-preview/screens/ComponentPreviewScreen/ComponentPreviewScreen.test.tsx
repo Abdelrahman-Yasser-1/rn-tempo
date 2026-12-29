@@ -67,18 +67,18 @@ describe('ComponentPreviewScreen', () => {
   it('AC-1: opens on the first example and shows another one', async () => {
     const { user } = await setUp();
     expect(screen.getByText('Demo')).toBeOnTheScreen();
-    expect(screen.getAllByText('Retry')).toHaveLength(1);
+    expect(screen.getAllByText('Try again')).toHaveLength(1);
 
     await user.press(screen.getByRole('button', { name: 'With number' }));
     expect(screen.getByText('42')).toBeOnTheScreen();
-    expect(screen.queryByText('Retry')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Try again')).not.toBeOnTheScreen();
   });
 
   it('AC-2: shows the example in every theme', async () => {
     const { user } = await setUp();
     drawnThemes.mockClear();
     await user.press(screen.getByText('Themes'));
-    expect(screen.getAllByText('Retry', DRAWN)).toHaveLength(8);
+    expect(screen.getAllByText('Try again', DRAWN)).toHaveLength(8);
     for (const theme of Object.keys(appThemes)) {
       expect(drawnThemes).toHaveBeenCalledWith(theme);
     }
@@ -107,7 +107,13 @@ describe('ComponentPreviewScreen', () => {
   it('AC-2: shows the example in every language', async () => {
     const { user } = await setUp();
     await user.press(screen.getByText('Languages'));
-    for (const text of ['Retry', 'إعادة المحاولة', 'Reintentar', 'Erneut versuchen', 'Réessayer']) {
+    for (const text of [
+      'Try again',
+      'إعادة المحاولة',
+      'Reintentar',
+      'Erneut versuchen',
+      'Réessayer',
+    ]) {
       expect(screen.getByText(text, DRAWN)).toBeOnTheScreen();
     }
   });
@@ -117,7 +123,7 @@ describe('ComponentPreviewScreen', () => {
     await user.press(screen.getByText('Languages'));
     await user.press(screen.getByRole('button', { name: 'Deutsch' }));
     expect(screen.getByText('Erneut versuchen')).toBeOnTheScreen();
-    expect(screen.queryByText('Retry')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Try again')).not.toBeOnTheScreen();
   });
 
   it('AC-2: shows one example in a theme and a language', async () => {
@@ -135,7 +141,7 @@ describe('ComponentPreviewScreen', () => {
     await user.press(screen.getByText('Themes'));
     await user.press(screen.getByRole('button', { name: 'sunsetDark' }));
     expect(setTheme).toHaveBeenLastCalledWith('sunsetDark');
-    expect(screen.getAllByText('Retry')).toHaveLength(1);
+    expect(screen.getAllByText('Try again')).toHaveLength(1);
   });
 
   it('AC-4: shows a text size, and gives the person their own back', async () => {

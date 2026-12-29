@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 import type { ComponentProps } from 'react';
 
@@ -46,7 +47,24 @@ async function renderEdit(itemId: number) {
 
 const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
 
+afterEach(async () => {
+  await act(() => {
+    onlineManager.setOnline(true);
+  });
+});
+
 describe('ItemEditScreen', () => {
+  test('AC-9: says that there is no connection, and loads when it is back', async () => {
+    onlineManager.setOnline(false);
+    await renderEdit(4);
+    expect(await screen.findByRole('header', { name: 'No internet connection' })).toBeOnTheScreen();
+
+    await act(() => {
+      onlineManager.setOnline(true);
+    });
+    expect(await screen.findByDisplayValue('Strawberries')).toBeOnTheScreen();
+  });
+
   test('AC-9: only what changed is sent, and the details show the answer', async () => {
     const { queryClient } = await renderEdit(4);
     expect(await screen.findByDisplayValue('Strawberries')).toBeOnTheScreen();
@@ -115,7 +133,7 @@ describe('ItemEditScreen', () => {
       ),
     );
     await renderEdit(7);
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
 
     isFailing = false;
     await fireEvent.press(retry);

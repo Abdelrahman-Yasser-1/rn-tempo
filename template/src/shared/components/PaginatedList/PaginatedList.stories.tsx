@@ -16,7 +16,6 @@ const query = {
   },
   error: null,
   isPending: false,
-  isError: false,
   isRefetching: false,
   isPlaceholderData: false,
   isFetchingNextPage: false,

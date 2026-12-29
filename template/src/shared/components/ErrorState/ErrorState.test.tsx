@@ -18,9 +18,14 @@ describe('ErrorState', () => {
   it('explains network failures using the error code', async () => {
     const error = new ApiError({ code: 'NETWORK', message: 'socket hang up' });
     await renderWithProviders(<ErrorState error={error} />);
-    expect(
-      screen.getByText('No internet connection. Check your network and try again.'),
-    ).toBeOnTheScreen();
+    expect(screen.getByText('No internet connection')).toBeOnTheScreen();
+    expect(screen.getByText('Check your network and try again.')).toBeOnTheScreen();
+  });
+
+  it('does not blame the connection when the backend of a developer is not running', async () => {
+    const error = new ApiError({ code: 'NETWORK', message: 'refused', isDevBackend: true });
+    await renderWithProviders(<ErrorState error={error} />);
+    expect(screen.getByText('Something went wrong')).toBeOnTheScreen();
   });
 
   it('explains timeouts using the error code', async () => {
@@ -55,7 +60,7 @@ describe('ErrorState', () => {
   it('calls onRetry from the retry button with the default label', async () => {
     const onRetry = jest.fn();
     const { user } = await renderWithProviders(<ErrorState onRetry={onRetry} />);
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 

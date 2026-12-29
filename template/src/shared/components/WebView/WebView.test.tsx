@@ -71,7 +71,7 @@ describe('WebView', () => {
       nativeProps().onError();
     });
     expect(screen.getByText('Page unavailable')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
     expect(mockReload).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Page unavailable')).not.toBeOnTheScreen();
   });
