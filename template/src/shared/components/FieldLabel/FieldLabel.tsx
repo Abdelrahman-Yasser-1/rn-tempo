@@ -24,7 +24,7 @@ export function FieldLabel({
   return (
     <Box style={styles.root}>
       <Box style={styles.row}>
-        <Text testID={testID} variant="label" color="textPrimary">
+        <Text testID={testID} variant="label" color="textSecondary">
           {label}
         </Text>
         {isRequired && (

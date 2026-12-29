@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { fieldFrame, fieldGap } from '@theme/fieldFrame';
 
 export const styles = StyleSheet.create((theme) => ({
   root: {
-    gap: theme.spacing.xs,
+    gap: fieldGap(theme),
   },
   // A plain row: the − button is at the start edge, so it follows the layout direction.
   control: {
@@ -14,36 +14,27 @@ export const styles = StyleSheet.create((theme) => ({
   },
   input: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
     paddingVertical: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
     textAlign: 'center',
-    borderWidth: 1,
-    borderRadius: theme.shapes.field,
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.surface,
+    ...fieldFrame(theme).idle,
     color: theme.colors.textPrimary,
-    fontFamily: theme.typography.body.fontFamily,
+    fontFamily: theme.typography.bodyMedium.fontFamily,
     fontSize: theme.typography.body.fontSize,
     variants: {
       focused: {
-        true: { borderColor: theme.colors.focus },
+        true: fieldFrame(theme).inUse,
         false: {},
       },
       invalid: {
-        true: { borderColor: theme.colors.error },
+        true: fieldFrame(theme).invalid,
         false: {},
       },
       readOnly: {
-        true: { backgroundColor: theme.colors.background, borderColor: theme.colors.divider },
+        true: fieldFrame(theme).inert,
         false: {},
       },
       disabled: {
-        true: {
-          backgroundColor: theme.colors.background,
-          borderColor: theme.colors.divider,
-          color: theme.colors.textDisabled,
-        },
+        true: { ...fieldFrame(theme).inert, color: theme.colors.textDisabled },
         false: {},
       },
     },
