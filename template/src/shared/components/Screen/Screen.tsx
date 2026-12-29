@@ -7,12 +7,23 @@ import { useUnistyles } from 'react-native-unistyles';
 import { ScreenFooter } from '@shared/components/ScreenFooter';
 import { Text } from '@shared/components/Text';
 import { MIN_TOUCH_TARGET } from '@shared/constants/touch';
+import { FIELD_HEIGHT } from '@theme/fieldFrame';
+import type { AppTheme } from '@theme/tokens';
 
 import { styles } from './styles';
 import type { ScreenProps, ScreenStatusBarStyle } from './types';
 import { LargeTitleContext, useScreen } from './useScreen';
 
 const DEFAULT_EDGES = ['top', 'bottom'] as const;
+
+/** From the line of text in use to the end of the field below it, so nobody has to look for that one. */
+const nextField = ({ spacing, typography }: AppTheme): number =>
+  spacing.gutter +
+  spacing.lg +
+  typography.label.lineHeight +
+  FIELD_HEIGHT +
+  spacing.md +
+  spacing.xxs;
 
 const barStyleFor = (
   statusBarStyle: ScreenStatusBarStyle,
@@ -91,7 +102,7 @@ export function Screen({
         bottomOffset={
           footer === undefined
             ? theme.spacing.md + MIN_TOUCH_TARGET + theme.spacing.xl
-            : theme.spacing.xxxl + vm.footer.size.main
+            : nextField(theme) + vm.footer.size.main
         }
         extraKeyboardSpace={-vm.footer.size.below}
         scrollIndicatorInsets={indicatorInsets}
