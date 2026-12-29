@@ -30,4 +30,7 @@ export const styles = StyleSheet.create((theme) => ({
   title: {
     flexShrink: 1,
   },
+  value: {
+    maxWidth: '50%',
+  },
 }));

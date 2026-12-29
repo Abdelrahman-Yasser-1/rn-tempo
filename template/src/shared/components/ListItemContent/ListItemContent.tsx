@@ -82,6 +82,7 @@ export function ListItemContent({
   title,
   subtitle,
   meta,
+  value,
   layout = 'default',
   leading,
   trailing,
@@ -132,6 +133,17 @@ export function ListItemContent({
         )}
         {!isInline && metaNode}
       </View>
+      {value !== undefined && (
+        <Text
+          testID={suffix('value')}
+          variant="bodySmall"
+          color="textSecondary"
+          align="end"
+          style={styles.value}
+        >
+          {value}
+        </Text>
+      )}
       {right ??
         (trailing !== undefined && (
           <Trailing slot={trailing} title={title} testID={suffix('trailing')} />

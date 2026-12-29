@@ -13,6 +13,8 @@ export type ListItemProps = Readonly<
     subtitle?: string;
     /** Small secondary text under the subtitle (beside the title in the `inline` layout). */
     meta?: string;
+    /** What is chosen now, at the end of the row and before the chevron. */
+    value?: string;
     /** `default`, `stacked` (leading slot above the text) or `inline` (title and meta on one line). */
     layout?: ListItemLayout;
     /** Typed leading slot: an icon, avatar or image. */

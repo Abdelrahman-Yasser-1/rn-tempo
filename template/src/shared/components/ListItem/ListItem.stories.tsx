@@ -28,6 +28,16 @@ export const Pressable: Story = {
   args: { onPress: action('onPress'), showChevron: true, left: <Icon name="settings" /> },
 };
 
+export const WithValue: Story = {
+  args: {
+    title: 'Language',
+    subtitle: undefined,
+    value: 'English',
+    showChevron: true,
+    onPress: action('onPress'),
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <Column>

@@ -32,6 +32,8 @@ export type ListItemContentProps = Readonly<{
   subtitle?: string;
   /** Small secondary text: under the subtitle, or beside the title for the `inline` layout. */
   meta?: string;
+  /** What is chosen now, at the end of the row and before the chevron. */
+  value?: string;
   layout?: ListItemLayout;
   leading?: ListItemLeading;
   trailing?: ListItemTrailing;

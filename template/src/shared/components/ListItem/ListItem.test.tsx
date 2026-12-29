@@ -12,6 +12,14 @@ const queryHidden = (id: string) => screen.queryByTestId(id, { includeHiddenElem
 /* eslint-enable rn-tempo/discouraged-syntax -- end of the block disabled above */
 
 describe('ListItem', () => {
+  it('shows what is chosen at its end and says it after the title', async () => {
+    await renderWithProviders(
+      <ListItem title="Language" value="English" showChevron onPress={jest.fn()} testID="row" />,
+    );
+    expect(screen.getByRole('button', { name: 'Language, English' })).toBeOnTheScreen();
+    expect(screen.getByText('English')).toBeOnTheScreen();
+  });
+
   it('renders a non-pressable row without a button role', async () => {
     await renderWithProviders(<ListItem title="Language" subtitle="English" />);
     expect(screen.getByText('Language')).toBeOnTheScreen();
