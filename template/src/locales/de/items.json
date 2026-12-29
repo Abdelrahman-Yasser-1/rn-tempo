@@ -35,8 +35,7 @@
     "openProduct": "Produktseite öffnen",
     "rating": "Bewertung",
     "ratingValue": "{{rating, number}} / 5",
-    "stock": "Auf Lager",
-    "title": "Artikel"
+    "stock": "Auf Lager"
   },
   "edit": {
     "stock": "Auf Lager",

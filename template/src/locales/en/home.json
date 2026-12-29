@@ -5,5 +5,6 @@
   "greeting_female": "Hello, {{name}}",
   "greeting_male": "Hello, {{name}}",
   "greetingFallback": "Hello",
-  "title": "Home"
+  "openProfile": "Open profile",
+  "profileHint": "Keep your profile up to date."
 }

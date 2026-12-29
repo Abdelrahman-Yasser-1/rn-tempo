@@ -35,8 +35,7 @@
     "openProduct": "فتح صفحة المنتج",
     "rating": "التقييم",
     "ratingValue": "{{rating, number}} من 5",
-    "stock": "المتوفر",
-    "title": "العنصر"
+    "stock": "المتوفر"
   },
   "edit": {
     "stock": "المتوفر",
