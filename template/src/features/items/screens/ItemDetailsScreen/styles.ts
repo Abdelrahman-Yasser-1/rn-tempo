@@ -1,16 +1,31 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-export const styles = StyleSheet.create((theme) => ({
+import { pictureFrame } from '@features/items/utils/pictureFrame';
+
+export const styles = StyleSheet.create((theme, rt) => ({
   content: {
     flexGrow: 1,
-    gap: theme.spacing.md,
+    paddingBottom: theme.spacing.lg,
   },
+  picture: pictureFrame(rt.screen),
   body: {
-    gap: theme.spacing.xl,
-  },
-  // A group of rows has its own margin.
-  texts: {
+    gap: theme.spacing.lg,
+    paddingTop: theme.spacing.gutter,
     paddingHorizontal: theme.spacing.gutter,
-    gap: theme.spacing.md,
+  },
+  // A long name leaves the price its line, and the two never touch.
+  name: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: theme.spacing.md,
+    paddingHorizontal: theme.spacing.xs,
+  },
+  title: {
+    flexShrink: 1,
+  },
+  text: {
+    paddingHorizontal: theme.spacing.xs,
   },
 }));

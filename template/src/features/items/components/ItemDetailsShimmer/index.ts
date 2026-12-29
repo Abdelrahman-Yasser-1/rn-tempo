@@ -1,0 +1,1 @@
+export { ItemDetailsShimmer } from './ItemDetailsShimmer';
