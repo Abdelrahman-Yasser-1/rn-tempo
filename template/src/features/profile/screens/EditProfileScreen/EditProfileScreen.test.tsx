@@ -104,13 +104,14 @@ describe('EditProfileScreen', () => {
     await user.type(screen.getByLabelText('First name'), 'Augusta');
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => {
-      expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
-    });
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
     expect(queryClient.getQueryData(authKeys.me())).toMatchObject({ firstName: 'Augusta' });
     expect(useAuthStore.getState().user).toMatchObject({ firstName: 'Augusta' });
 
     release();
+    await waitFor(() => {
+      expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    });
     await waitFor(() => {
       expect(queryClient.getQueryData(authKeys.me())).toMatchObject({ firstName: 'Augusta' });
     });
@@ -133,10 +134,12 @@ describe('EditProfileScreen', () => {
       lastName: 'Byron',
       email: 'ada@example.test',
     });
-    expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+    });
   });
 
-  test('AC-4: a failed save rolls the cache and user back and shows an error toast', async () => {
+  test('AC-3: a failed save rolls the cache and user back and shows an error toast', async () => {
     server.use(
       http.put('*/users/:id', () => HttpResponse.json({ message: 'boom' }, { status: 500 })),
     );
@@ -157,5 +160,19 @@ describe('EditProfileScreen', () => {
     });
     expect(queryClient.getQueryData(authKeys.me())).toEqual(ORIGINAL);
     expect(useAuthStore.getState().user).toEqual(ORIGINAL);
+    expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('First name')).toHaveDisplayValue('Augusta');
+  });
+
+  test('AC-2: opened by a link without a stored user, it loads the user and then fills the form', async () => {
+    useAuthStore.setState({ status: 'signedIn', user: null });
+    server.use(http.get('*/auth/me', () => HttpResponse.json(ORIGINAL)));
+
+    await renderEditProfile();
+
+    expect(screen.getByRole('progressbar')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('Lovelace')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
   });
 });
