@@ -16,11 +16,11 @@ tags:
 - tapOn:
     id: settings.app-icon
 - tapOn:
-    id: app-icon.option-forest
+    id: app-icon.option-amber
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: app-icon.option-forest
+      ID: app-icon.option-amber
 # The launcher changes once the app is left. The app then starts from its new icon, and remembers it.
 - pressKey: home
 - stopApp
@@ -36,7 +36,7 @@ tags:
 - runFlow:
     file: ../subflows/assert-chosen.yaml
     env:
-      ID: app-icon.option-forest
+      ID: app-icon.option-amber
 - tapOn:
     id: app-icon.option-default
 - runFlow:

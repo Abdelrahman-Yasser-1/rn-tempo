@@ -1,3 +1,4 @@
+import { groundLight } from '@theme/gradients';
 import type { Palette } from '@theme/palette';
 import type { AppTheme } from '@theme/tokens';
 
@@ -9,14 +10,16 @@ const TINTS = new Map<string, keyof Palette['tints']>([
   ['groceries', 'amber'],
 ]);
 
-/** The ground behind a picture. A category that the app does not know gets a grey one. */
-export function categoryTint(theme: AppTheme, category: string): string {
+type Ground = Readonly<{ backgroundColor: string; backgroundImage?: string }>;
+
+/** The ground behind a picture. A category that the app does not know gets a plain grey one. */
+export function categoryGround(theme: AppTheme, category: string): Ground {
   const tint = TINTS.get(category);
   if (tint === undefined) {
-    return theme.colors.surfaceVariant;
+    return { backgroundColor: theme.colors.surfaceVariant };
   }
-  const [light, dark] = theme.palette.tints[tint];
-  return theme.name === 'dark' ? dark : light;
+  const [center, edge] = theme.palette.tints[tint][theme.name];
+  return { backgroundColor: edge, backgroundImage: groundLight(center, edge) };
 }
 
 /** Categories are texts of the server. They start with a capital, like other words on a chip. */

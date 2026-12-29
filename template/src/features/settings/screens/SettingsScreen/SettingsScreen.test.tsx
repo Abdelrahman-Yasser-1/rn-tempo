@@ -78,9 +78,9 @@ describe('SettingsScreen', () => {
   // @tempo-feature:app-icons:start
 
   test('AC-I-2: the App icon row names the current native icon and opens the picker', async () => {
-    jest.spyOn(appIconService, 'getIcon').mockResolvedValueOnce('sunset');
+    jest.spyOn(appIconService, 'getIcon').mockResolvedValueOnce('orchid');
     const { user } = await renderSettings();
-    await user.press(await screen.findByRole('button', { name: 'App icon, Sunset' }));
+    await user.press(await screen.findByRole('button', { name: 'App icon, Orchid' }));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('AppIcon');
   });
   // @tempo-feature:app-icons:end

@@ -9,9 +9,9 @@ import { useAppIconScreen } from './useAppIconScreen';
 /* eslint-disable @typescript-eslint/no-require-imports -- Metro resolves bundled PNGs from static require calls, as in the image registry. */
 const previews = {
   default: require('@assets/icons-source/previews/default.png') as ImageRequireSource,
-  ocean: require('@assets/icons-source/previews/ocean.png') as ImageRequireSource,
-  forest: require('@assets/icons-source/previews/forest.png') as ImageRequireSource,
-  sunset: require('@assets/icons-source/previews/sunset.png') as ImageRequireSource,
+  sapphire: require('@assets/icons-source/previews/sapphire.png') as ImageRequireSource,
+  amber: require('@assets/icons-source/previews/amber.png') as ImageRequireSource,
+  orchid: require('@assets/icons-source/previews/orchid.png') as ImageRequireSource,
 };
 /* eslint-enable @typescript-eslint/no-require-imports -- end of bundled PNG imports */
 

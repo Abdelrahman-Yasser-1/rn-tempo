@@ -8,9 +8,9 @@ const native = jest.mocked(NativeAppIcon);
 
 it.each([
   ['default', null],
-  ['ocean', 'Ocean'],
-  ['forest', 'Forest'],
-  ['sunset', 'Sunset'],
+  ['sapphire', 'Sapphire'],
+  ['amber', 'Amber'],
+  ['orchid', 'Orchid'],
 ] as const)('AC-I-1: switches and reads the %s icon', async (name, nativeName) => {
   expect(appIconService.isSupported()).toBe(true);
   await appIconService.setIcon(name);
@@ -19,13 +19,18 @@ it.each([
   await expect(appIconService.getIcon()).resolves.toBe(name);
 });
 
+it('AC-12: takes an icon of an older version for the default', async () => {
+  native.getIcon.mockResolvedValueOnce('Ocean');
+  await expect(appIconService.getIcon()).resolves.toBe('default');
+});
+
 it('AC-I-4: reports an unsupported platform without calling the switch', async () => {
   native.isSupported.mockReturnValue(false);
   native.setIcon.mockClear();
   try {
     expect(appIconService.isSupported()).toBe(false);
     await expect(appIconService.getIcon()).resolves.toBe('default');
-    await expect(appIconService.setIcon('ocean')).rejects.toThrow('unsupported');
+    await expect(appIconService.setIcon('sapphire')).rejects.toThrow('unsupported');
     expect(native.setIcon.mock.calls).toHaveLength(0);
   } finally {
     native.isSupported.mockReturnValue(true);
@@ -38,7 +43,7 @@ it('AC-I-4: loads when the native module is absent', async () => {
   try {
     expect(appIconService.isSupported()).toBe(false);
     await expect(appIconService.getIcon()).resolves.toBe('default');
-    await expect(appIconService.setIcon('forest')).rejects.toThrow('unsupported');
+    await expect(appIconService.setIcon('amber')).rejects.toThrow('unsupported');
   } finally {
     replacement.restore();
   }
@@ -47,11 +52,11 @@ it('AC-I-4: loads when the native module is absent', async () => {
 it('AC-I-1: propagates native switch errors', async () => {
   const failure = new Error('Icon change failed');
   native.setIcon.mockRejectedValueOnce(failure);
-  await expect(appIconService.setIcon('sunset')).rejects.toBe(failure);
+  await expect(appIconService.setIcon('orchid')).rejects.toBe(failure);
 });
 
 it('AC-I-1: accepts a switch that iOS made and then reported as failed', async () => {
   native.setIcon.mockRejectedValueOnce(new Error('Resource temporarily unavailable'));
-  native.getIcon.mockResolvedValueOnce('Forest');
-  await expect(appIconService.setIcon('forest')).resolves.toBeUndefined();
+  native.getIcon.mockResolvedValueOnce('Amber');
+  await expect(appIconService.setIcon('amber')).resolves.toBeUndefined();
 });

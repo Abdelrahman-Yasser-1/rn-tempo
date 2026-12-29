@@ -67,11 +67,11 @@ describe('useAppTheme', () => {
 
   test('AC-2: restores a stored palette together with the mode', () => {
     storedMode = 'dark';
-    storedPalette = 'forest';
+    storedPalette = 'amber';
 
     initTheme();
 
-    expect(setTheme).toHaveBeenLastCalledWith('forestDark');
+    expect(setTheme).toHaveBeenLastCalledWith('amberDark');
   });
 
   test('migration: a value stored by the old preference stays valid as the mode', async () => {
@@ -95,6 +95,14 @@ describe('useAppTheme', () => {
 
     expect(setAdaptiveThemes).toHaveBeenCalledWith(true);
     expect(await readState()).toMatchObject({ mode: 'system', palette: 'default' });
+  });
+
+  test('AC-12: a stored palette of an older version becomes the default', async () => {
+    storedPalette = 'ocean';
+
+    initTheme();
+
+    expect(await readState()).toMatchObject({ palette: 'default' });
   });
 
   test('AC-2: switching mode at runtime updates the hook without remounting and persists', async () => {
@@ -126,14 +134,14 @@ describe('useAppTheme', () => {
     const { result } = await renderHook(() => useAppTheme());
 
     await act(() => {
-      result.current.setPalette('ocean');
+      result.current.setPalette('sapphire');
     });
 
-    expect(result.current.palette).toBe('ocean');
+    expect(result.current.palette).toBe('sapphire');
     expect(result.current.mode).toBe('dark');
-    expect(savePalette).toHaveBeenLastCalledWith('ocean');
+    expect(savePalette).toHaveBeenLastCalledWith('sapphire');
     expect(saveMode).not.toHaveBeenCalled();
-    expect(setTheme).toHaveBeenLastCalledWith('oceanDark');
+    expect(setTheme).toHaveBeenLastCalledWith('sapphireDark');
   });
 
   test('a brand palette in system mode follows the device scheme, including later changes', async () => {
@@ -150,29 +158,29 @@ describe('useAppTheme', () => {
     const { result } = await renderHook(() => useAppTheme());
 
     await act(() => {
-      result.current.setPalette('sunset');
+      result.current.setPalette('orchid');
     });
 
     expect(setAdaptiveThemes).toHaveBeenLastCalledWith(false);
-    expect(setTheme).toHaveBeenLastCalledWith('sunsetDark');
+    expect(setTheme).toHaveBeenLastCalledWith('orchidDark');
 
     onChange({ colorScheme: 'light' });
 
-    expect(setTheme).toHaveBeenLastCalledWith('sunsetLight');
+    expect(setTheme).toHaveBeenLastCalledWith('orchidLight');
 
     await act(() => {
       result.current.setMode('light');
     });
 
     expect(remove).toHaveBeenCalledTimes(1);
-    expect(setTheme).toHaveBeenLastCalledWith('sunsetLight');
+    expect(setTheme).toHaveBeenLastCalledWith('orchidLight');
   });
 
   test('going back to the default palette in system mode re-enables adaptive themes', async () => {
     initTheme();
     const { result } = await renderHook(() => useAppTheme());
     await act(() => {
-      result.current.setPalette('forest');
+      result.current.setPalette('amber');
     });
 
     await act(() => {
@@ -242,20 +250,20 @@ describe('font scale', () => {
 describe('preview', () => {
   test('AC-4: shows a theme and a text size, saves nothing, and brings the choices back', async () => {
     storedMode = 'dark';
-    storedPalette = 'ocean';
+    storedPalette = 'sapphire';
     initTheme();
     jest.clearAllMocks();
 
-    previewTheme('forestLight');
+    previewTheme('amberLight');
     previewFontScale(1.3);
-    expect(setTheme).toHaveBeenLastCalledWith('forestLight');
+    expect(setTheme).toHaveBeenLastCalledWith('amberLight');
     expect(updateTheme.mock.lastCall?.[1](appThemes.light).typography.body.fontSize).toBe(
       buildTypography(1.3).body.fontSize,
     );
-    expect(await readState()).toMatchObject({ mode: 'dark', palette: 'ocean', fontScale: 1 });
+    expect(await readState()).toMatchObject({ mode: 'dark', palette: 'sapphire', fontScale: 1 });
 
     endPreview();
-    expect(setTheme).toHaveBeenLastCalledWith('oceanDark');
+    expect(setTheme).toHaveBeenLastCalledWith('sapphireDark');
     expect(updateTheme.mock.lastCall?.[1](appThemes.light).typography.body.fontSize).toBe(
       buildTypography(1).body.fontSize,
     );

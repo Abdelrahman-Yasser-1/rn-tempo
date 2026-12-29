@@ -16,9 +16,9 @@ export function ThemeScreen() {
   const themeNames = { system: t('theme.system'), light: t('theme.light'), dark: t('theme.dark') };
   const paletteNames = {
     default: t('theme.palette.default'),
-    ocean: t('theme.palette.ocean'),
-    forest: t('theme.palette.forest'),
-    sunset: t('theme.palette.sunset'),
+    sapphire: t('theme.palette.sapphire'),
+    amber: t('theme.palette.amber'),
+    orchid: t('theme.palette.orchid'),
   };
 
   return (

@@ -90,64 +90,72 @@ export const palette = {
     700: '#067647',
     800: '#085D3A',
   },
-  // Brand palettes: `primary` carries the brand colour and `spark` is the second colour of the logo.
-  // The light half takes 700 for accents and 800 for text, the dark half takes 400 for both.
+  // Brand palettes. `ink` is for buttons and text, `accent` for small things, `spark` is the second
+  // colour of the logo, `container` a pale ground, and the hero goes from its light to its dark corner.
   brands: {
-    ocean: {
-      primary: {
-        50: '#F0F9FF',
-        100: '#E0F2FE',
-        200: '#BAE6FD',
-        300: '#7DD3FC',
-        400: '#38BDF8',
-        500: '#0EA5E9',
-        600: '#0284C7',
-        700: '#0369A1',
-        800: '#075985',
-        900: '#0C4A6E',
-        950: '#082F49',
+    sapphire: {
+      ink: '#14254F',
+      spark: '#8FD3F7',
+      light: {
+        accent: '#3B6FE8',
+        link: '#244CAB',
+        container: '#E3E9F7',
+        heroFrom: '#2A4BA6',
+        heroTo: '#0F1B3C',
       },
-      spark: '#2DD4BF',
+      dark: {
+        accent: '#8FB2FF',
+        container: '#26335A',
+        hero: '#1D2E5C',
+        heroFrom: '#3557B0',
+        heroTo: '#16234A',
+      },
     },
-    forest: {
-      primary: {
-        50: '#F0FDF4',
-        100: '#DCFCE7',
-        200: '#BBF7D0',
-        300: '#86EFAC',
-        400: '#4ADE80',
-        500: '#22C55E',
-        600: '#16A34A',
-        700: '#15803D',
-        800: '#166534',
-        900: '#14532D',
-        950: '#052E16',
+    amber: {
+      ink: '#3A2413',
+      spark: '#F6D08A',
+      light: {
+        accent: '#C9791F',
+        link: '#8A4B10',
+        container: '#F5E9DA',
+        heroFrom: '#74481F',
+        heroTo: '#29180B',
       },
-      spark: '#FACC15',
+      dark: {
+        accent: '#F0B060',
+        container: '#47331F',
+        hero: '#4A2F1A',
+        heroFrom: '#7D5129',
+        heroTo: '#362112',
+      },
     },
-    sunset: {
-      primary: {
-        50: '#FFF7ED',
-        100: '#FFEDD5',
-        200: '#FED7AA',
-        300: '#FDBA74',
-        400: '#FB923C',
-        500: '#F97316',
-        600: '#EA580C',
-        700: '#C2410C',
-        800: '#9A3412',
-        900: '#7C2D12',
-        950: '#431407',
+    orchid: {
+      ink: '#33193F',
+      spark: '#F5B5CB',
+      light: {
+        accent: '#A955C4',
+        link: '#7D3892',
+        container: '#F2E6F5',
+        heroFrom: '#6B3585',
+        heroTo: '#26112F',
       },
-      spark: '#FB7185',
+      dark: {
+        accent: '#D9A2EA',
+        container: '#432C4F',
+        hero: '#46265A',
+        heroFrom: '#744292',
+        heroTo: '#341B44',
+      },
     },
   },
-  // Soft grounds for pictures: the first of a pair in the light, the second in the dark.
+  // The hero of the default palette, from its light to its dark corner.
+  hero: { light: ['#2C4438', '#131315'], dark: ['#34493F', '#1E1E22'] },
+  // Soft grounds for pictures: the light in the middle, then the ground.
   tints: {
-    rose: ['#F7E3E6', '#3B2429'],
-    violet: ['#E7E4F6', '#2A2742'],
-    green: ['#DFEDE4', '#1D3529'],
-    amber: ['#FBEBC8', '#3D3118'],
+    rose: { light: ['#FCF5F6', '#F7E3E6'], dark: ['#56363D', '#3B2429'] },
+    violet: { light: ['#F8F7FD', '#E7E4F6'], dark: ['#46416B', '#2A2742'] },
+    green: { light: ['#F6FBF8', '#DFEDE4'], dark: ['#35574A', '#1D3529'] },
+    amber: { light: ['#FEF9EE', '#FBEBC8'], dark: ['#5C4B27', '#3D3118'] },
   },
   white: '#FFFFFF',
   black: '#000000',

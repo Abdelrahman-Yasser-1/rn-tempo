@@ -17,6 +17,9 @@ export type ColorTokens = {
   link: string;
   /** A large dark card, dark in both themes. */
   hero: string;
+  /** The corner of a hero where the light falls, and the opposite one. For `heroGradient`. */
+  heroFrom: string;
+  heroTo: string;
   onHero: string;
   secondary: string;
   onSecondary: string;
@@ -101,7 +104,7 @@ export type ShadowKey = 'none' | 'sm' | 'md' | 'lg';
 export type ZIndexKey = 'base' | 'dropdown' | 'sticky' | 'modal' | 'toast';
 
 export type ThemeMode = 'light' | 'dark';
-export const PALETTE_NAMES = ['default', 'ocean', 'forest', 'sunset'] as const;
+export const PALETTE_NAMES = ['default', 'sapphire', 'amber', 'orchid'] as const;
 export type PaletteName = (typeof PALETTE_NAMES)[number];
 
 export type AppTheme = {
@@ -141,6 +144,8 @@ export const lightColors: ColorTokens = {
   spark: palette.gold[500],
   link: palette.sa[700],
   hero: palette.gray[1000],
+  heroFrom: palette.hero.light[0],
+  heroTo: palette.hero.light[1],
   onHero: palette.white,
   secondary: palette.lavender[600],
   onSecondary: palette.white,
@@ -180,6 +185,8 @@ export const darkColors: ColorTokens = {
   spark: palette.gold[500],
   link: palette.sa[400],
   hero: palette.gray[850],
+  heroFrom: palette.hero.dark[0],
+  heroTo: palette.hero.dark[1],
   onHero: palette.white,
   secondary: palette.lavender[400],
   onSecondary: palette.gray[950],
@@ -212,21 +219,47 @@ export const darkColors: ColorTokens = {
 
 type BrandName = Exclude<PaletteName, 'default'>;
 
-/** A brand palette: the colours above with its own accent. */
+/** A brand palette: the colours above with its own ink, accent and hero. The page stays neutral. */
 const brandColors = (name: BrandName): Record<ThemeMode, ColorTokens> => {
-  const { primary, spark } = palette.brands[name];
+  const { ink, spark, light, dark } = palette.brands[name];
   return {
-    light: { ...lightColors, accent: primary[700], link: primary[800], spark },
-    dark: { ...darkColors, accent: primary[400], link: primary[400], spark },
+    light: {
+      ...lightColors,
+      primary: ink,
+      primaryContainer: light.container,
+      onPrimaryContainer: ink,
+      accent: light.accent,
+      spark,
+      link: light.link,
+      hero: ink,
+      heroFrom: light.heroFrom,
+      heroTo: light.heroTo,
+      onBackground: ink,
+      onSurface: ink,
+      textPrimary: ink,
+      focus: ink,
+    },
+    dark: {
+      ...darkColors,
+      onPrimary: ink,
+      primaryContainer: dark.container,
+      accent: dark.accent,
+      spark,
+      link: dark.accent,
+      hero: dark.hero,
+      heroFrom: dark.heroFrom,
+      heroTo: dark.heroTo,
+      textInverse: ink,
+    },
   };
 };
 
 /** Colour tokens of every palette, light and dark. `default` is the Saudi (DGA) palette. */
 export const paletteColors: Record<PaletteName, Record<ThemeMode, ColorTokens>> = {
   default: { light: lightColors, dark: darkColors },
-  ocean: brandColors('ocean'),
-  forest: brandColors('forest'),
-  sunset: brandColors('sunset'),
+  sapphire: brandColors('sapphire'),
+  amber: brandColors('amber'),
+  orchid: brandColors('orchid'),
 };
 
 /** Raw type scale (design px). `fontSize`/`lineHeight` are run through `fontPx` in themes.ts. */

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 it('AC-I-1: shows four preview radios, switches icons and restores Default', async () => {
-  let stored: AppIconName = 'forest';
+  let stored: AppIconName = 'amber';
   jest.spyOn(appIconService, 'getIcon').mockImplementation(() => Promise.resolve(stored));
   const write = jest.spyOn(appIconService, 'setIcon').mockImplementation((name) => {
     stored = name;
@@ -25,16 +25,16 @@ it('AC-I-1: shows four preview radios, switches icons and restores Default', asy
   });
   const { user } = await renderWithProviders(<AppIconScreen />);
   await waitFor(() => {
-    expect(screen.getByRole('radio', { name: 'Forest' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Amber' })).toBeChecked();
   });
-  for (const name of ['Default', 'Ocean', 'Forest', 'Sunset']) {
+  for (const name of ['Default', 'Sapphire', 'Amber', 'Orchid']) {
     expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
     expect(
       // eslint-disable-next-line rn-tempo/discouraged-syntax -- decorative previews have no accessible role or label.
       screen.getByTestId(`app-icon.preview-${name.toLowerCase()}`, { includeHiddenElements: true }),
     ).toBeOnTheScreen();
   }
-  for (const name of ['Ocean', 'Default']) {
+  for (const name of ['Sapphire', 'Default']) {
     await user.press(screen.getByRole('radio', { name }));
     await waitFor(() => {
       expect(screen.getByRole('radio', { name })).toBeChecked();

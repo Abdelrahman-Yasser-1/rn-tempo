@@ -15,7 +15,7 @@ Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the 
 - `LanguageScreen`: Switches between `en` and `ar` (a restart is needed when the direction changes).
 - `SettingsScreen`: The Settings tab root screen.
 - `TextSizeScreen`: Text size (small, default, large or extra large) with a live preview.
-- `ThemeScreen`: Mode (light, dark or system) and palette (default, ocean, forest or sunset).
+- `ThemeScreen`: Mode (light, dark or system) and palette (default, sapphire, amber or orchid).
 
 ## Screens and routes
 

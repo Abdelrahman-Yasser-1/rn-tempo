@@ -111,7 +111,7 @@ describe('ThemeScreen', () => {
   test('AC-T-1: the palette picker lists every palette and marks the current one', async () => {
     await renderTheme();
 
-    for (const name of ['Default', 'Ocean', 'Forest', 'Sunset']) {
+    for (const name of ['Default', 'Sapphire', 'Amber', 'Orchid']) {
       expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
     }
     expect(screen.getByRole('radio', { name: 'Default' })).toBeChecked();
@@ -121,20 +121,20 @@ describe('ThemeScreen', () => {
     const { user } = await renderTheme();
     await user.press(screen.getByRole('radio', { name: 'Dark' }));
 
-    await user.press(screen.getByRole('radio', { name: 'Ocean' }));
+    await user.press(screen.getByRole('radio', { name: 'Sapphire' }));
 
-    expect(screen.getByRole('radio', { name: 'Ocean' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Sapphire' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
-    expect(savePalette).toHaveBeenLastCalledWith('ocean');
-    expect(setThemeSpy).toHaveBeenLastCalledWith('oceanDark');
+    expect(savePalette).toHaveBeenLastCalledWith('sapphire');
+    expect(setThemeSpy).toHaveBeenLastCalledWith('sapphireDark');
   });
 
   test('the stored palette is the one selected when the screen opens', async () => {
-    storedPalette = 'sunset';
+    storedPalette = 'orchid';
     initTheme();
 
     await renderTheme();
 
-    expect(screen.getByRole('radio', { name: 'Sunset' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Orchid' })).toBeChecked();
   });
 });

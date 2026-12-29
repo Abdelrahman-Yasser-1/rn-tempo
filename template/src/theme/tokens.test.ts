@@ -5,7 +5,14 @@ import { palette } from './palette';
 import { contrast, luminance } from './testContrast';
 import { appThemes, darkTheme, lightTheme } from './themes';
 import type * as Themes from './themes';
-import { darkColors, lightColors, PALETTE_NAMES, paletteColors, type ColorTokens } from './tokens';
+import {
+  darkColors,
+  lightColors,
+  PALETTE_NAMES,
+  paletteColors,
+  type ColorTokens,
+  type ThemeMode,
+} from './tokens';
 
 const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][] = [
   ['onPrimary', 'primary'],
@@ -25,12 +32,14 @@ const TEXT_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens]
   ['onError', 'error'],
   ['onInfo', 'info'],
   ['onHero', 'hero'],
+  ['onHero', 'heroFrom'],
+  ['onHero', 'heroTo'],
   ['textSecondary', 'surfaceVariant'],
   ['error', 'background'],
   ['error', 'surface'],
 ];
 
-// AC-T-3: every palette variant (default, ocean, forest and sunset, each light and dark).
+// AC-T-3: every palette variant (default, sapphire, amber and orchid, each light and dark).
 const VARIANTS = Object.entries(appThemes).map(
   ([key, theme]) => [key, theme.colors] as [string, ColorTokens],
 );
@@ -40,12 +49,12 @@ describe('theme variants', () => {
     expect(VARIANTS.map(([key]) => key)).toEqual([
       'light',
       'dark',
-      'oceanLight',
-      'oceanDark',
-      'forestLight',
-      'forestDark',
-      'sunsetLight',
-      'sunsetDark',
+      'sapphireLight',
+      'sapphireDark',
+      'amberLight',
+      'amberDark',
+      'orchidLight',
+      'orchidDark',
     ]);
   });
 
@@ -58,21 +67,27 @@ describe('theme variants', () => {
 });
 
 describe('palettes', () => {
-  test.each(['light', 'dark'] as const)('AC-1: differ in three colours only (%s)', (mode) => {
-    for (const name of PALETTE_NAMES) {
-      const changed = (Object.keys(lightColors) as (keyof ColorTokens)[]).filter(
-        (token) => paletteColors[name][mode][token] !== paletteColors.default[mode][token],
-      );
-      expect(new Set(changed)).toEqual(new Set(name === 'default' ? [] : BRAND_TOKENS));
-    }
-  });
+  test.each(['light', 'dark'] as const)(
+    'AC-11: share the page and what lies on it (%s)',
+    (mode) => {
+      for (const name of PALETTE_NAMES) {
+        const changed = (Object.keys(lightColors) as (keyof ColorTokens)[]).filter(
+          (token) => paletteColors[name][mode][token] !== paletteColors.default[mode][token],
+        );
+        expect(new Set(changed)).toEqual(new Set(name === 'default' ? [] : BRAND_TOKENS[mode]));
+      }
+    },
+  );
 
-  test('AC-1: each one has an accent of its own', () => {
-    for (const mode of ['light', 'dark'] as const) {
-      const accents = PALETTE_NAMES.map((name) => paletteColors[name][mode].accent);
-      expect(new Set(accents).size).toBe(PALETTE_NAMES.length);
-    }
-  });
+  test.each(['accent', 'hero', 'primaryContainer'] as const)(
+    'AC-11: each one has a color of its own for %s',
+    (token) => {
+      for (const mode of ['light', 'dark'] as const) {
+        const colors = PALETTE_NAMES.map((name) => paletteColors[name][mode][token]);
+        expect(new Set(colors).size).toBe(PALETTE_NAMES.length);
+      }
+    },
+  );
 });
 
 // Non-text UI (large text and graphics): 3:1.
@@ -90,10 +105,33 @@ const UI_PAIRS: [foreground: keyof ColorTokens, background: keyof ColorTokens][]
   ['accent', 'surface'],
   ['accent', 'hero'],
   ['spark', 'hero'],
+  ['accent', 'heroTo'],
 ];
 
 // What a palette may change. Everything else is the same in all of them.
-const BRAND_TOKENS: (keyof ColorTokens)[] = ['accent', 'link', 'spark'];
+const SHARED_BRAND_TOKENS: (keyof ColorTokens)[] = [
+  'accent',
+  'link',
+  'spark',
+  'hero',
+  'heroFrom',
+  'heroTo',
+  'primaryContainer',
+];
+const BRAND_TOKENS: Record<ThemeMode, (keyof ColorTokens)[]> = {
+  // Text and buttons have the ink of the palette.
+  light: [
+    ...SHARED_BRAND_TOKENS,
+    'primary',
+    'onPrimaryContainer',
+    'onBackground',
+    'onSurface',
+    'textPrimary',
+    'focus',
+  ],
+  // In the dark, text and buttons are white, and the ink is on the buttons.
+  dark: [...SHARED_BRAND_TOKENS, 'onPrimary', 'textInverse'],
+};
 
 describe.each(VARIANTS)('%s palette', (_name, colors) => {
   test('AC-2: content is lighter than the page behind it', () => {
@@ -197,6 +235,8 @@ describe('token sources', () => {
           "error": "#F97066",
           "focus": "#FFFFFF",
           "hero": "#26262B",
+          "heroFrom": "#34493F",
+          "heroTo": "#1E1E22",
           "info": "#53B1FD",
           "link": "#54C08A",
           "onBackground": "#FFFFFF",
@@ -235,6 +275,8 @@ describe('token sources', () => {
           "error": "#B42318",
           "focus": "#151517",
           "hero": "#151517",
+          "heroFrom": "#2C4438",
+          "heroTo": "#131315",
           "info": "#1570EF",
           "link": "#166A45",
           "onBackground": "#151517",

@@ -91,7 +91,7 @@ describe('ComponentPreviewScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Whole page' }));
     // The last tile is a dark one.
     unistylesTheme.mockReturnValue({
-      theme: appThemes.sunsetDark,
+      theme: appThemes.orchidDark,
     } as ReturnType<typeof unistyles.useUnistyles>);
     await user.press(screen.getByText('Themes'));
     expect(push).toHaveBeenCalledWith(expect.objectContaining({ barStyle: 'light-content' }));
@@ -129,8 +129,8 @@ describe('ComponentPreviewScreen', () => {
   it('AC-2: shows one example in a theme and a language', async () => {
     const setTheme = jest.spyOn(unistyles.UnistylesRuntime, 'setTheme');
     const { user } = await setUp();
-    await user.press(screen.getByRole('button', { name: 'oceanDark' }));
-    expect(setTheme).toHaveBeenLastCalledWith('oceanDark');
+    await user.press(screen.getByRole('button', { name: 'sapphireDark' }));
+    expect(setTheme).toHaveBeenLastCalledWith('sapphireDark');
     await user.press(screen.getByRole('button', { name: 'العربية' }));
     expect(screen.getByText('إعادة المحاولة')).toBeOnTheScreen();
   });
@@ -139,8 +139,8 @@ describe('ComponentPreviewScreen', () => {
     const setTheme = jest.spyOn(unistyles.UnistylesRuntime, 'setTheme');
     const { user } = await setUp();
     await user.press(screen.getByText('Themes'));
-    await user.press(screen.getByRole('button', { name: 'sunsetDark' }));
-    expect(setTheme).toHaveBeenLastCalledWith('sunsetDark');
+    await user.press(screen.getByRole('button', { name: 'orchidDark' }));
+    expect(setTheme).toHaveBeenLastCalledWith('orchidDark');
     expect(screen.getAllByText('Try again')).toHaveLength(1);
   });
 

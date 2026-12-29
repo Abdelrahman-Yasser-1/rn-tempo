@@ -45,22 +45,22 @@ describe('integration: react-native-unistyles', () => {
 
     await act(() => {
       result.current.setMode('light');
-      result.current.setPalette('ocean');
+      result.current.setPalette('sapphire');
     });
 
-    expect(setTheme).toHaveBeenLastCalledWith('oceanLight');
+    expect(setTheme).toHaveBeenLastCalledWith('sapphireLight');
   });
 
   test('every theme variant is registered under its Unistyles name', () => {
     expect(Object.keys(appThemes)).toEqual([
       'light',
       'dark',
-      'oceanLight',
-      'oceanDark',
-      'forestLight',
-      'forestDark',
-      'sunsetLight',
-      'sunsetDark',
+      'sapphireLight',
+      'sapphireDark',
+      'amberLight',
+      'amberDark',
+      'orchidLight',
+      'orchidDark',
     ]);
   });
 });

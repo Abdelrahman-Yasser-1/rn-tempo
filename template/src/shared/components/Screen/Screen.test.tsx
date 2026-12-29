@@ -16,11 +16,11 @@ describe('Screen', () => {
   it('takes its background from the theme of the part it is in', async () => {
     const unistyles = jest.requireMock<typeof Unistyles>('react-native-unistyles');
     const spy = jest.spyOn(unistyles, 'useUnistyles').mockReturnValue({
-      theme: appThemes.oceanDark,
+      theme: appThemes.sapphireDark,
     } as ReturnType<typeof Unistyles.useUnistyles>);
     await renderWithProviders(<Screen testID="screen" />);
     expect(screen.getByTestId('screen')).toHaveStyle({
-      backgroundColor: appThemes.oceanDark.colors.background,
+      backgroundColor: appThemes.sapphireDark.colors.background,
     });
     spy.mockRestore();
   });

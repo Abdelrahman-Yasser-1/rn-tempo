@@ -97,11 +97,11 @@ describe('useThemeScreen', () => {
     const { result } = await renderHookWithProviders(() => useThemeScreen());
 
     await act(() => {
-      result.current.onPaletteChange('forest');
+      result.current.onPaletteChange('amber');
       return Promise.resolve();
     });
 
-    expect(result.current.palette).toBe('forest');
-    expect(savePalette).toHaveBeenCalledWith('forest');
+    expect(result.current.palette).toBe('amber');
+    expect(savePalette).toHaveBeenCalledWith('amber');
   });
 });
