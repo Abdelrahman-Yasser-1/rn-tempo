@@ -20,6 +20,7 @@ export function MaintenanceScreen({ onRetry = refetchConfig }: Readonly<Props>) 
 
   return (
     <MessageScreen
+      icon="barrier-block"
       message={data?.maintenance.message ?? t('maintenance.message')}
       testID="maintenance-screen"
       title={t('maintenance.title')}

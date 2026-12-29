@@ -135,7 +135,7 @@
   },
   "maintenance": {
     "message": "The app is undergoing maintenance. Please try again in a few minutes.",
-    "retryButton": "Retry",
+    "retryButton": "Try again",
     "title": "We'll be right back"
   },
   "notFound": {

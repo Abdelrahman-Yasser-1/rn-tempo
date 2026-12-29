@@ -14,7 +14,7 @@ describe('MaintenanceScreen', () => {
     const { user } = await renderWithProviders(<MaintenanceScreen onRetry={onRetry} />);
 
     expect(screen.getByText(/undergoing maintenance/i)).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
@@ -36,7 +36,7 @@ describe('MaintenanceScreen', () => {
   test('the default retry refetches the config without crashing', async () => {
     const { user } = await renderWithProviders(<MaintenanceScreen />);
 
-    await user.press(screen.getByRole('button', { name: 'Retry' }));
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('header', { name: "We'll be right back" })).toBeOnTheScreen();
   });
