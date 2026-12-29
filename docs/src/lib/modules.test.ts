@@ -37,7 +37,7 @@ describe('the settings screens on the first page', () => {
       'notification-center',
       'help-center',
     ]);
-    expect(lines[0]).toMatch(/^Settings: /);
+    expect(lines[0]).toMatch(/^Language: /);
     expect(lines.join('\n')).not.toContain('@tempo-feature');
   });
 });
