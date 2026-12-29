@@ -21,7 +21,7 @@ const DEFAULT_STEP = 1;
 const ADJUST_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
 
 /**
- * Whole-number input: a centred text field between − and + buttons. The field takes digits only
+ * Whole-number input: one field with a − and a + button at its ends. It takes digits only
  * and clamps to `min`/`max` when editing ends; the buttons disable at the bounds. Exposed to
  * assistive tech as an adjustable control (swipe up/down to step).
  */
@@ -82,7 +82,7 @@ export function NumberInput({
         <IconButton
           testID={suffix('decrement')}
           icon="minus"
-          variant="outline"
+          variant="secondary"
           disabled={isInert || !vm.canDecrement}
           accessibilityLabel={t('numberInput.decrease')}
           onPress={vm.onDecrement}
@@ -117,7 +117,7 @@ export function NumberInput({
         <IconButton
           testID={suffix('increment')}
           icon="plus"
-          variant="outline"
+          variant="secondary"
           disabled={isInert || !vm.canIncrement}
           accessibilityLabel={t('numberInput.increase')}
           onPress={vm.onIncrement}
