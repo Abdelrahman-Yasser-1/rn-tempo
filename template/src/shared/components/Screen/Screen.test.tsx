@@ -33,7 +33,7 @@ describe('Screen', () => {
     );
     expect(screen.getByTestId('screen')).toHaveProp('edges', {
       top: 'additive',
-      bottom: 'additive',
+      bottom: 'off',
       left: 'off',
       right: 'off',
     });
@@ -48,7 +48,7 @@ describe('Screen', () => {
     );
     expect(screen.getByTestId('screen')).toHaveProp('edges', {
       top: 'off',
-      bottom: 'additive',
+      bottom: 'off',
       left: 'off',
       right: 'off',
     });

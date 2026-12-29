@@ -24,7 +24,7 @@ export const styles = StyleSheet.create((theme) => ({
     marginTop: theme.spacing.md,
   },
   largeTitle: {
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.gutter,
   },
   // Content fades out before it reaches the title, which stays readable while things pass.
   floatingHeader: (safeTop: number, headerHeight: number) => ({
