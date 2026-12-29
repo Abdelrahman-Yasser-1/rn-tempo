@@ -11,13 +11,20 @@ Navigation decides which screen is visible. A deep link is a link that opens one
 | `AuthNavigator.tsx` | Onboarding, sign in, register, password and code screens |
 | `MainTabs.tsx`, `MainTabs.ios.tsx` | The three tabs, on Android and on iPhones |
 | `NativeTabsNavigator.tsx` and its files | The system's tab bar for iPhones. [Liquid Glass](/docs/architecture/liquid-glass#the-tab-bar) explains it |
-| `stacks.ts` | The screens inside each tab |
+| `stacks.ts` | The page of each tab: Home, Profile and Settings. They show the tab bar |
+| `screensAboveTabs.ts` | Every screen that opens from those pages. They cover the tab bar |
 | `types.ts` | The name and the parameters of every screen |
 | `linking.ts` | The link of every screen, and what happens to a link before it opens |
 | `navigationRef.ts` | Navigate from code that is not a component |
 | `useIsSignedIn.ts` | Tells the root navigator whether there is a session |
 
 Screens are listed in an object instead of JSX. React Navigation calls this the static API. [ADR-009](/docs/adr/009-static-navigation) gives the reasons.
+
+## With or without the tab bar
+
+The tab bar is for moving between Home, Profile and Settings, so only those three pages have it. A screen that opens from them is a step into something. It gets the whole height, and Back returns to the tab as it was. [ADR-044](/docs/adr/044-screens-above-the-tabs) gives the reasons.
+
+To keep the bar on one screen, such as a list that people leave and come back to all the time, move its entry from `screensAboveTabs.ts` to the stack of its tab in `stacks.ts`. Nothing else changes: `navigate`, its link and its types stay the same. Take it out of `ScreensAboveTabs` in `types.ts` as well, by adding its name to the `Omit`.
 
 ## Signed in or signed out
 
@@ -26,8 +33,9 @@ A stack is a set of screens where each new one covers the last. The root stack h
 <AnnotatedCode file="template/src/navigation/RootNavigator.tsx" region="groups">
   <Note line={2}>A hook. While it returns false, the screens in this group do not exist.</Note>
   <Note line={6}>After sign-in this turns true, and the app moves to the tabs by itself.</Note>
-  <Note line={9}>The version gate and the maintenance screen.</Note>
-  <Note line={16}>Prod never registers the debug screens.</Note>
+  <Note line={10}>The screens that open from a tab. They go away at sign-out too.</Note>
+  <Note line={13}>The version gate and the maintenance screen.</Note>
+  <Note line={20}>Prod never registers the debug screens.</Note>
 </AnnotatedCode>
 
 Because of this, a sign-in screen never navigates to Home. It signs the user in, and the right group appears.
@@ -44,7 +52,7 @@ By hand, there are three places:
 
 1. `types.ts`: add the name and its parameters to the list of the stack. Use `undefined` when it takes none.
 2. `linking.ts`: add its path to `LINK_PATHS`, if a link may open it.
-3. `stacks.ts` or another navigator: add the entry with `screen` and `linking`.
+3. `screensAboveTabs.ts`: add the entry with `screen` and `linking`, to the list of the tab it opens from.
 
 A link can come from anyone, so treat its parameters as unsafe input and check them with Zod in the screen. Give a screen no link when opening it from outside would be harmful. `WebView` has none for that reason.
 
@@ -60,6 +68,10 @@ A link to a protected screen can arrive before the user has signed in. The app k
 </AnnotatedCode>
 
 `startPendingLinkResume`, in the same file, opens the kept link after sign-in.
+
+## What is below a screen that a link opened
+
+A link that starts the app opens its screen above the right tab, so that Back has somewhere to go. The first part of the path decides: `settings/theme` lies above Settings, `profile/edit` above Profile, and everything else above Home. In an app that is already open, the screen opens above what the person was doing.
 
 ## Where the link settings live
 

@@ -49,7 +49,7 @@ Glass needs something behind it. Pass the header to `Screen` instead of placing 
 - The header stays in place while the content scrolls. With glass it floats, and the content fades out before it reaches the title.
 - The content of `scroll` passes under the tab bar, and its end can be scrolled clear of it.
 - Use `preset="list"` around a `PaginatedList`. The list then reaches the bottom of the screen and keeps its last row clear by itself.
-- Every tab measures its own safe area. `useSafeAreaInsets().bottom` includes a bar that floats, and is 0 above a bar that takes its own room.
+- `useSafeAreaInsets().bottom` includes the tab bar on Home, Profile and Settings. On every other screen there is no bar, and it is only the edge of the phone. Use it and you are right on both.
 
 ## The tab bar
 
