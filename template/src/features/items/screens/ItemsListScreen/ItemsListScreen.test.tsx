@@ -57,7 +57,7 @@ async function settle() {
 
 /** Fires the list's `onEndReached` through the first rendered row (RNTL bubbles to the list). */
 async function reachEnd() {
-  await fireEvent(screen.getByLabelText('Red lipstick'), 'endReached');
+  await fireEvent(screen.getByLabelText(/^Red lipstick,/), 'endReached');
 }
 
 beforeEach(() => {
@@ -115,7 +115,7 @@ describe('ItemsListScreen', () => {
     const { user } = await renderItemsList();
     await screen.findByText('Red lipstick');
 
-    await user.press(screen.getByLabelText('Red lipstick'));
+    await user.press(screen.getByLabelText(/^Red lipstick,/));
 
     expect(mockNavigation.navigate).toHaveBeenCalledWith('ItemDetails', { itemId: 1 });
   });
@@ -137,7 +137,7 @@ describe('ItemsListScreen', () => {
     await screen.findByText('Red lipstick');
     expect(pagesAt(0)).toHaveLength(1);
 
-    await fireEvent(screen.getByLabelText('Red lipstick'), 'refresh');
+    await fireEvent(screen.getByLabelText(/^Red lipstick,/), 'refresh');
 
     await waitFor(() => {
       expect(pagesAt(0)).toHaveLength(2);
@@ -256,23 +256,15 @@ describe('ItemsListScreen', () => {
     expect(screen.getByRole('button', { name: 'Toys' })).toBeOnTheScreen();
   });
 
-  it('AC-7: has one side margin for the search, the chips, the count and the rows', async () => {
+  it('AC-7: has one side margin for the search, the chips and the rows', async () => {
     await renderItemsList();
-    await screen.findByLabelText('Red lipstick');
+    await screen.findByLabelText(/^Red lipstick,/);
     await settle();
     const margin = lightTheme.spacing.gutter;
     /* eslint-disable rn-tempo/discouraged-syntax -- margins are of boxes without a role */
     expect(screen.getByTestId('items-list.search')).toHaveStyle({ paddingHorizontal: margin });
     expect(screen.getByTestId('items-list.categories-row')).toHaveStyle({ paddingStart: margin });
-    expect(screen.getByTestId('items-list.count')).toHaveStyle({ paddingHorizontal: margin });
-    // The outer box of a row is the target of the finger. The shape is inside it.
-    const ofRow = lightTheme.spacing.lg;
-    expect(screen.getByTestId('items-list.item-0').children[0]).toHaveStyle({
-      paddingHorizontal: ofRow,
-    });
-    expect(screen.getByTestId('items-list.body')).toHaveStyle({
-      paddingHorizontal: margin - ofRow,
-    });
+    expect(screen.getByTestId('items-list.item-0')).toHaveStyle({ paddingHorizontal: margin });
     /* eslint-enable rn-tempo/discouraged-syntax -- the rest has roles */
   });
 });

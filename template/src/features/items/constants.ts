@@ -5,6 +5,9 @@ import type { ItemSort } from './types';
 /** Page size of the items list (contract C13). */
 export const ITEMS_PAGE_SIZE = 20;
 
+/** How many of the best rated items Home shows, two in a row. */
+export const BEST_RATED = 4;
+
 /** Delay between the last keystroke and the server search. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
