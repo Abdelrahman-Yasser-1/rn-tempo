@@ -25,3 +25,16 @@ env:
     visible:
       id: theme-screen
     timeout: 15000
+# Opened screens have no tab bar. Back leads through them to the tab.
+- assertNotVisible:
+    id: tabs.home
+- tapOn:
+    id: theme.header.back
+- assertVisible:
+    id: language-screen
+- tapOn:
+    id: language.header.back
+- extendedWaitUntil:
+    visible:
+      id: tabs.home
+    timeout: 5000
