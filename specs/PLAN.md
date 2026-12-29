@@ -2472,3 +2472,4 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - **C4:** new component `LoadFailed`. `PaginatedList` keeps its rows when loading fails.
     - **Requests:** changes run with `networkMode: 'always'`, so without a connection they fail at once.
     - **C6:** the palettes are `default`, `sapphire`, `amber` and `orchid`, each with its own ink. New colours: `heroFrom` and `heroTo`. See ADR-042.
+    - **C13:** `GET /app-config` may have `themes`, for the optional module `remote-themes`. **C7:** that module is new and off by default. **C15:** `app.themes` keeps them, and `app.palette` may hold the id of one. See ADR-043.

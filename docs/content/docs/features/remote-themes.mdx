@@ -1,0 +1,85 @@
+---
+title: Themes from the server
+description: Change the color themes of an app that is already in the store, or add up to three.
+---
+
+<FeatureBadge name="remote-themes" />
+
+The app has four color themes: Default, Sapphire, Amber and Orchid. With this module your server can change one of them, or add up to three more. The module is off in a new project, because most apps only need the themes they are built with.
+
+```sh
+tempo feature add remote-themes
+```
+
+## Send a theme
+
+The app reads `themes` from the answer of [`GET /app-config`](/docs/features/feature-flags). Leave it out, and the app has only its own themes.
+
+```json
+{
+  "themes": [
+    {
+      "id": "rose",
+      "name": { "en": "Rose", "ar": "وردي" },
+      "ink": "#2B0F1D",
+      "spark": "#F29BBB",
+      "light": {
+        "accent": "#B8336A",
+        "link": "#A02A5B",
+        "container": "#FBE4EC",
+        "heroFrom": "#5E1F3C",
+        "heroTo": "#2B0F1D"
+      },
+      "dark": {
+        "accent": "#E0709A",
+        "container": "#4A1D31",
+        "hero": "#33131F",
+        "heroFrom": "#5E2440",
+        "heroTo": "#28101A"
+      }
+    }
+  ]
+}
+```
+
+- **`id`** decides what happens. `default`, `sapphire`, `amber` and `orchid` change that theme and its name. Any other id adds a theme.
+- **`name`** needs `en`. The app shows it in every language that has no name of its own.
+- **`ink`** is the color of the buttons and the main text in the light theme.
+- **`spark`** is a small light color that lies on the large card.
+- **`accent`, `link` and `container`** are for the active parts, text that can be tapped, and quiet backgrounds.
+- **`heroFrom` and `heroTo`** are the two corners of the large card.
+
+Colors are `#RRGGBB`. The page, the cards, the greys, and the colors of success and failure stay as they are.
+
+With the [server of the template](/docs/server), an admin replaces the list with `PUT /admin/themes` and the body `{ "themes": [] }`. The portal has no page for it yet.
+
+## When a theme shows
+
+The app keeps the last answer on the phone and shows it at every start, also without a connection. A new answer shows while the start screen covers the app, so the colors never change in front of a person.
+
+| What happens | What the app does |
+| --- | --- |
+| No connection, or the server fails | Keeps the themes it has |
+| The server sends no themes any more | Goes back to its own |
+| The chosen theme is gone | Shows the default |
+| One theme has a mistake | Leaves out that one, and logs why |
+| A text could not be read on its background | Leaves out that theme, and logs which colors |
+| More than three new themes | Shows the first three |
+
+A mistake in a theme never costs the rest of the answer, such as the flags and the version check.
+
+## Change it
+
+| To change | Edit |
+| --- | --- |
+| How many new themes fit | `SPARE_PALETTES` in `src/theme/tokens.ts` |
+| What a theme may contain | `src/services/remote-themes/parseThemes.ts`, `Brand` in `src/theme/palette.ts` and `brandColors` in `src/theme/tokens.ts` |
+| Which colors are compared | `PAIRS` in `src/theme/remoteThemes.ts` |
+
+## Remove the module
+
+```sh
+tempo feature remove remote-themes
+```
+
+The four themes of the app stay.

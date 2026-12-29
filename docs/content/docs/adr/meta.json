@@ -41,6 +41,7 @@
     "039-local-answers-are-real",
     "040-one-npm-organization",
     "041-ink-and-a-small-accent",
-    "042-ink-for-each-palette"
+    "042-ink-for-each-palette",
+    "043-themes-from-the-server"
   ]
 }

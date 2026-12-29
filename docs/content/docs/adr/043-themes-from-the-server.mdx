@@ -1,0 +1,33 @@
+---
+title: "ADR-043: The server may send themes, in the app configuration"
+description: Why themes come with the app configuration, why there are only three places for new ones, and what is checked.
+---
+
+- Status: accepted. Changes contract C13.
+- Date: 2026-12-29
+
+## Context
+
+The owner wants to change the themes of an app, or add one, without a release. It must be optional, because many apps never need it.
+
+## Decision
+
+- **`GET /app-config` may have `themes`.** The app asks for it at every start anyway, while the start screen still covers the app.
+- **A theme has the shape of `palette.brands`,** and the same function builds the colors. A theme of the server can therefore do what a theme of the app can do, and nothing else.
+- **The id decides.** A known one changes that theme. Another one adds a theme.
+- **Three places are free for new themes.** Unistyles cannot register a theme after the start, but it can change one. So the places exist from the start and are hidden until they are filled.
+- **The answer is kept on the phone.** Only a real answer takes a theme away. A failure never does.
+- **Each theme is checked alone.** A mistake, or a text that cannot be read, leaves out that theme and nothing else.
+- **It is a module, `remote-themes`, that is off by default.**
+
+## Consequences
+
+- `app.palette` stores the id of a theme and not its place, because the place can change.
+- The start has one more step, `remote-themes`, after the configuration. A failure in it does not stop the app.
+- An older version of the app ignores `themes`.
+
+## Alternatives
+
+- **An endpoint of its own:** one more request at every start, for something that rarely changes.
+- **Any color token:** the server could then break every screen, and no test would see it.
+- **Changing the colors while the app is in use:** it looks like a fault.
