@@ -1,6 +1,6 @@
 {
   "browseItems": "Artikel durchsuchen",
-  "browseItemsHint": "Entdecke den Beispielkatalog.",
+  "browseItemsHint": "Entdecke den Katalog mit Beispielen.",
   "greeting": "Hallo, {{name}}",
   "greeting_female": "Hallo, {{name}}",
   "greeting_male": "Hallo, {{name}}",
