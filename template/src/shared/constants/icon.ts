@@ -5,3 +5,6 @@ export type IconSize = keyof typeof ICON_SIZES;
 
 /** Icon at the start of a row. */
 export const ROW_ICON = 22;
+
+/** Of the picture of an empty or failed screen. */
+export const STATE_ICON_SIZE = 56;
