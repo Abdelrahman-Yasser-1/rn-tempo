@@ -2476,3 +2476,5 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
 73. **WS23: screens over the tabs (owner, 2026-12-29).**
     - `specs/ws23-screens-over-tabs/spec.md` has the decisions and the order.
     - **C12:** names, parameters and paths stay. Only Home, Profile and Settings are inside the tabs. All other screens of a signed-in person are in the root stack. See ADR-044.
+74. **WS24: docs that look like the app (owner, 2026-12-29).**
+    - `specs/ws24-docs-like-the-app/spec.md` has the decisions and the order. Only `docs/` changes, and no address of a page.
