@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PermissionsAndroid, Platform } from 'react-native';
 import type { Region } from 'react-native-maps';
@@ -12,6 +12,9 @@ import type { MapCenter, MapLocation, UseMapPickerOptions } from './types';
 
 /** Riyadh; where the map opens when the field has no value and no `defaultCenter`. */
 export const DEFAULT_CENTER: MapCenter = { latitude: 24.7136, longitude: 46.6753 };
+
+/** Indoors, or without a permission that iOS does not report, a position may never come. */
+export const LOCATE_TIMEOUT_MS = 15_000;
 
 /** Zoom of the map when it opens, and after jumping to the user's location. */
 const OPEN_DELTA = 0.02;
@@ -38,6 +41,19 @@ export function useMapPicker({ value, onChange, defaultCenter, mapRef }: UseMapP
   const userCenterRef = useRef<MapCenter | undefined>(undefined);
   const fine = usePermissions(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
   const coarse = usePermissions(PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION);
+
+  useEffect(() => {
+    if (!isLocating) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setIsLocating(false);
+      toast.error(t('mapPicker.notFound'));
+    }, LOCATE_TIMEOUT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isLocating, t]);
 
   const formatCoordinates = (center: MapCenter) => {
     const options = {
