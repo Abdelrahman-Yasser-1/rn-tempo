@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { defineEndpoint } from '../endpoint.ts';
 import { AppConfigSchema, ThemeSchema } from '../app-config.ts';
 
+import { unreadable } from './theme-contrast.ts';
+
 const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 
 export const flagNameInput = z.string().regex(/^[a-zA-Z][\w.-]{0,63}$/, 'is not a flag name');
@@ -91,7 +93,8 @@ export const updateThemes = defineEndpoint({
       .max(8)
       .superRefine((themes, context) => {
         const seen = new Set<string>();
-        for (const [index, { id, name }] of themes.entries()) {
+        for (const [index, theme] of themes.entries()) {
+          const { id, name } = theme;
           // Keep old configuration readable and repairable. Only reject new writes here.
           for (const [language, label] of Object.entries(name)) {
             if (/[\u061c\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(label)) {
@@ -110,6 +113,9 @@ export const updateThemes = defineEndpoint({
             });
           }
           seen.add(id);
+          for (const message of unreadable(theme)) {
+            context.addIssue({ code: 'custom', path: [index], message });
+          }
         }
       }),
   }),
