@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { ScopedTheme } from 'react-native-unistyles';
 
 import { Logo, Text } from '@shared/components';
+import { useRtl } from '@shared/hooks';
 import { themeKey, type ThemePalette } from '@theme/index';
 
 import { styles } from './styles';
@@ -22,8 +23,10 @@ type PalettePickerProps = Readonly<{
 
 /** A dark card with the logo drawn in the colors of the theme around it. */
 function Preview() {
+  const isRtl = useRtl();
+
   return (
-    <View style={styles.preview}>
+    <View style={styles.preview(isRtl)}>
       <View style={styles.logo}>
         <Logo width={LOGO} color="accent" />
       </View>

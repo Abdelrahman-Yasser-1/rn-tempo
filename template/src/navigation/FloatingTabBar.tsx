@@ -8,6 +8,8 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { fadeInto } from '@theme/index';
+
 import { TAB_RESIZE, TabBarItem } from './TabBarItem';
 
 /** Between the bar and the edge of the screen, or the buttons of the system. */
@@ -55,6 +57,7 @@ export function FloatingTabBar({
         reportHeight?.(nativeEvent.layout.height);
       }}
     >
+      <View pointerEvents="none" style={styles.fade} />
       <Animated.View layout={TAB_RESIZE} accessibilityRole="tablist" style={styles.bar}>
         {state.routes.map((route, index) => {
           const isFocused = index === state.index;
@@ -87,6 +90,15 @@ const styles = StyleSheet.create((theme) => ({
     paddingBottom: bottom,
     paddingHorizontal: theme.spacing.gutter,
   }),
+  // Rows fade out behind the bar instead of being cut by it.
+  fade: {
+    position: 'absolute',
+    top: -theme.spacing.xl,
+    bottom: 0,
+    start: 0,
+    end: 0,
+    backgroundImage: fadeInto(theme.colors.background),
+  },
   bar: {
     flexDirection: 'row',
     gap: theme.spacing.xxs,

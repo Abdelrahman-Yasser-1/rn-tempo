@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { heroGradient } from '@theme/index';
+
 const HEIGHT = 118;
 /** Space between the card and the ring around the chosen one, and the ring itself. */
 const RING = 3;
@@ -29,12 +31,13 @@ export const styles = StyleSheet.create((theme) => ({
       },
     },
   },
-  preview: {
+  preview: (isRtl: boolean) => ({
     height: HEIGHT,
-    overflow: 'hidden',
+    overflow: 'hidden' as const,
     borderRadius: theme.shapes.group,
     backgroundColor: theme.colors.hero,
-  },
+    backgroundImage: heroGradient(theme, isRtl),
+  }),
   logo: {
     position: 'absolute',
     top: theme.spacing.xl,

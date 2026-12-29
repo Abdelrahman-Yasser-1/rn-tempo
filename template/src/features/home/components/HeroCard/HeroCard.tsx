@@ -15,7 +15,7 @@ export function HeroCard({ title, action, onPress, testID }: HeroCardProps) {
   const isRtl = useRtl();
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root(isRtl)}>
       <View style={styles.logo(isRtl)} pointerEvents="none">
         <Logo width={isRtl ? LOGO_RTL : LOGO} color="accent" />
       </View>
