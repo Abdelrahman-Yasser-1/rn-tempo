@@ -31,6 +31,7 @@ Style with `StyleSheet.create` from `react-native-unistyles` and theme tokens. N
 - A plain `View` or `Box` with children whose opacity comes and goes (a disabled state) needs `collapsable={false}`. Without it Android moves the children to another parent at each change, and the app can crash when the screen closes at that moment. A `Pressable` is safe.
 - Motion: durations and springs come from `@shared/constants/motion`. Use `useEntrance`, `useShake`, `usePop` or `<Appear />` before writing an animation. Animate only `transform` and `opacity`, never a size. With Reduce Motion the state changes and nothing moves; test that. No `entering`/`exiting` on list rows.
 - Drawn animations: `<LottieAnimation />`, or `animation`/`animated` on `EmptyState`/`ErrorState`. Name each fill and stroke in the file after a color token. Never in a list row.
+- Pictures: `<Image>` shows its own loading and failure. Give it `retryable` only where the picture is the content, never inside a row or card that is pressed.
 - Compose UI from `@shared/components` (`Text`, `Box`, `Row`, `Column`, `Spacer`, `Screen`, `Button`, `TextField`, ...). Raw RN `Text`, `Image`, `Button`, `TextInput` and Touchables are lint errors outside `src/shared/components/**`.
 
 ```tsx

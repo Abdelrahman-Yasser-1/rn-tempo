@@ -23,13 +23,14 @@ Something moves when it helps a person see what changed: a wrong field shakes, a
 
 ## Add movement to a component
 
-Every duration, spring and distance is in `src/shared/constants/motion.ts`. Change one there, and the whole app follows. Three hooks use them. Each gives a style for an `Animated.View`:
+Every duration, spring and distance is in `src/shared/constants/motion.ts`. Change one there, and the whole app follows. Four hooks use them. Each gives a style for an `Animated.View`:
 
 | Hook | Use it for |
 | --- | --- |
 | `useEntrance(isAnimated)` | Content that comes in. It runs once, when the component is mounted |
 | `useShake(isWrong)` | Something that just became wrong. It stays still while it is wrong, and shakes again the next time |
 | `usePop(value)` | A tick or a counter. It pops when `value` changes, not when it is first shown |
+| `useBreathe(isMoving)` | Something that is still to come, such as a picture. It fades slowly out and in |
 
 ```tsx
 import Animated from 'react-native-reanimated';

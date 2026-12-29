@@ -9,8 +9,8 @@ One branch and one PR for each phase (amendment 52). The docs of a phase ship wi
 - [x] T22.A4 (AC-8) The map and the position of the phone.
 
 ## Phase B: pictures (`ws22/b-pictures`)
-- [ ] T22.B1 (AC-9) Loading and appearing.
-- [ ] T22.B2 (AC-10) Failing and loading again.
+- [x] T22.B1 (AC-9) Loading and appearing.
+- [x] T22.B2 (AC-10) Failing and loading again.
 
 ## Phase C: themes (`ws22/c-themes`)
 - [ ] T22.C1 The owner sees the three themes as a picture first.
