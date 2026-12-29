@@ -1,0 +1,1 @@
+export { BestRatedItems } from './BestRatedItems';

@@ -1,0 +1,1 @@
+export { ItemFacts } from './ItemFacts';

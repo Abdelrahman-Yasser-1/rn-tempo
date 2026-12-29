@@ -5,6 +5,7 @@ import {
   type NotifyOnChangeProps,
 } from '@tanstack/react-query';
 
+import { BEST_RATED } from '@features/items/constants';
 import type { ItemFilters } from '@features/items/types';
 
 import { fetchItem, fetchItemCategories, fetchItems } from './items.api';
@@ -27,6 +28,16 @@ export function useItemsInfiniteQuery(
     placeholderData: keepPreviousData,
     notifyOnChangeProps,
     getNextPageParam: ({ skip, limit, total }) => (skip + limit < total ? skip + limit : undefined),
+  });
+}
+
+/** The few items with the best rating. A change of an item loads them again, like every list. */
+export function useBestRatedItemsQuery({ notifyOnChangeProps }: QueryOptions = {}) {
+  return useQuery({
+    queryKey: itemKeys.bestRated(),
+    queryFn: () => fetchItems({ q: '', sort: 'rating', skip: 0, limit: BEST_RATED }),
+    select: ({ products }) => products,
+    notifyOnChangeProps,
   });
 }
 

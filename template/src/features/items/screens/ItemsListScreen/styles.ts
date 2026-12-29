@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
   search: {
+    paddingTop: theme.spacing.sm,
     paddingHorizontal: theme.spacing.gutter,
     paddingBottom: theme.spacing.md,
   },
@@ -10,13 +11,12 @@ export const styles = StyleSheet.create((theme) => ({
     paddingStart: theme.spacing.gutter,
     paddingBottom: theme.spacing.md,
   },
+  // In line with the text inside the field above.
   count: {
-    paddingHorizontal: theme.spacing.gutter,
+    paddingHorizontal: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
   },
-  // A row has 16 of its own. Together that is the margin of the page.
   body: {
     flex: 1,
-    paddingHorizontal: theme.spacing.gutter - theme.spacing.lg,
   },
 }));

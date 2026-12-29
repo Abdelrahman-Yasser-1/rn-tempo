@@ -1,32 +1,27 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { ItemRow } from '@features/items/components/ItemRow';
 import { SortSheet } from '@features/items/components/SortSheet';
 import { ITEM_SORTS } from '@features/items/constants';
 import type { Item, ItemsPage } from '@features/items/types';
+import { categoryLabel } from '@features/items/utils/categories';
 import {
   EmptyState,
   FilterBar,
   Header,
-  Image,
-  ListItem,
+  Icon,
   PaginatedList,
   Screen,
   Text,
   TextField,
 } from '@shared/components';
 import type { HeaderAction } from '@shared/components';
-import { formatCurrency } from '@shared/utils';
 
 import { styles } from './styles';
 import { useItemsListScreen } from './useItemsListScreen';
 
-const THUMBNAIL_SIZE = 48;
-
 const getItems = (page: ItemsPage) => page.products;
-/** Categories are texts of the server. They start with a capital, like the other words on a chip. */
-const toLabel = (category: string, language: string) =>
-  category.charAt(0).toLocaleUpperCase(language) + category.slice(1);
 const getItemKey = (item: Item) => String(item.id);
 
 export function ItemsListScreen() {
@@ -34,23 +29,10 @@ export function ItemsListScreen() {
   const vm = useItemsListScreen();
 
   const renderItem = ({ item, index }: Readonly<{ item: Item; index: number }>) => (
-    <ListItem
-      title={item.title}
-      subtitle={formatCurrency(item.price, 'USD', vm.language)}
-      left={
-        <Image
-          source={{ uri: item.thumbnail }}
-          width={THUMBNAIL_SIZE}
-          height={THUMBNAIL_SIZE}
-          radius="md"
-        />
-      }
-      showChevron
-      showDivider
-      accessibilityLabel={item.title}
-      onPress={() => {
-        vm.onItemPress(item.id);
-      }}
+    <ItemRow
+      item={item}
+      language={vm.language}
+      onPress={vm.onItemPress}
       testID={`items-list.item-${String(index)}`}
     />
   );
@@ -83,6 +65,7 @@ export function ItemsListScreen() {
           onChangeText={vm.onSearchChange}
           placeholder={t('list.searchPlaceholder')}
           accessibilityLabel={t('list.searchLabel')}
+          left={<Icon name="search" color="textSecondary" />}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
@@ -94,7 +77,7 @@ export function ItemsListScreen() {
           <FilterBar
             filters={vm.categories.map((category) => ({
               key: category,
-              label: toLabel(category, vm.language),
+              label: categoryLabel(category, vm.language),
             }))}
             selected={vm.category === undefined ? [] : [vm.category]}
             onToggle={vm.onCategoryToggle}
@@ -103,7 +86,12 @@ export function ItemsListScreen() {
         </View>
       )}
       {vm.total === undefined ? null : (
-        <Text color="textSecondary" style={styles.count} testID="items-list.count">
+        <Text
+          variant="bodySmall"
+          color="textSecondary"
+          style={styles.count}
+          testID="items-list.count"
+        >
           {t('list.count', { count: vm.total })}
         </Text>
       )}

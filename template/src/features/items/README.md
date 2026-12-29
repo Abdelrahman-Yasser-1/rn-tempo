@@ -8,6 +8,7 @@ The reference feature for server data: a paged list with search, categories and 
 
 Everything `index.ts` exports. `yarn lint:readmes` fails when this list and the barrel differ, so update both together.
 
+- `BestRatedItems`: The four best rated items with their pictures, for Home.
 - `ItemCreateScreen`: Form that creates an item.
 - `ItemDetailsScreen`: One item, with retry and back handling.
 - `ItemEditScreen`: Form that changes an item and sends only what changed.
@@ -20,7 +21,7 @@ Routes of the Home stack: `ItemsList`, `ItemDetails` and `ItemEdit` (param `item
 
 ## Data
 
-Requests in `api/items.api.ts`: `GET /products` and `/products/search` (paged by `skip`, with `sortBy`, `order` and `category`), `GET /products/category-list`, `GET /products/:id`, `POST /products/add`, `PUT` and `DELETE /products/:id`. Hooks in `api/queries.ts` (`useItemsInfiniteQuery`, `useItemCategoriesQuery`, `useItemQuery`; all accept `notifyOnChangeProps` so a covered screen does not re-render) and `api/mutations.ts` (`useCreateItemMutation`, `useUpdateItemMutation`, `useDeleteItemMutation`). Keys come from `itemKeys` in `api/keys.ts`.
+Requests in `api/items.api.ts`: `GET /products` and `/products/search` (paged by `skip`, with `sortBy`, `order` and `category`), `GET /products/category-list`, `GET /products/:id`, `POST /products/add`, `PUT` and `DELETE /products/:id`. Hooks in `api/queries.ts` (`useItemsInfiniteQuery`, `useBestRatedItemsQuery`, `useItemCategoriesQuery`, `useItemQuery`; all accept `notifyOnChangeProps` so a covered screen does not re-render) and `api/mutations.ts` (`useCreateItemMutation`, `useUpdateItemMutation`, `useDeleteItemMutation`). Keys come from `itemKeys` in `api/keys.ts`.
 
 ## Spec
 
