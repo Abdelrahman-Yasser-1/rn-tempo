@@ -91,7 +91,17 @@ export const updateThemes = defineEndpoint({
       .max(8)
       .superRefine((themes, context) => {
         const seen = new Set<string>();
-        for (const [index, { id }] of themes.entries()) {
+        for (const [index, { id, name }] of themes.entries()) {
+          // Keep old configuration readable and repairable. Only reject new writes here.
+          for (const [language, label] of Object.entries(name)) {
+            if (/[\u061c\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(label)) {
+              context.addIssue({
+                code: 'custom',
+                path: [index, 'name', language],
+                message: 'Remove invisible direction controls',
+              });
+            }
+          }
           if (seen.has(id)) {
             context.addIssue({
               code: 'custom',
