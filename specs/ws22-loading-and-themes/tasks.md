@@ -1,0 +1,23 @@
+# WS22 tasks
+
+One branch and one PR for each phase (amendment 52). The docs of a phase ship with it (amendment 53).
+
+## Phase A: loading and failure (`ws22/a-loading`)
+- [x] T22.A1 (AC-1, AC-2) Lists keep their rows. New `LoadFailed`.
+- [x] T22.A2 (AC-3) Changes without a connection.
+- [x] T22.A3 (AC-4 to AC-7) Home, and the list of items.
+- [x] T22.A4 (AC-8) The map and the position of the phone.
+
+## Phase B: pictures (`ws22/b-pictures`)
+- [ ] T22.B1 (AC-9) Loading and appearing.
+- [ ] T22.B2 (AC-10) Failing and loading again.
+
+## Phase C: themes (`ws22/c-themes`)
+- [ ] T22.C1 The owner sees the three themes as a picture first.
+- [ ] T22.C2 (AC-11, AC-12) Names and colours. ADR.
+- [ ] T22.C3 The launcher icons and the pictures of the docs.
+
+## Phase D: themes from the server (`ws22/d-server-themes`)
+- [ ] T22.D1 (AC-13, AC-14) The shape, and reading it. ADR.
+- [ ] T22.D2 (AC-15) Kept for the next start.
+- [ ] T22.D3 (AC-16) A module that can be left out.

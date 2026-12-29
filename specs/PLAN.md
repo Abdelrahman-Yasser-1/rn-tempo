@@ -2467,3 +2467,7 @@ Recorded by the integrator during WS0. Where this list and the plan disagree, **
     - `specs/ws21-soft-look/spec.md` has the decisions, the values and the order. The owner approved a preview of 23 screens.
     - **C6:** `primary` is ink in every palette. New colours: `accent`, `spark`, `hero` and `onHero`. New role in `shapes`: `hero`. Both platforms have the same corners. See ADR-041.
     - **C4:** `ListItem` loses `tone`.
+72. **WS22: loading, failure, pictures and themes (owner, 2026-12-29).**
+    - `specs/ws22-loading-and-themes/spec.md` has the decisions, the findings and the order.
+    - **C4:** new component `LoadFailed`. `PaginatedList` keeps its rows when loading fails.
+    - **Requests:** changes run with `networkMode: 'always'`, so without a connection they fail at once.
