@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native'; // @tempo-feature:samples
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'; // @tempo-feature:notification-center
+import { onlineManager } from '@tanstack/react-query';
 import { screen } from '@testing-library/react-native';
 import { waitFor } from '@testing-library/react-native'; // @tempo-feature:samples
 import { http, HttpResponse } from 'msw';
@@ -192,4 +193,15 @@ describe('HomeScreen', () => {
     expect(screen.queryByTestId('home.notifications.dot')).not.toBeOnTheScreen();
   });
   // @tempo-feature:notification-center:end
+});
+
+test('AC-4: offers a retry when the user is missing offline', async () => {
+  useAuthStore.setState({ status: 'signedIn', user: null });
+  try {
+    onlineManager.setOnline(false);
+    await renderWithProviders(<HomeScreen />);
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+  } finally {
+    onlineManager.setOnline(true);
+  }
 });

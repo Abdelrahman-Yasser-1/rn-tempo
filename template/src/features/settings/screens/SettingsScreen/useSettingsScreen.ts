@@ -10,6 +10,7 @@ import { TEXT_SIZE_OPTIONS } from '@features/settings/constants';
 import { useCurrentAppIcon } from '@features/settings/hooks/useCurrentAppIcon'; // @tempo-feature:app-icons
 import { useSupportMail } from '@features/settings/hooks/useSupportMail';
 import type { MainTabsParamList, SettingsStackParamList } from '@navigation/types';
+import { getQueryError } from '@services/http/queryError';
 import { useLanguage } from '@services/i18n/useLanguage';
 import { openUrlSafe, shareLink } from '@services/linking/linking';
 import { useStoreUrl } from '@services/remote-config/useStoreUrl';
@@ -25,9 +26,9 @@ type SettingsNavigation = CompositeNavigationProp<
 export function useSettingsScreen() {
   const { t } = useTranslation('settings');
   const navigation = useNavigation<SettingsNavigation>();
-  const { data: freshUser } = useMeQuery();
+  const me = useMeQuery();
   const storedUser = useCurrentUser();
-  const user = freshUser ?? storedUser;
+  const user = me.data ?? storedUser;
   const storeUrl = useStoreUrl();
   const supportMail = useSupportMail();
   const { language } = useLanguage();
@@ -114,6 +115,10 @@ export function useSettingsScreen() {
   };
 
   return {
+    userError: user ? null : getQueryError(me),
+    onRetryUser: () => {
+      void me.refetch();
+    },
     fullName: user ? `${user.firstName} ${user.lastName}` : '',
     email: user?.email,
     avatar: user?.image ? { uri: user.image } : undefined,
